@@ -1,0 +1,404 @@
+[
+  {
+    "dt": -2.58,
+    "t": 26.858784,
+    "target_truth_mm": [
+      -127.9,
+      -2.87,
+      70.2
+    ],
+    "true_deg": 1.467,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -2.44,
+    "t": 26.998774,
+    "target_truth_mm": [
+      -104.46,
+      10.11,
+      83.5
+    ],
+    "true_deg": 0.655,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -2.3,
+    "t": 27.138763,
+    "target_truth_mm": [
+      -82.24,
+      15.31,
+      82.46
+    ],
+    "true_deg": 1.053,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -2.16,
+    "t": 27.278753,
+    "target_truth_mm": [
+      -65.86,
+      13.66,
+      87.99
+    ],
+    "true_deg": 1.385,
+    "metric": [
+      [
+        -60.76,
+        9.84,
+        83.82
+      ],
+      2.16
+    ],
+    "classic": {
+      "error_rack_mm": [
+        -61.959,
+        9.888,
+        84.922
+      ],
+      "orientation_error_deg": 2.23
+    }
+  },
+  {
+    "dt": -2.02,
+    "t": 27.418743,
+    "target_truth_mm": [
+      -51.24,
+      -2.51,
+      82.21
+    ],
+    "true_deg": 0.388,
+    "metric": [
+      [
+        -51.15,
+        -2.97,
+        81.84
+      ],
+      2.8
+    ],
+    "classic": {
+      "error_rack_mm": [
+        -50.837,
+        -3.606,
+        82.211
+      ],
+      "orientation_error_deg": 2.69
+    }
+  },
+  {
+    "dt": -1.88,
+    "t": 27.558733,
+    "target_truth_mm": [
+      -28.96,
+      -5.63,
+      74.49
+    ],
+    "true_deg": 0.839,
+    "metric": [
+      [
+        -29.65,
+        -5.53,
+        75.02
+      ],
+      1.07
+    ],
+    "classic": {
+      "error_rack_mm": [
+        -29.225,
+        -5.342,
+        75.094
+      ],
+      "orientation_error_deg": 1.1
+    }
+  },
+  {
+    "dt": -1.74,
+    "t": 27.698723,
+    "target_truth_mm": [
+      -9.16,
+      3.07,
+      72.47
+    ],
+    "true_deg": 1.169,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -1.6,
+    "t": 27.838713,
+    "target_truth_mm": [
+      10.57,
+      13.23,
+      81.87
+    ],
+    "true_deg": 1.05,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -1.46,
+    "t": 27.978703,
+    "target_truth_mm": [
+      9.03,
+      20.01,
+      81.47
+    ],
+    "true_deg": 1.75,
+    "metric": [
+      [
+        10.93,
+        19.46,
+        82.17
+      ],
+      6.31
+    ],
+    "classic": null
+  },
+  {
+    "dt": -1.32,
+    "t": 28.118692,
+    "target_truth_mm": [
+      7.29,
+      9.47,
+      86.12
+    ],
+    "true_deg": 1.336,
+    "metric": [
+      [
+        10.3,
+        7.53,
+        86.46
+      ],
+      5.48
+    ],
+    "classic": null
+  },
+  {
+    "dt": -1.18,
+    "t": 28.258682,
+    "target_truth_mm": [
+      8.92,
+      1.2,
+      78.54
+    ],
+    "true_deg": 0.839,
+    "metric": [
+      [
+        9.11,
+        1.73,
+        80.61
+      ],
+      4.15
+    ],
+    "classic": null
+  },
+  {
+    "dt": -1.04,
+    "t": 28.398672,
+    "target_truth_mm": [
+      11.72,
+      -3.1,
+      73.38
+    ],
+    "true_deg": 1.054,
+    "metric": [
+      [
+        15.11,
+        -5.02,
+        70.0
+      ],
+      1.07
+    ],
+    "classic": null
+  },
+  {
+    "dt": -0.9,
+    "t": 28.538662,
+    "target_truth_mm": [
+      13.58,
+      -1.63,
+      72.7
+    ],
+    "true_deg": 0.854,
+    "metric": [
+      [
+        12.6,
+        -1.19,
+        73.85
+      ],
+      2.16
+    ],
+    "classic": null
+  },
+  {
+    "dt": -0.76,
+    "t": 28.678652,
+    "target_truth_mm": [
+      9.91,
+      8.71,
+      62.39
+    ],
+    "true_deg": 1.457,
+    "metric": [
+      [
+        5.52,
+        10.73,
+        68.93
+      ],
+      6.54
+    ],
+    "classic": null
+  },
+  {
+    "dt": -0.62,
+    "t": 28.818642,
+    "target_truth_mm": [
+      3.4,
+      12.38,
+      57.8
+    ],
+    "true_deg": 1.724,
+    "metric": [
+      [
+        2.02,
+        14.5,
+        61.19
+      ],
+      3.01
+    ],
+    "classic": null
+  },
+  {
+    "dt": -0.48,
+    "t": 28.958632,
+    "target_truth_mm": [
+      19.28,
+      13.39,
+      54.02
+    ],
+    "true_deg": 8.645,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -0.34,
+    "t": 29.098621,
+    "target_truth_mm": [
+      -5.99,
+      -1.67,
+      40.27
+    ],
+    "true_deg": 12.746,
+    "metric": [
+      [
+        2.29,
+        -8.83,
+        34.73
+      ],
+      9.81
+    ],
+    "classic": null
+  },
+  {
+    "dt": -0.2,
+    "t": 29.238611,
+    "target_truth_mm": [
+      -22.24,
+      0.75,
+      19.32
+    ],
+    "true_deg": 12.894,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": -0.06,
+    "t": 29.378601,
+    "target_truth_mm": [
+      -35.26,
+      8.65,
+      2.62
+    ],
+    "true_deg": 11.546,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": 0.08,
+    "t": 29.518591,
+    "target_truth_mm": [
+      -47.57,
+      14.66,
+      10.8
+    ],
+    "true_deg": 9.238,
+    "metric": null,
+    "classic": null
+  },
+  {
+    "dt": 0.22,
+    "t": 29.658581,
+    "target_truth_mm": [
+      -43.12,
+      8.48,
+      13.76
+    ],
+    "true_deg": 11.773,
+    "metric": [
+      [
+        -43.03,
+        5.24,
+        10.08
+      ],
+      15.01
+    ],
+    "classic": {
+      "error_rack_mm": [
+        -49.144,
+        6.419,
+        16.049
+      ],
+      "orientation_error_deg": 14.58
+    }
+  },
+  {
+    "dt": 0.36,
+    "t": 29.798571,
+    "target_truth_mm": [
+      -34.74,
+      -12.19,
+      5.64
+    ],
+    "true_deg": 14.079,
+    "metric": [
+      [
+        -31.14,
+        -16.06,
+        0.89
+      ],
+      13.23
+    ],
+    "classic": {
+      "error_rack_mm": [
+        -37.186,
+        -15.086,
+        6.963
+      ],
+      "orientation_error_deg": 12.78
+    }
+  },
+  {
+    "dt": 0.5,
+    "t": 29.93856,
+    "target_truth_mm": [
+      -39.17,
+      -16.76,
+      5.83
+    ],
+    "true_deg": 11.064,
+    "metric": null,
+    "classic": null
+  }
+]

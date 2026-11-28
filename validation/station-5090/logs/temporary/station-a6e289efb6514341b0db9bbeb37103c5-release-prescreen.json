@@ -1,0 +1,53 @@
+{
+  "run": "station-a6e289efb6514341b0db9bbeb37103c5",
+  "open_s": 35.399784088134766,
+  "experiment": "Given only head image pixels, registered head depth, fixture and marker designs, requested serial and timing from the actual command trace. No physical world, contact, evaluation trajectory or final score loaded.",
+  "candidate": {
+    "printed_only": {
+      "decision": "unknown",
+      "recent": [
+        {
+          "time": 35.119671,
+          "method": null
+        },
+        {
+          "time": 35.239719,
+          "method": null
+        },
+        {
+          "time": 35.359768,
+          "method": null
+        }
+      ]
+    },
+    "existing_marks": {
+      "decision": "off_center",
+      "recent": [
+        {
+          "time": 35.119671,
+          "method": null
+        },
+        {
+          "time": 35.239719,
+          "method": "coloured marks + depth",
+          "rack_error_m": [
+            -0.029830090604771542,
+            0.025007934739111143,
+            0.019428959258122935
+          ],
+          "angle_deg": 10.738059558848065
+        },
+        {
+          "time": 35.359768,
+          "method": "coloured marks + depth",
+          "rack_error_m": [
+            -0.03542500443387936,
+            0.02950931353127831,
+            0.008161004097260616
+          ],
+          "angle_deg": 14.743164828301659
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "workcell": "industrial",
+  "human_videos": 1,
+  "training_scope": "Three relative finger closure targets from one human cup grasp. Arm motion and task logic remain code.",
+  "grasp_profile_sha256": "e1933e00cd85e3598ff5192532de2712b81342ed4ba6affa133fd37dd1ece63b",
+  "profile": {
+    "method": "human_digit_curl_v1",
+    "source_sha256": "508a4fc94747741f35fd12780e6d5e6e7f78a233e2bf379202515cb9bff32585",
+    "grasp_window_s": [
+      1.0,
+      3.5
+    ],
+    "right_hand_frames": 48,
+    "human_bend_radians": {
+      "thumb": 0.5097151784221704,
+      "index": 1.1588166575778331,
+      "middle": 1.289717293716306
+    },
+    "closure_scale": {
+      "thumb": 0.904726,
+      "index": 1.034547,
+      "middle": 1.060727
+    },
+    "part_training_episodes": {
+      "human_video": 1,
+      "teleoperation": 0
+    },
+    "scope": "Relative digit flexion only. The existing code policy controls the arm, confirms contact and chooses the rack slot."
+  },
+  "summary": {
+    "nominal_transfer": {
+      "n": 90,
+      "passed": 89,
+      "fraction": 0.9888888888888889,
+      "wilson_95": [
+        0.9397159168824658,
+        0.9980359158990817
+      ]
+    },
+    "nominal_first_grasp": {
+      "n": 90,
+      "passed": 90,
+      "fraction": 1.0,
+      "wilson_95": [
+        0.9590643744356734,
+        1
+      ]
+    },
+    "nominal_per_part": {
+      "air_duct": {
+        "n": 30,
+        "passed": 30,
+        "fraction": 1.0,
+        "wilson_95": [
+          0.8864866068260318,
+          1
+        ]
+      },
+      "a_pillar_trim": {
+        "n": 30,
+        "passed": 30,
+        "fraction": 1.0,
+        "wilson_95": [
+          0.8864866068260318,
+          1
+        ]
+      },
+      "sill_trim": {
+        "n": 30,
+        "passed": 29,
+        "fraction": 0.9666666666666667,
+        "wilson_95": [
+          0.8332960900859087,
+          0.9940914096183876
+        ]
+      }
+    },
+    "pose_within_tolerance": {
+      "n": 90,
+      "passed": 90,
+      "fraction": 1.0,
+      "wilson_95": [
+        0.9590643744356734,
+        1
+      ]
+    },
+    "pose_position_mm": {
+      "min": 0.0453992497859482,
+      "p50": 0.2614025206738787,
+      "p95": 0.5552009216243807,
+      "max": 0.7526015138564376
+    },
+    "pose_orientation_deg": {
+      "min": 0.0004426699032425928,
+      "p50": 0.002617363670050152,
+      "p95": 0.02843660622655575,
+      "max": 0.08246171758833674
+    },
+    "placements_within_50mm": {
+      "n": 90,
+      "passed": 90,
+      "fraction": 1.0,
+      "wilson_95": [
+        0.9590643744356734,
+        1
+      ]
+    },
+    "nominal_placement_mm": {
+      "min": 13.948898010391897,
+      "p50": 15.778539875815717,
+      "p95": 17.66848325598421,
+      "max": 18.366771084566672
+    },
+    "nominal_aperture_crossings": {
+      "n": 90,
+      "passed": 89,
+      "fraction": 0.9888888888888889,
+      "wilson_95": [
+        0.9397159168824658,
+        0.9980359158990817
+      ]
+    },
+    "successful_nominal_cycle_s": {
+      "min": 27.24,
+      "p50": 27.24,
+      "p95": 28.88,
+      "max": 28.88
+    },
+    "induced_followed_by_detection": {
+      "n": 0,
+      "passed": 0,
+      "fraction": null,
+      "wilson_95": null
+    },
+    "recoverable_grasp_retry_within_5s": {
+      "n": 0,
+      "passed": 0,
+      "fraction": null,
+      "wilson_95": null
+    },
+    "nominal_alarm_trial_upper_bound": {
+      "n": 90,
+      "passed": 0,
+      "fraction": 0.0,
+      "wilson_95": [
+        0,
+        0.04093562556432662
+      ]
+    },
+    "nominal_unconfirmed_alarm": {
+      "n": 90,
+      "passed": 0,
+      "fraction": 0.0,
+      "wilson_95": [
+        0,
+        0.04093562556432662
+      ]
+    },
+    "nominal_drop_trials": {
+      "n": 90,
+      "passed": 0,
+      "fraction": 0.0,
+      "wilson_95": [
+        0,
+        0.04093562556432662
+      ]
+    },
+    "challenge_drop_trials": {
+      "n": 0,
+      "passed": 0,
+      "fraction": null,
+      "wilson_95": null
+    },
+    "nominal_requests_for_help": {
+      "n": 90,
+      "passed": 0,
+      "fraction": 0.0,
+      "wilson_95": [
+        0,
+        0.04093562556432662
+      ]
+    },
+    "challenge_requests_for_help": {
+      "n": 0,
+      "passed": 0,
+      "fraction": null,
+      "wilson_95": null
+    },
+    "statuses": {
+      "nominal": {
+        "completed": 90
+      },
+      "challenge": {}
+    },
+    "disagrees_with_independent_transfer": [
+      "taught-grip-01/nominal/sill_trim/19"
+    ],
+    "errors": []
+  }
+}

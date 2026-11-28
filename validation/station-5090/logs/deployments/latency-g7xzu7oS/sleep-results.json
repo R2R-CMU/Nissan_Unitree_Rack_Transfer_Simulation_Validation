@@ -1,0 +1,125 @@
+{
+  "samples": [
+    {
+      "sim_s": 0.5,
+      "real_time_factor": 0.999,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 1.0,
+      "real_time_factor": 1.386,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 1.5,
+      "real_time_factor": 1.315,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 2.0,
+      "real_time_factor": 1.301,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 2.5,
+      "real_time_factor": 1.178,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 3.0,
+      "real_time_factor": 1.252,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "walk_to_source"
+    },
+    {
+      "sim_s": 3.5,
+      "real_time_factor": 1.347,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "reach_pre"
+    },
+    {
+      "sim_s": 4.0,
+      "real_time_factor": 1.24,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "reach_pre"
+    },
+    {
+      "sim_s": 4.5,
+      "real_time_factor": 1.282,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "reach_pre"
+    },
+    {
+      "sim_s": 5.0,
+      "real_time_factor": 1.28,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "enter"
+    },
+    {
+      "sim_s": 5.5,
+      "real_time_factor": 1.365,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "enter"
+    },
+    {
+      "sim_s": 6.0,
+      "real_time_factor": 1.317,
+      "awake_dofs": 49,
+      "total_dofs": 139,
+      "overflow": [
+        0
+      ],
+      "phase": "enter"
+    }
+  ],
+  "wall_s": 4.750189812009921
+}

@@ -1,0 +1,253 @@
+{
+  "scope": "Diagnostic physical branch from saved release. This does not substitute for a complete shipment.",
+  "backend": "MuJoCo Warp",
+  "rack": true,
+  "restored_tick": 3735,
+  "restored_time": 74.70545959472656,
+  "source_trace_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+  "accepted": null,
+  "checks": [
+    {
+      "t": 74.725,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 476.81,
+      "angle": 7.59,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0796
+    },
+    {
+      "t": 74.925,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 465.07,
+      "angle": 7.07,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0694
+    },
+    {
+      "t": 75.125,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 440.42,
+      "angle": 6.5,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0538
+    },
+    {
+      "t": 75.265,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 418.15,
+      "angle": 6.65,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0405
+    },
+    {
+      "t": 75.325,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 419.07,
+      "angle": 7.27,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0413
+    },
+    {
+      "t": 75.525,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 411.03,
+      "angle": 8.07,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0259
+    },
+    {
+      "t": 75.725,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 407.18,
+      "angle": 12.27,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9999
+    },
+    {
+      "t": 75.925,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 415.88,
+      "angle": 10.85,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0122
+    },
+    {
+      "t": 76.125,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 432.52,
+      "angle": 7.41,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0375
+    },
+    {
+      "t": 76.325,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 433.69,
+      "angle": 8.64,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0247
+    },
+    {
+      "t": 76.524,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 438.2,
+      "angle": 12.72,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9993
+    },
+    {
+      "t": 76.724,
+      "phase": "hold_hatch_for_operator",
+      "source": 9,
+      "target_mm": 448.42,
+      "angle": 10.87,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0142
+    },
+    {
+      "t": 76.784,
+      "phase": "hatch_grip_shift_before_insertion",
+      "source": 9,
+      "target_mm": 451.86,
+      "angle": 9.81,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0208
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 36.740325927734375,
+      "duration_s": 36.740325927734375,
+      "measured_success": true
+    },
+    {
+      "index": 1,
+      "source": 8,
+      "target": 8,
+      "phase": "hold_hatch_for_operator",
+      "reason": "hatch_grip_shift_before_insertion",
+      "t": 76.78431701660156,
+      "duration_s": 37.723052978515625,
+      "measured_success": false
+    }
+  ],
+  "phase": "hatch_grip_shift_before_insertion",
+  "optical": [
+    {
+      "t": 75.125229,
+      "phase": "preinsert",
+      "grip_gap_mm": 41.58
+    },
+    {
+      "t": 75.265152,
+      "phase": "preinsert",
+      "grip_gap_mm": 41.69
+    }
+  ],
+  "floor_ticks": 0,
+  "last_physical_thumb_and_second_finger": 76.78431701660156,
+  "last_physical_observation": {
+    "held": true,
+    "finger_links": [
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "floor": false,
+    "height": 1.0208
+  }
+}

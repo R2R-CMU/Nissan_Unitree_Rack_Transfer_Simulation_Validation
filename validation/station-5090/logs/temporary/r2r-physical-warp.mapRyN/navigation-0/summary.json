@@ -1,0 +1,52 @@
+{
+  "success": false,
+  "status": "failed",
+  "final_phase": "timeout",
+  "t": 75.002,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.3616417348384857,
+    -0.003683299059048295,
+    0.9199857115745544
+  ],
+  "error_m": 2.0236839650469025,
+  "part_rest_speed_m_s": 8.121410753171848e-06,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7543099522590637,
+  "foot_landings": [
+    94,
+    95
+  ],
+  "max_part_lift_m": 0.0,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 75.002,
+      "phase": "timeout"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 37510,
+    "max_contacts": 22,
+    "max_constraints": 97,
+    "wall_seconds": 206.091
+  },
+  "gait": "Unitree RL Gym G1 recurrent policy",
+  "navigation": true,
+  "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f",
+  "trajectory_sha256": "8d6b618c5b15c9b8a5435ae3136f8d81f936ee3e078f69d5142275d954eea79e"
+}

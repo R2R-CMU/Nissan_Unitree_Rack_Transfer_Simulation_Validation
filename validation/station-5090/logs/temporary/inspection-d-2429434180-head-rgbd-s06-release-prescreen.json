@@ -1,0 +1,33 @@
+{
+  "run": "inspection-d-2429434180-head-rgbd-s06",
+  "open_s": 37.580665588378906,
+  "experiment": "Given only head image pixels, registered head depth, fixture and marker designs, requested serial and timing from the actual command trace. No physical world, contact, evaluation trajectory or final score loaded.",
+  "candidate": {
+    "printed_only": {
+      "decision": "unknown",
+      "recent": [
+        {
+          "time": 37.340569,
+          "method": null
+        },
+        {
+          "time": 37.460617,
+          "method": null
+        }
+      ]
+    },
+    "existing_marks": {
+      "decision": "unknown",
+      "recent": [
+        {
+          "time": 37.340569,
+          "method": null
+        },
+        {
+          "time": 37.460617,
+          "method": null
+        }
+      ]
+    }
+  }
+}

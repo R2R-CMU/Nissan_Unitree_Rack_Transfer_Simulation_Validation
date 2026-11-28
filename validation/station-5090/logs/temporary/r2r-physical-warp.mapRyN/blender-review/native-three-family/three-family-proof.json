@@ -1,0 +1,205 @@
+{
+  "physics": "MuJoCo native",
+  "accepted": 3,
+  "orders_requested": 3,
+  "scene_sha256": "9c55e62d20954cc668977817082a452ca6dce798ec7854dffa9d14d31c7c59d4",
+  "trajectory_sha256": "3b313b43c8d7aca6483b901cadd431458b07b38f11ef3910137b3bbdb0b87343",
+  "size": [
+    800,
+    450
+  ],
+  "method": "Independent MuJoCo visible geom-ID pass vs a binary body-ID pass from Blender scene on identical projection, with MSAA edges thresholded.",
+  "render_device": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "frames": [
+    {
+      "label": "B-pillar \u00b7 carry",
+      "time": 18.42000000000067,
+      "phase": "carry",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 27280,
+        "bbox": [
+          242,
+          133,
+          628,
+          334
+        ]
+      },
+      "native": {
+        "pixels": 27506,
+        "bbox": [
+          242,
+          133,
+          628,
+          334
+        ]
+      },
+      "mask_IoU": 0.9917836108485422,
+      "qpos_position_m": [
+        0.0443243282291446,
+        0.8495367053149172,
+        0.9805002982686362
+      ]
+    },
+    {
+      "label": "B-pillar \u00b7 placed",
+      "time": 35.09999999999693,
+      "phase": "withdraw",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 31973,
+        "bbox": [
+          271,
+          127,
+          527,
+          322
+        ]
+      },
+      "native": {
+        "pixels": 32056,
+        "bbox": [
+          271,
+          127,
+          527,
+          322
+        ]
+      },
+      "mask_IoU": 0.9966010789235711,
+      "qpos_position_m": [
+        -0.11622610829393161,
+        2.0670805725099566,
+        0.9244845150344067
+      ]
+    },
+    {
+      "label": "Hatch finisher \u00b7 carry",
+      "time": 63.0600000000311,
+      "phase": "carry",
+      "part": "part_09",
+      "viewport": {
+        "pixels": 10008,
+        "bbox": [
+          302,
+          205,
+          543,
+          348
+        ]
+      },
+      "native": {
+        "pixels": 10116,
+        "bbox": [
+          301,
+          205,
+          543,
+          348
+        ]
+      },
+      "mask_IoU": 0.9893238434163701,
+      "qpos_position_m": [
+        0.005105442080967995,
+        1.0314999151186268,
+        0.9480393009083953
+      ]
+    },
+    {
+      "label": "Hatch finisher \u00b7 placed",
+      "time": 81.55999999999132,
+      "phase": "withdraw",
+      "part": "part_09",
+      "viewport": {
+        "pixels": 19952,
+        "bbox": [
+          317,
+          88,
+          505,
+          336
+        ]
+      },
+      "native": {
+        "pixels": 20035,
+        "bbox": [
+          316,
+          88,
+          505,
+          336
+        ]
+      },
+      "mask_IoU": 0.9934692656662845,
+      "qpos_position_m": [
+        -0.3516760556137428,
+        2.078790011168632,
+        0.8919323102821606
+      ]
+    },
+    {
+      "label": "Back-door finisher \u00b7 carry",
+      "time": 113.63999999991655,
+      "phase": "carry",
+      "part": "part_07",
+      "viewport": {
+        "pixels": 14155,
+        "bbox": [
+          270,
+          153,
+          566,
+          325
+        ]
+      },
+      "native": {
+        "pixels": 14287,
+        "bbox": [
+          269,
+          153,
+          566,
+          326
+        ]
+      },
+      "mask_IoU": 0.9906215005599104,
+      "qpos_position_m": [
+        -0.016559801604805875,
+        0.8392149225390441,
+        0.9650861317602564
+      ]
+    },
+    {
+      "label": "Back-door finisher \u00b7 placed",
+      "time": 137.1599999999268,
+      "phase": "withdraw",
+      "part": "part_07",
+      "viewport": {
+        "pixels": 22118,
+        "bbox": [
+          291,
+          130,
+          496,
+          312
+        ]
+      },
+      "native": {
+        "pixels": 22276,
+        "bbox": [
+          290,
+          130,
+          496,
+          312
+        ]
+      },
+      "mask_IoU": 0.9928177043587557,
+      "qpos_position_m": [
+        0.1046611506199604,
+        2.073947329158065,
+        0.9384166969119001
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "cycle_time_s": 55.528,
+  "units_requested": 1,
+  "units_accepted": 1,
+  "parts_dropped": 0,
+  "nonautonomous_attempts": 0,
+  "human_interventions": 0,
+  "seed": 3,
+  "task_specific_demonstrations": {
+    "video": 0,
+    "teleoperation": 0
+  },
+  "physics_device": "NVIDIA GeForce RTX 5090",
+  "physics_profile": "sleep-250hz",
+  "part_clearance_pass": false,
+  "destination_edge_clearance_mm": -10.648590808636616,
+  "contact_loads": {
+    "right_hand_to_part": {
+      "time_s": 10.69995403289795,
+      "normal_n": 75.01832580566406,
+      "position_world_m": [
+        0.379708468914032,
+        -0.3230854272842407,
+        0.8843058347702026
+      ],
+      "geom_indices": [
+        134,
+        833
+      ],
+      "geom_names": [
+        "pad_middle",
+        "part_07_neck"
+      ],
+      "body_names": [
+        "right_hand_middle_1_link",
+        "part_07"
+      ]
+    },
+    "part_to_fixture": {
+      "time_s": 10.439972877502441,
+      "normal_n": 58.2772331237793,
+      "position_world_m": [
+        0.3221457004547119,
+        -0.3291146755218506,
+        0.8724799156188965
+      ],
+      "geom_indices": [
+        397,
+        832
+      ],
+      "geom_names": [
+        "source_cell07_shelf",
+        "part_07_grasp_face"
+      ],
+      "body_names": [
+        "source_cart",
+        "part_07"
+      ]
+    }
+  },
+  "final_pose": {
+    "position_error_mm": 9.13,
+    "angular_error_deg": 5.164055043076299,
+    "tilt_from_vertical_deg": 4.264452184569822,
+    "supported": true,
+    "hand_free": true
+  },
+  "scope": "Single prototype S07 to D07 transfer. Contacts occurred at both rack dividers; part and fixture loads require sponsor assessment. The simulation host does not establish the minimum on-robot inference device."
+}

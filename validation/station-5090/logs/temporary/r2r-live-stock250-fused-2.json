@@ -1,0 +1,88 @@
+{
+  "model": "free-base G1, one world, 15 free workpieces, two 3x5 racks, live tag camera, real actuator control",
+  "control": "hybrid",
+  "solver_iterations": 35,
+  "solver": "Newton",
+  "line_search_iterations": 50,
+  "idle_shelf_manifolds": true,
+  "fused_inertia_solve": true,
+  "contact_buffer": 720,
+  "constraint_buffer": 1920,
+  "dt": 0.004,
+  "ngeom": 1021,
+  "nv": 139,
+  "integration_steps": 700,
+  "mujoco_warp": true,
+  "phase_frames": {
+    "walk_to_source": 120
+  },
+  "simulation_seconds": 2.3999781608581543,
+  "wall_seconds": 1.4408698879997246,
+  "real_time_factor": 1.665645302776022,
+  "init_seconds_to_loaded_models_and_cuda_graph": 4.0605681570013985,
+  "optical_fixes": 19,
+  "camera_frames": 19,
+  "sonic_tracker_calls": 0,
+  "max_contacts": 306,
+  "max_constraints": 504,
+  "durations_ms": {
+    "camera_and_odometry_inclusive": {
+      "mean": 0.47453241738063906,
+      "p50": 0.042037994717247784,
+      "p95": 3.1323047449404835
+    },
+    "policy_inclusive": {
+      "mean": 1.063083833651035,
+      "p50": 0.6284824994509108,
+      "p95": 3.7201281025772914
+    },
+    "host_forward": {
+      "mean": 0.5369243084714981,
+      "p50": 0.528322001628112,
+      "p95": 0.6161275930935517
+    },
+    "gpu_force_sample": {
+      "mean": 0.38605943312480423,
+      "p50": 0.38313199911499396,
+      "p95": 0.42820724993362086
+    },
+    "physics_and_host_observations": {
+      "mean": 10.608988334327782,
+      "p50": 10.222600496490486,
+      "p95": 13.825860647193622
+    },
+    "host_contact_queries": {
+      "mean": 0.08506570872365653,
+      "p50": 0.08129399793688208,
+      "p95": 0.1067078970663715
+    },
+    "wall": {
+      "mean": 11.989240691400482,
+      "p50": 11.559383492567576,
+      "p95": 16.267473396874266
+    },
+    "cuda_graph_on_stream": {
+      "mean": 9.35753973722458,
+      "p50": 9.13759994506836,
+      "p95": 12.537425899505616
+    }
+  },
+  "resources_before": {
+    "measured_pid": 557520,
+    "gpu": "NVIDIA GeForce RTX 5090, 44, 4941",
+    "compute_clients": [
+      "547935, 3796",
+      "557520, 897"
+    ],
+    "per_process": "# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command \n# Idx           #    C/G      %      %      %      %      %      %    name \n    0       2445     G      -      -      -      -      -      -    Xorg           \n    0       2739     G      -      -      -      -      -      -    gnome-shell    \n    0       3646     G      -      -      -      -      -      -    TeamViewer     \n    0     547935     C     22      1      -      -      -      -    python         \n    0     557520   C+G      4      0      -      -      -      -    python"
+  },
+  "resources_after": {
+    "measured_pid": 557520,
+    "gpu": "NVIDIA GeForce RTX 5090, 92, 4709",
+    "compute_clients": [
+      "547935, 3798",
+      "557520, 672"
+    ],
+    "per_process": "# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command \n# Idx           #    C/G      %      %      %      %      %      %    name \n    0       2445     G      -      -      -      -      -      -    Xorg           \n    0       2739     G      -      -      -      -      -      -    gnome-shell    \n    0       3646     G      -      -      -      -      -      -    TeamViewer     \n    0     547935     C     15      0      -      -      -      -    python         \n    0     557520     C     73      0      -      -      -      -    python"
+  }
+}

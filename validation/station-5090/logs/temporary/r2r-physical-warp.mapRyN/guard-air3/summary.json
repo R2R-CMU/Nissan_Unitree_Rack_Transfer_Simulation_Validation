@@ -1,0 +1,155 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.64,
+  "robot_fixture_contacts": [],
+  "peak_single_contact_forces": [],
+  "status": "operator_required",
+  "final_phase": "fixture_contact_guard",
+  "t": 11.01,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.3557277321815491,
+    -0.3127995729446411,
+    0.9199908971786499
+  ],
+  "error_m": 2.6428030261658835,
+  "part_rest_speed_m_s": 8.5682121740901e-05,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7404342293739319,
+  "foot_landings": [
+    4,
+    6
+  ],
+  "max_part_lift_m": 0.0,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 0,
+  "target_slot": 2,
+  "seed": 3,
+  "events": [
+    {
+      "t": 6.16,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 7.62,
+      "phase": "enter"
+    },
+    {
+      "t": 9.81,
+      "phase": "relieve_fixture_contact"
+    },
+    {
+      "t": 11.01,
+      "phase": "fixture_contact_guard"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 5505,
+    "max_contacts": 20,
+    "max_constraints": 94,
+    "physical_contact_audit": {
+      "sample_period_steps": 10,
+      "samples": 550,
+      "bilateral_pinch_samples": 0,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {
+        "pads": [],
+        "destination_support": false,
+        "floor_contact": false
+      },
+      "robot_fixture_peak_normal_n": {
+        "right_wrist_yaw_link/source_roof": 10.559959411621094
+      }
+    },
+    "wall_seconds": 28.429
+  },
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": null,
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 0,
+    "source_exit_s": null,
+    "max_center_rise_before_exit_mm": 0.0,
+    "source_min_edge_clearance_mm": null,
+    "target_cross_samples": 0,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": null,
+    "minimum_edge_mm_per_side": {},
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": null,
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 63,
+    "camera_frames": 64,
+    "lateral_pose_p95_m": 0.01239303264739591
+  },
+  "scene_sha256": "04ede0b6174566cd503c651c7dabf95e9de775514bbc1c00a895a34ffd4008a1",
+  "trajectory_sha256": "c557557d8ed63db804773967923478035d872849b4016c90fab6835f36b56457",
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 26,
+  "model_updates": 551,
+  "peak_requested_speed_m_s": 0.43188029512648507,
+  "force_guard": {
+    "threshold_n": 25.0,
+    "monitor_only": false,
+    "trigger": {
+      "time": 9.809654235839844,
+      "phase": "enter",
+      "body": "right_wrist_yaw_link",
+      "fixture": "source_roof",
+      "normal_n": 25.744243621826172,
+      "away": [
+        0.084685780107975,
+        0.0,
+        -0.9964077472686768
+      ]
+    },
+    "events": [
+      {
+        "time": 11.009567260742188,
+        "phase": "fixture_contact_guard",
+        "fell": false,
+        "final_grip_pads": [],
+        "part_on_floor": false
+      }
+    ],
+    "all_motion": {
+      "active_steps": 30,
+      "peak_single_point_normal_n": 25.744243621826172,
+      "sum_normal_impulse_ns": 0.35381928443908695
+    },
+    "first_1_2_s_from_trigger": {
+      "active_steps": 30,
+      "peak_single_point_normal_n": 25.744243621826172,
+      "sum_normal_impulse_ns": 0.35381928443908695
+    },
+    "final_0_3_s_of_response": {
+      "active_steps": 0,
+      "peak_single_point_normal_n": 0.0,
+      "sum_normal_impulse_ns": 0.0
+    },
+    "source": "MuJoCo Warp elliptic contact constraint forces"
+  },
+  "apriltag_fixes": 63,
+  "camera_frames": 64
+}

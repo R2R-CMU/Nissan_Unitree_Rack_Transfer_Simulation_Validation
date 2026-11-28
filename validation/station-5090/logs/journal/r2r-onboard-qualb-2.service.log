@@ -1,0 +1,84 @@
+2026-11-28T13:32:31.597561-05:00 systemd[2045]: Started r2r-onboard-qualb-2.service - /home/r2r/.local/share/reel-to-real/onboard-frozen-b/venv/bin/python -u -m sim_kitting.fullstack.onboard_campaign sim_kitting/fullstack/results/onboard --cohort rack-b --seeds 83017 96431 --worker 2 --workers 3.
+2026-11-28T13:32:39.443510-05:00 python[1061837]: Warp 1.19.0 initialized:
+2026-11-28T13:32:39.443510-05:00 python[1061837]:    CUDA Toolkit 13.4, Driver 13.1
+2026-11-28T13:32:39.443510-05:00 python[1061837]:    Devices:
+2026-11-28T13:32:39.443510-05:00 python[1061837]:      "cpu"      : "x86_64"
+2026-11-28T13:32:39.443510-05:00 python[1061837]:      "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+2026-11-28T13:32:39.443510-05:00 python[1061837]:    Kernel cache:
+2026-11-28T13:32:39.443510-05:00 python[1061837]:      /home/r2r/.cache/warp/1.19.0
+2026-11-28T13:32:40.712018-05:00 python[1061837]: Module mujoco_warp._src.smooth 368b5b3 load on device 'cuda:0' took 2.37 ms  (cached)
+2026-11-28T13:32:40.721806-05:00 python[1061837]: Module _small_cholesky_factorize_block__locals__kernel_76d25309 797032f load on device 'cuda:0' took 0.99 ms  (cached)
+2026-11-28T13:32:40.755901-05:00 python[1061837]: Module _tile_cholesky_factorize_block__locals__kernel_67e45cc0 4c12f86 load on device 'cuda:0' took 32.23 ms  (cached)
+2026-11-28T13:32:40.768843-05:00 python[1061837]: Module _nxn_broadphase__locals__kernel_4d36c97d 4d36c97 load on device 'cuda:0' took 1.93 ms  (cached)
+2026-11-28T13:32:40.774715-05:00 python[1061837]: Module _nxn_broadphase__locals__kernel_4d36c97d 07a5a77 load on device 'cuda:0' took 1.69 ms  (cached)
+2026-11-28T13:32:40.841172-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_42549147 4254914 load on device 'cuda:0' took 5.77 ms  (cached)
+2026-11-28T13:32:40.896525-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_95f10f65 95f10f6 load on device 'cuda:0' took 2.84 ms  (cached)
+2026-11-28T13:32:40.952194-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_2bf852f0 2bf852f load on device 'cuda:0' took 3.31 ms  (cached)
+2026-11-28T13:32:41.004698-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_02463cfc 02463cf load on device 'cuda:0' took 1.99 ms  (cached)
+2026-11-28T13:32:41.056708-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_f41e4f5a f41e4f5 load on device 'cuda:0' took 2.63 ms  (cached)
+2026-11-28T13:32:41.110445-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_7763046b 7763046 load on device 'cuda:0' took 2.34 ms  (cached)
+2026-11-28T13:32:41.162140-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_a4a908e3 a4a908e load on device 'cuda:0' took 3.01 ms  (cached)
+2026-11-28T13:32:41.214949-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_d4d042b0 d4d042b load on device 'cuda:0' took 3.51 ms  (cached)
+2026-11-28T13:32:41.267118-05:00 python[1061837]: Module ccd_kernel_builder__locals__ccd_kernel_323ff4c6 323ff4c load on device 'cuda:0' took 2.31 ms  (cached)
+2026-11-28T13:32:42.838876-05:00 python[1061837]: Module _primitive_narrowphase__locals__primitive_narrowphase_7b87e726 7b87e72 load on device 'cuda:0' took 5.69 ms  (cached)
+2026-11-28T13:32:42.851249-05:00 python[1061837]: Module mujoco_warp._src.sleep f81655c load on device 'cuda:0' took 2.98 ms  (cached)
+2026-11-28T13:32:42.857736-05:00 python[1061837]: Module _update_sleep_bodies__locals__kernel_9e7cb4a7 9e7cb4a load on device 'cuda:0' took 4.14 ms  (cached)
+2026-11-28T13:32:42.863483-05:00 python[1061837]: Module _update_sleep_dofs__locals__kernel_f59df064 f59df06 load on device 'cuda:0' took 4.27 ms  (cached)
+2026-11-28T13:32:42.870402-05:00 python[1061837]: Module mujoco_warp._src.collision_driver 8f0ed28 load on device 'cuda:0' took 5.30 ms  (cached)
+2026-11-28T13:32:42.915834-05:00 python[1061837]: Module _nxn_broadphase__locals__kernel_9cf1715a 9cf1715 load on device 'cuda:0' took 5.19 ms  (cached)
+2026-11-28T13:32:42.921927-05:00 python[1061837]: Module _nxn_broadphase__locals__kernel_9cf1715a e3ac237 load on device 'cuda:0' took 2.09 ms  (cached)
+2026-11-28T13:32:42.932909-05:00 python[1061837]: Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 1.39 ms  (cached)
+2026-11-28T13:32:42.997888-05:00 python[1061837]: Module _friction_dof__locals__kernel_5605413f 5605413 load on device 'cuda:0' took 4.16 ms  (cached)
+2026-11-28T13:32:43.022562-05:00 python[1061837]: Module _limit_slide_hinge__locals__kernel_411cfc6a 411cfc6 load on device 'cuda:0' took 1.68 ms  (cached)
+2026-11-28T13:32:43.040658-05:00 python[1061837]: Module _efc_contact_init__locals__kernel_80661557 8066155 load on device 'cuda:0' took 1.08 ms  (cached)
+2026-11-28T13:32:43.054091-05:00 python[1061837]: Module _efc_contact_jac_sparse__locals__kernel_3a7d011e 3a7d011 load on device 'cuda:0' took 6.28 ms  (cached)
+2026-11-28T13:32:43.065895-05:00 python[1061837]: Module _efc_contact_update__locals__kernel_08ca74ca 08ca74c load on device 'cuda:0' took 4.14 ms  (cached)
+2026-11-28T13:32:43.070098-05:00 python[1061837]: Module _efc_nnz_overflow__locals__kernel_e3def241 e3def24 load on device 'cuda:0' took 2.49 ms  (cached)
+2026-11-28T13:32:43.089746-05:00 python[1061837]: Module mujoco_warp._src.island 4ba6f47 load on device 'cuda:0' took 5.27 ms  (cached)
+2026-11-28T13:32:43.106155-05:00 python[1061837]: Module _island_dsu_b0b9f780 fb1bf11 load on device 'cuda:0' took 5.91 ms  (cached)
+2026-11-28T13:32:43.128113-05:00 python[1061837]: Module _transmission__locals__kernel_dea7390e dea7390 load on device 'cuda:0' took 7.28 ms  (cached)
+2026-11-28T13:32:43.166800-05:00 python[1061837]: Module mujoco_warp._src.sensor 1d54d75 load on device 'cuda:0' took 4.07 ms  (cached)
+2026-11-28T13:32:43.201813-05:00 python[1061837]: Module mujoco_warp._src.forward 3460a44 load on device 'cuda:0' took 2.32 ms  (cached)
+2026-11-28T13:32:43.223865-05:00 python[1061837]: Module mujoco_warp._src.passive f8d2cbe load on device 'cuda:0' took 2.73 ms  (cached)
+2026-11-28T13:32:43.270761-05:00 python[1061837]: Module _qfrc_passive_kernel__locals__kernel_887f05a4 887f05a load on device 'cuda:0' took 2.87 ms  (cached)
+2026-11-28T13:32:43.484027-05:00 python[1061837]: Module sim_kitting.fullstack.warp_cycle 7296bcf load on device 'cuda:0' took 1.27 ms  (cached)
+2026-11-28T13:32:43.489659-05:00 python[1061837]: Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 3.83 ms  (cached)
+2026-11-28T13:32:43.494805-05:00 python[1061837]: Module _qfrc_smooth__locals__kernel_8a51d08e 8a51d08 load on device 'cuda:0' took 2.71 ms  (cached)
+2026-11-28T13:32:43.499328-05:00 python[1061837]: Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 2.53 ms  (cached)
+2026-11-28T13:32:43.506827-05:00 python[1061837]: Module _compact_dofs_builder__locals___compact_dofs_16fca191 16fca19 load on device 'cuda:0' took 4.83 ms  (cached)
+2026-11-28T13:32:43.513978-05:00 python[1061837]: Module mujoco_warp._src.solver 9038ac5 load on device 'cuda:0' took 2.07 ms  (cached)
+2026-11-28T13:32:43.682210-05:00 python[1061837]: Module _cholesky_factorize_solve_blocked__locals__kernel_34e1aae7 99b0cc5 load on device 'cuda:0' took 146.78 ms  (cached)
+2026-11-28T13:32:43.688360-05:00 python[1061837]: Module _solve_init_dof__locals__kernel_92449250 9244925 load on device 'cuda:0' took 2.18 ms  (cached)
+2026-11-28T13:32:43.693257-05:00 python[1061837]: Module _solve_init_jaref_kernel__locals__kernel_c880e7df c880e7d load on device 'cuda:0' took 1.01 ms  (cached)
+2026-11-28T13:32:43.706358-05:00 python[1061837]: Module _update_constraint_efc__locals__kernel_c81c55ec c81c55e load on device 'cuda:0' took 7.17 ms  (cached)
+2026-11-28T13:32:43.712260-05:00 python[1061837]: Module _update_constraint_init_qfrc_constraint_sparse__locals__kernel_f29b6300 f29b630 load on device 'cuda:0' took 3.34 ms  (cached)
+2026-11-28T13:32:43.718015-05:00 python[1061837]: Module _update_gradient_zero_grad_dot__locals__kernel_eeeb13da eeeb13d load on device 'cuda:0' took 3.77 ms  (cached)
+2026-11-28T13:32:43.726472-05:00 python[1061837]: Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 6.50 ms  (cached)
+2026-11-28T13:32:43.732456-05:00 python[1061837]: Module _update_gradient_init_h_sparse__locals__kernel_754dfacf 754dfac load on device 'cuda:0' took 2.12 ms  (cached)
+2026-11-28T13:32:43.757459-05:00 python[1061837]: Module _JTDACJ_sparse__locals__kernel_f6ddfd51 f6ddfd5 load on device 'cuda:0' took 2.05 ms  (cached)
+2026-11-28T13:32:43.765115-05:00 python[1061837]: Module _detect_h_tile_sparsity__locals__kernel_9ceebbbf 1237586 load on device 'cuda:0' took 4.02 ms  (cached)
+2026-11-28T13:32:43.772498-05:00 python[1061837]: Module _symbolic_h_tile_cholesky__locals__kernel_5b32dead 5b32dea load on device 'cuda:0' took 3.13 ms  (cached)
+2026-11-28T13:32:43.780552-05:00 python[1061837]: Module _prepare_h_rhs_work__locals__kernel_de76f74c de76f74 load on device 'cuda:0' took 5.49 ms  (cached)
+2026-11-28T13:32:44.017667-05:00 python[1061837]: Module _update_gradient_cholesky_blocked_sparse_tiles__locals__kernel_c3a743a3 c36e8cc load on device 'cuda:0' took 194.64 ms  (cached)
+2026-11-28T13:32:44.031386-05:00 python[1061837]: Module _linesearch_jv_fused_kernel__locals__kernel_03df2824 03df282 load on device 'cuda:0' took 4.96 ms  (cached)
+2026-11-28T13:32:44.079622-05:00 python[1061837]: Module _linesearch_iterative_kernel__locals__kernel_516ac515 72daf7c load on device 'cuda:0' took 3.79 ms  (cached)
+2026-11-28T13:32:44.091404-05:00 python[1061837]: Module _solve_done__locals__kernel_f10f2c47 f10f2c4 load on device 'cuda:0' took 3.56 ms  (cached)
+2026-11-28T13:32:44.100756-05:00 python[1061837]: Module mul_m_kernel__locals___mul_m_8d81580e 8d81580 load on device 'cuda:0' took 6.89 ms  (cached)
+2026-11-28T13:32:44.113955-05:00 python[1061837]: Module _cfrc_ext_contact__locals__kernel_b7525636 b752563 load on device 'cuda:0' took 6.79 ms  (cached)
+2026-11-28T13:32:44.143850-05:00 python[1061837]: Module mujoco_warp._src.derivative ec9c82d load on device 'cuda:0' took 2.51 ms  (cached)
+2026-11-28T13:32:44.149450-05:00 python[1061837]: Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_5819db2b 5819db2 load on device 'cuda:0' took 3.43 ms  (cached)
+2026-11-28T13:32:44.156786-05:00 python[1061837]: Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f load on device 'cuda:0' took 2.37 ms  (cached)
+2026-11-28T13:32:44.237017-05:00 python[1061837]: Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 77.56 ms  (cached)
+2026-11-28T13:32:44.249689-05:00 python[1061837]: Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 8.27 ms  (cached)
+2026-11-28T13:32:44.256613-05:00 python[1061837]: Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 2.99 ms  (cached)
+2026-11-28T13:35:06.232884-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-shipment", "attempted": 2, "accepted": 1, "stop": "orientation_unobserved", "sim_seconds": 77.564}
+2026-11-28T13:35:23.954955-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-s01", "attempted": 1, "accepted": 0, "stop": "source_observation_missing", "sim_seconds": 5.52}
+2026-11-28T13:35:40.744914-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-s02", "attempted": 1, "accepted": 0, "stop": "source_observation_missing", "sim_seconds": 4.52}
+2026-11-28T13:35:57.673858-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-s03", "attempted": 1, "accepted": 0, "stop": "source_observation_missing", "sim_seconds": 4.6}
+2026-11-28T13:36:14.351744-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-s04", "attempted": 1, "accepted": 0, "stop": "source_observation_missing", "sim_seconds": 4.62}
+2026-11-28T13:36:34.647001-05:00 python[1061837]: {"run_id": "rack-b-83017-head-wrist-rgbd-s05", "attempted": 1, "accepted": 0, "stop": "source_observation_missing", "sim_seconds": 4.66}
+2026-11-28T13:37:09.548071-05:00 systemd[2045]: Stopping r2r-onboard-qualb-2.service - /home/r2r/.local/share/reel-to-real/onboard-frozen-b/venv/bin/python -u -m sim_kitting.fullstack.onboard_campaign sim_kitting/fullstack/results/onboard --cohort rack-b --seeds 83017 96431 --worker 2 --workers 3...
+2026-11-28T13:37:10.346247-05:00 systemd[2045]: Stopped r2r-onboard-qualb-2.service - /home/r2r/.local/share/reel-to-real/onboard-frozen-b/venv/bin/python -u -m sim_kitting.fullstack.onboard_campaign sim_kitting/fullstack/results/onboard --cohort rack-b --seeds 83017 96431 --worker 2 --workers 3.
+2026-11-28T13:37:10.346352-05:00 systemd[2045]: r2r-onboard-qualb-2.service: Consumed 7min 5.688s CPU time, 5.8G memory peak, 0B memory swap peak.
+2026-11-28T13:37:10.824997-05:00 systemd[2045]: r2r-onboard-qualb-2.service: Failed to open /run/user/1002/systemd/transient/r2r-onboard-qualb-2.service: No such file or directory
+2026-11-28T13:37:10.825051-05:00 systemd[2045]: r2r-onboard-qualb-2.service: Failed to open /run/user/1002/systemd/transient/r2r-onboard-qualb-2.service: No such file or directory

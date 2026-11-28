@@ -1,0 +1,24 @@
+[
+  {
+    "method": "base",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.236933418942499,
+    "rtf": 1.2517136076958824,
+    "median_control_ms": 15.38,
+    "median_engine_ms": 13.35,
+    "p95_control_ms": 21.49,
+    "views": {
+      "head": 68,
+      "grip": 68
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "success": true,
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 37.763,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.38398927450180054,
+    2.004864454269409,
+    0.9199833869934082
+  ],
+  "error_m": 0.028364948645776402,
+  "part_rest_speed_m_s": 3.730677736040632e-06,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7638535499572754,
+  "foot_landings": [
+    48,
+    48
+  ],
+  "max_part_lift_m": 0.06957828092575069,
+  "max_loaded_y_distance_m": 1.9993060474674733,
+  "carry_observations_with_pad": 616,
+  "carry_observations": 616,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 3.38,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter"
+    },
+    {
+      "t": 7.84,
+      "phase": "reach"
+    },
+    {
+      "t": 9.5,
+      "phase": "close"
+    },
+    {
+      "t": 10.76,
+      "phase": "lift"
+    },
+    {
+      "t": 11.76,
+      "phase": "extract"
+    },
+    {
+      "t": 15.059,
+      "phase": "carry"
+    },
+    {
+      "t": 27.384,
+      "phase": "preinsert"
+    },
+    {
+      "t": 29.044,
+      "phase": "insert"
+    },
+    {
+      "t": 32.705,
+      "phase": "lower"
+    },
+    {
+      "t": 33.705,
+      "phase": "open"
+    },
+    {
+      "t": 34.664,
+      "phase": "withdraw"
+    },
+    {
+      "t": 37.763,
+      "phase": "finished"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 18880,
+    "max_contacts": 21,
+    "max_constraints": 97,
+    "wall_seconds": 104.859
+  },
+  "gait": "Unitree RL Gym G1 recurrent policy",
+  "navigation": true,
+  "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f",
+  "trajectory_sha256": "50beb38ed89515952d7164d8b272c2708a030014887433c3a0b417be6a13de68"
+}

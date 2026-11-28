@@ -1,0 +1,78 @@
+{
+  "run": "door-m-confirm-1700569-head-rgbd-s07",
+  "evidence": "Replay of original G1 head exposures, encoders and IMU. Headings are the estimates available to navigation.",
+  "replay": {
+    "passed": true,
+    "ticks": 1853,
+    "checked_exposures": 279,
+    "max_command_delta": 0.0,
+    "terminal_phase": "finished",
+    "seconds": 37.04044723510742,
+    "robot_bus_sha256": "300f155ac30287f30823e4a48703bdfefcb646a41ef56eda98936beaea4c2ec2",
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "samples": [
+    {
+      "t": 14.88,
+      "phase": "carry",
+      "station": "target",
+      "heading_deg": -0.53,
+      "target_deg": 90.0,
+      "turn_deg_per_s": 18.33,
+      "distance_to_dock_m": 1.6,
+      "at_goal": false,
+      "tag_age_s": 0.0
+    },
+    {
+      "t": 16.999,
+      "phase": "carry",
+      "station": "target",
+      "heading_deg": 53.73,
+      "target_deg": 90.0,
+      "turn_deg_per_s": 18.33,
+      "distance_to_dock_m": 1.237,
+      "at_goal": false,
+      "tag_age_s": 0.02
+    },
+    {
+      "t": 19.999,
+      "phase": "carry",
+      "station": "target",
+      "heading_deg": 98.0,
+      "target_deg": 90.0,
+      "turn_deg_per_s": -8.8,
+      "distance_to_dock_m": 0.658,
+      "at_goal": false,
+      "tag_age_s": 0.08
+    },
+    {
+      "t": 21.999,
+      "phase": "carry",
+      "station": "target",
+      "heading_deg": 90.25,
+      "target_deg": 90.0,
+      "turn_deg_per_s": -0.28,
+      "distance_to_dock_m": 0.286,
+      "at_goal": false,
+      "tag_age_s": 0.12
+    },
+    {
+      "t": 23.679,
+      "phase": "carry",
+      "station": "target",
+      "heading_deg": 90.59,
+      "target_deg": 90.0,
+      "turn_deg_per_s": -0.65,
+      "distance_to_dock_m": 0.04,
+      "at_goal": true,
+      "tag_age_s": 0.0
+    }
+  ]
+}

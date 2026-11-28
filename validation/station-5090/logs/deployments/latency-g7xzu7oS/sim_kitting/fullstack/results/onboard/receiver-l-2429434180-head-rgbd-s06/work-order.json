@@ -1,0 +1,17 @@
+{
+  "orders": [
+    {
+      "source": 5,
+      "target": 9,
+      "family": "upper_hatch_finisher",
+      "serial": "part_06"
+    }
+  ],
+  "profile": "head-rgbd",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": true
+  }
+}

@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/onboard-flat-label-f/sim_kitting/fullstack/onboard_qualification.py", line 70, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-flat-label-f/sim_kitting/fullstack/onboard_qualification.py", line 65, in main
+    dump(args.out,dict(passed=True,profiles=evidence,source_hashes=fingerprints(),policy_options=policy_options(),
+                                                                   ^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-flat-label-f/sim_kitting/fullstack/onboard_trials.py", line 48, in fingerprints
+    return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/r2r/.local/share/reel-to-real/onboard-flat-label-f/sim_kitting/fullstack/onboard_seating.py'

@@ -1,0 +1,3737 @@
+[
+  {
+    "t": 36.92,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.347,
+      1.35
+    ],
+    "est_xy": [
+      -0.343,
+      1.348
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": -0.42,
+    "commanded_twist": [
+      0.011,
+      -0.037,
+      -0.007
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      197,
+      200,
+      198,
+      199,
+      435,
+      343,
+      342,
+      337,
+      338
+    ],
+    "stance_vel": [
+      -0.04,
+      0.06
+    ]
+  },
+  {
+    "t": 37.201,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.33,
+      1.32
+    ],
+    "est_xy": [
+      -0.311,
+      1.322
+    ],
+    "xy_error_m": 0.02,
+    "yaw_error_deg": -0.24,
+    "commanded_twist": [
+      -0.3,
+      0.093,
+      -0.32
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      198,
+      200,
+      199,
+      342,
+      343,
+      344,
+      341
+    ],
+    "stance_vel": [
+      0.07,
+      1.5
+    ]
+  },
+  {
+    "t": 37.601,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.39,
+      1.242
+    ],
+    "est_xy": [
+      -0.373,
+      1.24
+    ],
+    "xy_error_m": 0.017,
+    "yaw_error_deg": -0.86,
+    "commanded_twist": [
+      -0.3,
+      -0.153,
+      -0.32
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      200,
+      199,
+      198,
+      196,
+      343,
+      344
+    ],
+    "stance_vel": [
+      -0.12,
+      0.23
+    ]
+  },
+  {
+    "t": 38.001,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.43,
+      1.149
+    ],
+    "est_xy": [
+      -0.414,
+      1.148
+    ],
+    "xy_error_m": 0.016,
+    "yaw_error_deg": -0.84,
+    "commanded_twist": [
+      -0.237,
+      -0.302,
+      -0.32
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      200,
+      199,
+      198,
+      196,
+      344,
+      343,
+      342
+    ],
+    "stance_vel": [
+      -0.08,
+      -0.1
+    ]
+  },
+  {
+    "t": 38.401,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.451,
+      1.061
+    ],
+    "est_xy": [
+      -0.436,
+      1.058
+    ],
+    "xy_error_m": 0.015,
+    "yaw_error_deg": -0.73,
+    "commanded_twist": [
+      -0.198,
+      -0.28,
+      -0.32
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      200,
+      199,
+      198,
+      197
+    ],
+    "stance_vel": [
+      -0.07,
+      -0.18
+    ]
+  },
+  {
+    "t": 38.801,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.447,
+      0.957
+    ],
+    "est_xy": [
+      -0.434,
+      0.955
+    ],
+    "xy_error_m": 0.014,
+    "yaw_error_deg": -0.65,
+    "commanded_twist": [
+      -0.212,
+      -0.197,
+      -0.32
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      199,
+      198,
+      200,
+      197,
+      196,
+      343
+    ],
+    "stance_vel": [
+      0.02,
+      -0.25
+    ]
+  },
+  {
+    "t": 39.201,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.462,
+      0.855
+    ],
+    "est_xy": [
+      -0.44,
+      0.851
+    ],
+    "xy_error_m": 0.023,
+    "yaw_error_deg": -0.68,
+    "commanded_twist": [
+      -0.231,
+      -0.22,
+      -0.32
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      199,
+      198,
+      197,
+      196
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.25
+    ]
+  },
+  {
+    "t": 39.601,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.482,
+      0.746
+    ],
+    "est_xy": [
+      -0.447,
+      0.729
+    ],
+    "xy_error_m": 0.038,
+    "yaw_error_deg": -0.71,
+    "commanded_twist": [
+      -0.119,
+      -0.166,
+      -0.32
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      198,
+      120,
+      197,
+      196
+    ],
+    "stance_vel": [
+      0.02,
+      -0.31
+    ]
+  },
+  {
+    "t": 40.002,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.51,
+      0.652
+    ],
+    "est_xy": [
+      -0.478,
+      0.65
+    ],
+    "xy_error_m": 0.032,
+    "yaw_error_deg": -0.71,
+    "commanded_twist": [
+      0.027,
+      -0.259,
+      -0.32
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      198,
+      120,
+      197,
+      196
+    ],
+    "stance_vel": [
+      -0.05,
+      -0.22
+    ]
+  },
+  {
+    "t": 40.402,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.5,
+      0.558
+    ],
+    "est_xy": [
+      -0.485,
+      0.564
+    ],
+    "xy_error_m": 0.016,
+    "yaw_error_deg": 0.08,
+    "commanded_twist": [
+      0.118,
+      -0.23,
+      -0.32
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      120,
+      445,
+      196,
+      313,
+      470
+    ],
+    "stance_vel": [
+      -0.0,
+      -0.21
+    ]
+  },
+  {
+    "t": 40.802,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.479,
+      0.466
+    ],
+    "est_xy": [
+      -0.481,
+      0.474
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": 0.11,
+    "commanded_twist": [
+      0.164,
+      -0.063,
+      -0.32
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      109,
+      110,
+      120,
+      445,
+      313,
+      470,
+      440,
+      465
+    ],
+    "stance_vel": [
+      0.01,
+      -0.21
+    ]
+  },
+  {
+    "t": 41.202,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.448,
+      0.389
+    ],
+    "est_xy": [
+      -0.451,
+      0.392
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": 0.5,
+    "commanded_twist": [
+      0.105,
+      0.13,
+      -0.271
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      109,
+      110,
+      108,
+      120,
+      312,
+      313,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.07,
+      -0.21
+    ]
+  },
+  {
+    "t": 41.602,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.423,
+      0.366
+    ],
+    "est_xy": [
+      -0.419,
+      0.367
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 0.21,
+    "commanded_twist": [
+      0.053,
+      0.089,
+      -0.203
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      109,
+      110,
+      108,
+      120,
+      312,
+      309,
+      445,
+      313,
+      460,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.08,
+      -0.07
+    ]
+  },
+  {
+    "t": 42.002,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.409,
+      0.362
+    ],
+    "est_xy": [
+      -0.411,
+      0.361
+    ],
+    "xy_error_m": 0.001,
+    "yaw_error_deg": 0.08,
+    "commanded_twist": [
+      0.062,
+      0.091,
+      -0.104
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      109,
+      110,
+      108,
+      120,
+      309,
+      312,
+      314,
+      313,
+      470,
+      460,
+      445
+    ],
+    "stance_vel": [
+      0.05,
+      -0.04
+    ]
+  },
+  {
+    "t": 42.403,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.403,
+      0.372
+    ],
+    "est_xy": [
+      -0.402,
+      0.371
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.05,
+    "commanded_twist": [
+      0.069,
+      0.039,
+      -0.081
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      109,
+      110,
+      108,
+      120,
+      309,
+      445,
+      312,
+      313,
+      314,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.03,
+      0.03
+    ]
+  },
+  {
+    "t": 42.803,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.396,
+      0.37
+    ],
+    "est_xy": [
+      -0.393,
+      0.371
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.2,
+    "commanded_twist": [
+      0.058,
+      0.087,
+      -0.024
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      308,
+      309,
+      313,
+      312,
+      470,
+      460
+    ],
+    "stance_vel": [
+      0.03,
+      -0.02
+    ]
+  },
+  {
+    "t": 43.203,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.388,
+      0.378
+    ],
+    "est_xy": [
+      -0.385,
+      0.378
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.16,
+    "commanded_twist": [
+      0.06,
+      0.054,
+      -0.02
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      120,
+      445,
+      308,
+      314,
+      313,
+      309,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.03,
+      0.02
+    ]
+  },
+  {
+    "t": 43.603,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.379,
+      0.379
+    ],
+    "est_xy": [
+      -0.379,
+      0.377
+    ],
+    "xy_error_m": 0.001,
+    "yaw_error_deg": 0.19,
+    "commanded_twist": [
+      0.058,
+      0.095,
+      0.014
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      445,
+      308,
+      314,
+      309,
+      307,
+      313,
+      470,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.02,
+      -0.01
+    ]
+  },
+  {
+    "t": 44.003,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.37,
+      0.393
+    ],
+    "est_xy": [
+      -0.365,
+      0.393
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 0.09,
+    "commanded_twist": [
+      0.041,
+      0.033,
+      0.007
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      308,
+      309,
+      307,
+      445,
+      314,
+      312,
+      313,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      0.04
+    ]
+  },
+  {
+    "t": 44.403,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.362,
+      0.395
+    ],
+    "est_xy": [
+      -0.36,
+      0.393
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.13,
+    "commanded_twist": [
+      0.039,
+      0.083,
+      0.03
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      309,
+      445,
+      308,
+      314,
+      313,
+      307,
+      470,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.03,
+      -0.01
+    ]
+  },
+  {
+    "t": 44.804,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.353,
+      0.408
+    ],
+    "est_xy": [
+      -0.348,
+      0.407
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": 0.03,
+    "commanded_twist": [
+      0.187,
+      0.034,
+      0.018
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      108,
+      110,
+      109,
+      309,
+      308,
+      445,
+      314,
+      307,
+      312,
+      313,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      0.04
+    ]
+  },
+  {
+    "t": 45.204,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.317,
+      0.409
+    ],
+    "est_xy": [
+      -0.315,
+      0.405
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": 0.08,
+    "commanded_twist": [
+      0.103,
+      0.084,
+      0.046
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      309,
+      445,
+      314,
+      313,
+      307,
+      470,
+      312,
+      460,
+      440,
+      465
+    ],
+    "stance_vel": [
+      0.09,
+      -0.02
+    ]
+  },
+  {
+    "t": 45.604,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.284,
+      0.422
+    ],
+    "est_xy": [
+      -0.28,
+      0.419
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 0.02,
+    "commanded_twist": [
+      0.067,
+      0.019,
+      0.03
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      309,
+      308,
+      445,
+      314,
+      313,
+      307,
+      470,
+      460,
+      440,
+      312,
+      465
+    ],
+    "stance_vel": [
+      0.09,
+      0.04
+    ]
+  },
+  {
+    "t": 46.004,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.263,
+      0.422
+    ],
+    "est_xy": [
+      -0.261,
+      0.418
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": 0.06,
+    "commanded_twist": [
+      0.058,
+      0.066,
+      0.045
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      309,
+      308,
+      445,
+      314,
+      313,
+      440,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.07,
+      -0.02
+    ]
+  },
+  {
+    "t": 46.404,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.246,
+      0.439
+    ],
+    "est_xy": [
+      -0.242,
+      0.435
+    ],
+    "xy_error_m": 0.006,
+    "yaw_error_deg": -0.08,
+    "commanded_twist": [
+      0.046,
+      -0.001,
+      0.025
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      109,
+      108,
+      110,
+      309,
+      308,
+      445,
+      314,
+      313,
+      470,
+      460,
+      307,
+      440,
+      465
+    ],
+    "stance_vel": [
+      0.06,
+      0.04
+    ]
+  },
+  {
+    "t": 46.504,
+    "phase": "reach_pre",
+    "truth_xy": [
+      -0.244,
+      0.448
+    ],
+    "est_xy": [
+      -0.243,
+      0.447
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": -0.36,
+    "commanded_twist": [
+      0.067,
+      -0.037,
+      0.022
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      308,
+      445,
+      314,
+      313,
+      309,
+      440,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      0.06
+    ]
+  },
+  {
+    "t": 46.804,
+    "phase": "reach_pre",
+    "truth_xy": [
+      -0.244,
+      0.422
+    ],
+    "est_xy": [
+      -0.24,
+      0.417
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -0.6,
+    "commanded_twist": [
+      0.061,
+      0.111,
+      0.07
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      309,
+      314,
+      445,
+      470
+    ],
+    "stance_vel": [
+      0.03,
+      -0.06
+    ]
+  },
+  {
+    "t": 47.205,
+    "phase": "reach_pre",
+    "truth_xy": [
+      -0.247,
+      0.467
+    ],
+    "est_xy": [
+      -0.234,
+      0.453
+    ],
+    "xy_error_m": 0.019,
+    "yaw_error_deg": -0.39,
+    "commanded_twist": [
+      0.075,
+      -0.051,
+      0.06
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      309,
+      445,
+      314,
+      440,
+      308,
+      470
+    ],
+    "stance_vel": [
+      0.02,
+      0.08
+    ]
+  },
+  {
+    "t": 47.605,
+    "phase": "reach_pre",
+    "truth_xy": [
+      -0.22,
+      0.482
+    ],
+    "est_xy": [
+      -0.217,
+      0.476
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -0.39,
+    "commanded_twist": [
+      0.021,
+      -0.049,
+      0.023
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      109,
+      309,
+      308,
+      445,
+      314,
+      313,
+      440,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.06,
+      0.02
+    ]
+  },
+  {
+    "t": 47.965,
+    "phase": "enter",
+    "truth_xy": [
+      -0.203,
+      0.497
+    ],
+    "est_xy": [
+      -0.203,
+      0.494
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.12,
+    "commanded_twist": [
+      0.013,
+      -0.109,
+      0.008
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      309,
+      308,
+      445,
+      314,
+      313,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.05,
+      0.06
+    ]
+  },
+  {
+    "t": 48.005,
+    "phase": "enter",
+    "truth_xy": [
+      -0.203,
+      0.504
+    ],
+    "est_xy": [
+      -0.201,
+      0.501
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.12,
+    "commanded_twist": [
+      0.012,
+      -0.13,
+      0.002
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      309,
+      308,
+      445,
+      314,
+      313,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      0.07
+    ]
+  },
+  {
+    "t": 48.405,
+    "phase": "enter",
+    "truth_xy": [
+      -0.208,
+      0.493
+    ],
+    "est_xy": [
+      -0.203,
+      0.485
+    ],
+    "xy_error_m": 0.01,
+    "yaw_error_deg": -0.34,
+    "commanded_twist": [
+      0.077,
+      -0.013,
+      0.017
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      109,
+      309,
+      308,
+      445,
+      314,
+      313,
+      440,
+      465,
+      470
+    ],
+    "stance_vel": [
+      0.01,
+      -0.05
+    ]
+  },
+  {
+    "t": 48.805,
+    "phase": "enter",
+    "truth_xy": [
+      -0.19,
+      0.494
+    ],
+    "est_xy": [
+      -0.187,
+      0.49
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": -0.43,
+    "commanded_twist": [
+      0.124,
+      -0.082,
+      -0.012
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      309,
+      308,
+      314,
+      445,
+      313,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      0.02
+    ]
+  },
+  {
+    "t": 49.205,
+    "phase": "enter",
+    "truth_xy": [
+      -0.161,
+      0.485
+    ],
+    "est_xy": [
+      -0.157,
+      0.477
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": -0.47,
+    "commanded_twist": [
+      0.157,
+      -0.005,
+      0.009
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      309,
+      308,
+      314,
+      445,
+      313,
+      470,
+      446,
+      465
+    ],
+    "stance_vel": [
+      0.08,
+      -0.05
+    ]
+  },
+  {
+    "t": 49.606,
+    "phase": "enter",
+    "truth_xy": [
+      -0.112,
+      0.488
+    ],
+    "est_xy": [
+      -0.105,
+      0.483
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": -0.5,
+    "commanded_twist": [
+      0.135,
+      -0.075,
+      -0.01
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      309,
+      308,
+      314,
+      445,
+      313,
+      470,
+      446
+    ],
+    "stance_vel": [
+      0.12,
+      0.02
+    ]
+  },
+  {
+    "t": 50.006,
+    "phase": "enter",
+    "truth_xy": [
+      -0.072,
+      0.505
+    ],
+    "est_xy": [
+      -0.069,
+      0.502
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.12,
+    "commanded_twist": [
+      0.133,
+      -0.11,
+      -0.038
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      303,
+      309,
+      308,
+      314,
+      313,
+      445,
+      440,
+      446,
+      465,
+      470
+    ],
+    "stance_vel": [
+      0.1,
+      0.02
+    ]
+  },
+  {
+    "t": 50.406,
+    "phase": "enter",
+    "truth_xy": [
+      -0.074,
+      0.562
+    ],
+    "est_xy": [
+      -0.073,
+      0.557
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": -0.14,
+    "commanded_twist": [
+      0.19,
+      -0.304,
+      -0.103
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      303,
+      309,
+      308,
+      445,
+      313,
+      314,
+      465,
+      470
+    ],
+    "stance_vel": [
+      0.02,
+      0.14
+    ]
+  },
+  {
+    "t": 50.806,
+    "phase": "enter",
+    "truth_xy": [
+      -0.041,
+      0.579
+    ],
+    "est_xy": [
+      -0.036,
+      0.575
+    ],
+    "xy_error_m": 0.006,
+    "yaw_error_deg": -0.37,
+    "commanded_twist": [
+      0.109,
+      -0.263,
+      -0.05
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      445,
+      314,
+      443,
+      470
+    ],
+    "stance_vel": [
+      0.08,
+      0.04
+    ]
+  },
+  {
+    "t": 51.206,
+    "phase": "enter",
+    "truth_xy": [
+      -0.066,
+      0.59
+    ],
+    "est_xy": [
+      -0.06,
+      0.588
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -0.52,
+    "commanded_twist": [
+      0.231,
+      -0.303,
+      -0.027
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      309,
+      445,
+      314,
+      440,
+      303,
+      446,
+      443,
+      465,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      0.05
+    ]
+  },
+  {
+    "t": 51.606,
+    "phase": "enter",
+    "truth_xy": [
+      -0.046,
+      0.531
+    ],
+    "est_xy": [
+      -0.042,
+      0.531
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": -0.21,
+    "commanded_twist": [
+      0.178,
+      -0.091,
+      0.056
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      304,
+      309,
+      303,
+      308,
+      445,
+      314,
+      313,
+      440,
+      470,
+      444
+    ],
+    "stance_vel": [
+      0.03,
+      -0.12
+    ]
+  },
+  {
+    "t": 52.006,
+    "phase": "enter",
+    "truth_xy": [
+      -0.054,
+      0.523
+    ],
+    "est_xy": [
+      -0.052,
+      0.523
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": -0.09,
+    "commanded_twist": [
+      0.225,
+      -0.16,
+      0.038
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      303,
+      309,
+      308,
+      314,
+      304,
+      313,
+      445,
+      446,
+      465,
+      470
+    ],
+    "stance_vel": [
+      0.01,
+      -0.02
+    ]
+  },
+  {
+    "t": 52.407,
+    "phase": "enter",
+    "truth_xy": [
+      -0.048,
+      0.512
+    ],
+    "est_xy": [
+      -0.046,
+      0.511
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.21,
+    "commanded_twist": [
+      0.222,
+      -0.126,
+      0.092
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      303,
+      309,
+      314,
+      308,
+      445,
+      313,
+      440,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.01,
+      -0.04
+    ]
+  },
+  {
+    "t": 52.807,
+    "phase": "enter",
+    "truth_xy": [
+      -0.055,
+      0.52
+    ],
+    "est_xy": [
+      -0.053,
+      0.522
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.15,
+    "commanded_twist": [
+      0.25,
+      -0.205,
+      0.064
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      309,
+      303,
+      308,
+      314,
+      304,
+      313,
+      445,
+      446,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.0,
+      0.03
+    ]
+  },
+  {
+    "t": 53.207,
+    "phase": "enter",
+    "truth_xy": [
+      -0.049,
+      0.502
+    ],
+    "est_xy": [
+      -0.045,
+      0.499
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.06,
+    "commanded_twist": [
+      0.232,
+      -0.114,
+      0.111
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      303,
+      309,
+      314,
+      445,
+      308,
+      313,
+      440,
+      470
+    ],
+    "stance_vel": [
+      0.01,
+      -0.05
+    ]
+  },
+  {
+    "t": 53.607,
+    "phase": "enter",
+    "truth_xy": [
+      -0.062,
+      0.509
+    ],
+    "est_xy": [
+      -0.061,
+      0.51
+    ],
+    "xy_error_m": 0.001,
+    "yaw_error_deg": 0.05,
+    "commanded_twist": [
+      0.283,
+      -0.196,
+      0.074
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      309,
+      303,
+      308,
+      445,
+      314,
+      313,
+      440,
+      446,
+      470,
+      465,
+      444
+    ],
+    "stance_vel": [
+      -0.01,
+      0.03
+    ]
+  },
+  {
+    "t": 54.007,
+    "phase": "enter",
+    "truth_xy": [
+      -0.047,
+      0.488
+    ],
+    "est_xy": [
+      -0.044,
+      0.485
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.02,
+    "commanded_twist": [
+      0.227,
+      -0.091,
+      0.143
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      303,
+      309,
+      308,
+      314,
+      313,
+      445,
+      440,
+      470
+    ],
+    "stance_vel": [
+      0.02,
+      -0.06
+    ]
+  },
+  {
+    "t": 54.407,
+    "phase": "enter",
+    "truth_xy": [
+      -0.082,
+      0.503
+    ],
+    "est_xy": [
+      -0.08,
+      0.502
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": -0.09,
+    "commanded_twist": [
+      0.3,
+      -0.184,
+      0.116
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      470,
+      446,
+      465
+    ],
+    "stance_vel": [
+      -0.05,
+      0.04
+    ]
+  },
+  {
+    "t": 54.808,
+    "phase": "enter",
+    "truth_xy": [
+      -0.058,
+      0.477
+    ],
+    "est_xy": [
+      -0.057,
+      0.475
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.18,
+    "commanded_twist": [
+      0.236,
+      -0.068,
+      0.165
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      309,
+      303,
+      308,
+      314,
+      313,
+      445,
+      470,
+      440
+    ],
+    "stance_vel": [
+      0.03,
+      -0.07
+    ]
+  },
+  {
+    "t": 55.208,
+    "phase": "enter",
+    "truth_xy": [
+      -0.095,
+      0.491
+    ],
+    "est_xy": [
+      -0.094,
+      0.493
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.2,
+    "commanded_twist": [
+      0.3,
+      -0.175,
+      0.123
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      470,
+      446,
+      465
+    ],
+    "stance_vel": [
+      -0.05,
+      0.04
+    ]
+  },
+  {
+    "t": 55.608,
+    "phase": "enter",
+    "truth_xy": [
+      -0.069,
+      0.467
+    ],
+    "est_xy": [
+      -0.068,
+      0.465
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.62,
+    "commanded_twist": [
+      0.242,
+      -0.049,
+      0.172
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      440,
+      441,
+      470,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      -0.07
+    ]
+  },
+  {
+    "t": 56.008,
+    "phase": "enter",
+    "truth_xy": [
+      -0.102,
+      0.468
+    ],
+    "est_xy": [
+      -0.1,
+      0.47
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.25,
+    "commanded_twist": [
+      0.3,
+      -0.112,
+      0.135
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      445,
+      313,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.04,
+      0.01
+    ]
+  },
+  {
+    "t": 56.408,
+    "phase": "enter",
+    "truth_xy": [
+      -0.077,
+      0.446
+    ],
+    "est_xy": [
+      -0.075,
+      0.445
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.55,
+    "commanded_twist": [
+      0.247,
+      -0.015,
+      0.18
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      308,
+      314,
+      313,
+      445,
+      470,
+      446,
+      441,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      -0.07
+    ]
+  },
+  {
+    "t": 56.808,
+    "phase": "enter",
+    "truth_xy": [
+      -0.109,
+      0.447
+    ],
+    "est_xy": [
+      -0.108,
+      0.449
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.42,
+    "commanded_twist": [
+      0.3,
+      -0.08,
+      0.129
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      470,
+      446,
+      465
+    ],
+    "stance_vel": [
+      -0.04,
+      0.01
+    ]
+  },
+  {
+    "t": 57.209,
+    "phase": "enter",
+    "truth_xy": [
+      -0.084,
+      0.421
+    ],
+    "est_xy": [
+      -0.085,
+      0.422
+    ],
+    "xy_error_m": 0.001,
+    "yaw_error_deg": 0.47,
+    "commanded_twist": [
+      0.265,
+      0.031,
+      0.178
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      308,
+      314,
+      313,
+      445,
+      446,
+      470,
+      441,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.04,
+      -0.08
+    ]
+  },
+  {
+    "t": 57.609,
+    "phase": "enter",
+    "truth_xy": [
+      -0.097,
+      0.421
+    ],
+    "est_xy": [
+      -0.095,
+      0.418
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.35,
+    "commanded_twist": [
+      0.3,
+      -0.021,
+      0.108
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      308,
+      309,
+      314,
+      313,
+      445,
+      470,
+      446,
+      465
+    ],
+    "stance_vel": [
+      0.0,
+      -0.01
+    ]
+  },
+  {
+    "t": 58.009,
+    "phase": "enter",
+    "truth_xy": [
+      -0.093,
+      0.417
+    ],
+    "est_xy": [
+      -0.089,
+      0.412
+    ],
+    "xy_error_m": 0.006,
+    "yaw_error_deg": 0.49,
+    "commanded_twist": [
+      0.3,
+      0.021,
+      0.155
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      303,
+      309,
+      308,
+      314,
+      313,
+      445,
+      470,
+      460,
+      446,
+      465,
+      441
+    ],
+    "stance_vel": [
+      0.01,
+      -0.04
+    ]
+  },
+  {
+    "t": 58.409,
+    "phase": "enter",
+    "truth_xy": [
+      -0.181,
+      0.424
+    ],
+    "est_xy": [
+      -0.18,
+      0.423
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": -0.22,
+    "commanded_twist": [
+      0.3,
+      -0.034,
+      0.119
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      314,
+      445,
+      309,
+      313,
+      308,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.18,
+      0.02
+    ]
+  },
+  {
+    "t": 58.809,
+    "phase": "enter",
+    "truth_xy": [
+      -0.204,
+      0.429
+    ],
+    "est_xy": [
+      -0.197,
+      0.424
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": 0.07,
+    "commanded_twist": [
+      0.3,
+      -0.005,
+      0.099
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      308,
+      314,
+      445,
+      313,
+      309,
+      440,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.04,
+      -0.03
+    ]
+  },
+  {
+    "t": 59.209,
+    "phase": "enter",
+    "truth_xy": [
+      -0.145,
+      0.432
+    ],
+    "est_xy": [
+      -0.142,
+      0.432
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 0.08,
+    "commanded_twist": [
+      0.3,
+      -0.069,
+      0.036
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      308,
+      314,
+      445,
+      309,
+      313,
+      470,
+      460,
+      446,
+      465
+    ],
+    "stance_vel": [
+      0.1,
+      0.03
+    ]
+  },
+  {
+    "t": 59.61,
+    "phase": "enter",
+    "truth_xy": [
+      -0.069,
+      0.419
+    ],
+    "est_xy": [
+      -0.068,
+      0.419
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.22,
+    "commanded_twist": [
+      0.143,
+      0.019,
+      0.028
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      308,
+      309,
+      314,
+      445,
+      313,
+      470,
+      446
+    ],
+    "stance_vel": [
+      0.18,
+      -0.05
+    ]
+  },
+  {
+    "t": 60.01,
+    "phase": "enter",
+    "truth_xy": [
+      -0.048,
+      0.474
+    ],
+    "est_xy": [
+      -0.05,
+      0.475
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 0.39,
+    "commanded_twist": [
+      0.178,
+      -0.195,
+      -0.002
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      309,
+      110,
+      445,
+      314,
+      447
+    ],
+    "stance_vel": [
+      0.08,
+      0.11
+    ]
+  },
+  {
+    "t": 60.41,
+    "phase": "enter",
+    "truth_xy": [
+      -0.088,
+      0.468
+    ],
+    "est_xy": [
+      -0.075,
+      0.468
+    ],
+    "xy_error_m": 0.013,
+    "yaw_error_deg": -0.19,
+    "commanded_twist": [
+      0.3,
+      -0.075,
+      0.113
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      441,
+      446,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.04,
+      -0.02
+    ]
+  },
+  {
+    "t": 60.81,
+    "phase": "enter",
+    "truth_xy": [
+      -0.124,
+      0.455
+    ],
+    "est_xy": [
+      -0.121,
+      0.454
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.07,
+    "commanded_twist": [
+      0.3,
+      -0.074,
+      0.045
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      308,
+      314,
+      313,
+      309,
+      445,
+      440,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.08,
+      -0.01
+    ]
+  },
+  {
+    "t": 61.21,
+    "phase": "enter",
+    "truth_xy": [
+      -0.078,
+      0.411
+    ],
+    "est_xy": [
+      -0.083,
+      0.411
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 0.3,
+    "commanded_twist": [
+      0.255,
+      0.071,
+      0.061
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      309,
+      308,
+      314,
+      313,
+      445,
+      470,
+      446
+    ],
+    "stance_vel": [
+      0.06,
+      -0.1
+    ]
+  },
+  {
+    "t": 61.61,
+    "phase": "enter",
+    "truth_xy": [
+      -0.017,
+      0.488
+    ],
+    "est_xy": [
+      -0.031,
+      0.483
+    ],
+    "xy_error_m": 0.015,
+    "yaw_error_deg": 0.71,
+    "commanded_twist": [
+      0.1,
+      -0.223,
+      -0.106
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      110,
+      120,
+      445,
+      314,
+      447
+    ],
+    "stance_vel": [
+      0.13,
+      0.15
+    ]
+  },
+  {
+    "t": 61.63,
+    "phase": "reach",
+    "truth_xy": [
+      -0.013,
+      0.494
+    ],
+    "est_xy": [
+      -0.021,
+      0.49
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": 0.48,
+    "commanded_twist": [
+      0.059,
+      -0.235,
+      -0.119
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      309,
+      445
+    ],
+    "stance_vel": [
+      0.15,
+      0.16
+    ]
+  },
+  {
+    "t": 62.011,
+    "phase": "reach",
+    "truth_xy": [
+      -0.082,
+      0.723
+    ],
+    "est_xy": [
+      -0.064,
+      0.68
+    ],
+    "xy_error_m": 0.047,
+    "yaw_error_deg": 1.02,
+    "commanded_twist": [
+      0.211,
+      -0.32,
+      -0.191
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      309,
+      314,
+      445,
+      446,
+      470
+    ],
+    "stance_vel": [
+      -0.09,
+      0.43
+    ]
+  },
+  {
+    "t": 62.411,
+    "phase": "reach",
+    "truth_xy": [
+      -0.214,
+      0.987
+    ],
+    "est_xy": [
+      -0.214,
+      0.976
+    ],
+    "xy_error_m": 0.011,
+    "yaw_error_deg": 0.05,
+    "commanded_twist": [
+      0.3,
+      -0.32,
+      -0.081
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110
+    ],
+    "stance_vel": [
+      -0.25,
+      0.63
+    ]
+  },
+  {
+    "t": 62.811,
+    "phase": "reach",
+    "truth_xy": [
+      -0.181,
+      0.985
+    ],
+    "est_xy": [
+      -0.181,
+      0.989
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": 0.91,
+    "commanded_twist": [
+      0.3,
+      -0.32,
+      -0.018
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110
+    ],
+    "stance_vel": [
+      0.01,
+      0.12
+    ]
+  },
+  {
+    "t": 63.211,
+    "phase": "reach",
+    "truth_xy": [
+      -0.1,
+      0.886
+    ],
+    "est_xy": [
+      -0.093,
+      0.892
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": 1.16,
+    "commanded_twist": [
+      0.182,
+      -0.269,
+      0.001
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      309,
+      445,
+      314,
+      446,
+      470
+    ],
+    "stance_vel": [
+      0.18,
+      -0.15
+    ]
+  },
+  {
+    "t": 63.291,
+    "phase": "close",
+    "truth_xy": [
+      -0.082,
+      0.858
+    ],
+    "est_xy": [
+      -0.089,
+      0.873
+    ],
+    "xy_error_m": 0.017,
+    "yaw_error_deg": 0.82,
+    "commanded_twist": [
+      0.203,
+      -0.252,
+      0.003
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      309,
+      445,
+      314,
+      446,
+      470
+    ],
+    "stance_vel": [
+      0.15,
+      -0.18
+    ]
+  },
+  {
+    "t": 63.611,
+    "phase": "close",
+    "truth_xy": [
+      -0.029,
+      0.706
+    ],
+    "est_xy": [
+      -0.032,
+      0.706
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": 1.94,
+    "commanded_twist": [
+      0.12,
+      -0.078,
+      0.082
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      309,
+      445,
+      314,
+      470
+    ],
+    "stance_vel": [
+      0.16,
+      -0.41
+    ]
+  },
+  {
+    "t": 64.011,
+    "phase": "close",
+    "truth_xy": [
+      -0.058,
+      0.545
+    ],
+    "est_xy": [
+      -0.038,
+      0.579
+    ],
+    "xy_error_m": 0.039,
+    "yaw_error_deg": 0.74,
+    "commanded_twist": [
+      0.188,
+      -0.042,
+      0.254
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      313,
+      445,
+      446,
+      465,
+      470
+    ],
+    "stance_vel": [
+      0.06,
+      -0.31
+    ]
+  },
+  {
+    "t": 64.411,
+    "phase": "close",
+    "truth_xy": [
+      -0.077,
+      0.393
+    ],
+    "est_xy": [
+      -0.084,
+      0.404
+    ],
+    "xy_error_m": 0.013,
+    "yaw_error_deg": 0.77,
+    "commanded_twist": [
+      0.288,
+      0.293,
+      0.282
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      308,
+      313,
+      470,
+      445,
+      447,
+      465
+    ],
+    "stance_vel": [
+      -0.06,
+      -0.36
+    ]
+  },
+  {
+    "t": 64.551,
+    "phase": "retry_open",
+    "truth_xy": [
+      -0.078,
+      0.387
+    ],
+    "est_xy": [
+      -0.075,
+      0.387
+    ],
+    "xy_error_m": 0.002,
+    "yaw_error_deg": 1.51,
+    "commanded_twist": [
+      0.238,
+      0.246,
+      0.315
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      308,
+      313,
+      470,
+      447,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 64.811,
+    "phase": "retry_open",
+    "truth_xy": [
+      -0.071,
+      0.446
+    ],
+    "est_xy": [
+      -0.06,
+      0.449
+    ],
+    "xy_error_m": 0.011,
+    "yaw_error_deg": 1.17,
+    "commanded_twist": [
+      0.123,
+      0.049,
+      0.32
+    ],
+    "map_hold_age": 0.08,
+    "est_fix_ids": [
+      313,
+      308,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 65.211,
+    "phase": "retry_open",
+    "truth_xy": [
+      -0.107,
+      0.476
+    ],
+    "est_xy": [
+      -0.098,
+      0.47
+    ],
+    "xy_error_m": 0.011,
+    "yaw_error_deg": 0.61,
+    "commanded_twist": [
+      0.19,
+      0.028,
+      0.294
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      303,
+      445,
+      313,
+      308,
+      446,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 65.61,
+    "phase": "retry_open",
+    "truth_xy": [
+      -0.227,
+      0.547
+    ],
+    "est_xy": [
+      -0.225,
+      0.54
+    ],
+    "xy_error_m": 0.008,
+    "yaw_error_deg": -0.5,
+    "commanded_twist": [
+      0.24,
+      -0.037,
+      0.262
+    ],
+    "map_hold_age": 0.04,
+    "est_fix_ids": [
+      110,
+      109,
+      445,
+      309,
+      314,
+      313,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 65.77,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.259,
+      0.576
+    ],
+    "est_xy": [
+      -0.256,
+      0.569
+    ],
+    "xy_error_m": 0.008,
+    "yaw_error_deg": -0.54,
+    "commanded_twist": [
+      0.24,
+      -0.089,
+      0.214
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      445,
+      309,
+      314,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 66.01,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.282,
+      0.594
+    ],
+    "est_xy": [
+      -0.284,
+      0.579
+    ],
+    "xy_error_m": 0.015,
+    "yaw_error_deg": -0.45,
+    "commanded_twist": [
+      0.24,
+      -0.134,
+      0.135
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      445,
+      309,
+      314
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 66.41,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.229,
+      0.627
+    ],
+    "est_xy": [
+      -0.232,
+      0.621
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -1.16,
+    "commanded_twist": [
+      0.24,
+      -0.236,
+      0.074
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      110,
+      445,
+      309,
+      314,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 66.81,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.138,
+      0.61
+    ],
+    "est_xy": [
+      -0.14,
+      0.607
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.51,
+    "commanded_twist": [
+      0.069,
+      -0.237,
+      -0.032
+    ],
+    "map_hold_age": 0.12,
+    "est_fix_ids": [
+      110,
+      309,
+      109,
+      314,
+      445,
+      313,
+      470
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 67.21,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.066,
+      0.583
+    ],
+    "est_xy": [
+      -0.051,
+      0.559
+    ],
+    "xy_error_m": 0.028,
+    "yaw_error_deg": 2.18,
+    "commanded_twist": [
+      -0.138,
+      -0.178,
+      0.128
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      309,
+      308,
+      445,
+      314
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 67.609,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.118,
+      0.545
+    ],
+    "est_xy": [
+      -0.11,
+      0.539
+    ],
+    "xy_error_m": 0.01,
+    "yaw_error_deg": -0.37,
+    "commanded_twist": [
+      -0.107,
+      -0.146,
+      0.149
+    ],
+    "map_hold_age": 0.08,
+    "est_fix_ids": [
+      309,
+      109,
+      445,
+      308,
+      314,
+      313,
+      446,
+      470,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 68.009,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.186,
+      0.49
+    ],
+    "est_xy": [
+      -0.17,
+      0.489
+    ],
+    "xy_error_m": 0.016,
+    "yaw_error_deg": -0.72,
+    "commanded_twist": [
+      -0.032,
+      -0.056,
+      0.115
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      109,
+      110,
+      309,
+      308,
+      108,
+      314,
+      313,
+      445,
+      470,
+      460,
+      446,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 68.409,
+    "phase": "retry_backout",
+    "truth_xy": [
+      -0.248,
+      0.404
+    ],
+    "est_xy": [
+      -0.251,
+      0.404
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.03,
+    "commanded_twist": [
+      0.076,
+      0.089,
+      0.14
+    ],
+    "map_hold_age": 0.04,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      309,
+      308,
+      314,
+      445,
+      313,
+      307,
+      312,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 68.589,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.277,
+      0.377
+    ],
+    "est_xy": [
+      -0.273,
+      0.377
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.06,
+    "commanded_twist": [
+      0.108,
+      0.133,
+      0.117
+    ],
+    "map_hold_age": 0.08,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      309,
+      308,
+      314,
+      313,
+      307,
+      312,
+      445,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.01,
+      -0.27
+    ]
+  },
+  {
+    "t": 68.809,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.31,
+      0.364
+    ],
+    "est_xy": [
+      -0.295,
+      0.366
+    ],
+    "xy_error_m": 0.015,
+    "yaw_error_deg": -0.62,
+    "commanded_twist": [
+      0.3,
+      0.212,
+      0.164
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      309,
+      308,
+      314,
+      313,
+      307,
+      445,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.39,
+      -0.16
+    ]
+  },
+  {
+    "t": 69.208,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.363,
+      0.347
+    ],
+    "est_xy": [
+      -0.37,
+      0.346
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": 0.19,
+    "commanded_twist": [
+      0.3,
+      0.19,
+      0.181
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      309,
+      313,
+      445,
+      307,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.23,
+      -0.07
+    ]
+  },
+  {
+    "t": 69.608,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.374,
+      0.409
+    ],
+    "est_xy": [
+      -0.371,
+      0.402
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -0.22,
+    "commanded_twist": [
+      0.3,
+      -0.053,
+      0.11
+    ],
+    "map_hold_age": 0.12,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      314,
+      309,
+      445,
+      312,
+      313,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.06,
+      0.11
+    ]
+  },
+  {
+    "t": 70.008,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.359,
+      0.417
+    ],
+    "est_xy": [
+      -0.363,
+      0.411
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": -0.33,
+    "commanded_twist": [
+      0.3,
+      0.004,
+      0.151
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      314,
+      445,
+      313,
+      470,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      0.0,
+      0.03
+    ]
+  },
+  {
+    "t": 70.408,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.39,
+      0.411
+    ],
+    "est_xy": [
+      -0.381,
+      0.411
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": -0.21,
+    "commanded_twist": [
+      0.3,
+      0.015,
+      0.118
+    ],
+    "map_hold_age": 0.08,
+    "est_fix_ids": [
+      108,
+      110,
+      109,
+      314,
+      445,
+      313,
+      470,
+      460,
+      312,
+      465
+    ],
+    "stance_vel": [
+      -0.05,
+      0.01
+    ]
+  },
+  {
+    "t": 70.808,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.444,
+      0.39
+    ],
+    "est_xy": [
+      -0.447,
+      0.389
+    ],
+    "xy_error_m": 0.004,
+    "yaw_error_deg": -0.12,
+    "commanded_twist": [
+      0.3,
+      0.11,
+      0.15
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      309,
+      445,
+      470,
+      312,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.13,
+      -0.03
+    ]
+  },
+  {
+    "t": 71.207,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.491,
+      0.409
+    ],
+    "est_xy": [
+      -0.475,
+      0.389
+    ],
+    "xy_error_m": 0.025,
+    "yaw_error_deg": -0.73,
+    "commanded_twist": [
+      0.3,
+      0.062,
+      0.093
+    ],
+    "map_hold_age": 0.04,
+    "est_fix_ids": [
+      108,
+      110,
+      109,
+      445,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.09,
+      0.01
+    ]
+  },
+  {
+    "t": 71.607,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.529,
+      0.407
+    ],
+    "est_xy": [
+      -0.534,
+      0.406
+    ],
+    "xy_error_m": 0.005,
+    "yaw_error_deg": -0.26,
+    "commanded_twist": [
+      0.3,
+      0.061,
+      0.141
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      120,
+      445,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.13,
+      0.02
+    ]
+  },
+  {
+    "t": 72.007,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.586,
+      0.416
+    ],
+    "est_xy": [
+      -0.583,
+      0.416
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": -0.28,
+    "commanded_twist": [
+      0.3,
+      0.019,
+      0.102
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      120,
+      445,
+      470,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.14,
+      0.04
+    ]
+  },
+  {
+    "t": 72.407,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.663,
+      0.407
+    ],
+    "est_xy": [
+      -0.669,
+      0.407
+    ],
+    "xy_error_m": 0.007,
+    "yaw_error_deg": 0.04,
+    "commanded_twist": [
+      0.3,
+      0.111,
+      0.143
+    ],
+    "map_hold_age": 0.12,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      107,
+      120,
+      445,
+      430,
+      465
+    ],
+    "stance_vel": [
+      -0.2,
+      -0.01
+    ]
+  },
+  {
+    "t": 72.807,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.76,
+      0.43
+    ],
+    "est_xy": [
+      -0.748,
+      0.429
+    ],
+    "xy_error_m": 0.013,
+    "yaw_error_deg": -0.29,
+    "commanded_twist": [
+      0.3,
+      0.007,
+      0.103
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      108,
+      109,
+      110,
+      107,
+      120,
+      460,
+      465
+    ],
+    "stance_vel": [
+      -0.21,
+      0.05
+    ]
+  },
+  {
+    "t": 73.206,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -0.89,
+      0.432
+    ],
+    "est_xy": [
+      -0.895,
+      0.412
+    ],
+    "xy_error_m": 0.02,
+    "yaw_error_deg": -0.45,
+    "commanded_twist": [
+      0.3,
+      0.111,
+      0.128
+    ],
+    "map_hold_age": 0.08,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      107,
+      120,
+      465
+    ],
+    "stance_vel": [
+      -0.34,
+      -0.0
+    ]
+  },
+  {
+    "t": 73.606,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -1.076,
+      0.473
+    ],
+    "est_xy": [
+      -1.048,
+      0.469
+    ],
+    "xy_error_m": 0.028,
+    "yaw_error_deg": -0.85,
+    "commanded_twist": [
+      0.3,
+      -0.019,
+      0.143
+    ],
+    "map_hold_age": 0.06,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      107,
+      118,
+      120,
+      465
+    ],
+    "stance_vel": [
+      -0.39,
+      0.1
+    ]
+  },
+  {
+    "t": 74.006,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -1.31,
+      0.509
+    ],
+    "est_xy": [
+      -1.308,
+      0.512
+    ],
+    "xy_error_m": 0.003,
+    "yaw_error_deg": 0.17,
+    "commanded_twist": [
+      0.3,
+      0.123,
+      0.237
+    ],
+    "map_hold_age": 0.04,
+    "est_fix_ids": [
+      110,
+      109,
+      108,
+      107,
+      106,
+      118,
+      120
+    ],
+    "stance_vel": [
+      -0.61,
+      0.12
+    ]
+  },
+  {
+    "t": 74.406,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -1.619,
+      0.623
+    ],
+    "est_xy": [
+      -1.614,
+      0.615
+    ],
+    "xy_error_m": 0.009,
+    "yaw_error_deg": 0.63,
+    "commanded_twist": [
+      0.3,
+      -0.035,
+      0.0
+    ],
+    "map_hold_age": 0.02,
+    "est_fix_ids": [
+      121,
+      118,
+      120
+    ],
+    "stance_vel": [
+      -0.73,
+      0.26
+    ]
+  },
+  {
+    "t": 74.805,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -1.985,
+      0.777
+    ],
+    "est_xy": [
+      -1.966,
+      0.811
+    ],
+    "xy_error_m": 0.04,
+    "yaw_error_deg": 1.79,
+    "commanded_twist": [
+      0.3,
+      -0.07,
+      0.0
+    ],
+    "map_hold_age": 0.0,
+    "est_fix_ids": [
+      121,
+      118
+    ],
+    "stance_vel": [
+      -0.88,
+      0.44
+    ]
+  },
+  {
+    "t": 75.205,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -2.367,
+      0.947
+    ],
+    "est_xy": [
+      -2.356,
+      1.012
+    ],
+    "xy_error_m": 0.066,
+    "yaw_error_deg": 1.25,
+    "commanded_twist": [
+      0.3,
+      0.209,
+      0.0
+    ],
+    "map_hold_age": 0.12,
+    "est_fix_ids": [
+      121
+    ],
+    "stance_vel": [
+      -0.96,
+      0.47
+    ]
+  },
+  {
+    "t": 75.605,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -2.842,
+      1.051
+    ],
+    "est_xy": [
+      -2.828,
+      1.16
+    ],
+    "xy_error_m": 0.11,
+    "yaw_error_deg": 0.17,
+    "commanded_twist": [
+      0.3,
+      0.32,
+      0.0
+    ],
+    "map_hold_age": 0.1,
+    "est_fix_ids": [
+      108
+    ],
+    "stance_vel": [
+      -1.06,
+      0.36
+    ]
+  },
+  {
+    "t": 76.005,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -3.405,
+      1.134
+    ],
+    "est_xy": [
+      -3.195,
+      1.23
+    ],
+    "xy_error_m": 0.231,
+    "yaw_error_deg": -2.53,
+    "commanded_twist": [
+      0.3,
+      0.32,
+      0.0
+    ],
+    "map_hold_age": 0.5,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -0.85,
+      0.16
+    ]
+  },
+  {
+    "t": 76.405,
+    "phase": "walk_to_source",
+    "truth_xy": [
+      -3.951,
+      1.164
+    ],
+    "est_xy": [
+      -3.662,
+      1.287
+    ],
+    "xy_error_m": 0.314,
+    "yaw_error_deg": -3.96,
+    "commanded_twist": [
+      0.3,
+      0.32,
+      0.0
+    ],
+    "map_hold_age": 0.9,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.14
+    ]
+  },
+  {
+    "t": 76.684,
+    "phase": "hold_for_localization",
+    "truth_xy": [
+      -4.341,
+      1.19
+    ],
+    "est_xy": [
+      -3.963,
+      1.273
+    ],
+    "xy_error_m": 0.387,
+    "yaw_error_deg": -5.03,
+    "commanded_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "map_hold_age": 1.179,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.06
+    ]
+  },
+  {
+    "t": 76.804,
+    "phase": "hold_for_localization",
+    "truth_xy": [
+      -4.523,
+      1.182
+    ],
+    "est_xy": [
+      -4.109,
+      1.243
+    ],
+    "xy_error_m": 0.418,
+    "yaw_error_deg": -4.85,
+    "commanded_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "map_hold_age": 1.299,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.06
+    ]
+  },
+  {
+    "t": 77.204,
+    "phase": "hold_for_localization",
+    "truth_xy": [
+      -5.276,
+      1.173
+    ],
+    "est_xy": [
+      -4.561,
+      1.185
+    ],
+    "xy_error_m": 0.715,
+    "yaw_error_deg": -5.27,
+    "commanded_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "map_hold_age": 1.699,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.06
+    ]
+  },
+  {
+    "t": 77.604,
+    "phase": "hold_for_localization",
+    "truth_xy": [
+      -6.099,
+      1.189
+    ],
+    "est_xy": [
+      -5.116,
+      1.152
+    ],
+    "xy_error_m": 0.984,
+    "yaw_error_deg": -7.89,
+    "commanded_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "map_hold_age": 2.099,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.06
+    ]
+  },
+  {
+    "t": 77.704,
+    "phase": "head_localization_lost",
+    "truth_xy": [
+      -6.33,
+      1.223
+    ],
+    "est_xy": [
+      -5.302,
+      1.207
+    ],
+    "xy_error_m": 1.028,
+    "yaw_error_deg": -7.97,
+    "commanded_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "map_hold_age": 2.199,
+    "est_fix_ids": [],
+    "stance_vel": [
+      -1.09,
+      0.06
+    ]
+  }
+]

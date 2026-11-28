@@ -1,0 +1,1084 @@
+{
+  "display": "Of 10 completed 15-part experiments on the RTX 5090, 0 filled every requested cell. The longest accepted sequence on that GPU was 1.",
+  "scope": "Two perpendicular compact racks. Development batches using different control and fixture revisions. No pooled estimate of industrial reliability.",
+  "film_caption": "Recorded on the two-rack fixture. The final frame shows the measured outcome.",
+  "runs": [
+    {
+      "run": "idle-stock-250hz-hybrid-seed0-15",
+      "source": "results/compact-cuda/idle-stock-250hz-hybrid-seed0-15/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 1,
+      "complete": false,
+      "stop": "dropped",
+      "drop_count": 1,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.2
+      ],
+      "elapsed_sim_s": 82.221,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.741,
+          "edge_tilt_deg": 0.089,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 539,
+      "physics_steps": 20555,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "1fde1eac6b74249e4590f354cf878f3281a5895219eaf7e81946ab00ce865b33"
+    },
+    {
+      "run": "idle-stock-250hz-hybrid-seed0-single",
+      "source": "results/compact-cuda/idle-stock-250hz-hybrid-seed0-single/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 1,
+      "pending": 0,
+      "in_correct_cells": 1,
+      "complete": true,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 0,
+      "accepted_cycle_s": [
+        35.9
+      ],
+      "elapsed_sim_s": 35.9,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.932,
+          "edge_tilt_deg": 0.089,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 225,
+      "physics_steps": 8975,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "0c5a3f0a4fc6a60bb46ae55ec92b4f177c3bfd8b9d82b96bfb50e146a260e866"
+    },
+    {
+      "run": "initial-sonic-seed0-15",
+      "source": "results/compact-cuda/initial-sonic-seed0-15/summary.json",
+      "gait": "sonic",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "localization_lost",
+      "drop_count": 0,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 18.28,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 78,
+      "physics_steps": 9140,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "ec7019da52f096b6aafdb441fe216c4642d6df37e79671b5dc894e845c6cd9f7"
+    },
+    {
+      "run": "initial-unitree-seed0-15",
+      "source": "results/compact-cuda/initial-unitree-seed0-15/summary.json",
+      "gait": "unitree",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "localization_lost",
+      "drop_count": 0,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 13.659,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 51,
+      "physics_steps": 6830,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "b1a8e34ae80e3af7be93d353c88dd9514853ffa3f93017bad5075f37dd98cc94"
+    },
+    {
+      "run": "joint-roll-hybrid-hatch-first-seed1-3",
+      "source": "results/compact-cuda/joint-roll-hybrid-hatch-first-seed1-3/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 1,
+      "requested": 3,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 2,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "load_lost",
+      "drop_count": 0,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 24.903,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": [],
+      "left_contact_steps": 0,
+      "tag_fixes": 122,
+      "physics_steps": 12450,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "d3f7aa1cb7ebeb61cb9691c6d69d0c8c206af89165da0ab21c8a7fb89a0322c2"
+    },
+    {
+      "run": "joint-roll-hybrid-seed0-15",
+      "source": "results/compact-cuda/joint-roll-hybrid-seed0-15/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        36.1
+      ],
+      "elapsed_sim_s": 82.778,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        },
+        {
+          "cell": 9,
+          "unit": "part_09",
+          "edge_on_error_deg": 24.7
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.74,
+          "edge_tilt_deg": 0.091,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 28.066,
+          "edge_tilt_deg": 24.693,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 525,
+      "physics_steps": 41400,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "fbc949b6f039626823eb4a16d3316676a1757851e7510ebac4609a0b5d0e5c04"
+    },
+    {
+      "run": "joint-roll-hybrid-seed2-3",
+      "source": "results/compact-cuda/joint-roll-hybrid-seed2-3/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 2,
+      "requested": 3,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 1,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.18
+      ],
+      "elapsed_sim_s": 81.998,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        },
+        {
+          "cell": 9,
+          "unit": "part_09",
+          "edge_on_error_deg": 24.6
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.747,
+          "edge_tilt_deg": 0.092,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 28.018,
+          "edge_tilt_deg": 24.587,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 520,
+      "physics_steps": 41010,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "138ba76ae7f1fbaf8502b0dcc61185accc34e52cd8048e91ff2ce643c7134ed2"
+    },
+    {
+      "run": "joint-roll-unitree-seed0-15",
+      "source": "results/compact-cuda/joint-roll-unitree-seed0-15/summary.json",
+      "gait": "unitree",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.34
+      ],
+      "elapsed_sim_s": 80.119,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        },
+        {
+          "cell": 9,
+          "unit": "part_09",
+          "edge_on_error_deg": 0.0
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.748,
+          "edge_tilt_deg": 0.09,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 92.351,
+          "edge_tilt_deg": 0.041,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 512,
+      "physics_steps": 40070,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "4121b86e4a91cca95adbf9be5ce6ac299057b7d78c045787746e2a830bad48e3"
+    },
+    {
+      "run": "markers-sonic-seed1-15",
+      "source": "results/compact-cuda/markers-sonic-seed1-15/summary.json",
+      "gait": "sonic",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 1,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 49.216,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 282,
+      "physics_steps": 24610,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "69ef792475df44f1cf2e42a51817baa7be47445fd6fe517ac84f659608abd07d"
+    },
+    {
+      "run": "markers-unitree-seed1-15",
+      "source": "results/compact-cuda/markers-unitree-seed1-15/summary.json",
+      "gait": "unitree",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 1,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "orientation_not_reached",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 32.785,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 221,
+      "physics_steps": 16390,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "b6ee9381dcc70f5f6230d76fd9216c4c91afdb473915257b4d88b5beb76844df"
+    },
+    {
+      "run": "pocket-hybrid-seed0-15",
+      "source": "results/compact-cuda/pocket-hybrid-seed0-15/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 1,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        37.54
+      ],
+      "elapsed_sim_s": 81.498,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 12.745,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 511,
+      "physics_steps": 40760,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "38e223cf4f7cccd22ff951c60b71d749ba226c92818c4fbcc5b0db8a6968bfc9"
+    },
+    {
+      "run": "rails-sonic-seed0-15",
+      "source": "results/compact-cuda/rails-sonic-seed0-15/summary.json",
+      "gait": "sonic",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "source_part_not_visible",
+      "drop_count": 0,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 19.561,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 116,
+      "physics_steps": 9780,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "e84f2397cb65175c3d85dbf5e68d200d4ae353d6d06584b593429a5ad63d48f7"
+    },
+    {
+      "run": "rails-unitree-seed0-15",
+      "source": "results/compact-cuda/rails-unitree-seed0-15/summary.json",
+      "gait": "unitree",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 14,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "orientation_unobserved",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 26.844,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 180,
+      "physics_steps": 13420,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "f7cd3ad1c1553c4b8f4306277605fccc48499463d52a2f8d9da4617c424d5863"
+    },
+    {
+      "run": "optical-upright-before-guides-seed0",
+      "source": "results/compact-native/optical-upright-before-guides-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 3,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 1,
+      "in_correct_cells": 1,
+      "complete": false,
+      "stop": "lift_not_verified",
+      "drop_count": 0,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        36.54
+      ],
+      "elapsed_sim_s": 70.06,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.0
+        }
+      ],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 487,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "8002f59fd2169d28752151fc666192f0356325e328211647f891164b5c80c7d7"
+    },
+    {
+      "run": "b-pillar-v-channel-seed0",
+      "source": "results/compact-native-runs/b-pillar-v-channel-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 1,
+      "pending": 0,
+      "in_correct_cells": 1,
+      "complete": true,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 0,
+      "accepted_cycle_s": [
+        35.34
+      ],
+      "elapsed_sim_s": 35.34,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 17.477,
+          "edge_tilt_deg": 0.05,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 242,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "0b1671f103fafc529feb01ef3fd2bae80687aab7ed61f12064f986578c80eaf9"
+    },
+    {
+      "run": "back-door-pitched-grip-seed0",
+      "source": "results/compact-native-runs/back-door-pitched-grip-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 0,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "dropped",
+      "drop_count": 1,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 28.06,
+      "families_placed": [],
+      "end_orientation": null,
+      "final_checks": [],
+      "left_contact_steps": 0,
+      "tag_fixes": 178,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "79321b3d78be5275d8f37963d3d0b44fdf82b5a2238e648c9ecce3f91fc06596"
+    },
+    {
+      "run": "back-door-plain-grip-seed0",
+      "source": "results/compact-native-runs/back-door-plain-grip-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 1,
+      "pending": 0,
+      "in_correct_cells": 1,
+      "complete": true,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 0,
+      "accepted_cycle_s": [
+        36.86
+      ],
+      "elapsed_sim_s": 36.86,
+      "families_placed": [
+        "back_door_finisher"
+      ],
+      "end_orientation": [
+        {
+          "cell": 7,
+          "unit": "part_07",
+          "edge_on_error_deg": 1.9
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_07",
+          "cell": 6,
+          "orientation_error_deg": 2.848,
+          "edge_tilt_deg": 1.866,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 238,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "f95f1cc5441f539c5a75f88bd60d4e4a140143af96c5d5342a6dcf12b2aaea9b"
+    },
+    {
+      "run": "bottom-tier-seed0",
+      "source": "results/compact-native-runs/bottom-tier-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 0,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "dropped",
+      "drop_count": 1,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 23.6,
+      "families_placed": [],
+      "end_orientation": null,
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 164,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "597110d3bc92ae4b024a2f0b3a0f674e19fd5768174e6d814e98e0ed00e0de63"
+    },
+    {
+      "run": "top-tier-seed0",
+      "source": "results/compact-native-runs/top-tier-seed0/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 0,
+      "in_correct_cells": 1,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 42.56,
+      "families_placed": [],
+      "end_orientation": null,
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 239,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "572443cf54f30378e1c3d7ec7d18894f43c3d75b7ab7963839a4559269f901ff"
+    },
+    {
+      "run": "web-channel-seed0-stock15",
+      "source": "results/compact-native-runs/web-channel-seed0-stock15/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 0,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.24
+      ],
+      "elapsed_sim_s": 80.38,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": null,
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.715,
+          "edge_tilt_deg": 0.065,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 28.234,
+          "edge_tilt_deg": 23.406,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 555,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "9025a8aa441f676e4f6823a48bfb5577d6f7d0da07970c76bd402aec3770f297"
+    },
+    {
+      "run": "web-channel-seed13-stock15",
+      "source": "results/compact-native-runs/web-channel-seed13-stock15/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 13,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.32
+      ],
+      "elapsed_sim_s": 80.66,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": null,
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.718,
+          "edge_tilt_deg": 0.072,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 25.21,
+          "edge_tilt_deg": 17.729,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 551,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "a92ab083c5f648e76af3d2f42b09fced5d72352c6a0704fb6d1c7667e65c1f96"
+    },
+    {
+      "run": "web-channel-seed5-stock15",
+      "source": "results/compact-native-runs/web-channel-seed5-stock15/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 5,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 1,
+      "complete": false,
+      "stop": "dropped",
+      "drop_count": 1,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.26
+      ],
+      "elapsed_sim_s": 78.28,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": null,
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 7.715,
+          "edge_tilt_deg": 0.065,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 539,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "a36a1d8b6a8f84931b36a10ad63ffd596c120e19c429876ff19dfbb033782c3d"
+    },
+    {
+      "run": "wider-dock-saddles-seed13-stock15",
+      "source": "results/compact-native-runs/wider-dock-saddles-seed13-stock15/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 13,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.3
+      ],
+      "elapsed_sim_s": 83.88,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": null,
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 1.188,
+          "edge_tilt_deg": 0.309,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 92.789,
+          "edge_tilt_deg": 24.042,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 570,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "563fd96ab8140cfa8ad3b40b0d040ba09acd8ca38ed6a3ac19682af698e4fb8f"
+    },
+    {
+      "run": "wider-dock-saddles-seed5-stock15",
+      "source": "results/compact-native-runs/wider-dock-saddles-seed5-stock15/summary.json",
+      "gait": "unitree",
+      "device": "CPU",
+      "seed": 5,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "pending": 13,
+      "in_correct_cells": 2,
+      "complete": false,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [
+        35.22
+      ],
+      "elapsed_sim_s": 79.7,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": null,
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 1.188,
+          "edge_tilt_deg": 0.309,
+          "sole_occupant": true,
+          "upright": true
+        },
+        {
+          "unit": "part_09",
+          "cell": 8,
+          "orientation_error_deg": 45.775,
+          "edge_tilt_deg": 0.679,
+          "sole_occupant": true,
+          "upright": false
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 541,
+      "physics_steps": null,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "f0b461d1b614cc09c740de6405f2b1ac8c1c528ad5da569db0fcd6cd9d092b71"
+    },
+    {
+      "run": "s08-to-d08",
+      "source": "results/compact-ui/s08-to-d08/summary.json",
+      "gait": "sonic-aisle",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 0,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 1,
+      "pending": 0,
+      "in_correct_cells": 1,
+      "complete": true,
+      "stop": "finished",
+      "drop_count": 0,
+      "explicit_help_requests": 0,
+      "terminal_stops": 0,
+      "accepted_cycle_s": [
+        36.18
+      ],
+      "elapsed_sim_s": 36.183,
+      "families_placed": [
+        "lh_upper_b_pillar"
+      ],
+      "end_orientation": [
+        {
+          "cell": 8,
+          "unit": "part_08",
+          "edge_on_error_deg": 0.1
+        }
+      ],
+      "final_checks": [
+        {
+          "unit": "part_08",
+          "cell": 7,
+          "orientation_error_deg": 1.388,
+          "edge_tilt_deg": 0.055,
+          "sole_occupant": true,
+          "upright": true
+        }
+      ],
+      "left_contact_steps": 0,
+      "tag_fixes": 237,
+      "physics_steps": 18090,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "5b448a77cf9247764aa923dc97b3212007421aceb3a4ca623159c5452389bb9f"
+    },
+    {
+      "run": "sonic-seed5-three",
+      "source": "results/compact-ui/sonic-seed5-three/summary.json",
+      "gait": "sonic",
+      "device": "NVIDIA GeForce RTX 5090",
+      "seed": 5,
+      "requested": 3,
+      "attempted": 1,
+      "accepted": 0,
+      "pending": 2,
+      "in_correct_cells": 0,
+      "complete": false,
+      "stop": "dropped",
+      "drop_count": 1,
+      "explicit_help_requests": 1,
+      "terminal_stops": 1,
+      "accepted_cycle_s": [],
+      "elapsed_sim_s": 41.381,
+      "families_placed": [],
+      "end_orientation": [],
+      "final_checks": null,
+      "left_contact_steps": 0,
+      "tag_fixes": 224,
+      "physics_steps": 20690,
+      "right_hand_only_commanded": true,
+      "physics_resets": 0,
+      "gait_resets": 0,
+      "trajectory_sha256": "9844ace2bed803701c3504ff09375fa34cfc06a3cc816de0fea1a72a237ba4b8"
+    }
+  ],
+  "kpi_notes": {
+    "drops": "Dropped parts / attempted transfers. Unattempted items are listed separately.",
+    "intervention": "Explicit assistance requests are recorded. A terminal stop also requires an operator to restart work. Pause/resume during the UI test is separate.",
+    "cycle_time": "Simulated seconds per accepted transfer. Elapsed_sim_s also includes unsuccessful attempts and travel.",
+    "training": "Zero new teleoperation or human-video episodes in these execution trials. SONIC and Unitree gait weights are pretrained. Engineering trial counts differ from training episodes.",
+    "compute": "RTX 5090 executes Warp physics and Blender rendering. SONIC ONNX inference and control code run on the CPU of the same workstation. Edge-device inference has not been timed."
+  }
+}

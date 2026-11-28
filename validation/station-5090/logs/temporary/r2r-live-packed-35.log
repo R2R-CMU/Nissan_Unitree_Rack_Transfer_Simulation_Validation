@@ -1,0 +1,36 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 11.55 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 3.89 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 2.92 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_b055986d b055986 load on device 'cuda:0' took 7.16 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_d52274dc d52274d load on device 'cuda:0' took 8.47 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 2.98 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_ebb73288 ebb7328 load on device 'cuda:0' took 3.28 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 5.24 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 3.33 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_38fc419a 38fc419 load on device 'cuda:0' took 8.92 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_cc309f91 cc309f9 load on device 'cuda:0' took 3.68 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 6.14 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 8.03 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_05bff091 d3985ae load on device 'cuda:0' took 3.02 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 2.55 ms  (cached)
+Module sim_kitting.fullstack.warp_cycle 2ee5ac1 load on device 'cuda:0' took 5.00 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 6.84 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 1.27 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 3.55 ms  (cached)
+Module solve_init_jaref__locals__kernel_64875419 6487541 load on device 'cuda:0' took 3.65 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 3.11 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_d402ee65 d402ee6 load on device 'cuda:0' took 1.11 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_c2b3a850 1ae6bc0 load on device 'cuda:0' took 105.25 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_52f9fa41 b72c033 load on device 'cuda:0' took 373.73 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b98c7b3c b98c7b3 load on device 'cuda:0' took 1.13 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 3.26 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 1.86 ms  (cached)
+Module sim_kitting.fullstack.warp_backend 3cbe12f load on device 'cuda:0' took 2.64 ms  (cached)
+{"real_time_factor": 0.3158361923698691, "wall_seconds": 4.559279237990268, "durations_ms": {"camera_and_odometry_inclusive": {"mean": 0.6750996805446144, "p50": 0.05815750046167523, "p95": 4.810525604261785}, "policy_inclusive": {"mean": 1.534665166117419, "p50": 0.9052105015143752, "p95": 5.700374651496532}, "host_forward": {"mean": 0.6303334294999432, "p50": 0.6164719961816445, "p95": 0.7964473516040018}, "gpu_force_sample": {"mean": 0.5949525699785833, "p50": 0.5776270045316778, "p95": 0.7530065027822277}, "physics_and_host_observations": {"mean": 59.99988675042308, "p50": 58.58975900628138, "p95": 80.75243160201354}, "host_contact_queries": {"mean": 0.8069066397082578, "p50": 0.7799894956406206, "p95": 1.0423503066704143}, "wall": {"mean": 63.292518666356855, "p50": 61.93899898789823, "p95": 85.84248854967882}, "cuda_graph_on_stream": {"mean": 56.542454189724396, "p50": 55.38078308105469, "p95": 77.18847122192385}}}

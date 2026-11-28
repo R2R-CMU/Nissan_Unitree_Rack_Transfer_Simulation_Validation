@@ -1,0 +1,5995 @@
+{
+  "unmodified_scene": true,
+  "scope": "Static historical gripper interference followed by 900 ms free-part settle without the hand. This is fixture feasibility only.",
+  "model_folder": "sim_kitting/fullstack/results/onboard/receiver-l-1059548187-head-rgb-s03",
+  "clear": 152,
+  "stable": 36,
+  "top": [
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        8.7,
+        17.96,
+        2.86,
+        12.68
+      ],
+      "rest": [
+        {
+          "mm": 45.8,
+          "deg": 11.89,
+          "tilt": 0.03,
+          "speed": 0.0031,
+          "omega": 0.0423,
+          "ok": true
+        },
+        {
+          "mm": 45.82,
+          "deg": 11.9,
+          "tilt": 0.08,
+          "speed": 0.0028,
+          "omega": 0.132,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        8.55,
+        17.84,
+        2.65,
+        11.86
+      ],
+      "rest": [
+        {
+          "mm": 46.21,
+          "deg": 11.86,
+          "tilt": 0.09,
+          "speed": 0.004,
+          "omega": 0.0223,
+          "ok": true
+        },
+        {
+          "mm": 46.27,
+          "deg": 11.98,
+          "tilt": 0.03,
+          "speed": 0.0032,
+          "omega": 0.044,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        8.55,
+        17.84,
+        2.65,
+        12.56
+      ],
+      "rest": [
+        {
+          "mm": 45.13,
+          "deg": 11.65,
+          "tilt": 0.01,
+          "speed": 0.0044,
+          "omega": 0.0227,
+          "ok": true
+        },
+        {
+          "mm": 45.07,
+          "deg": 11.66,
+          "tilt": 0.0,
+          "speed": 0.0024,
+          "omega": 0.1325,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        8.54,
+        17.79,
+        2.65,
+        12.54
+      ],
+      "rest": [
+        {
+          "mm": 45.25,
+          "deg": 11.92,
+          "tilt": 0.01,
+          "speed": 0.0024,
+          "omega": 0.1295,
+          "ok": true
+        },
+        {
+          "mm": 45.41,
+          "deg": 11.9,
+          "tilt": 0.09,
+          "speed": 0.0029,
+          "omega": 0.0328,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        13.54
+      ],
+      "rest": [
+        {
+          "mm": 46.63,
+          "deg": 3.16,
+          "tilt": 0.01,
+          "speed": 0.0059,
+          "omega": 0.0171,
+          "ok": true
+        },
+        {
+          "mm": 46.67,
+          "deg": 3.07,
+          "tilt": 0.07,
+          "speed": 0.0027,
+          "omega": 0.0149,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        3.41,
+        8.17
+      ],
+      "rest": [
+        {
+          "mm": 47.32,
+          "deg": 6.49,
+          "tilt": 0.04,
+          "speed": 0.0069,
+          "omega": 0.0211,
+          "ok": true
+        },
+        {
+          "mm": 46.89,
+          "deg": 7.01,
+          "tilt": 0.01,
+          "speed": 0.0012,
+          "omega": 0.0348,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        3.41,
+        8.17
+      ],
+      "rest": [
+        {
+          "mm": 47.44,
+          "deg": 5.78,
+          "tilt": 0.02,
+          "speed": 0.0058,
+          "omega": 0.0226,
+          "ok": true
+        },
+        {
+          "mm": 47.48,
+          "deg": 5.84,
+          "tilt": 0.04,
+          "speed": 0.0077,
+          "omega": 0.0206,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        16.32,
+        1.51,
+        3.37
+      ],
+      "rest": [
+        {
+          "mm": 47.5,
+          "deg": 0.19,
+          "tilt": 0.14,
+          "speed": 0.0106,
+          "omega": 0.0831,
+          "ok": true
+        },
+        {
+          "mm": 47.55,
+          "deg": 0.16,
+          "tilt": 0.13,
+          "speed": 0.0087,
+          "omega": 0.0488,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 45.76,
+          "deg": 5.79,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0265,
+          "ok": true
+        },
+        {
+          "mm": 45.77,
+          "deg": 5.77,
+          "tilt": 0.07,
+          "speed": 0.0026,
+          "omega": 0.0149,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        7.32,
+        16.44,
+        1.17,
+        8.71
+      ],
+      "rest": [
+        {
+          "mm": 45.48,
+          "deg": 6.01,
+          "tilt": 0.01,
+          "speed": 0.0056,
+          "omega": 0.0274,
+          "ok": true
+        },
+        {
+          "mm": 45.58,
+          "deg": 6.07,
+          "tilt": 0.0,
+          "speed": 0.0061,
+          "omega": 0.024,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        7.32,
+        16.44,
+        1.17,
+        10.71
+      ],
+      "rest": [
+        {
+          "mm": 45.56,
+          "deg": 5.25,
+          "tilt": 0.0,
+          "speed": 0.0012,
+          "omega": 0.0296,
+          "ok": true
+        },
+        {
+          "mm": 45.55,
+          "deg": 5.24,
+          "tilt": 0.01,
+          "speed": 0.0064,
+          "omega": 0.0247,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        6.06
+      ],
+      "rest": [
+        {
+          "mm": 44.59,
+          "deg": 5.7,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1012,
+          "ok": true
+        },
+        {
+          "mm": 44.73,
+          "deg": 5.83,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0265,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        6.06
+      ],
+      "rest": [
+        {
+          "mm": 46.21,
+          "deg": 5.71,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0269,
+          "ok": true
+        },
+        {
+          "mm": 46.33,
+          "deg": 5.83,
+          "tilt": 0.01,
+          "speed": 0.0057,
+          "omega": 0.0233,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        10.72
+      ],
+      "rest": [
+        {
+          "mm": 45.14,
+          "deg": 5.56,
+          "tilt": 0.01,
+          "speed": 0.0047,
+          "omega": 0.0275,
+          "ok": true
+        },
+        {
+          "mm": 45.11,
+          "deg": 5.56,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1017,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        10.72
+      ],
+      "rest": [
+        {
+          "mm": 45.77,
+          "deg": 4.9,
+          "tilt": 0.02,
+          "speed": 0.0039,
+          "omega": 0.0114,
+          "ok": true
+        },
+        {
+          "mm": 45.62,
+          "deg": 4.57,
+          "tilt": 0.01,
+          "speed": 0.0041,
+          "omega": 0.0237,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        17.79,
+        2.51,
+        11.61
+      ],
+      "rest": [
+        {
+          "mm": 48.13,
+          "deg": 0.16,
+          "tilt": 0.07,
+          "speed": 0.0089,
+          "omega": 0.0667,
+          "ok": true
+        },
+        {
+          "mm": 48.15,
+          "deg": 0.08,
+          "tilt": 0.01,
+          "speed": 0.002,
+          "omega": 0.0121,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        5.42,
+        9.5,
+        0.64,
+        1.81
+      ],
+      "rest": [
+        {
+          "mm": 47.41,
+          "deg": 5.64,
+          "tilt": 0.04,
+          "speed": 0.0055,
+          "omega": 0.0947,
+          "ok": true
+        },
+        {
+          "mm": 47.4,
+          "deg": 5.68,
+          "tilt": 0.13,
+          "speed": 0.0072,
+          "omega": 0.0179,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        5.42,
+        9.5,
+        0.64,
+        1.81
+      ],
+      "rest": [
+        {
+          "mm": 48.01,
+          "deg": 5.68,
+          "tilt": 0.03,
+          "speed": 0.0034,
+          "omega": 0.087,
+          "ok": true
+        },
+        {
+          "mm": 47.97,
+          "deg": 5.68,
+          "tilt": 0.13,
+          "speed": 0.0072,
+          "omega": 0.0179,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 42.8,
+          "deg": 11.75,
+          "tilt": 0.02,
+          "speed": 0.0025,
+          "omega": 0.0307,
+          "ok": true
+        },
+        {
+          "mm": 42.76,
+          "deg": 11.64,
+          "tilt": 0.08,
+          "speed": 0.0033,
+          "omega": 0.0419,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 42.49,
+          "deg": 12.16,
+          "tilt": 0.03,
+          "speed": 0.0033,
+          "omega": 0.0264,
+          "ok": true
+        },
+        {
+          "mm": 42.53,
+          "deg": 12.29,
+          "tilt": 0.04,
+          "speed": 0.0029,
+          "omega": 0.0092,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        9.01,
+        17.49,
+        2.73,
+        5.88
+      ],
+      "rest": [
+        {
+          "mm": 48.53,
+          "deg": 0.2,
+          "tilt": 0.17,
+          "speed": 0.0049,
+          "omega": 0.0175,
+          "ok": true
+        },
+        {
+          "mm": 48.57,
+          "deg": 0.17,
+          "tilt": 0.14,
+          "speed": 0.0064,
+          "omega": 0.0351,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        9.01,
+        17.49,
+        2.73,
+        5.88
+      ],
+      "rest": [
+        {
+          "mm": 48.6,
+          "deg": 0.1,
+          "tilt": 0.01,
+          "speed": 0.0049,
+          "omega": 0.0297,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 0.09,
+          "tilt": 0.03,
+          "speed": 0.0079,
+          "omega": 0.0925,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.25,
+        11.07,
+        0.96,
+        4.3
+      ],
+      "rest": [
+        {
+          "mm": 48.58,
+          "deg": 5.81,
+          "tilt": 0.01,
+          "speed": 0.0079,
+          "omega": 0.0301,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 5.83,
+          "tilt": 0.0,
+          "speed": 0.0072,
+          "omega": 0.0818,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 48.96,
+          "deg": 5.78,
+          "tilt": 0.07,
+          "speed": 0.0018,
+          "omega": 0.0883,
+          "ok": true
+        },
+        {
+          "mm": 48.97,
+          "deg": 5.79,
+          "tilt": 0.01,
+          "speed": 0.0039,
+          "omega": 0.009,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        11.55,
+        20.84,
+        5.65,
+        14.39
+      ],
+      "rest": [
+        {
+          "mm": 48.88,
+          "deg": 11.73,
+          "tilt": 0.04,
+          "speed": 0.0073,
+          "omega": 0.0247,
+          "ok": true
+        },
+        {
+          "mm": 49.02,
+          "deg": 11.93,
+          "tilt": 0.0,
+          "speed": 0.004,
+          "omega": 0.0213,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        16.32,
+        1.51,
+        3.37
+      ],
+      "rest": [
+        {
+          "mm": 49.05,
+          "deg": 0.12,
+          "tilt": 0.01,
+          "speed": 0.0035,
+          "omega": 0.0704,
+          "ok": true
+        },
+        {
+          "mm": 49.09,
+          "deg": 0.11,
+          "tilt": 0.02,
+          "speed": 0.0024,
+          "omega": 0.093,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 48.62,
+          "deg": 0.34,
+          "tilt": 0.0,
+          "speed": 0.0017,
+          "omega": 0.0339,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 0.41,
+          "tilt": 0.01,
+          "speed": 0.0037,
+          "omega": 0.0358,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        5.57,
+        14.86,
+        -0.33,
+        9.58
+      ],
+      "rest": [
+        {
+          "mm": 41.5,
+          "deg": 11.08,
+          "tilt": 0.0,
+          "speed": 0.0033,
+          "omega": 0.0103,
+          "ok": true
+        },
+        {
+          "mm": 41.68,
+          "deg": 11.08,
+          "tilt": 0.01,
+          "speed": 0.0014,
+          "omega": 0.0243,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        5.57,
+        14.86,
+        -0.33,
+        9.58
+      ],
+      "rest": [
+        {
+          "mm": 47.54,
+          "deg": 11.78,
+          "tilt": 0.02,
+          "speed": 0.0032,
+          "omega": 0.0291,
+          "ok": true
+        },
+        {
+          "mm": 47.6,
+          "deg": 11.85,
+          "tilt": 0.03,
+          "speed": 0.0035,
+          "omega": 0.0074,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 42.54,
+          "deg": 11.92,
+          "tilt": 0.03,
+          "speed": 0.0035,
+          "omega": 0.0235,
+          "ok": true
+        },
+        {
+          "mm": 42.23,
+          "deg": 11.24,
+          "tilt": 0.09,
+          "speed": 0.0029,
+          "omega": 0.0195,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 42.99,
+          "deg": 11.07,
+          "tilt": 0.02,
+          "speed": 0.0032,
+          "omega": 0.0287,
+          "ok": true
+        },
+        {
+          "mm": 43.06,
+          "deg": 11.18,
+          "tilt": 0.02,
+          "speed": 0.0036,
+          "omega": 0.0276,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        5.93,
+        14.87,
+        -0.42,
+        7.79
+      ],
+      "rest": [
+        {
+          "mm": 47.21,
+          "deg": 0.04,
+          "tilt": 0.01,
+          "speed": 0.0018,
+          "omega": 0.0317,
+          "ok": true
+        },
+        {
+          "mm": 47.22,
+          "deg": 0.08,
+          "tilt": 0.06,
+          "speed": 0.0031,
+          "omega": 0.0955,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -10,
+      "roll": 0,
+      "raise_mm": 7.45,
+      "clearance_mm": [
+        5.38,
+        14.54,
+        -0.44,
+        9.35
+      ],
+      "rest": [
+        {
+          "mm": 43.4,
+          "deg": 11.07,
+          "tilt": 0.06,
+          "speed": 0.002,
+          "omega": 0.1006,
+          "ok": true
+        },
+        {
+          "mm": 43.33,
+          "deg": 11.04,
+          "tilt": 0.04,
+          "speed": 0.0033,
+          "omega": 0.0434,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        5.86,
+        14.75,
+        -0.47,
+        8.61
+      ],
+      "rest": [
+        {
+          "mm": 45.69,
+          "deg": 0.54,
+          "tilt": 0.02,
+          "speed": 0.0078,
+          "omega": 0.023,
+          "ok": true
+        },
+        {
+          "mm": 45.66,
+          "deg": 0.55,
+          "tilt": 0.01,
+          "speed": 0.0065,
+          "omega": 0.0176,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        13.55,
+        -0.49,
+        2.35
+      ],
+      "rest": [
+        {
+          "mm": 44.7,
+          "deg": 0.14,
+          "tilt": 0.05,
+          "speed": 0.0047,
+          "omega": 0.0212,
+          "ok": true
+        },
+        {
+          "mm": 44.75,
+          "deg": 0.1,
+          "tilt": 0.03,
+          "speed": 0.0055,
+          "omega": 0.0218,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "all_clear": [
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 44.66,
+          "deg": 0.15,
+          "tilt": 0.05,
+          "speed": 0.0047,
+          "omega": 0.0211,
+          "ok": true
+        },
+        {
+          "mm": 44.67,
+          "deg": 0.14,
+          "tilt": 0.0,
+          "speed": 0.0151,
+          "omega": 0.2033,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 45.78,
+          "deg": 0.15,
+          "tilt": 0.03,
+          "speed": 0.0111,
+          "omega": 0.3412,
+          "ok": false
+        },
+        {
+          "mm": 45.79,
+          "deg": 0.14,
+          "tilt": 0.03,
+          "speed": 0.0031,
+          "omega": 0.0394,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 45.76,
+          "deg": 0.15,
+          "tilt": 0.04,
+          "speed": 0.0086,
+          "omega": 0.2648,
+          "ok": false
+        },
+        {
+          "mm": 45.77,
+          "deg": 0.14,
+          "tilt": 0.05,
+          "speed": 0.0116,
+          "omega": 0.3464,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 48.62,
+          "deg": 0.34,
+          "tilt": 0.0,
+          "speed": 0.0017,
+          "omega": 0.0339,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 0.41,
+          "tilt": 0.01,
+          "speed": 0.0037,
+          "omega": 0.0358,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 20,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        6.03,
+        14.84,
+        -0.22,
+        5.01
+      ],
+      "rest": [
+        {
+          "mm": 48.13,
+          "deg": 0.31,
+          "tilt": 0.02,
+          "speed": 0.012,
+          "omega": 0.0841,
+          "ok": true
+        },
+        {
+          "mm": 47.81,
+          "deg": 0.14,
+          "tilt": 0.05,
+          "speed": 0.0096,
+          "omega": 0.2515,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        9.01,
+        17.49,
+        2.73,
+        5.88
+      ],
+      "rest": [
+        {
+          "mm": 47.52,
+          "deg": 0.2,
+          "tilt": 0.18,
+          "speed": 0.008,
+          "omega": 0.1638,
+          "ok": false
+        },
+        {
+          "mm": 47.53,
+          "deg": 0.15,
+          "tilt": 0.12,
+          "speed": 0.0041,
+          "omega": 0.217,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        9.01,
+        17.49,
+        2.73,
+        5.88
+      ],
+      "rest": [
+        {
+          "mm": 48.6,
+          "deg": 0.1,
+          "tilt": 0.01,
+          "speed": 0.0049,
+          "omega": 0.0297,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 0.09,
+          "tilt": 0.03,
+          "speed": 0.0079,
+          "omega": 0.0925,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        9.01,
+        17.49,
+        2.73,
+        5.88
+      ],
+      "rest": [
+        {
+          "mm": 48.53,
+          "deg": 0.2,
+          "tilt": 0.17,
+          "speed": 0.0049,
+          "omega": 0.0175,
+          "ok": true
+        },
+        {
+          "mm": 48.57,
+          "deg": 0.17,
+          "tilt": 0.14,
+          "speed": 0.0064,
+          "omega": 0.0351,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        13.55,
+        -0.49,
+        2.35
+      ],
+      "rest": [
+        {
+          "mm": 44.7,
+          "deg": 0.14,
+          "tilt": 0.05,
+          "speed": 0.0047,
+          "omega": 0.0212,
+          "ok": true
+        },
+        {
+          "mm": 44.75,
+          "deg": 0.1,
+          "tilt": 0.03,
+          "speed": 0.0055,
+          "omega": 0.0218,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        13.55,
+        -0.49,
+        2.35
+      ],
+      "rest": [
+        {
+          "mm": 46.31,
+          "deg": 0.12,
+          "tilt": 0.0,
+          "speed": 0.0063,
+          "omega": 0.029,
+          "ok": true
+        },
+        {
+          "mm": 46.35,
+          "deg": 0.12,
+          "tilt": 0.05,
+          "speed": 0.01,
+          "omega": 0.252,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        13.55,
+        -0.49,
+        2.35
+      ],
+      "rest": [
+        {
+          "mm": 45.31,
+          "deg": 0.13,
+          "tilt": 0.01,
+          "speed": 0.0058,
+          "omega": 0.0264,
+          "ok": true
+        },
+        {
+          "mm": 45.37,
+          "deg": 0.1,
+          "tilt": 0.04,
+          "speed": 0.0086,
+          "omega": 0.2648,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        16.32,
+        1.51,
+        3.37
+      ],
+      "rest": [
+        {
+          "mm": 47.5,
+          "deg": 0.19,
+          "tilt": 0.14,
+          "speed": 0.0106,
+          "omega": 0.0831,
+          "ok": true
+        },
+        {
+          "mm": 47.55,
+          "deg": 0.16,
+          "tilt": 0.13,
+          "speed": 0.0087,
+          "omega": 0.0488,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        16.32,
+        1.51,
+        3.37
+      ],
+      "rest": [
+        {
+          "mm": 49.05,
+          "deg": 0.12,
+          "tilt": 0.01,
+          "speed": 0.0035,
+          "omega": 0.0704,
+          "ok": true
+        },
+        {
+          "mm": 49.09,
+          "deg": 0.11,
+          "tilt": 0.02,
+          "speed": 0.0024,
+          "omega": 0.093,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        16.32,
+        1.51,
+        3.37
+      ],
+      "rest": [
+        {
+          "mm": 48.07,
+          "deg": 0.14,
+          "tilt": 0.05,
+          "speed": 0.0068,
+          "omega": 0.3343,
+          "ok": false
+        },
+        {
+          "mm": 48.12,
+          "deg": 0.2,
+          "tilt": 0.17,
+          "speed": 0.0049,
+          "omega": 0.0174,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        14.79,
+        -0.49,
+        8.61
+      ],
+      "rest": [
+        {
+          "mm": 44.73,
+          "deg": 0.14,
+          "tilt": 0.07,
+          "speed": 0.0015,
+          "omega": 0.0861,
+          "ok": true
+        },
+        {
+          "mm": 44.74,
+          "deg": 0.13,
+          "tilt": 0.0,
+          "speed": 0.0151,
+          "omega": 0.2032,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        14.79,
+        -0.49,
+        8.61
+      ],
+      "rest": [
+        {
+          "mm": 45.35,
+          "deg": 0.13,
+          "tilt": 0.02,
+          "speed": 0.0058,
+          "omega": 0.0262,
+          "ok": true
+        },
+        {
+          "mm": 45.36,
+          "deg": 0.11,
+          "tilt": 0.01,
+          "speed": 0.011,
+          "omega": 0.0789,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        5.86,
+        14.79,
+        -0.49,
+        8.61
+      ],
+      "rest": [
+        {
+          "mm": 46.33,
+          "deg": 0.13,
+          "tilt": 0.03,
+          "speed": 0.0121,
+          "omega": 0.2341,
+          "ok": false
+        },
+        {
+          "mm": 46.34,
+          "deg": 0.14,
+          "tilt": 0.0,
+          "speed": 0.0039,
+          "omega": 0.0206,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        17.79,
+        2.51,
+        11.61
+      ],
+      "rest": [
+        {
+          "mm": 47.56,
+          "deg": 0.12,
+          "tilt": 0.05,
+          "speed": 0.0068,
+          "omega": 0.3344,
+          "ok": false
+        },
+        {
+          "mm": 47.6,
+          "deg": 0.18,
+          "tilt": 0.17,
+          "speed": 0.008,
+          "omega": 0.1728,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        17.79,
+        2.51,
+        11.61
+      ],
+      "rest": [
+        {
+          "mm": 48.13,
+          "deg": 0.16,
+          "tilt": 0.07,
+          "speed": 0.0089,
+          "omega": 0.0667,
+          "ok": true
+        },
+        {
+          "mm": 48.15,
+          "deg": 0.08,
+          "tilt": 0.01,
+          "speed": 0.002,
+          "omega": 0.0121,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 5.81,
+      "clearance_mm": [
+        8.86,
+        17.79,
+        2.51,
+        11.61
+      ],
+      "rest": [
+        {
+          "mm": 49.04,
+          "deg": 0.2,
+          "tilt": 0.14,
+          "speed": 0.0252,
+          "omega": 0.6916,
+          "ok": false
+        },
+        {
+          "mm": 49.05,
+          "deg": 0.19,
+          "tilt": 0.18,
+          "speed": 0.008,
+          "omega": 0.1639,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 1638.27,
+          "deg": 168.59,
+          "tilt": 38.1,
+          "speed": 5.559,
+          "omega": 18.3309,
+          "ok": false
+        },
+        {
+          "mm": 1335.32,
+          "deg": 133.22,
+          "tilt": 12.29,
+          "speed": 4.6252,
+          "omega": 26.4545,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 1336.77,
+          "deg": 130.31,
+          "tilt": 9.76,
+          "speed": 4.5777,
+          "omega": 26.147,
+          "ok": false
+        },
+        {
+          "mm": 1377.44,
+          "deg": 102.81,
+          "tilt": 1.54,
+          "speed": 4.8788,
+          "omega": 28.5953,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 1353.66,
+          "deg": 121.42,
+          "tilt": 6.76,
+          "speed": 4.688,
+          "omega": 26.7003,
+          "ok": false
+        },
+        {
+          "mm": 1378.29,
+          "deg": 101.83,
+          "tilt": 1.31,
+          "speed": 4.888,
+          "omega": 28.6562,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        11.71,
+        20.27,
+        5.39,
+        8.71
+      ],
+      "rest": [
+        {
+          "mm": 1833.12,
+          "deg": 156.49,
+          "tilt": 30.08,
+          "speed": 5.9905,
+          "omega": 17.4019,
+          "ok": false
+        },
+        {
+          "mm": 1815.75,
+          "deg": 135.19,
+          "tilt": 14.4,
+          "speed": 6.1409,
+          "omega": 18.4381,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        11.71,
+        20.27,
+        5.39,
+        8.71
+      ],
+      "rest": [
+        {
+          "mm": 1804.67,
+          "deg": 72.72,
+          "tilt": 22.79,
+          "speed": 5.9493,
+          "omega": 22.1885,
+          "ok": false
+        },
+        {
+          "mm": 1856.12,
+          "deg": 135.04,
+          "tilt": 14.6,
+          "speed": 6.2381,
+          "omega": 18.8776,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        11.71,
+        20.27,
+        5.39,
+        8.71
+      ],
+      "rest": [
+        {
+          "mm": 1527.81,
+          "deg": 64.36,
+          "tilt": 6.08,
+          "speed": 5.0031,
+          "omega": 26.7351,
+          "ok": false
+        },
+        {
+          "mm": 1804.57,
+          "deg": 157.49,
+          "tilt": 30.0,
+          "speed": 5.9379,
+          "omega": 17.6489,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        16.24,
+        2.39,
+        5.26
+      ],
+      "rest": [
+        {
+          "mm": 668.77,
+          "deg": 109.37,
+          "tilt": 21.47,
+          "speed": 2.4297,
+          "omega": 24.4832,
+          "ok": false
+        },
+        {
+          "mm": 1258.51,
+          "deg": 115.04,
+          "tilt": 17.23,
+          "speed": 4.1745,
+          "omega": 17.7288,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        16.24,
+        2.39,
+        5.26
+      ],
+      "rest": [
+        {
+          "mm": 670.27,
+          "deg": 109.67,
+          "tilt": 20.27,
+          "speed": 2.4136,
+          "omega": 24.7764,
+          "ok": false
+        },
+        {
+          "mm": 1323.19,
+          "deg": 114.4,
+          "tilt": 19.21,
+          "speed": 4.3597,
+          "omega": 18.2771,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        16.24,
+        2.39,
+        5.26
+      ],
+      "rest": [
+        {
+          "mm": 682.32,
+          "deg": 65.26,
+          "tilt": 10.58,
+          "speed": 3.5211,
+          "omega": 17.296,
+          "ok": false
+        },
+        {
+          "mm": 1275.62,
+          "deg": 111.06,
+          "tilt": 15.77,
+          "speed": 4.1961,
+          "omega": 17.8555,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        11.71,
+        18.77,
+        4.31,
+        6.12
+      ],
+      "rest": [
+        {
+          "mm": 1340.86,
+          "deg": 137.71,
+          "tilt": 39.3,
+          "speed": 4.4807,
+          "omega": 19.0584,
+          "ok": false
+        },
+        {
+          "mm": 1369.45,
+          "deg": 122.26,
+          "tilt": 0.51,
+          "speed": 4.8652,
+          "omega": 28.1946,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        11.44
+      ],
+      "rest": [
+        {
+          "mm": 1332.06,
+          "deg": 130.13,
+          "tilt": 31.09,
+          "speed": 4.4024,
+          "omega": 17.8326,
+          "ok": false
+        },
+        {
+          "mm": 1128.16,
+          "deg": 159.26,
+          "tilt": 40.15,
+          "speed": 3.3433,
+          "omega": 26.0797,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        11.44
+      ],
+      "rest": [
+        {
+          "mm": 1143.04,
+          "deg": 157.77,
+          "tilt": 51.15,
+          "speed": 3.485,
+          "omega": 27.5053,
+          "ok": false
+        },
+        {
+          "mm": 1116.29,
+          "deg": 151.18,
+          "tilt": 40.68,
+          "speed": 3.1675,
+          "omega": 25.3538,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        8.71,
+        17.62,
+        2.39,
+        11.44
+      ],
+      "rest": [
+        {
+          "mm": 1353.32,
+          "deg": 127.27,
+          "tilt": 32.34,
+          "speed": 4.4377,
+          "omega": 17.9839,
+          "ok": false
+        },
+        {
+          "mm": 1379.31,
+          "deg": 143.9,
+          "tilt": 42.11,
+          "speed": 4.6033,
+          "omega": 17.9992,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        11.71,
+        20.62,
+        5.39,
+        14.44
+      ],
+      "rest": [
+        {
+          "mm": 1758.14,
+          "deg": 114.97,
+          "tilt": 0.29,
+          "speed": 5.4246,
+          "omega": 15.6382,
+          "ok": false
+        },
+        {
+          "mm": 1371.59,
+          "deg": 110.63,
+          "tilt": 3.2,
+          "speed": 4.7437,
+          "omega": 26.9529,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        5.93,
+        14.87,
+        -0.42,
+        7.79
+      ],
+      "rest": [
+        {
+          "mm": 46.16,
+          "deg": 0.09,
+          "tilt": 0.01,
+          "speed": 0.01,
+          "omega": 0.3277,
+          "ok": false
+        },
+        {
+          "mm": 46.17,
+          "deg": 0.05,
+          "tilt": 0.01,
+          "speed": 0.0018,
+          "omega": 0.0317,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        5.93,
+        14.87,
+        -0.42,
+        7.79
+      ],
+      "rest": [
+        {
+          "mm": 47.21,
+          "deg": 0.04,
+          "tilt": 0.01,
+          "speed": 0.0018,
+          "omega": 0.0317,
+          "ok": true
+        },
+        {
+          "mm": 47.22,
+          "deg": 0.08,
+          "tilt": 0.06,
+          "speed": 0.0031,
+          "omega": 0.0955,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.52,
+      "clearance_mm": [
+        5.93,
+        14.87,
+        -0.42,
+        7.79
+      ],
+      "rest": [
+        {
+          "mm": 47.26,
+          "deg": 0.05,
+          "tilt": 0.03,
+          "speed": 0.0062,
+          "omega": 0.0243,
+          "ok": true
+        },
+        {
+          "mm": 47.3,
+          "deg": 0.06,
+          "tilt": 0.01,
+          "speed": 0.0064,
+          "omega": 0.2724,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        5.86,
+        14.75,
+        -0.47,
+        5.2
+      ],
+      "rest": [
+        {
+          "mm": 45.64,
+          "deg": 0.3,
+          "tilt": 0.02,
+          "speed": 0.0056,
+          "omega": 0.0234,
+          "ok": true
+        },
+        {
+          "mm": 45.72,
+          "deg": 0.32,
+          "tilt": 0.03,
+          "speed": 0.0103,
+          "omega": 0.2279,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 8.31,
+      "clearance_mm": [
+        5.86,
+        14.75,
+        -0.47,
+        8.61
+      ],
+      "rest": [
+        {
+          "mm": 45.69,
+          "deg": 0.54,
+          "tilt": 0.02,
+          "speed": 0.0078,
+          "omega": 0.023,
+          "ok": true
+        },
+        {
+          "mm": 45.66,
+          "deg": 0.55,
+          "tilt": 0.01,
+          "speed": 0.0065,
+          "omega": 0.0176,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        6.38,
+        15.2,
+        0.14,
+        9.08
+      ],
+      "rest": [
+        {
+          "mm": 1332.72,
+          "deg": 122.9,
+          "tilt": 6.21,
+          "speed": 4.872,
+          "omega": 29.4599,
+          "ok": false
+        },
+        {
+          "mm": 1536.42,
+          "deg": 163.3,
+          "tilt": 49.12,
+          "speed": 5.0996,
+          "omega": 17.9429,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        6.38,
+        15.2,
+        0.14,
+        9.08
+      ],
+      "rest": [
+        {
+          "mm": 1350.6,
+          "deg": 103.25,
+          "tilt": 1.4,
+          "speed": 4.9728,
+          "omega": 30.98,
+          "ok": false
+        },
+        {
+          "mm": 1541.35,
+          "deg": 131.51,
+          "tilt": 14.78,
+          "speed": 5.6783,
+          "omega": 23.8524,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        6.38,
+        15.2,
+        0.14,
+        9.08
+      ],
+      "rest": [
+        {
+          "mm": 1344.96,
+          "deg": 115.98,
+          "tilt": 2.38,
+          "speed": 4.9506,
+          "omega": 30.0509,
+          "ok": false
+        },
+        {
+          "mm": 1360.01,
+          "deg": 103.25,
+          "tilt": 1.06,
+          "speed": 4.9815,
+          "omega": 30.5345,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        11.38,
+        20.2,
+        5.14,
+        10.73
+      ],
+      "rest": [
+        {
+          "mm": 1568.63,
+          "deg": 31.63,
+          "tilt": 11.71,
+          "speed": 4.9422,
+          "omega": 29.6878,
+          "ok": false
+        },
+        {
+          "mm": 1556.91,
+          "deg": 45.58,
+          "tilt": 9.1,
+          "speed": 5.0303,
+          "omega": 28.7555,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        11.38,
+        20.2,
+        5.14,
+        10.73
+      ],
+      "rest": [
+        {
+          "mm": 1667.39,
+          "deg": 86.93,
+          "tilt": 17.12,
+          "speed": 5.6543,
+          "omega": 24.8447,
+          "ok": false
+        },
+        {
+          "mm": 1543.93,
+          "deg": 52.11,
+          "tilt": 8.05,
+          "speed": 5.0374,
+          "omega": 28.432,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        11.38,
+        20.2,
+        5.14,
+        10.73
+      ],
+      "rest": [
+        {
+          "mm": 1793.69,
+          "deg": 157.44,
+          "tilt": 31.3,
+          "speed": 5.9326,
+          "omega": 17.6996,
+          "ok": false
+        },
+        {
+          "mm": 1815.46,
+          "deg": 144.04,
+          "tilt": 19.13,
+          "speed": 6.1097,
+          "omega": 18.5084,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        14.38,
+        23.2,
+        8.14,
+        11.41
+      ],
+      "rest": [
+        {
+          "mm": 2005.08,
+          "deg": 148.02,
+          "tilt": 52.82,
+          "speed": 5.9399,
+          "omega": 15.2022,
+          "ok": false
+        },
+        {
+          "mm": 1661.65,
+          "deg": 20.1,
+          "tilt": 12.34,
+          "speed": 4.948,
+          "omega": 28.5342,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        14.38,
+        23.2,
+        8.14,
+        11.41
+      ],
+      "rest": [
+        {
+          "mm": 1706.31,
+          "deg": 12.21,
+          "tilt": 10.32,
+          "speed": 4.8805,
+          "omega": 29.6032,
+          "ok": false
+        },
+        {
+          "mm": 1681.78,
+          "deg": 16.18,
+          "tilt": 13.0,
+          "speed": 4.9336,
+          "omega": 28.8562,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 0,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 5.87,
+      "clearance_mm": [
+        14.38,
+        23.2,
+        8.14,
+        11.41
+      ],
+      "rest": [
+        {
+          "mm": 1702.45,
+          "deg": 18.21,
+          "tilt": 12.77,
+          "speed": 4.8488,
+          "omega": 29.5731,
+          "ok": false
+        },
+        {
+          "mm": 1687.65,
+          "deg": 14.47,
+          "tilt": 11.12,
+          "speed": 4.9364,
+          "omega": 29.093,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.25,
+        11.07,
+        0.96,
+        4.3
+      ],
+      "rest": [
+        {
+          "mm": 47.53,
+          "deg": 5.81,
+          "tilt": 0.05,
+          "speed": 0.0129,
+          "omega": 0.4077,
+          "ok": false
+        },
+        {
+          "mm": 47.56,
+          "deg": 5.81,
+          "tilt": 0.02,
+          "speed": 0.0093,
+          "omega": 0.2177,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.25,
+        11.07,
+        0.96,
+        4.3
+      ],
+      "rest": [
+        {
+          "mm": 48.58,
+          "deg": 5.81,
+          "tilt": 0.01,
+          "speed": 0.0079,
+          "omega": 0.0301,
+          "ok": true
+        },
+        {
+          "mm": 48.6,
+          "deg": 5.83,
+          "tilt": 0.0,
+          "speed": 0.0072,
+          "omega": 0.0818,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.25,
+        11.07,
+        0.96,
+        4.3
+      ],
+      "rest": [
+        {
+          "mm": 48.6,
+          "deg": 5.83,
+          "tilt": 0.01,
+          "speed": 0.0058,
+          "omega": 0.039,
+          "ok": true
+        },
+        {
+          "mm": 48.61,
+          "deg": 5.85,
+          "tilt": 0.0,
+          "speed": 0.0088,
+          "omega": 0.17,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        5.42,
+        9.5,
+        0.64,
+        1.81
+      ],
+      "rest": [
+        {
+          "mm": 47.41,
+          "deg": 5.64,
+          "tilt": 0.04,
+          "speed": 0.0055,
+          "omega": 0.0947,
+          "ok": true
+        },
+        {
+          "mm": 47.4,
+          "deg": 5.68,
+          "tilt": 0.13,
+          "speed": 0.0072,
+          "omega": 0.0179,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        5.42,
+        9.5,
+        0.64,
+        1.81
+      ],
+      "rest": [
+        {
+          "mm": 49.63,
+          "deg": 4.69,
+          "tilt": 0.03,
+          "speed": 0.0112,
+          "omega": 0.0135,
+          "ok": true
+        },
+        {
+          "mm": 50.15,
+          "deg": 3.98,
+          "tilt": 0.15,
+          "speed": 0.0161,
+          "omega": 0.0451,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        5.42,
+        9.5,
+        0.64,
+        1.81
+      ],
+      "rest": [
+        {
+          "mm": 48.01,
+          "deg": 5.68,
+          "tilt": 0.03,
+          "speed": 0.0034,
+          "omega": 0.087,
+          "ok": true
+        },
+        {
+          "mm": 47.97,
+          "deg": 5.68,
+          "tilt": 0.13,
+          "speed": 0.0072,
+          "omega": 0.0179,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.18,
+        15.79,
+        0.71,
+        9.25
+      ],
+      "rest": [
+        {
+          "mm": 47.51,
+          "deg": 5.67,
+          "tilt": 0.09,
+          "speed": 0.0041,
+          "omega": 0.1432,
+          "ok": true
+        },
+        {
+          "mm": 47.51,
+          "deg": 5.66,
+          "tilt": 0.0,
+          "speed": 0.0064,
+          "omega": 0.3537,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.18,
+        15.79,
+        0.71,
+        9.25
+      ],
+      "rest": [
+        {
+          "mm": 49.03,
+          "deg": 5.69,
+          "tilt": 0.01,
+          "speed": 0.0081,
+          "omega": 0.198,
+          "ok": false
+        },
+        {
+          "mm": 49.07,
+          "deg": 5.7,
+          "tilt": 0.02,
+          "speed": 0.0117,
+          "omega": 0.0203,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.03,
+        12.32,
+        0.6,
+        6.76
+      ],
+      "rest": [
+        {
+          "mm": 1518.13,
+          "deg": 63.62,
+          "tilt": 11.54,
+          "speed": 5.0529,
+          "omega": 28.2579,
+          "ok": false
+        },
+        {
+          "mm": 1666.8,
+          "deg": 175.43,
+          "tilt": 48.39,
+          "speed": 5.437,
+          "omega": 17.4272,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.03,
+        12.32,
+        0.6,
+        6.76
+      ],
+      "rest": [
+        {
+          "mm": 1750.4,
+          "deg": 169.39,
+          "tilt": 39.46,
+          "speed": 5.7351,
+          "omega": 17.5677,
+          "ok": false
+        },
+        {
+          "mm": 1670.8,
+          "deg": 179.36,
+          "tilt": 46.89,
+          "speed": 5.4854,
+          "omega": 17.6924,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 20,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.03,
+        12.32,
+        0.6,
+        6.76
+      ],
+      "rest": [
+        {
+          "mm": 1742.42,
+          "deg": 163.93,
+          "tilt": 37.71,
+          "speed": 5.7574,
+          "omega": 17.7057,
+          "ok": false
+        },
+        {
+          "mm": 1673.02,
+          "deg": 178.75,
+          "tilt": 46.13,
+          "speed": 5.5087,
+          "omega": 17.8181,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        10.03,
+        14.3,
+        3.6,
+        7.17
+      ],
+      "rest": [
+        {
+          "mm": 1898.05,
+          "deg": 142.0,
+          "tilt": 17.84,
+          "speed": 6.2141,
+          "omega": 17.9521,
+          "ok": false
+        },
+        {
+          "mm": 1484.51,
+          "deg": 90.89,
+          "tilt": 2.24,
+          "speed": 4.9765,
+          "omega": 25.6366,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        10.03,
+        14.3,
+        3.6,
+        7.17
+      ],
+      "rest": [
+        {
+          "mm": 1868.58,
+          "deg": 144.11,
+          "tilt": 22.04,
+          "speed": 6.1278,
+          "omega": 17.4295,
+          "ok": false
+        },
+        {
+          "mm": 1793.49,
+          "deg": 149.81,
+          "tilt": 24.18,
+          "speed": 5.982,
+          "omega": 18.013,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        6.68,
+        9.9,
+        0.6,
+        3.97
+      ],
+      "rest": [
+        {
+          "mm": 1581.39,
+          "deg": 158.8,
+          "tilt": 51.88,
+          "speed": 5.1196,
+          "omega": 17.2379,
+          "ok": false
+        },
+        {
+          "mm": 1619.9,
+          "deg": 172.78,
+          "tilt": 47.34,
+          "speed": 5.3383,
+          "omega": 17.7365,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        6.68,
+        9.9,
+        0.6,
+        3.97
+      ],
+      "rest": [
+        {
+          "mm": 1507.59,
+          "deg": 177.95,
+          "tilt": 47.15,
+          "speed": 5.1928,
+          "omega": 19.338,
+          "ok": false
+        },
+        {
+          "mm": 1688.55,
+          "deg": 168.16,
+          "tilt": 37.44,
+          "speed": 5.6677,
+          "omega": 18.5775,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        6.68,
+        9.9,
+        0.6,
+        3.97
+      ],
+      "rest": [
+        {
+          "mm": 1597.74,
+          "deg": 171.86,
+          "tilt": 51.35,
+          "speed": 5.2811,
+          "omega": 18.0166,
+          "ok": false
+        },
+        {
+          "mm": 1623.3,
+          "deg": 176.73,
+          "tilt": 48.87,
+          "speed": 5.3726,
+          "omega": 18.1052,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        8.08,
+        12.05,
+        2.65,
+        4.03
+      ],
+      "rest": [
+        {
+          "mm": 1795.42,
+          "deg": 153.89,
+          "tilt": 29.62,
+          "speed": 5.9365,
+          "omega": 17.6095,
+          "ok": false
+        },
+        {
+          "mm": 1541.06,
+          "deg": 75.02,
+          "tilt": 7.63,
+          "speed": 5.0624,
+          "omega": 26.3027,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        7.03,
+        15.62,
+        0.6,
+        9.09
+      ],
+      "rest": [
+        {
+          "mm": 1689.86,
+          "deg": 164.08,
+          "tilt": 36.94,
+          "speed": 5.6809,
+          "omega": 17.9047,
+          "ok": false
+        },
+        {
+          "mm": 1719.26,
+          "deg": 157.67,
+          "tilt": 31.96,
+          "speed": 5.7915,
+          "omega": 18.1604,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        7.03,
+        15.62,
+        0.6,
+        9.09
+      ],
+      "rest": [
+        {
+          "mm": 1711.1,
+          "deg": 170.53,
+          "tilt": 40.38,
+          "speed": 5.6668,
+          "omega": 17.9095,
+          "ok": false
+        },
+        {
+          "mm": 1730.24,
+          "deg": 168.85,
+          "tilt": 38.72,
+          "speed": 5.7141,
+          "omega": 17.8035,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        10.03,
+        18.62,
+        3.6,
+        12.09
+      ],
+      "rest": [
+        {
+          "mm": 1782.73,
+          "deg": 158.81,
+          "tilt": 31.55,
+          "speed": 5.8977,
+          "omega": 17.9476,
+          "ok": false
+        },
+        {
+          "mm": 1766.63,
+          "deg": 169.03,
+          "tilt": 41.23,
+          "speed": 5.7469,
+          "omega": 17.1203,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        9.73,
+        15.87,
+        3.37,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 1864.56,
+          "deg": 130.61,
+          "tilt": 9.88,
+          "speed": 6.256,
+          "omega": 18.4624,
+          "ok": false
+        },
+        {
+          "mm": 1875.79,
+          "deg": 137.77,
+          "tilt": 14.89,
+          "speed": 6.2375,
+          "omega": 18.3004,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        9.73,
+        15.87,
+        3.37,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 1871.8,
+          "deg": 142.39,
+          "tilt": 19.25,
+          "speed": 6.1909,
+          "omega": 17.9739,
+          "ok": false
+        },
+        {
+          "mm": 1883.91,
+          "deg": 137.99,
+          "tilt": 15.41,
+          "speed": 6.248,
+          "omega": 18.4058,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        12.73,
+        17.64,
+        6.37,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 1688.19,
+          "deg": 22.75,
+          "tilt": 11.62,
+          "speed": 4.9943,
+          "omega": 27.4359,
+          "ok": false
+        },
+        {
+          "mm": 1694.9,
+          "deg": 19.69,
+          "tilt": 11.93,
+          "speed": 4.9836,
+          "omega": 27.643,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        12.73,
+        17.64,
+        6.37,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 1721.65,
+          "deg": 24.61,
+          "tilt": 18.66,
+          "speed": 4.7243,
+          "omega": 29.1068,
+          "ok": false
+        },
+        {
+          "mm": 1959.7,
+          "deg": 125.05,
+          "tilt": 6.76,
+          "speed": 6.4122,
+          "omega": 17.8726,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 44.66,
+          "deg": 5.77,
+          "tilt": 0.05,
+          "speed": 0.0101,
+          "omega": 0.2598,
+          "ok": false
+        },
+        {
+          "mm": 44.66,
+          "deg": 5.78,
+          "tilt": 0.02,
+          "speed": 0.0017,
+          "omega": 0.038,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 45.78,
+          "deg": 5.77,
+          "tilt": 0.05,
+          "speed": 0.0101,
+          "omega": 0.2598,
+          "ok": false
+        },
+        {
+          "mm": 45.79,
+          "deg": 5.78,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 45.76,
+          "deg": 5.79,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0265,
+          "ok": true
+        },
+        {
+          "mm": 45.77,
+          "deg": 5.77,
+          "tilt": 0.07,
+          "speed": 0.0026,
+          "omega": 0.0149,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        7.48,
+        16.6,
+        1.4,
+        7.96
+      ],
+      "rest": [
+        {
+          "mm": 48.96,
+          "deg": 5.78,
+          "tilt": 0.07,
+          "speed": 0.0018,
+          "omega": 0.0883,
+          "ok": true
+        },
+        {
+          "mm": 48.97,
+          "deg": 5.79,
+          "tilt": 0.01,
+          "speed": 0.0039,
+          "omega": 0.009,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        10.46,
+        19.59,
+        4.36,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 47.53,
+          "deg": 5.88,
+          "tilt": 0.04,
+          "speed": 0.0074,
+          "omega": 0.2653,
+          "ok": false
+        },
+        {
+          "mm": 47.55,
+          "deg": 5.89,
+          "tilt": 0.05,
+          "speed": 0.0101,
+          "omega": 0.3196,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        10.46,
+        19.59,
+        4.36,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 48.52,
+          "deg": 6.01,
+          "tilt": 0.02,
+          "speed": 0.0121,
+          "omega": 0.1865,
+          "ok": false
+        },
+        {
+          "mm": 48.54,
+          "deg": 6.0,
+          "tilt": 0.02,
+          "speed": 0.0072,
+          "omega": 0.2737,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        10.46,
+        19.59,
+        4.36,
+        9.81
+      ],
+      "rest": [
+        {
+          "mm": 48.59,
+          "deg": 5.9,
+          "tilt": 0.01,
+          "speed": 0.0065,
+          "omega": 0.2585,
+          "ok": false
+        },
+        {
+          "mm": 48.6,
+          "deg": 5.9,
+          "tilt": 0.05,
+          "speed": 0.0056,
+          "omega": 0.0412,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        6.06
+      ],
+      "rest": [
+        {
+          "mm": 44.59,
+          "deg": 5.7,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1012,
+          "ok": true
+        },
+        {
+          "mm": 44.73,
+          "deg": 5.83,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0265,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        6.06
+      ],
+      "rest": [
+        {
+          "mm": 46.21,
+          "deg": 5.71,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0269,
+          "ok": true
+        },
+        {
+          "mm": 46.33,
+          "deg": 5.83,
+          "tilt": 0.01,
+          "speed": 0.0057,
+          "omega": 0.0233,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        6.06
+      ],
+      "rest": [
+        {
+          "mm": 44.5,
+          "deg": 6.36,
+          "tilt": 0.0,
+          "speed": 0.0023,
+          "omega": 0.1277,
+          "ok": true
+        },
+        {
+          "mm": 44.0,
+          "deg": 7.01,
+          "tilt": 0.02,
+          "speed": 0.0103,
+          "omega": 0.2937,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        3.41,
+        8.17
+      ],
+      "rest": [
+        {
+          "mm": 47.44,
+          "deg": 5.78,
+          "tilt": 0.02,
+          "speed": 0.0058,
+          "omega": 0.0226,
+          "ok": true
+        },
+        {
+          "mm": 47.48,
+          "deg": 5.84,
+          "tilt": 0.04,
+          "speed": 0.0077,
+          "omega": 0.0206,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        3.41,
+        8.17
+      ],
+      "rest": [
+        {
+          "mm": 48.93,
+          "deg": 5.84,
+          "tilt": 0.02,
+          "speed": 0.0072,
+          "omega": 0.2736,
+          "ok": false
+        },
+        {
+          "mm": 49.02,
+          "deg": 5.83,
+          "tilt": 0.02,
+          "speed": 0.0072,
+          "omega": 0.2736,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        3.41,
+        8.17
+      ],
+      "rest": [
+        {
+          "mm": 47.32,
+          "deg": 6.49,
+          "tilt": 0.04,
+          "speed": 0.0069,
+          "omega": 0.0211,
+          "ok": true
+        },
+        {
+          "mm": 46.89,
+          "deg": 7.01,
+          "tilt": 0.01,
+          "speed": 0.0012,
+          "omega": 0.0348,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        10.72
+      ],
+      "rest": [
+        {
+          "mm": 44.51,
+          "deg": 5.56,
+          "tilt": 0.03,
+          "speed": 0.0131,
+          "omega": 0.357,
+          "ok": false
+        },
+        {
+          "mm": 44.49,
+          "deg": 5.56,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1017,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        10.72
+      ],
+      "rest": [
+        {
+          "mm": 45.14,
+          "deg": 5.56,
+          "tilt": 0.01,
+          "speed": 0.0047,
+          "omega": 0.0275,
+          "ok": true
+        },
+        {
+          "mm": 45.11,
+          "deg": 5.56,
+          "tilt": 0.02,
+          "speed": 0.0129,
+          "omega": 0.1017,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        7.32,
+        16.49,
+        1.16,
+        10.72
+      ],
+      "rest": [
+        {
+          "mm": 45.77,
+          "deg": 4.9,
+          "tilt": 0.02,
+          "speed": 0.0039,
+          "omega": 0.0114,
+          "ok": true
+        },
+        {
+          "mm": 45.62,
+          "deg": 4.57,
+          "tilt": 0.01,
+          "speed": 0.0041,
+          "omega": 0.0237,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        4.16,
+        13.72
+      ],
+      "rest": [
+        {
+          "mm": 47.35,
+          "deg": 5.72,
+          "tilt": 0.04,
+          "speed": 0.0015,
+          "omega": 0.0755,
+          "ok": true
+        },
+        {
+          "mm": 47.43,
+          "deg": 5.76,
+          "tilt": 0.02,
+          "speed": 0.0071,
+          "omega": 0.2692,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        4.16,
+        13.72
+      ],
+      "rest": [
+        {
+          "mm": 47.92,
+          "deg": 5.77,
+          "tilt": 0.04,
+          "speed": 0.0013,
+          "omega": 0.0746,
+          "ok": true
+        },
+        {
+          "mm": 47.99,
+          "deg": 5.8,
+          "tilt": 0.02,
+          "speed": 0.0072,
+          "omega": 0.2736,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.11,
+      "clearance_mm": [
+        10.32,
+        19.49,
+        4.16,
+        13.72
+      ],
+      "rest": [
+        {
+          "mm": 48.34,
+          "deg": 4.97,
+          "tilt": 0.04,
+          "speed": 0.0029,
+          "omega": 0.1019,
+          "ok": true
+        },
+        {
+          "mm": 48.42,
+          "deg": 4.7,
+          "tilt": 0.04,
+          "speed": 0.0114,
+          "omega": 0.2318,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        11.51
+      ],
+      "rest": [
+        {
+          "mm": 1251.71,
+          "deg": 151.81,
+          "tilt": 17.19,
+          "speed": 4.3612,
+          "omega": 28.1272,
+          "ok": false
+        },
+        {
+          "mm": 1187.5,
+          "deg": 177.25,
+          "tilt": 30.85,
+          "speed": 3.9375,
+          "omega": 27.6926,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        11.51
+      ],
+      "rest": [
+        {
+          "mm": 1370.18,
+          "deg": 170.5,
+          "tilt": 27.98,
+          "speed": 4.7083,
+          "omega": 24.3785,
+          "ok": false
+        },
+        {
+          "mm": 1213.31,
+          "deg": 165.08,
+          "tilt": 25.07,
+          "speed": 4.203,
+          "omega": 28.5119,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        11.51
+      ],
+      "rest": [
+        {
+          "mm": 1243.36,
+          "deg": 151.93,
+          "tilt": 20.82,
+          "speed": 4.3047,
+          "omega": 27.7848,
+          "ok": false
+        },
+        {
+          "mm": 1271.89,
+          "deg": 123.19,
+          "tilt": 5.16,
+          "speed": 4.8062,
+          "omega": 32.4773,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        13.16,
+        22.3,
+        7.03,
+        13.12
+      ],
+      "rest": [
+        {
+          "mm": 1430.31,
+          "deg": 100.64,
+          "tilt": 1.47,
+          "speed": 4.877,
+          "omega": 26.7735,
+          "ok": false
+        },
+        {
+          "mm": 1666.97,
+          "deg": 178.97,
+          "tilt": 43.19,
+          "speed": 5.5006,
+          "omega": 17.5519,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        13.16,
+        22.3,
+        7.03,
+        13.12
+      ],
+      "rest": [
+        {
+          "mm": 1559.98,
+          "deg": 37.11,
+          "tilt": 10.69,
+          "speed": 5.0121,
+          "omega": 30.7508,
+          "ok": false
+        },
+        {
+          "mm": 1417.49,
+          "deg": 113.45,
+          "tilt": 1.06,
+          "speed": 4.9147,
+          "omega": 26.971,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        8.75
+      ],
+      "rest": [
+        {
+          "mm": 1161.02,
+          "deg": 174.58,
+          "tilt": 41.62,
+          "speed": 3.832,
+          "omega": 28.9619,
+          "ok": false
+        },
+        {
+          "mm": 1269.57,
+          "deg": 173.91,
+          "tilt": 30.26,
+          "speed": 4.4401,
+          "omega": 26.9552,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        8.75
+      ],
+      "rest": [
+        {
+          "mm": 1139.39,
+          "deg": 171.71,
+          "tilt": 39.28,
+          "speed": 3.6291,
+          "omega": 28.3256,
+          "ok": false
+        },
+        {
+          "mm": 1254.28,
+          "deg": 179.71,
+          "tilt": 33.98,
+          "speed": 4.2991,
+          "omega": 26.4671,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        13.16,
+        22.3,
+        5.54,
+        10.66
+      ],
+      "rest": [
+        {
+          "mm": 1154.9,
+          "deg": 165.92,
+          "tilt": 36.02,
+          "speed": 3.5132,
+          "omega": 25.6937,
+          "ok": false
+        },
+        {
+          "mm": 1463.9,
+          "deg": 65.28,
+          "tilt": 9.84,
+          "speed": 5.0387,
+          "omega": 30.8987,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        13.54
+      ],
+      "rest": [
+        {
+          "mm": 1217.24,
+          "deg": 151.94,
+          "tilt": 19.94,
+          "speed": 4.4495,
+          "omega": 31.0334,
+          "ok": false
+        },
+        {
+          "mm": 1318.06,
+          "deg": 179.19,
+          "tilt": 31.91,
+          "speed": 4.4633,
+          "omega": 24.24,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        13.54
+      ],
+      "rest": [
+        {
+          "mm": 1148.97,
+          "deg": 172.92,
+          "tilt": 37.24,
+          "speed": 3.6467,
+          "omega": 27.494,
+          "ok": false
+        },
+        {
+          "mm": 1317.42,
+          "deg": 106.73,
+          "tilt": 0.82,
+          "speed": 4.991,
+          "omega": 33.0214,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        10.16,
+        19.3,
+        4.03,
+        13.54
+      ],
+      "rest": [
+        {
+          "mm": 46.63,
+          "deg": 3.16,
+          "tilt": 0.01,
+          "speed": 0.0059,
+          "omega": 0.0171,
+          "ok": true
+        },
+        {
+          "mm": 46.67,
+          "deg": 3.07,
+          "tilt": 0.07,
+          "speed": 0.0027,
+          "omega": 0.0149,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        13.16,
+        22.3,
+        7.03,
+        16.54
+      ],
+      "rest": [
+        {
+          "mm": 1427.96,
+          "deg": 102.96,
+          "tilt": 2.8,
+          "speed": 4.9719,
+          "omega": 27.6438,
+          "ok": false
+        },
+        {
+          "mm": 1440.47,
+          "deg": 94.9,
+          "tilt": 9.31,
+          "speed": 5.0406,
+          "omega": 28.8575,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.36,
+        16.52,
+        1.2,
+        10.76
+      ],
+      "rest": [
+        {
+          "mm": 46.06,
+          "deg": 5.79,
+          "tilt": 0.0,
+          "speed": 0.0062,
+          "omega": 0.0173,
+          "ok": true
+        },
+        {
+          "mm": 46.07,
+          "deg": 5.79,
+          "tilt": 0.03,
+          "speed": 0.0082,
+          "omega": 0.2596,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.36,
+        16.52,
+        1.2,
+        10.76
+      ],
+      "rest": [
+        {
+          "mm": 47.13,
+          "deg": 5.81,
+          "tilt": 0.05,
+          "speed": 0.009,
+          "omega": 0.2614,
+          "ok": false
+        },
+        {
+          "mm": 47.17,
+          "deg": 5.79,
+          "tilt": 0.0,
+          "speed": 0.0067,
+          "omega": 0.0233,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 3.93,
+      "clearance_mm": [
+        7.36,
+        16.52,
+        1.2,
+        10.76
+      ],
+      "rest": [
+        {
+          "mm": 47.12,
+          "deg": 5.8,
+          "tilt": 0.07,
+          "speed": 0.0015,
+          "omega": 0.0862,
+          "ok": true
+        },
+        {
+          "mm": 47.14,
+          "deg": 5.81,
+          "tilt": 0.0,
+          "speed": 0.012,
+          "omega": 0.3373,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.37,
+      "clearance_mm": [
+        7.32,
+        16.44,
+        1.17,
+        8.71
+      ],
+      "rest": [
+        {
+          "mm": 45.48,
+          "deg": 6.01,
+          "tilt": 0.01,
+          "speed": 0.0056,
+          "omega": 0.0274,
+          "ok": true
+        },
+        {
+          "mm": 45.58,
+          "deg": 6.07,
+          "tilt": 0.0,
+          "speed": 0.0061,
+          "omega": 0.024,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 8.17,
+      "clearance_mm": [
+        7.32,
+        16.44,
+        1.17,
+        10.71
+      ],
+      "rest": [
+        {
+          "mm": 45.56,
+          "deg": 5.25,
+          "tilt": 0.0,
+          "speed": 0.0012,
+          "omega": 0.0296,
+          "ok": true
+        },
+        {
+          "mm": 45.55,
+          "deg": 5.24,
+          "tilt": 0.01,
+          "speed": 0.0064,
+          "omega": 0.0247,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        7.82,
+        16.86,
+        1.77,
+        11.15
+      ],
+      "rest": [
+        {
+          "mm": 1213.61,
+          "deg": 149.39,
+          "tilt": 21.34,
+          "speed": 4.4672,
+          "omega": 31.5204,
+          "ok": false
+        },
+        {
+          "mm": 1255.63,
+          "deg": 146.37,
+          "tilt": 19.06,
+          "speed": 4.6318,
+          "omega": 30.8616,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        7.82,
+        16.86,
+        1.77,
+        11.15
+      ],
+      "rest": [
+        {
+          "mm": 1246.78,
+          "deg": 144.73,
+          "tilt": 17.23,
+          "speed": 4.6607,
+          "omega": 31.8751,
+          "ok": false
+        },
+        {
+          "mm": 1261.28,
+          "deg": 146.59,
+          "tilt": 19.21,
+          "speed": 4.6523,
+          "omega": 30.8468,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -20,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        7.82,
+        16.86,
+        1.77,
+        11.15
+      ],
+      "rest": [
+        {
+          "mm": 1267.23,
+          "deg": 162.61,
+          "tilt": 42.75,
+          "speed": 4.1153,
+          "omega": 24.5075,
+          "ok": false
+        },
+        {
+          "mm": 1264.46,
+          "deg": 143.82,
+          "tilt": 16.69,
+          "speed": 4.6919,
+          "omega": 31.0803,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        12.82,
+        21.86,
+        6.77,
+        15.01
+      ],
+      "rest": [
+        {
+          "mm": 1526.49,
+          "deg": 65.46,
+          "tilt": 11.0,
+          "speed": 5.1959,
+          "omega": 29.5953,
+          "ok": false
+        },
+        {
+          "mm": 1717.14,
+          "deg": 158.19,
+          "tilt": 30.3,
+          "speed": 5.8152,
+          "omega": 18.3742,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        12.82,
+        21.86,
+        6.77,
+        15.01
+      ],
+      "rest": [
+        {
+          "mm": 1506.14,
+          "deg": 54.46,
+          "tilt": 7.45,
+          "speed": 5.0713,
+          "omega": 30.0845,
+          "ok": false
+        },
+        {
+          "mm": 1521.24,
+          "deg": 51.56,
+          "tilt": 8.05,
+          "speed": 5.087,
+          "omega": 30.1046,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        15.82,
+        24.86,
+        9.77,
+        16.45
+      ],
+      "rest": [
+        {
+          "mm": 1637.53,
+          "deg": 25.18,
+          "tilt": 9.88,
+          "speed": 5.0315,
+          "omega": 29.5733,
+          "ok": false
+        },
+        {
+          "mm": 1711.93,
+          "deg": 47.86,
+          "tilt": 20.5,
+          "speed": 5.459,
+          "omega": 26.9691,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 6,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 6.69,
+      "clearance_mm": [
+        15.82,
+        24.86,
+        9.77,
+        16.45
+      ],
+      "rest": [
+        {
+          "mm": 1715.22,
+          "deg": 86.03,
+          "tilt": 20.63,
+          "speed": 5.7309,
+          "omega": 24.4476,
+          "ok": false
+        },
+        {
+          "mm": 1668.66,
+          "deg": 30.8,
+          "tilt": 12.49,
+          "speed": 4.5606,
+          "omega": 32.0973,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 10,
+      "yaw": -12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        8.03,
+        9.52,
+        1.67,
+        5.33
+      ],
+      "rest": [
+        {
+          "mm": 1953.15,
+          "deg": 139.91,
+          "tilt": 18.15,
+          "speed": 6.2776,
+          "omega": 17.0936,
+          "ok": false
+        },
+        {
+          "mm": 1979.49,
+          "deg": 139.7,
+          "tilt": 15.95,
+          "speed": 6.3557,
+          "omega": 17.414,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": -12,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        4.74,
+        6.29,
+        1.67,
+        2.02
+      ],
+      "rest": [
+        {
+          "mm": 1925.18,
+          "deg": 128.97,
+          "tilt": 7.77,
+          "speed": 6.3868,
+          "omega": 18.8635,
+          "ok": false
+        },
+        {
+          "mm": 1876.49,
+          "deg": 134.62,
+          "tilt": 12.08,
+          "speed": 6.281,
+          "omega": 18.9392,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": -12,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 7.45,
+      "clearance_mm": [
+        7.88,
+        12.12,
+        1.47,
+        8.35
+      ],
+      "rest": [
+        {
+          "mm": 1950.47,
+          "deg": 121.75,
+          "tilt": 2.22,
+          "speed": 6.4386,
+          "omega": 18.439,
+          "ok": false
+        },
+        {
+          "mm": 1921.12,
+          "deg": 137.17,
+          "tilt": 14.14,
+          "speed": 6.2993,
+          "omega": 18.0733,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        8.7,
+        17.96,
+        2.86,
+        12.68
+      ],
+      "rest": [
+        {
+          "mm": 45.8,
+          "deg": 11.89,
+          "tilt": 0.03,
+          "speed": 0.0031,
+          "omega": 0.0423,
+          "ok": true
+        },
+        {
+          "mm": 45.82,
+          "deg": 11.9,
+          "tilt": 0.08,
+          "speed": 0.0028,
+          "omega": 0.132,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        8.7,
+        17.96,
+        2.86,
+        12.68
+      ],
+      "rest": [
+        {
+          "mm": 48.96,
+          "deg": 11.89,
+          "tilt": 0.02,
+          "speed": 0.0024,
+          "omega": 0.1284,
+          "ok": true
+        },
+        {
+          "mm": 48.98,
+          "deg": 11.9,
+          "tilt": 0.05,
+          "speed": 0.0127,
+          "omega": 0.3333,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 0,
+      "raise_mm": 1.0,
+      "clearance_mm": [
+        11.68,
+        20.95,
+        5.83,
+        15.42
+      ],
+      "rest": [
+        {
+          "mm": 48.57,
+          "deg": 11.93,
+          "tilt": 0.03,
+          "speed": 0.0088,
+          "omega": 0.2778,
+          "ok": false
+        },
+        {
+          "mm": 48.58,
+          "deg": 11.94,
+          "tilt": 0.02,
+          "speed": 0.0138,
+          "omega": 0.1883,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        8.55,
+        17.84,
+        2.65,
+        11.86
+      ],
+      "rest": [
+        {
+          "mm": 46.21,
+          "deg": 11.86,
+          "tilt": 0.09,
+          "speed": 0.004,
+          "omega": 0.0223,
+          "ok": true
+        },
+        {
+          "mm": 46.27,
+          "deg": 11.98,
+          "tilt": 0.03,
+          "speed": 0.0032,
+          "omega": 0.044,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": -6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        11.55,
+        20.84,
+        5.65,
+        14.39
+      ],
+      "rest": [
+        {
+          "mm": 48.88,
+          "deg": 11.73,
+          "tilt": 0.04,
+          "speed": 0.0073,
+          "omega": 0.0247,
+          "ok": true
+        },
+        {
+          "mm": 49.02,
+          "deg": 11.93,
+          "tilt": 0.0,
+          "speed": 0.004,
+          "omega": 0.0213,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        8.55,
+        17.84,
+        2.65,
+        12.56
+      ],
+      "rest": [
+        {
+          "mm": 43.08,
+          "deg": 9.54,
+          "tilt": 0.01,
+          "speed": 0.0115,
+          "omega": 0.3088,
+          "ok": false
+        },
+        {
+          "mm": 43.09,
+          "deg": 9.18,
+          "tilt": 0.09,
+          "speed": 0.002,
+          "omega": 0.0351,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        8.55,
+        17.84,
+        2.65,
+        12.56
+      ],
+      "rest": [
+        {
+          "mm": 45.13,
+          "deg": 11.65,
+          "tilt": 0.01,
+          "speed": 0.0044,
+          "omega": 0.0227,
+          "ok": true
+        },
+        {
+          "mm": 45.07,
+          "deg": 11.66,
+          "tilt": 0.0,
+          "speed": 0.0024,
+          "omega": 0.1325,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        11.55,
+        20.84,
+        5.65,
+        15.56
+      ],
+      "rest": [
+        {
+          "mm": 45.93,
+          "deg": 8.93,
+          "tilt": 0.01,
+          "speed": 0.0053,
+          "omega": 0.0251,
+          "ok": true
+        },
+        {
+          "mm": 45.97,
+          "deg": 9.25,
+          "tilt": 0.06,
+          "speed": 0.0118,
+          "omega": 0.2578,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 0,
+      "roll": 6,
+      "raise_mm": 6.35,
+      "clearance_mm": [
+        11.55,
+        20.84,
+        5.65,
+        15.56
+      ],
+      "rest": [
+        {
+          "mm": 47.96,
+          "deg": 11.61,
+          "tilt": 0.03,
+          "speed": 0.0067,
+          "omega": 0.0275,
+          "ok": true
+        },
+        {
+          "mm": 47.88,
+          "deg": 11.6,
+          "tilt": 0.03,
+          "speed": 0.0092,
+          "omega": 0.2771,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 42.8,
+          "deg": 11.75,
+          "tilt": 0.02,
+          "speed": 0.0025,
+          "omega": 0.0307,
+          "ok": true
+        },
+        {
+          "mm": 42.76,
+          "deg": 11.64,
+          "tilt": 0.08,
+          "speed": 0.0033,
+          "omega": 0.0419,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        11.39,
+        20.65,
+        5.51,
+        15.38
+      ],
+      "rest": [
+        {
+          "mm": 1149.09,
+          "deg": 120.93,
+          "tilt": 27.64,
+          "speed": 3.3619,
+          "omega": 23.8553,
+          "ok": false
+        },
+        {
+          "mm": 1066.89,
+          "deg": 127.95,
+          "tilt": 48.04,
+          "speed": 2.8248,
+          "omega": 28.7553,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        11.39,
+        20.65,
+        5.51,
+        15.38
+      ],
+      "rest": [
+        {
+          "mm": 1150.35,
+          "deg": 117.2,
+          "tilt": 24.71,
+          "speed": 3.3396,
+          "omega": 23.4297,
+          "ok": false
+        },
+        {
+          "mm": 1061.78,
+          "deg": 123.77,
+          "tilt": 46.81,
+          "speed": 2.7742,
+          "omega": 28.6544,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        14.39,
+        23.65,
+        8.51,
+        18.38
+      ],
+      "rest": [
+        {
+          "mm": 1349.3,
+          "deg": 99.09,
+          "tilt": 0.13,
+          "speed": 4.8801,
+          "omega": 30.5605,
+          "ok": false
+        },
+        {
+          "mm": 1273.59,
+          "deg": 139.94,
+          "tilt": 12.54,
+          "speed": 4.4345,
+          "omega": 27.892,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 43.51,
+          "deg": 11.85,
+          "tilt": 0.06,
+          "speed": 0.015,
+          "omega": 0.337,
+          "ok": false
+        },
+        {
+          "mm": 688.22,
+          "deg": 106.92,
+          "tilt": 22.44,
+          "speed": 2.9741,
+          "omega": 31.0321,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -20,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 47.61,
+          "deg": 11.52,
+          "tilt": 0.04,
+          "speed": 0.0146,
+          "omega": 0.2651,
+          "ok": false
+        },
+        {
+          "mm": 47.53,
+          "deg": 11.46,
+          "tilt": 0.02,
+          "speed": 0.0025,
+          "omega": 0.0136,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": -6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        11.39,
+        20.65,
+        5.51,
+        14.19
+      ],
+      "rest": [
+        {
+          "mm": 1152.13,
+          "deg": 165.05,
+          "tilt": 48.99,
+          "speed": 3.6814,
+          "omega": 29.1226,
+          "ok": false
+        },
+        {
+          "mm": 1184.56,
+          "deg": 176.71,
+          "tilt": 36.44,
+          "speed": 4.0772,
+          "omega": 30.1534,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        6.39,
+        15.65,
+        0.51,
+        10.38
+      ],
+      "rest": [
+        {
+          "mm": 42.49,
+          "deg": 12.16,
+          "tilt": 0.03,
+          "speed": 0.0033,
+          "omega": 0.0264,
+          "ok": true
+        },
+        {
+          "mm": 42.53,
+          "deg": 12.29,
+          "tilt": 0.04,
+          "speed": 0.0029,
+          "omega": 0.0092,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 5,
+      "roll": 6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        11.39,
+        20.65,
+        5.51,
+        15.38
+      ],
+      "rest": [
+        {
+          "mm": 1143.37,
+          "deg": 169.09,
+          "tilt": 45.2,
+          "speed": 3.7521,
+          "omega": 30.0932,
+          "ok": false
+        },
+        {
+          "mm": 1139.38,
+          "deg": 173.14,
+          "tilt": 39.94,
+          "speed": 3.8793,
+          "omega": 31.7574,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        5.57,
+        14.86,
+        -0.33,
+        9.58
+      ],
+      "rest": [
+        {
+          "mm": 41.5,
+          "deg": 11.08,
+          "tilt": 0.0,
+          "speed": 0.0033,
+          "omega": 0.0103,
+          "ok": true
+        },
+        {
+          "mm": 41.68,
+          "deg": 11.08,
+          "tilt": 0.01,
+          "speed": 0.0014,
+          "omega": 0.0243,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        5.57,
+        14.86,
+        -0.33,
+        9.58
+      ],
+      "rest": [
+        {
+          "mm": 44.33,
+          "deg": 11.86,
+          "tilt": 0.06,
+          "speed": 0.0141,
+          "omega": 0.3378,
+          "ok": false
+        },
+        {
+          "mm": 44.34,
+          "deg": 11.87,
+          "tilt": 0.03,
+          "speed": 0.0038,
+          "omega": 0.0214,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -20,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        5.57,
+        14.86,
+        -0.33,
+        9.58
+      ],
+      "rest": [
+        {
+          "mm": 47.54,
+          "deg": 11.78,
+          "tilt": 0.02,
+          "speed": 0.0032,
+          "omega": 0.0291,
+          "ok": true
+        },
+        {
+          "mm": 47.6,
+          "deg": 11.85,
+          "tilt": 0.03,
+          "speed": 0.0035,
+          "omega": 0.0074,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        8.57,
+        17.85,
+        2.67,
+        12.58
+      ],
+      "rest": [
+        {
+          "mm": 44.7,
+          "deg": 11.01,
+          "tilt": 0.08,
+          "speed": 0.0018,
+          "omega": 0.0467,
+          "ok": true
+        },
+        {
+          "mm": 44.7,
+          "deg": 11.04,
+          "tilt": 0.06,
+          "speed": 0.0122,
+          "omega": 0.3246,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": -10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 0,
+      "raise_mm": 4.31,
+      "clearance_mm": [
+        8.57,
+        17.85,
+        2.67,
+        12.58
+      ],
+      "rest": [
+        {
+          "mm": 47.09,
+          "deg": 11.75,
+          "tilt": 0.03,
+          "speed": 0.0054,
+          "omega": 0.0199,
+          "ok": true
+        },
+        {
+          "mm": 47.17,
+          "deg": 11.75,
+          "tilt": 0.03,
+          "speed": 0.013,
+          "omega": 0.3521,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 42.54,
+          "deg": 11.92,
+          "tilt": 0.03,
+          "speed": 0.0035,
+          "omega": 0.0235,
+          "ok": true
+        },
+        {
+          "mm": 42.23,
+          "deg": 11.24,
+          "tilt": 0.09,
+          "speed": 0.0029,
+          "omega": 0.0195,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 44.16,
+          "deg": 11.9,
+          "tilt": 0.1,
+          "speed": 0.0012,
+          "omega": 0.0309,
+          "ok": true
+        },
+        {
+          "mm": 44.09,
+          "deg": 11.75,
+          "tilt": 0.0,
+          "speed": 0.0128,
+          "omega": 0.3129,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 1514.41,
+          "deg": 47.08,
+          "tilt": 10.66,
+          "speed": 5.1822,
+          "omega": 32.7619,
+          "ok": false
+        },
+        {
+          "mm": 44.36,
+          "deg": 18.65,
+          "tilt": 2.91,
+          "speed": 0.0098,
+          "omega": 0.2003,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": -6,
+      "raise_mm": 8.35,
+      "clearance_mm": [
+        8.54,
+        17.79,
+        2.65,
+        12.54
+      ],
+      "rest": [
+        {
+          "mm": 45.25,
+          "deg": 11.92,
+          "tilt": 0.01,
+          "speed": 0.0024,
+          "omega": 0.1295,
+          "ok": true
+        },
+        {
+          "mm": 45.41,
+          "deg": 11.9,
+          "tilt": 0.09,
+          "speed": 0.0029,
+          "omega": 0.0328,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 40.98,
+          "deg": 10.26,
+          "tilt": 0.05,
+          "speed": 0.0078,
+          "omega": 0.1975,
+          "ok": false
+        },
+        {
+          "mm": 40.91,
+          "deg": 10.3,
+          "tilt": 0.04,
+          "speed": 0.0151,
+          "omega": 0.2546,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 42.99,
+          "deg": 11.07,
+          "tilt": 0.02,
+          "speed": 0.0032,
+          "omega": 0.0287,
+          "ok": true
+        },
+        {
+          "mm": 43.06,
+          "deg": 11.18,
+          "tilt": 0.02,
+          "speed": 0.0036,
+          "omega": 0.0276,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": 10,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        5.54,
+        14.79,
+        -0.35,
+        9.54
+      ],
+      "rest": [
+        {
+          "mm": 40.47,
+          "deg": 7.28,
+          "tilt": 0.32,
+          "speed": 0.0104,
+          "omega": 0.1973,
+          "ok": false
+        },
+        {
+          "mm": 40.78,
+          "deg": 6.98,
+          "tilt": 0.29,
+          "speed": 0.0088,
+          "omega": 0.0958,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -5,
+      "roll": 6,
+      "raise_mm": 7.95,
+      "clearance_mm": [
+        8.54,
+        17.79,
+        2.65,
+        12.54
+      ],
+      "rest": [
+        {
+          "mm": 44.46,
+          "deg": 10.49,
+          "tilt": 0.16,
+          "speed": 0.0149,
+          "omega": 0.2404,
+          "ok": false
+        },
+        {
+          "mm": 44.24,
+          "deg": 10.64,
+          "tilt": 0.24,
+          "speed": 0.0122,
+          "omega": 0.2558,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 40,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 7.45,
+      "clearance_mm": [
+        9.03,
+        18.2,
+        3.23,
+        12.97
+      ],
+      "rest": [
+        {
+          "mm": 1083.46,
+          "deg": 131.87,
+          "tilt": 49.78,
+          "speed": 2.9819,
+          "omega": 29.2058,
+          "ok": false
+        },
+        {
+          "mm": 877.3,
+          "deg": 54.99,
+          "tilt": 49.95,
+          "speed": 2.5404,
+          "omega": 31.7273,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 45,
+      "y": -10,
+      "yaw": 12,
+      "tilt": 10,
+      "roll": 0,
+      "raise_mm": 7.45,
+      "clearance_mm": [
+        14.03,
+        23.2,
+        8.23,
+        17.97
+      ],
+      "rest": [
+        {
+          "mm": 1457.0,
+          "deg": 125.21,
+          "tilt": 0.08,
+          "speed": 5.199,
+          "omega": 26.0834,
+          "ok": false
+        },
+        {
+          "mm": 1157.34,
+          "deg": 124.57,
+          "tilt": 32.32,
+          "speed": 3.3767,
+          "omega": 24.0196,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "setback": 48,
+      "y": 0,
+      "yaw": 12,
+      "tilt": -10,
+      "roll": 0,
+      "raise_mm": 7.45,
+      "clearance_mm": [
+        5.38,
+        14.54,
+        -0.44,
+        9.35
+      ],
+      "rest": [
+        {
+          "mm": 43.4,
+          "deg": 11.07,
+          "tilt": 0.06,
+          "speed": 0.002,
+          "omega": 0.1006,
+          "ok": true
+        },
+        {
+          "mm": 43.33,
+          "deg": 11.04,
+          "tilt": 0.04,
+          "speed": 0.0033,
+          "omega": 0.0434,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

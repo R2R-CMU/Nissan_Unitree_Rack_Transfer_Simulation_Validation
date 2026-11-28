@@ -1,0 +1,863 @@
+{
+  "id": "station-a6e289efb6514341b0db9bbeb37103c5",
+  "open_s": 35.4,
+  "n": 108,
+  "records": [
+    {
+      "t": 29.199,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00215.png",
+      "existing_method": null
+    },
+    {
+      "t": 29.339,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00216.png",
+      "existing_method": null
+    },
+    {
+      "t": 29.479,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00217.png",
+      "existing_method": null
+    },
+    {
+      "t": 29.619,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00218.png",
+      "existing_method": null
+    },
+    {
+      "t": 29.759,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00219.png",
+      "existing_method": null
+    },
+    {
+      "t": 29.899,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00220.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.039,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00221.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.179,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00222.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.319,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00223.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.459,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00224.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.599,
+      "phase": "preinsert",
+      "rack": true,
+      "rgb": "head-00225.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.739,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00226.png",
+      "existing_method": null
+    },
+    {
+      "t": 30.878,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00227.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.018,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00228.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.158,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00229.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.298,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00230.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.438,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00231.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.578,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00232.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.718,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00233.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.858,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00234.png",
+      "existing_method": null
+    },
+    {
+      "t": 31.998,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00235.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.118,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00236.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.239,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00237.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.359,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00238.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.479,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00239.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.599,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00240.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.719,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00241.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.839,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00242.png",
+      "existing_method": null
+    },
+    {
+      "t": 32.959,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00243.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.079,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00244.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.199,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00245.png",
+      "existing_method": "printed serial",
+      "existing": {
+        "error_rack_mm": [
+          -82.85,
+          -7.353,
+          76.54
+        ],
+        "orientation_error_deg": 1.92
+      },
+      "metric_serial": {
+        "error_rack_mm": [
+          -82.85,
+          -7.353,
+          76.54
+        ],
+        "orientation_error_deg": 1.92
+      }
+    },
+    {
+      "t": 33.319,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00246.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.439,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00247.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.559,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00248.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.679,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00249.png",
+      "existing_method": null
+    },
+    {
+      "t": 33.799,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00250.png",
+      "existing_method": null,
+      "metric_serial": {
+        "error_rack_mm": [
+          -9.398,
+          -1.786,
+          86.925
+        ],
+        "orientation_error_deg": 1.65
+      }
+    },
+    {
+      "t": 33.919,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00251.png",
+      "existing_method": "printed serial",
+      "existing": {
+        "error_rack_mm": [
+          10.39,
+          -8.033,
+          75.644
+        ],
+        "orientation_error_deg": 0.61
+      },
+      "metric_serial": {
+        "error_rack_mm": [
+          10.39,
+          -8.033,
+          75.644
+        ],
+        "orientation_error_deg": 0.61
+      }
+    },
+    {
+      "t": 34.039,
+      "phase": "insert",
+      "rack": false,
+      "rgb": "head-00252.png"
+    },
+    {
+      "t": 34.159,
+      "phase": "insert",
+      "rack": false,
+      "rgb": "head-00253.png"
+    },
+    {
+      "t": 34.279,
+      "phase": "insert",
+      "rack": true,
+      "rgb": "head-00254.png",
+      "existing_method": null
+    },
+    {
+      "t": 34.399,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00255.png"
+    },
+    {
+      "t": 34.519,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00256.png"
+    },
+    {
+      "t": 34.639,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00257.png"
+    },
+    {
+      "t": 34.76,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00258.png"
+    },
+    {
+      "t": 34.88,
+      "phase": "lower",
+      "rack": true,
+      "rgb": "head-00259.png",
+      "existing_method": null
+    },
+    {
+      "t": 35.0,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00260.png"
+    },
+    {
+      "t": 35.12,
+      "phase": "lower",
+      "rack": false,
+      "rgb": "head-00261.png"
+    },
+    {
+      "t": 35.24,
+      "phase": "lower",
+      "rack": true,
+      "rgb": "head-00262.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -36.955,
+          25.681,
+          25.85
+        ],
+        "orientation_error_deg": 10.4
+      }
+    },
+    {
+      "t": 35.36,
+      "phase": "lower",
+      "rack": true,
+      "rgb": "head-00263.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -41.736,
+          30.36,
+          14.55
+        ],
+        "orientation_error_deg": 14.32
+      }
+    },
+    {
+      "t": 35.48,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00264.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -39.761,
+          35.589,
+          7.571
+        ],
+        "orientation_error_deg": 17.38
+      }
+    },
+    {
+      "t": 35.6,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00265.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -40.161,
+          36.075,
+          5.674
+        ],
+        "orientation_error_deg": 17.67
+      }
+    },
+    {
+      "t": 35.72,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00266.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -33.222,
+          32.469,
+          0.735
+        ],
+        "orientation_error_deg": 16.99
+      }
+    },
+    {
+      "t": 35.84,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00267.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -41.143,
+          32.333,
+          7.64
+        ],
+        "orientation_error_deg": 19.44
+      }
+    },
+    {
+      "t": 35.96,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00268.png",
+      "existing_method": "coloured marks + depth",
+      "existing": {
+        "error_rack_mm": [
+          -73.687,
+          31.897,
+          9.598
+        ],
+        "orientation_error_deg": 20.06
+      }
+    },
+    {
+      "t": 36.08,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00269.png",
+      "existing_method": "printed serial",
+      "existing": {
+        "error_rack_mm": [
+          -79.312,
+          21.98,
+          -23.681
+        ],
+        "orientation_error_deg": 42.68
+      },
+      "metric_serial": {
+        "error_rack_mm": [
+          -79.312,
+          21.98,
+          -23.681
+        ],
+        "orientation_error_deg": 42.68
+      }
+    },
+    {
+      "t": 36.2,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00270.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.32,
+      "phase": "open",
+      "rack": true,
+      "rgb": "head-00271.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.44,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00272.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.56,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00273.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.68,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00274.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.8,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00275.png",
+      "existing_method": null
+    },
+    {
+      "t": 36.92,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00276.png",
+      "existing_method": null
+    },
+    {
+      "t": 37.04,
+      "phase": "withdraw",
+      "rack": false,
+      "rgb": "head-00277.png"
+    },
+    {
+      "t": 37.16,
+      "phase": "withdraw",
+      "rack": false,
+      "rgb": "head-00278.png"
+    },
+    {
+      "t": 37.281,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00279.png",
+      "existing_method": null
+    },
+    {
+      "t": 37.401,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00280.png",
+      "existing_method": null
+    },
+    {
+      "t": 37.521,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00281.png",
+      "existing_method": null
+    },
+    {
+      "t": 37.641,
+      "phase": "withdraw",
+      "rack": false,
+      "rgb": "head-00282.png"
+    },
+    {
+      "t": 37.761,
+      "phase": "withdraw",
+      "rack": false,
+      "rgb": "head-00283.png"
+    },
+    {
+      "t": 37.881,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00284.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.001,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00285.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.121,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00286.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.241,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00287.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.361,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00288.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.481,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00289.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.601,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00290.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.721,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00291.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.841,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00292.png",
+      "existing_method": null
+    },
+    {
+      "t": 38.961,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00293.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.081,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00294.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.201,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00295.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.321,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00296.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.441,
+      "phase": "withdraw",
+      "rack": true,
+      "rgb": "head-00297.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.561,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00298.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.682,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00299.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.802,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00300.png",
+      "existing_method": null
+    },
+    {
+      "t": 39.922,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00301.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.042,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00302.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.162,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00303.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.282,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00304.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.402,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00305.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.522,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00306.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.642,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00307.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.762,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00308.png",
+      "existing_method": null
+    },
+    {
+      "t": 40.882,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00309.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.002,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00310.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.122,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00311.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.242,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00312.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.362,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00313.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.482,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00314.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.602,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00315.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.722,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00316.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.842,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00317.png",
+      "existing_method": null
+    },
+    {
+      "t": 41.962,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00318.png",
+      "existing_method": null
+    },
+    {
+      "t": 42.082,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00319.png",
+      "existing_method": null
+    },
+    {
+      "t": 42.203,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00320.png",
+      "existing_method": null
+    },
+    {
+      "t": 42.323,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00321.png",
+      "existing_method": null
+    },
+    {
+      "t": 42.443,
+      "phase": "verify_placement",
+      "rack": true,
+      "rgb": "head-00322.png",
+      "existing_method": null
+    }
+  ]
+}

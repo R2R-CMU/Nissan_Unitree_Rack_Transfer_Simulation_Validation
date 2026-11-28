@@ -1,0 +1,157 @@
+{
+  "success": true,
+  "clean_success": true,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_wrist_yaw_link",
+      "source_shelf"
+    ]
+  ],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 51.655,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.384199321269989,
+    2.0231854915618896,
+    0.9199799299240112
+  ],
+  "error_m": 0.024408091060690584,
+  "part_rest_speed_m_s": 5.123131641728779e-05,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7504637837409973,
+  "foot_landings": [
+    16,
+    22
+  ],
+  "max_part_lift_m": 0.0682030229568481,
+  "max_loaded_y_distance_m": 2.0008902197163136,
+  "carry_observations_with_pad": 846,
+  "carry_observations": 846,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 12.139,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 13.599,
+      "phase": "enter"
+    },
+    {
+      "t": 16.599,
+      "phase": "reach"
+    },
+    {
+      "t": 18.26,
+      "phase": "close"
+    },
+    {
+      "t": 19.521,
+      "phase": "lift"
+    },
+    {
+      "t": 20.521,
+      "phase": "extract"
+    },
+    {
+      "t": 23.822,
+      "phase": "carry"
+    },
+    {
+      "t": 40.741,
+      "phase": "preinsert"
+    },
+    {
+      "t": 42.4,
+      "phase": "insert"
+    },
+    {
+      "t": 46.598,
+      "phase": "lower"
+    },
+    {
+      "t": 47.597,
+      "phase": "open"
+    },
+    {
+      "t": 48.557,
+      "phase": "withdraw"
+    },
+    {
+      "t": 51.655,
+      "phase": "finished"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 25830,
+    "max_contacts": 20,
+    "max_constraints": 94,
+    "wall_seconds": 150.116
+  },
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": [
+    10,
+    11
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 62,
+    "source_exit_s": 22.521841049194336,
+    "max_center_rise_before_exit_mm": 41.8472199440002,
+    "source_min_edge_clearance_mm": 15.064619091009313,
+    "target_cross_samples": 105,
+    "target_entry_s": 44.938560485839844,
+    "target_min_edge_clearance_mm": 23.11253623809273,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 69.17830462404062,
+        "right": 94.90412497303937,
+        "lip": 15.064619091009313,
+        "roof": 33.61543422822999
+      },
+      "target": {
+        "left": 89.13205505050482,
+        "right": 89.82957006786974,
+        "lip": 23.11253623809273,
+        "roof": 32.77321586672022
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": {
+      "sim_s": 47.59709930419922,
+      "fully_inside": true,
+      "front_depth_mm": 71.75038578551334
+    },
+    "cleared_both_openings": true
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 307,
+    "camera_frames": 340,
+    "lateral_pose_p95_m": 0.012980844232245558
+  },
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 118,
+  "model_updates": 2584,
+  "peak_requested_speed_m_s": 0.4386342439892262,
+  "apriltag_fixes": 307,
+  "camera_frames": 340
+}

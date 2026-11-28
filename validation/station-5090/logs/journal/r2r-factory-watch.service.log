@@ -1,0 +1,645 @@
+2026-11-28T02:22:26.164803-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:23:19.200714-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real GPU workcell watch station...
+2026-11-28T02:23:19.207711-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:23:19.207733-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1.455s CPU time.
+2026-11-28T02:23:19.222939-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:24:59.575097-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.575417-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62202)
+2026-11-28T02:24:59.577400-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.577704-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.577704-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.577704-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.577704-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.577704-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.577704-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.577831-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.577831-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.577831-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.577831-05:00 python[586606]:     method()
+2026-11-28T02:24:59.577831-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.577831-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.577831-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.577831-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.577831-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.577831-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.577831-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.577831-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.584543-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.584711-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62205)
+2026-11-28T02:24:59.585667-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.585914-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.585914-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.585969-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.585969-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.585969-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.585969-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.585969-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.585969-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.585969-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.585969-05:00 python[586606]:     method()
+2026-11-28T02:24:59.585969-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.585969-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.585969-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.586236-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.586236-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.586236-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.586236-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.586236-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.688312-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.688659-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62208)
+2026-11-28T02:24:59.689612-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.689898-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.689898-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.689954-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.689954-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.689954-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.689954-05:00 python[586606]:     method()
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.689954-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.689954-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.689954-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.689954-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.689954-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.689954-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.690311-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.692490-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.692580-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62211)
+2026-11-28T02:24:59.693351-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.693739-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.693739-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.694370-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.694370-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.694469-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.694469-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.694530-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.694530-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.694530-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.694530-05:00 python[586606]:     method()
+2026-11-28T02:24:59.694530-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.694530-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.694530-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.694530-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.694530-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.694530-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.694530-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.694809-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.697366-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.697484-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62212)
+2026-11-28T02:24:59.698860-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.699124-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.699124-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.699184-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.699184-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.699184-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.699184-05:00 python[586606]:     method()
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.699184-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.699184-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.699184-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.699184-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.699184-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.699184-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.699560-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.705303-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.705303-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62215)
+2026-11-28T02:24:59.706385-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.706672-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.706672-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.706672-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.706672-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.706825-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.706825-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.706825-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.706825-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.706825-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.706825-05:00 python[586606]:     method()
+2026-11-28T02:24:59.706825-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.706825-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.706825-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.706825-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.706825-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.706825-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.706825-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.706825-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.757523-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.757523-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62216)
+2026-11-28T02:24:59.758294-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.758557-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.758557-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.758610-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.758610-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.758610-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.758610-05:00 python[586606]:     method()
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.758610-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.758610-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.758610-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.758610-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.758610-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.758610-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.758962-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.774768-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:24:59.774768-05:00 python[586606]: Exception occurred during processing of request from ('100.127.125.64', 62217)
+2026-11-28T02:24:59.775554-05:00 python[586606]: Traceback (most recent call last):
+2026-11-28T02:24:59.775801-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:24:59.775801-05:00 python[586606]:     self.finish_request(request, client_address)
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:24:59.775856-05:00 python[586606]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:24:59.775856-05:00 python[586606]:     self.handle()
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:24:59.775856-05:00 python[586606]:     self.handle_one_request()
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:24:59.775856-05:00 python[586606]:     method()
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 137, in do_GET
+2026-11-28T02:24:59.775856-05:00 python[586606]:     return super().do_GET()
+2026-11-28T02:24:59.775856-05:00 python[586606]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.775856-05:00 python[586606]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1036, in do_GET
+2026-11-28T02:24:59.775856-05:00 python[586606]:     c = self.server.console
+2026-11-28T02:24:59.775856-05:00 python[586606]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:24:59.775856-05:00 python[586606]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:24:59.776214-05:00 python[586606]: ----------------------------------------
+2026-11-28T02:29:50.952506-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real GPU workcell watch station...
+2026-11-28T02:29:51.013385-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:29:51.013406-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2.089s CPU time.
+2026-11-28T02:29:51.025998-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:30:11.225263-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.225769-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63040)
+2026-11-28T02:30:11.227351-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:11.227690-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:11.227690-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:11.227690-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:11.227690-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:11.227690-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:11.227690-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:11.227921-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:11.227921-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:11.227921-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:11.227921-05:00 python[597541]:     method()
+2026-11-28T02:30:11.227921-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:11.227921-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:11.227921-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.227921-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:11.227921-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:11.227921-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.227921-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:11.227921-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.343985-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.343985-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63042)
+2026-11-28T02:30:11.344798-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:11.345061-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:11.345061-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:11.345120-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:11.345120-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:11.345120-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:11.345120-05:00 python[597541]:     method()
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:11.345120-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:11.345120-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.345120-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:11.345120-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:11.345120-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.345120-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:11.345509-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.350119-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.350203-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63045)
+2026-11-28T02:30:11.350972-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:11.351218-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:11.351218-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:11.351273-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:11.351273-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:11.351273-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:11.351273-05:00 python[597541]:     method()
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:11.351273-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:11.351273-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.351273-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:11.351273-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:11.351273-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.351612-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:11.351612-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.415699-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.415699-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63047)
+2026-11-28T02:30:11.416478-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:11.416775-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:11.416775-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:11.416838-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:11.416838-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:11.416838-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:11.416838-05:00 python[597541]:     method()
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:11.416838-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:11.416838-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.416838-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:11.416838-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:11.416838-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.416838-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:11.417209-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.426832-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:11.426832-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63050)
+2026-11-28T02:30:11.427607-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:11.427858-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:11.427858-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:11.427918-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:11.427918-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:11.427918-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:11.427918-05:00 python[597541]:     method()
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:11.427918-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:11.427918-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.427918-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:11.427918-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:11.427918-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:11.427918-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:11.427918-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:25.160984-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:25.162445-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63114)
+2026-11-28T02:30:25.162445-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:25.162445-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:25.162445-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:25.162445-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:25.162445-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:25.162445-05:00 python[597541]:     method()
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:25.162445-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:25.162445-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:25.162445-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:25.162445-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:25.162445-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:25.162445-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:25.162445-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:56.945616-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:56.945616-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63237)
+2026-11-28T02:30:56.946434-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:56.946713-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:56.946713-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:56.946841-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:56.946841-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:56.946912-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:56.946912-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:56.946975-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:56.946975-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:56.947027-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:56.947027-05:00 python[597541]:     method()
+2026-11-28T02:30:56.947027-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:56.947027-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:56.947027-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:56.947027-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:56.947027-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:56.947027-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:56.947027-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:56.947027-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.056552-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.056552-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63240)
+2026-11-28T02:30:57.057345-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:57.057621-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:57.057621-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:57.057685-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:57.057685-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:57.057685-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:57.057685-05:00 python[597541]:     method()
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:57.057685-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:57.057685-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.057685-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:57.057685-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:57.057685-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.058022-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:57.058022-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.059671-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.059728-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63243)
+2026-11-28T02:30:57.061887-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:57.062229-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:57.062229-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:57.062287-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:57.062287-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:57.062287-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:57.062287-05:00 python[597541]:     method()
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:57.062287-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:57.062287-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.062287-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:57.062287-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:57.062287-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.062645-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:57.062645-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.127397-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.127728-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63244)
+2026-11-28T02:30:57.128593-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:57.130099-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:57.130099-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:57.130287-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:57.130287-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:57.130348-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:57.130348-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:57.130348-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:57.130348-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:57.130348-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:57.130348-05:00 python[597541]:     method()
+2026-11-28T02:30:57.130348-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:57.130348-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:57.130348-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.130348-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:57.130348-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:57.130348-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.130348-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:57.130713-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.132584-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:30:57.132650-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63246)
+2026-11-28T02:30:57.133338-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:30:57.133598-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:30:57.133598-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:30:57.133658-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:30:57.133658-05:00 python[597541]:     self.handle()
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:30:57.133658-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:30:57.133658-05:00 python[597541]:     method()
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:30:57.133658-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:30:57.133658-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.133658-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:30:57.133658-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:30:57.133658-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:30:57.133975-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:30:57.133975-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.125610-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.125610-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63324)
+2026-11-28T02:31:15.126721-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:31:15.127153-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:31:15.127153-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:31:15.127153-05:00 python[597541]:     self.handle()
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:31:15.127153-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:31:15.127153-05:00 python[597541]:     method()
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:31:15.127153-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:31:15.127153-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.127153-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:31:15.127153-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:31:15.127153-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.127153-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:31:15.127153-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.238896-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.239044-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63326)
+2026-11-28T02:31:15.241647-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:31:15.242151-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:31:15.242151-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:31:15.242738-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.242911-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:31:15.242911-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:31:15.243145-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63329)
+2026-11-28T02:31:15.247622-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:31:15.247622-05:00 python[597541]:     self.handle()
+2026-11-28T02:31:15.247845-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:31:15.247845-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:31:15.248756-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:31:15.249194-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:31:15.249194-05:00 python[597541]:     method()
+2026-11-28T02:31:15.249270-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:31:15.249270-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:31:15.249270-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.249270-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:31:15.249270-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:31:15.249270-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.249270-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:31:15.249270-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.249485-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:31:15.249485-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:31:15.250101-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:31:15.250101-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:31:15.250250-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:31:15.250250-05:00 python[597541]:     self.handle()
+2026-11-28T02:31:15.250508-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:31:15.250508-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:31:15.251029-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:31:15.251029-05:00 python[597541]:     method()
+2026-11-28T02:31:15.251109-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:31:15.251109-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:31:15.251109-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.251197-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:31:15.251197-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:31:15.251197-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.251290-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:31:15.251376-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.316512-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.316512-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63332)
+2026-11-28T02:31:15.317394-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:31:15.318064-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:31:15.318064-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:31:15.319719-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:31:15.319719-05:00 python[597541]:     self.handle()
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:31:15.319719-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:31:15.319719-05:00 python[597541]:     method()
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:31:15.319719-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:31:15.319719-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.319719-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:31:15.319719-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:31:15.319719-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.319719-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:31:15.319719-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.322493-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:15.326743-05:00 python[597541]: Exception occurred during processing of request from ('100.127.125.64', 63334)
+2026-11-28T02:31:15.327545-05:00 python[597541]: Traceback (most recent call last):
+2026-11-28T02:31:15.327753-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+2026-11-28T02:31:15.327753-05:00 python[597541]:     self.finish_request(request, client_address)
+2026-11-28T02:31:15.327753-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+2026-11-28T02:31:15.327753-05:00 python[597541]:     self.RequestHandlerClass(request, client_address, self)
+2026-11-28T02:31:15.327893-05:00 python[597541]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+2026-11-28T02:31:15.327893-05:00 python[597541]:     self.handle()
+2026-11-28T02:31:15.327893-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+2026-11-28T02:31:15.327893-05:00 python[597541]:     self.handle_one_request()
+2026-11-28T02:31:15.327893-05:00 python[597541]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+2026-11-28T02:31:15.327893-05:00 python[597541]:     method()
+2026-11-28T02:31:15.327893-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/watch.py", line 141, in do_GET
+2026-11-28T02:31:15.327893-05:00 python[597541]:     return super().do_GET()
+2026-11-28T02:31:15.327893-05:00 python[597541]:            ^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.327893-05:00 python[597541]:   File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/server.py", line 1038, in do_GET
+2026-11-28T02:31:15.327893-05:00 python[597541]:     c = self.server.console
+2026-11-28T02:31:15.327893-05:00 python[597541]:         ^^^^^^^^^^^^^^^^^^^
+2026-11-28T02:31:15.327893-05:00 python[597541]: AttributeError: 'ThreadingHTTPServer' object has no attribute 'console'
+2026-11-28T02:31:15.327893-05:00 python[597541]: ----------------------------------------
+2026-11-28T02:31:17.120737-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real GPU workcell watch station...
+2026-11-28T02:31:17.132603-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:31:17.132892-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1.525s CPU time.
+2026-11-28T02:31:17.159199-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real GPU workcell watch station.
+2026-11-28T02:37:47.019062-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T02:37:47.027128-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:37:47.027299-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2.944s CPU time, 56.0M memory peak, 0B memory swap peak.
+2026-11-28T02:37:47.048789-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:37:47.421225-05:00 python[609202]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T02:43:27.684116-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T02:43:27.684583-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:43:27.684656-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 9min 26.796s CPU time, 3.7G memory peak, 0B memory swap peak.
+2026-11-28T02:43:27.708876-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:43:28.051736-05:00 python[616988]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T02:47:20.121113-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T02:47:20.127087-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:47:20.127109-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 6min 27.733s CPU time.
+2026-11-28T02:47:20.144903-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T02:47:20.462389-05:00 python[624627]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T03:10:29.149959-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T03:10:29.220601-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:10:29.220628-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 27min 28.362s CPU time.
+2026-11-28T03:10:29.234923-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:10:29.568168-05:00 python[657790]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T03:21:41.296093-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T03:21:41.303464-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:21:41.303482-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 5min 42.247s CPU time, 3.7G memory peak, 0B memory swap peak.
+2026-11-28T03:21:41.327845-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:21:41.557317-05:00 python[675428]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T03:29:31.858643-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T03:29:31.865639-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:29:31.865663-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 3.769s CPU time.
+2026-11-28T03:29:31.878864-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:29:32.199440-05:00 python[687628]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T03:30:17.418099-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T03:30:17.423713-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:30:17.436969-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T03:30:17.787225-05:00 python[689376]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T04:58:59.980654-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T04:58:59.988463-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T04:58:59.988490-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 9min 31.700s CPU time, 3.7G memory peak, 0B memory swap peak.
+2026-11-28T04:59:00.005853-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T04:59:00.337743-05:00 python[758267]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T05:00:22.668509-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T05:00:22.676358-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:00:22.696828-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:00:23.021867-05:00 python[759661]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T05:07:02.079219-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T05:07:02.087720-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:07:02.087745-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2.418s CPU time.
+2026-11-28T05:07:02.110896-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:07:02.419575-05:00 python[765071]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T05:10:33.816690-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T05:10:33.823580-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:10:33.823594-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 5min 24.521s CPU time.
+2026-11-28T05:10:33.843912-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T05:10:34.055856-05:00 python[768797]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T13:35:37.433215-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T13:35:37.443967-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T13:35:37.443989-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 5min 20.794s CPU time, 3.7G memory peak, 33.6M memory swap peak.
+2026-11-28T13:35:37.465858-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T13:35:37.741118-05:00 python[1071247]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T13:44:18.594040-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T13:44:18.610036-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T13:44:18.610062-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2min 18.579s CPU time, 2.9G memory peak, 0B memory swap peak.
+2026-11-28T13:44:18.626674-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T13:44:19.059196-05:00 python[1095668]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:01:59.580197-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:01:59.595824-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:01:59.595843-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2min 56.499s CPU time, 2.7G memory peak, 0B memory swap peak.
+2026-11-28T14:01:59.613942-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:01:59.858082-05:00 python[1122168]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:27:45.941214-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:27:45.956446-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:27:45.956474-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 5.419s CPU time.
+2026-11-28T14:27:45.970003-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:27:46.325286-05:00 python[1150836]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:37:14.946276-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:37:14.959219-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:37:14.959242-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 6min 46.305s CPU time.
+2026-11-28T14:37:14.976008-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:37:15.240435-05:00 python[1166514]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:43:39.356263-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:43:39.366387-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:43:39.366557-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 8.189s CPU time.
+2026-11-28T14:43:39.386910-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:43:39.715567-05:00 python[1183324]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:46:30.115891-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:46:30.122353-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:46:30.122371-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 5.363s CPU time.
+2026-11-28T14:46:30.129838-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:46:30.496162-05:00 python[1188874]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T14:56:50.964217-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T14:56:50.974947-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:56:50.974972-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 8.110s CPU time.
+2026-11-28T14:56:50.998009-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T14:56:51.296776-05:00 python[1207495]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T15:10:36.254569-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T15:10:36.268983-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:10:36.269248-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 12.472s CPU time, 114.1M memory peak, 0B memory swap peak.
+2026-11-28T15:10:36.292047-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:10:36.671580-05:00 python[1238140]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T15:14:43.606154-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T15:14:43.620064-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:14:43.620278-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 6min 35.187s CPU time, 3.2G memory peak, 0B memory swap peak.
+2026-11-28T15:14:43.643721-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:14:43.952639-05:00 python[1246970]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T15:23:04.946566-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T15:23:04.967503-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:23:04.967717-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 14min 16.720s CPU time.
+2026-11-28T15:23:04.987009-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:23:05.282613-05:00 python[1266250]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T15:26:52.842722-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T15:26:52.859115-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:26:52.859149-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 6min 57.136s CPU time.
+2026-11-28T15:26:52.880990-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:26:53.198827-05:00 python[1276202]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T15:38:19.175393-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T15:38:19.193772-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:38:19.194039-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 6min 52.657s CPU time, 4.1G memory peak, 0B memory swap peak.
+2026-11-28T15:38:19.217671-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T15:38:19.496061-05:00 python[1304371]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T16:02:30.477072-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T16:02:30.493625-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T16:02:30.493653-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 7min 54.533s CPU time, 1.7G memory peak, 0B memory swap peak.
+2026-11-28T16:02:30.510669-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T16:02:30.844162-05:00 python[1356672]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-28T16:40:58.694473-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-28T16:40:58.833060-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T16:40:58.833084-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 19min 33.910s CPU time, 4.0G memory peak, 0B memory swap peak.
+2026-11-28T16:40:58.848887-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-28T16:40:59.094360-05:00 python[1430778]: Robot Line Assistant: http://127.0.0.1:8770/#operator

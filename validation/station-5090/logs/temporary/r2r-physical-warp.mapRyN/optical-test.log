@@ -1,0 +1,43 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 13.24 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 2.84 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 3.32 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 4.57 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 4.09 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 8.17 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_9d7e7c8d 9d7e7c8 load on device 'cuda:0' took 4.57 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 6.85 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 7.04 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_e56d365d c555255 load on device 'cuda:0' took 1.19 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 4.99 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 4.21 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 0.87 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 3.34 ms  (cached)
+Module solve_init_jaref__locals__kernel_ee08ffc0 ee08ffc load on device 'cuda:0' took 2.50 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 2.02 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_feb48b44 feb48b4 load on device 'cuda:0' took 3.58 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_87a0b281 06eecee load on device 'cuda:0' took 99.12 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_c6c9f5f8 014e9d1 load on device 'cuda:0' took 415.59 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b6622b62 b6622b6 load on device 'cuda:0' took 3.20 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 2.35 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 5.59 ms  (cached)
+0.000s  walk_to_source
+3.400s  reach_pre
+4.860s  enter
+7.860s  reach
+9.520s  close
+10.780s  lift
+11.780s  extract
+15.079s  carry
+27.404s  preinsert
+29.064s  insert
+32.725s  lower
+33.725s  open
+34.684s  withdraw
+{"success": true, "status": "complete", "final_phase": "finished", "t": 37.763, "part": "air_duct", "part_xyz_m": [0.38398927450180054, 2.004864454269409, 0.9199833869934082], "error_m": 0.028364948645776402, "part_rest_speed_m_s": 3.730677736040632e-06, "final_pads_released": true, "target_shelf_contact": true, "part_dropped": false, "minimum_pelvis_m": 0.7638535499572754, "foot_landings": [48, 48], "max_part_lift_m": 0.06957828092575069, "max_loaded_y_distance_m": 1.9993060474674733, "carry_observations_with_pad": 616, "carry_observations": 616, "source_slot": 1, "target_slot": 1, "seed": 0, "events": [{"t": 3.38, "phase": "reach_pre"}, {"t": 4.84, "phase": "enter"}, {"t": 7.84, "phase": "reach"}, {"t": 9.5, "phase": "close"}, {"t": 10.76, "phase": "lift"}, {"t": 11.76, "phase": "extract"}, {"t": 15.059, "phase": "carry"}, {"t": 27.384, "phase": "preinsert"}, {"t": 29.044, "phase": "insert"}, {"t": 32.705, "phase": "lower"}, {"t": 33.705, "phase": "open"}, {"t": 34.664, "phase": "withdraw"}, {"t": 37.763, "phase": "finished"}], "backend": {"backend": "mujoco_warp.step", "device": "cuda:0", "device_name": "NVIDIA GeForce RTX 5090", "mujoco": "3.5.0", "mujoco_warp": "3.5.0", "warp": "1.12.1", "graph_capture": true, "steps": 18880, "max_contacts": 21, "max_constraints": 97, "wall_seconds": 104.859}, "gait": "Unitree RL Gym G1 recurrent policy", "navigation": true, "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f", "trajectory_sha256": "50beb38ed89515952d7164d8b272c2708a030014887433c3a0b417be6a13de68"}

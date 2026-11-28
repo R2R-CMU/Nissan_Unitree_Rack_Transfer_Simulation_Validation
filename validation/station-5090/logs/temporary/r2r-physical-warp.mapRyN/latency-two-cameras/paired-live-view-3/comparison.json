@@ -1,0 +1,134 @@
+[
+  {
+    "method": "base",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.3212408981635235,
+    "rtf": 1.2062513641799315,
+    "median_control_ms": 15.76,
+    "median_engine_ms": 13.88,
+    "p95_control_ms": 23.94,
+    "views": {
+      "head": 70,
+      "grip": 71
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "graph",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.278850326911197,
+    "rtf": 1.2286897331230964,
+    "median_control_ms": 15.12,
+    "median_engine_ms": 13.66,
+    "p95_control_ms": 24.0,
+    "views": {
+      "head": 69,
+      "grip": 69
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "callback-graph",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.1797509390307823,
+    "rtf": 1.2845504272359707,
+    "median_control_ms": 14.68,
+    "median_engine_ms": 13.07,
+    "p95_control_ms": 23.16,
+    "views": {
+      "head": 67,
+      "grip": 66
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "callback-graph",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.2130702900030883,
+    "rtf": 1.2652106047639782,
+    "median_control_ms": 14.71,
+    "median_engine_ms": 13.25,
+    "p95_control_ms": 23.45,
+    "views": {
+      "head": 67,
+      "grip": 67
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "graph",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.2668846800224856,
+    "rtf": 1.2351753155666596,
+    "median_control_ms": 15.09,
+    "median_engine_ms": 13.54,
+    "p95_control_ms": 24.22,
+    "views": {
+      "head": 68,
+      "grip": 69
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "base",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.4302836220012978,
+    "rtf": 1.1521289016029523,
+    "median_control_ms": 16.4,
+    "median_engine_ms": 13.8,
+    "p95_control_ms": 27.03,
+    "views": {
+      "head": 75,
+      "grip": 74
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  }
+]

@@ -1,0 +1,16 @@
+Using Python 3.12.3 environment at: deploy-env
+Resolved 8 packages in 217ms
+Downloading onnx (8.5MiB)
+Downloading onnxruntime-gpu (264.1MiB)
+ Downloaded onnx
+ Downloaded onnxruntime-gpu
+Prepared 3 packages in 7.57s
+Installed 8 packages in 34ms
+ + flatbuffers==25.12.19
+ + ml-dtypes==0.7.0
+ + numpy==2.5.5
+ + onnx==1.23.2
+ + onnxruntime-gpu==1.26.0
+ + packaging==26.4
+ + protobuf==7.36.2
+ + typing-extensions==4.16.0

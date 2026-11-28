@@ -1,0 +1,72 @@
+2026-11-28T14:55:42.073293-05:00 systemd[2045]: Started r2r-inspection-d-films.service - /home/r2r/.local/share/r2r-blender-4.5/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort inspection-d --expected 48 --reuse-scene --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python.
+2026-11-28T14:55:42.243283-05:00 python[1205217]: Exporting inspection-d-4187464910-head-wrist-rgbd-s02
+2026-11-28T14:55:46.666286-05:00 python[1205217]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T14:56:01.530510-05:00 python[1205217]: 1/1131 frames per camera
+2026-11-28T14:57:02.228045-05:00 python[1205217]: 251/1131 frames per camera
+2026-11-28T14:57:43.921830-05:00 python[1205217]: 501/1131 frames per camera
+2026-11-28T14:58:24.152940-05:00 python[1205217]: 751/1131 frames per camera
+2026-11-28T14:59:03.653326-05:00 python[1205217]: 1001/1131 frames per camera
+2026-11-28T14:59:26.786484-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 45.24, "frames_per_view": 1131, "wall_seconds": 223.58, "terminal": "placement_unverified_by_camera"}
+2026-11-28T14:59:26.835178-05:00 python[1205217]: Verified inspection-d-4187464910-head-wrist-rgbd-s02 1131 frames/view
+2026-11-28T14:59:26.847245-05:00 python[1205217]: Exporting inspection-d-3890115952-head-wrist-rgbd-s15
+2026-11-28T14:59:27.492562-05:00 python[1205217]: 1/915 frames per camera
+2026-11-28T15:00:28.718451-05:00 python[1205217]: 251/915 frames per camera
+2026-11-28T15:01:02.945243-05:00 python[1205217]: 501/915 frames per camera
+2026-11-28T15:01:52.592739-05:00 python[1205217]: 751/915 frames per camera
+2026-11-28T15:02:18.172692-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 36.6, "frames_per_view": 915, "wall_seconds": 171.32, "terminal": "no_pinch"}
+2026-11-28T15:02:18.210892-05:00 python[1205217]: Verified inspection-d-3890115952-head-wrist-rgbd-s15 915 frames/view
+2026-11-28T15:02:18.217094-05:00 python[1205217]: Exporting inspection-d-3372551538-head-rgbd-s14
+2026-11-28T15:02:18.962509-05:00 python[1205217]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T15:02:28.859051-05:00 python[1205217]: 1/397 frames per camera
+2026-11-28T15:03:10.077783-05:00 python[1205217]: 251/397 frames per camera
+2026-11-28T15:03:39.756159-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 15.88, "frames_per_view": 397, "wall_seconds": 81.54, "terminal": "load_observation_missing"}
+2026-11-28T15:03:39.772521-05:00 python[1205217]: Verified inspection-d-3372551538-head-rgbd-s14 397 frames/view
+2026-11-28T15:03:39.778465-05:00 python[1205217]: Exporting inspection-d-1796533264-head-wrist-rgbd-s13
+2026-11-28T15:03:40.620202-05:00 python[1205217]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T15:03:52.313887-05:00 python[1205217]: 1/1626 frames per camera
+2026-11-28T15:04:56.178535-05:00 python[1205217]: 251/1626 frames per camera
+2026-11-28T15:05:47.538873-05:00 python[1205217]: 501/1626 frames per camera
+2026-11-28T15:06:35.253711-05:00 python[1205217]: 751/1626 frames per camera
+2026-11-28T15:07:18.736018-05:00 python[1205217]: 1001/1626 frames per camera
+2026-11-28T15:08:05.911515-05:00 python[1205217]: 1251/1626 frames per camera
+2026-11-28T15:08:40.596269-05:00 python[1205217]: 1501/1626 frames per camera
+2026-11-28T15:09:01.485330-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 65.04, "frames_per_view": 1626, "wall_seconds": 321.69, "terminal": "load_observation_missing"}
+2026-11-28T15:09:01.554482-05:00 python[1205217]: Verified inspection-d-1796533264-head-wrist-rgbd-s13 1626 frames/view
+2026-11-28T15:09:01.567848-05:00 python[1205217]: Exporting inspection-d-3201078859-head-rgbd-s10
+2026-11-28T15:09:02.595628-05:00 python[1205217]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T15:09:15.660250-05:00 python[1205217]: 1/962 frames per camera
+2026-11-28T15:10:17.078513-05:00 python[1205217]: 251/962 frames per camera
+2026-11-28T15:10:52.194515-05:00 python[1205217]: 501/962 frames per camera
+2026-11-28T15:12:32.578629-05:00 python[1205217]: 751/962 frames per camera
+2026-11-28T15:13:27.446617-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 38.48, "frames_per_view": 962, "wall_seconds": 265.87, "terminal": "placement_unverified_by_camera"}
+2026-11-28T15:13:27.487759-05:00 python[1205217]: Verified inspection-d-3201078859-head-rgbd-s10 962 frames/view
+2026-11-28T15:13:27.505334-05:00 python[1205217]: Exporting inspection-d-3171226975-head-rgb-s09
+2026-11-28T15:13:29.252607-05:00 python[1205217]: 1/725 frames per camera
+2026-11-28T15:14:51.051293-05:00 python[1205217]: 251/725 frames per camera
+2026-11-28T15:17:07.963582-05:00 python[1205217]: 501/725 frames per camera
+2026-11-28T15:18:13.184640-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 29.0, "frames_per_view": 725, "wall_seconds": 285.67, "terminal": "orientation_unobserved"}
+2026-11-28T15:18:13.214101-05:00 python[1205217]: Verified inspection-d-3171226975-head-rgb-s09 725 frames/view
+2026-11-28T15:18:13.224103-05:00 python[1205217]: Exporting inspection-d-2429434180-head-rgbd-s06
+2026-11-28T15:18:15.457507-05:00 python[1205217]: 1/1116 frames per camera
+2026-11-28T15:20:47.912042-05:00 python[1205217]: 251/1116 frames per camera
+2026-11-28T15:21:52.840784-05:00 python[1205217]: 501/1116 frames per camera
+2026-11-28T15:22:46.901372-05:00 python[1205217]: 751/1116 frames per camera
+2026-11-28T15:25:00.372651-05:00 python[1205217]: 1001/1116 frames per camera
+2026-11-28T15:25:31.347517-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 44.64, "frames_per_view": 1116, "wall_seconds": 438.11, "terminal": "placement_unverified_by_camera"}
+2026-11-28T15:25:31.395249-05:00 python[1205217]: Verified inspection-d-2429434180-head-rgbd-s06 1116 frames/view
+2026-11-28T15:25:31.406438-05:00 python[1205217]: Exporting inspection-d-1059548187-head-rgbd-s03
+2026-11-28T15:25:32.162123-05:00 python[1205217]: 1/410 frames per camera
+2026-11-28T15:26:33.588188-05:00 python[1205217]: 251/410 frames per camera
+2026-11-28T15:27:11.751531-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 16.4, "frames_per_view": 410, "wall_seconds": 100.33, "terminal": "load_observation_missing"}
+2026-11-28T15:27:11.778004-05:00 python[1205217]: Verified inspection-d-1059548187-head-rgbd-s03 410 frames/view
+2026-11-28T15:27:11.786975-05:00 python[1205217]: Exporting inspection-d-2483885053-head-wrist-rgbd-s01
+2026-11-28T15:27:13.130921-05:00 python[1205217]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T15:27:23.391734-05:00 python[1205217]: 1/1346 frames per camera
+2026-11-28T15:28:38.275236-05:00 python[1205217]: 251/1346 frames per camera
+2026-11-28T15:31:24.505227-05:00 python[1205217]: 501/1346 frames per camera
+2026-11-28T15:32:38.180701-05:00 python[1205217]: 751/1346 frames per camera
+2026-11-28T15:33:40.011840-05:00 python[1205217]: 1001/1346 frames per camera
+2026-11-28T15:34:23.342991-05:00 python[1205217]: 1251/1346 frames per camera
+2026-11-28T15:34:42.147485-05:00 python[1205217]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 53.84, "frames_per_view": 1346, "wall_seconds": 450.35, "terminal": "head_localization_lost"}
+2026-11-28T15:34:42.211768-05:00 python[1205217]: Verified inspection-d-2483885053-head-wrist-rgbd-s01 1346 frames/view
+2026-11-28T15:34:42.631907-05:00 systemd[2045]: r2r-inspection-d-films.service: Consumed 36min 37.594s CPU time, 3.0G memory peak, 0B memory swap peak.

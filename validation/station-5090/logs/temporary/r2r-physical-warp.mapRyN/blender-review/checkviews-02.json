@@ -1,0 +1,129 @@
+{
+  "default": [
+    {
+      "view": "wide",
+      "file": "frame-544712-1-wide.jpg",
+      "frame_id": 1,
+      "sim_s": 1.5999865531921387,
+      "phase": "walk_to_source",
+      "device": "NVIDIA GeForce RTX 5090/PCIe/SSE2",
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "width": 800,
+      "height": 450,
+      "render_ms": 69.84,
+      "published_unix": 1795849366.250117,
+      "runtime": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      }
+    },
+    {
+      "view": "robot",
+      "file": "frame-544712-1-robot.jpg",
+      "frame_id": 1,
+      "sim_s": 1.5999865531921387,
+      "phase": "walk_to_source",
+      "device": "NVIDIA GeForce RTX 5090/PCIe/SSE2",
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "width": 800,
+      "height": 450,
+      "render_ms": 22.77,
+      "published_unix": 1795849366.2733562,
+      "runtime": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      }
+    }
+  ],
+  "paused_switch": [
+    {
+      "view": "source",
+      "file": "frame-544712-2-source.jpg",
+      "frame_id": 2,
+      "sim_s": 1.5999865531921387,
+      "phase": "walk_to_source",
+      "device": "NVIDIA GeForce RTX 5090/PCIe/SSE2",
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "width": 800,
+      "height": 450,
+      "render_ms": 19.88,
+      "published_unix": 1795849366.324571,
+      "runtime": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      }
+    },
+    {
+      "view": "destination",
+      "file": "frame-544712-2-destination.jpg",
+      "frame_id": 2,
+      "sim_s": 1.5999865531921387,
+      "phase": "walk_to_source",
+      "device": "NVIDIA GeForce RTX 5090/PCIe/SSE2",
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "width": 800,
+      "height": 450,
+      "render_ms": 13.21,
+      "published_unix": 1795849366.338418,
+      "runtime": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      }
+    }
+  ],
+  "moving_frontal": {
+    "view": "wide",
+    "file": "frame-544712-62-wide.jpg",
+    "frame_id": 62,
+    "sim_s": 3.9600729942321777,
+    "phase": "walk_to_source",
+    "device": "NVIDIA GeForce RTX 5090/PCIe/SSE2",
+    "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+    "width": 800,
+    "height": 450,
+    "render_ms": 20.38,
+    "published_unix": 1795849369.011182,
+    "runtime": {
+      "host": "ishitas-workstation",
+      "type": "EGL",
+      "vendor": "NVIDIA Corporation",
+      "version": "4.3.0 NVIDIA 590.48.01",
+      "enabled_devices": [
+        {
+          "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+        }
+      ]
+    }
+  },
+  "shared_file": "frame-544712-63-robot.jpg",
+  "wall_seconds": 2.4,
+  "developer_frames": 60
+}

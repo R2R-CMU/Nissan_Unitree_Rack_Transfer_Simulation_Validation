@@ -1,0 +1,2190 @@
+{
+  "source": "https://app.notion.com/p/Biweekly-Update-24-Nov-2026-421873e38c6e8002a6b0f2d007c8ebb9",
+  "nissan_numeric_targets": null,
+  "scope": "Single free-standing G1, right Dex3, MuJoCo Warp at 250 Hz, mapped carts, optical docking, SONIC in the aisle. Approximate factory parts and fixtures.",
+  "measurements": {
+    "quality": "An attempted part counts once if it strikes the floor or descends at least 30 mm without touching another body after grasp. Checked in the recorded physics at 50 Hz. Shorter slips can be missed.",
+    "performance": "An attempted transfer that cannot finish autonomously requires operator action. Explicit requests and other stops are counted separately. Unattempted parts are excluded.",
+    "cycle_time": "Simulated time from starting a part transfer through release and withdrawal. Median is calculated for accepted transfers only. The full order clock includes return travel and failed attempts.",
+    "training_episodes": {
+      "new_teleoperation": 0,
+      "new_human_video": 0,
+      "new_policy_training": 0,
+      "scope": "Fixed execution trials. Pretraining for the supplied gait policies is outside this count."
+    },
+    "inference_compute": {
+      "short_label": "Core i9-14900K \u00b7 Orin untested",
+      "runtime": "SONIC uses ONNX Runtime CPU. The Unitree gait uses NumPy on the workstation CPU.",
+      "gpu_role": "MuJoCo Warp physics and live rendering",
+      "jetson_orin_agx_tested": false,
+      "benchmark": {
+        "schema_version": 1,
+        "measured_date": "2026-11-28",
+        "scope": "Locomotion network inference alone, one robot and one request at a time. No physics, rendering, image processing, kinematics, navigation, code-as-policy manipulation or model loading in these latency numbers.",
+        "sample_source": "S09 to D09 compact-rack simulation, seed 0. Pre-recorded observations and recurrent states consumed identically by both providers. 7 distinct planner inputs, 36 paired tracker samples, 70 gait samples.",
+        "unit": "Milliseconds per warm host-input/host-output invocation. The tracker row is an actual serial encoder plus decoder pair. CUDA times include host-device transfers.",
+        "runtime": {
+          "sonic_tracker_hz_during_aisle_walk": 50,
+          "planner_replan_seconds_during_aisle_walk": 0.46,
+          "planner_also_runs_if_mode_changes": true,
+          "manipulation": "prewritten code-as-policy, no learned model inference or per-call tokens in manipulation"
+        },
+        "live_cpu_onnx": {
+          "device": "Intel(R) Core(TM) i9-14900K",
+          "provider": "CPUExecutionProvider",
+          "onnxruntime": "1.32.0",
+          "models": {
+            "unitree": {
+              "n": 350,
+              "representative_inputs": 70,
+              "p50_ms": 0.044,
+              "p95_ms": 0.0496,
+              "p99_ms": 0.0517
+            },
+            "encoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 2.2629,
+              "p95_ms": 4.0493,
+              "p99_ms": 4.2298
+            },
+            "decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 1.0518,
+              "p95_ms": 2.5595,
+              "p99_ms": 2.7166
+            },
+            "planner": {
+              "n": 70,
+              "representative_inputs": 7,
+              "p50_ms": 51.2705,
+              "p95_ms": 57.8998,
+              "p99_ms": 63.6619
+            },
+            "tracker_encoder_decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 5.434,
+              "p95_ms": 6.1142,
+              "p99_ms": 6.6923
+            }
+          },
+          "raw": "inference/cpu-live.json"
+        },
+        "live_cpu_unitree_numpy": {
+          "device": "Intel(R) Core(TM) i9-14900K",
+          "provider": "NumPy float32, CPU",
+          "numpy": "2.5.5",
+          "n": 350,
+          "representative_inputs": 70,
+          "p50_ms": 0.129,
+          "p95_ms": 0.1405,
+          "p99_ms": 0.145,
+          "raw": "inference/unitree-live-numpy.json"
+        },
+        "matched_cpu_onnx": {
+          "device": "Intel(R) Core(TM) i9-14900K",
+          "provider": "CPUExecutionProvider",
+          "onnxruntime": "1.26.0",
+          "models": {
+            "unitree": {
+              "n": 350,
+              "representative_inputs": 70,
+              "p50_ms": 0.0151,
+              "p95_ms": 0.017,
+              "p99_ms": 0.0193
+            },
+            "encoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 1.1761,
+              "p95_ms": 1.6847,
+              "p99_ms": 1.927
+            },
+            "decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 0.8399,
+              "p95_ms": 1.052,
+              "p99_ms": 1.1735
+            },
+            "planner": {
+              "n": 70,
+              "representative_inputs": 7,
+              "p50_ms": 52.0495,
+              "p95_ms": 66.9709,
+              "p99_ms": 67.3433
+            },
+            "tracker_encoder_decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 3.1934,
+              "p95_ms": 3.732,
+              "p99_ms": 3.9988
+            }
+          },
+          "raw": "inference/cpu-matched.json"
+        },
+        "unitree_onnx": "Numerically checked export of the live NumPy recurrent gait. Live station still runs the NumPy implementation.",
+        "jetson_orin_agx": {
+          "measured": false,
+          "latency_ms": null
+        },
+        "matched_rtx5090_onnx": {
+          "device": "NVIDIA GeForce RTX 5090",
+          "provider": "CUDAExecutionProvider",
+          "onnxruntime": "1.26.0",
+          "models": {
+            "unitree": {
+              "n": 350,
+              "representative_inputs": 70,
+              "p50_ms": 9.0594,
+              "p95_ms": 11.9425,
+              "p99_ms": 12.7612
+            },
+            "encoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 30.0514,
+              "p95_ms": 34.1405,
+              "p99_ms": 35.2661
+            },
+            "decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 25.3447,
+              "p95_ms": 32.0195,
+              "p99_ms": 34.1478
+            },
+            "planner": {
+              "n": 70,
+              "representative_inputs": 7,
+              "p50_ms": 334.8261,
+              "p95_ms": 380.079,
+              "p99_ms": 386.3993
+            },
+            "tracker_encoder_decoder": {
+              "n": 350,
+              "representative_inputs": 36,
+              "p50_ms": 44.5828,
+              "p95_ms": 59.704,
+              "p99_ms": 61.9042
+            }
+          },
+          "raw": "inference/gpu-matched.json",
+          "deployed_in_station": false,
+          "use_tf32": false,
+          "concurrent_gpu_load": {
+            "samples": 12,
+            "total_compute_processes_range": [
+              16,
+              16
+            ],
+            "gpu_utilization_percent_range": [
+              98,
+              98
+            ],
+            "source": "inference/gpu-load.json"
+          }
+        }
+      }
+    }
+  },
+  "cohorts": {
+    "crossed_poses": {
+      "label": "Three parts \u00b7 varied starts",
+      "expected_cases": 12,
+      "requested": 12,
+      "unattempted": 0,
+      "all_attempts_sim_s": 375.74,
+      "elapsed_per_accepted_s": 93.93,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 4,
+          "accepted": 3,
+          "drops": 1,
+          "accepted_with_robot_rack_contact": 3,
+          "floor_contacts": 1,
+          "intervention_required": 1,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 36.4,
+          "accepted_max_s": 36.44,
+          "successful_cycle_times_s": [
+            36.4,
+            36.44,
+            35.3
+          ],
+          "stops": {
+            "dropped": 1
+          }
+        },
+        "upper_hatch_finisher": {
+          "attempted": 4,
+          "accepted": 1,
+          "drops": 1,
+          "accepted_with_robot_rack_contact": 1,
+          "floor_contacts": 1,
+          "intervention_required": 3,
+          "explicit_help_requests": 1,
+          "accepted_median_s": 37.84,
+          "accepted_max_s": 37.84,
+          "successful_cycle_times_s": [
+            37.841
+          ],
+          "stops": {
+            "dropped": 1,
+            "orientation_not_reached": 1,
+            "localization_lost": 1
+          }
+        },
+        "back_door_finisher": {
+          "attempted": 4,
+          "accepted": 0,
+          "drops": 2,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 2,
+          "intervention_required": 4,
+          "explicit_help_requests": 3,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "no_pinch": 1,
+            "dropped": 2,
+            "finished": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "door-left-ccw",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 2303.91,
+          "final_orientation_deg": 128.39,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 4.56,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 23.899,
+          "stop": "no_pinch",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.1,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.6350000000000001,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              -0.298,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 7,
+            "part_family": "back_door_finisher"
+          },
+          "trace_sha256": "b6d19e945e403166b8b6f6dbe20bad5a84a4c360d81ad18c2bf9040b7ad312f9"
+        },
+        {
+          "case": "door-left-cw",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 1895.06,
+          "final_orientation_deg": 88.84,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 18.599,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 792.0,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.6350000000000001,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.322,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 7,
+            "part_family": "back_door_finisher"
+          },
+          "trace_sha256": "60fd3a17b378f85d5a068ec61721250854f34c959b2ff6a581e5ccbdbba1dd50"
+        },
+        {
+          "case": "door-right-ccw",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 15.04,
+          "final_orientation_deg": 27.91,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 9.43,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 50.106,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 4.4,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.545,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              -0.298,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 7,
+            "part_family": "back_door_finisher"
+          },
+          "trace_sha256": "37674c6d16a919bde1992d6627f00971eac48363f79e120afa3bb69850a3cd7d"
+        },
+        {
+          "case": "door-right-cw",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 1096.54,
+          "final_orientation_deg": 169.95,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 32.158,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 977.7,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.545,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.322,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 7,
+            "part_family": "back_door_finisher"
+          },
+          "trace_sha256": "71d776d05e491e6ab7832e3880cb673a7c9c8b0a9e8ef1eec55d8e0ce1724140"
+        },
+        {
+          "case": "hatch-left-ccw",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 2040.78,
+          "final_orientation_deg": 169.15,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 3.45,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 14.56,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 481.4,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.015000000000000027,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.322,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 9,
+            "part_family": "upper_hatch_finisher"
+          },
+          "trace_sha256": "b39de01bc41962079734187d9a7a7092d2f09d5aaae61e68b75b2e6b941af77b"
+        },
+        {
+          "case": "hatch-left-cw",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 378.32,
+          "final_orientation_deg": 30.75,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 30.499,
+          "stop": "orientation_not_reached",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.015000000000000027,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              0.298,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 9,
+            "part_family": "upper_hatch_finisher"
+          },
+          "trace_sha256": "558365086716e461a8d7c33cd620a8ba6b3478826b69b2a42fca224dfe441b68"
+        },
+        {
+          "case": "hatch-right-ccw",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 604.92,
+          "final_orientation_deg": 115.86,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 100.6,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 25.319,
+          "stop": "localization_lost",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              0.07499999999999997,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.322,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 9,
+            "part_family": "upper_hatch_finisher"
+          },
+          "trace_sha256": "d9d8fc2fd48fa3347e725edb7716e914d044a99e677ea2edec52b6abc094c7be"
+        },
+        {
+          "case": "hatch-right-cw",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": true,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 28.34,
+          "final_orientation_deg": 12.94,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 83.35,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 37.841,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 5.7,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              0.07499999999999997,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              0.298,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 9,
+            "part_family": "upper_hatch_finisher"
+          },
+          "trace_sha256": "3c108d30eef0c617c3558db13347a3aeaf66d718435bdbeaf4c827e13fa69a62"
+        },
+        {
+          "case": "pillar-left-ccw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 5.8,
+          "final_orientation_deg": 1.57,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 195.61,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 36.4,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 1.5,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.325,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "c549b9c7d28114b7e0e917bd76c425d9b802393a1d5d5fa27c2fcc6334c23d57"
+        },
+        {
+          "case": "pillar-left-cw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 9.41,
+          "final_orientation_deg": 2.92,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 14.54,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 36.44,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.325,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "9d33aee555aeded6594ba54a8a6bd5bdcc0d634b35eaea4cbdd0c881f47425b4"
+        },
+        {
+          "case": "pillar-right-ccw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 988.94,
+          "final_orientation_deg": 119.5,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 107.56,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 34.619,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 875.9,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.23500000000000004,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "dfed7d4be408b5653bdf1e164fb2df77f4efe78f99e3e0bd6e7d3e106c3f5f88"
+        },
+        {
+          "case": "pillar-right-cw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 15.85,
+          "final_orientation_deg": 5.94,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 129.67,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 35.3,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 16.6,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.23500000000000004,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "1454067ae63d34845aa985c9a896f3eb7b1d92eece8c3c104a3d62e09d1b73ae"
+        }
+      ],
+      "attempted": 12,
+      "accepted": 4,
+      "drops": 4,
+      "accepted_with_robot_rack_contact": 4,
+      "floor_contacts": 4,
+      "intervention_required": 8,
+      "explicit_help_requests": 4,
+      "accepted_median_s": 36.42,
+      "accepted_max_s": 37.84,
+      "successful_cycle_times_s": [
+        37.841,
+        36.4,
+        36.44,
+        35.3
+      ],
+      "stops": {
+        "no_pinch": 1,
+        "dropped": 4,
+        "finished": 1,
+        "orientation_not_reached": 1,
+        "localization_lost": 1
+      }
+    },
+    "pillar": {
+      "label": "B-pillar \u00b7 six stock positions",
+      "expected_cases": 6,
+      "requested": 6,
+      "unattempted": 0,
+      "all_attempts_sim_s": 216.84,
+      "elapsed_per_accepted_s": 43.37,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 6,
+          "accepted": 5,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 5,
+          "floor_contacts": 0,
+          "intervention_required": 1,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 36.2,
+          "accepted_max_s": 37.94,
+          "successful_cycle_times_s": [
+            36.9,
+            35.68,
+            37.941,
+            35.0,
+            36.2
+          ],
+          "stops": {
+            "finished": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "seed-0",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 11.93,
+          "final_orientation_deg": 1.95,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 17.97,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 36.9,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "b15b0779ac9855e282e41d8df7ee2886f67a663c9a57146d3282ccd1349d1bd2"
+        },
+        {
+          "case": "seed-1",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 2.12,
+          "final_orientation_deg": 2.73,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 72.77,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 35.68,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "ebb183da7141b40d3c5cbf38aee083954ddc0f3419d8a6256f23011efa8bf1ec"
+        },
+        {
+          "case": "seed-2",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 5.79,
+          "final_orientation_deg": 18.18,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 41.4,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 37.941,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "96182e6893451e86ec96a73662c434692866e15eaa80a9695ae5a9a848cd9398"
+        },
+        {
+          "case": "seed-3",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 11.24,
+          "final_orientation_deg": 18.72,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 18.71,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 35.0,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "9c791a5e7d53c6f88ce7d3e5e1d9cf0476a0db04c709c07023e1e8c0e6da4163"
+        },
+        {
+          "case": "seed-4",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 12.13,
+          "final_orientation_deg": 2.76,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 32.12,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 36.2,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "56b4d911d1e87f22b950ff5917e500bd7829a49565baf7b7eecbef218e697f69"
+        },
+        {
+          "case": "seed-5",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 31.37,
+          "final_orientation_deg": 61.22,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 107.55,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 35.12,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 7.2,
+          "initial_condition": null,
+          "trace_sha256": "783c1824cd903fd2f369ba51374e355e671cd038ce802ba44045c5a90010fa56"
+        }
+      ],
+      "attempted": 6,
+      "accepted": 5,
+      "drops": 0,
+      "accepted_with_robot_rack_contact": 5,
+      "floor_contacts": 0,
+      "intervention_required": 1,
+      "explicit_help_requests": 0,
+      "accepted_median_s": 36.2,
+      "accepted_max_s": 37.94,
+      "successful_cycle_times_s": [
+        36.9,
+        35.68,
+        37.941,
+        35.0,
+        36.2
+      ],
+      "stops": {
+        "finished": 1
+      }
+    },
+    "mixed": {
+      "label": "Continuous three-part order",
+      "expected_cases": 3,
+      "requested": 3,
+      "unattempted": 0,
+      "all_attempts_sim_s": 113.46,
+      "elapsed_per_accepted_s": 56.73,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 1,
+          "accepted": 1,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 1,
+          "floor_contacts": 0,
+          "intervention_required": 0,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 35.52,
+          "accepted_max_s": 35.52,
+          "successful_cycle_times_s": [
+            35.52
+          ],
+          "stops": {}
+        },
+        "upper_hatch_finisher": {
+          "attempted": 1,
+          "accepted": 1,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 1,
+          "floor_contacts": 0,
+          "intervention_required": 0,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 48.04,
+          "accepted_max_s": 48.04,
+          "successful_cycle_times_s": [
+            48.039
+          ],
+          "stops": {}
+        },
+        "back_door_finisher": {
+          "attempted": 1,
+          "accepted": 0,
+          "drops": 1,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 1,
+          "intervention_required": 1,
+          "explicit_help_requests": 0,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "dropped": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "mixed-warp-web-guide",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 3.16,
+          "final_orientation_deg": 3.71,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 26.1,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 35.52,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183"
+        },
+        {
+          "case": "mixed-warp-web-guide",
+          "order": 2,
+          "family": "upper_hatch_finisher",
+          "accepted": true,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 41.6,
+          "final_orientation_deg": 16.3,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 93.45,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 48.039,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 28.7,
+          "initial_condition": null,
+          "trace_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183"
+        },
+        {
+          "case": "mixed-warp-web-guide",
+          "order": 3,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 2601.01,
+          "final_orientation_deg": 93.14,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 25.506,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 655.0,
+          "initial_condition": null,
+          "trace_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183"
+        }
+      ],
+      "attempted": 3,
+      "accepted": 2,
+      "drops": 1,
+      "accepted_with_robot_rack_contact": 2,
+      "floor_contacts": 1,
+      "intervention_required": 1,
+      "explicit_help_requests": 0,
+      "accepted_median_s": 41.78,
+      "accepted_max_s": 48.04,
+      "successful_cycle_times_s": [
+        35.52,
+        48.039
+      ],
+      "stops": {
+        "dropped": 1
+      }
+    },
+    "door_demo": {
+      "label": "Back-door prototype \u00b7 S07 to D07",
+      "expected_cases": 3,
+      "requested": 3,
+      "unattempted": 0,
+      "all_attempts_sim_s": 124.4,
+      "elapsed_per_accepted_s": 124.4,
+      "by_family": {
+        "back_door_finisher": {
+          "attempted": 3,
+          "accepted": 1,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 1,
+          "floor_contacts": 0,
+          "intervention_required": 2,
+          "explicit_help_requests": 1,
+          "accepted_median_s": 55.53,
+          "accepted_max_s": 55.53,
+          "successful_cycle_times_s": [
+            55.528
+          ],
+          "stops": {
+            "source_part_not_visible": 1,
+            "finished": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "loaded-departure-v4-door-left-ccw-731109",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 2274.46,
+          "final_orientation_deg": 130.97,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 29.8,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 16.3,
+          "stop": "source_part_not_visible",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 1.9,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.6350000000000001,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              -0.298,
+              0.922
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 7,
+            "part_family": "back_door_finisher"
+          },
+          "trace_sha256": "6b0305bf93964cb756c0a4eb48bd2b8ed5f57b63f06c4d7c7c6d4826c3df99bc"
+        },
+        {
+          "case": "loaded-departure-v4-door-seed3-1",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": true,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 9.13,
+          "final_orientation_deg": 5.16,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 34.56,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 55.528,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 2.8,
+          "initial_condition": null,
+          "trace_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced"
+        },
+        {
+          "case": "door-station-seed3",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 48.03,
+          "final_orientation_deg": 49.38,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 81.46,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 52.567,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 3.2,
+          "initial_condition": null,
+          "trace_sha256": "e2c412b03772555e421710e1d326de09075905d95b3a9988b3dcd046fcc9035d"
+        }
+      ],
+      "attempted": 3,
+      "accepted": 1,
+      "drops": 0,
+      "accepted_with_robot_rack_contact": 1,
+      "floor_contacts": 0,
+      "intervention_required": 2,
+      "explicit_help_requests": 1,
+      "accepted_median_s": 55.53,
+      "accepted_max_s": 55.53,
+      "successful_cycle_times_s": [
+        55.528
+      ],
+      "stops": {
+        "source_part_not_visible": 1,
+        "finished": 1
+      }
+    },
+    "fingers": {
+      "label": "Finger clearance \u00b7 varied B-pillar starts",
+      "expected_cases": 4,
+      "requested": 4,
+      "unattempted": 0,
+      "all_attempts_sim_s": 143.7,
+      "elapsed_per_accepted_s": 71.85,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 4,
+          "accepted": 2,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 2,
+          "floor_contacts": 0,
+          "intervention_required": 2,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 35.48,
+          "accepted_max_s": 36.1,
+          "successful_cycle_times_s": [
+            36.1,
+            34.86
+          ],
+          "stops": {
+            "finished": 2
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "pillar-left-ccw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 9.78,
+          "final_orientation_deg": 1.27,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 20.59,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 36.1,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.2,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.325,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "2625c763ccddd6d261e35973aebeb42bd87ccab6f04f74861f1f908b733aeea5"
+        },
+        {
+          "case": "pillar-left-cw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 77.14,
+          "final_orientation_deg": 34.76,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 22.87,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 35.88,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 20.2,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              -0.035,
+              -0.045
+            ],
+            "robot_yaw_deg": 8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.28500000000000003,
+              -0.325,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "afe11f107736217c962c99a411c75d62acd221fd5e035139a7e7c0c10ddba819"
+        },
+        {
+          "case": "pillar-right-ccw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 16.79,
+          "final_orientation_deg": 2.06,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 192.06,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 34.86,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 10.5,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              -0.008,
+              0.012
+            ],
+            "part_yaw_deg": 12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.23500000000000004,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.352,
+              0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "cca8e1ef8cec3f7ae45efa822fa6f81a1db9d7d7170c5f883adc5ccccad13c68"
+        },
+        {
+          "case": "pillar-right-cw",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 45.78,
+          "final_orientation_deg": 39.22,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 94.26,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 36.86,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 14.4,
+          "initial_condition": {
+            "robot_offset_xy_m": [
+              0.035,
+              0.045
+            ],
+            "robot_yaw_deg": -8.0,
+            "part_offset_from_slot_xy_m": [
+              0.008,
+              -0.012
+            ],
+            "part_yaw_deg": -12.0,
+            "initial_robot_xyz_m": [
+              -0.215,
+              -0.23500000000000004,
+              0.793
+            ],
+            "initial_part_xyz_m": [
+              0.368,
+              -0.012,
+              0.921
+            ],
+            "initial_part_penetration_mm": 0.0,
+            "cell": 8,
+            "part_family": "lh_upper_b_pillar"
+          },
+          "trace_sha256": "9c6f3b0443115c73654804b6f07b3b9c7dca30912bf0d6c9b6ec94773fbc9b08"
+        }
+      ],
+      "attempted": 4,
+      "accepted": 2,
+      "drops": 0,
+      "accepted_with_robot_rack_contact": 2,
+      "floor_contacts": 0,
+      "intervention_required": 2,
+      "explicit_help_requests": 0,
+      "accepted_median_s": 35.48,
+      "accepted_max_s": 36.1,
+      "successful_cycle_times_s": [
+        36.1,
+        34.86
+      ],
+      "stops": {
+        "finished": 2
+      }
+    },
+    "shelves": {
+      "label": "All 15 lanes \u00b7 independent starts",
+      "expected_cases": 15,
+      "requested": 15,
+      "unattempted": 0,
+      "all_attempts_sim_s": 276.6,
+      "elapsed_per_accepted_s": null,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 5,
+          "accepted": 0,
+          "drops": 2,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 2,
+          "intervention_required": 5,
+          "explicit_help_requests": 2,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "source_observation_missing": 2,
+            "dropped": 2,
+            "no_pinch": 1
+          }
+        },
+        "upper_hatch_finisher": {
+          "attempted": 5,
+          "accepted": 0,
+          "drops": 3,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 1,
+          "intervention_required": 5,
+          "explicit_help_requests": 3,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "source_observation_missing": 1,
+            "hatch_seating_not_verified": 2,
+            "load_lost": 1,
+            "dropped": 1
+          }
+        },
+        "back_door_finisher": {
+          "attempted": 5,
+          "accepted": 0,
+          "drops": 2,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 2,
+          "intervention_required": 5,
+          "explicit_help_requests": 3,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "source_observation_missing": 2,
+            "dropped": 2,
+            "no_pinch": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "S01-D01",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 1,
+          "destination_cell": 1,
+          "final_error_mm": 2686.95,
+          "final_orientation_deg": 119.44,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 3.36,
+          "stop": "source_observation_missing",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "1c7614f1f1f8a04e84d7da7a9285006b0aea5e21991295a0841c47e3e099d35f"
+        },
+        {
+          "case": "S02-D02",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 2,
+          "destination_cell": 2,
+          "final_error_mm": 2384.11,
+          "final_orientation_deg": 119.9,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 3.36,
+          "stop": "source_observation_missing",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "e500bdfee708e9a5cf05125e6aca5fea25d40cee1aa28ffa82afbca62051d4f2"
+        },
+        {
+          "case": "S03-D03",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 3,
+          "destination_cell": 3,
+          "final_error_mm": 2153.37,
+          "final_orientation_deg": 90.01,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 3.36,
+          "stop": "source_observation_missing",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "a0d17785dd42abbf0a87b65e9bc84c54c32e148406426f60a029827b3c49a62c"
+        },
+        {
+          "case": "S04-D05",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 4,
+          "destination_cell": 5,
+          "final_error_mm": 1983.83,
+          "final_orientation_deg": 119.3,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 3.36,
+          "stop": "source_observation_missing",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "72bbbc52d121428717bcc6dc6a1a0083f72381a0998484c78c7bda2f7cf48cb1"
+        },
+        {
+          "case": "S05-D06",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 5,
+          "destination_cell": 6,
+          "final_error_mm": 1448.51,
+          "final_orientation_deg": 120.67,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 3.36,
+          "stop": "source_observation_missing",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "78afc64f42d411e06fb8d36de0966816afbf6583bc41bf4fc41d95683fe42871"
+        },
+        {
+          "case": "S06-D10",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 6,
+          "destination_cell": 10,
+          "final_error_mm": 119.35,
+          "final_orientation_deg": 44.69,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 135.04,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 42.343,
+          "stop": "hatch_seating_not_verified",
+          "drop_observed": true,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 64.0,
+          "initial_condition": null,
+          "trace_sha256": "2876e189d536916f31053bac0cc41a1208ee21cc244bc5a29cacb9b1f598d6d0"
+        },
+        {
+          "case": "S07-D07",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 7,
+          "destination_cell": 7,
+          "final_error_mm": 2602.23,
+          "final_orientation_deg": 111.13,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 15.84,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 413.1,
+          "initial_condition": null,
+          "trace_sha256": "18020ee4db8d21902d0d759f631aac1af4646dba81c6a24eb84a9f4b475b19d1"
+        },
+        {
+          "case": "S08-D08",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 980.77,
+          "final_orientation_deg": 61.6,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 66.59,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 38.061,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 554.9,
+          "initial_condition": null,
+          "trace_sha256": "5763729ce8eb2a1720c906463de9a868a3f505118ad1172ce1edee8b688193b5"
+        },
+        {
+          "case": "S09-D09",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 190.12,
+          "final_orientation_deg": 178.13,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 39.04,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 35.28,
+          "stop": "hatch_seating_not_verified",
+          "drop_observed": true,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 39.8,
+          "initial_condition": null,
+          "trace_sha256": "83c3adedbfbd8b24e49f7c179151a278db5e130dbdba52d354f809987c08eae8"
+        },
+        {
+          "case": "S10-D13",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 10,
+          "destination_cell": 13,
+          "final_error_mm": 1593.23,
+          "final_orientation_deg": 101.1,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 16.04,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 491.0,
+          "initial_condition": null,
+          "trace_sha256": "ae932a8b1ebd109b3131d1e20f53e25429208ef61ade70d667973b94cd526af0"
+        },
+        {
+          "case": "S11-D11",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 11,
+          "destination_cell": 11,
+          "final_error_mm": 601.75,
+          "final_orientation_deg": 140.59,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 50.53,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 28.719,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 394.7,
+          "initial_condition": null,
+          "trace_sha256": "f3c4aaa43416bcf35be1e7295c0bc259be60e575cdb8f5a781b8103b0103f927"
+        },
+        {
+          "case": "S12-D12",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 12,
+          "destination_cell": 12,
+          "final_error_mm": 2365.09,
+          "final_orientation_deg": 23.43,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 13.9,
+          "stop": "load_lost",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 3.1,
+          "initial_condition": null,
+          "trace_sha256": "5a70b00bc5ac8b3fece978e50b3897cdedd78dacfd0f28811085ff41f6388c42"
+        },
+        {
+          "case": "S13-D04",
+          "order": 1,
+          "family": "back_door_finisher",
+          "accepted": false,
+          "source_cell": 13,
+          "destination_cell": 4,
+          "final_error_mm": 2166.47,
+          "final_orientation_deg": 129.47,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 88.17,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 21.659,
+          "stop": "no_pinch",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 2.6,
+          "initial_condition": null,
+          "trace_sha256": "c21479ef48498cbcb314acb5087ff5330c2283db48674dc1c50fdfc4013a1749"
+        },
+        {
+          "case": "S14-D14",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 14,
+          "destination_cell": 14,
+          "final_error_mm": 1790.15,
+          "final_orientation_deg": 124.82,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 54.41,
+          "requires_intervention": true,
+          "explicit_request": true,
+          "simulated_seconds": 21.659,
+          "stop": "no_pinch",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 24.6,
+          "initial_condition": null,
+          "trace_sha256": "4365fe9f3d6d523f4d47432987b9240df3a3d114453b0e92b92c10eafc312e2f"
+        },
+        {
+          "case": "S15-D15",
+          "order": 1,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 15,
+          "destination_cell": 15,
+          "final_error_mm": 582.05,
+          "final_orientation_deg": 117.85,
+          "sensor": "rendered head and wrist RGB + depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 26.299,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 523.6,
+          "initial_condition": null,
+          "trace_sha256": "01684c5cda73636389a037a2cc5406eb7a468201c20b4941f7678cf0e52edb2f"
+        }
+      ],
+      "attempted": 15,
+      "accepted": 0,
+      "drops": 7,
+      "accepted_with_robot_rack_contact": 0,
+      "floor_contacts": 5,
+      "intervention_required": 15,
+      "explicit_help_requests": 8,
+      "accepted_median_s": null,
+      "accepted_max_s": null,
+      "successful_cycle_times_s": [],
+      "stops": {
+        "source_observation_missing": 5,
+        "hatch_seating_not_verified": 2,
+        "dropped": 5,
+        "load_lost": 1,
+        "no_pinch": 2
+      }
+    },
+    "continuous": {
+      "label": "Fixed thumb cover \u00b7 continuous order",
+      "expected_cases": 3,
+      "requested": 3,
+      "unattempted": 1,
+      "all_attempts_sim_s": 80.26,
+      "elapsed_per_accepted_s": 80.26,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 1,
+          "accepted": 1,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 1,
+          "floor_contacts": 0,
+          "intervention_required": 0,
+          "explicit_help_requests": 0,
+          "accepted_median_s": 39.2,
+          "accepted_max_s": 39.2,
+          "successful_cycle_times_s": [
+            39.201
+          ],
+          "stops": {}
+        },
+        "upper_hatch_finisher": {
+          "attempted": 1,
+          "accepted": 0,
+          "drops": 0,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 0,
+          "intervention_required": 1,
+          "explicit_help_requests": 0,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "orientation_not_reached": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "mixed-swept-v4-seed0-3",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": true,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 7.46,
+          "final_orientation_deg": 2.1,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": true,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 252.39,
+          "requires_intervention": false,
+          "explicit_request": false,
+          "simulated_seconds": 39.201,
+          "stop": "finished",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "955eb6ac07edcd585efde91d01443334e08d4750f602edea0b54073d8f4cddeb"
+        },
+        {
+          "case": "mixed-swept-v4-seed0-3",
+          "order": 2,
+          "family": "upper_hatch_finisher",
+          "accepted": false,
+          "source_cell": 9,
+          "destination_cell": 9,
+          "final_error_mm": 374.62,
+          "final_orientation_deg": 31.41,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": false,
+          "peak_robot_rack_n": 0,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 38.86,
+          "stop": "orientation_not_reached",
+          "drop_observed": false,
+          "floor_contact": false,
+          "largest_unsupported_descent_mm": 0.0,
+          "initial_condition": null,
+          "trace_sha256": "955eb6ac07edcd585efde91d01443334e08d4750f602edea0b54073d8f4cddeb"
+        }
+      ],
+      "attempted": 2,
+      "accepted": 1,
+      "drops": 0,
+      "accepted_with_robot_rack_contact": 1,
+      "floor_contacts": 0,
+      "intervention_required": 1,
+      "explicit_help_requests": 0,
+      "accepted_median_s": 39.2,
+      "accepted_max_s": 39.2,
+      "successful_cycle_times_s": [
+        39.201
+      ],
+      "stops": {
+        "orientation_not_reached": 1
+      }
+    },
+    "mixed_retry": {
+      "label": "Fixed cover with wrist retry \u00b7 continuous order",
+      "expected_cases": 3,
+      "requested": 3,
+      "unattempted": 2,
+      "all_attempts_sim_s": 33.2,
+      "elapsed_per_accepted_s": null,
+      "by_family": {
+        "lh_upper_b_pillar": {
+          "attempted": 1,
+          "accepted": 0,
+          "drops": 1,
+          "accepted_with_robot_rack_contact": 0,
+          "floor_contacts": 1,
+          "intervention_required": 1,
+          "explicit_help_requests": 0,
+          "accepted_median_s": null,
+          "accepted_max_s": null,
+          "successful_cycle_times_s": [],
+          "stops": {
+            "dropped": 1
+          }
+        }
+      },
+      "trials": [
+        {
+          "case": "mixed-wrist-v4-seed0-3",
+          "order": 1,
+          "family": "lh_upper_b_pillar",
+          "accepted": false,
+          "source_cell": 8,
+          "destination_cell": 8,
+          "final_error_mm": 992.76,
+          "final_orientation_deg": 109.28,
+          "sensor": "Modeled optical rays and depth",
+          "part_cleared_both_openings": false,
+          "robot_touched_rack": true,
+          "peak_robot_rack_n": 165.3,
+          "requires_intervention": true,
+          "explicit_request": false,
+          "simulated_seconds": 33.199,
+          "stop": "dropped",
+          "drop_observed": true,
+          "floor_contact": true,
+          "largest_unsupported_descent_mm": 267.5,
+          "initial_condition": null,
+          "trace_sha256": "4caecf59724ef51f9a8a6238dcb40720f443f9661462aaeed3c686b6e3cbb365"
+        }
+      ],
+      "attempted": 1,
+      "accepted": 0,
+      "drops": 1,
+      "accepted_with_robot_rack_contact": 0,
+      "floor_contacts": 1,
+      "intervention_required": 1,
+      "explicit_help_requests": 0,
+      "accepted_median_s": null,
+      "accepted_max_s": null,
+      "successful_cycle_times_s": [],
+      "stops": {
+        "dropped": 1
+      }
+    }
+  },
+  "cycle_time_experiment": {
+    "part": "B-pillar S08 to D08",
+    "pairs": [
+      {
+        "seed": 51,
+        "baseline": {
+          "accepted": false,
+          "seconds": 33.22,
+          "phase": "dropped"
+        },
+        "measured": {
+          "accepted": false,
+          "seconds": 32.98,
+          "phase": "dropped"
+        }
+      },
+      {
+        "seed": 52,
+        "baseline": {
+          "accepted": true,
+          "seconds": 35.28,
+          "phase": "finished"
+        },
+        "measured": {
+          "accepted": true,
+          "seconds": 38.44,
+          "phase": "finished"
+        }
+      },
+      {
+        "seed": 53,
+        "baseline": {
+          "accepted": true,
+          "seconds": 35.72,
+          "phase": "finished"
+        },
+        "measured": {
+          "accepted": true,
+          "seconds": 35.84,
+          "phase": "finished"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "run": "common-cart-u-3039584005-head-rgbd-shipment",
+  "unit": "part_09",
+  "pocket": 9,
+  "open_s": 80.90205383300781,
+  "role": "Score-only analysis of completed physics. None of these hidden positions or contacts is passed into the controller.",
+  "samples": [
+    {
+      "t": 77.904,
+      "time_from_open_s": -3.0,
+      "phase": "insert",
+      "error_xyz_mm": [
+        -4.4,
+        -193.8,
+        70.3
+      ],
+      "angular_error_deg": 2.3,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 78.903,
+      "time_from_open_s": -2,
+      "phase": "insert",
+      "error_xyz_mm": [
+        -10.2,
+        -42.6,
+        65.5
+      ],
+      "angular_error_deg": 2.8,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 79.403,
+      "time_from_open_s": -1.5,
+      "phase": "insert",
+      "error_xyz_mm": [
+        -10.5,
+        6.1,
+        73.3
+      ],
+      "angular_error_deg": 3.1,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 79.903,
+      "time_from_open_s": -1.0,
+      "phase": "lower",
+      "error_xyz_mm": [
+        -26.2,
+        11.5,
+        70.9
+      ],
+      "angular_error_deg": 4.3,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 80.402,
+      "time_from_open_s": -0.5,
+      "phase": "lower",
+      "error_xyz_mm": [
+        -17.7,
+        18.4,
+        52.6
+      ],
+      "angular_error_deg": 11.0,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 80.702,
+      "time_from_open_s": -0.2,
+      "phase": "lower",
+      "error_xyz_mm": [
+        -37.0,
+        -41.3,
+        3.1
+      ],
+      "angular_error_deg": 14.8,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link",
+        "target_cell09_dunnage1",
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 80.862,
+      "time_from_open_s": -0.04,
+      "phase": "lower",
+      "error_xyz_mm": [
+        -44.5,
+        -78.9,
+        -1.8
+      ],
+      "angular_error_deg": 21.1,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 80.942,
+      "time_from_open_s": 0.04,
+      "phase": "open",
+      "error_xyz_mm": [
+        -55.8,
+        -76.8,
+        2.0
+      ],
+      "angular_error_deg": 20.1,
+      "physical_contacts": [
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "t": 81.062,
+      "time_from_open_s": 0.16,
+      "phase": "open",
+      "error_xyz_mm": [
+        -67.8,
+        -62.4,
+        0.5
+      ],
+      "angular_error_deg": 9.1,
+      "physical_contacts": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 81.162,
+      "time_from_open_s": 0.26,
+      "phase": "open",
+      "error_xyz_mm": [
+        -66.4,
+        -53.7,
+        -1.0
+      ],
+      "angular_error_deg": 8.0,
+      "physical_contacts": [
+        "target_cell09_shelf",
+        "target_cell10_divider-1",
+        "target_cell10_shelf"
+      ]
+    },
+    {
+      "t": 81.262,
+      "time_from_open_s": 0.36,
+      "phase": "open",
+      "error_xyz_mm": [
+        -63.2,
+        -52.9,
+        1.1
+      ],
+      "angular_error_deg": 3.5,
+      "physical_contacts": [
+        "right_hand_index_0_link",
+        "right_hand_middle_1_link",
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 81.382,
+      "time_from_open_s": 0.48,
+      "phase": "open",
+      "error_xyz_mm": [
+        -45.4,
+        -51.7,
+        4.6
+      ],
+      "angular_error_deg": 7.1,
+      "physical_contacts": [
+        "target_cell09_dunnage1"
+      ]
+    },
+    {
+      "t": 81.522,
+      "time_from_open_s": 0.62,
+      "phase": "open",
+      "error_xyz_mm": [
+        -40.9,
+        -54.8,
+        -1.6
+      ],
+      "angular_error_deg": 12.0,
+      "physical_contacts": [
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 81.742,
+      "time_from_open_s": 0.85,
+      "phase": "open",
+      "error_xyz_mm": [
+        -35.8,
+        -74.3,
+        -12.3
+      ],
+      "angular_error_deg": 54.6,
+      "physical_contacts": [
+        "right_hand_middle_1_link",
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 82.101,
+      "time_from_open_s": 1.2,
+      "phase": "withdraw",
+      "error_xyz_mm": [
+        -3.3,
+        -90.5,
+        -43.4
+      ],
+      "angular_error_deg": 101.1,
+      "physical_contacts": [
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 82.401,
+      "time_from_open_s": 1.5,
+      "phase": "withdraw",
+      "error_xyz_mm": [
+        8.6,
+        -109.3,
+        -58.5
+      ],
+      "angular_error_deg": 104.3,
+      "physical_contacts": [
+        "right_hand_thumb_2_link",
+        "target_cell09_shelf"
+      ]
+    },
+    {
+      "t": 82.901,
+      "time_from_open_s": 2.0,
+      "phase": "withdraw",
+      "error_xyz_mm": [
+        62.0,
+        -244.5,
+        -447.8
+      ],
+      "angular_error_deg": 146.1,
+      "physical_contacts": []
+    },
+    {
+      "t": 83.9,
+      "time_from_open_s": 3.0,
+      "phase": "withdraw",
+      "error_xyz_mm": [
+        124.3,
+        -365.8,
+        -845.0
+      ],
+      "angular_error_deg": 112.4,
+      "physical_contacts": [
+        "floor"
+      ]
+    }
+  ]
+}

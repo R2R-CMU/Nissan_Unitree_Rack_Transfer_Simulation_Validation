@@ -1,0 +1,24 @@
+{
+  "workcell": "industrial",
+  "assumed_shift_hours": 8,
+  "elapsed_sim_hours": 8.001833334384788,
+  "attempted": 913,
+  "passed": 885,
+  "incidents": 28,
+  "first_failure_s": 889.1400000027893,
+  "completed_duration": true,
+  "without_intervention": false,
+  "modeled_recoveries": 28,
+  "downtime_per_recovery_s": 60.0,
+  "longest_intervention_free_s": 2002.0000003321775,
+  "source_hashes": {
+    "kitting_sim.py": "ec8e016dbc77bf648a02f25823c8885b1b6b0a3f59404616804035518164813e",
+    "factory_visuals.py": "463fbecee49103bd169aa6b69da17d63fd0bb1ad4ea15be1288f4a09fc69b799",
+    "industrial_cell.py": "f4f47bbe5e8f6f53b2ad49a2262336dda12b9ceaaf79296a2f5af111d10135f0",
+    "scene.py": "c8c0449042f50d6cd56a149f0a56b2ab4140cbc73f329ed1e029b7798604fa02",
+    "vision.py": "35a4ee95830f879091228e1c99254246a05d255feb16ff99bdf43bb488bd8974"
+  },
+  "wall_s": 297.5998072088696,
+  "trace_sha256": "fd46200c4ac7db0afed3fed62c05245f3985262ca099c9acbf849d81507f9bea",
+  "scope": "Robot joint states, velocities, actuator commands, and simulated time carry across orders. A loader exchanges one part between orders. Any failed job counts as an interruption and incurs 60 seconds of modeled assistance and re-homing. The model omits wear, thermal effects, battery discharge, and biped locomotion."
+}

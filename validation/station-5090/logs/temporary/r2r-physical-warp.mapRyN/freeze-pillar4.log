@@ -1,0 +1,55 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 15.09 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 5.73 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 1.84 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 3.14 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 4.42 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 3.15 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_9d7e7c8d 9d7e7c8 load on device 'cuda:0' took 5.23 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 9.19 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 8.70 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_e56d365d c555255 load on device 'cuda:0' took 0.77 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 3.42 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 7.15 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 1.79 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 3.14 ms  (cached)
+Module solve_init_jaref__locals__kernel_ee08ffc0 ee08ffc load on device 'cuda:0' took 3.02 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 4.48 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_feb48b44 feb48b4 load on device 'cuda:0' took 2.94 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_87a0b281 06eecee load on device 'cuda:0' took 104.96 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_c6c9f5f8 014e9d1 load on device 'cuda:0' took 428.26 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b6622b62 b6622b6 load on device 'cuda:0' took 2.68 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 7.50 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 7.46 ms  (cached)
+0.0 walk_to_source [-0.25   0.03   0.793] 0
+3.98 walk_to_source [-0.209  0.304  0.761] 9
+7.98 walk_to_source [-0.223  0.37   0.776] 18
+8.86 reach_pre [-0.241  0.447  0.766] 20
+10.32 enter [-0.15   0.448  0.771] 23
+11.979 enter [-0.108  0.443  0.784] 27
+13.319 reach [0.049 0.439 0.77 ] 30
+14.979 close [0.051 0.468 0.783] 35
+15.979 close [0.064 0.465 0.782] 38
+16.239 lift [0.056 0.476 0.776] 39
+17.24 extract [0.062 0.479 0.78 ] 42
+19.981 extract [0.05  0.491 0.779] 49
+20.541 carry [-0.004  0.49   0.775] 51
+23.982 carry [-0.325  0.537  0.767] 58
+27.984 carry [-0.27   1.207  0.761] 67
+31.986 carry [-0.305  1.687  0.761] 75
+33.885 preinsert [-0.274  1.824  0.762] 80
+35.544 insert [-0.227  1.791  0.78 ] 83
+35.983 insert [-0.217  1.836  0.774] 84
+39.202 lower [0.055 1.896 0.787] 92
+39.981 lower [0.034 1.873 0.782] 94
+40.201 open [0.037 1.872 0.781] 95
+41.161 withdraw [0.059 1.89  0.781] 97
+43.979 withdraw [0.124 1.879 0.776] 104
+44.239 finished [0.134 1.89  0.775] 105
+{"success": true, "clean_success": true, "requested_transport_m": 1.4, "robot_fixture_contacts": [["right_wrist_yaw_link", "target_roof"]], "peak_single_contact_forces": [{"body": "right_wrist_yaw_link", "fixture": "target_roof", "phase": "insert", "t": 38.642, "force_n": 38.18749309150417}], "status": "complete", "final_phase": "finished", "t": 44.239, "part": "a_pillar_trim", "part_xyz_m": [0.38065391778945923, 1.7114386558532715, 0.9189980626106262], "error_m": 0.020703962289169937, "part_rest_speed_m_s": 0.0004631927145945554, "final_pads_released": true, "target_shelf_contact": true, "part_dropped": false, "minimum_pelvis_m": 0.7475451231002808, "foot_landings": [13, 16], "max_part_lift_m": 0.07138371849060055, "max_loaded_y_distance_m": 1.3708360387799092, "carry_observations_with_pad": 667, "carry_observations": 667, "source_slot": 2, "target_slot": 0, "seed": 4, "events": [{"t": 8.84, "phase": "reach_pre"}, {"t": 10.3, "phase": "enter"}, {"t": 13.299, "phase": "reach"}, {"t": 14.959, "phase": "close"}, {"t": 16.219, "phase": "lift"}, {"t": 17.22, "phase": "extract"}, {"t": 20.521, "phase": "carry"}, {"t": 33.865, "phase": "preinsert"}, {"t": 35.524, "phase": "insert"}, {"t": 39.182, "phase": "lower"}, {"t": 40.181, "phase": "open"}, {"t": 41.141, "phase": "withdraw"}, {"t": 44.239, "phase": "finished"}], "backend": {"backend": "mujoco_warp.step", "device": "cuda:0", "device_name": "NVIDIA GeForce RTX 5090", "mujoco": "3.5.0", "mujoco_warp": "3.5.0", "warp": "1.12.1", "graph_capture": true, "steps": 22120, "max_contacts": 23, "max_constraints": 98, "physical_contact_audit": {"sample_period_steps": 10, "samples": 2212, "bilateral_pinch_samples": 1261, "destination_support_samples": 216, "part_floor_contact_samples": 0, "final": {"pads": [], "destination_support": true, "floor_contact": false}, "robot_fixture_peak_normal_n": {"right_wrist_yaw_link/target_roof": 22.956920623779297}}, "wall_seconds": 170.066}, "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder", "loaded_foot_landings": [7, 8], "passage": {"source_initially_inside": true, "source_access": "front", "tote_front_wall_samples": 0, "minimum_above_tote_front_mm": null, "source_cross_samples": 68, "source_exit_s": 19.40057945251465, "max_center_rise_before_exit_mm": 37.65190029144283, "source_min_edge_clearance_mm": 9.798874060795605, "target_cross_samples": 151, "target_entry_s": 38.622032165527344, "target_min_edge_clearance_mm": 30.4357306190548, "minimum_edge_mm_per_side": {"source": {"left": 94.30796680780686, "right": 60.75732989523447, "lip": 9.798874060795605, "roof": 36.44061147631206}, "target": {"left": 78.00704669048008, "right": 71.51089655636244, "lip": 30.4357306190548, "roof": 32.37833565103942}}, "panel_contacts_before_release": [], "panel_contacts_after_release": [], "release": {"sim_s": 40.181175231933594, "fully_inside": true, "front_depth_mm": 78.20012836816159}, "cleared_both_openings": true}, "navigation": {"mode": "AprilTag RGB, stance-foot odometry and surveyed map", "optical_fixes": 261, "camera_frames": 294, "lateral_pose_p95_m": 0.010422731969233238}, "scene_sha256": "7f01d030542e32c918222d8581c99e6fa30be7b5d14534a2994c8d7900ec8ec9", "trajectory_sha256": "1b8c2f6dfcc4ff0dde5c07d8bdaec68b04d044e6604ae51acf53222ac151278f", "navigation_input": "map + AprilTags", "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f", "planner_calls": 105, "model_updates": 2213, "peak_requested_speed_m_s": 0.41093661067703363, "apriltag_fixes": 261, "camera_frames": 294}

@@ -1,0 +1,36 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 5.77 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 0.55 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 0.44 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_b055986d b055986 load on device 'cuda:0' took 2.20 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_d52274dc d52274d load on device 'cuda:0' took 2.71 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 1.45 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_ebb73288 ebb7328 load on device 'cuda:0' took 1.65 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 2.45 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 2.17 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_38fc419a 38fc419 load on device 'cuda:0' took 1.83 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_cc309f91 cc309f9 load on device 'cuda:0' took 1.30 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 4.28 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 2.37 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_05bff091 d3985ae load on device 'cuda:0' took 0.43 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 0.88 ms  (cached)
+Module sim_kitting.fullstack.warp_cycle 2ee5ac1 load on device 'cuda:0' took 0.46 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 1.10 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 0.42 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 1.53 ms  (cached)
+Module solve_init_jaref__locals__kernel_64875419 6487541 load on device 'cuda:0' took 0.41 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 0.53 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_d402ee65 d402ee6 load on device 'cuda:0' took 0.43 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_c2b3a850 1ae6bc0 load on device 'cuda:0' took 44.65 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_52f9fa41 b72c033 load on device 'cuda:0' took 189.58 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b98c7b3c b98c7b3 load on device 'cuda:0' took 0.63 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 0.92 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 0.90 ms  (cached)
+Module sim_kitting.fullstack.warp_backend 3cbe12f load on device 'cuda:0' took 0.74 ms  (cached)
+{"real_time_factor": 0.7426286130885964, "wall_seconds": 2.6931357169960393, "durations_ms": {"camera_and_odometry_inclusive": {"mean": 0.43837495002662763, "p50": 0.046959001338109374, "p95": 2.9694586934056124}, "policy_inclusive": {"mean": 1.2084139705984853, "p50": 0.7899320044089109, "p95": 3.7303526471077926}, "host_forward": {"mean": 0.5831173800106626, "p50": 0.5696820007869974, "p95": 0.6450414570281282}, "gpu_force_sample": {"mean": 0.5537529695720877, "p50": 0.5479409956024028, "p95": 0.6357175036100671}, "physics_and_host_observations": {"mean": 24.09682005934883, "p50": 23.195423993456643, "p95": 32.009068453044165}, "host_contact_queries": {"mean": 0.7075975697080139, "p50": 0.675600502290763, "p95": 0.8437163545750082}, "wall": {"mean": 26.910666799376486, "p50": 25.791800006118137, "p95": 34.881866989599075}, "cuda_graph_on_stream": {"mean": 22.589526710510253, "p50": 21.747407913208008, "p95": 30.627277088165282}}}
