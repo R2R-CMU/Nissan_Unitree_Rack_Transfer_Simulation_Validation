@@ -1,0 +1,17 @@
+{
+  "orders": [
+    {
+      "source": 6,
+      "target": 6,
+      "family": "back_door_finisher",
+      "serial": "part_07"
+    }
+  ],
+  "profile": "head-rgbd",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": true
+  }
+}

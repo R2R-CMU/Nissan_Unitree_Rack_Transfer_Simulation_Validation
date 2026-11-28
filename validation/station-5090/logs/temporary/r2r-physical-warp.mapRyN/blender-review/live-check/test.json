@@ -1,0 +1,26 @@
+[
+  {
+    "sim_s": 0.0,
+    "device": "RTX 5090",
+    "renderer": "Blender Cycles",
+    "phase": "walk_to_source",
+    "image_sha256": "135514f8c1228c4550fcb9657469a8a088c60ce0cc8ca9475253ac03a9080ce2",
+    "latency_s": 20.455
+  },
+  {
+    "sim_s": 35.05999999999688,
+    "device": "RTX 5090",
+    "renderer": "Blender Cycles",
+    "phase": "withdraw",
+    "image_sha256": "6876020d135d8e99af16b14d60aede6b063c6837898157b331a7127d02fb55d8",
+    "latency_s": 10.732
+  },
+  {
+    "sim_s": 70.06000000001812,
+    "device": "RTX 5090",
+    "renderer": "Blender Cycles",
+    "phase": "lift_not_verified",
+    "image_sha256": "34d18595cd9f2ac48320b865c272256852c7e773be35e8185d1b8dc240d35dac",
+    "latency_s": 12.207
+  }
+]

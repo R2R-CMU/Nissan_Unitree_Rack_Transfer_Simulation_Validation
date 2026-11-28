@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/r2r-right-hand-10.py", line 5, in <module>
+    bus=np.load(folder/'robot-bus.npz'); qa=m.jnt_qposadr[m.actuator_trnid[:,0]];va=m.jnt_dofadr[m.actuator_trnid[:,0]];limits=m.jnt_actfrcrange[m.actuator_trnid[:,0]]
+  File "/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/.venv/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 451, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r2r-back10/robot-bus.npz'

@@ -1,0 +1,17 @@
+WARN `--no-project` was provided, but no project was found
+13 dock-185 0.02 walk_to_source
+13 dock-185 3.34 reach_pre
+13 dock-185 4.8 enter
+13 dock-185 7.8 reach
+13 dock-185 8.0 tick
+13 dock-185 9.46 close
+13 dock-185 10.72 lift
+13 dock-185 11.72 extract
+13 dock-185 15.02 carry
+13 dock-185 16.0 tick
+13 dock-185 24.0 tick
+13 dock-185 32.0 tick
+13 dock-185 35.28 orient_payload
+13 dock-185 38.62 holding_for_operator
+13 dock-185 38.78 dropped
+RESULT 13 dock-185 False failed dropped 38.78

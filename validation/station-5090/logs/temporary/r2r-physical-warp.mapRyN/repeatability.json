@@ -1,0 +1,27 @@
+{
+  "protocol": "Same model, qpos, zero initial velocity and torque stream from the film. No policy calls, camera measurements or feedback divergence. Each 50 Hz sample is held for 10 physics steps.",
+  "trials": [
+    {
+      "device": "native",
+      "steps": 1000,
+      "first_nonidentical_qpos_step": null,
+      "first_different_contact_listing_step": null,
+      "first_different_contact_multiset_step": null,
+      "maximum_absolute_qpos_difference": 0.0,
+      "max_difference_first_100_ms": 0.0,
+      "max_difference_first_500_ms": 0.0,
+      "note": "Positions in metres or radians by joint; free-joint quaternions are dimensionless."
+    },
+    {
+      "device": "cuda:0",
+      "steps": 1000,
+      "first_nonidentical_qpos_step": 1,
+      "first_different_contact_listing_step": 239,
+      "first_different_contact_multiset_step": 239,
+      "maximum_absolute_qpos_difference": 0.9166254997253418,
+      "max_difference_first_100_ms": 4.958361387252808e-06,
+      "max_difference_first_500_ms": 0.0002370297625020612,
+      "note": "Positions in metres or radians by joint; free-joint quaternions are dimensionless."
+    }
+  ]
+}

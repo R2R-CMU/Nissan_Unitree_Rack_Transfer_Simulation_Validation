@@ -1,0 +1,127 @@
+2026-11-28T15:18:01.363934-05:00 systemd[2045]: Started r2r-onboard-wrist-audit.service - /home/r2r/.local/share/reel-to-real/onboard-lab-v1/venv/bin/python -u -m sim_kitting.fullstack.onboard_wrist_replay sim_kitting/fullstack/results/onboard --watch.
+2026-11-28T15:18:01.468152-05:00 python[1254107]: Traceback (most recent call last):
+2026-11-28T15:18:01.468666-05:00 python[1254107]:   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-11-28T15:18:01.468817-05:00 python[1254107]:   File "<frozen runpy>", line 88, in _run_code
+2026-11-28T15:18:01.468891-05:00 python[1254107]:   File "/home/r2r/.local/share/reel-to-real/onboard-lab-v1/sim_kitting/fullstack/onboard_wrist_replay.py", line 10, in <module>
+2026-11-28T15:18:01.469099-05:00 python[1254107]:     from .onboard_portal import policy_film, read, write
+2026-11-28T15:18:01.469204-05:00 python[1254107]:   File "/home/r2r/.local/share/reel-to-real/onboard-lab-v1/sim_kitting/fullstack/onboard_portal.py", line 17, in <module>
+2026-11-28T15:18:01.469386-05:00 python[1254107]:     from .onboard_station_recipes import RECIPES, installed, repeatable
+2026-11-28T15:18:01.469536-05:00 python[1254107]: ModuleNotFoundError: No module named 'sim_kitting.fullstack.onboard_station_recipes'
+2026-11-28T15:18:01.479562-05:00 systemd[2045]: r2r-onboard-wrist-audit.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-28T15:18:01.479687-05:00 systemd[2045]: r2r-onboard-wrist-audit.service: Failed with result 'exit-code'.
+2026-11-28T15:18:39.510905-05:00 systemd[2045]: Started r2r-onboard-wrist-audit.service - /home/r2r/.local/share/reel-to-real/onboard-lab-v1/venv/bin/python -u -m sim_kitting.fullstack.onboard_wrist_replay sim_kitting/fullstack/results/onboard --watch.
+2026-11-28T15:18:50.531349-05:00 python[1256052]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-shipment
+2026-11-28T15:20:14.460984-05:00 python[1256052]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-shipment
+2026-11-28T15:20:32.116815-05:00 python[1256052]: Traceback (most recent call last):
+2026-11-28T15:20:32.117341-05:00 python[1256052]:   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-11-28T15:20:32.117401-05:00 python[1256052]:   File "<frozen runpy>", line 88, in _run_code
+2026-11-28T15:20:32.117443-05:00 python[1256052]:   File "/home/r2r/.local/share/reel-to-real/onboard-lab-v1/sim_kitting/fullstack/onboard_wrist_replay.py", line 90, in <module>
+2026-11-28T15:20:32.117746-05:00 python[1256052]:     main()
+2026-11-28T15:20:32.117854-05:00 python[1256052]:   File "/home/r2r/.local/share/reel-to-real/onboard-lab-v1/sim_kitting/fullstack/onboard_wrist_replay.py", line 84, in main
+2026-11-28T15:20:32.117960-05:00 python[1256052]:     if archive(folder,score,wait):print('Verified original wrist input:',folder.name,flush=True)
+2026-11-28T15:20:32.118277-05:00 python[1256052]:        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T15:20:32.118334-05:00 python[1256052]:   File "/home/r2r/.local/share/reel-to-real/onboard-lab-v1/sim_kitting/fullstack/onboard_wrist_replay.py", line 59, in archive
+2026-11-28T15:20:32.118424-05:00 python[1256052]:     raise ValueError('Wrist input arrived after terminal trial time.')
+2026-11-28T15:20:32.118573-05:00 python[1256052]: ValueError: Wrist input arrived after terminal trial time.
+2026-11-28T15:20:32.218779-05:00 systemd[2045]: r2r-onboard-wrist-audit.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-28T15:20:32.219303-05:00 systemd[2045]: r2r-onboard-wrist-audit.service: Failed with result 'exit-code'.
+2026-11-28T15:20:32.219675-05:00 systemd[2045]: r2r-onboard-wrist-audit.service: Consumed 29.980s CPU time, 134.0M memory peak, 0B memory swap peak.
+2026-11-28T15:23:43.469815-05:00 systemd[2045]: Started r2r-onboard-wrist-audit.service - /home/r2r/.local/share/reel-to-real/onboard-lab-v1/venv/bin/python -u -m sim_kitting.fullstack.onboard_wrist_replay sim_kitting/fullstack/results/onboard --watch.
+2026-11-28T15:24:29.865065-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-shipment
+2026-11-28T15:24:36.031563-05:00 python[1268467]: Verified original wrist input: inspection-d-240613-head-wrist-rgbd-shipment
+2026-11-28T15:24:41.166090-05:00 python[1268467]: Verified original wrist input: insertion-e-240613-head-wrist-rgbd-shipment
+2026-11-28T15:24:52.468741-05:00 python[1268467]: Verified original wrist input: insertion-e-915047-head-wrist-rgbd-shipment
+2026-11-28T15:25:01.602148-05:00 python[1268467]: Verified original wrist input: inspection-d-1020416611-head-wrist-rgbd-s08
+2026-11-28T15:25:14.014237-05:00 python[1268467]: Verified original wrist input: inspection-d-4187464910-head-wrist-rgbd-s02
+2026-11-28T15:25:20.011820-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s08
+2026-11-28T15:25:28.157610-05:00 python[1268467]: Verified original wrist input: insertion-e-1020416611-head-wrist-rgbd-s08
+2026-11-28T15:25:34.413668-05:00 python[1268467]: Verified original wrist input: insertion-e-2625981690-head-wrist-rgbd-s05
+2026-11-28T15:25:40.261724-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s08
+2026-11-28T15:25:43.937823-05:00 python[1268467]: Verified original wrist input: inspection-d-1059548187-head-wrist-rgbd-s03
+2026-11-28T15:25:49.111179-05:00 python[1268467]: Verified original wrist input: inspection-d-1455995325-head-wrist-rgbd-s12
+2026-11-28T15:25:54.337006-05:00 python[1268467]: Verified original wrist input: inspection-d-1737542600-head-wrist-rgbd-s07
+2026-11-28T15:26:07.579888-05:00 python[1268467]: Verified original wrist input: inspection-d-1796533264-head-wrist-rgbd-s13
+2026-11-28T15:26:17.935419-05:00 python[1268467]: Verified original wrist input: inspection-d-2073922251-head-wrist-rgbd-s04
+2026-11-28T15:26:25.990512-05:00 python[1268467]: Verified original wrist input: inspection-d-2429434180-head-wrist-rgbd-s06
+2026-11-28T15:26:35.341658-05:00 python[1268467]: Verified original wrist input: inspection-d-2483885053-head-wrist-rgbd-s01
+2026-11-28T15:26:45.408282-05:00 python[1268467]: Verified original wrist input: inspection-d-2625981690-head-wrist-rgbd-s05
+2026-11-28T15:26:54.680912-05:00 python[1268467]: Verified original wrist input: inspection-d-3171226975-head-wrist-rgbd-s09
+2026-11-28T15:27:02.219124-05:00 python[1268467]: Verified original wrist input: inspection-d-3201078859-head-wrist-rgbd-s10
+2026-11-28T15:27:07.257539-05:00 python[1268467]: Verified original wrist input: inspection-d-3372551538-head-wrist-rgbd-s14
+2026-11-28T15:27:12.950854-05:00 python[1268467]: Verified original wrist input: inspection-d-3890115952-head-wrist-rgbd-s15
+2026-11-28T15:27:16.657856-05:00 python[1268467]: Verified original wrist input: inspection-d-416176220-head-wrist-rgbd-s11
+2026-11-28T15:27:17.943643-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s01
+2026-11-28T15:27:18.993583-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s02
+2026-11-28T15:27:20.055101-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s03
+2026-11-28T15:27:21.317204-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s04
+2026-11-28T15:27:22.665830-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s05
+2026-11-28T15:27:30.059386-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s06
+2026-11-28T15:27:35.893571-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s07
+2026-11-28T15:27:40.456641-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s09
+2026-11-28T15:27:42.274901-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s10
+2026-11-28T15:27:44.076712-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s11
+2026-11-28T15:27:45.591470-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s12
+2026-11-28T15:27:46.984835-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s13
+2026-11-28T15:27:48.338305-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s14
+2026-11-28T15:27:50.086085-05:00 python[1268467]: Verified original wrist input: exposure-c-83017-head-wrist-rgbd-s15
+2026-11-28T15:27:53.381648-05:00 python[1268467]: Verified original wrist input: insertion-e-1059548187-head-wrist-rgbd-s03
+2026-11-28T15:27:56.885904-05:00 python[1268467]: Verified original wrist input: insertion-e-1455995325-head-wrist-rgbd-s12
+2026-11-28T15:28:04.534872-05:00 python[1268467]: Verified original wrist input: insertion-e-1737542600-head-wrist-rgbd-s07
+2026-11-28T15:28:12.318621-05:00 python[1268467]: Verified original wrist input: insertion-e-1796533264-head-wrist-rgbd-s13
+2026-11-28T15:28:22.110332-05:00 python[1268467]: Verified original wrist input: insertion-e-2073922251-head-wrist-rgbd-s04
+2026-11-28T15:28:26.903508-05:00 python[1268467]: Verified original wrist input: insertion-e-2429434180-head-wrist-rgbd-s06
+2026-11-28T15:28:52.276772-05:00 python[1268467]: Verified original wrist input: insertion-e-2483885053-head-wrist-rgbd-s01
+2026-11-28T15:28:55.842601-05:00 python[1268467]: Verified original wrist input: insertion-e-3171226975-head-wrist-rgbd-s09
+2026-11-28T15:29:04.268914-05:00 python[1268467]: Verified original wrist input: insertion-e-3201078859-head-wrist-rgbd-s10
+2026-11-28T15:29:11.498659-05:00 python[1268467]: Verified original wrist input: insertion-e-3372551538-head-wrist-rgbd-s14
+2026-11-28T15:29:16.672144-05:00 python[1268467]: Verified original wrist input: insertion-e-3890115952-head-wrist-rgbd-s15
+2026-11-28T15:29:21.941883-05:00 python[1268467]: Verified original wrist input: insertion-e-416176220-head-wrist-rgbd-s11
+2026-11-28T15:30:36.748629-05:00 python[1268467]: Verified original wrist input: insertion-e-4180233510-head-wrist-rgbd-s01
+2026-11-28T15:31:14.608076-05:00 python[1268467]: Verified original wrist input: insertion-e-4187464910-head-wrist-rgbd-s02
+2026-11-28T15:31:16.980108-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s01
+2026-11-28T15:31:20.311422-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s02
+2026-11-28T15:31:22.535937-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s03
+2026-11-28T15:31:25.610672-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s04
+2026-11-28T15:31:26.614929-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s05
+2026-11-28T15:31:40.082402-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s06
+2026-11-28T15:31:49.712091-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s07
+2026-11-28T15:31:56.609562-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s09
+2026-11-28T15:32:01.378786-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s10
+2026-11-28T15:32:03.782763-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s11
+2026-11-28T15:32:05.196651-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s12
+2026-11-28T15:32:06.698696-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s13
+2026-11-28T15:32:08.661210-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s14
+2026-11-28T15:32:15.228046-05:00 python[1268467]: Verified original wrist input: rack-b-83017-head-wrist-rgbd-s15
+2026-11-28T15:32:16.801886-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s01
+2026-11-28T15:32:17.884775-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s02
+2026-11-28T15:32:18.978608-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s03
+2026-11-28T15:32:20.116994-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s04
+2026-11-28T15:32:22.118179-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s05
+2026-11-28T15:32:30.879616-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s06
+2026-11-28T15:32:35.716780-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s07
+2026-11-28T15:32:39.236805-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s08
+2026-11-28T15:32:46.873806-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s09
+2026-11-28T15:33:00.889580-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s10
+2026-11-28T15:33:02.910608-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s11
+2026-11-28T15:33:05.551682-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s12
+2026-11-28T15:33:07.513894-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s13
+2026-11-28T15:33:09.168774-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s14
+2026-11-28T15:33:11.239582-05:00 python[1268467]: Verified original wrist input: rack-b-96431-head-wrist-rgbd-s15
+2026-11-28T16:07:28.854689-05:00 python[1268467]: Verified original wrist input: insertion-e-4151809843-head-wrist-rgbd-s02
+2026-11-28T16:08:21.971589-05:00 python[1268467]: Verified original wrist input: insertion-e-3833379582-head-wrist-rgbd-s03
+2026-11-28T16:09:41.193751-05:00 python[1268467]: Verified original wrist input: insertion-e-4044164444-head-wrist-rgbd-s04
+2026-11-28T16:12:22.090320-05:00 python[1268467]: Verified original wrist input: insertion-e-3365931090-head-wrist-rgbd-s05
+2026-11-28T16:13:43.072832-05:00 python[1268467]: Verified original wrist input: insertion-e-2427295579-head-wrist-rgbd-s06
+2026-11-28T16:17:18.971028-05:00 python[1268467]: Verified original wrist input: insertion-e-2251209254-head-wrist-rgbd-s07
+2026-11-28T16:18:39.278453-05:00 python[1268467]: Verified original wrist input: insertion-e-3908021085-head-wrist-rgbd-s08
+2026-11-28T16:21:31.506833-05:00 python[1268467]: Verified original wrist input: insertion-e-2073519912-head-wrist-rgbd-s09
+2026-11-28T16:22:24.720345-05:00 python[1268467]: Verified original wrist input: insertion-e-1445989119-head-wrist-rgbd-s10
+2026-11-28T16:24:11.503936-05:00 python[1268467]: Verified original wrist input: insertion-e-429993699-head-wrist-rgbd-s11
+2026-11-28T16:25:04.898354-05:00 python[1268467]: Verified original wrist input: insertion-e-4180341077-head-wrist-rgbd-s12
+2026-11-28T16:25:58.102513-05:00 python[1268467]: Verified original wrist input: insertion-e-789469416-head-wrist-rgbd-s13
+2026-11-28T16:26:51.898862-05:00 python[1268467]: Verified original wrist input: insertion-e-995611557-head-wrist-rgbd-s14
+2026-11-28T16:27:44.954689-05:00 python[1268467]: Verified original wrist input: insertion-e-3932574330-head-wrist-rgbd-s15
+2026-11-28T16:45:30.209921-05:00 python[1268467]: Verified original wrist input: station-6beb95bf80ec494ca67248cc28fd59b7
+2026-11-28T16:50:39.497846-05:00 python[1268467]: Verified original wrist input: top-look-aa-4187464910-head-wrist-rgbd-s02
+2026-11-28T17:07:23.772393-05:00 python[1268467]: Verified original wrist input: rack-servo-ah-r2-4187464910-head-wrist-rgbd-s02
+2026-11-28T17:13:20.548584-05:00 python[1268467]: Verified original wrist input: rack-servo-ah-84907552-head-wrist-rgbd-s02

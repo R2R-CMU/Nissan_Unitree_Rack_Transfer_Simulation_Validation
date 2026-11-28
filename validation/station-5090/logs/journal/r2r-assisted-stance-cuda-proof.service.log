@@ -1,0 +1,87 @@
+2026-11-28T17:07:00.859875-05:00 systemd[2045]: Started r2r-assisted-stance-cuda-proof.service - /usr/bin/flock -n /home/r2r/.cache/reel-to-real/onboard-gpu/1 /home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/venv/bin/python -u /tmp/r2r-assisted-upper-followup.py 3 dock.
+2026-11-28T17:07:08.923676-05:00 flock[1507129]: Warp 1.19.0 initialized:
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:    CUDA Toolkit 13.4, Driver 13.1
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:    Devices:
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:      "cpu"      : "x86_64"
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:      "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:    Kernel cache:
+2026-11-28T17:07:08.923676-05:00 flock[1507129]:      /home/r2r/.cache/warp/1.19.0
+2026-11-28T17:07:10.255264-05:00 flock[1507129]: Module mujoco_warp._src.smooth 368b5b3 load on device 'cuda:0' took 1.74 ms  (cached)
+2026-11-28T17:07:10.263795-05:00 flock[1507129]: Module _small_cholesky_factorize_block__locals__kernel_76d25309 797032f load on device 'cuda:0' took 0.99 ms  (cached)
+2026-11-28T17:07:10.293984-05:00 flock[1507129]: Module _tile_cholesky_factorize_block__locals__kernel_67e45cc0 4c12f86 load on device 'cuda:0' took 28.37 ms  (cached)
+2026-11-28T17:07:10.305067-05:00 flock[1507129]: Module _nxn_broadphase__locals__kernel_4d36c97d 4d36c97 load on device 'cuda:0' took 1.02 ms  (cached)
+2026-11-28T17:07:10.309862-05:00 flock[1507129]: Module _nxn_broadphase__locals__kernel_4d36c97d 07a5a77 load on device 'cuda:0' took 1.12 ms  (cached)
+2026-11-28T17:07:10.378519-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_42549147 4254914 load on device 'cuda:0' took 13.91 ms  (cached)
+2026-11-28T17:07:10.425333-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_02463cfc 02463cf load on device 'cuda:0' took 3.42 ms  (cached)
+2026-11-28T17:07:10.475185-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_f41e4f5a f41e4f5 load on device 'cuda:0' took 6.01 ms  (cached)
+2026-11-28T17:07:10.524362-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_7763046b 7763046 load on device 'cuda:0' took 5.07 ms  (cached)
+2026-11-28T17:07:10.569825-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_a4a908e3 a4a908e load on device 'cuda:0' took 2.13 ms  (cached)
+2026-11-28T17:07:10.617630-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_d4d042b0 d4d042b load on device 'cuda:0' took 3.68 ms  (cached)
+2026-11-28T17:07:10.661595-05:00 flock[1507129]: Module ccd_kernel_builder__locals__ccd_kernel_323ff4c6 323ff4c load on device 'cuda:0' took 2.63 ms  (cached)
+2026-11-28T17:07:10.970074-05:00 flock[1507129]: Module _primitive_narrowphase__locals__primitive_narrowphase_7d1b62ce 7d1b62c load on device 'cuda:0' took 1.46 ms  (cached)
+2026-11-28T17:07:10.980273-05:00 flock[1507129]: Module mujoco_warp._src.sleep f81655c load on device 'cuda:0' took 2.11 ms  (cached)
+2026-11-28T17:07:10.982898-05:00 flock[1507129]: Module _update_sleep_bodies__locals__kernel_9e7cb4a7 9e7cb4a load on device 'cuda:0' took 0.83 ms  (cached)
+2026-11-28T17:07:10.986648-05:00 flock[1507129]: Module _update_sleep_dofs__locals__kernel_f59df064 f59df06 load on device 'cuda:0' took 2.58 ms  (cached)
+2026-11-28T17:07:10.989556-05:00 flock[1507129]: Module mujoco_warp._src.collision_driver 8f0ed28 load on device 'cuda:0' took 1.44 ms  (cached)
+2026-11-28T17:07:11.016301-05:00 flock[1507129]: Module _nxn_broadphase__locals__kernel_9cf1715a 9cf1715 load on device 'cuda:0' took 4.57 ms  (cached)
+2026-11-28T17:07:11.021792-05:00 flock[1507129]: Module _nxn_broadphase__locals__kernel_9cf1715a e3ac237 load on device 'cuda:0' took 2.41 ms  (cached)
+2026-11-28T17:07:11.031639-05:00 flock[1507129]: Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 1.73 ms  (cached)
+2026-11-28T17:07:11.070409-05:00 flock[1507129]: Module _friction_dof__locals__kernel_5605413f 5605413 load on device 'cuda:0' took 2.26 ms  (cached)
+2026-11-28T17:07:11.087096-05:00 flock[1507129]: Module _limit_slide_hinge__locals__kernel_411cfc6a 411cfc6 load on device 'cuda:0' took 3.18 ms  (cached)
+2026-11-28T17:07:11.098971-05:00 flock[1507129]: Module _efc_contact_init__locals__kernel_80661557 8066155 load on device 'cuda:0' took 3.61 ms  (cached)
+2026-11-28T17:07:11.111459-05:00 flock[1507129]: Module _efc_contact_jac_sparse__locals__kernel_3a7d011e 3a7d011 load on device 'cuda:0' took 6.55 ms  (cached)
+2026-11-28T17:07:11.117452-05:00 flock[1507129]: Module _efc_contact_update__locals__kernel_08ca74ca 08ca74c load on device 'cuda:0' took 0.83 ms  (cached)
+2026-11-28T17:07:11.122576-05:00 flock[1507129]: Module _efc_nnz_overflow__locals__kernel_e3def241 e3def24 load on device 'cuda:0' took 3.94 ms  (cached)
+2026-11-28T17:07:11.134202-05:00 flock[1507129]: Module mujoco_warp._src.island 4ba6f47 load on device 'cuda:0' took 2.00 ms  (cached)
+2026-11-28T17:07:11.145334-05:00 flock[1507129]: Module _island_dsu_b0b9f780 fb1bf11 load on device 'cuda:0' took 5.50 ms  (cached)
+2026-11-28T17:07:11.158063-05:00 flock[1507129]: Module _transmission__locals__kernel_dea7390e dea7390 load on device 'cuda:0' took 2.85 ms  (cached)
+2026-11-28T17:07:11.181966-05:00 flock[1507129]: Module mujoco_warp._src.sensor 1d54d75 load on device 'cuda:0' took 1.42 ms  (cached)
+2026-11-28T17:07:11.209660-05:00 flock[1507129]: Module mujoco_warp._src.forward 3460a44 load on device 'cuda:0' took 1.70 ms  (cached)
+2026-11-28T17:07:11.227536-05:00 flock[1507129]: Module mujoco_warp._src.passive f8d2cbe load on device 'cuda:0' took 3.77 ms  (cached)
+2026-11-28T17:07:11.266506-05:00 flock[1507129]: Module _qfrc_passive_kernel__locals__kernel_887f05a4 887f05a load on device 'cuda:0' took 1.53 ms  (cached)
+2026-11-28T17:07:11.277159-05:00 flock[1507129]: Module sim_kitting.fullstack.warp_cycle 7296bcf load on device 'cuda:0' took 3.10 ms  (cached)
+2026-11-28T17:07:11.281539-05:00 flock[1507129]: Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 2.44 ms  (cached)
+2026-11-28T17:07:11.291467-05:00 flock[1507129]: Module _qfrc_smooth__locals__kernel_8a51d08e 8a51d08 load on device 'cuda:0' took 2.44 ms  (cached)
+2026-11-28T17:07:11.296826-05:00 flock[1507129]: Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 2.74 ms  (cached)
+2026-11-28T17:07:11.302088-05:00 flock[1507129]: Module _compact_dofs_builder__locals___compact_dofs_16fca191 16fca19 load on device 'cuda:0' took 2.61 ms  (cached)
+2026-11-28T17:07:11.308529-05:00 flock[1507129]: Module mujoco_warp._src.solver 9038ac5 load on device 'cuda:0' took 2.18 ms  (cached)
+2026-11-28T17:07:11.440699-05:00 flock[1507129]: Module _cholesky_factorize_solve_blocked__locals__kernel_34e1aae7 99b0cc5 load on device 'cuda:0' took 114.89 ms  (cached)
+2026-11-28T17:07:11.445868-05:00 flock[1507129]: Module _solve_init_dof__locals__kernel_92449250 9244925 load on device 'cuda:0' took 1.78 ms  (cached)
+2026-11-28T17:07:11.451114-05:00 flock[1507129]: Module _solve_init_jaref_kernel__locals__kernel_c880e7df c880e7d load on device 'cuda:0' took 1.46 ms  (cached)
+2026-11-28T17:07:11.461221-05:00 flock[1507129]: Module _update_constraint_efc__locals__kernel_c81c55ec c81c55e load on device 'cuda:0' took 4.29 ms  (cached)
+2026-11-28T17:07:11.466298-05:00 flock[1507129]: Module _update_constraint_init_qfrc_constraint_sparse__locals__kernel_f29b6300 f29b630 load on device 'cuda:0' took 2.43 ms  (cached)
+2026-11-28T17:07:11.472130-05:00 flock[1507129]: Module _update_gradient_zero_grad_dot__locals__kernel_eeeb13da eeeb13d load on device 'cuda:0' took 3.60 ms  (cached)
+2026-11-28T17:07:11.479505-05:00 flock[1507129]: Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 5.18 ms  (cached)
+2026-11-28T17:07:11.484423-05:00 flock[1507129]: Module _update_gradient_init_h_sparse__locals__kernel_754dfacf 754dfac load on device 'cuda:0' took 2.47 ms  (cached)
+2026-11-28T17:07:11.506060-05:00 flock[1507129]: Module _JTDACJ_sparse__locals__kernel_f6ddfd51 f6ddfd5 load on device 'cuda:0' took 2.88 ms  (cached)
+2026-11-28T17:07:11.510872-05:00 flock[1507129]: Module _detect_h_tile_sparsity__locals__kernel_9ceebbbf 1237586 load on device 'cuda:0' took 1.22 ms  (cached)
+2026-11-28T17:07:11.516130-05:00 flock[1507129]: Module _symbolic_h_tile_cholesky__locals__kernel_5b32dead 5b32dea load on device 'cuda:0' took 1.02 ms  (cached)
+2026-11-28T17:07:11.520899-05:00 flock[1507129]: Module _prepare_h_rhs_work__locals__kernel_de76f74c de76f74 load on device 'cuda:0' took 2.10 ms  (cached)
+2026-11-28T17:07:11.707960-05:00 flock[1507129]: Module _update_gradient_cholesky_blocked_sparse_tiles__locals__kernel_c3a743a3 c36e8cc load on device 'cuda:0' took 152.53 ms  (cached)
+2026-11-28T17:07:11.714950-05:00 flock[1507129]: Module _linesearch_jv_fused_kernel__locals__kernel_03df2824 03df282 load on device 'cuda:0' took 1.13 ms  (cached)
+2026-11-28T17:07:11.744453-05:00 flock[1507129]: Module _linesearch_iterative_kernel__locals__kernel_516ac515 72daf7c load on device 'cuda:0' took 1.19 ms  (cached)
+2026-11-28T17:07:11.751921-05:00 flock[1507129]: Module _solve_done__locals__kernel_f10f2c47 f10f2c4 load on device 'cuda:0' took 0.96 ms  (cached)
+2026-11-28T17:07:11.904034-05:00 flock[1507129]: Module mul_m_kernel__locals___mul_m_8d81580e 8d81580 load on device 'cuda:0' took 1.47 ms  (cached)
+2026-11-28T17:07:11.915348-05:00 flock[1507129]: Module _cfrc_ext_contact__locals__kernel_b7525636 b752563 load on device 'cuda:0' took 6.10 ms  (cached)
+2026-11-28T17:07:11.938411-05:00 flock[1507129]: Module mujoco_warp._src.derivative ec9c82d load on device 'cuda:0' took 4.76 ms  (cached)
+2026-11-28T17:07:11.943059-05:00 flock[1507129]: Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_5819db2b 5819db2 load on device 'cuda:0' took 3.10 ms  (cached)
+2026-11-28T17:07:11.949190-05:00 flock[1507129]: Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f load on device 'cuda:0' took 3.36 ms  (cached)
+2026-11-28T17:07:11.995574-05:00 flock[1507129]: Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 44.45 ms  (cached)
+2026-11-28T17:07:12.000449-05:00 flock[1507129]: Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 2.38 ms  (cached)
+2026-11-28T17:07:12.005111-05:00 flock[1507129]: Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1.93 ms  (cached)
+2026-11-28T17:07:12.089966-05:00 flock[1507129]: 3 dock 0.02 walk_to_source
+2026-11-28T17:07:19.223447-05:00 flock[1507129]: 3 dock 3.38 reach_pre
+2026-11-28T17:07:22.146064-05:00 flock[1507129]: 3 dock 4.84 enter
+2026-11-28T17:07:28.453129-05:00 flock[1507129]: 3 dock 7.84 reach
+2026-11-28T17:07:32.661563-05:00 flock[1507129]: 3 dock 9.5 close
+2026-11-28T17:07:37.701009-05:00 flock[1507129]: 3 dock 10.76 lift
+2026-11-28T17:07:41.951294-05:00 flock[1507129]: 3 dock 11.76 extract
+2026-11-28T17:07:55.383929-05:00 flock[1507129]: 3 dock 14.999 elapsed
+2026-11-28T17:07:55.608041-05:00 flock[1507129]: 3 dock 15.059 carry
+2026-11-28T17:08:37.990433-05:00 flock[1507129]: 3 dock 25.723 orient_payload
+2026-11-28T17:08:49.032014-05:00 flock[1507129]: 3 dock 28.684 preinsert
+2026-11-28T17:08:55.238314-05:00 flock[1507129]: 3 dock 30.005 elapsed
+2026-11-28T17:08:56.704110-05:00 flock[1507129]: 3 dock 30.345 insert
+2026-11-28T17:08:58.703673-05:00 flock[1507129]: 3 dock 30.865 dropped
+2026-11-28T17:08:58.981242-05:00 flock[1507129]: RESULT 3 dock False failed dropped 30.865
+2026-11-28T17:09:00.875654-05:00 systemd[2045]: r2r-assisted-stance-cuda-proof.service: Consumed 3min 18.334s CPU time.

@@ -1,0 +1,14 @@
+s02 inspec -0.035 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec -0.025 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec -0.015 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec 0 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec 0.015 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec 0.025 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 inspec 0.035 {'orient_payload': (0, 8), 'preinsert': (0, 4), 'insert': (0, 9)}
+s02 wrist- -0.035 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (0, 31)}
+s02 wrist- -0.025 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (0, 31)}
+s02 wrist- -0.015 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (0, 31)}
+s02 wrist- 0 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (0, 31)}
+s02 wrist- 0.015 {'orient_payload': (2, 23), 'preinsert': (4, 4), 'insert': (0, 31)}
+s02 wrist- 0.025 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (0, 31)}
+s02 wrist- 0.035 {'orient_payload': (0, 23), 'preinsert': (0, 4), 'insert': (5, 31)}

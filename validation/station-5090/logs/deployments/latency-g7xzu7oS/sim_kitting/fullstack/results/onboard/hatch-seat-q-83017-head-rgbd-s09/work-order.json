@@ -1,0 +1,19 @@
+{
+  "orders": [
+    {
+      "source": 8,
+      "target": 8,
+      "family": "upper_hatch_finisher",
+      "serial": "part_09"
+    }
+  ],
+  "profile": "head-rgbd",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "flush_serials": true,
+    "hatch_free_turn": true,
+    "turn_through_insertion": true
+  }
+}

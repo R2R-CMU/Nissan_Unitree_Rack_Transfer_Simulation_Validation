@@ -1,0 +1,299 @@
+{
+  "cohort": "common-cart-u",
+  "orders": [
+    {
+      "run_id": "common-cart-u-3039584005-head-rgb-shipment",
+      "cohort": "common-cart-u",
+      "profile": "head-rgb",
+      "seed": 3039584005,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 0,
+      "drops": 0,
+      "completed_without_help": 0,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "sim_seconds": 24.339,
+      "real_time_factor": 0.43,
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "untouched": 14,
+      "policy_ms": {
+        "median": 1.614,
+        "p95": 11.102,
+        "samples": 1218
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.614,
+          "p95": 11.102,
+          "samples": 1218
+        }
+      },
+      "orders": {
+        "S08": {
+          "family": "lh_upper_b_pillar",
+          "stop": "load_observation_missing",
+          "success": false,
+          "help": true,
+          "seconds": 24.339,
+          "position_mm": 394.54,
+          "attitude_deg": 101.32,
+          "lift_m": 0.088
+        }
+      },
+      "blank_world_motor_steps": 1218,
+      "actual_camera_exposures": 196,
+      "all_command_targets_reproduced": true,
+      "full_camera_angles": [
+        "wide",
+        "robot",
+        "source",
+        "destination",
+        "eye",
+        "head",
+        "grip"
+      ],
+      "movie_seconds": 24.32,
+      "encoded_frames_per_angle": 608,
+      "head_movie_sha256": "ce4934cb8cc18b4ec3a007381cc7b516ff3cb31f1e5e3e39513e2a238c604954",
+      "trajectory_sha256": "f166a965352e12e9e35032de4de226c89b4ecb3fc83696dc32ff681ab98f7a92"
+    },
+    {
+      "run_id": "common-cart-u-3039584005-head-rgbd-shipment",
+      "cohort": "common-cart-u",
+      "profile": "head-rgbd",
+      "seed": 3039584005,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "drops": 1,
+      "completed_without_help": 1,
+      "operator_interventions": 1,
+      "stop": "placement_unverified_by_camera",
+      "sim_seconds": 87.998,
+      "real_time_factor": 0.383,
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "untouched": 13,
+      "policy_ms": {
+        "median": 1.663,
+        "p95": 13.071,
+        "samples": 4401
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.663,
+          "p95": 13.071,
+          "samples": 4401
+        }
+      },
+      "orders": {
+        "S08": {
+          "family": "lh_upper_b_pillar",
+          "stop": "placed",
+          "success": true,
+          "help": false,
+          "seconds": 37.381,
+          "position_mm": 8.16,
+          "attitude_deg": 2.25,
+          "lift_m": 0.1134
+        },
+        "S09": {
+          "family": "upper_hatch_finisher",
+          "stop": "placement_unverified_by_camera",
+          "success": false,
+          "help": true,
+          "seconds": 48.417,
+          "position_mm": 929.14,
+          "attitude_deg": 112.36,
+          "lift_m": 0.1207
+        }
+      },
+      "blank_world_motor_steps": 4401,
+      "actual_camera_exposures": 683,
+      "all_command_targets_reproduced": true,
+      "full_camera_angles": [
+        "wide",
+        "robot",
+        "source",
+        "destination",
+        "eye",
+        "head",
+        "grip"
+      ],
+      "movie_seconds": 88.0,
+      "encoded_frames_per_angle": 2200,
+      "head_movie_sha256": "f3df3c2ec5fd3abedf6ce0c9ca108a2a655460166a5b6002fa8be9232c81c04d",
+      "trajectory_sha256": "e83ad21f750b6dfa42c8db3b720693e813ff867e2ddf1138514cc410a477c47e"
+    },
+    {
+      "run_id": "common-cart-u-901009688-head-rgb-shipment",
+      "cohort": "common-cart-u",
+      "profile": "head-rgb",
+      "seed": 901009688,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "drops": 1,
+      "completed_without_help": 1,
+      "operator_interventions": 1,
+      "stop": "head_localization_lost",
+      "sim_seconds": 77.704,
+      "real_time_factor": 0.54,
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "untouched": 13,
+      "policy_ms": {
+        "median": 4.41,
+        "p95": 16.048,
+        "samples": 3886
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 4.41,
+          "p95": 16.048,
+          "samples": 3886
+        }
+      },
+      "orders": {
+        "S08": {
+          "family": "lh_upper_b_pillar",
+          "stop": "placed",
+          "success": true,
+          "help": false,
+          "seconds": 34.72,
+          "position_mm": 9.94,
+          "attitude_deg": 4.27,
+          "lift_m": 0.1079
+        },
+        "S09": {
+          "family": "upper_hatch_finisher",
+          "stop": "head_localization_lost",
+          "success": false,
+          "help": true,
+          "seconds": 40.783,
+          "position_mm": 2046.4,
+          "attitude_deg": 138.0,
+          "lift_m": 0.0588
+        }
+      },
+      "blank_world_motor_steps": 3886,
+      "actual_camera_exposures": 602,
+      "all_command_targets_reproduced": true,
+      "full_camera_angles": [
+        "wide",
+        "robot",
+        "source",
+        "destination",
+        "eye",
+        "head",
+        "grip"
+      ],
+      "movie_seconds": 77.72,
+      "encoded_frames_per_angle": 1943,
+      "head_movie_sha256": "589dd540a6e617ed518cab0230397cef3dc0319e29354de4c7b0383d5864cd9c",
+      "trajectory_sha256": "e4c34c797bfaad6e1dd996781a4dce971fb07c78d6a0a1773df38e79aea137a3"
+    },
+    {
+      "run_id": "common-cart-u-901009688-head-rgbd-shipment",
+      "cohort": "common-cart-u",
+      "profile": "head-rgbd",
+      "seed": 901009688,
+      "requested": 15,
+      "attempted": 1,
+      "accepted": 1,
+      "drops": 0,
+      "completed_without_help": 0,
+      "operator_interventions": 1,
+      "stop": "placement_unverified_by_camera",
+      "sim_seconds": 44.003,
+      "real_time_factor": 0.472,
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "untouched": 14,
+      "policy_ms": {
+        "median": 1.616,
+        "p95": 10.546,
+        "samples": 2201
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.616,
+          "p95": 10.546,
+          "samples": 2201
+        }
+      },
+      "orders": {
+        "S08": {
+          "family": "lh_upper_b_pillar",
+          "stop": "placement_unverified_by_camera",
+          "success": true,
+          "help": true,
+          "seconds": 44.003,
+          "position_mm": 9.35,
+          "attitude_deg": 1.99,
+          "lift_m": 0.1129
+        }
+      },
+      "blank_world_motor_steps": 2201,
+      "actual_camera_exposures": 336,
+      "all_command_targets_reproduced": true,
+      "full_camera_angles": [
+        "wide",
+        "robot",
+        "source",
+        "destination",
+        "eye",
+        "head",
+        "grip"
+      ],
+      "movie_seconds": 44.0,
+      "encoded_frames_per_angle": 1100,
+      "head_movie_sha256": "e98ecee5ed555c204c15b9bac151d673ea48ca24df670aec0a27315bb75c8a0b",
+      "trajectory_sha256": "692074c33b98e1cbb884f3ed603be13b19c0377b4e279b6b9de75b51946ac052"
+    }
+  ],
+  "totals": {
+    "requested": 60,
+    "attempted": 6,
+    "accepted": 3,
+    "drops": 2,
+    "completed_without_help": 2,
+    "operator_interventions": 4,
+    "untouched": 54
+  },
+  "autonomous_individual_cycle_seconds": [
+    37.381,
+    34.72
+  ],
+  "median_autonomous_cycle_seconds": 36.0505
+}

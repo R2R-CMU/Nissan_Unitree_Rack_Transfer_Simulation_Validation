@@ -1,0 +1,6 @@
+yaw 0 clear 48 stable 10
+yaw -6 clear 72 stable 13
+yaw 6 clear 115 stable 24
+yaw -12 clear 118 stable 24
+yaw 12 clear 152 stable 36
+[{'setback': 45, 'y': -10, 'yaw': 12, 'tilt': 0, 'roll': 0, 'raise_mm': 1.0, 'clearance_mm': [8.7, 17.96, 2.86, 12.68], 'rest': [{'mm': 45.8, 'deg': 11.89, 'tilt': 0.03, 'speed': 0.0031, 'omega': 0.0423, 'ok': True}, {'mm': 45.82, 'deg': 11.9, 'tilt': 0.08, 'speed': 0.0028, 'omega': 0.132, 'ok': True}]}, {'setback': 45, 'y': -10, 'yaw': 12, 'tilt': 0, 'roll': -6, 'raise_mm': 6.35, 'clearance_mm': [8.55, 17.84, 2.65, 11.86], 'rest': [{'mm': 46.21, 'deg': 11.86, 'tilt': 0.09, 'speed': 0.004, 'omega': 0.0223, 'ok': True}, {'mm': 46.27, 'deg': 11.98, 'tilt': 0.03, 'speed': 0.0032, 'omega': 0.044, 'ok': True}]}, {'setback': 45, 'y': -10, 'yaw': 12, 'tilt': 0, 'roll': 6, 'raise_mm': 6.35, 'clearance_mm': [8.55, 17.84, 2.65, 12.56], 'rest': [{'mm': 45.13, 'deg': 11.65, 'tilt': 0.01, 'speed': 0.0044, 'omega': 0.0227, 'ok': True}, {'mm': 45.07, 'deg': 11.66, 'tilt': 0.0, 'speed': 0.0024, 'omega': 0.1325, 'ok': True}]}]

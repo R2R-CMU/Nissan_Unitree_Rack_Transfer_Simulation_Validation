@@ -1,0 +1,63 @@
+{
+  "observed_utc": "2026-11-28T05:10:52.391Z",
+  "browser": "158.0.8127.88",
+  "controls": [
+    "start",
+    "pause",
+    "resume",
+    "stop",
+    "estop",
+    "reset_estop",
+    "reset"
+  ],
+  "physical_kit_moves": 3,
+  "occupied_fixture_slots_zero_based": [
+    0,
+    1,
+    2
+  ],
+  "cameras_tested": 4,
+  "operator_handoff": "Grasp retry limit",
+  "duplicate_destination_rejected": true,
+  "manager_logged_trials": 5,
+  "new_registered_part_placed": true,
+  "duplicate_catalog_entry_rejected": true,
+  "mobile_width_checked": 390,
+  "js_errors": [],
+  "new_part": {
+    "id": "spacer_block",
+    "base_profile": "sill_trim",
+    "length_mm": 36,
+    "width_mm": 120,
+    "height_mm": 88,
+    "mass_g": 85,
+    "color": "#b833a3",
+    "seed": 1,
+    "ui_form_fill_to_save_wall_s": 0.281,
+    "ui_start_to_completed_wall_s": 2.252,
+    "form_open_to_placed_wall_s": 2.917,
+    "timing_method": "Automated browser actions; end-to-end includes the duplicate-entry rejection test. A person was not timed.",
+    "simulation_rate_requested": 8,
+    "simulated_cycle_s": 15.328,
+    "placement_error_m": 0.0023770602235442164,
+    "actual_part_xyz_m": [
+      0.35893457472621054,
+      0.9575924078664136,
+      0.9169827919353537
+    ],
+    "target_xyz_m": [
+      0.36,
+      0.956,
+      0.917
+    ],
+    "actual_center_to_target_m": 0.0019160349538915925,
+    "status": "completed"
+  },
+  "after_server_restart": {
+    "verified": true,
+    "mode": "Restarted the Python process with the same SQLite history. Verified manager catalog, operator dropdown, completed run and KPI totals in Chrome.",
+    "saved_completed_transfers": 4,
+    "checked_utc": "2026-11-28T05:11:45.628Z"
+  },
+  "workcell": "bench"
+}

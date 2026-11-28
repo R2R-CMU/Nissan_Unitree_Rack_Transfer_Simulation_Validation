@@ -1,0 +1,38 @@
+{
+  "scope": "Joined original prefix and contact-dynamic restored branch; do not count as a fresh source order.",
+  "source_rack": "hatch-pinch-ai-1059548187-head-rgbd-s03",
+  "fixture": "identical AG proxy source and revised D03 destination",
+  "prefix_ticks": 614,
+  "branch_ticks": 472,
+  "result": {
+    "source": 3,
+    "destination": 3,
+    "family": "upper_hatch_finisher",
+    "attempted": true,
+    "accepted": false,
+    "drop": false,
+    "operator_intervention": true,
+    "cycle_seconds": 21.699,
+    "stop": "imu_tilt_limit",
+    "initial_pose": {
+      "offset_xy_m": [
+        -0.0005976566781540826,
+        0.008696648395287523
+      ],
+      "yaw_deg": -4.272199931762155,
+      "xyz_m": [
+        0.3594023433218459,
+        0.008696648395287523,
+        1.116
+      ]
+    },
+    "position_error_mm": 2043.19,
+    "angular_error_deg": 122.54,
+    "rest_speed_m_s": 1.55642,
+    "in_assigned_pocket": false,
+    "physically_released": false,
+    "robot_requested_help": true,
+    "lift_m": 0.0676,
+    "unsupported_descent_m": 0.0
+  }
+}

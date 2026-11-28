@@ -1,0 +1,288 @@
+{
+  "scope": "Diagnostic physical branch from saved release. This does not substitute for a complete shipment.",
+  "backend": "MuJoCo",
+  "rack": false,
+  "restored_tick": 1894,
+  "restored_time": 37.88078689575195,
+  "source_trace_sha256": "692074c33b98e1cbb884f3ed603be13b19c0377b4e279b6b9de75b51946ac052",
+  "accepted": 41.0407868957502,
+  "checks": [
+    {
+      "t": 37.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.101,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.33,
+      "angle": 1.96,
+      "evidence": 0
+    },
+    {
+      "t": 38.301,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.32,
+      "angle": 1.94,
+      "evidence": 0
+    },
+    {
+      "t": 38.501,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.31,
+      "angle": 1.91,
+      "evidence": 0
+    },
+    {
+      "t": 38.701,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.9,
+      "evidence": 0
+    },
+    {
+      "t": 38.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.89,
+      "evidence": 0
+    },
+    {
+      "t": 39.101,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.88,
+      "evidence": 0
+    },
+    {
+      "t": 39.301,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.87,
+      "evidence": 1
+    },
+    {
+      "t": 39.501,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.86,
+      "evidence": 3
+    },
+    {
+      "t": 39.701,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.85,
+      "evidence": 5
+    },
+    {
+      "t": 39.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.3,
+      "angle": 1.84,
+      "evidence": 6
+    },
+    {
+      "t": 40.101,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.31,
+      "angle": 1.83,
+      "evidence": 8
+    },
+    {
+      "t": 40.301,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.31,
+      "angle": 1.81,
+      "evidence": 10
+    },
+    {
+      "t": 40.501,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.32,
+      "angle": 1.8,
+      "evidence": 11
+    },
+    {
+      "t": 40.701,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.32,
+      "angle": 1.79,
+      "evidence": 13
+    },
+    {
+      "t": 40.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.33,
+      "angle": 1.78,
+      "evidence": 14
+    },
+    {
+      "t": 41.021,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.33,
+      "angle": 1.77,
+      "evidence": 15
+    },
+    {
+      "t": 41.041,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.33,
+      "angle": 1.77,
+      "evidence": 15
+    },
+    {
+      "t": 41.101,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.33,
+      "angle": 1.77,
+      "evidence": 15
+    },
+    {
+      "t": 41.301,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.76,
+      "evidence": 15
+    },
+    {
+      "t": 41.501,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.75,
+      "evidence": 15
+    },
+    {
+      "t": 41.701,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.35,
+      "angle": 1.74,
+      "evidence": 15
+    },
+    {
+      "t": 41.901,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.35,
+      "angle": 1.72,
+      "evidence": 15
+    },
+    {
+      "t": 42.101,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.36,
+      "angle": 1.71,
+      "evidence": 15
+    },
+    {
+      "t": 42.301,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.36,
+      "angle": 1.7,
+      "evidence": 15
+    },
+    {
+      "t": 42.501,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.37,
+      "angle": 1.69,
+      "evidence": 15
+    },
+    {
+      "t": 42.701,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.38,
+      "angle": 1.68,
+      "evidence": 15
+    },
+    {
+      "t": 42.901,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.38,
+      "angle": 1.67,
+      "evidence": 15
+    },
+    {
+      "t": 43.101,
+      "phase": "return_to_aisle",
+      "source": 8,
+      "target_mm": 9.39,
+      "angle": 1.66,
+      "evidence": 15
+    },
+    {
+      "t": 43.261,
+      "phase": "walk_to_source",
+      "source": 9,
+      "target_mm": 9.4,
+      "angle": 1.65,
+      "evidence": 0
+    },
+    {
+      "t": 43.301,
+      "phase": "walk_to_source",
+      "source": 9,
+      "target_mm": 9.4,
+      "angle": 1.65,
+      "evidence": 0
+    },
+    {
+      "t": 43.501,
+      "phase": "walk_to_source",
+      "source": 9,
+      "target_mm": 9.41,
+      "angle": 1.64,
+      "evidence": 0
+    },
+    {
+      "t": 43.701,
+      "phase": "walk_to_source",
+      "source": 9,
+      "target_mm": 9.41,
+      "angle": 1.63,
+      "evidence": 0
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 41.0407868957502,
+      "duration_s": 41.0407868957502,
+      "measured_success": true
+    }
+  ],
+  "phase": "walk_to_source"
+}

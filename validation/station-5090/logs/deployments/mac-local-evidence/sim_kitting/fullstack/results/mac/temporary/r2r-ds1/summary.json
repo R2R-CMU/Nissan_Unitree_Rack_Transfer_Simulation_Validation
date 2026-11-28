@@ -1,0 +1,354 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_index_0_link",
+      "source_lip"
+    ],
+    [
+      "right_hand_index_0_link",
+      "source_shelf"
+    ],
+    [
+      "right_hand_index_0_link",
+      "source_tote_skirt"
+    ],
+    [
+      "right_hand_index_1_link",
+      "source_lip"
+    ],
+    [
+      "right_hand_index_1_link",
+      "source_shelf"
+    ],
+    [
+      "right_hand_index_1_link",
+      "source_tote_skirt"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "source_lip"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "source_shelf"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "source_tote_skirt"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "source_lip"
+    ],
+    [
+      "right_shoulder_pitch_link",
+      "source_roof"
+    ],
+    [
+      "right_shoulder_roll_link",
+      "source_roof"
+    ],
+    [
+      "right_shoulder_yaw_link",
+      "source_guide2"
+    ],
+    [
+      "right_shoulder_yaw_link",
+      "source_lip"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "source_guide2"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "source_lip"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "source_shelf"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "source_tote_skirt"
+    ],
+    [
+      "torso_link",
+      "source_lip"
+    ],
+    [
+      "torso_link",
+      "source_roof"
+    ],
+    [
+      "torso_link",
+      "source_shelf"
+    ],
+    [
+      "torso_link",
+      "source_tote_skirt"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "source_lip",
+      "phase": "carry",
+      "t": 19.06,
+      "force_n": 50.24618470402552
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "source_shelf",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "source_tote_skirt",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "source_lip",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "source_shelf",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "source_tote_skirt",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "source_lip",
+      "phase": "carry",
+      "t": 18.58,
+      "force_n": 68.45208781878415
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "source_shelf",
+      "phase": "carry",
+      "t": 18.58,
+      "force_n": 106.59997099894345
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "source_tote_skirt",
+      "phase": "carry",
+      "t": 18.58,
+      "force_n": 106.59997099894137
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "source_lip",
+      "phase": "carry",
+      "t": 18.6,
+      "force_n": 17.800327345268496
+    },
+    {
+      "body": "right_shoulder_pitch_link",
+      "fixture": "source_roof",
+      "phase": "carry",
+      "t": 18.42,
+      "force_n": 388.69627568042034
+    },
+    {
+      "body": "right_shoulder_roll_link",
+      "fixture": "source_roof",
+      "phase": "extract",
+      "t": 15.58,
+      "force_n": 109.76826890745133
+    },
+    {
+      "body": "right_shoulder_yaw_link",
+      "fixture": "source_guide2",
+      "phase": "reach",
+      "t": 12.04,
+      "force_n": 170.7532923038275
+    },
+    {
+      "body": "right_shoulder_yaw_link",
+      "fixture": "source_lip",
+      "phase": "extract",
+      "t": 15.66,
+      "force_n": 212.40019288286717
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "source_guide2",
+      "phase": "carry",
+      "t": 18.52,
+      "force_n": 448.43425277501177
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "source_lip",
+      "phase": "carry",
+      "t": 18.56,
+      "force_n": 308.9586000434994
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "source_shelf",
+      "phase": "carry",
+      "t": 18.54,
+      "force_n": 90.69508038030281
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "source_tote_skirt",
+      "phase": "carry",
+      "t": 18.54,
+      "force_n": 90.69508038030281
+    },
+    {
+      "body": "torso_link",
+      "fixture": "source_lip",
+      "phase": "extract",
+      "t": 15.46,
+      "force_n": 146.97895029234616
+    },
+    {
+      "body": "torso_link",
+      "fixture": "source_roof",
+      "phase": "extract",
+      "t": 16.62,
+      "force_n": 149.2327821879133
+    },
+    {
+      "body": "torso_link",
+      "fixture": "source_shelf",
+      "phase": "extract",
+      "t": 15.46,
+      "force_n": 49.4704466703875
+    },
+    {
+      "body": "torso_link",
+      "fixture": "source_tote_skirt",
+      "phase": "extract",
+      "t": 15.46,
+      "force_n": 49.4704466703875
+    }
+  ],
+  "status": "failed",
+  "final_phase": "dropped",
+  "t": 19.06,
+  "part": "air_duct",
+  "part_xyz_m": [
+    -1.3502167304931918,
+    1.004293807100626,
+    0.1470204460521344
+  ],
+  "error_m": 2.13400977654143,
+  "part_rest_speed_m_s": 2.5537312656725573,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": true,
+  "minimum_pelvis_m": 0.7378477018886711,
+  "foot_landings": [
+    8,
+    11
+  ],
+  "max_part_lift_m": 0.06504922537182711,
+  "max_loaded_y_distance_m": 0.18994763048847463,
+  "carry_observations_with_pad": 5,
+  "carry_observations": 34,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 6.7,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 8.16,
+      "phase": "enter"
+    },
+    {
+      "t": 11.16,
+      "phase": "reach"
+    },
+    {
+      "t": 12.82,
+      "phase": "close"
+    },
+    {
+      "t": 14.08,
+      "phase": "lift"
+    },
+    {
+      "t": 15.08,
+      "phase": "extract"
+    },
+    {
+      "t": 18.38,
+      "phase": "carry"
+    },
+    {
+      "t": 19.06,
+      "phase": "dropped"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": null,
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 58,
+    "source_exit_s": 17.080000000001412,
+    "max_center_rise_before_exit_mm": 65.0492253718271,
+    "source_min_edge_clearance_mm": 25.650745211900137,
+    "target_cross_samples": 0,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": null,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 46.0857414462135,
+        "right": 98.57272030350366,
+        "lip": 28.05113428035888,
+        "roof": 25.650745211900137
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": null,
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 118,
+    "camera_frames": 137,
+    "lateral_pose_p95_m": 0.05753852298403932
+  },
+  "scene_sha256": "c3ebc65b481de44bdaf7b0490a3fb199025e0db42530ccec7a02cc126f26a4ef",
+  "trajectory_sha256": "49910835fad7cdffcb1adc7727596c865c751754bb502a9213d9c25fa543c528",
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 42,
+  "model_updates": 953,
+  "peak_requested_speed_m_s": 0.4300895369309863,
+  "apriltag_fixes": 118,
+  "camera_frames": 137
+}

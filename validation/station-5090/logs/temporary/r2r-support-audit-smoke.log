@@ -1,0 +1,37 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 18.45 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 1.76 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 2.61 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_b055986d b055986 load on device 'cuda:0' took 10.14 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_d52274dc d52274d load on device 'cuda:0' took 3.03 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 6.52 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_ebb73288 ebb7328 load on device 'cuda:0' took 3.76 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 3.32 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 6.35 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_38fc419a 38fc419 load on device 'cuda:0' took 4.38 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_cc309f91 cc309f9 load on device 'cuda:0' took 7.54 ms  (cached)
+Module sim_kitting.fullstack.warp_stock_support dcb4109 load on device 'cuda:0' took 7.45 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 3.01 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 2.76 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_05bff091 d3985ae load on device 'cuda:0' took 4.52 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 8.19 ms  (cached)
+Module sim_kitting.fullstack.warp_cycle 2ee5ac1 load on device 'cuda:0' took 7.66 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 3.67 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 7.32 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 3.93 ms  (cached)
+Module solve_init_jaref__locals__kernel_64875419 6487541 load on device 'cuda:0' took 2.78 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 5.29 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_d402ee65 d402ee6 load on device 'cuda:0' took 6.47 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_c2b3a850 1ae6bc0 load on device 'cuda:0' took 72.06 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_52f9fa41 b72c033 load on device 'cuda:0' took 283.90 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b98c7b3c b98c7b3 load on device 'cuda:0' took 5.68 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 8.44 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 6.95 ms  (cached)
+Module sim_kitting.fullstack.warp_backend 164e288 load on device 'cuda:0' took 427.78 ms  (compiled)
+{"real_time_factor": 0.3952561866970607, "wall_seconds": 0.6072008350020042, "durations_ms": {"camera_and_odometry_inclusive": {"mean": 1.5312445005595994, "p50": 0.045678003516513854, "p95": 8.88239914565929}, "policy_inclusive": {"mean": 2.152824666457794, "p50": 0.6677280034637079, "p95": 9.528698999201877}, "host_forward": {"mean": 0.6030777452300148, "p50": 0.5671874969266355, "p95": 0.7344389458012301}, "gpu_force_sample": {"mean": 0.4273177498059037, "p50": 0.4099349971511401, "p95": 0.523789804719854}, "physics_and_host_observations": {"mean": 48.09265891526593, "p50": 47.28450249967864, "p95": 57.83207264612428}, "host_contact_queries": {"mean": 0.09043583365079637, "p50": 0.09149400284513831, "p95": 0.09313045302405953}, "wall": {"mean": 50.579186251222076, "p50": 50.507835498137865, "p95": 60.991303848277305}, "cuda_graph_on_stream": {"mean": 41.237829049428306, "p50": 41.30071830749512, "p95": 50.59904842376708}}}

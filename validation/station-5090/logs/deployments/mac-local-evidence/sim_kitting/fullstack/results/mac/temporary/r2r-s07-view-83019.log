@@ -1,0 +1,6 @@
+lower 2 10 [{'t': 33.6, 'phase': 'lower', 'xyzerr_mm': [-8.1, 7.9, 1.7], 'goal_mm': [-46.3, 3.4, 63.1], 'angerr': 4.6, 'goal_ang': 47.4}]
+open 7 9 [{'t': 34.7, 'phase': 'open', 'xyzerr_mm': [5.3, 4.6, -5.1], 'goal_mm': [-26.9, -3.2, 1.9], 'angerr': 1.5, 'goal_ang': 28.0}]
+withdraw 31 31 [{'t': 35.5, 'phase': 'withdraw', 'xyzerr_mm': [-0.5, -0.8, 0.6], 'goal_mm': [-49.3, -6.7, -1.6], 'angerr': 0.3, 'goal_ang': 17.8}]
+verify_placement 22 30 [{'t': 38.7, 'phase': 'verify_placement', 'xyzerr_mm': [4.8, 12.8, -7.7], 'goal_mm': [-53.7, 1.7, -15.8], 'angerr': 2.1, 'goal_ang': 27.1}]
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

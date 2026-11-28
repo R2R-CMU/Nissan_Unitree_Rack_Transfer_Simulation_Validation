@@ -1,0 +1,288 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_index_0_link",
+      "source_roof"
+    ],
+    [
+      "right_hand_index_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_0_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_index_1_link",
+      "source_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hip_roll_link",
+      "target_tier_-1"
+    ],
+    [
+      "torso_link",
+      "target_cap"
+    ],
+    [
+      "torso_link",
+      "target_roof"
+    ],
+    [
+      "torso_link",
+      "target_tier_1"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "source_roof",
+      "phase": "carry",
+      "t": 18.36,
+      "force_n": 3.4328623143138675
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_roof",
+      "phase": "insert",
+      "t": 45.838,
+      "force_n": 47.38448815888667
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_tier_1",
+      "phase": "insert",
+      "t": 45.838,
+      "force_n": 7.83117797579599
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "source_roof",
+      "phase": "carry",
+      "t": 18.36,
+      "force_n": 4.9070205966516465
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 51.295,
+      "force_n": 95.25010372869988
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 51.155,
+      "force_n": 20.33064966347379
+    },
+    {
+      "body": "right_hip_roll_link",
+      "fixture": "target_tier_-1",
+      "phase": "withdraw",
+      "t": 51.235,
+      "force_n": 150.49036235622793
+    },
+    {
+      "body": "torso_link",
+      "fixture": "target_cap",
+      "phase": "withdraw",
+      "t": 51.455,
+      "force_n": 64.62827132180627
+    },
+    {
+      "body": "torso_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 51.295,
+      "force_n": 85.84208983681663
+    },
+    {
+      "body": "torso_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 51.235,
+      "force_n": 0.0
+    }
+  ],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 52.714,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.38306209444999695,
+    2.086759090423584,
+    0.9199899435043335
+  ],
+  "error_m": 0.07063028002024306,
+  "part_rest_speed_m_s": 5.4183241339847134e-05,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7440119385719299,
+  "foot_landings": [
+    23,
+    20
+  ],
+  "max_part_lift_m": 0.06951831865310665,
+  "max_loaded_y_distance_m": 1.9741928417806172,
+  "carry_observations_with_pad": 1186,
+  "carry_observations": 1186,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 7,
+  "events": [
+    {
+      "t": 6.52,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 7.98,
+      "phase": "enter"
+    },
+    {
+      "t": 10.98,
+      "phase": "reach"
+    },
+    {
+      "t": 12.639,
+      "phase": "close"
+    },
+    {
+      "t": 13.899,
+      "phase": "lift"
+    },
+    {
+      "t": 14.899,
+      "phase": "extract"
+    },
+    {
+      "t": 18.2,
+      "phase": "carry"
+    },
+    {
+      "t": 41.92,
+      "phase": "preinsert"
+    },
+    {
+      "t": 43.579,
+      "phase": "insert"
+    },
+    {
+      "t": 47.657,
+      "phase": "lower"
+    },
+    {
+      "t": 48.657,
+      "phase": "open"
+    },
+    {
+      "t": 49.616,
+      "phase": "withdraw"
+    },
+    {
+      "t": 52.714,
+      "phase": "finished"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 26360,
+    "max_contacts": 22,
+    "max_constraints": 97,
+    "physical_contact_audit": {
+      "sample_period_steps": 10,
+      "samples": 2636,
+      "bilateral_pinch_samples": 1803,
+      "destination_support_samples": 232,
+      "part_floor_contact_samples": 0,
+      "final": {
+        "pads": [],
+        "destination_support": true,
+        "floor_contact": false
+      },
+      "robot_fixture_peak_normal_n": {
+        "right_hand_index_0_link/source_roof": 3.338777542114258,
+        "right_hand_index_1_link/source_roof": 4.029933929443359,
+        "right_hand_index_0_link/target_roof": 45.45954513549805,
+        "right_hand_index_0_link/target_tier_1": 5.413184642791748,
+        "right_hand_index_1_link/target_roof": 66.59859466552734,
+        "right_hand_index_1_link/target_tier_1": 17.464311599731445,
+        "right_hip_roll_link/target_tier_-1": 158.17532348632812,
+        "torso_link/target_roof": 63.94820022583008,
+        "torso_link/target_cap": 53.5256462097168
+      }
+    },
+    "wall_seconds": 141.981
+  },
+  "gait": "NVIDIA GEAR-SONIC",
+  "loaded_foot_landings": [
+    11,
+    10
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 62,
+    "source_exit_s": 16.899568557739258,
+    "max_center_rise_before_exit_mm": 43.33882617950435,
+    "source_min_edge_clearance_mm": 28.217872744325856,
+    "target_cross_samples": 101,
+    "target_entry_s": 47.457176208496094,
+    "target_min_edge_clearance_mm": 15.861502905765711,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 77.10926854192132,
+        "right": 92.99664866511198,
+        "lip": 28.217872744325856,
+        "roof": 34.64317080954782
+      },
+      "target": {
+        "left": 92.8412084353869,
+        "right": 78.36358393032361,
+        "lip": 15.861502905765711,
+        "roof": 25.382101911742172
+      }
+    },
+    "panel_contacts_before_release": [
+      "source_divider2"
+    ],
+    "panel_contacts_after_release": [],
+    "release": {
+      "sim_s": 48.656517028808594,
+      "fully_inside": true,
+      "front_depth_mm": 40.199155198422595
+    },
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 339,
+    "camera_frames": 347,
+    "lateral_pose_p95_m": 0.009244842152395684
+  },
+  "marker_layout": "two heights",
+  "policy_sha256": "724bf57e256dd2621b78a6ec67554e6422e71f5ec1f8c8ab9d840131e4e712b0",
+  "planner_calls": 120,
+  "tracker_updates": 2637,
+  "trajectory_sha256": "55fd763692f1896d5cf346593af9a1c564dfc03872874dc4ffb7b4991257ff4a"
+}

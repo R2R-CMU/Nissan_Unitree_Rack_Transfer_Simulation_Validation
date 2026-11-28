@@ -1,0 +1,26 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 20.63 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 7.21 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 2.77 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_ece42879 ece4287 load on device 'cuda:0' took 715.86 ms  (compiled)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 8.41 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 2.40 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 11.16 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 6.97 ms  (cached)
+Module _tile_cholesky_factorize_solve__locals__cholesky_factorize_solve_31e2b081 1603efb load on device 'cuda:0' took 48.65 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 6.55 ms  (cached)
+Module solve_init_jaref__locals__kernel_b3384d5a b3384d5 load on device 'cuda:0' took 152.55 ms  (compiled)
+Module mul_m_dense__locals___mul_m_dense_fbd74bb9 fbd74bb load on device 'cuda:0' took 284.21 ms  (compiled)
+Module update_constraint_gauss_cost__locals__kernel_73299c19 73299c1 load on device 'cuda:0' took 225.46 ms  (compiled)
+Module update_gradient_JTDAJ_dense_tiled__locals__kernel_98b081ee e70c9c7 load on device 'cuda:0' took 3907.03 ms  (compiled)
+Module update_gradient_cholesky__locals__kernel_1e67b2d5 4da60ef load on device 'cuda:0' took 4022.92 ms  (compiled)
+Module linesearch_iterative__locals__kernel_362327f0 699e289 load on device 'cuda:0' took 10.07 ms  (cached)
+Module _tile_euler_dense__locals__euler_dense_c71389e7 8e3457a load on device 'cuda:0' took 88.86 ms  (cached)
+Module sim_kitting.fullstack.warp_backend 164e288 load on device 'cuda:0' took 9.05 ms  (cached)
+{'audit': {'left_contact_point_samples': 0, 'left_peak_normal_n': 0.0, 'right_contact_point_samples': 0, 'right_peak_normal_n': 0.0, 'floor_contact_point_samples': 0, 'destination_shelf_contact_point_samples': 0, 'destination_guide_contact_point_samples': 152, 'upward_pocket_support_point_samples': 152, 'upward_pocket_support_peak_normal_n': 19.964996337890625}, 'sim_s': 0.3600003719329834, 'expected_support_normal_n': 2.943, 'settled_center_z': np.float64(0.0296328142285347)}

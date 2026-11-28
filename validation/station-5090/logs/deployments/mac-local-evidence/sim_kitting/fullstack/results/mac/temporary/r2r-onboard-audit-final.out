@@ -1,0 +1,49 @@
+{
+  "hardware_inputs_replayed": "same actual head images, encoder positions/velocities, gyro, accelerometer and time",
+  "isolation": "Separate policy instances and robot-only FK. Only plant B had different stock poses and floor contacts.",
+  "policy_actuation_max_abs_difference": 0.0,
+  "comparisons": 21,
+  "original_active_part_xyz_m": [
+    0.35796127,
+    0.00090031683,
+    0.921
+  ],
+  "altered_active_part_xyz_m": [
+    -0.58,
+    -0.18,
+    0.012
+  ],
+  "hidden_initial_offset_m": 1.3186270392530282,
+  "release_changed_to_requested_slot": true,
+  "branches": [
+    {
+      "branch": "initial localization and leg commands",
+      "result": "walk_to_source"
+    },
+    {
+      "branch": "unobstructed grasp",
+      "result": false
+    },
+    {
+      "branch": "opposed encoder undertravel",
+      "result": true
+    },
+    {
+      "branch": "release and next-part gating with hidden target pose changed",
+      "result": "placement_unverified_by_camera"
+    }
+  ],
+  "model_sizes": {
+    "plant_bodies": 68,
+    "policy_bodies": 45
+  },
+  "hashes": {
+    "onboard_control.py": "8ac122bc3777a0910c78829ae30de33619df4f53617f9a1e61f6f4ab5f6f5dc8",
+    "onboard_state.py": "0727e528c29959fcbb20cdcc3ffc43aa3d46e0bfb9ef3b8a94f59eb5f659b0b1",
+    "onboard_vision.py": "d698807a83e3a38698d871097f947a673787106a2317de1eb89d7881f3c3faae",
+    "onboard_part.py": "f2f8471d945208368b5ce1b5f6fff7e7924c4f4aa8ea411dde0349b7989447f4",
+    "onboard_isolation.py": "04a76a3fa61b59788946e0fe2641e3f27779df700f00cf836202e9a590c453d6"
+  }
+}
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

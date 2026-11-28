@@ -1,0 +1,52 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 11.00 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 2.85 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 1.19 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 14612.64 ms  (compiled)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 21788.19 ms  (compiled)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 16137.24 ms  (compiled)
+Module _primitive_narrowphase__locals__primitive_narrowphase_9d7e7c8d 9d7e7c8 load on device 'cuda:0' took 3063.98 ms  (compiled)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 5.23 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 7852.80 ms  (compiled)
+Module _actuator_velocity__locals__actuator_velocity_e56d365d c555255 load on device 'cuda:0' took 700.01 ms  (compiled)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 2.80 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 2.95 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 3.18 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 4.85 ms  (cached)
+Module solve_init_jaref__locals__kernel_ee08ffc0 ee08ffc load on device 'cuda:0' took 267.37 ms  (compiled)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 500.54 ms  (compiled)
+Module update_constraint_gauss_cost__locals__kernel_feb48b44 feb48b4 load on device 'cuda:0' took 304.78 ms  (compiled)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_87a0b281 06eecee load on device 'cuda:0' took 25549.19 ms  (compiled)
+Module update_gradient_cholesky_blocked__locals__kernel_c6c9f5f8 014e9d1 load on device 'cuda:0' took 52089.31 ms  (compiled)
+Module linesearch_jv_fused__locals__kernel_b6622b62 b6622b6 load on device 'cuda:0' took 260.86 ms  (compiled)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 1391.43 ms  (compiled)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 708.26 ms  (compiled)
+0.000s  walk_to_source
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/warp_rack.py", line 55, in <module>
+    run(a.out,a.device,a.seed,a.part,a.source,a.target,a.navigation)
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/warp_rack.py", line 31, in run
+    job.step()
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/physics.py", line 305, in step
+    if self.stage_age>1.: self._goto('open')
+^^^^^^^^^^^^^^
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/physics.py", line 227, in _policy
+    pos=d.qpos[:3]
+                   
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/physics/vision.py", line 72, in observe_front
+    mujoco.mj_multiRay(
+TypeError: mj_multiRay(): incompatible function arguments. The following argument types are supported:
+    1. (m: mujoco._structs.MjModel, d: mujoco._structs.MjData, pnt: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[3, 1]"], vec: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[m, 1]"], geomgroup: typing.Annotated[numpy.typing.NDArray[numpy.uint8], "[6, 1]"] | None, flg_static: typing.SupportsInt, bodyexclude: typing.SupportsInt, geomid: typing.Annotated[numpy.typing.NDArray[numpy.int32], "[m, 1]", "flags.writeable"], dist: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[m, 1]", "flags.writeable"], normal: typing.Annotated[numpy.typing.NDArray[numpy.float64], "[m, 1]", "flags.writeable"] | None, nray: typing.SupportsInt, cutoff: typing.SupportsFloat) -> None
+
+Invoked with: <mujoco._structs.MjModel object at 0x7902fbae5d70>, <mujoco._structs.MjData object at 0x7902fb927670>, array([0.023, 0.023, 0.998]), array([ 0.87756   , -0.37413216, -0.29985592, ...,  0.96050358,
+        0.27098847,  0.06323064], shape=(20907,)), array([1, 0, 0, 1, 1, 0], dtype=uint8), 1, -1, array([1742754400,      30979, 1122016592, ...,  121746096,      32764,
+                1], shape=(6969,), dtype=int32), array([2.64562881e-315, 5.54433527e-315, 2.64562881e-315, ...,
+       1.09508830e-001, 1.09900308e-001, 1.10302000e-001], shape=(6969,)), 6969, 0.58

@@ -1,0 +1,21 @@
+0.000 localize
+0.300 walk_to_source
+3.400 reach_pre
+4.860 enter
+7.880 reach
+9.540 close
+10.800 retry_open
+12.000 retry_backout
+14.800 walk_to_source
+16.820 reach_pre
+18.280 enter
+27.080 reach
+28.740 close
+30.000 lift
+31.020 extract
+34.320 inspect_load
+34.380 carry
+48.960 load_observation_missing
+{"rows": [{"source": 7, "destination": 7, "family": "back_door_finisher", "attempted": true, "accepted": false, "drop": true, "operator_intervention": true, "cycle_seconds": 48.96, "stop": "load_observation_missing", "initial_pose": {"offset_xy_m": [0.005020671508338781, -0.006067580003807922], "yaw_deg": 3.938068201796459, "xyz_m": [0.3650206715083388, -0.3160675800038079, 0.922]}, "position_error_mm": 2010.4, "angular_error_deg": 124.17, "rest_speed_m_s": 0.0, "in_assigned_pocket": false, "physically_released": true, "robot_requested_help": true, "lift_m": 0.1976, "unsupported_descent_m": 1.0212}], "perception": {"profile": "head-rgbd", "camera_captures": {"head": 509}, "rack_velocity_reset": false, "loaded_aisle_guard": null, "experimental_inspection": true, "physical_serial_labels": true, "flush_serial_labels_only": false, "raised_part_markers": true, "metric_serial_pose": false, "waist_arm_seating": true, "wide_hatch_cradle": true, "hatch_flange_clearance": false, "hatch_free_turn": false, "part_fixes": {"head_part": 26, "head_coloured marks + depth": 22, "head_printed serial": 4, "head_palm_reacquisition": 1}, "head_tag_fixes": 509, "last_tag_ids": [200, 199, 197, 198, 337, 336, 342, 341, 344, 343], "events": [{"t": 0.3, "phase": "walk_to_source"}, {"t": 3.4, "phase": "reach_pre"}, {"t": 4.86, "phase": "enter"}, {"t": 7.88, "phase": "reach"}, {"t": 9.54, "phase": "close"}, {"t": 10.8, "event": "retry_grasp"}, {"t": 10.8, "phase": "retry_open"}, {"t": 12.0, "phase": "retry_backout"}, {"t": 14.8, "phase": "walk_to_source"}, {"t": 16.82, "phase": "reach_pre"}, {"t": 18.28, "phase": "enter"}, {"t": 27.08, "phase": "reach"}, {"t": 28.74, "phase": "close"}, {"t": 30.0, "phase": "lift"}, {"t": 31.02, "event": "retract_to_inspect_grasp"}, {"t": 31.02, "phase": "extract"}, {"t": 34.32, "phase": "inspect_load"}, {"t": 34.38, "event": "camera_confirmed_at_inspection_pose"}, {"t": 34.38, "phase": "carry"}, {"t": 48.96, "event": "load_observation_missing", "observation_wait_s": 4.62, "distinct_exposures": 12}], "gait": "sonic-aisle", "sonic_tracker_calls": 337, "proprioception": ["joint encoder position and velocity", "pelvis gyroscope", "pelvis accelerometer"], "motor_effort": "calibrated robot-only model plus encoder PD", "robot_fk_bodies": 45, "physical_bodies": 68}, "attempts": [{"index": 0, "source": 6, "target": 6, "phase": "carry", "reason": "load_observation_missing", "t": 48.96000000001387, "duration_s": 48.96000000001387, "measured_success": false}], "dynamics": "native MuJoCo", "seed": 83017}
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

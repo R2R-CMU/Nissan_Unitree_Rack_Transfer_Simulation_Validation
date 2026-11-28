@@ -1,0 +1,136 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [],
+  "peak_single_contact_forces": [],
+  "status": "failed",
+  "final_phase": "load_observation_missing",
+  "t": 43.579,
+  "part": "sill_trim",
+  "part_xyz_m": [
+    0.2846483886241913,
+    -0.0001901178329717368,
+    0.9364017248153687
+  ],
+  "error_m": 2.0216880086830256,
+  "part_rest_speed_m_s": 0.00013503596666169582,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7507159113883972,
+  "foot_landings": [
+    23,
+    28
+  ],
+  "max_part_lift_m": 0.09734728908538814,
+  "max_loaded_y_distance_m": 0.0515037549618285,
+  "carry_observations_with_pad": 7,
+  "carry_observations": 1257,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 2,
+  "events": [
+    {
+      "t": 6.76,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 8.22,
+      "phase": "enter"
+    },
+    {
+      "t": 11.22,
+      "phase": "reach"
+    },
+    {
+      "t": 12.879,
+      "phase": "close"
+    },
+    {
+      "t": 14.139,
+      "phase": "lift"
+    },
+    {
+      "t": 15.139,
+      "phase": "extract"
+    },
+    {
+      "t": 18.44,
+      "phase": "carry"
+    },
+    {
+      "t": 43.579,
+      "phase": "load_observation_missing"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 21790,
+    "max_contacts": 20,
+    "max_constraints": 94,
+    "physical_contact_audit": {
+      "sample_period_steps": 10,
+      "samples": 2179,
+      "bilateral_pinch_samples": 229,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {
+        "pads": [],
+        "destination_support": false,
+        "floor_contact": false
+      },
+      "robot_fixture_peak_normal_n": {}
+    },
+    "wall_seconds": 157.183
+  },
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": null,
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 98,
+    "source_exit_s": 17.87996482849121,
+    "max_center_rise_before_exit_mm": 57.927638053894,
+    "source_min_edge_clearance_mm": 12.41862697577023,
+    "target_cross_samples": 0,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": null,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 90.18983168302809,
+        "right": 46.804740243455086,
+        "lip": 13.653502785382688,
+        "roof": 12.41862697577023
+      }
+    },
+    "panel_contacts_before_release": [
+      "source_divider1",
+      "source_roof"
+    ],
+    "panel_contacts_after_release": [],
+    "release": null,
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 280,
+    "camera_frames": 289,
+    "lateral_pose_p95_m": 0.015049476691684136
+  },
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 98,
+  "model_updates": 2179,
+  "peak_requested_speed_m_s": 0.4386342439892262,
+  "apriltag_fixes": 280,
+  "camera_frames": 289
+}

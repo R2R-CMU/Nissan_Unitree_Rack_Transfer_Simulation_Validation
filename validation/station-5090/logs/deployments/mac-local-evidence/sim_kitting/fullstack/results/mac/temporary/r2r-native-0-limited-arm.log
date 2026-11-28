@@ -1,0 +1,18 @@
+WARN `--no-project` was provided, but no project was found
+0 limited-arm 0.02 walk_to_source
+0 limited-arm 3.34 reach_pre
+0 limited-arm 4.8 enter
+0 limited-arm 7.8 reach
+0 limited-arm 8.0 tick
+0 limited-arm 9.46 close
+0 limited-arm 10.72 lift
+0 limited-arm 11.72 extract
+0 limited-arm 15.02 carry
+0 limited-arm 16.0 tick
+0 limited-arm 23.54 orient_payload
+0 limited-arm 24.0 tick
+0 limited-arm 29.46 preinsert
+0 limited-arm 31.12 insert
+0 limited-arm 32.0 tick
+0 limited-arm 32.4 dropped
+RESULT 0 limited-arm False failed dropped 32.4

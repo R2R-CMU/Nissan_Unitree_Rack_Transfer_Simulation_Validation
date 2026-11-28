@@ -1,0 +1,105 @@
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.19.0
+Module mujoco_warp._src.smooth 368b5b3 load on device 'cuda:0' took 4.90 ms  (cached)
+Module _small_cholesky_factorize_block__locals__kernel_76d25309 797032f load on device 'cuda:0' took 1.54 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_67e45cc0 4c12f86 load on device 'cuda:0' took 48.78 ms  (cached)
+Module _nxn_broadphase__locals__kernel_4d36c97d 4d36c97 load on device 'cuda:0' took 8.01 ms  (cached)
+Module _nxn_broadphase__locals__kernel_4d36c97d 07a5a77 load on device 'cuda:0' took 7.26 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_42549147 4254914 load on device 'cuda:0' took 22.98 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_02463cfc 02463cf load on device 'cuda:0' took 9.79 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f41e4f5a f41e4f5 load on device 'cuda:0' took 7.91 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7763046b 7763046 load on device 'cuda:0' took 8.94 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_a4a908e3 a4a908e load on device 'cuda:0' took 12.87 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_d4d042b0 d4d042b load on device 'cuda:0' took 1.51 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_323ff4c6 323ff4c load on device 'cuda:0' took 2.62 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_7d1b62ce 7d1b62c load on device 'cuda:0' took 6.65 ms  (cached)
+Module mujoco_warp._src.sleep f81655c load on device 'cuda:0' took 7.75 ms  (cached)
+Module _update_sleep_bodies__locals__kernel_9e7cb4a7 9e7cb4a load on device 'cuda:0' took 8.08 ms  (cached)
+Module _update_sleep_dofs__locals__kernel_f59df064 f59df06 load on device 'cuda:0' took 8.11 ms  (cached)
+Module mujoco_warp._src.collision_driver 8f0ed28 load on device 'cuda:0' took 9.40 ms  (cached)
+Module _nxn_broadphase__locals__kernel_9cf1715a 9cf1715 load on device 'cuda:0' took 3.83 ms  (cached)
+Module _nxn_broadphase__locals__kernel_9cf1715a e3ac237 load on device 'cuda:0' took 6.92 ms  (cached)
+Module mujoco_warp._src.constraint 9feb269 load on device 'cuda:0' took 1.28 ms  (cached)
+Module _friction_dof__locals__kernel_5605413f 5605413 load on device 'cuda:0' took 4.75 ms  (cached)
+Module _limit_slide_hinge__locals__kernel_411cfc6a 411cfc6 load on device 'cuda:0' took 9.84 ms  (cached)
+Module _efc_contact_init__locals__kernel_80661557 8066155 load on device 'cuda:0' took 6.60 ms  (cached)
+Module _efc_contact_jac_sparse__locals__kernel_3a7d011e 3a7d011 load on device 'cuda:0' took 10.03 ms  (cached)
+Module _efc_contact_update__locals__kernel_08ca74ca 08ca74c load on device 'cuda:0' took 4.46 ms  (cached)
+Module _efc_nnz_overflow__locals__kernel_e3def241 e3def24 load on device 'cuda:0' took 5.39 ms  (cached)
+Module mujoco_warp._src.island 4ba6f47 load on device 'cuda:0' took 7.07 ms  (cached)
+Module _island_dsu_b0b9f780 fb1bf11 load on device 'cuda:0' took 5.58 ms  (cached)
+Module _transmission__locals__kernel_dea7390e dea7390 load on device 'cuda:0' took 3.80 ms  (cached)
+Module mujoco_warp._src.sensor 1d54d75 load on device 'cuda:0' took 3.00 ms  (cached)
+Module mujoco_warp._src.forward 3460a44 load on device 'cuda:0' took 4.34 ms  (cached)
+Module mujoco_warp._src.passive f8d2cbe load on device 'cuda:0' took 7.23 ms  (cached)
+Module _qfrc_passive_kernel__locals__kernel_887f05a4 887f05a load on device 'cuda:0' took 9.70 ms  (cached)
+Module sim_kitting.fullstack.warp_cycle 7296bcf load on device 'cuda:0' took 7.59 ms  (cached)
+Module _qfrc_actuator__locals__kernel_cc8a1793 cc8a179 load on device 'cuda:0' took 8.46 ms  (cached)
+Module _qfrc_smooth__locals__kernel_8a51d08e 8a51d08 load on device 'cuda:0' took 8.31 ms  (cached)
+Module _apply_ft_scatter__locals__kernel_7fdf9176 7fdf917 load on device 'cuda:0' took 8.13 ms  (cached)
+Module _compact_dofs_builder__locals___compact_dofs_16fca191 16fca19 load on device 'cuda:0' took 3.14 ms  (cached)
+Module mujoco_warp._src.solver 9038ac5 load on device 'cuda:0' took 6.85 ms  (cached)
+Module _cholesky_factorize_solve_blocked__locals__kernel_34e1aae7 99b0cc5 load on device 'cuda:0' took 196.99 ms  (cached)
+Module _solve_init_dof__locals__kernel_92449250 9244925 load on device 'cuda:0' took 4.15 ms  (cached)
+Module _solve_init_jaref_kernel__locals__kernel_c880e7df c880e7d load on device 'cuda:0' took 8.11 ms  (cached)
+Module _update_constraint_efc__locals__kernel_c81c55ec c81c55e load on device 'cuda:0' took 5.42 ms  (cached)
+Module _update_constraint_init_qfrc_constraint_sparse__locals__kernel_f29b6300 f29b630 load on device 'cuda:0' took 7.10 ms  (cached)
+Module _update_gradient_zero_grad_dot__locals__kernel_eeeb13da eeeb13d load on device 'cuda:0' took 8.55 ms  (cached)
+Module _update_gradient_grad__locals__kernel_6b3af6f7 6b3af6f load on device 'cuda:0' took 5.96 ms  (cached)
+Module _update_gradient_init_h_sparse__locals__kernel_754dfacf 754dfac load on device 'cuda:0' took 3.20 ms  (cached)
+Module _JTDACJ_sparse__locals__kernel_f6ddfd51 f6ddfd5 load on device 'cuda:0' took 1.65 ms  (cached)
+Module _detect_h_tile_sparsity__locals__kernel_9ceebbbf 1237586 load on device 'cuda:0' took 3.22 ms  (cached)
+Module _symbolic_h_tile_cholesky__locals__kernel_5b32dead 5b32dea load on device 'cuda:0' took 4.88 ms  (cached)
+Module _prepare_h_rhs_work__locals__kernel_de76f74c de76f74 load on device 'cuda:0' took 9.11 ms  (cached)
+Module _update_gradient_cholesky_blocked_sparse_tiles__locals__kernel_c3a743a3 c36e8cc load on device 'cuda:0' took 238.17 ms  (cached)
+Module _linesearch_jv_fused_kernel__locals__kernel_03df2824 03df282 load on device 'cuda:0' took 2.59 ms  (cached)
+Module _linesearch_iterative_kernel__locals__kernel_516ac515 72daf7c load on device 'cuda:0' took 2.74 ms  (cached)
+Module _solve_done__locals__kernel_f10f2c47 f10f2c4 load on device 'cuda:0' took 4.44 ms  (cached)
+Module mul_m_kernel__locals___mul_m_8d81580e 8d81580 load on device 'cuda:0' took 5.79 ms  (cached)
+Module _cfrc_ext_contact__locals__kernel_b7525636 b752563 load on device 'cuda:0' took 16.05 ms  (cached)
+Module mujoco_warp._src.derivative ec9c82d load on device 'cuda:0' took 8.28 ms  (cached)
+Module _qderiv_actuator_passive_actuation_sparse__locals__kernel_5819db2b 5819db2 load on device 'cuda:0' took 10.16 ms  (cached)
+Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f load on device 'cuda:0' took 4.65 ms  (cached)
+Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 86.76 ms  (cached)
+Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 19.01 ms  (cached)
+Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 6.14 ms  (cached)
+0.000s order 1 walk_to_source base [-0.25 -0.28  0.79]
+3.380s order 1 reach_pre base [-0.2   0.1   0.78]
+4.840s order 1 enter base [-0.19  0.16  0.78]
+7.840s order 1 reach base [0.01 0.15 0.78]
+9.500s order 1 close base [0.05 0.16 0.78]
+10.760s order 1 lift base [0.07 0.14 0.78]
+11.760s order 1 extract base [0.06 0.15 0.78]
+15.060s order 1 carry base [-0.24  0.14  0.78]
+19.979s order 1 carry base [-0.34  1.04  0.76]
+22.139s order 1 orient_payload base [-0.35  1.4   0.77]
+25.099s order 1 preinsert base [-0.34  1.51  0.78]
+26.759s order 1 insert base [-0.34  1.5   0.77]
+30.419s order 1 lower base [-0.34  1.76  0.77]
+31.418s order 1 open base [-0.34  1.77  0.78]
+32.379s order 1 withdraw base [-0.38  1.63  0.77]
+35.460s order 1 return_to_aisle base [-0.35  1.52  0.78]
+37.661s order 2 walk_to_source base [-0.33  1.38  0.78]
+39.942s order 2 walk_to_source base [-0.38  1.09  0.77]
+48.925s order 2 reach_pre base [-0.21  0.41  0.78]
+50.386s order 2 enter base [-0.19  0.43  0.78]
+53.387s order 2 reach base [0.01 0.43 0.78]
+55.048s order 2 close base [0.04 0.45 0.78]
+56.308s order 2 lift base [0.04 0.42 0.78]
+57.309s order 2 extract base [0.05 0.44 0.77]
+59.950s order 2 extract base [-0.19  0.45  0.78]
+60.610s order 2 carry base [-0.23  0.44  0.78]
+67.130s order 2 orient_payload base [-0.52  1.45  0.78]
+73.046s order 2 preinsert base [-0.58  1.47  0.78]
+74.705s order 2 insert base [-0.57  1.47  0.78]
+78.363s order 2 lower base [-0.62  1.68  0.78]
+79.363s order 2 open base [-0.61  1.64  0.77]
+79.943s order 2 open base [-0.62  1.61  0.78]
+80.322s order 2 withdraw base [-0.62  1.68  0.77]
+81.362s order 2 dropped base [-0.66  1.68  0.76]
+{"success": false, "status": "failed", "controller": {"gait": "sonic-aisle", "sonic_model_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f", "sonic_planner_calls": 15, "sonic_tracker_calls": 331, "navigation": "body camera AprilTags and foot odometry", "two_height_markers": true, "arm_body_contact_enabled": true, "grip_fixture": "plain", "sonic_only_updates": 175, "sonic_only_bilateral_samples": 175}, "wall_seconds": 217.389}

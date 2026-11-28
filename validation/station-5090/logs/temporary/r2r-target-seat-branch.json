@@ -1,0 +1,4075 @@
+{
+  "scope": "Paired diagnostic from a restored physical holding state; excludes source acquisition and is not a shipment test.",
+  "start_tick": 1209,
+  "prefix_motor_delta": 0.0,
+  "through_insertion": true,
+  "backend": "native",
+  "archive_trajectory_sha256": "a4fd282efa3ea3bd70b3c9de4f0b1587188c19c14fdc88bc4fb880e1bd8772f7",
+  "prefix_motor_bus_sha256": "72ffac59d2890f0be151a3956a084d5ca48af96c4d1e72f0b33c77fd4c5e5871",
+  "rows": [
+    {
+      "control": {
+        "requested_palm": [
+          0.097,
+          0.368,
+          0.952
+        ],
+        "measured_palm": [
+          0.076,
+          0.389,
+          1.072
+        ],
+        "world_pelvis": [
+          -0.626,
+          1.505,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.195,
+          0.506,
+          0.775
+        ],
+        "navigation": [
+          -0.022,
+          -0.063,
+          -0.001
+        ],
+        "desired_arm": [
+          -0.24,
+          -0.39,
+          0.06,
+          -0.6,
+          -1.59,
+          0.39,
+          -1.6
+        ]
+      },
+      "t": 24.179,
+      "elapsed": 0.0,
+      "phase": "orient_payload",
+      "position_error_mm": 383.67,
+      "radians_as_degrees": 8.43,
+      "part_from_palm_change_degrees": 0.0,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.075,
+          0.389,
+          1.072
+        ],
+        "measured_palm": [
+          0.075,
+          0.389,
+          1.072
+        ],
+        "world_pelvis": [
+          -0.625,
+          1.505,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.195,
+          0.505,
+          0.775
+        ],
+        "navigation": [
+          -0.021,
+          -0.057,
+          -0.003
+        ],
+        "desired_arm": [
+          -0.24,
+          -0.39,
+          0.06,
+          -0.6,
+          -1.59,
+          0.39,
+          -1.6
+        ]
+      },
+      "t": 24.199,
+      "elapsed": 0.02,
+      "phase": "preinsert",
+      "position_error_mm": 383.64,
+      "radians_as_degrees": 8.47,
+      "part_from_palm_change_degrees": 0.02,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.075,
+          0.387,
+          1.071
+        ],
+        "measured_palm": [
+          0.068,
+          0.384,
+          1.078
+        ],
+        "world_pelvis": [
+          -0.62,
+          1.506,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.194,
+          0.5,
+          0.773
+        ],
+        "navigation": [
+          -0.024,
+          -0.029,
+          0.004
+        ],
+        "desired_arm": [
+          -0.33,
+          -0.34,
+          0.06,
+          -0.63,
+          -1.67,
+          0.44,
+          -1.6
+        ]
+      },
+      "t": 24.279,
+      "elapsed": 0.1,
+      "phase": "preinsert",
+      "position_error_mm": 392.24,
+      "radians_as_degrees": 2.66,
+      "part_from_palm_change_degrees": 0.15,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.076,
+          0.38,
+          1.067
+        ],
+        "measured_palm": [
+          0.08,
+          0.369,
+          1.061
+        ],
+        "world_pelvis": [
+          -0.601,
+          1.507,
+          0.768
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.193,
+          0.481,
+          0.768
+        ],
+        "navigation": [
+          -0.028,
+          0.046,
+          -0.009
+        ],
+        "desired_arm": [
+          -0.32,
+          -0.31,
+          0.07,
+          -0.63,
+          -1.71,
+          0.47,
+          -1.6
+        ]
+      },
+      "t": 24.379,
+      "elapsed": 0.2,
+      "phase": "preinsert",
+      "position_error_mm": 375.45,
+      "radians_as_degrees": 0.71,
+      "part_from_palm_change_degrees": 0.03,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.078,
+          0.368,
+          1.062
+        ],
+        "measured_palm": [
+          0.077,
+          0.359,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.587,
+          1.502,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.198,
+          0.467,
+          0.771
+        ],
+        "navigation": [
+          -0.01,
+          0.086,
+          0.003
+        ],
+        "desired_arm": [
+          -0.33,
+          -0.31,
+          0.07,
+          -0.62,
+          -1.73,
+          0.47,
+          -1.6
+        ]
+      },
+      "t": 24.479,
+      "elapsed": 0.3,
+      "phase": "preinsert",
+      "position_error_mm": 365.35,
+      "radians_as_degrees": 1.66,
+      "part_from_palm_change_degrees": 0.18,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.08,
+          0.353,
+          1.055
+        ],
+        "measured_palm": [
+          0.08,
+          0.36,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.585,
+          1.508,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.192,
+          0.465,
+          0.772
+        ],
+        "navigation": [
+          -0.035,
+          0.081,
+          0.004
+        ],
+        "desired_arm": [
+          -0.32,
+          -0.34,
+          0.08,
+          -0.64,
+          -1.75,
+          0.45,
+          -1.6
+        ]
+      },
+      "t": 24.579,
+      "elapsed": 0.4,
+      "phase": "preinsert",
+      "position_error_mm": 366.03,
+      "radians_as_degrees": 0.52,
+      "part_from_palm_change_degrees": 0.28,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.082,
+          0.336,
+          1.046
+        ],
+        "measured_palm": [
+          0.083,
+          0.351,
+          1.051
+        ],
+        "world_pelvis": [
+          -0.591,
+          1.509,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.191,
+          0.471,
+          0.772
+        ],
+        "navigation": [
+          -0.043,
+          0.046,
+          -0.01
+        ],
+        "desired_arm": [
+          -0.34,
+          -0.4,
+          0.06,
+          -0.68,
+          -1.68,
+          0.42,
+          -1.6
+        ]
+      },
+      "t": 24.679,
+      "elapsed": 0.5,
+      "phase": "preinsert",
+      "position_error_mm": 363.68,
+      "radians_as_degrees": 1.31,
+      "part_from_palm_change_degrees": 0.32,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.085,
+          0.317,
+          1.037
+        ],
+        "measured_palm": [
+          0.086,
+          0.35,
+          1.052
+        ],
+        "world_pelvis": [
+          -0.614,
+          1.513,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.187,
+          0.494,
+          0.771
+        ],
+        "navigation": [
+          -0.06,
+          -0.049,
+          -0.001
+        ],
+        "desired_arm": [
+          -0.35,
+          -0.31,
+          -0.14,
+          -0.64,
+          -1.54,
+          0.19,
+          -1.6
+        ]
+      },
+      "t": 24.779,
+      "elapsed": 0.6,
+      "phase": "preinsert",
+      "position_error_mm": 368.31,
+      "radians_as_degrees": 1.81,
+      "part_from_palm_change_degrees": 0.4,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.087,
+          0.298,
+          1.028
+        ],
+        "measured_palm": [
+          0.094,
+          0.323,
+          1.051
+        ],
+        "world_pelvis": [
+          -0.632,
+          1.504,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.196,
+          0.512,
+          0.773
+        ],
+        "navigation": [
+          -0.028,
+          -0.106,
+          0.004
+        ],
+        "desired_arm": [
+          -0.56,
+          -0.08,
+          -0.47,
+          -0.56,
+          -1.28,
+          -0.14,
+          -1.6
+        ]
+      },
+      "t": 24.879,
+      "elapsed": 0.7,
+      "phase": "preinsert",
+      "position_error_mm": 348.21,
+      "radians_as_degrees": 11.9,
+      "part_from_palm_change_degrees": 0.94,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.09,
+          0.28,
+          1.019
+        ],
+        "measured_palm": [
+          0.128,
+          0.308,
+          1.046
+        ],
+        "world_pelvis": [
+          -0.634,
+          1.501,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.199,
+          0.514,
+          0.773
+        ],
+        "navigation": [
+          -0.021,
+          -0.095,
+          -0.002
+        ],
+        "desired_arm": [
+          -0.66,
+          -0.18,
+          -0.8,
+          -0.36,
+          -1.21,
+          -0.47,
+          -1.6
+        ]
+      },
+      "t": 24.979,
+      "elapsed": 0.8,
+      "phase": "preinsert",
+      "position_error_mm": 313.14,
+      "radians_as_degrees": 14.92,
+      "part_from_palm_change_degrees": 1.4,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.092,
+          0.264,
+          1.012
+        ],
+        "measured_palm": [
+          0.145,
+          0.294,
+          1.033
+        ],
+        "world_pelvis": [
+          -0.623,
+          1.499,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.201,
+          0.503,
+          0.771
+        ],
+        "navigation": [
+          -0.019,
+          -0.042,
+          -0.026
+        ],
+        "desired_arm": [
+          -0.7,
+          -0.24,
+          -1.13,
+          -0.27,
+          -1.22,
+          -0.8,
+          -1.6
+        ]
+      },
+      "t": 25.079,
+      "elapsed": 0.9,
+      "phase": "preinsert",
+      "position_error_mm": 289.07,
+      "radians_as_degrees": 12.65,
+      "part_from_palm_change_degrees": 1.52,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.093,
+          0.251,
+          1.005
+        ],
+        "measured_palm": [
+          0.123,
+          0.269,
+          1.012
+        ],
+        "world_pelvis": [
+          -0.603,
+          1.499,
+          0.768
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.201,
+          0.483,
+          0.768
+        ],
+        "navigation": [
+          -0.022,
+          0.038,
+          -0.05
+        ],
+        "desired_arm": [
+          -0.7,
+          -0.19,
+          -1.46,
+          -0.37,
+          -1.26,
+          -1.0,
+          -1.6
+        ]
+      },
+      "t": 25.179,
+      "elapsed": 1.0,
+      "phase": "preinsert",
+      "position_error_mm": 296.15,
+      "radians_as_degrees": 11.85,
+      "part_from_palm_change_degrees": 1.31,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.241,
+          1.001
+        ],
+        "measured_palm": [
+          0.09,
+          0.231,
+          0.994
+        ],
+        "world_pelvis": [
+          -0.594,
+          1.496,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.204,
+          0.474,
+          0.769
+        ],
+        "navigation": [
+          -0.011,
+          0.061,
+          -0.042
+        ],
+        "desired_arm": [
+          -0.71,
+          -0.21,
+          -1.56,
+          -0.38,
+          -1.26,
+          -1.03,
+          -1.6
+        ]
+      },
+      "t": 25.279,
+      "elapsed": 1.1,
+      "phase": "preinsert",
+      "position_error_mm": 314.43,
+      "radians_as_degrees": 1.25,
+      "part_from_palm_change_degrees": 1.01,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.089,
+          0.22,
+          0.998
+        ],
+        "world_pelvis": [
+          -0.584,
+          1.494,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.206,
+          0.464,
+          0.771
+        ],
+        "navigation": [
+          -0.008,
+          0.082,
+          0.001
+        ],
+        "desired_arm": [
+          -0.72,
+          -0.21,
+          -1.56,
+          -0.41,
+          -1.3,
+          -1.03,
+          -1.6
+        ]
+      },
+      "t": 25.379,
+      "elapsed": 1.2,
+      "phase": "preinsert",
+      "position_error_mm": 313.83,
+      "radians_as_degrees": 2.32,
+      "part_from_palm_change_degrees": 0.88,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.097,
+          0.235,
+          1.0
+        ],
+        "world_pelvis": [
+          -0.586,
+          1.497,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.203,
+          0.466,
+          0.775
+        ],
+        "navigation": [
+          -0.03,
+          0.059,
+          0.012
+        ],
+        "desired_arm": [
+          -0.72,
+          -0.21,
+          -1.63,
+          -0.4,
+          -1.28,
+          -1.08,
+          -1.6
+        ]
+      },
+      "t": 25.479,
+      "elapsed": 1.3,
+      "phase": "preinsert",
+      "position_error_mm": 308.07,
+      "radians_as_degrees": 2.03,
+      "part_from_palm_change_degrees": 0.76,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.104,
+          0.251,
+          1.001
+        ],
+        "world_pelvis": [
+          -0.6,
+          1.508,
+          0.776
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.192,
+          0.48,
+          0.776
+        ],
+        "navigation": [
+          -0.075,
+          -0.003,
+          -0.01
+        ],
+        "desired_arm": [
+          -0.71,
+          -0.23,
+          -1.66,
+          -0.32,
+          -1.22,
+          -1.14,
+          -1.6
+        ]
+      },
+      "t": 25.579,
+      "elapsed": 1.4,
+      "phase": "preinsert",
+      "position_error_mm": 309.42,
+      "radians_as_degrees": 1.79,
+      "part_from_palm_change_degrees": 0.66,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.093,
+          0.251,
+          1.004
+        ],
+        "world_pelvis": [
+          -0.616,
+          1.498,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.202,
+          0.496,
+          0.775
+        ],
+        "navigation": [
+          -0.037,
+          -0.063,
+          -0.026
+        ],
+        "desired_arm": [
+          -0.74,
+          -0.35,
+          -1.74,
+          -0.16,
+          -1.24,
+          -1.2,
+          -1.6
+        ]
+      },
+      "t": 25.679,
+      "elapsed": 1.5,
+      "phase": "preinsert",
+      "position_error_mm": 311.63,
+      "radians_as_degrees": 2.37,
+      "part_from_palm_change_degrees": 0.54,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.095,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.094,
+          0.239,
+          1.005
+        ],
+        "world_pelvis": [
+          -0.618,
+          1.499,
+          0.774
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.201,
+          0.498,
+          0.774
+        ],
+        "navigation": [
+          -0.044,
+          -0.058,
+          -0.019
+        ],
+        "desired_arm": [
+          -0.75,
+          -0.39,
+          -1.84,
+          -0.08,
+          -1.25,
+          -1.28,
+          -1.6
+        ]
+      },
+      "t": 25.779,
+      "elapsed": 1.6,
+      "phase": "preinsert",
+      "position_error_mm": 311.53,
+      "radians_as_degrees": 2.11,
+      "part_from_palm_change_degrees": 0.48,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.166,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.099,
+          0.235,
+          0.999
+        ],
+        "world_pelvis": [
+          -0.608,
+          1.501,
+          0.77
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.199,
+          0.488,
+          0.77
+        ],
+        "navigation": [
+          -0.053,
+          -0.012,
+          -0.037
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.43,
+          -1.92,
+          -0.03,
+          -1.31,
+          -1.32,
+          -1.6
+        ]
+      },
+      "t": 25.879,
+      "elapsed": 1.7,
+      "phase": "insert",
+      "position_error_mm": 306.67,
+      "radians_as_degrees": 1.07,
+      "part_from_palm_change_degrees": 0.35,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.166,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.134,
+          0.196,
+          0.991
+        ],
+        "world_pelvis": [
+          -0.591,
+          1.501,
+          0.764
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.199,
+          0.471,
+          0.764
+        ],
+        "navigation": [
+          -0.045,
+          0.052,
+          -0.047
+        ],
+        "desired_arm": [
+          -0.98,
+          -0.67,
+          -1.95,
+          -0.03,
+          -1.56,
+          -1.35,
+          -1.6
+        ]
+      },
+      "t": 25.979,
+      "elapsed": 1.8,
+      "phase": "insert",
+      "position_error_mm": 282.71,
+      "radians_as_degrees": 5.12,
+      "part_from_palm_change_degrees": 0.64,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.161,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.142,
+          0.205,
+          1.003
+        ],
+        "world_pelvis": [
+          -0.583,
+          1.495,
+          0.768
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.205,
+          0.463,
+          0.768
+        ],
+        "navigation": [
+          -0.02,
+          0.069,
+          -0.016
+        ],
+        "desired_arm": [
+          -1.02,
+          -0.57,
+          -1.86,
+          -0.12,
+          -1.61,
+          -1.31,
+          -1.6
+        ]
+      },
+      "t": 26.079,
+      "elapsed": 1.9,
+      "phase": "insert",
+      "position_error_mm": 270.35,
+      "radians_as_degrees": 5.19,
+      "part_from_palm_change_degrees": 0.43,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.161,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.159,
+          0.231,
+          1.007
+        ],
+        "world_pelvis": [
+          -0.575,
+          1.494,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.206,
+          0.455,
+          0.771
+        ],
+        "navigation": [
+          -0.016,
+          0.08,
+          -0.005
+        ],
+        "desired_arm": [
+          -1.02,
+          -0.52,
+          -1.79,
+          -0.21,
+          -1.56,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 26.179,
+      "elapsed": 2.0,
+      "phase": "insert",
+      "position_error_mm": 251.58,
+      "radians_as_degrees": 2.69,
+      "part_from_palm_change_degrees": 0.33,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.171,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.173,
+          0.243,
+          1.008
+        ],
+        "world_pelvis": [
+          -0.58,
+          1.504,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.196,
+          0.46,
+          0.773
+        ],
+        "navigation": [
+          -0.047,
+          0.05,
+          -0.023
+        ],
+        "desired_arm": [
+          -1.0,
+          -0.55,
+          -1.85,
+          -0.13,
+          -1.61,
+          -1.28,
+          -1.6
+        ]
+      },
+      "t": 26.279,
+      "elapsed": 2.1,
+      "phase": "insert",
+      "position_error_mm": 246.14,
+      "radians_as_degrees": 2.07,
+      "part_from_palm_change_degrees": 0.36,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.178,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.18,
+          0.25,
+          1.007
+        ],
+        "world_pelvis": [
+          -0.6,
+          1.509,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.191,
+          0.48,
+          0.772
+        ],
+        "navigation": [
+          -0.058,
+          -0.031,
+          -0.026
+        ],
+        "desired_arm": [
+          -1.0,
+          -0.71,
+          -1.94,
+          0.0,
+          -1.55,
+          -1.35,
+          -1.6
+        ]
+      },
+      "t": 26.379,
+      "elapsed": 2.2,
+      "phase": "insert",
+      "position_error_mm": 241.61,
+      "radians_as_degrees": 2.3,
+      "part_from_palm_change_degrees": 0.3,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.177,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.181,
+          0.255,
+          1.013
+        ],
+        "world_pelvis": [
+          -0.617,
+          1.507,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.193,
+          0.497,
+          0.772
+        ],
+        "navigation": [
+          -0.033,
+          -0.09,
+          -0.047
+        ],
+        "desired_arm": [
+          -0.94,
+          -0.84,
+          -2.05,
+          0.15,
+          -1.55,
+          -1.4,
+          -1.6
+        ]
+      },
+      "t": 26.479,
+      "elapsed": 2.3,
+      "phase": "insert",
+      "position_error_mm": 239.9,
+      "radians_as_degrees": 2.56,
+      "part_from_palm_change_degrees": 0.47,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.181,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.181,
+          0.249,
+          1.02
+        ],
+        "world_pelvis": [
+          -0.622,
+          1.51,
+          0.77
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.19,
+          0.502,
+          0.77
+        ],
+        "navigation": [
+          -0.031,
+          -0.092,
+          -0.066
+        ],
+        "desired_arm": [
+          -0.85,
+          -0.84,
+          -2.11,
+          0.25,
+          -1.62,
+          -1.38,
+          -1.6
+        ]
+      },
+      "t": 26.579,
+      "elapsed": 2.4,
+      "phase": "insert",
+      "position_error_mm": 240.2,
+      "radians_as_degrees": 2.33,
+      "part_from_palm_change_degrees": 0.64,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.185,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.185,
+          0.245,
+          1.02
+        ],
+        "world_pelvis": [
+          -0.62,
+          1.512,
+          0.766
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.188,
+          0.5,
+          0.766
+        ],
+        "navigation": [
+          -0.018,
+          -0.073,
+          -0.078
+        ],
+        "desired_arm": [
+          -0.88,
+          -0.91,
+          -2.1,
+          0.22,
+          -1.55,
+          -1.38,
+          -1.6
+        ]
+      },
+      "t": 26.679,
+      "elapsed": 2.5,
+      "phase": "insert",
+      "position_error_mm": 230.85,
+      "radians_as_degrees": 3.15,
+      "part_from_palm_change_degrees": 0.75,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.196,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.193,
+          0.232,
+          1.009
+        ],
+        "world_pelvis": [
+          -0.607,
+          1.52,
+          0.761
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.18,
+          0.487,
+          0.761
+        ],
+        "navigation": [
+          -0.022,
+          -0.015,
+          -0.088
+        ],
+        "desired_arm": [
+          -0.91,
+          -0.82,
+          -2.03,
+          0.15,
+          -1.6,
+          -1.35,
+          -1.6
+        ]
+      },
+      "t": 26.779,
+      "elapsed": 2.6,
+      "phase": "insert",
+      "position_error_mm": 223.73,
+      "radians_as_degrees": 1.34,
+      "part_from_palm_change_degrees": 0.84,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.197,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.194,
+          0.227,
+          0.999
+        ],
+        "world_pelvis": [
+          -0.6,
+          1.52,
+          0.761
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.18,
+          0.48,
+          0.761
+        ],
+        "navigation": [
+          0.01,
+          0.004,
+          -0.068
+        ],
+        "desired_arm": [
+          -0.97,
+          -0.76,
+          -1.93,
+          0.04,
+          -1.57,
+          -1.31,
+          -1.6
+        ]
+      },
+      "t": 26.879,
+      "elapsed": 2.7,
+      "phase": "insert",
+      "position_error_mm": 207.3,
+      "radians_as_degrees": 2.08,
+      "part_from_palm_change_degrees": 0.93,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.204,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.202,
+          0.229,
+          1.0
+        ],
+        "world_pelvis": [
+          -0.598,
+          1.525,
+          0.763
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.175,
+          0.478,
+          0.763
+        ],
+        "navigation": [
+          0.018,
+          0.007,
+          -0.055
+        ],
+        "desired_arm": [
+          -0.99,
+          -0.72,
+          -1.85,
+          -0.01,
+          -1.57,
+          -1.27,
+          -1.6
+        ]
+      },
+      "t": 26.979,
+      "elapsed": 2.8,
+      "phase": "insert",
+      "position_error_mm": 198.91,
+      "radians_as_degrees": 2.38,
+      "part_from_palm_change_degrees": 1.0,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.217,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.215,
+          0.238,
+          1.008
+        ],
+        "world_pelvis": [
+          -0.605,
+          1.536,
+          0.767
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.164,
+          0.485,
+          0.767
+        ],
+        "navigation": [
+          0.004,
+          -0.027,
+          -0.044
+        ],
+        "desired_arm": [
+          -0.95,
+          -0.71,
+          -1.85,
+          0.05,
+          -1.62,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 27.079,
+      "elapsed": 2.9,
+      "phase": "insert",
+      "position_error_mm": 194.44,
+      "radians_as_degrees": 1.94,
+      "part_from_palm_change_degrees": 1.16,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.231,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.23,
+          0.25,
+          1.017
+        ],
+        "world_pelvis": [
+          -0.623,
+          1.548,
+          0.767
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.152,
+          0.503,
+          0.767
+        ],
+        "navigation": [
+          -0.009,
+          -0.097,
+          -0.041
+        ],
+        "desired_arm": [
+          -0.95,
+          -0.84,
+          -1.91,
+          0.14,
+          -1.56,
+          -1.3,
+          -1.6
+        ]
+      },
+      "t": 27.179,
+      "elapsed": 3.0,
+      "phase": "insert",
+      "position_error_mm": 188.25,
+      "radians_as_degrees": 2.85,
+      "part_from_palm_change_degrees": 1.19,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.242,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.245,
+          0.259,
+          1.025
+        ],
+        "world_pelvis": [
+          -0.635,
+          1.556,
+          0.768
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.144,
+          0.515,
+          0.768
+        ],
+        "navigation": [
+          -0.006,
+          -0.132,
+          -0.066
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.89,
+          -2.02,
+          0.3,
+          -1.62,
+          -1.3,
+          -1.6
+        ]
+      },
+      "t": 27.279,
+      "elapsed": 3.1,
+      "phase": "insert",
+      "position_error_mm": 185.31,
+      "radians_as_degrees": 3.33,
+      "part_from_palm_change_degrees": 1.38,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.252,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.236,
+          0.254,
+          1.027
+        ],
+        "world_pelvis": [
+          -0.639,
+          1.564,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.136,
+          0.519,
+          0.769
+        ],
+        "navigation": [
+          0.003,
+          -0.133,
+          -0.08
+        ],
+        "desired_arm": [
+          -0.83,
+          -0.89,
+          -2.1,
+          0.31,
+          -1.56,
+          -1.35,
+          -1.6
+        ]
+      },
+      "t": 27.379,
+      "elapsed": 3.2,
+      "phase": "insert",
+      "position_error_mm": 184.93,
+      "radians_as_degrees": 1.27,
+      "part_from_palm_change_degrees": 1.43,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.265,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.25,
+          0.247,
+          1.019
+        ],
+        "world_pelvis": [
+          -0.632,
+          1.575,
+          0.764
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.125,
+          0.512,
+          0.764
+        ],
+        "navigation": [
+          0.004,
+          -0.094,
+          -0.091
+        ],
+        "desired_arm": [
+          -0.84,
+          -0.88,
+          -2.07,
+          0.29,
+          -1.56,
+          -1.33,
+          -1.6
+        ]
+      },
+      "t": 27.479,
+      "elapsed": 3.3,
+      "phase": "insert",
+      "position_error_mm": 170.65,
+      "radians_as_degrees": 2.56,
+      "part_from_palm_change_degrees": 1.49,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.28,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.268,
+          0.232,
+          1.011
+        ],
+        "world_pelvis": [
+          -0.616,
+          1.587,
+          0.757
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.113,
+          0.496,
+          0.757
+        ],
+        "navigation": [
+          0.004,
+          -0.026,
+          -0.1
+        ],
+        "desired_arm": [
+          -0.87,
+          -0.87,
+          -1.95,
+          0.23,
+          -1.64,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 27.579,
+      "elapsed": 3.4,
+      "phase": "insert",
+      "position_error_mm": 155.64,
+      "radians_as_degrees": 1.4,
+      "part_from_palm_change_degrees": 1.54,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.28,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.271,
+          0.227,
+          1.019
+        ],
+        "world_pelvis": [
+          -0.606,
+          1.586,
+          0.76
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.114,
+          0.486,
+          0.76
+        ],
+        "navigation": [
+          0.059,
+          -0.003,
+          -0.081
+        ],
+        "desired_arm": [
+          -0.94,
+          -0.83,
+          -1.82,
+          0.09,
+          -1.58,
+          -1.2,
+          -1.6
+        ]
+      },
+      "t": 27.679,
+      "elapsed": 3.5,
+      "phase": "insert",
+      "position_error_mm": 146.29,
+      "radians_as_degrees": 3.14,
+      "part_from_palm_change_degrees": 1.62,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.284,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.274,
+          0.234,
+          1.028
+        ],
+        "world_pelvis": [
+          -0.61,
+          1.587,
+          0.762
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.113,
+          0.49,
+          0.762
+        ],
+        "navigation": [
+          0.087,
+          -0.032,
+          -0.059
+        ],
+        "desired_arm": [
+          -0.88,
+          -0.75,
+          -1.78,
+          0.13,
+          -1.64,
+          -1.14,
+          -1.6
+        ]
+      },
+      "t": 27.779,
+      "elapsed": 3.6,
+      "phase": "insert",
+      "position_error_mm": 155.45,
+      "radians_as_degrees": 3.73,
+      "part_from_palm_change_degrees": 1.75,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.288,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.272,
+          0.246,
+          1.033
+        ],
+        "world_pelvis": [
+          -0.626,
+          1.589,
+          0.766
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.111,
+          0.506,
+          0.766
+        ],
+        "navigation": [
+          0.112,
+          -0.101,
+          -0.04
+        ],
+        "desired_arm": [
+          -0.9,
+          -0.75,
+          -1.83,
+          0.15,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 27.879,
+      "elapsed": 3.7,
+      "phase": "insert",
+      "position_error_mm": 159.2,
+      "radians_as_degrees": 3.2,
+      "part_from_palm_change_degrees": 1.72,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.302,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.285,
+          0.253,
+          1.035
+        ],
+        "world_pelvis": [
+          -0.645,
+          1.602,
+          0.765
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.098,
+          0.525,
+          0.765
+        ],
+        "navigation": [
+          0.094,
+          -0.167,
+          -0.042
+        ],
+        "desired_arm": [
+          -0.87,
+          -0.83,
+          -1.92,
+          0.27,
+          -1.56,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 27.979,
+      "elapsed": 3.8,
+      "phase": "insert",
+      "position_error_mm": 164.35,
+      "radians_as_degrees": 3.43,
+      "part_from_palm_change_degrees": 1.83,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.305,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.281,
+          0.27,
+          1.04
+        ],
+        "world_pelvis": [
+          -0.663,
+          1.602,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.098,
+          0.543,
+          0.769
+        ],
+        "navigation": [
+          0.122,
+          -0.221,
+          -0.055
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.89,
+          -2.01,
+          0.37,
+          -1.56,
+          -1.29,
+          -1.6
+        ]
+      },
+      "t": 28.079,
+      "elapsed": 3.9,
+      "phase": "insert",
+      "position_error_mm": 167.43,
+      "radians_as_degrees": 3.43,
+      "part_from_palm_change_degrees": 1.81,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.314,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.287,
+          0.267,
+          1.04
+        ],
+        "world_pelvis": [
+          -0.667,
+          1.609,
+          0.77
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.091,
+          0.547,
+          0.77
+        ],
+        "navigation": [
+          0.12,
+          -0.216,
+          -0.076
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.88,
+          -2.01,
+          0.39,
+          -1.56,
+          -1.29,
+          -1.6
+        ]
+      },
+      "t": 28.179,
+      "elapsed": 4.0,
+      "phase": "insert",
+      "position_error_mm": 162.01,
+      "radians_as_degrees": 4.59,
+      "part_from_palm_change_degrees": 1.82,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.322,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.287,
+          0.26,
+          1.044
+        ],
+        "world_pelvis": [
+          -0.664,
+          1.616,
+          0.768
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.084,
+          0.544,
+          0.768
+        ],
+        "navigation": [
+          0.126,
+          -0.189,
+          -0.076
+        ],
+        "desired_arm": [
+          -0.81,
+          -0.88,
+          -2.01,
+          0.39,
+          -1.56,
+          -1.28,
+          -1.6
+        ]
+      },
+      "t": 28.279,
+      "elapsed": 4.1,
+      "phase": "insert",
+      "position_error_mm": 160.72,
+      "radians_as_degrees": 4.26,
+      "part_from_palm_change_degrees": 1.83,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.332,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.293,
+          0.252,
+          1.045
+        ],
+        "world_pelvis": [
+          -0.654,
+          1.625,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.075,
+          0.534,
+          0.769
+        ],
+        "navigation": [
+          0.127,
+          -0.143,
+          -0.068
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.86,
+          -1.98,
+          0.34,
+          -1.56,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 28.379,
+      "elapsed": 4.2,
+      "phase": "insert",
+      "position_error_mm": 159.18,
+      "radians_as_degrees": 3.76,
+      "part_from_palm_change_degrees": 1.89,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.329,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.287,
+          0.25,
+          1.052
+        ],
+        "world_pelvis": [
+          -0.648,
+          1.621,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.079,
+          0.528,
+          0.769
+        ],
+        "navigation": [
+          0.172,
+          -0.123,
+          -0.064
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.81,
+          -1.9,
+          0.27,
+          -1.57,
+          -1.22,
+          -1.6
+        ]
+      },
+      "t": 28.479,
+      "elapsed": 4.3,
+      "phase": "insert",
+      "position_error_mm": 159.67,
+      "radians_as_degrees": 3.01,
+      "part_from_palm_change_degrees": 2.02,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.328,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.284,
+          0.245,
+          1.047
+        ],
+        "world_pelvis": [
+          -0.649,
+          1.619,
+          0.767
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.081,
+          0.529,
+          0.767
+        ],
+        "navigation": [
+          0.203,
+          -0.133,
+          -0.039
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.77,
+          -1.84,
+          0.25,
+          -1.57,
+          -1.18,
+          -1.6
+        ]
+      },
+      "t": 28.579,
+      "elapsed": 4.4,
+      "phase": "insert",
+      "position_error_mm": 159.06,
+      "radians_as_degrees": 4.49,
+      "part_from_palm_change_degrees": 2.15,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.333,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.288,
+          0.251,
+          1.046
+        ],
+        "world_pelvis": [
+          -0.661,
+          1.623,
+          0.766
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.077,
+          0.541,
+          0.766
+        ],
+        "navigation": [
+          0.202,
+          -0.179,
+          -0.014
+        ],
+        "desired_arm": [
+          -0.82,
+          -0.79,
+          -1.83,
+          0.3,
+          -1.57,
+          -1.19,
+          -1.6
+        ]
+      },
+      "t": 28.679,
+      "elapsed": 4.5,
+      "phase": "insert",
+      "position_error_mm": 159.72,
+      "radians_as_degrees": 5.35,
+      "part_from_palm_change_degrees": 2.21,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.345,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.301,
+          0.266,
+          1.049
+        ],
+        "world_pelvis": [
+          -0.683,
+          1.635,
+          0.765
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.065,
+          0.563,
+          0.765
+        ],
+        "navigation": [
+          0.17,
+          -0.255,
+          -0.011
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.86,
+          -1.91,
+          0.41,
+          -1.56,
+          -1.22,
+          -1.6
+        ]
+      },
+      "t": 28.779,
+      "elapsed": 4.6,
+      "phase": "insert",
+      "position_error_mm": 164.92,
+      "radians_as_degrees": 5.55,
+      "part_from_palm_change_degrees": 2.32,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.351,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.317,
+          0.285,
+          1.056
+        ],
+        "world_pelvis": [
+          -0.698,
+          1.641,
+          0.77
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.059,
+          0.578,
+          0.77
+        ],
+        "navigation": [
+          0.154,
+          -0.295,
+          -0.036
+        ],
+        "desired_arm": [
+          -0.8,
+          -0.87,
+          -1.93,
+          0.46,
+          -1.56,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 28.879,
+      "elapsed": 4.7,
+      "phase": "insert",
+      "position_error_mm": 164.25,
+      "radians_as_degrees": 6.71,
+      "part_from_palm_change_degrees": 2.43,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.36,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.316,
+          0.278,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.7,
+          1.65,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.05,
+          0.58,
+          0.772
+        ],
+        "navigation": [
+          0.134,
+          -0.286,
+          -0.047
+        ],
+        "desired_arm": [
+          -0.8,
+          -0.86,
+          -1.95,
+          0.47,
+          -1.56,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 28.979,
+      "elapsed": 4.8,
+      "phase": "insert",
+      "position_error_mm": 163.15,
+      "radians_as_degrees": 6.84,
+      "part_from_palm_change_degrees": 2.53,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.365,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.316,
+          0.274,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.698,
+          1.655,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.045,
+          0.578,
+          0.773
+        ],
+        "navigation": [
+          0.133,
+          -0.264,
+          -0.047
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.86,
+          -1.95,
+          0.47,
+          -1.56,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 29.079,
+      "elapsed": 4.9,
+      "phase": "insert",
+      "position_error_mm": 162.55,
+      "radians_as_degrees": 7.28,
+      "part_from_palm_change_degrees": 2.63,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.367,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.32,
+          0.271,
+          1.059
+        ],
+        "world_pelvis": [
+          -0.694,
+          1.657,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.043,
+          0.574,
+          0.775
+        ],
+        "navigation": [
+          0.142,
+          -0.241,
+          -0.053
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.86,
+          -1.95,
+          0.44,
+          -1.56,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 29.179,
+      "elapsed": 5.0,
+      "phase": "insert",
+      "position_error_mm": 162.25,
+      "radians_as_degrees": 7.47,
+      "part_from_palm_change_degrees": 2.73,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.365,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.316,
+          0.266,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.69,
+          1.655,
+          0.777
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.045,
+          0.57,
+          0.777
+        ],
+        "navigation": [
+          0.16,
+          -0.23,
+          -0.064
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.85,
+          -1.9,
+          0.39,
+          -1.56,
+          -1.23,
+          -1.6
+        ]
+      },
+      "t": 29.279,
+      "elapsed": 5.1,
+      "phase": "insert",
+      "position_error_mm": 163.67,
+      "radians_as_degrees": 6.48,
+      "part_from_palm_change_degrees": 2.78,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.351,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.299,
+          0.262,
+          1.054
+        ],
+        "world_pelvis": [
+          -0.699,
+          1.641,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.059,
+          0.579,
+          0.771
+        ],
+        "navigation": [
+          0.219,
+          -0.264,
+          -0.051
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.85,
+          -1.86,
+          0.41,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 29.379,
+      "elapsed": 5.2,
+      "phase": "insert",
+      "position_error_mm": 161.82,
+      "radians_as_degrees": 7.51,
+      "part_from_palm_change_degrees": 2.79,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.347,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.295,
+          0.267,
+          1.049
+        ],
+        "world_pelvis": [
+          -0.714,
+          1.637,
+          0.767
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.063,
+          0.594,
+          0.767
+        ],
+        "navigation": [
+          0.239,
+          -0.317,
+          -0.028
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.87,
+          -1.84,
+          0.46,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 29.479,
+      "elapsed": 5.3,
+      "phase": "insert",
+      "position_error_mm": 165.78,
+      "radians_as_degrees": 8.26,
+      "part_from_palm_change_degrees": 2.84,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.348,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.3,
+          0.292,
+          1.057
+        ],
+        "world_pelvis": [
+          -0.739,
+          1.638,
+          0.766
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.062,
+          0.619,
+          0.766
+        ],
+        "navigation": [
+          0.228,
+          -0.32,
+          -0.037
+        ],
+        "desired_arm": [
+          -0.81,
+          -0.89,
+          -1.82,
+          0.54,
+          -1.57,
+          -1.22,
+          -1.6
+        ]
+      },
+      "t": 29.579,
+      "elapsed": 5.4,
+      "phase": "insert",
+      "position_error_mm": 180.37,
+      "radians_as_degrees": 8.49,
+      "part_from_palm_change_degrees": 2.94,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.349,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.296,
+          0.294,
+          1.064
+        ],
+        "world_pelvis": [
+          -0.756,
+          1.639,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.061,
+          0.636,
+          0.771
+        ],
+        "navigation": [
+          0.22,
+          -0.32,
+          -0.04
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.94,
+          -1.85,
+          0.61,
+          -1.54,
+          -1.23,
+          -1.6
+        ]
+      },
+      "t": 29.679,
+      "elapsed": 5.5,
+      "phase": "insert",
+      "position_error_mm": 183.69,
+      "radians_as_degrees": 9.42,
+      "part_from_palm_change_degrees": 2.93,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.358,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.297,
+          0.287,
+          1.066
+        ],
+        "world_pelvis": [
+          -0.758,
+          1.648,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.052,
+          0.638,
+          0.773
+        ],
+        "navigation": [
+          0.188,
+          -0.32,
+          -0.034
+        ],
+        "desired_arm": [
+          -0.85,
+          -0.89,
+          -1.82,
+          0.57,
+          -1.6,
+          -1.26,
+          -1.6
+        ]
+      },
+      "t": 29.779,
+      "elapsed": 5.6,
+      "phase": "insert",
+      "position_error_mm": 180.59,
+      "radians_as_degrees": 9.26,
+      "part_from_palm_change_degrees": 2.94,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.362,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.295,
+          0.284,
+          1.071
+        ],
+        "world_pelvis": [
+          -0.754,
+          1.651,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.049,
+          0.634,
+          0.773
+        ],
+        "navigation": [
+          0.189,
+          -0.32,
+          -0.015
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.94,
+          -1.87,
+          0.61,
+          -1.53,
+          -1.24,
+          -1.6
+        ]
+      },
+      "t": 29.879,
+      "elapsed": 5.7,
+      "phase": "insert",
+      "position_error_mm": 181.67,
+      "radians_as_degrees": 8.37,
+      "part_from_palm_change_degrees": 2.92,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.37,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.308,
+          0.266,
+          1.061
+        ],
+        "world_pelvis": [
+          -0.737,
+          1.659,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.041,
+          0.617,
+          0.775
+        ],
+        "navigation": [
+          0.167,
+          -0.32,
+          -0.016
+        ],
+        "desired_arm": [
+          -0.83,
+          -0.91,
+          -1.85,
+          0.53,
+          -1.57,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 29.979,
+      "elapsed": 5.8,
+      "phase": "insert",
+      "position_error_mm": 165.59,
+      "radians_as_degrees": 8.94,
+      "part_from_palm_change_degrees": 2.85,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.37,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.31,
+          0.264,
+          1.066
+        ],
+        "world_pelvis": [
+          -0.721,
+          1.66,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.04,
+          0.601,
+          0.775
+        ],
+        "navigation": [
+          0.178,
+          -0.267,
+          -0.006
+        ],
+        "desired_arm": [
+          -0.81,
+          -0.89,
+          -1.83,
+          0.46,
+          -1.57,
+          -1.23,
+          -1.6
+        ]
+      },
+      "t": 30.079,
+      "elapsed": 5.9,
+      "phase": "insert",
+      "position_error_mm": 161.36,
+      "radians_as_degrees": 6.77,
+      "part_from_palm_change_degrees": 2.89,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.36,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.302,
+          0.262,
+          1.061
+        ],
+        "world_pelvis": [
+          -0.713,
+          1.65,
+          0.77
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.05,
+          0.593,
+          0.77
+        ],
+        "navigation": [
+          0.227,
+          -0.252,
+          0.003
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.87,
+          -1.82,
+          0.43,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 30.179,
+      "elapsed": 6.0,
+      "phase": "insert",
+      "position_error_mm": 159.9,
+      "radians_as_degrees": 7.35,
+      "part_from_palm_change_degrees": 2.93,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.359,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.302,
+          0.266,
+          1.06
+        ],
+        "world_pelvis": [
+          -0.715,
+          1.649,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.051,
+          0.595,
+          0.769
+        ],
+        "navigation": [
+          0.235,
+          -0.275,
+          0.019
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.86,
+          -1.82,
+          0.45,
+          -1.57,
+          -1.2,
+          -1.6
+        ]
+      },
+      "t": 30.279,
+      "elapsed": 6.1,
+      "phase": "insert",
+      "position_error_mm": 160.61,
+      "radians_as_degrees": 7.92,
+      "part_from_palm_change_degrees": 2.96,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.367,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.313,
+          0.275,
+          1.059
+        ],
+        "world_pelvis": [
+          -0.724,
+          1.657,
+          0.767
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.043,
+          0.604,
+          0.767
+        ],
+        "navigation": [
+          0.206,
+          -0.32,
+          0.027
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.87,
+          -1.83,
+          0.49,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 30.379,
+      "elapsed": 6.2,
+      "phase": "insert",
+      "position_error_mm": 162.67,
+      "radians_as_degrees": 8.78,
+      "part_from_palm_change_degrees": 2.95,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.371,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.317,
+          0.279,
+          1.064
+        ],
+        "world_pelvis": [
+          -0.73,
+          1.661,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.039,
+          0.61,
+          0.771
+        ],
+        "navigation": [
+          0.201,
+          -0.32,
+          0.037
+        ],
+        "desired_arm": [
+          -0.8,
+          -0.88,
+          -1.85,
+          0.51,
+          -1.57,
+          -1.23,
+          -1.6
+        ]
+      },
+      "t": 30.479,
+      "elapsed": 6.3,
+      "phase": "insert",
+      "position_error_mm": 161.62,
+      "radians_as_degrees": 8.63,
+      "part_from_palm_change_degrees": 2.9,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.375,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.321,
+          0.277,
+          1.064
+        ],
+        "world_pelvis": [
+          -0.724,
+          1.665,
+          0.775
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.035,
+          0.604,
+          0.775
+        ],
+        "navigation": [
+          0.194,
+          -0.32,
+          0.043
+        ],
+        "desired_arm": [
+          -0.8,
+          -0.87,
+          -1.89,
+          0.51,
+          -1.57,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 30.579,
+      "elapsed": 6.4,
+      "phase": "insert",
+      "position_error_mm": 160.85,
+      "radians_as_degrees": 9.2,
+      "part_from_palm_change_degrees": 2.88,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.371,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.32,
+          0.278,
+          1.064
+        ],
+        "world_pelvis": [
+          -0.715,
+          1.66,
+          0.777
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.04,
+          0.595,
+          0.777
+        ],
+        "navigation": [
+          0.215,
+          -0.294,
+          0.035
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.86,
+          -1.91,
+          0.48,
+          -1.56,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 30.679,
+      "elapsed": 6.5,
+      "phase": "insert",
+      "position_error_mm": 161.14,
+      "radians_as_degrees": 8.97,
+      "part_from_palm_change_degrees": 2.86,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.367,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.32,
+          0.272,
+          1.063
+        ],
+        "world_pelvis": [
+          -0.702,
+          1.657,
+          0.779
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.043,
+          0.582,
+          0.779
+        ],
+        "navigation": [
+          0.226,
+          -0.258,
+          0.016
+        ],
+        "desired_arm": [
+          -0.78,
+          -0.85,
+          -1.91,
+          0.43,
+          -1.56,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 30.779,
+      "elapsed": 6.6,
+      "phase": "insert",
+      "position_error_mm": 161.11,
+      "radians_as_degrees": 8.38,
+      "part_from_palm_change_degrees": 2.85,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.36,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.312,
+          0.265,
+          1.063
+        ],
+        "world_pelvis": [
+          -0.692,
+          1.65,
+          0.779
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.05,
+          0.572,
+          0.779
+        ],
+        "navigation": [
+          0.251,
+          -0.24,
+          -0.005
+        ],
+        "desired_arm": [
+          -0.77,
+          -0.83,
+          -1.86,
+          0.37,
+          -1.57,
+          -1.21,
+          -1.6
+        ]
+      },
+      "t": 30.879,
+      "elapsed": 6.7,
+      "phase": "insert",
+      "position_error_mm": 161.12,
+      "radians_as_degrees": 7.52,
+      "part_from_palm_change_degrees": 2.84,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.351,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.297,
+          0.258,
+          1.056
+        ],
+        "world_pelvis": [
+          -0.694,
+          1.641,
+          0.776
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.059,
+          0.574,
+          0.776
+        ],
+        "navigation": [
+          0.285,
+          -0.267,
+          0.006
+        ],
+        "desired_arm": [
+          -0.77,
+          -0.82,
+          -1.83,
+          0.37,
+          -1.57,
+          -1.2,
+          -1.6
+        ]
+      },
+      "t": 30.979,
+      "elapsed": 6.8,
+      "phase": "insert",
+      "position_error_mm": 159.19,
+      "radians_as_degrees": 7.9,
+      "part_from_palm_change_degrees": 2.85,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.351,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.297,
+          0.265,
+          1.054
+        ],
+        "world_pelvis": [
+          -0.705,
+          1.641,
+          0.771
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.059,
+          0.585,
+          0.771
+        ],
+        "navigation": [
+          0.281,
+          -0.32,
+          0.025
+        ],
+        "desired_arm": [
+          -0.77,
+          -0.84,
+          -1.84,
+          0.42,
+          -1.57,
+          -1.2,
+          -1.6
+        ]
+      },
+      "t": 31.079,
+      "elapsed": 6.9,
+      "phase": "insert",
+      "position_error_mm": 161.16,
+      "radians_as_degrees": 8.32,
+      "part_from_palm_change_degrees": 2.85,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.358,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.304,
+          0.277,
+          1.059
+        ],
+        "world_pelvis": [
+          -0.723,
+          1.647,
+          0.769
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.053,
+          0.603,
+          0.769
+        ],
+        "navigation": [
+          0.255,
+          -0.32,
+          0.033
+        ],
+        "desired_arm": [
+          -0.79,
+          -0.87,
+          -1.85,
+          0.49,
+          -1.57,
+          -1.22,
+          -1.6
+        ]
+      },
+      "t": 31.179,
+      "elapsed": 7.0,
+      "phase": "insert",
+      "position_error_mm": 165.69,
+      "radians_as_degrees": 8.88,
+      "part_from_palm_change_degrees": 2.83,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.364,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.307,
+          0.277,
+          1.058
+        ],
+        "world_pelvis": [
+          -0.73,
+          1.654,
+          0.772
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.046,
+          0.61,
+          0.772
+        ],
+        "navigation": [
+          0.238,
+          -0.32,
+          0.056
+        ],
+        "desired_arm": [
+          -0.81,
+          -0.88,
+          -1.86,
+          0.51,
+          -1.57,
+          -1.24,
+          -1.6
+        ]
+      },
+      "t": 31.279,
+      "elapsed": 7.1,
+      "phase": "insert",
+      "position_error_mm": 163.36,
+      "radians_as_degrees": 8.66,
+      "part_from_palm_change_degrees": 2.92,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    },
+    {
+      "control": {
+        "requested_palm": [
+          0.362,
+          0.237,
+          0.999
+        ],
+        "measured_palm": [
+          0.309,
+          0.278,
+          1.059
+        ],
+        "world_pelvis": [
+          -0.729,
+          1.652,
+          0.773
+        ],
+        "requested_place": [
+          0.385,
+          0.237,
+          0.919
+        ],
+        "estimated_base": [
+          -0.048,
+          0.609,
+          0.773
+        ],
+        "navigation": [
+          0.256,
+          -0.32,
+          0.065
+        ],
+        "desired_arm": [
+          -0.81,
+          -0.88,
+          -1.87,
+          0.52,
+          -1.56,
+          -1.25,
+          -1.6
+        ]
+      },
+      "t": 31.379,
+      "elapsed": 7.2,
+      "phase": "insert",
+      "position_error_mm": 162.49,
+      "radians_as_degrees": 9.07,
+      "part_from_palm_change_degrees": 2.9,
+      "finger_links": [
+        "right_hand_index_0_link",
+        "right_hand_index_1_link",
+        "right_hand_middle_0_link",
+        "right_hand_thumb_2_link"
+      ]
+    }
+  ]
+}

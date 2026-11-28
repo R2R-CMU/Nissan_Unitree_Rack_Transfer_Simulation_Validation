@@ -1,0 +1,1082 @@
+{
+  "scope": "Diagnostic physical branch from saved release. This does not substitute for a complete shipment.",
+  "backend": "MuJoCo Warp",
+  "rack": false,
+  "restored_tick": 3735,
+  "restored_time": 74.70545959472656,
+  "source_trace_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+  "accepted": null,
+  "checks": [
+    {
+      "t": 74.725,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 476.81,
+      "angle": 7.59,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0796
+    },
+    {
+      "t": 74.925,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 465.07,
+      "angle": 7.07,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0694
+    },
+    {
+      "t": 75.125,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 440.42,
+      "angle": 6.5,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0538
+    },
+    {
+      "t": 75.325,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 382.38,
+      "angle": 16.06,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 1.0123
+    },
+    {
+      "t": 75.525,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 315.79,
+      "angle": 33.91,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9279
+    },
+    {
+      "t": 75.725,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 290.78,
+      "angle": 19.49,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9461
+    },
+    {
+      "t": 75.925,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 269.61,
+      "angle": 26.2,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9193
+    },
+    {
+      "t": 76.125,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 275.91,
+      "angle": 42.72,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8888
+    },
+    {
+      "t": 76.325,
+      "phase": "preinsert",
+      "source": 9,
+      "target_mm": 275.66,
+      "angle": 43.47,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8703
+    },
+    {
+      "t": 76.385,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 263.83,
+      "angle": 33.47,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8873
+    },
+    {
+      "t": 76.524,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 256.92,
+      "angle": 19.11,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9304
+    },
+    {
+      "t": 76.724,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 245.25,
+      "angle": 26.05,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9126
+    },
+    {
+      "t": 76.924,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 263.45,
+      "angle": 46.6,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8729
+    },
+    {
+      "t": 77.124,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 250.38,
+      "angle": 42.96,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8704
+    },
+    {
+      "t": 77.324,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 222.44,
+      "angle": 26.49,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9156
+    },
+    {
+      "t": 77.524,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 204.83,
+      "angle": 34.93,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.891
+    },
+    {
+      "t": 77.724,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 198.86,
+      "angle": 42.74,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8967
+    },
+    {
+      "t": 77.924,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 181.78,
+      "angle": 40.31,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.8934
+    },
+    {
+      "t": 78.124,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 179.42,
+      "angle": 31.96,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9029
+    },
+    {
+      "t": 78.323,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 180.77,
+      "angle": 27.29,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9552
+    },
+    {
+      "t": 78.523,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 187.9,
+      "angle": 29.47,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9845
+    },
+    {
+      "t": 78.723,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 149.88,
+      "angle": 26.66,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9705
+    },
+    {
+      "t": 78.923,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 67.53,
+      "angle": 32.29,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9045
+    },
+    {
+      "t": 79.123,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 66.63,
+      "angle": 38.91,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9086
+    },
+    {
+      "t": 79.323,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 73.11,
+      "angle": 79.26,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.928
+    },
+    {
+      "t": 79.523,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 61.94,
+      "angle": 83.17,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9356
+    },
+    {
+      "t": 79.723,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 49.57,
+      "angle": 82.87,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_index_1_link",
+        "right_hand_middle_1_link"
+      ],
+      "floor": false,
+      "height": 0.928
+    },
+    {
+      "t": 79.923,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 49.74,
+      "angle": 82.88,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 80.122,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 50.48,
+      "angle": 84.91,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9293
+    },
+    {
+      "t": 80.322,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 50.97,
+      "angle": 85.88,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9285
+    },
+    {
+      "t": 80.522,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.47,
+      "angle": 89.06,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9282
+    },
+    {
+      "t": 80.722,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 80.922,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 81.122,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 81.322,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 81.522,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 81.722,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 81.921,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.37,
+      "angle": 89.46,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9286
+    },
+    {
+      "t": 82.121,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 52.77,
+      "angle": 90.19,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9277
+    },
+    {
+      "t": 82.321,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 53.2,
+      "angle": 89.86,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9285
+    },
+    {
+      "t": 82.521,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 53.18,
+      "angle": 89.85,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9285
+    },
+    {
+      "t": 82.561,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 53.18,
+      "angle": 89.85,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9285
+    },
+    {
+      "t": 82.721,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 53.89,
+      "angle": 89.68,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9281
+    },
+    {
+      "t": 82.921,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 55.35,
+      "angle": 89.88,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9282
+    },
+    {
+      "t": 83.121,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 57.74,
+      "angle": 89.34,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9287
+    },
+    {
+      "t": 83.321,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 63.08,
+      "angle": 88.83,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [
+        "right_hand_thumb_2_link"
+      ],
+      "floor": false,
+      "height": 0.9294
+    },
+    {
+      "t": 83.521,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 72.92,
+      "angle": 89.05,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9305
+    },
+    {
+      "t": 83.581,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 74.49,
+      "angle": 88.2,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9292
+    },
+    {
+      "t": 83.721,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 73.8,
+      "angle": 88.13,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9292
+    },
+    {
+      "t": 83.92,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 73.94,
+      "angle": 87.9,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9293
+    },
+    {
+      "t": 84.12,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 74.04,
+      "angle": 87.67,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9294
+    },
+    {
+      "t": 84.32,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 74.13,
+      "angle": 87.47,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9294
+    },
+    {
+      "t": 84.52,
+      "phase": "open",
+      "source": 9,
+      "target_mm": 74.19,
+      "angle": 87.3,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9294
+    },
+    {
+      "t": 84.54,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.2,
+      "angle": 87.29,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9294
+    },
+    {
+      "t": 84.72,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.25,
+      "angle": 87.16,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 84.92,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.29,
+      "angle": 87.03,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 85.12,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 85.32,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 85.52,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 85.719,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 85.919,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 86.119,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 86.319,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 86.519,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 86.719,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 86.919,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.119,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.319,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.518,
+      "phase": "withdraw",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.658,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.718,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 87.918,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 88.118,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 88.318,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 88.518,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 88.718,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 88.918,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 89.118,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 89.317,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    },
+    {
+      "t": 89.517,
+      "phase": "verify_placement",
+      "source": 9,
+      "target_mm": 74.32,
+      "angle": 86.93,
+      "evidence": 0,
+      "held": false,
+      "finger_links": [],
+      "floor": false,
+      "height": 0.9295
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 36.740325927734375,
+      "duration_s": 36.740325927734375,
+      "measured_success": true
+    }
+  ],
+  "phase": "verify_placement",
+  "optical": [],
+  "floor_ticks": 0,
+  "last_physical_thumb_and_second_finger": 82.78102111816406,
+  "last_physical_observation": {
+    "held": false,
+    "finger_links": [],
+    "floor": false,
+    "height": 0.9295
+  }
+}

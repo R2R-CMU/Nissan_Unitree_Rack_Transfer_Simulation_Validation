@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/blender_recording.py", line 28, in <module>
+    from .blender_priority import interactive_checkpoint
+ModuleNotFoundError: No module named 'sim_kitting.fullstack.blender_priority'

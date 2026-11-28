@@ -1,0 +1,62 @@
+{
+  "hardware_inputs_replayed": "same actual head images, encoder positions/velocities, gyro, accelerometer and time",
+  "isolation": "Separate policy instances and robot-only FK. Only plant B had different stock poses and floor contacts.",
+  "policy_actuation_max_abs_difference": 0.0,
+  "comparisons": 21,
+  "original_active_part_xyz_m": [
+    0.35796127,
+    0.00090031683,
+    0.921
+  ],
+  "altered_active_part_xyz_m": [
+    -0.58,
+    -0.18,
+    0.012
+  ],
+  "hidden_initial_offset_m": 1.3186270392530282,
+  "release_changed_to_requested_slot": true,
+  "branches": [
+    {
+      "branch": "initial localization and leg commands",
+      "result": "walk_to_source"
+    },
+    {
+      "branch": "one frozen camera image replayed on 20 motor packets",
+      "result": "one accepted exposure"
+    },
+    {
+      "branch": "dock tick without fresh image",
+      "result": "hold and request fresh exposure"
+    },
+    {
+      "branch": "unobstructed grasp",
+      "result": false
+    },
+    {
+      "branch": "opposed encoder undertravel",
+      "result": true
+    },
+    {
+      "branch": "release and next-part gating with hidden target pose changed",
+      "result": "placement_unverified_by_camera"
+    }
+  ],
+  "model_sizes": {
+    "plant_bodies": 68,
+    "policy_bodies": 45
+  },
+  "hashes": {
+    "onboard_control.py": "3ff51eee6d0f29b3bc1ac3b6117b6b9cedecdabb622a9359b8528486b268a801",
+    "onboard_state.py": "0727e528c29959fcbb20cdcc3ffc43aa3d46e0bfb9ef3b8a94f59eb5f659b0b1",
+    "onboard_vision.py": "faa7e671a2130ca900a440f738b9b5da671f7dfa8ec30b92c2291773b446a7e0",
+    "onboard_part.py": "1b35e4fcb9f9ab2cea44201910bc6821a301e1bf642e81456b17a5589556823e",
+    "onboard_isolation.py": "9493b469a3afd00d666af24e8f1efb442fc3f2149781f864cf477e6422f65043",
+    "onboard_recovery.py": "770c3012a2b9a1a6bb8764fc373503f51fb0c6769f304fa631aaaff300be4afe",
+    "onboard_labels.py": "9e9b81ecbbbebd56b66e1275afe5dfd771fb2503e149842188426bbf5ee0eef4",
+    "wrist_mount.py": "96b7333f65e148ce0dc356e9106d187f533902c2710f75b1d590ca56bcecb5d5"
+  },
+  "inspection_recovery": true,
+  "physical_serial_labels": true
+}
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

@@ -1,0 +1,712 @@
+[
+  {
+    "run": "inspection-d-1020416611-head-wrist-rgbd-s08",
+    "original_score": {
+      "accepted": true,
+      "position_error_mm": 4.22,
+      "angular_error_deg": 3.16,
+      "dropped": null
+    },
+    "paired": 24,
+    "valid": 13,
+    "first_eligible": 37.080463,
+    "wrong_serial_accepted": false,
+    "rows": [
+      {
+        "t": 33.959202,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.07925,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.199299,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.319347,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.439396,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.559444,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.679493,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.799541,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 34.91959,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.039639,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.159687,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.279736,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.399784,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.519833,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.639881,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.75993,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 35.879978,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.000027,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.120075,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.240124,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.360172,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.480221,
+        "phase": "withdraw",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.600269,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.720318,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.840366,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 36.960415,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.080463,
+        "phase": "verify",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.200512,
+        "phase": "verify",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.32056,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.440609,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.560658,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.680706,
+        "phase": "verify",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.800755,
+        "phase": "verify",
+        "measured": true,
+        "sample": true,
+        "stable": true,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 37.920803,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": true,
+        "wrong_serial_stable": false
+      }
+    ]
+  },
+  {
+    "run": "inspection-d-2625981690-head-wrist-rgbd-s05",
+    "original_score": {
+      "accepted": false,
+      "position_error_mm": 71.59,
+      "angular_error_deg": 87.23,
+      "dropped": null
+    },
+    "paired": 36,
+    "valid": 0,
+    "first_eligible": null,
+    "wrong_serial_accepted": false,
+    "rows": [
+      {
+        "t": 43.6031,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 43.723148,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 43.843197,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 43.963245,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.083294,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.203342,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.323391,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.443439,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.563488,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.683537,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.803585,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 44.923634,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.043682,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.163731,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.283779,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.403828,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.523876,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.643925,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.763973,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 45.884022,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.00407,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.124119,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.244167,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.364216,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.484264,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.604313,
+        "phase": "withdraw",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.724361,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.84441,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 46.964458,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.084507,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.204556,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.324604,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.444653,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.564701,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.68475,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.804798,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 47.924847,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.044895,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.164944,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.284992,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.405041,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.525089,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.645138,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.765186,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 48.885235,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.005283,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.125332,
+        "phase": "verify",
+        "measured": true,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.24538,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.365429,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.485477,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      },
+      {
+        "t": 49.605526,
+        "phase": "verify",
+        "measured": false,
+        "sample": false,
+        "stable": false,
+        "wrong_serial_stable": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,96 @@
+[
+  {
+    "method": "two",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.1350313020520844,
+    "rtf": 1.3114561820750736,
+    "median_control_ms": 14.46,
+    "median_engine_ms": 13.0,
+    "p95_control_ms": 21.54,
+    "views": {
+      "head": 65,
+      "grip": 65,
+      "wide": 0
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "three",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.637730609989376,
+    "rtf": 1.0615185604610615,
+    "median_control_ms": 17.71,
+    "median_engine_ms": 14.92,
+    "p95_control_ms": 28.31,
+    "views": {
+      "head": 63,
+      "grip": 64,
+      "wide": 63
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "wide": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "three",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.656905960160657,
+    "rtf": 1.053857397282774,
+    "median_control_ms": 17.63,
+    "median_engine_ms": 14.88,
+    "p95_control_ms": 28.64,
+    "views": {
+      "head": 65,
+      "grip": 64,
+      "wide": 64
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "wide": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "method": "two",
+    "steps": 750,
+    "dt": 0.004,
+    "sim": 2.8,
+    "wall": 2.43018203486281,
+    "rtf": 1.152177063212496,
+    "median_control_ms": 16.24,
+    "median_engine_ms": 14.18,
+    "p95_control_ms": 27.08,
+    "views": {
+      "head": 74,
+      "grip": 74,
+      "wide": 0
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 20,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  }
+]

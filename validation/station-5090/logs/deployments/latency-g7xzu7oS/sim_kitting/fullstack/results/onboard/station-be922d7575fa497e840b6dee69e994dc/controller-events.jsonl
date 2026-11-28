@@ -1,0 +1,13 @@
+{"phase":"Initializing the GPU workcell","sim_seconds":0,"source_stream":"progress","seq":1,"kind":"phase","wall_time":1795904580.1999648}
+{"phase":"localize","sim_seconds":0.0,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":2,"kind":"phase","wall_time":1795904589.914487}
+{"phase":"walk_to_source","sim_seconds":0.32,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":3,"kind":"phase","wall_time":1795904590.3597724}
+{"phase":"reach_pre","sim_seconds":3.88,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":4,"kind":"phase","wall_time":1795904595.6575453}
+{"phase":"enter","sim_seconds":5.34,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":5,"kind":"phase","wall_time":1795904597.193152}
+{"phase":"reach","sim_seconds":8.34,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":6,"kind":"phase","wall_time":1795904599.9751632}
+{"phase":"close","sim_seconds":10.0,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":7,"kind":"phase","wall_time":1795904601.7731159}
+{"phase":"lift","sim_seconds":11.26,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":8,"kind":"phase","wall_time":1795904603.3278265}
+{"phase":"extract","sim_seconds":12.28,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":9,"kind":"phase","wall_time":1795904604.8804526}
+{"phase":"inspect_load","sim_seconds":16.68,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":10,"kind":"phase","wall_time":1795904611.1746552}
+{"phase":"carry","sim_seconds":17.719,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":11,"kind":"phase","wall_time":1795904613.2515464}
+{"phase":"hold_for_localization","sim_seconds":42.303,"source":3,"destination":3,"status":"running","source_stream":"progress","seq":12,"kind":"phase","wall_time":1795904655.953301}
+{"phase":"imu_tilt_limit","sim_seconds":43.183,"source":3,"destination":3,"status":"operator_required","source_stream":"progress","seq":13,"kind":"phase","wall_time":1795904657.1474125}

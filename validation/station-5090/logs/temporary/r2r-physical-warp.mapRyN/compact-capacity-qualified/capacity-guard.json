@@ -1,0 +1,17 @@
+{
+  "physics": "MuJoCo Warp 4.0.1, RTX 5090, 15 stocked source parts and 15 empty receiving cells at physical startup",
+  "control_period_s": 0.02,
+  "timestep_s": 0.004,
+  "deliberately_insufficient_test_capacity": {
+    "contacts": 48,
+    "constraints": 256
+  },
+  "exception": "SolverCapacityError",
+  "message": "Solver capacity reached at 0.040 s. Contacts 177/48, constraints 206/256, overflow flags 8.",
+  "observed_contacts": 177,
+  "observed_constraints": 206,
+  "latched_mjwarp_flags": 8,
+  "accepted_transfers": 0,
+  "qualified_sensor_observations": 1,
+  "invalid_rate_rejection": "Compact solver capacity requires the 15-part, 30-cell CUDA workcell at 250 Hz."
+}

@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "profiles": [
+    {
+      "profile": "head-rgb",
+      "identical_motor_commands": true,
+      "max_command_delta": 0.0,
+      "samples": 22,
+      "policy_has_workpiece_bodies": false,
+      "unseen_release_rejected": true,
+      "head_contains_depth": false,
+      "wrist_supplied": false
+    },
+    {
+      "profile": "head-rgbd",
+      "identical_motor_commands": true,
+      "max_command_delta": 0.0,
+      "samples": 22,
+      "policy_has_workpiece_bodies": false,
+      "unseen_release_rejected": true,
+      "head_contains_depth": true,
+      "wrist_supplied": false
+    },
+    {
+      "profile": "head-wrist-rgbd",
+      "identical_motor_commands": true,
+      "max_command_delta": 0.0,
+      "samples": 22,
+      "policy_has_workpiece_bodies": false,
+      "unseen_release_rejected": true,
+      "head_contains_depth": true,
+      "wrist_supplied": true
+    }
+  ],
+  "source_hashes": {
+    "onboard_control.py": "8ac122bc3777a0910c78829ae30de33619df4f53617f9a1e61f6f4ab5f6f5dc8",
+    "onboard_state.py": "0727e528c29959fcbb20cdcc3ffc43aa3d46e0bfb9ef3b8a94f59eb5f659b0b1",
+    "onboard_part.py": "f2f8471d945208368b5ce1b5f6fff7e7924c4f4aa8ea411dde0349b7989447f4",
+    "onboard_vision.py": "df110f4ebb3abdf71e2a04936918b0eba7cf12d9221c9bc82a674a471d076594",
+    "physics.py": "1ef2192b9dad7a01a9d8502cdcdd0443c8e3f4b46a53a40cb728f1eb89318bd2",
+    "compact_job.py": "a91dc63666a720878d2273d5e4fe941664cf1d64d4550135e1aa7614d1c68cd7",
+    "compact_navigation.py": "8e7ea797185348100e8b6bd7ed18d28c60c6b467f74db603223766aad380f8a7",
+    "compact_cell.py": "451d25b31bbfd5d280cc9e049cdbc7fc1adb3b1fa8ad8967ab313793e5b06934",
+    "sonic_rack.py": "255a1abc76760eb7caab65e689656b332a8eeba40211ca3d4250187688d2cd55",
+    "sonic.py": "cc96e62897c85e85c70fa22178361781a07d5089cd0bf1cd85bd818db2e59fce",
+    "sonic_transfer.py": "17bc0a9d66a902683adf5719d6bd2560667db594b09df0bbdff3cfeea6e4903b",
+    "nissan_parts.py": "1a1d05023f414e6a4d44158133376994001609f97d20d1052cfce910d62d83ba",
+    "warp_cycle.py": "ea4ceb9d850df929048406fd86611ef6b4b28ae9a6a49edd779dc3ebda8886f0",
+    "warp_backend.py": "07b7a46dacc403c87d2b59234c102cc23cab55a57816e8bcd1110c677301cb85",
+    "onboard_trials.py": "1de6e3dc49c67bcd238638b3f87d152af44bd466f17b2045c84b399eca2da34f",
+    "onboard_score.py": "5041d5ec15d16a4a61d9a12afaf33eaae664f0f4c3f085ee5d574b0df8733b4d",
+    "onboard_capture.py": "864688e8a718baaea70672d716a665c9b2573b812143c6a659823b83d911094d",
+    "head_camera.py": "8a50f969033271c0b7b3719b3dab92e52c02949bac4e8ebb0e3db5eab3182daf",
+    "physics_flange.py": "420eeb0420751736ed325ae42e34dbe52d944e1b6b1acbb19081b16fe35ee422",
+    "../kitting_sim.py": "ec8e016dbc77bf648a02f25823c8885b1b6b0a3f59404616804035518164813e",
+    "../locomotion/aisle.py": "a43c4eef8b45bd9b983ab0e5e3d039bd1393d39be5c1f4ddc8eca670dc7b5267",
+    "../physics/industrial_cell.py": "5641800ae0ce815cbd09ad522c32b3e610e8c77f811e5ff19eb52e9120677fc8",
+    "../locomotion/walk_weights.npz": "f052bb4bdea16506c3f9a02e17ec28b3a5eecf72cd9f75907bec586741f14eb0",
+    "wrist_mount.py": "96b7333f65e148ce0dc356e9106d187f533902c2710f75b1d590ca56bcecb5d5"
+  },
+  "scope": "Runtime actuator parity under hidden part and robot translations with fixed camera/encoder/IMU inputs. Work-order release still requires visual confirmation."
+}

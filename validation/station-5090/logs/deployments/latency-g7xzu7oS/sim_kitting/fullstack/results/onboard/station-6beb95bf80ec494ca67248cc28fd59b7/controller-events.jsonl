@@ -1,0 +1,14 @@
+{"phase":"Initializing the GPU workcell","sim_seconds":0,"source_stream":"progress","seq":1,"kind":"phase","wall_time":1795902122.8638616}
+{"phase":"localize","sim_seconds":0.0,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":2,"kind":"phase","wall_time":1795902130.2900255}
+{"phase":"walk_to_source","sim_seconds":0.32,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":3,"kind":"phase","wall_time":1795902130.5846415}
+{"phase":"reach_pre","sim_seconds":3.18,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":4,"kind":"phase","wall_time":1795902134.2526824}
+{"phase":"enter","sim_seconds":4.64,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":5,"kind":"phase","wall_time":1795902135.812214}
+{"phase":"reach","sim_seconds":7.64,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":6,"kind":"phase","wall_time":1795902138.945757}
+{"phase":"close","sim_seconds":9.3,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":7,"kind":"phase","wall_time":1795902140.4346561}
+{"phase":"lift","sim_seconds":10.56,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":8,"kind":"phase","wall_time":1795902142.0645561}
+{"phase":"extract","sim_seconds":11.58,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":9,"kind":"phase","wall_time":1795902143.5372493}
+{"phase":"carry","sim_seconds":14.92,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":10,"kind":"phase","wall_time":1795902148.180525}
+{"phase":"orient_payload","sim_seconds":34.399,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":11,"kind":"phase","wall_time":1795902178.5143855}
+{"phase":"preinsert","sim_seconds":37.361,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":12,"kind":"phase","wall_time":1795902183.798561}
+{"phase":"insert","sim_seconds":39.021,"source":2,"destination":2,"status":"running","source_stream":"progress","seq":13,"kind":"phase","wall_time":1795902186.886918}
+{"phase":"sensor_execution_timeout","sim_seconds":120.001,"source":2,"destination":2,"status":"operator_required","source_stream":"progress","seq":14,"kind":"phase","wall_time":1795902291.596297}

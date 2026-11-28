@@ -1,0 +1,2196 @@
+{
+  "id": "seating-f-narrow-83018-head-rgbd-s09",
+  "stage_start_seconds": {
+    "carry": 15.199627876281738,
+    "orient_payload": 20.65923309326172,
+    "preinsert": 23.6190185546875,
+    "insert": 25.278898239135742,
+    "lower": 28.93863296508789,
+    "open": 29.958559036254883
+  },
+  "open_s": 29.958559036254883,
+  "rows": [
+    {
+      "t": 15.199628,
+      "dt_open": -14.759,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00115.png",
+      "near_seat": {
+        "time": 15.199628,
+        "method": null
+      },
+      "grip_distance_mm": 22.17,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1751.34,
+        -419.22,
+        42.43
+      ],
+      "part_angle_deg": 89.88,
+      "hand_from_seat_mm": [
+        -1759.92,
+        -425.64,
+        61.84
+      ]
+    },
+    {
+      "t": 15.339618,
+      "dt_open": -14.619,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00116.png",
+      "near_seat": {
+        "time": 15.339618,
+        "method": null
+      },
+      "grip_distance_mm": 21.79,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1707.35,
+        -368.86,
+        83.49
+      ],
+      "part_angle_deg": 89.84,
+      "hand_from_seat_mm": [
+        -1714.84,
+        -375.83,
+        102.72
+      ]
+    },
+    {
+      "t": 15.479608,
+      "dt_open": -14.479,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00117.png",
+      "near_seat": {
+        "time": 15.479608,
+        "method": null
+      },
+      "grip_distance_mm": 21.91,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1694.92,
+        -354.88,
+        67.5
+      ],
+      "part_angle_deg": 91.65,
+      "hand_from_seat_mm": [
+        -1702.35,
+        -362.99,
+        86.45
+      ]
+    },
+    {
+      "t": 15.619597,
+      "dt_open": -14.339,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00118.png",
+      "near_seat": {
+        "time": 15.619597,
+        "method": null
+      },
+      "grip_distance_mm": 21.49,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1693.6,
+        -332.83,
+        45.07
+      ],
+      "part_angle_deg": 92.34,
+      "hand_from_seat_mm": [
+        -1701.65,
+        -340.81,
+        63.32
+      ]
+    },
+    {
+      "t": 15.759587,
+      "dt_open": -14.199,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00119.png",
+      "near_seat": {
+        "time": 15.759587,
+        "method": null
+      },
+      "grip_distance_mm": 21.74,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1670.18,
+        -312.57,
+        63.47
+      ],
+      "part_angle_deg": 89.87,
+      "hand_from_seat_mm": [
+        -1678.49,
+        -320.46,
+        81.94
+      ]
+    },
+    {
+      "t": 15.899577,
+      "dt_open": -14.059,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00120.png",
+      "near_seat": {
+        "time": 15.899577,
+        "method": null
+      },
+      "grip_distance_mm": 21.56,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1614.93,
+        -297.35,
+        75.23
+      ],
+      "part_angle_deg": 88.77,
+      "hand_from_seat_mm": [
+        -1621.64,
+        -305.28,
+        94.13
+      ]
+    },
+    {
+      "t": 16.039568,
+      "dt_open": -13.919,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00121.png",
+      "near_seat": {
+        "time": 16.039568,
+        "method": null
+      },
+      "grip_distance_mm": 21.34,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1524.42,
+        -278.19,
+        89.1
+      ],
+      "part_angle_deg": 85.08,
+      "hand_from_seat_mm": [
+        -1529.3,
+        -285.13,
+        108.69
+      ]
+    },
+    {
+      "t": 16.179558,
+      "dt_open": -13.779,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00122.png",
+      "near_seat": {
+        "time": 16.179558,
+        "method": null
+      },
+      "grip_distance_mm": 21.77,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1462.87,
+        -272.08,
+        96.56
+      ],
+      "part_angle_deg": 85.51,
+      "hand_from_seat_mm": [
+        -1467.35,
+        -280.11,
+        116.29
+      ]
+    },
+    {
+      "t": 16.319548,
+      "dt_open": -13.639,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00123.png",
+      "near_seat": {
+        "time": 16.319548,
+        "method": null
+      },
+      "grip_distance_mm": 21.69,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1421.25,
+        -278.03,
+        87.53
+      ],
+      "part_angle_deg": 86.27,
+      "hand_from_seat_mm": [
+        -1424.83,
+        -286.69,
+        107.08
+      ]
+    },
+    {
+      "t": 16.459538,
+      "dt_open": -13.499,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00124.png",
+      "near_seat": {
+        "time": 16.459538,
+        "method": null
+      },
+      "grip_distance_mm": 21.7,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1391.51,
+        -289.17,
+        66.04
+      ],
+      "part_angle_deg": 88.2,
+      "hand_from_seat_mm": [
+        -1395.45,
+        -298.46,
+        85.25
+      ]
+    },
+    {
+      "t": 16.599527,
+      "dt_open": -13.359,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00125.png",
+      "near_seat": {
+        "time": 16.599527,
+        "method": null
+      },
+      "grip_distance_mm": 21.54,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1330.24,
+        -296.74,
+        49.45
+      ],
+      "part_angle_deg": 87.11,
+      "hand_from_seat_mm": [
+        -1332.54,
+        -305.49,
+        69.0
+      ]
+    },
+    {
+      "t": 16.739517,
+      "dt_open": -13.219,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00126.png",
+      "near_seat": {
+        "time": 16.739517,
+        "method": null
+      },
+      "grip_distance_mm": 21.69,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1265.2,
+        -288.2,
+        60.75
+      ],
+      "part_angle_deg": 87.72,
+      "hand_from_seat_mm": [
+        -1267.08,
+        -297.6,
+        80.21
+      ]
+    },
+    {
+      "t": 16.879507,
+      "dt_open": -13.079,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00127.png",
+      "near_seat": {
+        "time": 16.879507,
+        "method": null
+      },
+      "grip_distance_mm": 21.82,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1233.78,
+        -288.86,
+        81.76
+      ],
+      "part_angle_deg": 86.86,
+      "hand_from_seat_mm": [
+        -1235.84,
+        -298.18,
+        101.38
+      ]
+    },
+    {
+      "t": 17.019497,
+      "dt_open": -12.939,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00128.png",
+      "near_seat": {
+        "time": 17.019497,
+        "method": null
+      },
+      "grip_distance_mm": 21.89,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1205.21,
+        -288.24,
+        87.14
+      ],
+      "part_angle_deg": 87.09,
+      "hand_from_seat_mm": [
+        -1206.61,
+        -297.65,
+        106.85
+      ]
+    },
+    {
+      "t": 17.159487,
+      "dt_open": -12.799,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00129.png",
+      "near_seat": {
+        "time": 17.159487,
+        "method": null
+      },
+      "grip_distance_mm": 21.66,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1189.98,
+        -294.29,
+        86.35
+      ],
+      "part_angle_deg": 87.97,
+      "hand_from_seat_mm": [
+        -1190.15,
+        -303.5,
+        105.96
+      ]
+    },
+    {
+      "t": 17.299477,
+      "dt_open": -12.659,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00130.png",
+      "near_seat": {
+        "time": 17.299477,
+        "method": null
+      },
+      "grip_distance_mm": 21.67,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1187.96,
+        -317.35,
+        70.61
+      ],
+      "part_angle_deg": 90.02,
+      "hand_from_seat_mm": [
+        -1188.0,
+        -326.98,
+        90.03
+      ]
+    },
+    {
+      "t": 17.439466,
+      "dt_open": -12.519,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00131.png",
+      "near_seat": {
+        "time": 17.439466,
+        "method": null
+      },
+      "grip_distance_mm": 21.87,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1182.15,
+        -338.2,
+        69.98
+      ],
+      "part_angle_deg": 89.0,
+      "hand_from_seat_mm": [
+        -1181.63,
+        -347.6,
+        89.72
+      ]
+    },
+    {
+      "t": 17.579456,
+      "dt_open": -12.379,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00132.png",
+      "near_seat": {
+        "time": 17.579456,
+        "method": null
+      },
+      "grip_distance_mm": 21.92,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1146.87,
+        -344.09,
+        69.78
+      ],
+      "part_angle_deg": 90.1,
+      "hand_from_seat_mm": [
+        -1145.22,
+        -353.5,
+        89.51
+      ]
+    },
+    {
+      "t": 17.719446,
+      "dt_open": -12.239,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00133.png",
+      "near_seat": {
+        "time": 17.719446,
+        "method": null
+      },
+      "grip_distance_mm": 22.09,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1094.16,
+        -332.34,
+        63.45
+      ],
+      "part_angle_deg": 92.19,
+      "hand_from_seat_mm": [
+        -1092.98,
+        -342.66,
+        82.94
+      ]
+    },
+    {
+      "t": 17.859436,
+      "dt_open": -12.099,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00134.png",
+      "near_seat": {
+        "time": 17.859436,
+        "method": null
+      },
+      "grip_distance_mm": 21.79,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -1047.49,
+        -306.76,
+        73.62
+      ],
+      "part_angle_deg": 90.56,
+      "hand_from_seat_mm": [
+        -1046.98,
+        -316.2,
+        93.26
+      ]
+    },
+    {
+      "t": 17.999426,
+      "dt_open": -11.959,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00135.png",
+      "near_seat": {
+        "time": 17.999426,
+        "method": null
+      },
+      "grip_distance_mm": 21.89,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -997.77,
+        -270.58,
+        82.65
+      ],
+      "part_angle_deg": 90.97,
+      "hand_from_seat_mm": [
+        -996.98,
+        -279.93,
+        102.43
+      ]
+    },
+    {
+      "t": 18.139416,
+      "dt_open": -11.819,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00136.png",
+      "near_seat": {
+        "time": 18.139416,
+        "method": null
+      },
+      "grip_distance_mm": 22.1,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -946.66,
+        -245.65,
+        95.06
+      ],
+      "part_angle_deg": 91.36,
+      "hand_from_seat_mm": [
+        -944.68,
+        -254.94,
+        115.02
+      ]
+    },
+    {
+      "t": 18.279406,
+      "dt_open": -11.679,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00137.png",
+      "near_seat": {
+        "time": 18.279406,
+        "method": null
+      },
+      "grip_distance_mm": 21.91,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -900.62,
+        -220.75,
+        65.85
+      ],
+      "part_angle_deg": 94.16,
+      "hand_from_seat_mm": [
+        -897.87,
+        -229.85,
+        85.59
+      ]
+    },
+    {
+      "t": 18.419395,
+      "dt_open": -11.539,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00138.png",
+      "near_seat": {
+        "time": 18.419395,
+        "method": null
+      },
+      "grip_distance_mm": 22.17,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -856.8,
+        -187.67,
+        84.15
+      ],
+      "part_angle_deg": 95.14,
+      "hand_from_seat_mm": [
+        -851.57,
+        -195.41,
+        104.26
+      ]
+    },
+    {
+      "t": 18.559385,
+      "dt_open": -11.399,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00139.png",
+      "near_seat": {
+        "time": 18.559385,
+        "method": null
+      },
+      "grip_distance_mm": 21.94,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -843.44,
+        -180.17,
+        105.97
+      ],
+      "part_angle_deg": 93.26,
+      "hand_from_seat_mm": [
+        -839.19,
+        -186.99,
+        126.38
+      ]
+    },
+    {
+      "t": 18.699375,
+      "dt_open": -11.259,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00140.png",
+      "near_seat": {
+        "time": 18.699375,
+        "method": null
+      },
+      "grip_distance_mm": 21.88,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -842.53,
+        -183.99,
+        93.01
+      ],
+      "part_angle_deg": 95.4,
+      "hand_from_seat_mm": [
+        -838.19,
+        -191.5,
+        113.1
+      ]
+    },
+    {
+      "t": 18.839365,
+      "dt_open": -11.119,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00141.png",
+      "near_seat": {
+        "time": 18.839365,
+        "method": null
+      },
+      "grip_distance_mm": 22.14,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -822.97,
+        -200.89,
+        71.48
+      ],
+      "part_angle_deg": 100.61,
+      "hand_from_seat_mm": [
+        -817.57,
+        -210.24,
+        90.81
+      ]
+    },
+    {
+      "t": 18.979355,
+      "dt_open": -10.979,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00142.png",
+      "near_seat": {
+        "time": 18.979355,
+        "method": null
+      },
+      "grip_distance_mm": 22.06,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -810.54,
+        -197.42,
+        65.32
+      ],
+      "part_angle_deg": 100.88,
+      "hand_from_seat_mm": [
+        -806.08,
+        -206.83,
+        84.77
+      ]
+    },
+    {
+      "t": 19.119345,
+      "dt_open": -10.839,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00143.png",
+      "near_seat": {
+        "time": 19.119345,
+        "method": null
+      },
+      "grip_distance_mm": 21.85,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -776.5,
+        -171.69,
+        75.32
+      ],
+      "part_angle_deg": 101.17,
+      "hand_from_seat_mm": [
+        -771.93,
+        -180.2,
+        94.92
+      ]
+    },
+    {
+      "t": 19.259335,
+      "dt_open": -10.699,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00144.png",
+      "near_seat": {
+        "time": 19.259335,
+        "method": null
+      },
+      "grip_distance_mm": 22.18,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -740.26,
+        -117.58,
+        83.74
+      ],
+      "part_angle_deg": 100.1,
+      "hand_from_seat_mm": [
+        -735.15,
+        -125.5,
+        103.82
+      ]
+    },
+    {
+      "t": 19.399324,
+      "dt_open": -10.559,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00145.png",
+      "near_seat": {
+        "time": 19.399324,
+        "method": null
+      },
+      "grip_distance_mm": 22.15,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -709.74,
+        -79.81,
+        87.21
+      ],
+      "part_angle_deg": 99.71,
+      "hand_from_seat_mm": [
+        -704.39,
+        -87.25,
+        107.37
+      ]
+    },
+    {
+      "t": 19.539314,
+      "dt_open": -10.419,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00146.png",
+      "near_seat": {
+        "time": 19.539314,
+        "method": null
+      },
+      "grip_distance_mm": 22.02,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -674.26,
+        -66.5,
+        72.59
+      ],
+      "part_angle_deg": 100.96,
+      "hand_from_seat_mm": [
+        -669.01,
+        -74.43,
+        92.44
+      ]
+    },
+    {
+      "t": 19.679304,
+      "dt_open": -10.279,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00147.png",
+      "near_seat": {
+        "time": 19.679304,
+        "method": null
+      },
+      "grip_distance_mm": 22.11,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -632.03,
+        -57.56,
+        52.04
+      ],
+      "part_angle_deg": 105.21,
+      "hand_from_seat_mm": [
+        -625.75,
+        -66.6,
+        71.21
+      ]
+    },
+    {
+      "t": 19.819294,
+      "dt_open": -10.139,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00148.png",
+      "near_seat": {
+        "time": 19.819294,
+        "method": null
+      },
+      "grip_distance_mm": 22.11,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -605.03,
+        -33.91,
+        58.8
+      ],
+      "part_angle_deg": 105.4,
+      "hand_from_seat_mm": [
+        -599.39,
+        -42.87,
+        78.2
+      ]
+    },
+    {
+      "t": 19.959284,
+      "dt_open": -9.999,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00149.png",
+      "near_seat": {
+        "time": 19.959284,
+        "method": null
+      },
+      "grip_distance_mm": 22.2,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -566.19,
+        17.1,
+        73.3
+      ],
+      "part_angle_deg": 104.02,
+      "hand_from_seat_mm": [
+        -559.94,
+        9.01,
+        93.0
+      ]
+    },
+    {
+      "t": 20.099274,
+      "dt_open": -9.859,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00150.png",
+      "near_seat": {
+        "time": 20.099274,
+        "method": null
+      },
+      "grip_distance_mm": 22.28,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -534.63,
+        61.27,
+        82.81
+      ],
+      "part_angle_deg": 103.05,
+      "hand_from_seat_mm": [
+        -528.38,
+        53.8,
+        102.85
+      ]
+    },
+    {
+      "t": 20.239264,
+      "dt_open": -9.719,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00151.png",
+      "near_seat": {
+        "time": 20.239264,
+        "method": null
+      },
+      "grip_distance_mm": 22.29,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -508.22,
+        74.12,
+        80.62
+      ],
+      "part_angle_deg": 102.62,
+      "hand_from_seat_mm": [
+        -501.51,
+        66.96,
+        100.64
+      ]
+    },
+    {
+      "t": 20.379253,
+      "dt_open": -9.579,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00152.png",
+      "near_seat": {
+        "time": 20.379253,
+        "method": null
+      },
+      "grip_distance_mm": 22.33,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -481.32,
+        65.28,
+        61.17
+      ],
+      "part_angle_deg": 104.98,
+      "hand_from_seat_mm": [
+        -474.08,
+        57.23,
+        80.7
+      ]
+    },
+    {
+      "t": 20.519243,
+      "dt_open": -9.439,
+      "phase": "carry",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00153.png",
+      "near_seat": {
+        "time": 20.519243,
+        "method": null
+      },
+      "grip_distance_mm": 22.22,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -455.18,
+        58.69,
+        47.03
+      ],
+      "part_angle_deg": 107.08,
+      "hand_from_seat_mm": [
+        -448.05,
+        49.96,
+        66.19
+      ]
+    },
+    {
+      "t": 20.659233,
+      "dt_open": -9.299,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00154.png",
+      "near_seat": {
+        "time": 20.659233,
+        "method": null
+      },
+      "grip_distance_mm": 22.38,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -435.01,
+        74.32,
+        53.78
+      ],
+      "part_angle_deg": 107.41,
+      "hand_from_seat_mm": [
+        -428.06,
+        65.43,
+        73.1
+      ]
+    },
+    {
+      "t": 20.799223,
+      "dt_open": -9.159,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00155.png",
+      "near_seat": {
+        "time": 20.799223,
+        "method": null
+      },
+      "grip_distance_mm": 22.34,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -413.68,
+        109.4,
+        58.86
+      ],
+      "part_angle_deg": 104.34,
+      "hand_from_seat_mm": [
+        -406.73,
+        101.75,
+        78.67
+      ]
+    },
+    {
+      "t": 20.939213,
+      "dt_open": -9.019,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00156.png",
+      "near_seat": {
+        "time": 20.939213,
+        "method": null
+      },
+      "grip_distance_mm": 22.37,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -396.76,
+        124.93,
+        68.11
+      ],
+      "part_angle_deg": 99.49,
+      "hand_from_seat_mm": [
+        -390.06,
+        118.88,
+        88.58
+      ]
+    },
+    {
+      "t": 21.079203,
+      "dt_open": -8.879,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00157.png",
+      "near_seat": {
+        "time": 21.079203,
+        "method": null
+      },
+      "grip_distance_mm": 22.49,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -379.03,
+        110.17,
+        58.73
+      ],
+      "part_angle_deg": 96.37,
+      "hand_from_seat_mm": [
+        -372.62,
+        104.71,
+        79.59
+      ]
+    },
+    {
+      "t": 21.219193,
+      "dt_open": -8.739,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00158.png",
+      "near_seat": {
+        "time": 21.219193,
+        "method": null
+      },
+      "grip_distance_mm": 22.46,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -356.3,
+        67.98,
+        29.92
+      ],
+      "part_angle_deg": 94.76,
+      "hand_from_seat_mm": [
+        -351.0,
+        61.69,
+        50.82
+      ]
+    },
+    {
+      "t": 21.359182,
+      "dt_open": -8.599,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [
+        441
+      ],
+      "gate": "unknown",
+      "image": "head-00159.png",
+      "near_seat": {
+        "time": 21.359182,
+        "method": null
+      },
+      "grip_distance_mm": 22.38,
+      "valid_prints": [
+        441
+      ],
+      "part_from_seat_mm": [
+        -344.31,
+        41.2,
+        20.42
+      ],
+      "part_angle_deg": 89.94,
+      "hand_from_seat_mm": [
+        -338.67,
+        36.31,
+        41.51
+      ]
+    },
+    {
+      "t": 21.499172,
+      "dt_open": -8.459,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00160.png",
+      "near_seat": {
+        "time": 21.499172,
+        "method": null
+      }
+    },
+    {
+      "t": 21.639162,
+      "dt_open": -8.319,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00161.png",
+      "near_seat": {
+        "time": 21.639162,
+        "method": null
+      }
+    },
+    {
+      "t": 21.779152,
+      "dt_open": -8.179,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00162.png",
+      "near_seat": {
+        "time": 21.779152,
+        "method": null
+      }
+    },
+    {
+      "t": 21.919142,
+      "dt_open": -8.039,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00163.png",
+      "near_seat": {
+        "time": 21.919142,
+        "method": null
+      }
+    },
+    {
+      "t": 22.059132,
+      "dt_open": -7.899,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00164.png",
+      "near_seat": {
+        "time": 22.059132,
+        "method": null
+      }
+    },
+    {
+      "t": 22.199121,
+      "dt_open": -7.759,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00165.png",
+      "near_seat": {
+        "time": 22.199121,
+        "method": null
+      }
+    },
+    {
+      "t": 22.339111,
+      "dt_open": -7.619,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00166.png",
+      "near_seat": {
+        "time": 22.339111,
+        "method": null
+      }
+    },
+    {
+      "t": 22.479101,
+      "dt_open": -7.479,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00167.png",
+      "near_seat": {
+        "time": 22.479101,
+        "method": null
+      }
+    },
+    {
+      "t": 22.619091,
+      "dt_open": -7.339,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00168.png",
+      "near_seat": {
+        "time": 22.619091,
+        "method": null
+      }
+    },
+    {
+      "t": 22.759081,
+      "dt_open": -7.199,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00169.png",
+      "near_seat": {
+        "time": 22.759081,
+        "method": null
+      }
+    },
+    {
+      "t": 22.899071,
+      "dt_open": -7.059,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00170.png",
+      "near_seat": {
+        "time": 22.899071,
+        "method": null
+      }
+    },
+    {
+      "t": 23.039061,
+      "dt_open": -6.919,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00171.png",
+      "near_seat": {
+        "time": 23.039061,
+        "method": null
+      }
+    },
+    {
+      "t": 23.17905,
+      "dt_open": -6.78,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00172.png",
+      "near_seat": {
+        "time": 23.17905,
+        "method": null
+      }
+    },
+    {
+      "t": 23.31904,
+      "dt_open": -6.64,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00173.png",
+      "near_seat": {
+        "time": 23.31904,
+        "method": null
+      }
+    },
+    {
+      "t": 23.45903,
+      "dt_open": -6.5,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00174.png",
+      "near_seat": {
+        "time": 23.45903,
+        "method": null
+      }
+    },
+    {
+      "t": 23.59902,
+      "dt_open": -6.36,
+      "phase": "orient_payload",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00175.png",
+      "near_seat": {
+        "time": 23.59902,
+        "method": null
+      }
+    },
+    {
+      "t": 23.73901,
+      "dt_open": -6.22,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00176.png",
+      "near_seat": {
+        "time": 23.73901,
+        "method": null
+      }
+    },
+    {
+      "t": 23.879,
+      "dt_open": -6.08,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00177.png",
+      "near_seat": {
+        "time": 23.879,
+        "method": null
+      }
+    },
+    {
+      "t": 24.01899,
+      "dt_open": -5.94,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00178.png",
+      "near_seat": {
+        "time": 24.01899,
+        "method": null
+      }
+    },
+    {
+      "t": 24.158979,
+      "dt_open": -5.8,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00179.png",
+      "near_seat": {
+        "time": 24.158979,
+        "method": null
+      }
+    },
+    {
+      "t": 24.298969,
+      "dt_open": -5.66,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00180.png",
+      "near_seat": {
+        "time": 24.298969,
+        "method": null
+      }
+    },
+    {
+      "t": 24.438959,
+      "dt_open": -5.52,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00181.png",
+      "near_seat": {
+        "time": 24.438959,
+        "method": null
+      }
+    },
+    {
+      "t": 24.578949,
+      "dt_open": -5.38,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00182.png",
+      "near_seat": {
+        "time": 24.578949,
+        "method": null
+      }
+    },
+    {
+      "t": 24.718939,
+      "dt_open": -5.24,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00183.png",
+      "near_seat": {
+        "time": 24.718939,
+        "method": null
+      }
+    },
+    {
+      "t": 24.858929,
+      "dt_open": -5.1,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00184.png",
+      "near_seat": {
+        "time": 24.858929,
+        "method": null
+      }
+    },
+    {
+      "t": 24.998919,
+      "dt_open": -4.96,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00185.png",
+      "near_seat": {
+        "time": 24.998919,
+        "method": null
+      }
+    },
+    {
+      "t": 25.138908,
+      "dt_open": -4.82,
+      "phase": "preinsert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00186.png",
+      "near_seat": {
+        "time": 25.138908,
+        "method": null
+      }
+    },
+    {
+      "t": 25.278898,
+      "dt_open": -4.68,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00187.png",
+      "near_seat": {
+        "time": 25.278898,
+        "method": null
+      }
+    },
+    {
+      "t": 25.418888,
+      "dt_open": -4.54,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00188.png",
+      "near_seat": {
+        "time": 25.418888,
+        "method": null
+      }
+    },
+    {
+      "t": 25.558878,
+      "dt_open": -4.4,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00189.png",
+      "near_seat": {
+        "time": 25.558878,
+        "method": null
+      }
+    },
+    {
+      "t": 25.698868,
+      "dt_open": -4.26,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00190.png",
+      "near_seat": {
+        "time": 25.698868,
+        "method": null
+      }
+    },
+    {
+      "t": 25.838858,
+      "dt_open": -4.12,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00191.png",
+      "near_seat": {
+        "time": 25.838858,
+        "method": null
+      }
+    },
+    {
+      "t": 25.978848,
+      "dt_open": -3.98,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00192.png",
+      "near_seat": {
+        "time": 25.978848,
+        "method": null
+      }
+    },
+    {
+      "t": 26.118837,
+      "dt_open": -3.84,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00193.png",
+      "near_seat": {
+        "time": 26.118837,
+        "method": null
+      }
+    },
+    {
+      "t": 26.258827,
+      "dt_open": -3.7,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00194.png",
+      "near_seat": {
+        "time": 26.258827,
+        "method": null
+      }
+    },
+    {
+      "t": 26.398817,
+      "dt_open": -3.56,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00195.png",
+      "near_seat": {
+        "time": 26.398817,
+        "method": null
+      }
+    },
+    {
+      "t": 26.538807,
+      "dt_open": -3.42,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00196.png",
+      "near_seat": {
+        "time": 26.538807,
+        "method": null
+      }
+    },
+    {
+      "t": 26.678797,
+      "dt_open": -3.28,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00197.png",
+      "near_seat": {
+        "time": 26.678797,
+        "method": null
+      }
+    },
+    {
+      "t": 26.818787,
+      "dt_open": -3.14,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00198.png",
+      "near_seat": {
+        "time": 26.818787,
+        "method": null
+      }
+    },
+    {
+      "t": 26.958776,
+      "dt_open": -3.0,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00199.png",
+      "near_seat": {
+        "time": 26.958776,
+        "method": null
+      }
+    },
+    {
+      "t": 27.098766,
+      "dt_open": -2.86,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00200.png",
+      "near_seat": {
+        "time": 27.098766,
+        "method": null
+      }
+    },
+    {
+      "t": 27.238756,
+      "dt_open": -2.72,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00201.png",
+      "near_seat": {
+        "time": 27.238756,
+        "method": null
+      }
+    },
+    {
+      "t": 27.378746,
+      "dt_open": -2.58,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00202.png",
+      "near_seat": {
+        "time": 27.378746,
+        "method": null
+      }
+    },
+    {
+      "t": 27.518736,
+      "dt_open": -2.44,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00203.png",
+      "near_seat": {
+        "time": 27.518736,
+        "method": null
+      }
+    },
+    {
+      "t": 27.658726,
+      "dt_open": -2.3,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00204.png",
+      "near_seat": {
+        "time": 27.658726,
+        "method": null
+      }
+    },
+    {
+      "t": 27.798716,
+      "dt_open": -2.16,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00205.png",
+      "near_seat": {
+        "time": 27.798716,
+        "method": null
+      }
+    },
+    {
+      "t": 27.938705,
+      "dt_open": -2.02,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00206.png",
+      "near_seat": {
+        "time": 27.938705,
+        "method": null
+      }
+    },
+    {
+      "t": 28.078695,
+      "dt_open": -1.88,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00207.png",
+      "near_seat": {
+        "time": 28.078695,
+        "method": null
+      }
+    },
+    {
+      "t": 28.218685,
+      "dt_open": -1.74,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00208.png",
+      "near_seat": {
+        "time": 28.218685,
+        "method": null
+      }
+    },
+    {
+      "t": 28.358675,
+      "dt_open": -1.6,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00209.png",
+      "near_seat": {
+        "time": 28.358675,
+        "method": null
+      }
+    },
+    {
+      "t": 28.498665,
+      "dt_open": -1.46,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00210.png",
+      "near_seat": {
+        "time": 28.498665,
+        "method": null
+      }
+    },
+    {
+      "t": 28.638655,
+      "dt_open": -1.32,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00211.png",
+      "near_seat": {
+        "time": 28.638655,
+        "method": null
+      }
+    },
+    {
+      "t": 28.778645,
+      "dt_open": -1.18,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00212.png",
+      "near_seat": {
+        "time": 28.778645,
+        "method": null
+      }
+    },
+    {
+      "t": 28.918634,
+      "dt_open": -1.04,
+      "phase": "insert",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00213.png",
+      "near_seat": {
+        "time": 28.918634,
+        "method": null
+      }
+    },
+    {
+      "t": 29.058624,
+      "dt_open": -0.9,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00214.png",
+      "near_seat": {
+        "time": 29.058624,
+        "method": null
+      }
+    },
+    {
+      "t": 29.198614,
+      "dt_open": -0.76,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00215.png",
+      "near_seat": {
+        "time": 29.198614,
+        "method": null
+      }
+    },
+    {
+      "t": 29.338604,
+      "dt_open": -0.62,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00216.png",
+      "near_seat": {
+        "time": 29.338604,
+        "method": null
+      }
+    },
+    {
+      "t": 29.478594,
+      "dt_open": -0.48,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00217.png",
+      "near_seat": {
+        "time": 29.478594,
+        "method": null
+      }
+    },
+    {
+      "t": 29.618584,
+      "dt_open": -0.34,
+      "phase": "lower",
+      "survey": false,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00218.png",
+      "near_seat": {
+        "time": 29.618584,
+        "method": null
+      }
+    },
+    {
+      "t": 29.758574,
+      "dt_open": -0.2,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00219.png",
+      "near_seat": {
+        "time": 29.758574,
+        "method": null
+      }
+    },
+    {
+      "t": 29.898563,
+      "dt_open": -0.06,
+      "phase": "lower",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00220.png",
+      "near_seat": {
+        "time": 29.898563,
+        "method": null
+      }
+    },
+    {
+      "t": 30.038553,
+      "dt_open": 0.08,
+      "phase": "open",
+      "survey": false,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00221.png",
+      "near_seat": {
+        "time": 30.038553,
+        "method": null
+      }
+    },
+    {
+      "t": 30.178543,
+      "dt_open": 0.22,
+      "phase": "open",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00222.png",
+      "near_seat": {
+        "time": 30.178543,
+        "method": null
+      }
+    },
+    {
+      "t": 30.318533,
+      "dt_open": 0.36,
+      "phase": "open",
+      "survey": true,
+      "printed_ids": [],
+      "gate": "unknown",
+      "image": "head-00223.png",
+      "near_seat": {
+        "time": 30.318533,
+        "method": null
+      }
+    }
+  ]
+}

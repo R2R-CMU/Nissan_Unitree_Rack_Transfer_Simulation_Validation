@@ -1,0 +1,2329 @@
+{
+  "workcell": "industrial",
+  "purpose": "Independent stress experiment for the common proxy grasp flange. All settings are hypotheses about materials; Nissan geometry and coefficients are unavailable.",
+  "configurations": 36,
+  "n": 180,
+  "passed": 97,
+  "nominal_part_masses_kg": {
+    "air_duct": 0.095,
+    "a_pillar_trim": 0.076,
+    "sill_trim": 0.089
+  },
+  "cells": [
+    {
+      "part": "air_duct",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.35,
+      "passed": 1,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2265.22,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1619.72,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 295.71,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 21.076,
+          "faults": [
+            "grasp_not_secure",
+            "in_hand_pose_missing"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 304.79,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 21.076,
+          "faults": [
+            "grasp_not_secure",
+            "in_hand_pose_missing"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.74,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.65,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.56,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.56,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.96,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.7,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.08,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.75,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.71,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.68,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.71,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.52,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.35,
+      "passed": 1,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2267.14,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1636.54,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.83,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 296.71,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 21.076,
+          "faults": [
+            "grasp_not_secure",
+            "in_hand_pose_missing"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1610.54,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.26,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.2,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.19,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.02,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.15,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.3,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.22,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.53,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.29,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.17,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.61,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.35,
+      "passed": 2,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2268.81,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1640.26,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 12.676,
+          "faults": [
+            "grasp_not_secure",
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 23.34,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 293.53,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 21.076,
+          "faults": [
+            "grasp_not_secure",
+            "in_hand_pose_missing"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 23.3,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.01,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.76,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.92,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.22,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.77,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 0.75,
+      "sliding_friction": 1.7,
+      "passed": 2,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "completed",
+          "error_mm": 59.76,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 72.82,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 22.312,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 49.22,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 74.31,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 22.312,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 42.71,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.35,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2325.49,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.54,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1701.03,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.572,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2024.25,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.604,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2299.25,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.636,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1680.92,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.644,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.8,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 959.27,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.116,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 911.87,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.016,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 101.86,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.152,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 100.55,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.14,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 904.66,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.012,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "air_duct",
+      "mass_kg": 2.0,
+      "sliding_friction": 1.7,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 3870965407,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 916.14,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 23.412,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        },
+        {
+          "seed": 4180071033,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 177.26,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.948,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3237654244,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 176.59,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.944,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 957408822,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 176.03,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.944,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 600436037,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 915.42,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 23.412,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.35,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.44,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.84,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.92,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.17,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 10.41,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.85,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.97,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.59,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.86,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.0,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.74,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.11,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.84,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.04,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.03,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.35,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.42,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.76,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.1,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.74,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 33.576,
+          "faults": [
+            "grasp_not_secure"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.74,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.86,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.85,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.69,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.22,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.88,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.88,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.23,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.65,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 14.07,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 13.41,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.35,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 94.12,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.988,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 94.92,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.988,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 96.77,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.964,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 361.27,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.988,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 97.45,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.968,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.8,
+      "passed": 4,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 184.88,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.228,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 4.35,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1160886999,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 5.27,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 1423197447,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 5.2,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        },
+        {
+          "seed": 342863939,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 4.65,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 27.212,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 1.7,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 886.18,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.516,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 779.41,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.5,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 783.49,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.5,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 904.62,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.504,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 782.14,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 16.508,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.35,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2337.59,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.864,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1722.22,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.788,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2006.42,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.772,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2309.54,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.804,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1713.94,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.764,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.8,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 927.18,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 14.94,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 964.62,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 14.86,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 922.65,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 14.984,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 921.04,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.04,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 972.6,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 14.684,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 1.7,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 1776104816,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 78.74,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 17.732,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 2701918399,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 75.84,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 19.008,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 1160886999,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 73.63,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 17.82,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 1423197447,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 77.21,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 18.14,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 342863939,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 77.71,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 18.492,
+          "faults": [
+            "fixture_collision"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.35,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.6,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.56,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.55,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.6,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.49,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 0.8,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.73,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.05,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.75,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.49,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.12,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.08,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.85,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.15,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 16.56,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 17.88,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 17.37,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.35,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.81,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.85,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.96,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.99,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 15.91,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.052,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 0.8,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 969.18,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.076,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 971.61,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.084,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 973.6,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.072,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 968.69,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.06,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 966.88,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.088,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.3,
+      "sliding_friction": 1.7,
+      "passed": 5,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 4.92,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 29.692,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 5.84,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 28.872,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 6.26,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 29.692,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 5.66,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 29.692,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 6.41,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 29.692,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.35,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 923.23,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 18.64,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1170.58,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.82,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 166.03,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 20.796,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1292.43,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.0,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 237.27,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 21.3,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 0.8,
+      "passed": 3,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 11.43,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 12.93,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 98.0,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 20.116,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 67.68,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 25.612,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 18.66,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 0.75,
+      "sliding_friction": 1.7,
+      "passed": 4,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1076.72,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 26.712,
+          "faults": [
+            "misplaced_or_missing_part"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 24.5,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        },
+        {
+          "seed": 3739260528,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 24.5,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        },
+        {
+          "seed": 1761043367,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 32.48,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        },
+        {
+          "seed": 3791374975,
+          "passed": true,
+          "status": "completed",
+          "error_mm": 21.56,
+          "drops": 0,
+          "operator_requests": 0,
+          "cycle_s": 30.512,
+          "faults": []
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.35,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2345.17,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.808,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1718.34,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.736,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2037.43,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.792,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 2336.82,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.748,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1710.8,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 7.728,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 0.8,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 981.72,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.612,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 1004.18,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.612,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 982.39,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.616,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 991.84,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.532,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 983.48,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 15.832,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "mass_kg": 2.0,
+      "sliding_friction": 1.7,
+      "passed": 0,
+      "n": 5,
+      "trials": [
+        {
+          "seed": 2914746639,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 166.91,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 18.364,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 1794578254,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 104.86,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 19.264,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 3739260528,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 88.99,
+          "drops": 0,
+          "operator_requests": 1,
+          "cycle_s": 18.556,
+          "faults": [
+            "fixture_collision"
+          ]
+        },
+        {
+          "seed": 1761043367,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 970.41,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.0,
+          "faults": [
+            "lost_grasp"
+          ]
+        },
+        {
+          "seed": 3791374975,
+          "passed": false,
+          "status": "needs_operator",
+          "error_mm": 897.06,
+          "drops": 1,
+          "operator_requests": 1,
+          "cycle_s": 17.648,
+          "faults": [
+            "lost_grasp"
+          ]
+        }
+      ]
+    }
+  ]
+}

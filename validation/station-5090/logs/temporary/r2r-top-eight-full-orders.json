@@ -1,0 +1,425 @@
+{
+  "scope": "Eight predeclared fresh full-source top-pocket work orders across three engineering configurations. The individual work orders are not 8 independent factory trials; some starts are deliberately matched.",
+  "rollup": {
+    "requested": 8,
+    "attempted": 8,
+    "accepted": 0,
+    "completed_without_help": 0,
+    "drops": 3,
+    "operator_interventions": 8
+  },
+  "terminations": {
+    "load_observation_missing": 6,
+    "imu_tilt_limit": 1,
+    "source_observation_missing": 1
+  },
+  "all_replays_match": true,
+  "cases": [
+    {
+      "run_id": "top-look-aa-2544821232-head-rgbd-s02",
+      "profile": "head-rgbd",
+      "cohort": "top-look-aa",
+      "seed": 2544821232,
+      "sim_seconds": 15.76,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 0,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.682,
+          "p95": 16.759,
+          "samples": 789
+        }
+      },
+      "source": 2,
+      "destination": 2,
+      "phase_at_failure": [
+        {
+          "t": 15.76,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 21
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 789,
+      "replayed_exposures": 135,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 394,
+      "trajectory_sha256": "eecd73679d20537aed21e63006e3de3f542a7149794382537d83940693334eef",
+      "frames_elapsed_through": 15.759587287902832,
+      "ui": "/onboard?trial=top-look-aa-2544821232-head-rgbd-s02"
+    },
+    {
+      "run_id": "top-look-aa-4187464910-head-rgbd-s02",
+      "profile": "head-rgbd",
+      "cohort": "top-look-aa",
+      "seed": 4187464910,
+      "sim_seconds": 15.7,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 1,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.786,
+          "p95": 20.595,
+          "samples": 786
+        }
+      },
+      "source": 2,
+      "destination": 2,
+      "phase_at_failure": [
+        {
+          "t": 15.7,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 21
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 786,
+      "replayed_exposures": 134,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 392,
+      "trajectory_sha256": "cdc537c04424e96a720903d7d89a245dabc88c9d1123b64e02de8b22046024ef",
+      "frames_elapsed_through": 15.699591636657715,
+      "ui": "/onboard?trial=top-look-aa-4187464910-head-rgbd-s02"
+    },
+    {
+      "run_id": "top-look-aa-4187464910-head-wrist-rgbd-s02",
+      "profile": "head-wrist-rgbd",
+      "cohort": "top-look-aa",
+      "seed": 4187464910,
+      "sim_seconds": 46.744,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 1,
+      "operator_interventions": 1,
+      "stop": "imu_tilt_limit",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 8.291,
+          "p95": 19.713,
+          "samples": 2338
+        }
+      },
+      "source": 2,
+      "destination": 2,
+      "phase_at_failure": [
+        {
+          "t": 45.824,
+          "phase": "hold_for_localization"
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 2338,
+      "replayed_exposures": 494,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 1169,
+      "trajectory_sha256": "7e4552ecb7650b9dba92f9b0669d7e33a7c84828d24ad95e35307929cd80644f",
+      "frames_elapsed_through": 46.74436950683594,
+      "ui": "/onboard?trial=top-look-aa-4187464910-head-wrist-rgbd-s02"
+    },
+    {
+      "run_id": "top-look-ac-2544821232-head-rgbd-s02",
+      "profile": "head-rgbd",
+      "cohort": "top-look-ac",
+      "seed": 2544821232,
+      "sim_seconds": 15.72,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 0,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.802,
+          "p95": 20.332,
+          "samples": 787
+        }
+      },
+      "source": 2,
+      "destination": 2,
+      "phase_at_failure": [
+        {
+          "t": 15.72,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 21
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 787,
+      "replayed_exposures": 134,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 393,
+      "trajectory_sha256": "231c9cbe8819c50003e6d32ee4abe34ba87ddc576661591adf0b657cf9f747ab",
+      "frames_elapsed_through": 15.719590187072754,
+      "ui": "/onboard?trial=top-look-ac-2544821232-head-rgbd-s02"
+    },
+    {
+      "run_id": "top-look-ac-4187464910-head-rgbd-s02",
+      "profile": "head-rgbd",
+      "cohort": "top-look-ac",
+      "seed": 4187464910,
+      "sim_seconds": 15.7,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 0,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.683,
+          "p95": 24.668,
+          "samples": 786
+        }
+      },
+      "source": 2,
+      "destination": 2,
+      "phase_at_failure": [
+        {
+          "t": 15.7,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 21
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 786,
+      "replayed_exposures": 134,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 392,
+      "trajectory_sha256": "9fcb0caa6298fc21b64325503612fc4e2f3259f71cb3ca712344e77097b927e1",
+      "frames_elapsed_through": 15.699591636657715,
+      "ui": "/onboard?trial=top-look-ac-4187464910-head-rgbd-s02"
+    },
+    {
+      "run_id": "top-receiver-ad-1059548187-head-rgb-s03",
+      "profile": "head-rgb",
+      "cohort": "top-receiver-ad",
+      "seed": 1059548187,
+      "sim_seconds": 19.239,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 1,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.758,
+          "p95": 24.635,
+          "samples": 963
+        }
+      },
+      "source": 3,
+      "destination": 3,
+      "phase_at_failure": [
+        {
+          "t": 19.239,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 21
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 963,
+      "replayed_exposures": 159,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 481,
+      "trajectory_sha256": "824781edc2bbd77ea1ef7554993f062af4cc156c63e8067f33086b7fdbfa83f7",
+      "frames_elapsed_through": 19.239336013793945,
+      "ui": "/onboard?trial=top-receiver-ad-1059548187-head-rgb-s03"
+    },
+    {
+      "run_id": "top-receiver-ad-1939906775-head-rgb-s03",
+      "profile": "head-rgb",
+      "cohort": "top-receiver-ad",
+      "seed": 1939906775,
+      "sim_seconds": 64.551,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 0,
+      "operator_interventions": 1,
+      "stop": "load_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 9.593,
+          "p95": 25.83,
+          "samples": 3228
+        }
+      },
+      "source": 3,
+      "destination": 3,
+      "phase_at_failure": [
+        {
+          "t": 64.551,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.86,
+          "distinct_exposures": 4
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 3228,
+      "replayed_exposures": 522,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 1614,
+      "trajectory_sha256": "180ea4ded80d7f8aa42db95e26e0145642d33877f3d135a8dc660a2720d744a7",
+      "frames_elapsed_through": 64.55104064941406,
+      "ui": "/onboard?trial=top-receiver-ad-1939906775-head-rgb-s03"
+    },
+    {
+      "run_id": "top-receiver-ad-1939906775-head-rgbd-s03",
+      "profile": "head-rgbd",
+      "cohort": "top-receiver-ad",
+      "seed": 1939906775,
+      "sim_seconds": 21.539,
+      "requested": 1,
+      "attempted": 1,
+      "accepted": 0,
+      "completed_without_help": 0,
+      "drops": 0,
+      "operator_interventions": 1,
+      "stop": "source_observation_missing",
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 3.522,
+          "p95": 17.058,
+          "samples": 1078
+        }
+      },
+      "source": 3,
+      "destination": 3,
+      "phase_at_failure": [
+        {
+          "t": 21.539,
+          "event": "source_observation_missing",
+          "observation_wait_s": 1.12,
+          "distinct_exposures": 6
+        }
+      ],
+      "empty_world_matches": true,
+      "replayed_commands": 1078,
+      "replayed_exposures": 182,
+      "maximum_motor_delta": 0.0,
+      "head_camera_film": true,
+      "seven_films_checked": true,
+      "number_of_views": 7,
+      "frames_per_view": 538,
+      "trajectory_sha256": "6447525b062a1c5a349997407e4e74e78b8b0bcc399d6130a977fcca19209960",
+      "frames_elapsed_through": 21.539169311523438,
+      "ui": "/onboard?trial=top-receiver-ad-1939906775-head-rgbd-s03"
+    }
+  ]
+}

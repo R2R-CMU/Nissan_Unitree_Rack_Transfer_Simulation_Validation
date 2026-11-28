@@ -1,0 +1,93 @@
+{
+  "cohort": "common-cart-v",
+  "orders": [
+    {
+      "run_id": "common-cart-v-901009688-head-rgbd-shipment",
+      "cohort": "common-cart-v",
+      "profile": "head-rgbd",
+      "seed": 901009688,
+      "requested": 15,
+      "attempted": 2,
+      "accepted": 1,
+      "drops": 1,
+      "completed_without_help": 1,
+      "operator_interventions": 1,
+      "stop": "placement_unverified_by_camera",
+      "sim_seconds": 88.498,
+      "real_time_factor": 0.405,
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "untouched": 13,
+      "policy_ms": {
+        "median": 1.695,
+        "p95": 13.698,
+        "samples": 4426
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.695,
+          "p95": 13.698,
+          "samples": 4426
+        }
+      },
+      "orders": {
+        "S08": {
+          "family": "lh_upper_b_pillar",
+          "stop": "placed",
+          "success": true,
+          "help": false,
+          "seconds": 36.74,
+          "position_mm": 7.24,
+          "attitude_deg": 2.19,
+          "lift_m": 0.1142
+        },
+        "S09": {
+          "family": "upper_hatch_finisher",
+          "stop": "placement_unverified_by_camera",
+          "success": false,
+          "help": true,
+          "seconds": 49.437,
+          "position_mm": 1012.6,
+          "attitude_deg": 90.63,
+          "lift_m": 0.2346
+        }
+      },
+      "blank_world_motor_steps": 4426,
+      "actual_camera_exposures": 679,
+      "all_command_targets_reproduced": true,
+      "full_camera_angles": [
+        "wide",
+        "robot",
+        "source",
+        "destination",
+        "eye",
+        "head",
+        "grip"
+      ],
+      "movie_seconds": 88.48,
+      "encoded_frames_per_angle": 2212,
+      "head_movie_sha256": "6a7aef3491056616518c4ba79550ed8f5bbeabd75dff230c7104f9f58814410a",
+      "trajectory_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5"
+    }
+  ],
+  "totals": {
+    "requested": 15,
+    "attempted": 2,
+    "accepted": 1,
+    "drops": 1,
+    "completed_without_help": 1,
+    "operator_interventions": 1,
+    "untouched": 13
+  },
+  "autonomous_individual_cycle_seconds": [
+    36.74
+  ],
+  "median_autonomous_cycle_seconds": 36.74
+}

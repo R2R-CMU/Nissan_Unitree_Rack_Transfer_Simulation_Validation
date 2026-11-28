@@ -1,0 +1,28 @@
+2026-11-28T16:08:11.419841-05:00 systemd[2045]: Started r2r-receiver-l-final-films.service - /home/r2r/.local/share/reel-to-real/onboard-lab-v1/venv/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort receiver-l --expected 32 --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python.
+2026-11-28T16:08:11.551328-05:00 python[1366122]: Exporting receiver-l-3372551538-head-rgb-s14
+2026-11-28T16:08:14.412916-05:00 python[1366139]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T16:08:24.417798-05:00 python[1366139]: 1/465 frames per camera
+2026-11-28T16:08:53.965094-05:00 python[1366139]: 251/465 frames per camera
+2026-11-28T16:09:17.663298-05:00 python[1366139]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 18.6, "frames_per_view": 465, "wall_seconds": 65.58, "terminal": "load_observation_missing"}
+2026-11-28T16:09:18.409330-05:00 python[1366122]: Verified receiver-l-3372551538-head-rgb-s14 465 frames/view
+2026-11-28T16:09:18.430158-05:00 python[1366122]: Exporting receiver-l-1796533264-head-rgb-s13
+2026-11-28T16:09:22.527427-05:00 python[1368792]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T16:09:31.359105-05:00 python[1368792]: 1/310 frames per camera
+2026-11-28T16:09:59.514567-05:00 python[1368792]: 251/310 frames per camera
+2026-11-28T16:10:05.769253-05:00 python[1368792]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 12.4, "frames_per_view": 310, "wall_seconds": 46.37, "terminal": "lift_unverified_by_camera"}
+2026-11-28T16:10:06.076880-05:00 python[1366122]: Verified receiver-l-1796533264-head-rgb-s13 310 frames/view
+2026-11-28T16:10:06.113782-05:00 python[1366122]: Exporting receiver-l-416176220-head-rgb-s11
+2026-11-28T16:10:09.084024-05:00 python[1371496]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T16:10:16.294061-05:00 python[1371496]: 1/464 frames per camera
+2026-11-28T16:10:54.723295-05:00 python[1371496]: 251/464 frames per camera
+2026-11-28T16:11:16.028398-05:00 python[1371496]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 18.56, "frames_per_view": 464, "wall_seconds": 69.14, "terminal": "load_observation_missing"}
+2026-11-28T16:11:16.412661-05:00 python[1366122]: Verified receiver-l-416176220-head-rgb-s11 464 frames/view
+2026-11-28T16:11:16.448353-05:00 python[1366122]: Exporting receiver-l-2429434180-head-rgbd-s06
+2026-11-28T16:11:19.909268-05:00 python[1373521]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T16:11:27.312341-05:00 python[1373521]: 1/870 frames per camera
+2026-11-28T16:11:55.450521-05:00 python[1373521]: 251/870 frames per camera
+2026-11-28T16:12:31.729237-05:00 python[1373521]: 501/870 frames per camera
+2026-11-28T16:13:09.210274-05:00 python[1373521]: 751/870 frames per camera
+2026-11-28T16:13:22.290670-05:00 python[1373521]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 34.8, "frames_per_view": 870, "wall_seconds": 125.17, "terminal": "orientation_unobserved"}
+2026-11-28T16:13:22.724197-05:00 python[1366122]: Verified receiver-l-2429434180-head-rgbd-s06 870 frames/view
+2026-11-28T16:13:22.781351-05:00 systemd[2045]: r2r-receiver-l-final-films.service: Consumed 8min 5.962s CPU time.

@@ -1,0 +1,762 @@
+[
+  {
+    "t": 11.219916,
+    "phase": "lift",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 11.359906,
+    "phase": "lift",
+    "rack": true,
+    "xyz": [
+      0.3719,
+      -0.3016,
+      0.9163
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 11.499896,
+    "phase": "lift",
+    "rack": true,
+    "xyz": [
+      0.3759,
+      -0.2988,
+      0.9247
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 11.639886,
+    "phase": "lift",
+    "rack": true,
+    "xyz": [
+      0.3784,
+      -0.2972,
+      0.9318
+    ],
+    "method": "tracked"
+  },
+  {
+    "t": 11.779876,
+    "phase": "lift",
+    "rack": true,
+    "xyz": [
+      0.3838,
+      -0.2919,
+      0.9483
+    ],
+    "method": "tracked"
+  },
+  {
+    "t": 11.919866,
+    "phase": "lift",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.059855,
+    "phase": "lift",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.159848,
+    "phase": "lift",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.299838,
+    "phase": "extract",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.439828,
+    "phase": "extract",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.579818,
+    "phase": "extract",
+    "rack": true,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 12.719808,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.3377,
+      -0.2867,
+      0.9589
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 12.859797,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.3129,
+      -0.2738,
+      0.943
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 12.999787,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.3064,
+      -0.2746,
+      0.912
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.139777,
+    "phase": "extract",
+    "rack": false,
+    "xyz": null,
+    "method": null
+  },
+  {
+    "t": 13.279767,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.3002,
+      -0.2731,
+      0.9201
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.419757,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2939,
+      -0.2676,
+      0.9169
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.559747,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2889,
+      -0.2717,
+      0.9185
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.699737,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2922,
+      -0.2713,
+      0.9168
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.839726,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2944,
+      -0.2729,
+      0.9142
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 13.979716,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2906,
+      -0.2702,
+      0.9194
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.119706,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2943,
+      -0.271,
+      0.9154
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.259696,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2987,
+      -0.2729,
+      0.9119
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.399686,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2939,
+      -0.2721,
+      0.9165
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.539676,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2963,
+      -0.2728,
+      0.915
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.679666,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2966,
+      -0.2732,
+      0.915
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.819655,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2914,
+      -0.272,
+      0.9198
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 14.959645,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2983,
+      -0.2727,
+      0.9137
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.099635,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2915,
+      -0.2708,
+      0.9202
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.239625,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.2992,
+      -0.2734,
+      0.9134
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.379615,
+    "phase": "extract",
+    "rack": true,
+    "xyz": [
+      0.3022,
+      -0.2747,
+      0.9111
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.519605,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2907,
+      -0.271,
+      0.9201
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.659595,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2989,
+      -0.272,
+      0.9145
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.799584,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3016,
+      -0.2722,
+      0.9132
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 15.939574,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2963,
+      -0.2721,
+      0.9165
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.079565,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3021,
+      -0.2743,
+      0.911
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.219555,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2965,
+      -0.2724,
+      0.9159
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.359545,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3005,
+      -0.2717,
+      0.9146
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.499535,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2913,
+      -0.271,
+      0.92
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.639524,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3032,
+      -0.2726,
+      0.9113
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.779514,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2974,
+      -0.2721,
+      0.9155
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 16.919504,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3,
+      -0.275,
+      0.9131
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.059494,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2916,
+      -0.2709,
+      0.9202
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.199484,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2957,
+      -0.2724,
+      0.917
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.339474,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2914,
+      -0.271,
+      0.9193
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.479464,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2979,
+      -0.2719,
+      0.9154
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.619453,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.303,
+      -0.2739,
+      0.912
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.759443,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2992,
+      -0.2727,
+      0.9139
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 17.899433,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2914,
+      -0.2702,
+      0.9198
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.039423,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2987,
+      -0.2726,
+      0.9145
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.179413,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2983,
+      -0.2714,
+      0.9146
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.319403,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2971,
+      -0.272,
+      0.9151
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.3594,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2915,
+      -0.2704,
+      0.9202
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.399397,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3034,
+      -0.2739,
+      0.9114
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.439394,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2929,
+      -0.2712,
+      0.9184
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.479391,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3032,
+      -0.275,
+      0.9109
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.519388,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3036,
+      -0.2737,
+      0.9113
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.559385,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2998,
+      -0.2729,
+      0.9149
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.599382,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2955,
+      -0.2718,
+      0.9169
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.63938,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2981,
+      -0.2729,
+      0.9155
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.679377,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2971,
+      -0.2726,
+      0.9161
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.719374,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2916,
+      -0.2712,
+      0.9198
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.759371,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2944,
+      -0.2718,
+      0.9172
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.799368,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3002,
+      -0.2724,
+      0.9144
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.839365,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3038,
+      -0.2727,
+      0.9115
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.879362,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2911,
+      -0.2701,
+      0.9202
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.919359,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2905,
+      -0.2709,
+      0.9196
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.959356,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2916,
+      -0.2711,
+      0.9204
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 18.999353,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2921,
+      -0.2697,
+      0.9203
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 19.039351,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2991,
+      -0.2724,
+      0.915
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 19.079348,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.3004,
+      -0.273,
+      0.9131
+    ],
+    "method": "decoded"
+  },
+  {
+    "t": 19.119345,
+    "phase": "inspect_load",
+    "rack": true,
+    "xyz": [
+      0.2988,
+      -0.2731,
+      0.915
+    ],
+    "method": "decoded"
+  }
+]

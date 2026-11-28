@@ -1,0 +1,304 @@
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+Fra:1 Mem:76.48M (Peak 76.48M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Aisle softbox
+Fra:1 Mem:76.48M (Peak 76.48M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Cart edge
+Fra:1 Mem:76.48M (Peak 76.48M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Far wall
+Fra:1 Mem:76.48M (Peak 76.48M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | pelvis_51
+Fra:1 Mem:76.81M (Peak 76.81M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hip_pitch_link_54
+Fra:1 Mem:80.89M (Peak 80.89M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_15_grasp_face
+Fra:1 Mem:81.07M (Peak 81.07M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hip_roll_link_56
+Fra:1 Mem:82.41M (Peak 82.41M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_14_grasp_face
+Fra:1 Mem:82.89M (Peak 82.89M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hip_yaw_link_58
+Fra:1 Mem:83.38M (Peak 83.38M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_knee_link_60
+Fra:1 Mem:83.98M (Peak 83.98M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_ankle_pitch_link_62
+Fra:1 Mem:84.22M (Peak 84.22M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_ankle_roll_link_64
+Fra:1 Mem:85.08M (Peak 85.08M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hip_pitch_link_69
+Fra:1 Mem:85.16M (Peak 85.16M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hip_roll_link_71
+Fra:1 Mem:86.36M (Peak 86.36M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hip_yaw_link_73
+Fra:1 Mem:86.73M (Peak 86.73M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_knee_link_75
+Fra:1 Mem:86.73M (Peak 86.73M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_ankle_pitch_link_77
+Fra:1 Mem:86.78M (Peak 86.78M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_ankle_roll_link_79
+Fra:1 Mem:87.64M (Peak 87.64M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | waist_yaw_link_84
+Fra:1 Mem:88.51M (Peak 88.51M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | waist_roll_link_85
+Fra:1 Mem:89.88M (Peak 89.88M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | torso_link_86
+Fra:1 Mem:92.70M (Peak 92.70M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_shoulder_pitch_link_92
+Fra:1 Mem:93.95M (Peak 93.95M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_shoulder_roll_link_94
+Fra:1 Mem:94.45M (Peak 94.45M) | Time:00:02.33 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_13_grasp_face
+Fra:1 Mem:94.75M (Peak 94.75M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_12_grasp_face
+Fra:1 Mem:95.56M (Peak 95.56M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_shoulder_yaw_link_96
+Fra:1 Mem:95.62M (Peak 95.62M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_11_grasp_face
+Fra:1 Mem:97.43M (Peak 97.43M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_elbow_link_98
+Fra:1 Mem:97.65M (Peak 97.65M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_10_grasp_face
+Fra:1 Mem:97.96M (Peak 97.96M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_09_grasp_face
+Fra:1 Mem:97.97M (Peak 97.97M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_wrist_roll_link_100
+Fra:1 Mem:98.33M (Peak 98.33M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_wrist_pitch_link_102
+Fra:1 Mem:99.60M (Peak 99.60M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_wrist_yaw_link_104
+Fra:1 Mem:102.21M (Peak 102.25M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hand_thumb_0_link_108
+Fra:1 Mem:102.54M (Peak 102.54M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hand_thumb_1_link_110
+Fra:1 Mem:103.45M (Peak 103.45M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hand_thumb_2_link_112
+Fra:1 Mem:105.39M (Peak 105.39M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hand_index_0_link_118
+Fra:1 Mem:107.11M (Peak 107.11M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | left_hand_index_1_link_120
+Fra:1 Mem:107.75M (Peak 107.75M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_shoulder_pitch_link_122
+Fra:1 Mem:107.72M (Peak 107.75M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_shoulder_roll_link_124
+Fra:1 Mem:109.31M (Peak 109.31M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_shoulder_yaw_link_126
+Fra:1 Mem:109.66M (Peak 109.66M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_elbow_link_128
+Fra:1 Mem:112.97M (Peak 112.97M) | Time:00:02.34 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_wrist_roll_link_130
+Fra:1 Mem:115.09M (Peak 115.09M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_wrist_pitch_link_132
+Fra:1 Mem:115.70M (Peak 115.70M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_wrist_yaw_link_134
+Fra:1 Mem:115.70M (Peak 115.70M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_thumb_0_link_138
+Fra:1 Mem:116.28M (Peak 116.28M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_thumb_1_link_140
+Fra:1 Mem:116.45M (Peak 116.45M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_thumb_2_link_142
+Fra:1 Mem:117.20M (Peak 117.20M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_middle_0_link_145
+Fra:1 Mem:118.78M (Peak 118.78M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_08_grasp_face
+Fra:1 Mem:119.00M (Peak 119.00M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_middle_1_link_147
+Fra:1 Mem:119.32M (Peak 119.32M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_07_grasp_face
+Fra:1 Mem:121.09M (Peak 121.09M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_06_grasp_face
+Fra:1 Mem:121.45M (Peak 121.45M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_05_grasp_face
+Fra:1 Mem:123.73M (Peak 123.73M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_04_grasp_face
+Fra:1 Mem:124.94M (Peak 124.94M) | Time:00:02.35 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_03_grasp_face
+Fra:1 Mem:126.31M (Peak 126.31M) | Time:00:02.36 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_index_0_link_150
+Fra:1 Mem:127.69M (Peak 127.69M) | Time:00:02.36 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | right_hand_index_1_link_152
+Fra:1 Mem:128.04M (Peak 128.04M) | Time:00:02.36 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_01_grasp_face
+Fra:1 Mem:128.09M (Peak 128.09M) | Time:00:02.36 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | part_02_grasp_face
+Fra:1 Mem:135.98M (Peak 135.98M) | Time:00:02.37 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:135.98M (Peak 135.98M) | Time:00:02.37 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:135.98M (Peak 135.98M) | Time:00:02.37 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:135.98M (Peak 135.98M) | Time:00:02.37 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:135.98M (Peak 135.98M) | Time:00:02.37 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:136.16M (Peak 164.09M) | Time:00:03.33 | Mem:0.10M, Peak:0.10M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:136.17M (Peak 164.09M) | Time:00:03.41 | Mem:0.11M, Peak:0.11M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:136.17M (Peak 164.09M) | Time:00:03.41 | Mem:0.11M, Peak:0.11M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:136.17M (Peak 164.09M) | Time:00:03.48 | Mem:0.11M, Peak:0.11M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:136.17M (Peak 164.09M) | Time:00:03.48 | Mem:0.11M, Peak:0.11M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:136.17M (Peak 164.09M) | Time:00:03.49 | Mem:0.11M, Peak:0.11M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:140.87M (Peak 164.09M) | Time:00:03.57 | Mem:0.12M, Peak:0.12M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH Aisle softbox 2/1 | Building BVH
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH Aisle softbox 2/1 | Building OptiX acceleration structure
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH light 66/65 | Building BVH
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH light 66/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH Box.017 65/65 | Building BVH
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.80M, Peak:4.80M | Scene, ViewLayer | Updating Geometry BVH Box.017 65/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH High windows 3/65 | Building BVH
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH High windows 3/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Bay fill 4/65 | Building BVH
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Bay fill 4/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Cart edge 5/65 | Building BVH
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Cart edge 5/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Box.002 6/65 | Building BVH
+Fra:1 Mem:140.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH Box.002 6/65 | Building OptiX acceleration structure
+Fra:1 Mem:141.49M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH pelvis.001 7/65 | Building BVH
+Fra:1 Mem:141.49M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH pelvis.001 7/65 | Building OptiX acceleration structure
+Fra:1 Mem:142.58M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_pitch_link 8/65 | Building BVH
+Fra:1 Mem:142.58M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_pitch_link 8/65 | Building OptiX acceleration structure
+Fra:1 Mem:142.65M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_roll_link 9/65 | Building BVH
+Fra:1 Mem:142.65M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_roll_link 9/65 | Building OptiX acceleration structure
+Fra:1 Mem:142.69M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_yaw_link 10/65 | Building BVH
+Fra:1 Mem:142.69M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hip_yaw_link 10/65 | Building OptiX acceleration structure
+Fra:1 Mem:142.84M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_ankle_pitch_link 12/65 | Building BVH
+Fra:1 Mem:142.84M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_ankle_pitch_link 12/65 | Building OptiX acceleration structure
+Fra:1 Mem:142.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_knee_link 11/65 | Building BVH
+Fra:1 Mem:142.86M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_ankle_roll_link 13/65 | Building OptiX acceleration structure
+Fra:1 Mem:143.06M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_hip_roll_link 15/65 | Building BVH
+Fra:1 Mem:143.06M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_hip_roll_link 15/65 | Building OptiX acceleration structure
+Fra:1 Mem:143.13M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_hip_yaw_link 16/65 | Building BVH
+Fra:1 Mem:143.13M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_hip_yaw_link 16/65 | Building OptiX acceleration structure
+Fra:1 Mem:143.69M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_ankle_pitch_link 18/65 | Building BVH
+Fra:1 Mem:143.69M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_knee_link 17/65 | Building OptiX acceleration structure
+Fra:1 Mem:143.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_ankle_roll_link 19/65 | Building BVH
+Fra:1 Mem:143.92M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH right_ankle_roll_link 19/65 | Building OptiX acceleration structure
+Fra:1 Mem:144.30M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH waist_yaw_link 20/65 | Building BVH
+Fra:1 Mem:144.30M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH waist_yaw_link 20/65 | Building OptiX acceleration structure
+Fra:1 Mem:144.44M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH waist_roll_link 21/65 | Building BVH
+Fra:1 Mem:144.44M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH waist_roll_link 21/65 | Building OptiX acceleration structure
+Fra:1 Mem:144.56M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH torso_link.001 22/65 | Building BVH
+Fra:1 Mem:144.56M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_shoulder_pitch_link 23/65 | Building OptiX acceleration structure
+Fra:1 Mem:145.42M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_shoulder_roll_link 24/65 | Building BVH
+Fra:1 Mem:145.42M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_shoulder_roll_link 24/65 | Building OptiX acceleration structure
+Fra:1 Mem:145.64M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_shoulder_yaw_link 25/65 | Building BVH
+Fra:1 Mem:145.64M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_shoulder_yaw_link 25/65 | Building OptiX acceleration structure
+Fra:1 Mem:146.31M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_elbow_link 26/65 | Building BVH
+Fra:1 Mem:146.31M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_elbow_link 26/65 | Building OptiX acceleration structure
+Fra:1 Mem:146.34M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_roll_link 27/65 | Building BVH
+Fra:1 Mem:146.34M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_roll_link 27/65 | Building OptiX acceleration structure
+Fra:1 Mem:146.48M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_pitch_link 28/65 | Building BVH
+Fra:1 Mem:146.48M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_pitch_link 28/65 | Building OptiX acceleration structure
+Fra:1 Mem:146.51M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_yaw_link.001 29/65 | Building BVH
+Fra:1 Mem:146.51M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_wrist_yaw_link.001 29/65 | Building OptiX acceleration structure
+Fra:1 Mem:147.45M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_0_link 30/65 | Building BVH
+Fra:1 Mem:147.45M (Peak 164.09M) | Time:00:03.81 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_0_link 30/65 | Building OptiX acceleration structure
+Fra:1 Mem:147.45M (Peak 164.09M) | Time:00:03.82 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_1_link 31/65 | Building BVH
+Fra:1 Mem:147.45M (Peak 164.09M) | Time:00:03.82 | Mem:4.83M, Peak:4.83M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_1_link 31/65 | Building OptiX acceleration structure
+Fra:1 Mem:147.63M (Peak 164.09M) | Time:00:03.84 | Mem:4.86M, Peak:4.86M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_2_link 32/65 | Building BVH
+Fra:1 Mem:147.63M (Peak 164.09M) | Time:00:03.84 | Mem:4.86M, Peak:4.86M | Scene, ViewLayer | Updating Geometry BVH left_hand_thumb_2_link 32/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.21M (Peak 164.09M) | Time:00:03.89 | Mem:5.79M, Peak:5.79M | Scene, ViewLayer | Updating Geometry BVH left_hand_middle_0_link 33/65 | Building BVH
+Fra:1 Mem:148.21M (Peak 164.09M) | Time:00:03.89 | Mem:5.79M, Peak:5.79M | Scene, ViewLayer | Updating Geometry BVH left_hand_middle_0_link 33/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.40M (Peak 164.09M) | Time:00:03.91 | Mem:5.79M, Peak:5.79M | Scene, ViewLayer | Updating Geometry BVH left_hand_middle_1_link 34/65 | Building BVH
+Fra:1 Mem:148.40M (Peak 164.09M) | Time:00:03.91 | Mem:5.79M, Peak:5.79M | Scene, ViewLayer | Updating Geometry BVH left_hand_middle_1_link 34/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.98M (Peak 164.09M) | Time:00:03.91 | Mem:6.35M, Peak:6.35M | Scene, ViewLayer | Updating Geometry BVH left_hand_index_0_link 35/65 | Building BVH
+Fra:1 Mem:148.98M (Peak 164.09M) | Time:00:03.91 | Mem:6.35M, Peak:6.35M | Scene, ViewLayer | Updating Geometry BVH left_hand_index_0_link 35/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.16M (Peak 164.09M) | Time:00:03.91 | Mem:6.35M, Peak:6.35M | Scene, ViewLayer | Updating Geometry BVH left_hand_index_1_link 36/65 | Building BVH
+Fra:1 Mem:149.16M (Peak 164.09M) | Time:00:03.91 | Mem:6.35M, Peak:6.35M | Scene, ViewLayer | Updating Geometry BVH left_hand_index_1_link 36/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.68M (Peak 164.09M) | Time:00:04.61 | Mem:13.67M, Peak:13.88M | Scene, ViewLayer | Updating Geometry BVH Box.016 64/65 | Building BVH
+Fra:1 Mem:149.68M (Peak 164.09M) | Time:00:04.61 | Mem:13.67M, Peak:13.88M | Scene, ViewLayer | Updating Geometry BVH Box.016 64/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.49M (Peak 164.09M) | Time:00:04.78 | Mem:13.74M, Peak:14.95M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_pitch_link 37/65 | Building BVH
+Fra:1 Mem:149.49M (Peak 164.09M) | Time:00:04.78 | Mem:13.74M, Peak:14.95M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_pitch_link 37/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.32M (Peak 164.09M) | Time:00:04.90 | Mem:13.80M, Peak:14.98M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_roll_link 38/65 | Building BVH
+Fra:1 Mem:149.32M (Peak 164.09M) | Time:00:04.90 | Mem:13.80M, Peak:14.98M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_roll_link 38/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.32M (Peak 164.09M) | Time:00:05.02 | Mem:13.96M, Peak:14.98M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_yaw_link 39/65 | Building BVH
+Fra:1 Mem:149.32M (Peak 164.09M) | Time:00:05.02 | Mem:13.96M, Peak:14.98M | Scene, ViewLayer | Updating Geometry BVH right_shoulder_yaw_link 39/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.32M (Peak 164.09M) | Time:00:05.16 | Mem:13.98M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_elbow_link 40/65 | Building BVH
+Fra:1 Mem:148.32M (Peak 164.09M) | Time:00:05.16 | Mem:13.98M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_elbow_link 40/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.33M (Peak 164.09M) | Time:00:05.29 | Mem:14.02M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_roll_link 41/65 | Building BVH
+Fra:1 Mem:148.33M (Peak 164.09M) | Time:00:05.29 | Mem:14.16M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_roll_link 41/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.43M (Peak 164.09M) | Time:00:05.40 | Mem:14.15M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_pitch_link 42/65 | Building BVH
+Fra:1 Mem:148.43M (Peak 164.09M) | Time:00:05.40 | Mem:14.15M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_pitch_link 42/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.35M (Peak 164.09M) | Time:00:05.53 | Mem:14.19M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_yaw_link.001 43/65 | Building BVH
+Fra:1 Mem:148.35M (Peak 164.09M) | Time:00:05.53 | Mem:14.19M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_wrist_yaw_link.001 43/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.23M (Peak 164.09M) | Time:00:05.64 | Mem:15.13M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_0_link 44/65 | Building BVH
+Fra:1 Mem:149.23M (Peak 164.09M) | Time:00:05.64 | Mem:16.74M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_0_link 44/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.91M (Peak 164.09M) | Time:00:05.79 | Mem:15.14M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_1_link 45/65 | Building BVH
+Fra:1 Mem:148.91M (Peak 164.09M) | Time:00:05.79 | Mem:15.14M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_1_link 45/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.01M (Peak 164.09M) | Time:00:05.90 | Mem:16.55M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_2_link 46/65 | Building BVH
+Fra:1 Mem:149.01M (Peak 164.09M) | Time:00:05.90 | Mem:16.55M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_thumb_2_link 46/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.35M (Peak 164.09M) | Time:00:06.05 | Mem:16.49M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_middle_0_link 47/65 | Building BVH
+Fra:1 Mem:149.35M (Peak 164.09M) | Time:00:06.05 | Mem:16.49M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_middle_0_link 47/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.41M (Peak 164.09M) | Time:00:06.11 | Mem:16.11M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_middle_1_link 48/65 | Building BVH
+Fra:1 Mem:149.41M (Peak 164.09M) | Time:00:06.11 | Mem:16.11M, Peak:19.43M | Scene, ViewLayer | Updating Geometry BVH right_hand_middle_1_link 48/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.96M (Peak 164.09M) | Time:00:06.21 | Mem:19.54M, Peak:19.54M | Scene, ViewLayer | Updating Geometry BVH right_hand_index_0_link 49/65 | Building BVH
+Fra:1 Mem:149.96M (Peak 164.09M) | Time:00:06.21 | Mem:19.54M, Peak:19.54M | Scene, ViewLayer | Updating Geometry BVH right_hand_index_0_link 49/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.56M (Peak 164.09M) | Time:00:06.32 | Mem:16.80M, Peak:19.72M | Scene, ViewLayer | Updating Geometry BVH right_hand_index_1_link 50/65 | Building BVH
+Fra:1 Mem:149.56M (Peak 164.09M) | Time:00:06.32 | Mem:16.80M, Peak:19.72M | Scene, ViewLayer | Updating Geometry BVH right_hand_index_1_link 50/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.56M (Peak 164.09M) | Time:00:06.48 | Mem:17.49M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.003 51/65 | Building BVH
+Fra:1 Mem:149.56M (Peak 164.09M) | Time:00:06.48 | Mem:17.49M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.003 51/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.58M (Peak 164.09M) | Time:00:06.58 | Mem:17.37M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.004 52/65 | Building BVH
+Fra:1 Mem:149.58M (Peak 164.09M) | Time:00:06.58 | Mem:17.37M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.004 52/65 | Building OptiX acceleration structure
+Fra:1 Mem:149.07M (Peak 164.09M) | Time:00:06.70 | Mem:17.41M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.005 53/65 | Building BVH
+Fra:1 Mem:149.07M (Peak 164.09M) | Time:00:06.70 | Mem:17.41M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.005 53/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.80M (Peak 164.09M) | Time:00:06.81 | Mem:17.47M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.006 54/65 | Building BVH
+Fra:1 Mem:148.80M (Peak 164.09M) | Time:00:06.81 | Mem:17.47M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.006 54/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.67M (Peak 164.09M) | Time:00:06.95 | Mem:17.50M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.007 55/65 | Building BVH
+Fra:1 Mem:148.67M (Peak 164.09M) | Time:00:06.95 | Mem:17.50M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.007 55/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.72M (Peak 164.09M) | Time:00:07.07 | Mem:17.56M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.008 56/65 | Building BVH
+Fra:1 Mem:148.72M (Peak 164.09M) | Time:00:07.07 | Mem:17.56M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.008 56/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.71M (Peak 164.09M) | Time:00:07.23 | Mem:17.61M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.009 57/65 | Building BVH
+Fra:1 Mem:148.71M (Peak 164.09M) | Time:00:07.23 | Mem:17.61M, Peak:20.24M | Scene, ViewLayer | Updating Geometry BVH Box.009 57/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.18M (Peak 164.09M) | Time:00:07.36 | Mem:18.02M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.010 58/65 | Building BVH
+Fra:1 Mem:148.18M (Peak 164.09M) | Time:00:07.36 | Mem:18.51M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.010 58/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.06M (Peak 164.09M) | Time:00:07.53 | Mem:17.99M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.011 59/65 | Building BVH
+Fra:1 Mem:148.06M (Peak 164.09M) | Time:00:07.53 | Mem:17.99M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.011 59/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.04M (Peak 164.09M) | Time:00:07.66 | Mem:17.85M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.012 60/65 | Building BVH
+Fra:1 Mem:148.04M (Peak 164.09M) | Time:00:07.66 | Mem:17.85M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.012 60/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.07M (Peak 164.09M) | Time:00:07.76 | Mem:17.76M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.013 61/65 | Building BVH
+Fra:1 Mem:148.07M (Peak 164.09M) | Time:00:07.76 | Mem:17.76M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.013 61/65 | Building OptiX acceleration structure
+Fra:1 Mem:148.03M (Peak 164.09M) | Time:00:07.89 | Mem:17.81M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.014 62/65 | Building BVH
+Fra:1 Mem:148.03M (Peak 164.09M) | Time:00:07.89 | Mem:17.81M, Peak:20.52M | Scene, ViewLayer | Updating Geometry BVH Box.014 62/65 | Building OptiX acceleration structure
+Fra:1 Mem:147.15M (Peak 164.09M) | Time:00:08.03 | Mem:17.79M, Peak:22.48M | Scene, ViewLayer | Updating Geometry BVH Box.015 63/65 | Building BVH
+Fra:1 Mem:147.15M (Peak 164.09M) | Time:00:08.03 | Mem:17.79M, Peak:22.48M | Scene, ViewLayer | Updating Geometry BVH Box.015 63/65 | Building OptiX acceleration structure
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:11.47 | Mem:17.40M, Peak:25.02M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:11.47 | Mem:17.40M, Peak:25.02M | Scene, ViewLayer | Updating Scene BVH | Building OptiX acceleration structure
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:11.58 | Mem:17.41M, Peak:25.02M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:140.86M (Peak 164.09M) | Time:00:11.58 | Mem:17.41M, Peak:25.02M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:159.62M (Peak 164.09M) | Time:00:11.59 | Mem:17.41M, Peak:25.02M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:159.62M (Peak 164.09M) | Time:00:11.77 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:159.62M (Peak 164.09M) | Time:00:11.90 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:159.62M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:159.62M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_d15.png
+Fra:1 Mem:159.67M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_100.png
+Fra:1 Mem:159.72M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_102.png
+Fra:1 Mem:159.78M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_114.png
+Fra:1 Mem:159.83M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_190.png
+Fra:1 Mem:159.89M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_192.png
+Fra:1 Mem:159.94M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_193.png
+Fra:1 Mem:160.00M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_202.png
+Fra:1 Mem:160.11M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_203.png
+Fra:1 Mem:160.22M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_205.png
+Fra:1 Mem:160.27M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_206.png
+Fra:1 Mem:160.44M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_196.png
+Fra:1 Mem:160.55M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_197.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading dock_tag_30.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_s01.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_s02.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_s03.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_s04.png
+Fra:1 Mem:160.66M (Peak 164.09M) | Time:00:11.97 | Mem:36.16M, Peak:36.16M | Scene, ViewLayer | Updating Images | Loading pocket_s05.png
+Fra:1 Mem:161.39M (Peak 164.09M) | Time:00:11.99 | Mem:36.22M, Peak:36.22M | Scene, ViewLayer | Updating Images | Loading pocket_s06.png
+Fra:1 Mem:161.44M (Peak 164.09M) | Time:00:11.99 | Mem:36.28M, Peak:36.28M | Scene, ViewLayer | Updating Images | Loading pocket_s07.png
+Fra:1 Mem:161.48M (Peak 164.09M) | Time:00:11.99 | Mem:36.40M, Peak:36.40M | Scene, ViewLayer | Updating Images | Loading pocket_s08.png
+Fra:1 Mem:161.48M (Peak 164.09M) | Time:00:11.99 | Mem:36.46M, Peak:36.46M | Scene, ViewLayer | Updating Images | Loading pocket_s09.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.46M, Peak:36.46M | Scene, ViewLayer | Updating Images | Loading pocket_s10.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.50M, Peak:36.50M | Scene, ViewLayer | Updating Images | Loading pocket_s12.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.62M, Peak:36.62M | Scene, ViewLayer | Updating Images | Loading pocket_s11.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.68M, Peak:36.68M | Scene, ViewLayer | Updating Images | Loading pocket_s13.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.74M, Peak:36.74M | Scene, ViewLayer | Updating Images | Loading pocket_s14.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.80M, Peak:36.80M | Scene, ViewLayer | Updating Images | Loading pocket_s15.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.85M, Peak:36.85M | Scene, ViewLayer | Updating Images | Loading compact_supplier.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:36.90M, Peak:36.90M | Scene, ViewLayer | Updating Images | Loading pressed_checker.png
+Fra:1 Mem:161.53M (Peak 164.09M) | Time:00:11.99 | Mem:37.02M, Peak:37.02M | Scene, ViewLayer | Updating Images | Loading pocket_d01.png
+Fra:1 Mem:161.58M (Peak 164.09M) | Time:00:11.99 | Mem:37.07M, Peak:37.07M | Scene, ViewLayer | Updating Images | Loading pocket_d02.png
+Fra:1 Mem:161.63M (Peak 164.09M) | Time:00:11.99 | Mem:37.12M, Peak:37.12M | Scene, ViewLayer | Updating Images | Loading pocket_d03.png
+Fra:1 Mem:161.67M (Peak 164.09M) | Time:00:11.99 | Mem:37.12M, Peak:37.12M | Scene, ViewLayer | Updating Images | Loading pocket_d04.png
+Fra:1 Mem:161.72M (Peak 164.09M) | Time:00:11.99 | Mem:37.17M, Peak:37.17M | Scene, ViewLayer | Updating Images | Loading pocket_d05.png
+Fra:1 Mem:161.77M (Peak 164.09M) | Time:00:11.99 | Mem:37.22M, Peak:37.22M | Scene, ViewLayer | Updating Images | Loading pocket_d06.png
+Fra:1 Mem:161.82M (Peak 164.09M) | Time:00:11.99 | Mem:37.27M, Peak:37.27M | Scene, ViewLayer | Updating Images | Loading pocket_d07.png
+Fra:1 Mem:161.82M (Peak 164.09M) | Time:00:11.99 | Mem:37.32M, Peak:37.32M | Scene, ViewLayer | Updating Images | Loading pocket_d08.png
+Fra:1 Mem:161.86M (Peak 164.09M) | Time:00:11.99 | Mem:37.37M, Peak:37.37M | Scene, ViewLayer | Updating Images | Loading pocket_d09.png
+Fra:1 Mem:161.91M (Peak 164.09M) | Time:00:11.99 | Mem:37.42M, Peak:37.42M | Scene, ViewLayer | Updating Images | Loading pocket_d10.png
+Fra:1 Mem:161.96M (Peak 164.09M) | Time:00:11.99 | Mem:37.47M, Peak:37.47M | Scene, ViewLayer | Updating Images | Loading pocket_d11.png
+Fra:1 Mem:162.00M (Peak 164.09M) | Time:00:11.99 | Mem:37.53M, Peak:37.53M | Scene, ViewLayer | Updating Images | Loading pocket_d12.png
+Fra:1 Mem:162.00M (Peak 164.09M) | Time:00:11.99 | Mem:37.59M, Peak:37.59M | Scene, ViewLayer | Updating Images | Loading pocket_d13.png
+Fra:1 Mem:163.79M (Peak 164.09M) | Time:00:12.00 | Mem:40.46M, Peak:40.46M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:163.79M (Peak 164.09M) | Time:00:12.00 | Mem:40.46M, Peak:40.46M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:163.79M (Peak 164.09M) | Time:00:12.01 | Mem:40.54M, Peak:40.54M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:163.79M (Peak 164.09M) | Time:00:12.07 | Mem:40.54M, Peak:40.54M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:163.80M (Peak 164.09M) | Time:00:12.46 | Mem:40.55M, Peak:40.55M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:163.80M (Peak 164.09M) | Time:00:12.46 | Mem:40.55M, Peak:40.55M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:163.80M (Peak 164.09M) | Time:00:12.48 | Mem:40.47M, Peak:40.55M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:163.80M (Peak 164.09M) | Time:00:12.51 | Mem:40.55M, Peak:40.55M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:163.80M (Peak 164.09M) | Time:00:12.51 | Mem:40.55M, Peak:40.55M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:163.81M (Peak 164.09M) | Time:00:12.61 | Mem:40.55M, Peak:40.55M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+System is out of GPU memory
+
+Refer to the Cycles GPU rendering documentation for possible solutions:
+https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html
+
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+System is out of GPU memory
+Fra:1 Mem:179.80M (Peak 179.80M) | Time:00:12.63 | Mem:1443.11M, Peak:1443.11M | Scene, ViewLayer | System is out of GPU memory
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/blender_replay.py", line 1020, in <module>
+    run(arguments())
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/blender_replay.py", line 928, in run
+    bpy.ops.render.render(write_still=True)
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/bpy/4.5/scripts/modules/bpy/ops.py", line 109, in __call__
+    ret = _op_call(self.idname_py(), kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: System is out of GPU memory
+Error: System is out of GPU memory
+
+Error: System is out of GPU memory
+Error: System is out of GPU memory

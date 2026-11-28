@@ -1,0 +1,57 @@
+{
+  "init_s": 3.4507716889929725,
+  "timings": {
+    "wide-robot": {
+      "fps": 72.31739554728298,
+      "p50_ms": 13.779143002466299,
+      "p95_ms": 15.218637902580667,
+      "pixels": {
+        "0-wide": "bf8f3106bad7ccf0255c0ed718c2051b6c17d3d63913a17109bc68bf9a99ec16",
+        "0-robot": "3f94baced905893b40adb1cadadc676a4208a962a4a20745b342d3f86100356f",
+        "25-wide": "47e04f25adb192ee2e83c4ce563d708659dd11d32117ee7500de136af0244236",
+        "25-robot": "93c3f76f4c7da8f08fa18f8c200bf4783e5fbcec7772e17194928f32fddd6377",
+        "50-wide": "a41b6f79dad9cfe5318155f3ab6b7b4a0474566db549bed32df5853f780736d3",
+        "50-robot": "98e4a149e486b9480ddae9ac1e10bc3c59cfb9d6dfdd8ca35910b0f49c81179f",
+        "74-wide": "664e2691c28ac581b86a2e2d4a3bcb41624e3ce3c649bbbea506c743e43c8d56",
+        "74-robot": "adb9ba5b42ac9b5abccfe5729cae188a1e9852e99b4411df406990c0125f5c55"
+      }
+    },
+    "wide-head": {
+      "fps": 69.14546912882182,
+      "p50_ms": 14.523659003316425,
+      "p95_ms": 16.092953806219157,
+      "pixels": {
+        "0-wide": "bf8f3106bad7ccf0255c0ed718c2051b6c17d3d63913a17109bc68bf9a99ec16",
+        "0-head": "311a31bcfbb8377e01b0e7a31edfdccb83934ecaa8eb1a5d93ed1e91d5a8a351",
+        "25-wide": "47e04f25adb192ee2e83c4ce563d708659dd11d32117ee7500de136af0244236",
+        "25-head": "de25833e4abed4473f34bc21c85fe098e718626f0842f3499910d513f07ce9cb",
+        "50-wide": "a41b6f79dad9cfe5318155f3ab6b7b4a0474566db549bed32df5853f780736d3",
+        "50-head": "4502eb93ead2c618ee98981b126fe3f82dd46777bcaa48c1cdc38157d81da0e0",
+        "74-wide": "664e2691c28ac581b86a2e2d4a3bcb41624e3ce3c649bbbea506c743e43c8d56",
+        "74-head": "caf7d7110cdbef33c687dd95dda58739c758923287fc9422dc14de9e69df1fec"
+      }
+    },
+    "head": {
+      "fps": 145.5786791586767,
+      "p50_ms": 6.472570006735623,
+      "p95_ms": 8.472248198813759,
+      "pixels": {
+        "0-head": "138cd51231e968ffd9e9758aae5c284439da234679eb93c724f2f961e036e193",
+        "25-head": "297a4c43a05be41195c4fbf2714d3b56e10de9051d7ea4aab8569695017ee18b",
+        "50-head": "4502eb93ead2c618ee98981b126fe3f82dd46777bcaa48c1cdc38157d81da0e0",
+        "74-head": "79ea0ea5a7ae225a8ed326f186f1b05a028e7e8343a5ab8149cc46f67cfbec02"
+      }
+    }
+  },
+  "runtime": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/2037 frames per camera
+251/2037 frames per camera
+501/2037 frames per camera
+751/2037 frames per camera
+1001/2037 frames per camera
+1251/2037 frames per camera
+1501/2037 frames per camera
+1751/2037 frames per camera
+2001/2037 frames per camera
+{"views": ["eye", "head", "grip"], "seconds": 81.48, "frames_per_view": 2037, "wall_seconds": 154.96, "terminal": "finished"}
+Exception ignored in atexit callback: <bound method CameraRig.close of <sim_kitting.fullstack.blender_live.CameraRig object at 0x7f4cb27c3e50>>
+Traceback (most recent call last):
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/blender_live.py", line 67, in close
+    self.head.close()
+  File "/tmp/r2r-physical-warp.mapRyN/sim_kitting/fullstack/head_camera.py", line 48, in close
+    self.renderer.close()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/renderer.py", line 326, in close
+    self._gl_context.free()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 133, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/OpenGL/platform/baseplatform.py", line 487, in __call__
+    return self(*args, **named)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x7f4c7eb46210>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7f4c7eb467b0>,
+	),
+	result = 0
+)
+Exception ignored in: <function Renderer.__del__ at 0x7f4cb7b65120>
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/renderer.py", line 340, in __del__
+    self.close()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/renderer.py", line 326, in close
+    self._gl_context.free()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 133, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x7f4c7eb46210>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7f4c7eb467b0>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x7f4cb7b64860>
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 138, in __del__
+    self.free()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 133, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x7f4c7eb46210>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7f4c7eb467b0>,
+	),
+	result = 0
+)

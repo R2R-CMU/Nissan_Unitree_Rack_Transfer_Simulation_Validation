@@ -1,0 +1,21 @@
+WARN `--no-project` was provided, but no project was found
+3 center-32 0.02 walk_to_source
+3 center-32 3.34 reach_pre
+3 center-32 4.8 enter
+3 center-32 7.8 reach
+3 center-32 8.0 tick
+3 center-32 9.46 close
+3 center-32 10.72 lift
+3 center-32 11.72 extract
+3 center-32 15.02 carry
+3 center-32 16.0 tick
+3 center-32 24.0 tick
+3 center-32 26.28 orient_payload
+3 center-32 29.24 preinsert
+3 center-32 30.9 insert
+3 center-32 32.0 tick
+3 center-32 34.56 lower
+3 center-32 35.56 open
+3 center-32 36.52 withdraw
+3 center-32 39.6 finished
+RESULT 3 center-32 True complete finished 39.6

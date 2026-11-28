@@ -1,0 +1,43 @@
+Warp 1.12.1 initialized:
+   CUDA Toolkit 12.9, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.12.1
+Module mujoco_warp._src.smooth 12773d5 load on device 'cuda:0' took 50.11 ms  (cached)
+Module mujoco_warp._src.collision_driver 4d8b905 load on device 'cuda:0' took 11.74 ms  (cached)
+Module _nxn_broadphase__locals__kernel_ea6098d7 ea6098d load on device 'cuda:0' took 5.86 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_b055986d b055986 load on device 'cuda:0' took 16.35 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_3fb6879e 3fb6879 load on device 'cuda:0' took 6.97 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_f7036183 f703618 load on device 'cuda:0' took 14.52 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_7ac1e9a9 7ac1e9a load on device 'cuda:0' took 18.35 ms  (cached)
+Module ccd_kernel_builder__locals__ccd_kernel_38fc419a 38fc419 load on device 'cuda:0' took 28.62 ms  (cached)
+Module _primitive_narrowphase__locals__primitive_narrowphase_9d7e7c8d 9d7e7c8 load on device 'cuda:0' took 14.74 ms  (cached)
+Module mujoco_warp._src.constraint abf7b17 load on device 'cuda:0' took 9.51 ms  (cached)
+Module mujoco_warp._src.sensor a122b42 load on device 'cuda:0' took 27.81 ms  (cached)
+Module _actuator_velocity__locals__actuator_velocity_05bff091 d3985ae load on device 'cuda:0' took 18.40 ms  (cached)
+Module mujoco_warp._src.passive f6d4bb4 load on device 'cuda:0' took 13.78 ms  (cached)
+Module mujoco_warp._src.forward 6f039ed load on device 'cuda:0' took 18.66 ms  (cached)
+Module mujoco_warp._src.support 343d1ae load on device 'cuda:0' took 16.20 ms  (cached)
+Module mujoco_warp._src.solver f11a68d load on device 'cuda:0' took 15.89 ms  (cached)
+Module solve_init_jaref__locals__kernel_64875419 6487541 load on device 'cuda:0' took 20.08 ms  (cached)
+Module mul_m_sparse__locals___mul_m_sparse_dad9b434 dad9b43 load on device 'cuda:0' took 15.11 ms  (cached)
+Module update_constraint_gauss_cost__locals__kernel_d402ee65 d402ee6 load on device 'cuda:0' took 15.92 ms  (cached)
+Module update_gradient_JTDAJ_sparse_tiled__locals__kernel_c2b3a850 1ae6bc0 load on device 'cuda:0' took 256.97 ms  (cached)
+Module update_gradient_cholesky_blocked__locals__kernel_52f9fa41 b72c033 load on device 'cuda:0' took 910.03 ms  (cached)
+Module linesearch_jv_fused__locals__kernel_b98c7b3c b98c7b3 load on device 'cuda:0' took 16.41 ms  (cached)
+Module linesearch_iterative__locals__kernel_ce233774 ad0fa19 load on device 'cuda:0' took 7.82 ms  (cached)
+Module mujoco_warp._src.derivative ed5cf13 load on device 'cuda:0' took 19.41 ms  (cached)
+Module sim_kitting.fullstack.warp_backend 3cbe12f load on device 'cuda:0' took 19.16 ms  (cached)
+Module sim_kitting.fullstack.warp_cycle 2ee5ac1 load on device 'cuda:0' took 8.50 ms  (cached)
+0.000s order 1 walk_to_source base [-0.25 -0.28  0.79]
+3.380s order 1 reach_pre base [-0.2   0.1   0.78]
+4.840s order 1 enter base [-0.19  0.16  0.78]
+7.840s order 1 reach base [0.02 0.15 0.78]
+9.500s order 1 close base [0.05 0.16 0.78]
+10.760s order 1 lift base [0.07 0.17 0.78]
+11.760s order 1 retry_open base [0.06 0.16 0.78]
+12.679s order 1 holding_for_operator base [0.05 0.12 0.78]
+13.659s order 1 localization_lost base [0.05 0.1  0.77]
+{"success": false, "status": "operator_required", "controller": {"gait": "unitree", "sonic_model_revision": null, "sonic_planner_calls": 0, "sonic_tracker_calls": 0, "navigation": "body camera AprilTags and foot odometry", "two_height_markers": true, "arm_body_contact_enabled": true, "grip_fixture": "plain"}, "wall_seconds": 180.4}

@@ -1,0 +1,17 @@
+WARN `--no-project` was provided, but no project was found
+13 limited-arm 0.02 walk_to_source
+13 limited-arm 3.34 reach_pre
+13 limited-arm 4.8 enter
+13 limited-arm 7.8 reach
+13 limited-arm 8.0 tick
+13 limited-arm 9.46 close
+13 limited-arm 10.72 lift
+13 limited-arm 11.72 extract
+13 limited-arm 15.02 carry
+13 limited-arm 16.0 tick
+13 limited-arm 24.0 tick
+13 limited-arm 32.0 tick
+13 limited-arm 35.26 orient_payload
+13 limited-arm 38.72 holding_for_operator
+13 limited-arm 38.86 dropped
+RESULT 13 limited-arm False failed dropped 38.86

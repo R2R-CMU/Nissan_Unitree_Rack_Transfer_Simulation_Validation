@@ -1,0 +1,27 @@
+Warp 1.12.1 initialized:
+   CUDA not enabled in this build
+   Devices:
+     "cpu"      : "arm"
+   Kernel cache:
+     /Users/shichen/Library/Caches/warp/1.12.1
+Module mujoco_warp._src.smooth 10bad7f load on device 'cpu' took 1011.32 ms  (compiled)
+Module mujoco_warp._src.collision_driver 6fc8b5a load on device 'cpu' took 186.84 ms  (compiled)
+Module _nxn_broadphase__locals__kernel_ea6098d7 78fe56c load on device 'cpu' took 235.95 ms  (compiled)
+Module _primitive_narrowphase__locals__primitive_narrowphase_b83541dd 32fd810 load on device 'cpu' took 306.21 ms  (compiled)
+Module mujoco_warp._src.constraint c12ba33 load on device 'cpu' took 566.17 ms  (compiled)
+Module _actuator_velocity__locals__actuator_velocity_ae3ef83e 19311bf load on device 'cpu' took 206.99 ms  (compiled)
+Module mujoco_warp._src.passive b0b41b8 load on device 'cpu' took 404.47 ms  (compiled)
+Module mujoco_warp._src.forward 4cbb6ca load on device 'cpu' took 301.22 ms  (compiled)
+Module mujoco_warp._src.support 90d400c load on device 'cpu' took 222.69 ms  (compiled)
+Module _tile_cholesky_factorize_solve__locals__cholesky_factorize_solve_83902333 f1d2369 load on device 'cpu' took 205.72 ms  (compiled)
+Module _tile_cholesky_factorize_solve__locals__cholesky_factorize_solve_31e2b081 0003f8a load on device 'cpu' took 222.83 ms  (compiled)
+Module mujoco_warp._src.solver 58146f5 load on device 'cpu' took 334.52 ms  (compiled)
+Module solve_init_jaref__locals__kernel_be30b70f 29f4da6 load on device 'cpu' took 175.79 ms  (compiled)
+Module mul_m_dense__locals___mul_m_dense_4a9ddc9a 346a494 load on device 'cpu' took 186.69 ms  (compiled)
+Module update_constraint_gauss_cost__locals__kernel_daf76782 89279ca load on device 'cpu' took 173.15 ms  (compiled)
+Module update_gradient_JTDAJ_dense_tiled__locals__kernel_21a5b536 1662245 load on device 'cpu' took 251.24 ms  (compiled)
+Module update_gradient_cholesky__locals__kernel_3191d74f b5e54ee load on device 'cpu' took 210.42 ms  (compiled)
+Module linesearch_iterative__locals__kernel_32f88966 91eb0b8 load on device 'cpu' took 285.32 ms  (compiled)
+Module _tile_euler_dense__locals__euler_dense_1713072e 4506668 load on device 'cpu' took 219.15 ms  (compiled)
+Module _tile_euler_dense__locals__euler_dense_c71389e7 e15481e load on device 'cpu' took 221.28 ms  (compiled)
+{"backend": "mujoco_warp.step", "device": "cpu", "device_name": "arm", "mujoco": "3.5.0", "mujoco_warp": "3.5.0", "warp": "1.12.1", "graph_capture": false, "steps": 200, "max_contacts": 1, "max_constraints": 4, "wall_seconds": 6.213, "sim_seconds": 0.4000004529953003, "rest_height_m": 0.034633152186870575, "cpu_reference_max_coordinate_error": 2.620432202782297e-06, "pass": true}

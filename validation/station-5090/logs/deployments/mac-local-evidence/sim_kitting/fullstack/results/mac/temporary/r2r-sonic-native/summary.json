@@ -1,0 +1,21 @@
+{
+  "controller": "NVIDIA GEAR-SONIC encoder + decoder",
+  "model_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "reference_revision": "1e1ec4f5f27e6c3e03048f693bd7c60cce04afda",
+  "clip": "walking_quip_360_R_002__A428",
+  "provider": "ONNX Runtime CPU",
+  "policy_updates": 455,
+  "backend": "MuJoCo native",
+  "elapsed_sim_s": 9.099999999999708,
+  "expected_sim_s": 9.1,
+  "min_pelvis_z_m": 0.7333708762477619,
+  "fall": false,
+  "horizontal_displacement_m": 5.127005318128879,
+  "left_right_landings": [
+    6,
+    6
+  ],
+  "joint_tracking_rmse_rad": 0.10189930166541808,
+  "completed_upright": true,
+  "scope": "Unloaded reference motion on the same free-base G1 and rack floor. No cargo or rack manipulation in this qualification."
+}

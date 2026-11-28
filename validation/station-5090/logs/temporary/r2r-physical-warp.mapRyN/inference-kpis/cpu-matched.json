@@ -1,0 +1,192 @@
+{
+  "cpu": "Intel(R) Core(TM) i9-14900K",
+  "device": "Intel(R) Core(TM) i9-14900K",
+  "provider": "CPUExecutionProvider",
+  "onnxruntime": "1.26.0",
+  "input_bundle_sha256": "0e3625fd3a56a92efc252fd82fe8aac2c751e70abcfdf5af756c0b398651d1ab",
+  "expected_unitree_sha256": "2f543e680d67ab0ac52c1f10f37e420407c4443c71841ded6abf69dfea15ef85",
+  "notes": "Batch one; inputs and returned outputs in host memory, model loading excluded. No physics, image decoding, rendering or controller pre/postprocessing during measurement. Profiles reflect concurrent workstation usage; CPU and CUDA paths run separately. GPU with FP32 TF32 disabled; selected provider counts from ORT kernel profiling.",
+  "models": {
+    "unitree": {
+      "file": "unitree_g1_walk.onnx",
+      "sha256": "ff62e09dfee9d4aec7e94eca357ef1944f1d26a43b0c92b9ce9caff4d5dcd569",
+      "model_bytes": 126721,
+      "representative_inputs": 70,
+      "input_shapes": {
+        "obs": [
+          1,
+          47
+        ],
+        "hidden": [
+          1,
+          64
+        ],
+        "cell": [
+          1,
+          64
+        ]
+      },
+      "threads": 1,
+      "profiled_node_executions": {
+        "CPUExecutionProvider": 16
+      },
+      "n": 350,
+      "warmup": 20,
+      "mean_ms": 0.015345008571428573,
+      "p50_ms": 0.015108,
+      "p95_ms": 0.017044100000000003,
+      "p99_ms": 0.01931158,
+      "max_ms": 0.021516,
+      "process_cpu_ms_mean": 0.014875977142857141,
+      "max_abs_vs_live_numpy": {
+        "action": 9.5367431640625e-07,
+        "hidden": 2.980232238769531e-07,
+        "cell": 4.76837158203125e-07
+      }
+    },
+    "encoder": {
+      "file": "model_encoder.onnx",
+      "sha256": "013ab0287236aa2721e13f1e936d699db982302d0de0bfcdae76d5c3245362d3",
+      "model_bytes": 50100513,
+      "representative_inputs": 36,
+      "input_shapes": {
+        "obs_dict": [
+          1,
+          1762
+        ]
+      },
+      "threads": 2,
+      "profiled_node_executions": {
+        "CPUExecutionProvider": 95
+      },
+      "n": 350,
+      "warmup": 20,
+      "mean_ms": 1.2445595142857142,
+      "p50_ms": 1.1760670000000002,
+      "p95_ms": 1.6847117,
+      "p99_ms": 1.9270239999999998,
+      "max_ms": 2.186154,
+      "process_cpu_ms_mean": 2.4875830742857143
+    },
+    "decoder": {
+      "file": "model_decoder.onnx",
+      "sha256": "c7241a123eaa36b5d64bad19540efde93cac1ad443bd4572fd12ca99898118ed",
+      "model_bytes": 40900688,
+      "representative_inputs": 36,
+      "input_shapes": {
+        "obs_dict": [
+          1,
+          994
+        ]
+      },
+      "threads": 2,
+      "profiled_node_executions": {
+        "CPUExecutionProvider": 33
+      },
+      "n": 350,
+      "warmup": 20,
+      "mean_ms": 0.861245257142857,
+      "p50_ms": 0.8399384999999999,
+      "p95_ms": 1.05198885,
+      "p99_ms": 1.17348525,
+      "max_ms": 1.270933,
+      "process_cpu_ms_mean": 2.2632555771428575
+    },
+    "planner": {
+      "file": "planner_sonic.onnx",
+      "sha256": "39b553e197f62f077975ba38512bc04781a3fc37c2af7c6756e04629f760edea",
+      "model_bytes": 773952989,
+      "representative_inputs": 7,
+      "input_shapes": {
+        "context_mujoco_qpos": [
+          1,
+          4,
+          36
+        ],
+        "target_vel": [
+          1
+        ],
+        "mode": [
+          1
+        ],
+        "movement_direction": [
+          1,
+          3
+        ],
+        "facing_direction": [
+          1,
+          3
+        ],
+        "random_seed": [
+          1
+        ],
+        "has_specific_target": [
+          1,
+          1
+        ],
+        "specific_target_positions": [
+          1,
+          4,
+          3
+        ],
+        "specific_target_headings": [
+          1,
+          4
+        ],
+        "allowed_pred_num_tokens": [
+          1,
+          11
+        ],
+        "height": [
+          1
+        ]
+      },
+      "threads": 4,
+      "profiled_node_executions": {
+        "CPUExecutionProvider": 2917
+      },
+      "n": 70,
+      "warmup": 8,
+      "mean_ms": 55.33782871428572,
+      "p50_ms": 52.049466499999994,
+      "p95_ms": 66.9708566,
+      "p99_ms": 67.34325299,
+      "max_ms": 67.479617,
+      "process_cpu_ms_mean": 221.09391925714286
+    },
+    "tracker_encoder_decoder": {
+      "representative_inputs": 36,
+      "includes": "actual encoder \u2192 64-token prefix copy \u2192 decoder, both host-returning calls",
+      "n": 350,
+      "warmup": 20,
+      "mean_ms": 3.205215625714285,
+      "p50_ms": 3.1934245,
+      "p95_ms": 3.7320367500000002,
+      "p99_ms": 3.9988134699999995,
+      "max_ms": 4.172877,
+      "process_cpu_ms_mean": 9.595696562857142
+    }
+  },
+  "resident_memory": {
+    "before_models": {
+      "rss_mib": 45.9,
+      "gpu_process_mib": 0
+    },
+    "after_unitree": {
+      "rss_mib": 70.8,
+      "gpu_process_mib": 0
+    },
+    "after_encoder": {
+      "rss_mib": 137.9,
+      "gpu_process_mib": 0
+    },
+    "after_decoder": {
+      "rss_mib": 184.7,
+      "gpu_process_mib": 0
+    },
+    "after_planner": {
+      "rss_mib": 1408.3,
+      "gpu_process_mib": 0
+    }
+  }
+}

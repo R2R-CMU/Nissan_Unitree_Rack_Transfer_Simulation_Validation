@@ -1,0 +1,193 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_index_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_0_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_tier_1"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_roof",
+      "phase": "lower",
+      "t": 44.02,
+      "force_n": 50.80494388528618
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_tier_1",
+      "phase": "insert",
+      "t": 43.68,
+      "force_n": 0.9019609793844539
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_roof",
+      "phase": "open",
+      "t": 45.44,
+      "force_n": 37.69451872856618
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_tier_1",
+      "phase": "open",
+      "t": 45.44,
+      "force_n": 16.68111937494869
+    }
+  ],
+  "status": "failed",
+  "final_phase": "dropped",
+  "t": 45.86,
+  "part": "sill_trim",
+  "part_xyz_m": [
+    0.1746183851263798,
+    2.1847222830765127,
+    0.051957151606211574
+  ],
+  "error_m": 0.8998882726385142,
+  "part_rest_speed_m_s": 0.4267319422000114,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": true,
+  "minimum_pelvis_m": 0.7405761543002473,
+  "foot_landings": [
+    20,
+    19
+  ],
+  "max_part_lift_m": 0.06035824881434604,
+  "max_loaded_y_distance_m": 2.0016364957517565,
+  "carry_observations_with_pad": 993,
+  "carry_observations": 993,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 2,
+  "events": [
+    {
+      "t": 6.7,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 8.16,
+      "phase": "enter"
+    },
+    {
+      "t": 11.16,
+      "phase": "reach"
+    },
+    {
+      "t": 12.82,
+      "phase": "close"
+    },
+    {
+      "t": 14.08,
+      "phase": "lift"
+    },
+    {
+      "t": 15.08,
+      "phase": "extract"
+    },
+    {
+      "t": 18.38,
+      "phase": "carry"
+    },
+    {
+      "t": 38.24,
+      "phase": "preinsert"
+    },
+    {
+      "t": 39.9,
+      "phase": "insert"
+    },
+    {
+      "t": 43.86,
+      "phase": "lower"
+    },
+    {
+      "t": 44.86,
+      "phase": "open"
+    },
+    {
+      "t": 45.82,
+      "phase": "withdraw"
+    },
+    {
+      "t": 45.86,
+      "phase": "dropped"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": [
+    11,
+    9
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 70,
+    "source_exit_s": 17.180000000001357,
+    "max_center_rise_before_exit_mm": 30.886078925056125,
+    "source_min_edge_clearance_mm": 6.6836832788873535,
+    "target_cross_samples": 276,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": -32.85718491914436,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 35.685525333691835,
+        "right": 89.85025611535636,
+        "lip": 6.6836832788873535,
+        "roof": 55.746897601320676
+      },
+      "target": {
+        "left": 33.2281171766673,
+        "right": -32.85718491914436,
+        "lip": -7.8776370287513275,
+        "roof": 30.275872303261675
+      }
+    },
+    "panel_contacts_before_release": [
+      "target_divider2"
+    ],
+    "panel_contacts_after_release": [
+      "target_divider2"
+    ],
+    "release": {
+      "sim_s": 44.86000000000886,
+      "fully_inside": false,
+      "front_depth_mm": -99.54736591070704
+    },
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 310,
+    "camera_frames": 328,
+    "lateral_pose_p95_m": 0.015104537860440014
+  },
+  "scene_sha256": "a45557da4a1f609ed66bd29001b1517886217c12c3975d7793f0187056dd09af",
+  "trajectory_sha256": "938aff7b090237bb6ef85e64c298564b3aea80ac8b7e98c38a36910841c8524b",
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 105,
+  "model_updates": 2293,
+  "peak_requested_speed_m_s": 0.4386342439892262,
+  "apriltag_fixes": 310,
+  "camera_frames": 328
+}

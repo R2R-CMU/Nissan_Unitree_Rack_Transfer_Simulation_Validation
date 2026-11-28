@@ -1,0 +1,1074 @@
+{
+  "scope": "Diagnostic physical branch from saved release. This does not substitute for a complete shipment.",
+  "backend": "MuJoCo",
+  "rack": true,
+  "restored_tick": 3810,
+  "restored_time": 76.20463562011719,
+  "source_trace_sha256": "e83ad21f750b6dfa42c8db3b720693e813ff867e2ddf1138514cc410a477c47e",
+  "accepted": null,
+  "checks": [
+    {
+      "t": 76.225,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 308.49,
+      "angle": 2.31,
+      "evidence": 0
+    },
+    {
+      "t": 76.425,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 298.53,
+      "angle": 1.68,
+      "evidence": 0
+    },
+    {
+      "t": 76.625,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 295.76,
+      "angle": 3.29,
+      "evidence": 0
+    },
+    {
+      "t": 76.825,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 293.08,
+      "angle": 4.14,
+      "evidence": 0
+    },
+    {
+      "t": 77.025,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 287.22,
+      "angle": 2.39,
+      "evidence": 0
+    },
+    {
+      "t": 77.225,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 270.4,
+      "angle": 1.66,
+      "evidence": 0
+    },
+    {
+      "t": 77.425,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 255.13,
+      "angle": 3.3,
+      "evidence": 0
+    },
+    {
+      "t": 77.625,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 237.67,
+      "angle": 4.13,
+      "evidence": 0
+    },
+    {
+      "t": 77.825,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 217.99,
+      "angle": 2.45,
+      "evidence": 0
+    },
+    {
+      "t": 78.025,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 186.14,
+      "angle": 1.86,
+      "evidence": 0
+    },
+    {
+      "t": 78.225,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 162.64,
+      "angle": 3.42,
+      "evidence": 0
+    },
+    {
+      "t": 78.425,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 139.05,
+      "angle": 4.16,
+      "evidence": 0
+    },
+    {
+      "t": 78.625,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 114.89,
+      "angle": 2.78,
+      "evidence": 0
+    },
+    {
+      "t": 78.825,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 83.08,
+      "angle": 2.14,
+      "evidence": 0
+    },
+    {
+      "t": 79.025,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 80.14,
+      "angle": 3.67,
+      "evidence": 0
+    },
+    {
+      "t": 79.225,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 81.47,
+      "angle": 4.38,
+      "evidence": 0
+    },
+    {
+      "t": 79.425,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 73.31,
+      "angle": 3.18,
+      "evidence": 0
+    },
+    {
+      "t": 79.625,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 63.97,
+      "angle": 2.77,
+      "evidence": 0
+    },
+    {
+      "t": 79.825,
+      "phase": "insert",
+      "source": 9,
+      "target_mm": 76.56,
+      "angle": 4.05,
+      "evidence": 0
+    },
+    {
+      "t": 79.885,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 76.13,
+      "angle": 4.34,
+      "evidence": 0
+    },
+    {
+      "t": 80.025,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 81.92,
+      "angle": 4.75,
+      "evidence": 0
+    },
+    {
+      "t": 80.225,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 59.71,
+      "angle": 2.98,
+      "evidence": 0
+    },
+    {
+      "t": 80.425,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 57.62,
+      "angle": 9.03,
+      "evidence": 0
+    },
+    {
+      "t": 80.625,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 52.6,
+      "angle": 7.91,
+      "evidence": 0
+    },
+    {
+      "t": 80.825,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 56.82,
+      "angle": 20.74,
+      "evidence": 0
+    },
+    {
+      "t": 81.025,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 47.64,
+      "angle": 18.43,
+      "evidence": 0
+    },
+    {
+      "t": 81.225,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 38.09,
+      "angle": 17.4,
+      "evidence": 0
+    },
+    {
+      "t": 81.425,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 57.25,
+      "angle": 23.66,
+      "evidence": 0
+    },
+    {
+      "t": 81.625,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 133.48,
+      "angle": 22.25,
+      "evidence": 0
+    },
+    {
+      "t": 81.825,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 148.5,
+      "angle": 23.91,
+      "evidence": 0
+    },
+    {
+      "t": 82.025,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 132.92,
+      "angle": 20.06,
+      "evidence": 0
+    },
+    {
+      "t": 82.225,
+      "phase": "lower",
+      "source": 9,
+      "target_mm": 134.82,
+      "angle": 20.0,
+      "evidence": 0
+    },
+    {
+      "t": 82.385,
+      "phase": "hatch_seat_not_confirmed",
+      "source": 9,
+      "target_mm": 134.34,
+      "angle": 21.93,
+      "evidence": 0
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 37.380584716796875,
+      "duration_s": 37.380584716796875,
+      "measured_success": true
+    },
+    {
+      "index": 1,
+      "source": 8,
+      "target": 8,
+      "phase": "lower",
+      "reason": "hatch_seat_not_confirmed",
+      "t": 82.38463562012474,
+      "duration_s": 42.80316131592552,
+      "measured_success": false
+    }
+  ],
+  "phase": "hatch_seat_not_confirmed",
+  "optical": [
+    {
+      "t": 76.344636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.344636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 76.464636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.464636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 76.584636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.584636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 76.704636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.704636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 76.824636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.824636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 76.944636,
+      "phase": "insert",
+      "observation": {
+        "time": 76.944636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.064636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.064636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.184636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.184636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.304636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.304636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.424636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.424636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.544636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.544636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.664636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.664636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.784636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.784636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 77.904636,
+      "phase": "insert",
+      "observation": {
+        "time": 77.904636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.024636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.024636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.144636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.144636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.264636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.264636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.384636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.384636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.504636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.504636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.624636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.624636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          -0.08720178538358098,
+          0.003790526402022709,
+          0.07454591686739998
+        ],
+        "angle_deg": 7.483476418327612
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.744636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.744636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.864636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.864636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 78.984636,
+      "phase": "insert",
+      "observation": {
+        "time": 78.984636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.104636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.104636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.224636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.224636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.344636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.344636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.009399808929894948,
+          0.009405264271285518,
+          0.07515423913851815
+        ],
+        "angle_deg": 7.76993664861602
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.464636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.464636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.584636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.584636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.009910398274242727,
+          0.00847080157995389,
+          0.06929195997178472
+        ],
+        "angle_deg": 6.967274457875217
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.704636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.704636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.824636,
+      "phase": "insert",
+      "observation": {
+        "time": 79.824636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 79.944636,
+      "phase": "lower",
+      "observation": {
+        "time": 79.944636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.013226996034366667,
+          0.02692162381234378,
+          0.06721419458936417
+        ],
+        "angle_deg": 8.046563928640706
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 80.064636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.064636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.010704773185022443,
+          0.030289293695858283,
+          0.07465124553593216
+        ],
+        "angle_deg": 8.344060748547303
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 80.184636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.184636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.007626917128621791,
+          0.01758619142729745,
+          0.05987116068966725
+        ],
+        "angle_deg": 6.182970839278859
+      },
+      "decision": "off_center",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 80.304636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.304636,
+        "method": "decoded printed serial",
+        "rack_error_m": [
+          0.012122964617992504,
+          0.012810921454256441,
+          0.053705769391287794
+        ],
+        "angle_deg": 9.018760787931738
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 80.424636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.424636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "t": 80.544636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.544636,
+        "method": "coloured marks + depth",
+        "rack_error_m": [
+          -0.0034300798600275795,
+          0.022688413565572163,
+          0.051523484409415676
+        ],
+        "angle_deg": 8.23344824766301
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0006860159720055159,
+        -0.0045376827131144324,
+        0.0
+      ]
+    },
+    {
+      "t": 80.664636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.664636,
+        "method": "coloured marks + depth",
+        "rack_error_m": [
+          -0.016131962161949176,
+          0.021416640466524972,
+          0.03659031500811183
+        ],
+        "angle_deg": 9.838461387423349
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 80.784636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.784636,
+        "method": null
+      },
+      "decision": "off_center",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 80.904636,
+      "phase": "lower",
+      "observation": {
+        "time": 80.904636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.024636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.024636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.144636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.144636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.264636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.264636,
+        "method": "coloured marks + depth",
+        "rack_error_m": [
+          -0.023116302061113203,
+          0.027367713473069016,
+          -0.0010559745825993172
+        ],
+        "angle_deg": 16.26792492785467
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.384636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.384636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.504636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.504636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.624636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.624636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.744636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.744636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.864636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.864636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 81.984636,
+      "phase": "lower",
+      "observation": {
+        "time": 81.984636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 82.104636,
+      "phase": "lower",
+      "observation": {
+        "time": 82.104636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 82.224636,
+      "phase": "lower",
+      "observation": {
+        "time": 82.224636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    },
+    {
+      "t": 82.344636,
+      "phase": "lower",
+      "observation": {
+        "time": 82.344636,
+        "method": null
+      },
+      "decision": "unknown",
+      "correction": [
+        0.0039124084043953514,
+        -0.008821010806419427,
+        0.0
+      ]
+    }
+  ]
+}

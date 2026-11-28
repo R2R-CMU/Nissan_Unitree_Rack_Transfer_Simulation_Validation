@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/tmp/r2r-physical-warp.mapRyN/latency-two-cameras/r2r-two-view-speed.py", line 30, in <module>
+    if proc.poll() is not None:raise RuntimeError((root/'renderer.log').read_text()[-1000:])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ct at 0x72713c0d3530>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x727117f18540>
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 138, in __del__
+    self.free()
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/mujoco/egl/__init__.py", line 131, in free
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE,
+  File "/home/r2r/.local/share/r2r-blender-4.5/lib/python3.11/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x72710e2c1760>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x72713c0d35c0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x72713c0d35c0>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x72713c0d3530>,
+	),
+	result = 0
+)
+

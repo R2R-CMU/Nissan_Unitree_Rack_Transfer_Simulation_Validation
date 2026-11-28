@@ -1,0 +1,29 @@
+{
+  "source": "inspection-d-4187464910-head-wrist-rgbd-s02",
+  "backend": "MuJoCo Warp",
+  "hardware": "head and wrist RGB-D, no physical waist change",
+  "start": 42.22254180908203,
+  "end": 42.46263885498047,
+  "decision": "finished",
+  "measured_success": true,
+  "final_position_mm": 21.449684102301898,
+  "final_angle_deg": 9.819257538532085,
+  "timeline": [
+    {
+      "t": 42.222542,
+      "samples": 1,
+      "pair_count": 1
+    },
+    {
+      "t": 42.34259,
+      "samples": 2,
+      "pair_count": 2
+    },
+    {
+      "t": 42.462639,
+      "samples": 3,
+      "pair_count": 3
+    }
+  ],
+  "policy_score_inputs": 0
+}

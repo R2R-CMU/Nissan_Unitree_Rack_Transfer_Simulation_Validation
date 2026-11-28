@@ -1,0 +1,28 @@
+0.0 walk_to_source [-0.25  -0.28   0.793] 0
+3.98 walk_to_source [-0.21  -0.031  0.77 ] 9
+6.72 reach_pre [-0.21   0.108  0.769] 15
+7.98 reach_pre [-0.197  0.05   0.775] 18
+8.18 enter [-0.201  0.073  0.767] 19
+11.94 reach [-0.013  0.16   0.775] 27
+11.98 reach [-0.001  0.153  0.773] 27
+13.6 close [0.022 0.144 0.775] 27
+14.86 lift [0.027 0.138 0.773] 27
+15.86 extract [0.03  0.15  0.774] 28
+15.98 extract [0.036 0.146 0.775] 28
+19.16 carry [-0.134  0.144  0.784] 36
+19.98 carry [-0.172  0.171  0.778] 38
+23.98 carry [-0.39   0.423  0.775] 47
+27.98 carry [-0.418  0.842  0.782] 55
+31.98 carry [-0.27   1.207  0.77 ] 64
+35.98 carry [-0.257  1.634  0.77 ] 73
+39.98 carry [-0.273  2.08   0.776] 82
+41.54 preinsert [-0.268  2.134  0.767] 85
+43.2 insert [-0.242  2.111  0.774] 86
+43.98 insert [-0.21   2.148  0.766] 87
+47.98 insert [-0.157  2.619  0.739] 96
+49.1 lower [0.012 2.317 0.778] 98
+50.1 open [-0.018  2.148  0.776] 99
+51.06 withdraw [-0.013  2.144  0.784] 100
+51.98 withdraw [-0.023  2.15   0.776] 102
+54.14 finished [-0.082  2.074  0.778] 106
+{"success": false, "clean_success": false, "requested_transport_m": 2.02, "robot_fixture_contacts": [["right_hand_index_0_link", "target_tier_1"], ["right_hand_middle_0_link", "target_roof"], ["right_hand_middle_0_link", "target_tier_1"], ["right_hand_thumb_2_link", "target_tier_1"], ["right_shoulder_yaw_link", "target_roof"], ["right_wrist_pitch_link", "target_lip"], ["right_wrist_pitch_link", "target_shelf"], ["right_wrist_roll_link", "target_lip"], ["right_wrist_roll_link", "target_shelf"]], "peak_single_contact_forces": [{"body": "right_hand_index_0_link", "fixture": "target_tier_1", "phase": "lower", "t": 49.48, "force_n": 51.414321465788014}, {"body": "right_hand_middle_0_link", "fixture": "target_roof", "phase": "lower", "t": 49.32, "force_n": 47.70233960875592}, {"body": "right_hand_middle_0_link", "fixture": "target_tier_1", "phase": "lower", "t": 49.2, "force_n": 13.694438815179568}, {"body": "right_hand_thumb_2_link", "fixture": "target_tier_1", "phase": "lower", "t": 49.3, "force_n": 33.1200220760456}, {"body": "right_shoulder_yaw_link", "fixture": "target_roof", "phase": "insert", "t": 47.1, "force_n": 104.71116607560083}, {"body": "right_wrist_pitch_link", "fixture": "target_lip", "phase": "insert", "t": 46.98, "force_n": 423.203875661946}, {"body": "right_wrist_pitch_link", "fixture": "target_shelf", "phase": "insert", "t": 46.98, "force_n": 31.178213976696693}, {"body": "right_wrist_roll_link", "fixture": "target_lip", "phase": "insert", "t": 47.0, "force_n": 161.94728359556697}, {"body": "right_wrist_roll_link", "fixture": "target_shelf", "phase": "insert", "t": 47.0, "force_n": 0.0}], "status": "complete", "final_phase": "finished", "t": 54.14, "part": "a_pillar_trim", "part_xyz_m": [0.3923641845136127, 1.9724402248605324, 0.7236162993413084], "error_m": 0.20367661410587395, "part_rest_speed_m_s": 8.317194868942132e-11, "final_pads_released": true, "target_shelf_contact": false, "part_dropped": false, "minimum_pelvis_m": 0.7094219326933837, "foot_landings": [26, 27], "max_part_lift_m": 0.2079256433556831, "max_loaded_y_distance_m": 1.9799964789362288, "carry_observations_with_pad": 1119, "carry_observations": 1119, "source_slot": 1, "target_slot": 1, "seed": 1, "events": [{"t": 6.7, "phase": "reach_pre"}, {"t": 8.16, "phase": "enter"}, {"t": 11.92, "phase": "reach"}, {"t": 13.58, "phase": "close"}, {"t": 14.84, "phase": "lift"}, {"t": 15.84, "phase": "extract"}, {"t": 19.14, "phase": "carry"}, {"t": 41.52, "phase": "preinsert"}, {"t": 43.18, "phase": "insert"}, {"t": 49.08, "phase": "lower"}, {"t": 50.08, "phase": "open"}, {"t": 51.04, "phase": "withdraw"}, {"t": 54.14, "phase": "finished"}], "backend": "MuJoCo native", "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder", "loaded_foot_landings": [12, 10], "passage": {"source_initially_inside": true, "source_access": "front", "tote_front_wall_samples": 0, "minimum_above_tote_front_mm": null, "source_cross_samples": 65, "source_exit_s": 17.900000000000958, "max_center_rise_before_exit_mm": 41.17991569559953, "source_min_edge_clearance_mm": 15.0633635089793, "target_cross_samples": 529, "target_entry_s": 53.20000000001905, "target_min_edge_clearance_mm": -209.82098561490693, "minimum_edge_mm_per_side": {"source": {"left": 66.77688055436414, "right": 80.87755795015306, "lip": 15.0633635089793, "roof": 36.88044584127992}, "target": {"left": -92.93084881396285, "right": 70.29002616976277, "lip": -209.82098561490693, "roof": -111.1767646669577}}, "panel_contacts_before_release": ["target_divider1", "target_roof"], "panel_contacts_after_release": ["target_divider1", "target_roof"], "release": {"sim_s": 50.08000000001524, "fully_inside": false, "front_depth_mm": -56.851404852721025}, "cleared_both_openings": false}, "navigation": {"mode": "AprilTag RGB, stance-foot odometry and surveyed map", "optical_fixes": 378, "camera_frames": 387, "lateral_pose_p95_m": 0.016179834612835894}, "scene_sha256": "d8c4625ded8187a80567d92acb4f82ec0432eef47d0746db81cd0165f7f537a3", "trajectory_sha256": "b457d9aeb2b8c42e93c339b43d5f6d82bc8f095e9f13be4bc803fe45dbf38f54", "navigation_input": "map + AprilTags", "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f", "planner_calls": 106, "model_updates": 2708, "peak_requested_speed_m_s": 0.4386342439892262, "apriltag_fixes": 378, "camera_frames": 387}

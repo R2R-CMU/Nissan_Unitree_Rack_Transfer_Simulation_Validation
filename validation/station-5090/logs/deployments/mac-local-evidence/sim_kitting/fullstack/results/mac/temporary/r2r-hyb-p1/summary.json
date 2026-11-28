@@ -1,0 +1,146 @@
+{
+  "success": true,
+  "clean_success": true,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [],
+  "peak_single_contact_forces": [],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 43.96,
+  "part": "a_pillar_trim",
+  "part_xyz_m": [
+    0.3686743830005027,
+    2.026575567824604,
+    0.9189863389556198
+  ],
+  "error_m": 0.010884998818535142,
+  "part_rest_speed_m_s": 1.625010524377059e-14,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7506248287508482,
+  "foot_landings": [
+    47,
+    46
+  ],
+  "max_part_lift_m": 0.06341690277599576,
+  "max_loaded_y_distance_m": 1.9903797233130371,
+  "carry_observations_with_pad": 926,
+  "carry_observations": 926,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 1,
+  "events": [
+    {
+      "t": 3.38,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter"
+    },
+    {
+      "t": 7.84,
+      "phase": "reach"
+    },
+    {
+      "t": 9.5,
+      "phase": "close"
+    },
+    {
+      "t": 10.76,
+      "phase": "lift"
+    },
+    {
+      "t": 11.76,
+      "phase": "extract"
+    },
+    {
+      "t": 15.06,
+      "phase": "carry"
+    },
+    {
+      "t": 33.58,
+      "phase": "preinsert"
+    },
+    {
+      "t": 35.24,
+      "phase": "insert"
+    },
+    {
+      "t": 38.9,
+      "phase": "lower"
+    },
+    {
+      "t": 39.9,
+      "phase": "open"
+    },
+    {
+      "t": 40.86,
+      "phase": "withdraw"
+    },
+    {
+      "t": 43.96,
+      "phase": "finished"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "Unitree precision docking + SONIC loaded aisle",
+  "loaded_foot_landings": [
+    15,
+    13
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 66,
+    "source_exit_s": 13.840000000001291,
+    "max_center_rise_before_exit_mm": 39.857169148512675,
+    "source_min_edge_clearance_mm": 9.884753340033914,
+    "target_cross_samples": 104,
+    "target_entry_s": 38.000000000000476,
+    "target_min_edge_clearance_mm": 23.796114381220647,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 74.21492562378822,
+        "right": 69.23815007960596,
+        "lip": 9.884753340033914,
+        "roof": 32.72352387105837
+      },
+      "target": {
+        "left": 71.03285913409229,
+        "right": 82.11588653903057,
+        "lip": 23.796114381220647,
+        "roof": 37.80112101282862
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": {
+      "sim_s": 39.9000000000028,
+      "fully_inside": true,
+      "front_depth_mm": 71.04220169841547
+    },
+    "cleared_both_openings": true
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 299,
+    "camera_frames": 315,
+    "lateral_pose_p95_m": 0.01236164087365331
+  },
+  "scene_sha256": "d8c4625ded8187a80567d92acb4f82ec0432eef47d0746db81cd0165f7f537a3",
+  "trajectory_sha256": "4e8c2ff4f433291f3945a66ee1658cba3f1c7d157ca4dec6ce4aaa8904765f2f",
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 31,
+  "model_updates": 703,
+  "peak_requested_speed_m_s": 0.4161799060569541,
+  "sonic_only_aisle_updates": 595,
+  "sonic_only_bilateral_grip_samples": 595,
+  "sonic_only_aisle_displacement_m": 1.2324020295614218,
+  "apriltag_fixes": 299,
+  "camera_frames": 315
+}

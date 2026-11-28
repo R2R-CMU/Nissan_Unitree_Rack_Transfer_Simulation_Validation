@@ -1,0 +1,12 @@
+{
+  "assumed_shift_hours": 8,
+  "elapsed_sim_hours": 8.000111112231235,
+  "attempted": 1618,
+  "passed": 1618,
+  "incidents": 0,
+  "first_failure_s": null,
+  "completed_duration": true,
+  "wall_s": 208.776963124983,
+  "trace_sha256": "849ac5aa4d69289dba2c56fe2b81e3d0319ac2766ce7021b2d96e546405c835e",
+  "scope": "Robot joint states, velocities, actuator commands, and simulated time carry across orders. A loader exchanges one part between orders. The model omits wear, thermal effects, battery discharge, and biped locomotion."
+}

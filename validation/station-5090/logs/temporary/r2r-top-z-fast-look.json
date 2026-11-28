@@ -1,0 +1,408 @@
+{
+  "scope": "Closed-loop post-withdrawal physics branch only. Plant was restored from the scored work order; controller starts from current encoders, a named empty-hand inspection command, and re-localizes from head images.",
+  "backend": "MuJoCo Warp",
+  "source": "inspection-d-4187464910-head-wrist-rgbd-s02",
+  "motion": true,
+  "empty_control": false,
+  "fast_camera": true,
+  "t0": 42.22254180908203,
+  "t": 43.44303512573242,
+  "status": "finished",
+  "decisions": [
+    {
+      "index": 0,
+      "source": 1,
+      "target": 1,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 43.44303512573242,
+      "duration_s": 1.2204933166503906,
+      "measured_success": true
+    }
+  ],
+  "observations": [
+    {
+      "t": 42.24255,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        0.15,
+        0.67,
+        -0.09
+      ]
+    },
+    {
+      "t": 42.282566,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -0.4,
+        0.6,
+        -0.08
+      ]
+    },
+    {
+      "t": 42.322582,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -1.5,
+        -0.17,
+        -0.97
+      ]
+    },
+    {
+      "t": 42.362598,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -2.75,
+        -1.34,
+        -2.12
+      ]
+    },
+    {
+      "t": 42.402615,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -4.03,
+        -2.55,
+        -3.48
+      ]
+    },
+    {
+      "t": 42.442631,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -5.27,
+        -3.65,
+        -4.88
+      ]
+    },
+    {
+      "t": 42.482647,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -6.64,
+        -5.92,
+        -6.25
+      ]
+    },
+    {
+      "t": 42.522663,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -7.62,
+        -8.08,
+        -7.83
+      ]
+    },
+    {
+      "t": 42.562679,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.53,
+        -9.24,
+        -9.22
+      ]
+    },
+    {
+      "t": 42.602695,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.15,
+        -10.12,
+        -10.45
+      ]
+    },
+    {
+      "t": 42.642712,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.31,
+        -10.99,
+        -11.62
+      ]
+    },
+    {
+      "t": 42.682728,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.25,
+        -11.72,
+        -12.73
+      ]
+    },
+    {
+      "t": 42.722744,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.15,
+        -12.02,
+        -13.83
+      ]
+    },
+    {
+      "t": 42.76276,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.1,
+        -12.16,
+        -14.87
+      ]
+    },
+    {
+      "t": 42.802776,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.14,
+        -12.3,
+        -15.89
+      ]
+    },
+    {
+      "t": 42.842793,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.25,
+        -12.62,
+        -16.87
+      ]
+    },
+    {
+      "t": 42.882809,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.06,
+        -11.77,
+        -18.14
+      ]
+    },
+    {
+      "t": 42.922825,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.27,
+        -11.51,
+        -19.59
+      ]
+    },
+    {
+      "t": 42.962841,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -9.19,
+        -11.38,
+        -20.93
+      ]
+    },
+    {
+      "t": 43.002857,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.98,
+        -11.15,
+        -22.15
+      ]
+    },
+    {
+      "t": 43.042873,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.71,
+        -10.84,
+        -23.3
+      ]
+    },
+    {
+      "t": 43.08289,
+      "serial_pose": [
+        23.24896871936292,
+        10.386489217637415,
+        575.5538426192811
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.48,
+        -10.52,
+        -24.44
+      ]
+    },
+    {
+      "t": 43.122906,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.27,
+        -10.23,
+        -25.6
+      ]
+    },
+    {
+      "t": 43.162922,
+      "serial_pose": [
+        23.557463287986412,
+        10.787578742630417,
+        631.8149029403518
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.25,
+        -10.23,
+        -26.74
+      ]
+    },
+    {
+      "t": 43.202938,
+      "serial_pose": null,
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.64,
+        -11.33,
+        -27.86
+      ]
+    },
+    {
+      "t": 43.242954,
+      "serial_pose": [
+        22.618104045140832,
+        10.374507169018706,
+        683.1259505988766
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.65,
+        -11.83,
+        -28.19
+      ]
+    },
+    {
+      "t": 43.28297,
+      "serial_pose": [
+        28.792148563683014,
+        10.264126528726644,
+        707.9035096763605
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.64,
+        -12.0,
+        -28.24
+      ]
+    },
+    {
+      "t": 43.322987,
+      "serial_pose": [
+        26.95200323540544,
+        10.3683710560525,
+        722.6025408843254
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.65,
+        -12.1,
+        -28.15
+      ]
+    },
+    {
+      "t": 43.363003,
+      "serial_pose": [
+        24.666802177491324,
+        10.157051852596418,
+        737.936994807377
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.66,
+        -12.21,
+        -28.04
+      ]
+    },
+    {
+      "t": 43.403019,
+      "serial_pose": [
+        25.957147076724493,
+        10.14569275737085,
+        754.6508705339268
+      ],
+      "rack": true,
+      "stable": false,
+      "measured_waist_deg": [
+        -8.68,
+        -12.37,
+        -27.98
+      ]
+    },
+    {
+      "t": 43.443035,
+      "serial_pose": [
+        23.84204432586713,
+        10.523918310303896,
+        755.8482963982722
+      ],
+      "rack": true,
+      "stable": true,
+      "measured_waist_deg": [
+        -8.69,
+        -12.54,
+        -27.99
+      ]
+    }
+  ],
+  "physical_score_only": {
+    "initial_position_error_mm": 21.453307944377833,
+    "final_position_error_mm": 21.449684102301898,
+    "pelvis_shift_mm": [
+      -179.73585426807404,
+      14.230012893676758,
+      -8.790731430053711
+    ],
+    "minimum_upright_cosine": 0.9893977888691374
+  }
+}

@@ -1,0 +1,13 @@
+0.000 localize
+0.300 walk_to_source
+3.160 reach_pre
+4.620 enter
+7.640 reach
+9.300 close
+10.560 lift
+11.560 extract
+14.860 inspect_load
+18.500 load_observation_missing
+{"rows": [{"source": 6, "destination": 10, "family": "upper_hatch_finisher", "attempted": true, "accepted": false, "drop": false, "operator_intervention": true, "cycle_seconds": 18.5, "stop": "load_observation_missing", "initial_pose": {"offset_xy_m": [0.003670150401204797, 0.0021260972901978796], "yaw_deg": -10.956439512250144, "xyz_m": [0.36367015040120476, -0.6178739027098021, 0.922]}, "position_error_mm": 2912.94, "angular_error_deg": 107.46, "rest_speed_m_s": 0.0, "in_assigned_pocket": false, "physically_released": true, "robot_requested_help": true, "lift_m": 0.0881, "unsupported_descent_m": 0.0}], "perception": {"profile": "head-rgbd", "camera_captures": {"head": 170}, "rack_velocity_reset": false, "loaded_aisle_guard": null, "experimental_inspection": true, "physical_serial_labels": true, "flush_serial_labels_only": false, "raised_part_markers": true, "waist_arm_seating": false, "wide_hatch_cradle": false, "part_fixes": {"head_part": 9, "head_coloured marks + depth": 2, "head_printed serial": 7}, "head_tag_fixes": 170, "last_tag_ids": [108, 107, 106], "events": [{"t": 0.3, "phase": "walk_to_source"}, {"t": 3.16, "phase": "reach_pre"}, {"t": 4.62, "phase": "enter"}, {"t": 7.64, "phase": "reach"}, {"t": 9.3, "phase": "close"}, {"t": 10.56, "phase": "lift"}, {"t": 11.56, "event": "retract_to_inspect_grasp"}, {"t": 11.56, "phase": "extract"}, {"t": 14.86, "phase": "inspect_load"}, {"t": 18.5, "event": "load_observation_missing", "observation_wait_s": 0.82, "distinct_exposures": 21}], "gait": "sonic-aisle", "sonic_tracker_calls": 0, "proprioception": ["joint encoder position and velocity", "pelvis gyroscope", "pelvis accelerometer"], "motor_effort": "calibrated robot-only model plus encoder PD", "robot_fk_bodies": 45, "physical_bodies": 68}, "attempts": [{"index": 0, "source": 5, "target": 9, "phase": "inspect_load", "reason": "load_observation_missing", "t": 18.500000000000625, "duration_s": 18.500000000000625, "measured_success": false}], "dynamics": "native MuJoCo", "seed": 2429434180}
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

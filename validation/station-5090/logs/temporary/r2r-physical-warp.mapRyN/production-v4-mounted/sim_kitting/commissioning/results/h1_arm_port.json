@@ -1,0 +1,1866 @@
+{
+  "workcell": "industrial",
+  "platform": "Unitree H1-2 right-arm chain with a simulated Dex3 flange adapter, mounted on the same linear test carriage",
+  "scope": "Checks a free-body lift, release and settled center within 50 mm on the industrial workcell. Whole-body H1 walking, physical commissioning time and full aperture-clearance qualification are separate tests.",
+  "baseline": {
+    "mount": [
+      -0.09,
+      -0.08,
+      1.16,
+      0.0
+    ],
+    "seed_start": 69700,
+    "passed": 19,
+    "attempted": 27,
+    "trials": [
+      {
+        "part": "air_duct",
+        "source_slot": 0,
+        "target_slot": 0,
+        "seed": 69700,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.52,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 1,
+        "target_slot": 0,
+        "seed": 69701,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.57,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 2,
+        "target_slot": 0,
+        "seed": 69702,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.61,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 0,
+        "target_slot": 1,
+        "seed": 69703,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.85,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 1,
+        "target_slot": 1,
+        "seed": 69704,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.74,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 2,
+        "target_slot": 1,
+        "seed": 69705,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.72,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 0,
+        "target_slot": 2,
+        "seed": 69706,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.6,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 1,
+        "target_slot": 2,
+        "seed": 69707,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.72,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "air_duct",
+        "source_slot": 2,
+        "target_slot": 2,
+        "seed": 69708,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 15.67,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 0,
+        "target_slot": 0,
+        "seed": 69709,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 13.89,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 1,
+        "target_slot": 0,
+        "seed": 69710,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 14.03,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 2,
+        "target_slot": 0,
+        "seed": 69711,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 13.18,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 0,
+        "target_slot": 1,
+        "seed": 69712,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 13.72,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 1,
+        "target_slot": 1,
+        "seed": 69713,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 14.19,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 2,
+        "target_slot": 1,
+        "seed": 69714,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 14.5,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 0,
+        "target_slot": 2,
+        "seed": 69715,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 14.01,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 1,
+        "target_slot": 2,
+        "seed": 69716,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 14.0,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "a_pillar_trim",
+        "source_slot": 2,
+        "target_slot": 2,
+        "seed": 69717,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 13.8,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 0,
+        "target_slot": 0,
+        "seed": 69718,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": true,
+        "error_mm": 192.7,
+        "passed": false,
+        "events": [
+          {
+            "id": 24,
+            "time": 20.948,
+            "type": "fault_detected",
+            "reason": "lost_grasp"
+          },
+          {
+            "id": 25,
+            "time": 20.948,
+            "type": "operator_requested",
+            "reason": "grasp lost during transfer"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 1,
+        "target_slot": 0,
+        "seed": 69719,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 70.46,
+        "passed": false,
+        "events": [
+          {
+            "id": 17,
+            "time": 17.64,
+            "type": "fault_detected",
+            "reason": "fixture_collision"
+          },
+          {
+            "id": 18,
+            "time": 17.64,
+            "type": "operator_requested",
+            "reason": "wrist/arm collision"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 2,
+        "target_slot": 0,
+        "seed": 69720,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 358.5,
+        "passed": false,
+        "events": [
+          {
+            "id": 32,
+            "time": 25.072,
+            "type": "fault_detected",
+            "reason": "misplaced_or_missing_part"
+          },
+          {
+            "id": 33,
+            "time": 25.072,
+            "type": "operator_requested",
+            "reason": "target placement not verified"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 0,
+        "target_slot": 1,
+        "seed": 69721,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 352.9,
+        "passed": false,
+        "events": [
+          {
+            "id": 32,
+            "time": 25.072,
+            "type": "fault_detected",
+            "reason": "misplaced_or_missing_part"
+          },
+          {
+            "id": 33,
+            "time": 25.072,
+            "type": "operator_requested",
+            "reason": "target placement not verified"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 1,
+        "target_slot": 1,
+        "seed": 69722,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 353.83,
+        "passed": false,
+        "events": [
+          {
+            "id": 32,
+            "time": 25.072,
+            "type": "fault_detected",
+            "reason": "misplaced_or_missing_part"
+          },
+          {
+            "id": 33,
+            "time": 25.072,
+            "type": "operator_requested",
+            "reason": "target placement not verified"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 2,
+        "target_slot": 1,
+        "seed": 69723,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 349.78,
+        "passed": false,
+        "events": [
+          {
+            "id": 32,
+            "time": 25.072,
+            "type": "fault_detected",
+            "reason": "misplaced_or_missing_part"
+          },
+          {
+            "id": 33,
+            "time": 25.072,
+            "type": "operator_requested",
+            "reason": "target placement not verified"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 0,
+        "target_slot": 2,
+        "seed": 69724,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 177.35,
+        "passed": false,
+        "events": [
+          {
+            "id": 23,
+            "time": 20.672,
+            "type": "fault_detected",
+            "reason": "lost_grasp"
+          },
+          {
+            "id": 24,
+            "time": 20.672,
+            "type": "operator_requested",
+            "reason": "grasp lost during transfer"
+          }
+        ]
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 1,
+        "target_slot": 2,
+        "seed": 69725,
+        "status": "completed",
+        "lifted": true,
+        "released": true,
+        "error_mm": 10.82,
+        "passed": true,
+        "events": []
+      },
+      {
+        "part": "sill_trim",
+        "source_slot": 2,
+        "target_slot": 2,
+        "seed": 69726,
+        "status": "needs_operator",
+        "lifted": true,
+        "released": false,
+        "error_mm": 352.14,
+        "passed": false,
+        "events": [
+          {
+            "id": 32,
+            "time": 25.072,
+            "type": "fault_detected",
+            "reason": "misplaced_or_missing_part"
+          },
+          {
+            "id": 33,
+            "time": 25.072,
+            "type": "operator_requested",
+            "reason": "target placement not verified"
+          }
+        ]
+      }
+    ]
+  },
+  "calibration": {
+    "selection": "Most of five development transfers; ties favor least flange rotation, then smallest translation from the baseline mount.",
+    "mount_order": [
+      "shoulder_x_m",
+      "shoulder_y_m",
+      "shoulder_z_m",
+      "flange_pitch_rad"
+    ],
+    "development_seed_start": 813100,
+    "selected": [
+      -0.06,
+      -0.06,
+      1.2,
+      0.0
+    ],
+    "candidates": [
+      {
+        "mount": [
+          -0.09,
+          -0.08,
+          1.16,
+          0.0
+        ],
+        "passed": 3,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.34,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.19,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 68.94,
+            "passed": false,
+            "events": [
+              {
+                "id": 17,
+                "time": 17.652,
+                "type": "fault_detected",
+                "reason": "fixture_collision"
+              },
+              {
+                "id": 18,
+                "time": 17.652,
+                "type": "operator_requested",
+                "reason": "wrist/arm collision"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": true,
+            "error_mm": 202.41,
+            "passed": false,
+            "events": [
+              {
+                "id": 24,
+                "time": 20.956,
+                "type": "fault_detected",
+                "reason": "lost_grasp"
+              },
+              {
+                "id": 25,
+                "time": 20.956,
+                "type": "operator_requested",
+                "reason": "grasp lost during transfer"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 10.42,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.09,
+          -0.08,
+          1.16,
+          -0.18
+        ],
+        "passed": 4,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.49,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.17,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.03,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 358.31,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 33.9,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.09,
+          -0.08,
+          1.16,
+          0.18
+        ],
+        "passed": 2,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.77,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 13.66,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 68.95,
+            "passed": false,
+            "events": [
+              {
+                "id": 17,
+                "time": 17.652,
+                "type": "fault_detected",
+                "reason": "fixture_collision"
+              },
+              {
+                "id": 18,
+                "time": 17.652,
+                "type": "operator_requested",
+                "reason": "wrist/arm collision"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 415.92,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 408.77,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.09,
+          -0.08,
+          1.2,
+          -0.16
+        ],
+        "passed": 4,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.41,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 13.84,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.24,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": true,
+            "error_mm": 53.97,
+            "passed": false,
+            "events": [
+              {
+                "id": 27,
+                "time": 23.972,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 28,
+                "time": 23.972,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 23.85,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.09,
+          -0.08,
+          1.12,
+          0.16
+        ],
+        "passed": 3,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.97,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.47,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.04,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 358.67,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": true,
+            "error_mm": 73.9,
+            "passed": false,
+            "events": [
+              {
+                "id": 27,
+                "time": 23.972,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 28,
+                "time": 23.972,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.12,
+          -0.05,
+          1.18,
+          0.0
+        ],
+        "passed": 4,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.59,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.02,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.17,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 411.22,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.83,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.06,
+          -0.06,
+          1.2,
+          0.0
+        ],
+        "passed": 5,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.25,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 13.67,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.5,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 12.32,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.73,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.12,
+          -0.12,
+          1.2,
+          0.15
+        ],
+        "passed": 3,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.31,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 13.72,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.51,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 39.72,
+            "passed": false,
+            "events": [
+              {
+                "id": 24,
+                "time": 21.184,
+                "type": "fault_detected",
+                "reason": "fixture_collision"
+              },
+              {
+                "id": 25,
+                "time": 21.184,
+                "type": "operator_requested",
+                "reason": "wrist/arm collision"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 60.51,
+            "passed": false,
+            "events": [
+              {
+                "id": 23,
+                "time": 20.268,
+                "type": "fault_detected",
+                "reason": "fixture_collision"
+              },
+              {
+                "id": 24,
+                "time": 20.268,
+                "type": "operator_requested",
+                "reason": "wrist/arm collision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.06,
+          -0.11,
+          1.16,
+          -0.15
+        ],
+        "passed": 3,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.05,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 13.93,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 66.44,
+            "passed": false,
+            "events": [
+              {
+                "id": 17,
+                "time": 17.684,
+                "type": "fault_detected",
+                "reason": "fixture_collision"
+              },
+              {
+                "id": 18,
+                "time": 17.684,
+                "type": "operator_requested",
+                "reason": "wrist/arm collision"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": false,
+            "error_mm": 368.94,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.18,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.06,
+          -0.05,
+          1.12,
+          0.0
+        ],
+        "passed": 5,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.69,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.25,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.81,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 10.51,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.29,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.12,
+          -0.04,
+          1.13,
+          -0.16
+        ],
+        "passed": 5,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.63,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.26,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.26,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.37,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 11.48,
+            "passed": true,
+            "events": []
+          }
+        ]
+      },
+      {
+        "mount": [
+          -0.1,
+          -0.11,
+          1.2,
+          -0.12
+        ],
+        "passed": 4,
+        "trials": [
+          {
+            "part": "air_duct",
+            "source_slot": 0,
+            "target_slot": 2,
+            "seed": 813100,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 15.34,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "a_pillar_trim",
+            "source_slot": 1,
+            "target_slot": 0,
+            "seed": 813101,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.08,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 2,
+            "target_slot": 1,
+            "seed": 813102,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 14.92,
+            "passed": true,
+            "events": []
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 1,
+            "target_slot": 2,
+            "seed": 813103,
+            "status": "needs_operator",
+            "lifted": true,
+            "released": true,
+            "error_mm": 926.55,
+            "passed": false,
+            "events": [
+              {
+                "id": 32,
+                "time": 25.072,
+                "type": "fault_detected",
+                "reason": "misplaced_or_missing_part"
+              },
+              {
+                "id": 33,
+                "time": 25.072,
+                "type": "operator_requested",
+                "reason": "target placement not verified"
+              }
+            ]
+          },
+          {
+            "part": "sill_trim",
+            "source_slot": 0,
+            "target_slot": 0,
+            "seed": 813104,
+            "status": "completed",
+            "lifted": true,
+            "released": true,
+            "error_mm": 10.91,
+            "passed": true,
+            "events": []
+          }
+        ]
+      }
+    ]
+  },
+  "held_out_seed_start": 826400,
+  "passed": 25,
+  "attempted": 27,
+  "trials": [
+    {
+      "part": "air_duct",
+      "source_slot": 0,
+      "target_slot": 0,
+      "seed": 826400,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.34,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 1,
+      "target_slot": 0,
+      "seed": 826401,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.41,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 2,
+      "target_slot": 0,
+      "seed": 826402,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 14.81,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 0,
+      "target_slot": 1,
+      "seed": 826403,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.42,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 1,
+      "target_slot": 1,
+      "seed": 826404,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.28,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 2,
+      "target_slot": 1,
+      "seed": 826405,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.22,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 0,
+      "target_slot": 2,
+      "seed": 826406,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 15.26,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 1,
+      "target_slot": 2,
+      "seed": 826407,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 14.99,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "source_slot": 2,
+      "target_slot": 2,
+      "seed": 826408,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 14.91,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 0,
+      "target_slot": 0,
+      "seed": 826409,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.95,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 1,
+      "target_slot": 0,
+      "seed": 826410,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.99,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 2,
+      "target_slot": 0,
+      "seed": 826411,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 12.76,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 0,
+      "target_slot": 1,
+      "seed": 826412,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.65,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 1,
+      "target_slot": 1,
+      "seed": 826413,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.98,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 2,
+      "target_slot": 1,
+      "seed": 826414,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.45,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 0,
+      "target_slot": 2,
+      "seed": 826415,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.53,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 1,
+      "target_slot": 2,
+      "seed": 826416,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.95,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "source_slot": 2,
+      "target_slot": 2,
+      "seed": 826417,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 13.77,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 0,
+      "target_slot": 0,
+      "seed": 826418,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 11.99,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 1,
+      "target_slot": 0,
+      "seed": 826419,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 10.68,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 2,
+      "target_slot": 0,
+      "seed": 826420,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 12.07,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 0,
+      "target_slot": 1,
+      "seed": 826421,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 12.46,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 1,
+      "target_slot": 1,
+      "seed": 826422,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 11.04,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 2,
+      "target_slot": 1,
+      "seed": 826423,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 11.46,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 0,
+      "target_slot": 2,
+      "seed": 826424,
+      "status": "completed",
+      "lifted": true,
+      "released": true,
+      "error_mm": 11.1,
+      "passed": true,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 1,
+      "target_slot": 2,
+      "seed": 826425,
+      "status": "needs_operator",
+      "lifted": true,
+      "released": false,
+      "error_mm": 371.12,
+      "passed": false,
+      "events": [
+        {
+          "id": 32,
+          "time": 25.072,
+          "type": "fault_detected",
+          "reason": "misplaced_or_missing_part"
+        },
+        {
+          "id": 33,
+          "time": 25.072,
+          "type": "operator_requested",
+          "reason": "target placement not verified"
+        }
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "source_slot": 2,
+      "target_slot": 2,
+      "seed": 826426,
+      "status": "needs_operator",
+      "lifted": true,
+      "released": true,
+      "error_mm": 203.85,
+      "passed": false,
+      "events": [
+        {
+          "id": 23,
+          "time": 20.548,
+          "type": "fault_detected",
+          "reason": "lost_grasp"
+        },
+        {
+          "id": 24,
+          "time": 20.548,
+          "type": "operator_requested",
+          "reason": "grasp lost during transfer"
+        }
+      ]
+    }
+  ]
+}

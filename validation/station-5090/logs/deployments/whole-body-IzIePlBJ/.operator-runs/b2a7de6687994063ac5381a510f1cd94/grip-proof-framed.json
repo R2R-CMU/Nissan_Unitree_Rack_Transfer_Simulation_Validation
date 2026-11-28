@@ -1,0 +1,205 @@
+{
+  "physics": "WarpTorqueCycle",
+  "accepted": 1,
+  "orders_requested": 1,
+  "scene_sha256": "e2ac276a92a8dbfefc3ca74bd56c5847aa0bf1f6ae8dc16545bed1502ad6882b",
+  "trajectory_sha256": "5b448a77cf9247764aa923dc97b3212007421aceb3a4ca623159c5452389bb9f",
+  "size": [
+    800,
+    450
+  ],
+  "method": "Independent MuJoCo visible geom-ID pass vs a binary body-ID pass from Blender scene on identical projection, with MSAA edges thresholded.",
+  "render_device": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "frames": [
+    {
+      "label": "Grasp",
+      "time": 10.09963321685791,
+      "phase": "close",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 9228,
+        "bbox": [
+          302,
+          129,
+          447,
+          258
+        ]
+      },
+      "native": {
+        "pixels": 9253,
+        "bbox": [
+          302,
+          129,
+          447,
+          258
+        ]
+      },
+      "mask_IoU": 0.9938504693062897,
+      "qpos_position_m": [
+        0.34789547324180603,
+        -0.00235127960331738,
+        0.9218136072158813
+      ]
+    },
+    {
+      "label": "Pull clear",
+      "time": 14.399321556091309,
+      "phase": "extract",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 24026,
+        "bbox": [
+          262,
+          109,
+          632,
+          319
+        ]
+      },
+      "native": {
+        "pixels": 24026,
+        "bbox": [
+          262,
+          109,
+          632,
+          319
+        ]
+      },
+      "mask_IoU": 0.9865227996196618,
+      "qpos_position_m": [
+        0.05672831833362579,
+        0.017261585220694542,
+        0.9525673985481262
+      ]
+    },
+    {
+      "label": "Carry",
+      "time": 18.70029640197754,
+      "phase": "carry",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 33662,
+        "bbox": [
+          262,
+          97,
+          637,
+          364
+        ]
+      },
+      "native": {
+        "pixels": 33707,
+        "bbox": [
+          261,
+          97,
+          638,
+          365
+        ]
+      },
+      "mask_IoU": 0.9888701915980279,
+      "qpos_position_m": [
+        0.05203811451792717,
+        0.8954118490219116,
+        0.9789922833442688
+      ]
+    },
+    {
+      "label": "Turn",
+      "time": 24.60268211364746,
+      "phase": "orient_payload",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 52412,
+        "bbox": [
+          237,
+          129,
+          634,
+          332
+        ]
+      },
+      "native": {
+        "pixels": 52159,
+        "bbox": [
+          237,
+          129,
+          634,
+          332
+        ]
+      },
+      "mask_IoU": 0.9874750546422123,
+      "qpos_position_m": [
+        -0.08237326145172119,
+        1.7266467809677124,
+        0.9384254813194275
+      ]
+    },
+    {
+      "label": "Place",
+      "time": 31.70555305480957,
+      "phase": "lower",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 12022,
+        "bbox": [
+          253,
+          137,
+          498,
+          330
+        ]
+      },
+      "native": {
+        "pixels": 11914,
+        "bbox": [
+          253,
+          138,
+          496,
+          330
+        ]
+      },
+      "mask_IoU": 0.9804732748634784,
+      "qpos_position_m": [
+        -0.11728237569332123,
+        2.063528537750244,
+        0.9300975203514099
+      ]
+    },
+    {
+      "label": "Released",
+      "time": 35.80358123779297,
+      "phase": "withdraw",
+      "part": "part_08",
+      "viewport": {
+        "pixels": 30050,
+        "bbox": [
+          257,
+          127,
+          494,
+          321
+        ]
+      },
+      "native": {
+        "pixels": 29726,
+        "bbox": [
+          257,
+          127,
+          492,
+          321
+        ]
+      },
+      "mask_IoU": 0.9830806489068772,
+      "qpos_position_m": [
+        -0.1156284287571907,
+        2.0658645629882812,
+        0.9243826270103455
+      ]
+    }
+  ]
+}

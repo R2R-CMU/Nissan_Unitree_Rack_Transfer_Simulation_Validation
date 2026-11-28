@@ -1,0 +1,47 @@
+[
+  {
+    "input": "receiver-l-1059548187-head-rgb-s03",
+    "terminal_compared_to_original": "inspect_load",
+    "empty_factory_calibration": true,
+    "forced_replacement_of_depth": true,
+    "checked_commands": 804,
+    "image_exposures": 122,
+    "last_t": 16.059566497802734,
+    "maximum_command_delta": 0,
+    "ticks_by_phase": {
+      "localize": 16,
+      "walk_to_source": 180,
+      "reach_pre": 73,
+      "enter": 150,
+      "reach": 83,
+      "close": 63,
+      "lift": 51,
+      "extract": 166,
+      "inspect_load": 22
+    },
+    "motor_evidence_sha256": "6f1ee651278d9334ea36c9b46f3b8b18a69294580836020a97fe5e90162dfca2"
+  },
+  {
+    "input": "top-row-l-control-1939906775-head-rgb-s03",
+    "terminal_compared_to_original": "load_observation_missing",
+    "empty_factory_calibration": true,
+    "forced_replacement_of_depth": true,
+    "checked_commands": 921,
+    "image_exposures": 153,
+    "last_t": 18.399396896362305,
+    "maximum_command_delta": 0,
+    "ticks_by_phase": {
+      "localize": 16,
+      "walk_to_source": 136,
+      "reach_pre": 73,
+      "enter": 150,
+      "reach": 83,
+      "close": 63,
+      "lift": 51,
+      "extract": 166,
+      "inspect_load": 182,
+      "load_observation_missing": 1
+    },
+    "motor_evidence_sha256": "32784222948b922ebe924af1a2c449135deffdf23fa2a34e9cdf0c0dea966159"
+  }
+]

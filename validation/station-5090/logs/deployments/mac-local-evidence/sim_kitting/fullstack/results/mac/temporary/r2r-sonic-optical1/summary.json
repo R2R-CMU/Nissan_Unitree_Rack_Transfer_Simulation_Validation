@@ -1,0 +1,100 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "torso_link",
+      "source_roof"
+    ]
+  ],
+  "status": "failed",
+  "final_phase": "no_pinch",
+  "t": 14.08,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.2937540474590688,
+    0.015831398015998775,
+    0.9302230259475324
+  ],
+  "error_m": 2.005289211477009,
+  "part_rest_speed_m_s": 0.041690676417460826,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.750829158620554,
+  "foot_landings": [
+    5,
+    12
+  ],
+  "max_part_lift_m": 0.009883891298459124,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 6.7,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 8.16,
+      "phase": "enter"
+    },
+    {
+      "t": 11.16,
+      "phase": "reach"
+    },
+    {
+      "t": 12.82,
+      "phase": "close"
+    },
+    {
+      "t": 14.08,
+      "phase": "no_pinch"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": null,
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 90,
+    "source_exit_s": null,
+    "max_center_rise_before_exit_mm": 9.883891298459124,
+    "source_min_edge_clearance_mm": 13.566348889412328,
+    "target_cross_samples": 0,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": null,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 109.64651397020191,
+        "right": 121.90649213684003,
+        "lip": 13.566348889412328,
+        "roof": 60.78531422724043
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": null,
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 89,
+    "camera_frames": 101,
+    "lateral_pose_p95_m": 0.06956477060643859
+  },
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 31,
+  "model_updates": 704,
+  "peak_requested_speed_m_s": 0.4386342439892262,
+  "apriltag_fixes": 89,
+  "camera_frames": 101
+}
