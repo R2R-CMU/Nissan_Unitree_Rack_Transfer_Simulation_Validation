@@ -6,7 +6,6 @@ from sim_kitting.fullstack.physics import smooth
 
 def install(job, backoff=0.073):
     nav = job.nav.command
-    leg = job._leg
     # AisleSonic replaces _leg at construction. Applying this before that is
     # intentional: the docking leg controller consumes the corrected twist.
     trigger = None

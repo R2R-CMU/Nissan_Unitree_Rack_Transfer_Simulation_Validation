@@ -1,6 +1,6 @@
 # Top-rack placement on the RTX 5090
 
-**The original top row has no demonstrated autonomous success in the matched head-camera comparison below.** The operator run and camera-only experiments use different controllers. Each result below identifies its controller and starting point.
+**A complete S03 → D03 hatch transfer now passes on Warp with the modified upper receiver.** The G1 centered its right hand on the pickup boss, pulled out under an acceleration limit and accelerated after the hatch cleared the source lip. Using head RGB-D, encoders and the IMU, it carried the part to D03 and confirmed placement in 40.722 simulated seconds. Its final error was 19.12 mm and 0.59°. This order recorded zero drops, zero requests for help and zero physics resets. The original top row has no autonomous success in the matched head-camera comparison below. [Full scored run](first-full-warp-placement.json) · [Watch the full transfer](http://100.122.29.80:8770/onboard?trial=hatch-withdraw-aj-1059548187-head-rgbd-s03) The operator run and camera-only experiments use different controllers. Each result below identifies its controller and starting point.
 
 ## The B-pillar drop a teammate saw
 
@@ -12,7 +12,7 @@ At 31.998 s, before the first divider contact, the simulated wrist camera and jo
 
 ## Full transfers from the source rack
 
-At the recorded station snapshot, 132 scored source-to-destination attempts with onboard sensing requested a top-row pocket. One part seated physically and required confirmation. None completed unaided. The 132 include repeated development starts across controller versions. They document the team's test history rather than estimate a single controller's success probability. [Run-by-run count](station-totals.json)
+Before that first full Warp success, 132 scored source-to-destination attempts with onboard sensing requested a top-row pocket. One part seated physically and required confirmation. None completed unaided. The 132 include repeated development starts across controller versions. They document the team's test history rather than estimate a single controller's success probability. [Run-by-run count](station-totals.json)
 
 | Controller and test | Requests | Unaided placements | Drops | What happened |
 |---|---:|---:|---:|---|
@@ -21,6 +21,8 @@ At the recorded station snapshot, 132 scored source-to-destination attempts with
 | D02 with a new wrist-camera placement check | 1 | 0 | 0 | During insertion the G1 stepped back while five rack markers were still visible. The robot stopped at 52.207 s without releasing. |
 
 The first row pairs the same five starts across head RGB and head RGB-D. Some starts are also repeated across candidate controllers. These rows should be read individually. The ten orders used an RTX 5090 for physics and simulated camera images. The control software ran on the workstation CPU. These orders used zero new human-video or teleoperation training episodes. A cycle time requires an unaided completed transfer. [Matched tests](matched-rows.json) · [Ten full orders with KPIs and recordings](../onboard-top-pockets/checkpoints/ten-full-orders.json) · [D02 at the start of its retreat](http://100.122.29.80:8770/onboard?trial=wrist-paired-ab-4187464910-head-wrist-rgbd-s02&camera=policy-head&time=44.7)
+
+In the wider station history, D01, D04, and D05 each had 23 attempted transfers. None ended with the part supported by its assigned pocket. On D04, 11 attempts never secured the part between the fingers. On D05, 13 lost sight of the source part. In the original matched D01 trials, both robots began carrying, then lost either the load observation or their location. A destination label on a failed order does not identify where the motion failed. [D04 lift](http://100.122.29.80:8770/onboard?trial=receiver-l-1796533264-head-rgbd-s13) · [D05 attempt](http://100.122.29.80:8770/onboard?trial=insertion-e-2073922251-head-rgb-s04)
 
 ## What changed at the receiving pocket
 

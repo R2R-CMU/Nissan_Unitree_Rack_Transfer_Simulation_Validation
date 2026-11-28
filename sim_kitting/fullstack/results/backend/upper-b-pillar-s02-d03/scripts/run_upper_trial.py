@@ -5,7 +5,6 @@ import fcntl
 import hashlib
 import json
 import os
-import sys
 import time
 from pathlib import Path
 
@@ -156,6 +155,8 @@ def simulate(args, output):
             if args.backend == "warp"
             else "MuJoCo native screening",
             gait="SONIC aisle",
+            sonic_planner_calls=int(gait.plans),
+            sonic_tracker_calls=int(gait.tracker.calls),
             source="S02",
             target="D03",
             events=job.events,
