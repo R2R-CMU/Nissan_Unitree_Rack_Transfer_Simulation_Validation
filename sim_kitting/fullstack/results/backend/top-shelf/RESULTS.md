@@ -4,6 +4,8 @@
 
 A separate [15-cell holdout on the original simulated racks](../stock-rack-holdout/README.md) now uses independent, predeclared starts. The source and destination racks match all 140 cell geometries in the inspection-D reference scene. Earlier “original D03” tests restored that top slot while D09 retained shortened guides. [Compare the generated rack geometry](../stock-rack-holdout/fixture-comparison.json) · [Open the holdout runs](http://100.122.29.80:8770/history?origin=all&q=stock-pilot-am)
 
+[Five fresh starts on the untouched top row](../stock-rack-holdout/top-row.md) completed 0/5 placements unaided, with 3 drops and 5 requests for help. Each of D01 through D05 had a distinct starting pose.
+
 ## The B-pillar drop a teammate saw
 
 [Operator recording, right hand at the pocket](http://100.122.29.80:8770/api/whole-body/video/303cba33da6f414a8476417ba30c8396/grip#t=31.9) · [Complete run and all views](http://100.122.29.80:8770/history?run=303cba33da6f414a8476417ba30c8396)

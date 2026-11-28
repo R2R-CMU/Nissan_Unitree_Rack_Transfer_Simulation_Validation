@@ -1,6 +1,6 @@
 {
   "planned": 15,
-  "terminal": 5,
+  "terminal": 8,
   "cases": [
     {
       "source": 13,
@@ -120,6 +120,78 @@
         "simulation": 0
       },
       "playback": "/onboard?trial=stock-pilot-am-3142304106-head-rgbd-s01&camera=policy-head",
+      "stock_fixtures_match": true
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "part": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-1521369334-head-rgbd-s05",
+      "seed": 1521369334,
+      "attempted": true,
+      "placed_unaided": false,
+      "dropped": false,
+      "needed_help": true,
+      "stop": "orientation_unobserved",
+      "sim_seconds": 39.281,
+      "cycle_seconds": null,
+      "wall_seconds": 66.529,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "compute": "Intel(R) Core(TM) i9-14900K",
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "playback": "/onboard?trial=stock-pilot-am-1521369334-head-rgbd-s05&camera=policy-head",
+      "stock_fixtures_match": true
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "part": "upper_hatch_finisher",
+      "run": "stock-pilot-am-788665695-head-rgbd-s06",
+      "seed": 788665695,
+      "attempted": true,
+      "placed_unaided": false,
+      "dropped": true,
+      "needed_help": true,
+      "stop": "load_observation_missing",
+      "sim_seconds": 18.399,
+      "cycle_seconds": null,
+      "wall_seconds": 27.458,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "compute": "Intel(R) Core(TM) i9-14900K",
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "playback": "/onboard?trial=stock-pilot-am-788665695-head-rgbd-s06&camera=policy-head",
+      "stock_fixtures_match": true
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "part": "back_door_finisher",
+      "run": "stock-pilot-am-1753544247-head-rgbd-s07",
+      "seed": 1753544247,
+      "attempted": true,
+      "placed_unaided": false,
+      "dropped": true,
+      "needed_help": true,
+      "stop": "placement_unverified_by_camera",
+      "sim_seconds": 43.623,
+      "cycle_seconds": null,
+      "wall_seconds": 64.67,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "compute": "Intel(R) Core(TM) i9-14900K",
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "playback": "/onboard?trial=stock-pilot-am-1753544247-head-rgbd-s07&camera=policy-head",
       "stock_fixtures_match": true
     }
   ]

@@ -34,5 +34,32 @@
     "dark_stop": "head_localization_unavailable",
     "head_video_seconds": 44.0,
     "http_range": 206
+  },
+  {
+    "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+    "ticks": 1002,
+    "exposures": 165,
+    "command_delta": 0.0,
+    "dark_stop": "head_localization_unavailable",
+    "head_video_seconds": 20.0,
+    "http_range": 206
+  },
+  {
+    "run": "stock-pilot-am-1521369334-head-rgbd-s05",
+    "ticks": 1965,
+    "exposures": 312,
+    "command_delta": 0.0,
+    "dark_stop": "head_localization_unavailable",
+    "head_video_seconds": 39.28,
+    "http_range": 206
+  },
+  {
+    "run": "stock-pilot-am-788665695-head-rgbd-s06",
+    "ticks": 921,
+    "exposures": 153,
+    "command_delta": 0.0,
+    "dark_stop": "head_localization_unavailable",
+    "head_video_seconds": 18.4,
+    "http_range": 206
   }
 ]

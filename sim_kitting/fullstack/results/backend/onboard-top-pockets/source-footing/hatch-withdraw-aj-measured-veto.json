@@ -1,0 +1,126 @@
+{
+  "history": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "phase": "open",
+  "matched_motor_until_s": null,
+  "decision": [
+    {
+      "t": 34.559,
+      "event": "near_seat_kinematics_release_permitted"
+    }
+  ],
+  "command_error_before_decision": 0.0,
+  "samples": [
+    {
+      "t": 33.679,
+      "palm_z_mm": 86.8,
+      "trim_xyz_mm": [
+        -3.0,
+        34.2,
+        90.0
+      ],
+      "angle_deg": 2.03,
+      "grip_image_age_s": 8.4,
+      "finger_change_rad": 0.024,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 33.799,
+      "palm_z_mm": 70.4,
+      "trim_xyz_mm": [
+        0.7,
+        17.7,
+        73.1
+      ],
+      "angle_deg": 1.24,
+      "grip_image_age_s": 8.52,
+      "finger_change_rad": 0.015,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 33.919,
+      "palm_z_mm": 46.6,
+      "trim_xyz_mm": [
+        4.8,
+        4.7,
+        48.7
+      ],
+      "angle_deg": 0.51,
+      "grip_image_age_s": 8.64,
+      "finger_change_rad": 0.016,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 34.039,
+      "palm_z_mm": 23.6,
+      "trim_xyz_mm": [
+        1.1,
+        -6.0,
+        25.1
+      ],
+      "angle_deg": 1.11,
+      "grip_image_age_s": 8.76,
+      "finger_change_rad": 0.015,
+      "too_high": false,
+      "near": false
+    },
+    {
+      "t": 34.159,
+      "palm_z_mm": 15.6,
+      "trim_xyz_mm": [
+        4.7,
+        6.5,
+        18.0
+      ],
+      "angle_deg": 0.59,
+      "grip_image_age_s": 8.88,
+      "finger_change_rad": 0.014,
+      "too_high": false,
+      "near": false
+    },
+    {
+      "t": 34.279,
+      "palm_z_mm": 8.7,
+      "trim_xyz_mm": [
+        3.1,
+        10.9,
+        11.2
+      ],
+      "angle_deg": 1.0,
+      "grip_image_age_s": 9.0,
+      "finger_change_rad": 0.055,
+      "too_high": false,
+      "near": true
+    },
+    {
+      "t": 34.399,
+      "palm_z_mm": 7.2,
+      "trim_xyz_mm": [
+        -3.0,
+        12.7,
+        9.8
+      ],
+      "angle_deg": 1.51,
+      "grip_image_age_s": 9.12,
+      "finger_change_rad": 0.084,
+      "too_high": false,
+      "near": true
+    },
+    {
+      "t": 34.519,
+      "palm_z_mm": 6.3,
+      "trim_xyz_mm": [
+        -3.1,
+        8.6,
+        9.0
+      ],
+      "angle_deg": 1.28,
+      "grip_image_age_s": 9.241,
+      "finger_change_rad": 0.032,
+      "too_high": false,
+      "near": true
+    }
+  ]
+}
