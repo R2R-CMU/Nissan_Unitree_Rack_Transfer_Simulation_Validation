@@ -1,0 +1,17 @@
+{
+  "orders": [
+    {
+      "source": 1,
+      "target": 1,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_02"
+    }
+  ],
+  "profile": "head-rgbd",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "top_pocket_look": true
+  }
+}

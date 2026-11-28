@@ -471,3 +471,53 @@ Verified insertion-e-1059548187-head-wrist-rgbd-s03 479 frames/view
 Exporting insertion-e-1059548187-head-rgbd-s03
 Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
 1/482 frames per camera
+251/482 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 19.28, "frames_per_view": 482, "wall_seconds": 62.88, "terminal": "load_observation_missing"}
+Verified insertion-e-1059548187-head-rgbd-s03 482 frames/view
+Exporting insertion-e-4187464910-head-rgbd-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/3000 frames per camera
+251/3000 frames per camera
+501/3000 frames per camera
+751/3000 frames per camera
+1001/3000 frames per camera
+1251/3000 frames per camera
+1501/3000 frames per camera
+1751/3000 frames per camera
+2001/3000 frames per camera
+2251/3000 frames per camera
+2501/3000 frames per camera
+2751/3000 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 120.0, "frames_per_view": 3000, "wall_seconds": 330.97, "terminal": "sensor_execution_timeout"}
+Verified insertion-e-4187464910-head-rgbd-s02 3000 frames/view
+Exporting top-look-ac-4187464910-head-rgbd-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/392 frames per camera
+251/392 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 15.68, "frames_per_view": 392, "wall_seconds": 52.03, "terminal": "load_observation_missing"}
+Verified top-look-ac-4187464910-head-rgbd-s02 392 frames/view
+Exporting insertion-e-2483885053-head-rgbd-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/842 frames per camera
+251/842 frames per camera
+501/842 frames per camera
+751/842 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 33.68, "frames_per_view": 842, "wall_seconds": 81.68, "terminal": "load_observation_missing"}
+Verified insertion-e-2483885053-head-rgbd-s01 842 frames/view
+Exporting rack-b-96431-head-wrist-rgbd-s13
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/283 frames per camera
+251/283 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.32, "frames_per_view": 283, "wall_seconds": 26.9, "terminal": "no_pinch"}
+Verified rack-b-96431-head-wrist-rgbd-s13 283 frames/view
+Exporting rack-b-96431-head-wrist-rgbd-s10
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/3000 frames per camera
+251/3000 frames per camera
+501/3000 frames per camera
+751/3000 frames per camera
+1001/3000 frames per camera
+1251/3000 frames per camera
+1501/3000 frames per camera
+1751/3000 frames per camera
+2001/3000 frames per camera
