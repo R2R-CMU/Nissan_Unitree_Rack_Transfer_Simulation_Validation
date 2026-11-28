@@ -27,7 +27,13 @@ main {width:min(1480px,100%);min-height:0;margin:auto;height:100%;padding:clamp(
 #summary {margin:3px 0 5px;line-height:1.4}.links {gap:13px;min-height:30px;font-size:13px}.quiet {color:var(--accent);background:none;padding:0;border:none;text-decoration:underline;text-underline-offset:3px;min-height:26px}.tabs {border-bottom:1px solid var(--line);margin:8px 0 6px;gap:8px}
 .tabs button {background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 5px;font-weight:600}.tabs [aria-pressed="true"] {border-bottom-color:var(--green);color:var(--green)}
 #logs,#films,#files {min-height:0;overflow:auto;flex:1}#events li {display:grid;grid-template-columns:minmax(45px,auto) minmax(0,1fr);gap:13px;border-bottom:1px solid #e8ece6;padding:8px 0;align-items:baseline;overflow-wrap:anywhere;white-space:pre-line;font-size:14px;line-height:1.4}#events time {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}#events .no-time {grid-column:1 / -1}#file-links li {padding:8px 0;overflow-wrap:anywhere}
-#video-content {height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:8px}#video {height:100%;width:100%;grid-column:1/-1;object-fit:contain;border-radius:7px;background:#102019}
+#video-content {height:100%;min-height:0;display:flex;flex-direction:column;gap:7px}
+.film-tools,#seek-form {display:flex;align-items:center;gap:7px}
+.film-tools {flex-wrap:wrap}.film-tools select {flex:1 1 140px;min-width:0}
+#seek-to {width:5.3em;font-variant-numeric:tabular-nums}
+#video {flex:1;min-height:0;width:100%;object-fit:contain;border-radius:7px;background:#102019}
+#film-message {margin:0;font-size:13px;color:var(--muted)}
+.event-time {padding:0;min-height:24px;white-space:nowrap;justify-self:start;color:var(--accent);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-variant-numeric:tabular-nums}
 #detail-message,#list-message,#log-empty,#video-empty,#files-empty {font-size:14px;color:var(--muted);line-height:1.45;margin:9px 0}
 .mobile-only,[hidden] {display:none!important}
 @media (max-width:720px) {

@@ -151,6 +151,16 @@ def library():
                        manifest=meta, full=True)
 
 
+def trial_start(folder, request=None):
+    request = read(folder / 'station-request.json') if request is None else request
+    if request.get('started'):
+        return request['started']
+    try:
+        return (folder / '.trial-lock').stat().st_mtime
+    except FileNotFoundError:
+        return None
+
+
 def report(available=False):
     rows = []
     recipes=installed(policy_project()) if available else {}
@@ -178,7 +188,7 @@ def report(available=False):
                'sensors':{k:sensors.get(k) for k in ('proprioception','camera_captures','head_tag_fixes','part_fixes','gait','sonic_tracker_calls')},
                'revision':revision,'fixture_note':score.get('provenance',{}).get('physical_assumptions'),
                'provenance':{k:score.get('provenance',{}).get(k) for k in ('audit_passed','audit_status')}}
-        rows.append({**score, 'slug': folder.name, 'modified': (folder/'onboard-score.json').stat().st_mtime,
+        rows.append({**score, 'slug': folder.name, 'started': trial_start(folder), 'modified': (folder/'onboard-score.json').stat().st_mtime,
                      'repeat_recipe':recipe,'repeat_label':RECIPES[recipe].label if recipe else None,
                      'recording': 'onboard-'+folder.name if directory else None,
                      'policy_head':has_policy_head,'policy_wrist':has_policy_wrist,

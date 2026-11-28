@@ -21,6 +21,8 @@ RECIPES = {
                             '10c3b7c8fc90a2c811a32836b6b8df4efc6e95643353785bd363c0eabcf69d35'),
     'common-u': StationRecipe('Full rack · three part families', 'onboard-station-common-u',
                               '7ab6edb6154ea6ff4681c738d03c772047d213170da5898b04fbe456387691bb'),
+    'hatch-aj': StationRecipe('Upper hatch finisher · recessed receiver', 'onboard-station-hatch-aj',
+                              'b088602ee0c0dd7f8a0351b3fc3788ff7532d6852fddeb9dd2051b02de61dc18'),
 }
 
 

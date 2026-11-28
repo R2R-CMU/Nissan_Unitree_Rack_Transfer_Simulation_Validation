@@ -97,7 +97,7 @@ def onboard(folder, latest):
         label += ' · '+portal.PROFILES.get(profile, profile)
     if seed is not None:
         label += f' · seed {seed}'
-    started = req.get('started') or mtime(folder/'.trial-lock')
+    started = portal.trial_start(folder, req)
     finished = mtime(folder/'onboard-score.json') if score else state.get('updated') if status == 'interrupted' else None
     item = row(key, 'Onboard', label, status, started, finished, requested, score.get('attempted'), count)
     item['run_url'] = '/onboard?trial='+key if score else None

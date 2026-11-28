@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const dropDefinition='A drop counts when a part touches the floor or falls at least 30 mm unsupported. A slip back onto a shelf can still require help.';
-const cameras={wide:'Both racks',robot:'Follow robot',head:'G1 head · replay',grip:'Hand close-up',source:'Source rack',destination:'Assembly rack',eye:'Docking view · spectator'};
+const cameras={wide:'Both racks · overview',grip:'Right hand · close-up',source:'Source rack',destination:'Destination rack',robot:'Follow the G1',head:'G1 head · replay',eye:'Docking view · replay'};
 const families={lh_upper_b_pillar:'B-pillar trim',upper_hatch_finisher:'Upper hatch finisher',back_door_finisher:'Back-door finisher'};
 let data={runs:[],profiles:{},station:{}}, selected=null, loading=false, submitting=false;
 const params=new URLSearchParams(location.search);
@@ -88,7 +88,8 @@ function displayMeasurements(){
  if(selected)$('archive-selected').href='/history?run='+encodeURIComponent(selected.slug);
  const raised=selected&&['inspection-d','inspection-pilot','receiver-l'].includes(cohort(selected));
  $('fixture-note').textContent=selected?(selected.fixture_note||'Fixture details were not recorded for this run.')+
-  (raised?' This workcell uses a grasp feature and raised colored markers.':''):'';
+  (raised?' This workcell uses a grasp feature and raised colored markers.':'')+
+  (selected.repeat_recipe==='hatch-aj'?' The upper D03 shelf has shorter guides and a thumb opening 72 mm wide by 71 mm deep.':''):'';
  if(!selected){$('outcome').textContent='Waiting for scored trials';$('sensing').textContent='';$('denominator').textContent='';return;}
  const top=$('scope').value==='top';
  if(!group.length){
@@ -119,14 +120,124 @@ function displayMeasurements(){
  $('denominator').textContent+=' '+(group.every(r=>r.provenance?.audit_passed)?'Policy input audit verified.':'Policy input audit pending.');
  $('raw').href='/api/whole-body/onboard/'+selected.slug+'/score';
 }
+const trialDateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZoneName:'short',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'America/New_York'});
+const trialClockFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'});
+const trialDayFormat=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/New_York'});
+let desiredCamera=params.get('camera')||'wide',wantedFinder=params.get('recordings')==='1',resultLimit=30,library=[],shareTimer;
+function cameraChoices(run){
+ const views=run?.recording?Object.entries(cameras):[];
+ if(run?.policy_head)views.push(['policy-head','G1 head · controller camera']);
+ if(run?.policy_wrist)views.push(['policy-wrist','Right wrist · controller camera']);
+ return views;
+}
+function trialOutcome(run){
+ if(run.requested>0&&run.completed_without_help===run.requested)return {key:'placed',label:'Placed without help'};
+ if(run.operator_interventions>0)return {key:'help',label:'Needed help'};
+ return {key:'incomplete',label:'Incomplete'};
+}
+function routeTitle(run){
+ const first=run.by_order?.[0];
+ if(run.kind==='shipment')return run.requested+'-part rack order';
+ return first?cell(first.source,'S')+' → '+cell(first.destination,'D')+' · '+(families[first.family]||human(first.family)||'Single transfer'):'Single transfer';
+}
+function stamp(run){
+ const value=run.started||run.modified;
+ if(!num(value))return '';
+ return (run.started?'Started ':'Scored ')+trialDateFormat.format(new Date(value*1000));
+}
+function buildLibrary(){
+ library=data.runs.map(run=>{
+  const views=cameraChoices(run),outcome=trialOutcome(run),date=stamp(run);
+  const title=routeTitle(run),time=run.started||run.modified;
+  const day=num(time)?trialDayFormat.formatToParts(new Date(time*1000)):[],tokens=Object.fromEntries(day.map(p=>[p.type,p.value]));
+  const iso=day.length?[tokens.year,tokens.month,tokens.day].join('-'):'';
+  const words=[title,iso,date,run.slug,run.seed,run.cohort,data.profiles[run.profile],outcome.label,
+    ...(run.by_order||[]).map(o=>[cell(o.source,'S'),cell(o.destination,'D'),families[o.family]].join(' '))].join(' ').toLowerCase();
+  const clock=num(time)?trialClockFormat.format(new Date(time*1000)):'';
+  return {run,views,outcome,title,date,iso,words,time,clock};
+ }).filter(row=>row.views.length).sort((a,b)=>b.time-a.time||a.run.slug.localeCompare(b.run.slug));
+ if($('finder').open)listRecordings();
+}
+function listRecordings(){
+ const search=$('find-query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const camera=$('find-camera').value,result=$('find-outcome').value,date=$('find-date').value;
+ const rows=library.filter(row=>(!result||row.outcome.key===result)&&(!date||row.iso===date)&&
+  (!camera||row.views.some(([k])=>k===camera))&&search.every(word=>row.words.includes(word)));
+ $('find-total').textContent=rows.length+' recorded '+(rows.length===1?'trial':'trials')+' · Newest first';
+ const list=$('find-rows'),scroll=list.parentElement,offset=scroll.scrollTop;
+ const focused=list.contains(document.activeElement)?document.activeElement.dataset.slug:null;
+ const entries=rows.slice(0,resultLimit).map(row=>{
+  const li=document.createElement('li'),button=node('button','');button.type='button';button.className='find-row';button.dataset.slug=row.run.slug;
+  if(row.run.slug===selected?.slug)button.setAttribute('aria-current','true');
+  const body=node('span','');
+  const kind=row.run.slug.startsWith('station-')?'Team order':'Experiment';
+  const summary=node('strong',''),time=node('time',row.clock);time.className='find-clock';
+  summary.append(time,document.createTextNode(row.title));
+  const day=row.date.replace(row.clock,'').replace(/,\s*(?=(EST|EDT))/,' ').trim();
+  body.append(summary,node('small',day+' · '+kind+' · '+data.profiles[row.run.profile]+' · '+row.views.length+' '+(row.views.length===1?'view':'views')));
+  button.title=row.run.slug;button.setAttribute('aria-label',[row.title,row.date,row.outcome.label,row.run.slug].join(', '));
+  const detail=row.run.requested>1?' · '+row.run.completed_without_help+'/'+row.run.requested+' placed unaided':'';
+  const outcome=node('span',row.outcome.label+detail);outcome.className='find-result'+(row.outcome.key==='placed'?' good':'');
+  button.append(body,outcome);button.onclick=()=>chooseTrial(row.run.slug,camera||null);li.append(button);return li;
+ });
+ list.replaceChildren(...entries);
+ if(focused)Array.from(list.querySelectorAll('button')).find(b=>b.dataset.slug===focused)?.focus({preventScroll:true});
+ scroll.scrollTop=offset;
+ $('find-more').hidden=rows.length<=resultLimit;$('find-empty').hidden=Boolean(rows.length);
+ $('find-empty').textContent=library.length?'No trials match. Clear a filter or try another part, time or rack slot.':'No recordings are available yet.';
+}
+function openFinder(){
+ if(!$('finder').open)$('finder').showModal();
+ listRecordings();$('find-query').focus();
+}
+function chooseTrial(slug,camera=null){
+ if(!slug)return;
+ if($('finder').open)$('finder').close();
+ const same=selected?.slug===slug&&!liveVisible();
+ const pos=same?playerTime():0;
+ study='all';followStation=false;preferred=slug;initialSeek=null;
+ desiredCamera=camera||(same?$('angle').value:'wide');
+ if(same)loadVideo(true);
+ update();mobilePanel(true);if(selected?.slug===slug)writeViewAddress(pos);
+}
+function viewAddress(position){
+ const url=new URL(location.href);url.searchParams.delete('recordings');
+ url.searchParams.set('trial',selected.slug);url.searchParams.set('camera',$('angle').value);
+ url.searchParams.set('time',String(Math.max(0,Number(position.toFixed(2)))));return url;
+}
+function writeViewAddress(position){if(selected&&$('angle').value&&!liveVisible())history.replaceState(null,'',viewAddress(position));}
+function playerTime(){const v=$('movie');return v.readyState>=1&&!v.seeking?v.currentTime:(v.currentTime||resumeTime||0);}
+async function copyCurrentView(){
+ if(!selected||!$('angle').value)return;
+ const url=viewAddress(playerTime()).href;history.replaceState(null,'',url);
+ let copied=false;
+ try{await navigator.clipboard.writeText(url);copied=true;}catch{}
+ if(!copied){
+  const input=$('share-address');input.value=url;$('manual-share').showModal();input.focus();input.select();
+  try{copied=document.execCommand('copy');}catch{}
+  if(copied)$('manual-share').close();
+ }
+ if(copied){clearTimeout(shareTimer);$('copy-view').textContent='Link copied';shareTimer=setTimeout(()=>$('copy-view').textContent='Copy view link',1800);}
+}
+$('find-camera').add(option('','Any camera'));
+for(const [key,label] of cameraChoices({recording:true,policy_head:true,policy_wrist:true}))$('find-camera').add(option(key,label));
+$('find-recording').onclick=openFinder;$('close-finder').onclick=()=>$('finder').close();
+for(const id of ['find-query','find-camera','find-date','find-outcome']){
+ $(id).addEventListener(id==='find-query'?'input':'change',()=>{resultLimit=30;$('find-rows').parentElement.scrollTop=0;listRecordings();});
+}
+$('clear-finder').onclick=()=>{for(const id of ['find-query','find-camera','find-date','find-outcome'])$(id).value='';resultLimit=30;listRecordings();$('find-query').focus();};
+$('find-more').onclick=()=>{resultLimit+=30;listRecordings();};
+$('go-live').onclick=()=>{followStation=true;selected=null;preferred=null;desiredCamera='wide';const url=new URL(location.href);['trial','camera','time','recordings'].forEach(k=>url.searchParams.delete(k));history.replaceState(null,'',url);update();mobilePanel(true);};
+$('movie').addEventListener('seeked',()=>{
+ const v=$('movie');if(selected&&v.paused&&v.getAttribute('src')===v.dataset.url&&new URL(location.href).searchParams.get('trial')===selected.slug)writeViewAddress(v.currentTime);
+});
+$('close-manual').onclick=()=>$('manual-share').close();
+$('copy-view').onclick=copyCurrentView;
 function loadVideo(preserve=false){
- const run=selected,angle=$('angle'),v=$('movie'); const available=Boolean(run?.recording||run?.policy_head);
- const keys=run?.recording?Object.entries(cameras):[];
- if(run?.policy_wrist)keys.unshift(['policy-wrist','Wrist frames used by controller']);
- if(run?.policy_head)keys.unshift(['policy-head','Head frames used by controller']);
- setOptions(angle,keys,angle.value||params.get('camera')||(run?.policy_head?'policy-head':'head'));
- angle.disabled=!available;
- const url=available?'/api/whole-body/video/'+encodeURIComponent('onboard-'+run.slug)+'/'+angle.value:'';
+ const run=selected,angle=$('angle'),v=$('movie'),keys=cameraChoices(run),available=keys.length>0;
+ const target=keys.some(([key])=>key===desiredCamera)?desiredCamera:keys[0]?.[0]||'';
+ setOptions(angle,keys,target);angle.disabled=!available;$('copy-view').disabled=!available;
+ const url=available?'/api/whole-body/video/'+encodeURIComponent('onboard-'+run.slug)+'/'+target:'';
  if(url===(v.dataset.url||''))return;
  const requested=available&&num(initialSeek)&&initialSeek>=0&&(!params.has('trial')||params.get('trial')===run.slug);
  const pos=preserve?(v.readyState?v.currentTime:resumeTime):requested?initialSeek:0;
@@ -136,12 +247,14 @@ function loadVideo(preserve=false){
  v.pause();v.dataset.url=url;
  const version=++mediaVersion;
  if(!url){v.removeAttribute('src');v.load();return;}
- v.onloadedmetadata=()=>{if(mediaVersion!==version)return;v.currentTime=Math.min(Math.max(.001,pos),Math.max(0,v.duration-.04));if(playing)v.play().catch(()=>{});};
+ v.onloadedmetadata=()=>{if(mediaVersion!==version)return;const target=Math.min(Math.max(0,pos),Math.max(0,v.duration-.04));v.currentTime=target;
+  if(new URL(location.href).searchParams.get('trial')===run.slug)writeViewAddress(target);
+  if(playing)v.play().catch(()=>{});};
  v.src=url;v.load();
 }
 function update(){
  const rows=data.runs;
- const live=liveVisible();
+ const live=liveVisible();$('go-live').hidden=!stationLive()||live||stationRecording();
  const specific=preferred&&rows.find(r=>r.slug===preferred);
  if(specific&&study!==null&&study!=='all')study=cohort(specific);
  const studies=[...new Set(rows.map(cohort))];
@@ -149,7 +262,8 @@ function update(){
  const filtered=!study||study==='all'?rows:rows.filter(r=>cohort(r)===study);
  const initial=filtered.find(r=>r.kind==='shipment'&&(r.recording||r.policy_head))||filtered.find(r=>r.recording||r.policy_head)||filtered[0];
  const chosen=followStation&&stationRecording()?data.station.slug:preferred||selected?.slug||initial?.slug;
- selected=filtered.find(r=>r.slug===chosen)||initial||null;
+ const missing=Boolean(preferred&&!followStation&&rows.length&&!rows.some(r=>r.slug===preferred));
+ selected=missing?null:filtered.find(r=>r.slug===chosen)||initial||null;
  if(selected?.slug===preferred)preferred=null;
  const choices=filtered.map(r=>[r.slug,(study&&study!=='all'?'':cohort(r)+' · ')+data.profiles[r.profile]+' · '+mode(r)+' · seed '+r.seed+' · '+r.by_order.filter(placedUnaided).length+'/'+r.requested+' unaided']);
  if(stationLive()&&!stationRecording())choices.unshift(['live','Current order · '+data.profiles[data.station.profile]+' · seed '+data.station.seed]);
@@ -163,17 +277,22 @@ function update(){
   }
   if(!options.some(([key])=>key===liveAngle))liveAngle='live';
   setOptions($('angle'),options,liveAngle);$('angle').disabled=options.length===1;
+  $('copy-view').disabled=true;$('record-title').textContent='Current order';$('record-stamp').textContent='Live on the 5090';
   selected=null;displayMeasurements();$('outcome').textContent='Scoring after the order';showStation();return;
  }
  if(observerAbort)observerAbort.abort();
  $('live-head').hidden=true;
- const visible=Boolean(selected?.recording||selected?.policy_head);
+ const visible=cameraChoices(selected).length>0;
+ $('record-title').textContent=selected?routeTitle(selected):missing?'Trial unavailable':'Trial recording';
+ $('record-stamp').textContent=selected?[stamp(selected),trialOutcome(selected).label].filter(Boolean).join(' · '):'';
+
  $('movie').hidden=!visible;$('no-film').hidden=visible;
  $('no-film').firstElementChild.textContent=selected?'Recording pending':'Waiting for a scored run';
  $('no-film').lastElementChild.textContent=selected?'The measurements are available. All seven views will open here when the export finishes.':'Seven camera views appear when a run is recorded.';
  $('play-title').textContent=selected?(selected.kind==='shipment'?'15-part shipment':'Single transfer'):'Run recording';
  $('play-detail').textContent=selected?(data.profiles[selected.profile]+' · seed '+selected.seed+(visible?' · '+number(selected.recording_seconds??selected.sim_seconds)+' s at 1×':'')+(selected.policy_head&&!selected.recording?' · Seven replay angles pending':'')):'No trial selected.';
  loadVideo();displayMeasurements();showStation();
+ if(missing){$('no-film').firstElementChild.textContent='This trial could not be found';$('no-film').lastElementChild.textContent='Choose Find a recording to search saved trials.';}
  if(openComparison&&selected){openComparison=false;compare();}
 }
 const busyStates=['queued','running','rendering'];
@@ -297,7 +416,7 @@ async function refreshStatus(){
 }
 async function refresh(){
  if(loading)return;loading=true;
- try{const r=await fetch('/api/whole-body/onboard');if(!r.ok)throw Error();data=await r.json();update();}
+ try{const r=await fetch('/api/whole-body/onboard');if(!r.ok)throw Error();data=await r.json();buildLibrary();update();if(wantedFinder){wantedFinder=false;openFinder();}}
  catch{$('station-status').textContent='Connection lost';$('submit').disabled=true;}
  finally{loading=false;}
 }
@@ -402,11 +521,11 @@ function compare(){
 }
 for(let i=1;i<=15;i++)$('order').add(option(String(i),'Single transfer from '+cell(i,'S')));
 $('study-choice').onchange=()=>{study=$('study-choice').value;preferred=null;selected=null;followStation=false;update();};
-$('run-choice').onchange=()=>{followStation=$('run-choice').value==='live';preferred=followStation?null:$('run-choice').value;update();};
+$('run-choice').onchange=()=>{const id=$('run-choice').value;if(id==='live'){$('finder').close();$('go-live').click();}else chooseTrial(id);};
 $('live-head').onload=()=>{delete $('live-head').dataset.pending;if(liveVisible()&&(liveAngle==='live'||lastObserverFrame>0)){$('live-head').hidden=false;$('no-film').hidden=true;}};
 $('live-head').onerror=()=>{delete $('live-head').dataset.pending;if(liveVisible()){$('live-head').hidden=true;$('no-film').hidden=false;}};
 $('scope').onchange=displayMeasurements;$('angle').onchange=()=>{
- if(liveVisible()){liveAngle=$('angle').value;showStation();readObserver();}else loadVideo(true);
+ if(liveVisible()){liveAngle=$('angle').value;showStation();readObserver();}else{desiredCamera=$('angle').value;const pos=playerTime();loadVideo(true);writeViewAddress(pos);}
 };
 $('open-orders').onclick=inspect;$('compare').onclick=compare;$('close').onclick=()=>$('inspection').close();
 $('timeline-switch').onclick=()=>$('timeline-switch').textContent==='Part results'?inspect():timeline();
@@ -453,9 +572,9 @@ function mobilePanel(camera){
  $('show-camera').setAttribute('aria-pressed',String(camera));
  $('show-results').setAttribute('aria-pressed',String(!camera));
 }
-$('show-camera').onclick=()=>mobilePanel(true);
+$('show-camera').onclick=()=>mobilePanel(true);$('mobile-find').onclick=openFinder;
 $('show-results').onclick=()=>mobilePanel(false);
-mobilePanel(Boolean(params.get('camera'))&&!openComparison);
+mobilePanel(Boolean(params.get('camera')||params.get('recordings'))&&!openComparison);
 async function pollStation(){
  await refreshStatus();
  const watching=liveVisible()&&data.station?.status==='running'&&!document.hidden;

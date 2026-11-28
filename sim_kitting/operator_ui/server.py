@@ -51,6 +51,7 @@ PART_LIMITS = {"length_mm": [24, 56], "width_mm": [70, 180], "height_mm": [64, 1
 BENCHMARK = Path(__file__).resolve().parents[1] / "evaluation" / "results" / "summary.json"
 WALK_REPLAY = Path(__file__).resolve().parents[1] / "media" / "walking-carry.mp4"
 TOP_RACK_REPLAYS = {
+    "/media/top-hatch-full-transfer.mp4": "onboard-top-pockets/source-pinch/film/G1-S03-to-D03.mp4",
     "/media/top-b-pillar-development.mp4": "upper-b-pillar-s02-d03/native/S02-D03-development-contact-blocked.mp4",
     "/media/top-hatch-placement.mp4": "onboard-top-pockets/receiver-comparison/confirmed-placement.mp4",
 }

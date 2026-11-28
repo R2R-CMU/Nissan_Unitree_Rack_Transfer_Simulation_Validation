@@ -12,16 +12,16 @@
 </header>
 <main>
   <div class="heading"><div><small>G1 &nbsp;/&nbsp; Factory simulation</small><h1>Onboard sensor trials</h1></div><span class="station" role="status" id="station-status">Connecting</span></div>
-  <nav class="mobile-switch" aria-label="Display"><button id="show-camera" type="button" aria-pressed="false">Camera</button><button id="show-results" type="button" aria-pressed="true">Results &amp; orders</button></nav>
+  <nav class="mobile-switch" aria-label="Display"><button id="show-camera" type="button" aria-pressed="false">Camera</button><button id="show-results" type="button" aria-pressed="true">Results &amp; orders</button><button type="button" id="mobile-find" aria-haspopup="dialog">Recordings</button></nav>
   <div class="layout">
     <section class="player" aria-label="Recorded onboard trial">
-      <div class="player-tools"><label>Experiment<select id="study-choice"></select></label><label>Work order<select id="run-choice"></select></label></div>
+      <div class="player-tools"><div class="record-heading"><strong id="record-title">Trial recording</strong><small id="record-stamp"></small></div><button type="button" id="find-recording" aria-haspopup="dialog">Find a recording</button><button type="button" id="go-live" hidden>Watch live</button></div>
       <div class="screen">
         <video id="movie" controls playsinline preload="metadata" aria-label="Recorded simulation"></video>
         <img id="live-head" alt="Most recent G1 head camera exposure provided to the policy" hidden>
         <div id="no-film"><strong>Waiting for a scored run</strong><span>Seven camera views appear when its recording is ready.</span></div>
       </div>
-      <div class="playback"><div><strong id="play-title">Run recording</strong><p id="play-detail">No trial selected.</p></div><label class="view-label">Camera<select id="angle" disabled></select></label></div>
+      <div class="playback"><div><strong id="play-title">Run recording</strong><p id="play-detail">No trial selected.</p></div><div class="video-tools"><label class="view-label">Camera view<select id="angle" disabled></select></label><button id="copy-view" disabled>Copy view link</button></div></div>
     </section>
     <section class="rail">
       <div class="tabs" role="tablist" aria-label="Onboard station"><button type="button" id="measure-tab" role="tab" aria-controls="measure" aria-selected="true">Results</button><button type="button" id="command-tab" role="tab" aria-controls="command" aria-selected="false">New order</button><button type="button" id="debug-tab" role="tab" aria-controls="debug" aria-selected="false">Developer</button></div>
@@ -44,12 +44,26 @@
       </form>
       <section id="debug" role="tabpanel" hidden><strong id="debug-title">Controller details</strong><dl id="debug-rows"></dl><button id="debug-timeline" type="button">Open run timeline</button>
         <details class="test-conditions"><summary>Top-rack placement tests</summary>
+          <p><a href="/media/top-hatch-full-transfer.mp4" target="_blank" rel="noopener">Hatch finisher · full transfer</a><br>Head-camera run from S03 to D03. This test rack has shorter guide rails and room for the thumb to pull out.</p>
           <p><a href="/media/top-b-pillar-development.mp4" target="_blank" rel="noopener">B-pillar · full transfer</a><br>Simulator-assisted run. The part seated, but the hand hit the divider.</p>
-          <p><a href="/media/top-hatch-placement.mp4" target="_blank" rel="noopener">Hatch finisher · placement only</a><br>The G1 resumes with the part in hand. Compare the original pocket with one that gives the thumb more room.</p>
+          <p><a href="/media/top-hatch-placement.mp4" target="_blank" rel="noopener">Hatch finisher · placement only</a><br>The G1 resumes with the part in hand. Compare the original rack slot with the modified slot that gives the thumb more room.</p>
         </details></section>
     </section>
   </div>
 </main>
 <dialog id="inspection"><div class="dialog-heading"><div><h2 id="dialog-title">Part results</h2><p id="dialog-info"></p></div><div class="dialog-actions"><button type="button" id="timeline-switch" hidden>Run timeline</button><button type="button" id="close">Close</button></div></div><div class="table-wrap"><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div></dialog>
+<dialog id="finder" aria-labelledby="finder-title">
+  <div class="dialog-heading"><div><h2 id="finder-title">Find a recording</h2><p>Choose a trial, then switch cameras as you watch.</p></div><button id="close-finder" type="button">Close</button></div>
+  <div class="finder-filters">
+    <label class="finder-query">Search recordings<input type="search" id="find-query" placeholder="Part, rack slot, time or trial ID" autocomplete="off"></label>
+    <label>Date<input id="find-date" type="date"></label>
+    <label>Result<select id="find-outcome"><option value="">Any result</option><option value="placed">Placed without help</option><option value="help">Needed help</option><option value="incomplete">Incomplete</option></select></label>
+    <label>Camera view<select id="find-camera"></select></label>
+  </div>
+  <div class="finder-meta"><p id="find-total" role="status"></p><button id="clear-finder" type="button" class="text-action">Clear filters</button></div>
+  <div class="finder-scroll"><ol id="find-rows" aria-label="Matching trials"></ol><p id="find-empty" hidden></p><button type="button" id="find-more" hidden>Show more trials</button></div>
+  <details id="expert-choices"><summary>Browse by experiment or open a run awaiting video</summary><div><label>Experiment<select id="study-choice"></select></label><label>Work order<select id="run-choice"></select></label></div></details>
+</dialog>
+<dialog id="manual-share" aria-labelledby="manual-title"><div class="dialog-heading"><h2 id="manual-title">Link to this view</h2><button id="close-manual">Close</button></div><label>Copy this address<input id="share-address" type="url" readonly></label></dialog>
 <script src="/onboard.js"></script>
 </body></html>

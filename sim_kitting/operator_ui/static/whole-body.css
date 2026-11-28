@@ -66,3 +66,13 @@ dialog,#recordings-dialog{padding:14px;width:calc(100vw - 18px);max-height:calc(
 #coverage-result{font-weight:600;font-size:14px;line-height:1.4}
 @media(max-width:500px){.app-header{gap:7px;padding-inline:9px}.app-header .brand span:not(.brandmark){display:none}.workspace-nav{gap:0}.workspace-nav a{white-space:nowrap;padding-inline:6px}#station-access{margin-left:auto}}
 @media(max-width:390px){.app-header #station-access{display:none}}
+
+#recordings-dialog .playback-options{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#recordings-dialog .playback-options label{max-width:none;min-width:0}
+#recordings-dialog select{width:100%;text-overflow:ellipsis}
+#recorded-video{max-height:calc(100dvh - 255px);object-fit:contain}
+.replay-footer{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.replay-footer a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.replay-footer a:last-child{margin-left:auto}
+@media(max-width:540px){#recordings-dialog .playback-options{grid-template-columns:1fr;gap:3px}#recorded-video{max-height:calc(100dvh - 285px)}}
+@media(max-height:490px) and (min-width:541px){#recordings-dialog{padding-block:8px}#recordings-dialog .dialog-top{margin:0}#recordings-dialog .playback-options{margin:2px 0}#recorded-video{max-height:calc(100dvh - 165px)}}

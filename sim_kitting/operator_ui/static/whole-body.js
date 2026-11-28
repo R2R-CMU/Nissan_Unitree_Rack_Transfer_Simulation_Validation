@@ -397,38 +397,130 @@ for(const role of Object.keys(cameraDefaults)){
  node.addEventListener('error',()=>{if(/\/(live|watch)\//.test(openStreams[role]||'')){openStreams[role]='';retryAt[role]=Date.now()+600;}});
 }
 const video=$('recorded-video'),chooser=$('recording-choice'),angle=$('recording-view');
-let recordings=[],pendingSeek=null,recordingVersion=0,currentMovie='',runKey='';
+const recordedCameras={
+ 'policy-head':'G1 head · controller input','policy-wrist':'Right wrist · controller input',
+ wide:'Both racks',robot:'Follow G1',source:'Source rack',destination:'Destination rack',
+ grip:'Right-hand close-up',head:'G1 head · replay',eye:'Docking view · replay'
+};
+const recordedStatuses={completed:'Completed',needs_help:'Needed help',failed:'Failed',canceled:'Canceled',interrupted:'Interrupted'};
+const recordedDate=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
+let recordings=[],pendingSeek=null,recordingVersion=0,currentMovie='',runKey='',loadingRecordings=null;
+let initialCamera=linkSettings.get('camera'),initialTime=Number(linkSettings.get('time'));
+let archiveIndex=new Map(),indexReadAt=0;
+let selectedDetail=null;
+function viewFromUrl(path){
+ if(typeof path!=='string'||!path.startsWith('/api/whole-body/video/'))return null;
+ const name=path.split('/').at(-1);
+ return Object.hasOwn(recordedCameras,name)?name:null;
+}
+function archivedId(id){return id.startsWith('onboard-')?id.slice(8):id;}
+function recordedRoute(row){
+ return row.label.match(/S\d{2}\s*→\s*D\d{2}/)?.[0]||
+  (row.requested>1?row.requested+'-part order':row.label.match(/\bS\d{2}\b/)?.[0])||row.label;
+}
+function recordedTitle(item){
+ const row=item.archive;
+ if(!row)return item.label;
+ const date=row.started||row.finished;
+ const outcome=recordedStatuses[row.status]||'';
+ const qty=row.requested>1&&Number.isFinite(row.completed)?' ('+row.completed+'/'+row.requested+')':'';
+ return [date?recordedDate.format(new Date(date*1000)):'',recordedRoute(row),outcome+qty].filter(Boolean).join(' · ');
+}
+async function recordingIndex(){
+ if(Date.now()-indexReadAt<60000)return archiveIndex;
+ async function page(number){
+  const reply=await fetch('/api/whole-body/history?size=100&page='+number,{cache:'no-store'});
+  if(!reply.ok)throw Error('Run history is unavailable.');
+  return reply.json();
+ }
+ const first=await page(1);
+ const rows=first.runs.slice();
+ // Read the older pages only when the dialog is open. Paginated results may overlap if another order starts.
+ for(let n=2;n<=Math.ceil(first.total/100);n++)rows.push(...(await page(n)).runs);
+ archiveIndex=new Map(rows.map(row=>[row.id,row]));
+ indexReadAt=Date.now();
+ return archiveIndex;
+}
 async function loadRecordings(){
+ if(loadingRecordings)return loadingRecordings;
+ loadingRecordings=refreshRecordings().finally(()=>{loadingRecordings=null;});
+ return loadingRecordings;
+}
+async function refreshRecordings(){
  try{
-  const r=await fetch('/api/whole-body/recordings');if(!r.ok)return;
-  const list=await r.json();
+  const [response,rows]=await Promise.all([fetch('/api/whole-body/recordings'),recordingIndex().catch(()=>archiveIndex)]);
+  if(!response.ok)throw Error('Could not load recordings.');
+  const list=await response.json();
+  const known=new Set(list.map(i=>i.id));
+  for(const row of rows.values()){
+   const cam=viewFromUrl(row.recording_url);
+   if(!cam)continue;
+   const id=row.station==='Onboard'?'onboard-'+row.id:row.id;
+   if(!known.has(id))list.push({id,label:row.label,views:{[cam]:row.recording_url},manifest:{},full:true});
+  }
   if(!list.length){
    const fallback=await fetch('/api/whole-body/recording');
-   if(!fallback.ok)return;
+   if(!fallback.ok)throw Error('No recordings are available yet.');
    const v=await fallback.json();
-   list.push({id:'reference',label:'Factory rack trial',views:{wide:v.url},manifest:{encoded_seconds:v.duration,playback_speed:v.speed,plan_size:v.requested,placed_at_end_of_run:v.placed},full:!v.excerpt});
+   list.push({id:'reference',label:'Factory rack trial',views:{wide:v.url},manifest:{encoded_seconds:v.duration,
+     playback_speed:v.speed,plan_size:v.requested,placed_at_end_of_run:v.placed},full:!v.excerpt});
   }
-  const key=JSON.stringify(list.map(i=>[i.id,Object.keys(i.views),i.manifest.encoded_seconds]));
-  if(key===runKey)return;runKey=key;
-  const old=chooser.value;
-  recordings=list;chooser.replaceChildren(...list.map(i=>new Option(i.label,i.id)));
-  const preferred=old||linkSettings.get('run')||'accepted';
-  if(list.some(i=>i.id===preferred))chooser.value=preferred;
-  setRecording(false);
- }catch{}
+  for(const item of list)item.archive=rows.get(archivedId(item.id));
+  list.sort((a,b)=>((b.archive?.started||b.archive?.finished||0)-(a.archive?.started||a.archive?.finished||0))||a.id.localeCompare(b.id));
+  const key=JSON.stringify(list.map(i=>[i.id,recordedTitle(i),Object.keys(i.views),i.manifest.encoded_seconds]));
+  if(key===runKey)return;
+  const previous=chooser.value,requested=linkSettings.get('run');
+  const groups=[document.createElement('optgroup'),document.createElement('optgroup')];
+  groups[0].label='Run history · newest first';groups[1].label='Recordings without a dated run record';
+  for(const item of list)groups[item.archive?.started||item.archive?.finished?0:1].append(new Option(recordedTitle(item),item.id));
+  recordings=list;runKey=key;chooser.replaceChildren(...groups.filter(g=>g.childElementCount));
+  const preferred=list.find(i=>i.id===previous)||list.find(i=>requested&&(i.id===requested||i.archive?.id===requested));
+  if(preferred)chooser.value=preferred.id;
+  setRecording(chooser.value===previous);
+ }catch(err){setText('recorded-status',err.message);}
 }
-function setRecording(preserve){
+function historyMoment(){
+ const link=$('recording-history'),item=recordings.find(i=>i.id===chooser.value);
+ if(!item?.archive||!angle.value){link.hidden=true;link.removeAttribute('href');return;}
+ const t=pendingSeek?.time??video.currentTime;
+ const params=new URLSearchParams({run:item.archive.id,camera:angle.value,time:(Number.isFinite(t)?t:0).toFixed(2)});
+ link.href='/history?'+params;link.hidden=false;
+}
+function showRecordingViews(item,selection,preserve){
+ angle.replaceChildren(...Object.entries(recordedCameras).filter(([key])=>item.views[key]).map(([key,name])=>new Option(name,key)));
+ if(item.views[selection])angle.value=selection;
+ angle.disabled=angle.options.length<2;
+ if($('recording-player').open)chooseMovie(preserve);
+ historyMoment();
+}
+async function setRecording(preserve){
  const item=recordings.find(i=>i.id===chooser.value);
  if(!item)return;
+ const token=Symbol();selectedDetail=token;
  video.poster=item.poster||'/media/rack-order.jpg';
- const old=angle.value||linkSettings.get('camera')||'grip';
- angle.replaceChildren(...Object.keys(viewNames).filter(k=>item.views[k]).map(k=>new Option(viewNames[k],k)));
- if(item.views[old])angle.value=old;
- angle.disabled=angle.options.length<2;
- const m=item.manifest;
- const span=m.encoded_seconds??(m.frames/m.frame_rate);
- setText('replay-description',(item.full?'Full run':'Excerpt')+' · '+Math.round(span)+' s · '+(m.playback_speed??1)+'× playback · '+m.placed_at_end_of_run+' of '+m.plan_size+' placed');
- if($('recording-player').open)chooseMovie(preserve);
+ const wanted=initialCamera||angle.value||'grip';
+ initialCamera=null;
+ const m=item.manifest,row=item.archive;
+ const span=m.encoded_seconds??(m.frames&&m.frame_rate?m.frames/m.frame_rate:null);
+ const duration=Number.isFinite(span)?Math.round(span)+' s':null;
+ const count=Number.isFinite(row?.completed)&&Number.isFinite(row?.requested)?
+   row.completed+' of '+row.requested+(row.station==='Onboard'?' placed without help':' completed'):
+   Number.isFinite(m.placed_at_end_of_run)&&Number.isFinite(m.plan_size)?m.placed_at_end_of_run+' of '+m.plan_size+' placed':null;
+ const info=[duration,count,row?.label.match(/seed \d+/)?.[0]];
+ if(!item.full)info.unshift('Excerpt');
+ if(!row)info.unshift(item.label);
+ setText('replay-description',info.filter(Boolean).join(' · '));
+ if(row){
+  try{
+   const r=await fetch('/api/whole-body/history/'+encodeURIComponent(row.id),{cache:'no-store'});
+   if(r.ok){
+    const details=await r.json();
+    for(const v of details.views||[]){const key=viewFromUrl(v.url);if(key)item.views[key]=v.url;}
+   }
+  }catch{}
+ }
+ if(selectedDetail!==token)return;
+ showRecordingViews(item,wanted,preserve);
 }
 function chooseMovie(preserve=true){
  const item=recordings.find(i=>i.id===chooser.value);
@@ -436,7 +528,7 @@ function chooseMovie(preserve=true){
  const url=item.views[angle.value];
  if(currentMovie===url)return;
  const resume=pendingSeek?.resume??!video.paused;
- const at=preserve?(pendingSeek?.time??video.currentTime):0;
+ const at=initialTime>0?initialTime:preserve?(pendingSeek?.time??video.currentTime):0;initialTime=0;
  pendingSeek={time:Number.isFinite(at)?at:0,resume:resume||!currentMovie};
  const version=++recordingVersion;currentMovie=url;video.pause();
  video.addEventListener('loadedmetadata',()=>{
@@ -449,7 +541,10 @@ function chooseMovie(preserve=true){
  video.src=url;video.load();setText('recorded-status','');
 }
 video.addEventListener('error',()=>setText('recorded-status','The recording could not be opened. Try selecting the camera again.'));
-angle.onchange=()=>chooseMovie(true);chooser.onchange=()=>setRecording(false);
+for(const event of ['timeupdate','seeking','seeked','loadedmetadata'])video.addEventListener(event,historyMoment);
+$('recording-history').addEventListener('click',historyMoment);
+angle.onchange=()=>{chooseMovie(true);historyMoment();};
+chooser.onchange=()=>{const old=$('recording-history');old.hidden=true;old.removeAttribute('href');setRecording(false);};
 $('recording-player').addEventListener('toggle',()=>{
  if($('recording-player').open){if(!recordings.length)loadRecordings();else if(!currentMovie)setRecording(false);else video.play().catch(()=>{});}else video.pause();
 });
@@ -512,5 +607,5 @@ if(['kpis','coverage'].includes(linkSettings.get('panel'))){
  if(compactLayout.matches&&location.hash==='#developer')document.querySelector('[data-side="diagnostics"]').click();
 }
 if(linkSettings.get('run')||location.hash==='#recordings-section'||location.hash==='#recordings')openPanel('recordings-dialog');
-loadRecordings();setInterval(loadRecordings,12000);
+setInterval(()=>{if(!document.hidden&&$('recordings-dialog').open)loadRecordings();},12000);
 document.addEventListener('visibilitychange',()=>showCameras(state));route();window.addEventListener('hashchange',route);poll();setInterval(poll,550);

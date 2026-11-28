@@ -31,7 +31,17 @@
           <button type="button" id="logs-tab" aria-pressed="true">Run log</button><button type="button" id="films-tab" aria-pressed="false">Recordings</button><button type="button" id="files-tab" aria-pressed="false">Files</button>
         </div>
         <section id="logs" aria-labelledby="logs-tab"><p id="log-empty" hidden>No log entries were saved for this run.</p><ol id="events"></ol></section>
-        <section id="films" aria-labelledby="films-tab" hidden><p id="video-empty" hidden>A recording is not available for this run.</p><div id="video-content" hidden><label for="angle">Camera</label><select id="angle"></select><video id="video" controls playsinline preload="metadata" aria-label="Run recording"></video></div></section>
+        <section id="films" aria-labelledby="films-tab" hidden>
+          <p id="video-empty" hidden>A recording is not available for this run.</p>
+          <div id="video-content" hidden>
+            <div class="film-tools">
+              <label for="angle">Camera</label><select id="angle"></select>
+              <form id="seek-form"><label for="seek-to">Go to</label><input id="seek-to" type="text" placeholder="0:00" aria-label="Recording time in minutes and seconds, or seconds"><button type="submit">Go</button></form>
+            </div>
+            <p id="film-message" role="status" hidden></p>
+            <video id="video" controls playsinline preload="metadata" aria-label="Run recording"></video>
+          </div>
+        </section>
         <section id="files" aria-labelledby="files-tab" hidden><p id="files-empty" hidden>No files were saved for this run.</p><ul id="file-links"></ul></section>
       </div>
     </section>
