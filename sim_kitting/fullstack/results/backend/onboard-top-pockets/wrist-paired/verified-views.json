@@ -1,0 +1,56 @@
+[
+  {
+    "camera": "wide",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/wide",
+    "http": 206,
+    "content_range": "bytes 0-1/2624792"
+  },
+  {
+    "camera": "robot",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/robot",
+    "http": 206,
+    "content_range": "bytes 0-1/16530023"
+  },
+  {
+    "camera": "source",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/source",
+    "http": 206,
+    "content_range": "bytes 0-1/2577060"
+  },
+  {
+    "camera": "destination",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/destination",
+    "http": 206,
+    "content_range": "bytes 0-1/2655366"
+  },
+  {
+    "camera": "eye",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/eye",
+    "http": 206,
+    "content_range": "bytes 0-1/13503192"
+  },
+  {
+    "camera": "head",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/head",
+    "http": 206,
+    "content_range": "bytes 0-1/12313887"
+  },
+  {
+    "camera": "grip",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/grip",
+    "http": 206,
+    "content_range": "bytes 0-1/9436790"
+  },
+  {
+    "camera": "policy-head",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/policy-head",
+    "http": 206,
+    "content_range": "bytes 0-1/6546410"
+  },
+  {
+    "camera": "policy-wrist",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-wrist-paired-ab-4187464910-head-wrist-rgbd-s02/policy-wrist",
+    "http": 206,
+    "content_range": "bytes 0-1/3549712"
+  }
+]

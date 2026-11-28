@@ -1,0 +1,30 @@
+{
+  "scope": "Kinematics only, from robot calibration and recorded head/encoder/IMU packets. No clearance or walking result.",
+  "sim_seconds": 33.23891067504883,
+  "solutions": [
+    {
+      "rack_shift_mm": [
+        150.0,
+        33.2
+      ],
+      "position_error_mm": 71.34,
+      "orientation_error_deg": 11.06
+    },
+    {
+      "rack_shift_mm": [
+        150.0,
+        33.2
+      ],
+      "position_error_mm": 71.34,
+      "orientation_error_deg": 11.06
+    },
+    {
+      "rack_shift_mm": [
+        150.0,
+        -89.1
+      ],
+      "position_error_mm": 5.42,
+      "orientation_error_deg": 0.82
+    }
+  ]
+}

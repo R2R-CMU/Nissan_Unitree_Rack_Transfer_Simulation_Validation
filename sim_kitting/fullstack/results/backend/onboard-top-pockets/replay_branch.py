@@ -12,7 +12,7 @@ from sim_kitting.fullstack.onboard_top_pocket import enable_top_pocket
 from sim_kitting.fullstack.onboard_score import target_point
 from sim_kitting.fullstack.free_wrist_turn import rotation_error
 from sim_kitting.fullstack.factory_cycle import factory_engine
-p=argparse.ArgumentParser();p.add_argument('archive',type=Path);p.add_argument('out',type=Path);p.add_argument('--rack',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--order',type=int,default=1);a=p.parse_args();folder=a.archive
+p=argparse.ArgumentParser();p.add_argument('archive',type=Path);p.add_argument('out',type=Path);p.add_argument('--rack',action='store_true');p.add_argument('--upper-dock',action='store_true');p.add_argument('--loaded-reach',action='store_true');p.add_argument('--warp',action='store_true');p.add_argument('--order',type=int,default=1);a=p.parse_args();folder=a.archive
 recipe=json.loads((folder/'work-order.json').read_text())
 orders=[(o['source'],o['target']) for o in recipe['orders']]
 job=OnboardJob(orders=orders,seed=0,sensor_profile=recipe['profile'],gait=recipe['gait'],models=HERE/'.sonic-models',**{**policy_options(),'top_pocket':False})
@@ -28,6 +28,12 @@ for i in range(i0+1):
  assert np.max(abs(cmd-bus['command'][i]))<1e-7
 p=job.policy
 guard=enable_top_pocket(p) if a.rack else None
+if a.upper_dock:
+ from upper_dock import enable_upper_dock
+ enable_upper_dock(p)
+if a.loaded_reach:
+ from loaded_reach import enable_loaded_reach
+ enable_loaded_reach(p)
 job.targetq[:]=cmd;job.kp[:]=p.kp;job.kd[:]=p.kd
 job.last_capture_time=last_camera;job.next_frame=last_camera+.12;job.phase=p.phase
 for k in ('qpos','qvel','ctrl'):getattr(d,k)[:]=tr[k][i0]
@@ -61,5 +67,5 @@ for i in range(1500):
  if accepted is None and len(p.attempt_log)>a.order and p.attempt_log[a.order]['measured_success']:accepted=d.time
  if job.final_evaluated or (accepted is not None and d.time-accepted>2.8):break
 job.close()
-out=dict(scope='Diagnostic physical branch from saved preinsertion. This does not substitute for a complete shipment.',limit_seconds=30,backend='MuJoCo Warp' if a.warp else 'MuJoCo',rack=a.rack,restored_tick=int(i0),restored_time=t0,source_trace_sha256=sha256((folder/'trajectory.npz').read_bytes()).hexdigest(),accepted=accepted,checks=rows,decisions=p.attempt_log,phase=p.phase, top_notes=guard.notes if guard else [], floor_ticks=floor_hits, last_physical_thumb_and_second_finger=last_held, last_physical_observation=observed)
+out=dict(scope='Diagnostic physical branch from saved preinsertion. This does not substitute for a complete shipment.',limit_seconds=30,backend='MuJoCo Warp' if a.warp else 'MuJoCo',upper_dock=a.upper_dock,loaded_reach=a.loaded_reach,rack=a.rack,restored_tick=int(i0),restored_time=t0,source_trace_sha256=sha256((folder/'trajectory.npz').read_bytes()).hexdigest(),accepted=accepted,checks=rows,decisions=p.attempt_log,phase=p.phase, top_notes=guard.notes if guard else [], floor_ticks=floor_hits, last_physical_thumb_and_second_finger=last_held, last_physical_observation=observed)
 a.out.write_text(json.dumps(out,indent=2)+'\n');print(out['backend'],a.rack,p.phase,p.attempt_log,rows[-1])

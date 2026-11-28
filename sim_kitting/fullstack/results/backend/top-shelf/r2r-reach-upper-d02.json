@@ -1,0 +1,72 @@
+{
+  "time_s": 33.239,
+  "seeded_from_g1_sensors": true,
+  "current": {
+    "position_mm": 269.1,
+    "orientation_deg": 39.44,
+    "joint_angles_deg": [
+      50.24,
+      -128.98,
+      -85.74,
+      74.28,
+      35.46,
+      -25.83,
+      68.59
+    ]
+  },
+  "original_command": {
+    "position_mm": 286.8,
+    "orientation_deg": 37.86,
+    "joint_angles_deg": [
+      54.94,
+      -128.89,
+      -87.91,
+      80.65,
+      41.45,
+      -30.9,
+      76.53
+    ]
+  },
+  "alternative_arm_solutions": {
+    "original": {
+      "position_mm": 140.3,
+      "orientation_deg": 20.32,
+      "joint_angles_deg": [
+        47.87,
+        -128.89,
+        -89.86,
+        18.87,
+        28.02,
+        -7.13,
+        44.3
+      ]
+    },
+    "measured": {
+      "position_mm": 140.3,
+      "orientation_deg": 20.32,
+      "joint_angles_deg": [
+        47.87,
+        -128.89,
+        -89.85,
+        18.87,
+        28.02,
+        -7.14,
+        44.3
+      ]
+    },
+    "midpoint": {
+      "position_mm": 74.5,
+      "orientation_deg": 11.76,
+      "joint_angles_deg": [
+        -128.94,
+        -33.36,
+        -45.42,
+        81.07,
+        -101.62,
+        -29.13,
+        71.23
+      ]
+    }
+  },
+  "scope": "Fixed base, torso, hand orientation target and existing seven arm-joint limits. Static reach diagnostic. A feasible endpoint still needs a collision-free approach and loaded dynamics."
+}
