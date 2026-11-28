@@ -614,7 +614,7 @@
     "whole-body-IzIePlBJ"
   ],
   "exclusions_count": 83,
-  "finished_utc": "2026-11-28T21:49:30.271067+00:00",
+  "finished_utc": "2026-11-28T21:52:59.486653+00:00",
   "logical_bytes_by_class": {
     "control-marker": 0,
     "database": 28672,
@@ -631,9 +631,10 @@
   "policy": {
     "filter": "team validation source paths and supported data formats only",
     "sensor_images": "single stills only",
-    "signals": "numeric NPY arrays; NPZs must have only numeric NPY members",
+    "signals": "numeric NPY arrays and screened fixed-width text labels; no pickled or object arrays",
     "time_basis": "UTC"
   },
+  "readable_input_paths": 2919,
   "repository": "R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation",
   "run_prefixes": 479,
   "snapshot": "station-5090-20261128-a",

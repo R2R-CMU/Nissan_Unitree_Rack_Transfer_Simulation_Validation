@@ -243,7 +243,7 @@ def consistent_read(path):
     raise ValueError("changed-during-capture")
 
 
-def manifest_rows(root):
+def manifest_rows(root,object_locations=None):
     """Resolve an incremental capture into its exact logical path set."""
     chain=[];source=root
     while True:
@@ -262,15 +262,16 @@ def manifest_rows(root):
         with gzip.open(d/"paths.jsonl.gz","rt") as f:
             for line in f:
                 row=json.loads(line);row.setdefault("release",d.name);rows[row["path"]]=row
+                if object_locations is not None:object_locations[row["sha256"]]=(row["release"],row["asset"])
     return rows
 
 
-def prior_snapshot():
+def prior_snapshot(object_locations=None):
     published=CHECKOUT/"validation"/"station-5090"
     pointer=published/"latest.json"
     if not pointer.exists():return None,{}
     previous=json.loads(pointer.read_text())["snapshot"]
-    return previous,manifest_rows(published/previous)
+    return previous,manifest_rows(published/previous,object_locations)
 
 
 def want_readable(row):
@@ -317,6 +318,8 @@ def write_readable(base,row,content):
 
 
 def collect(snapshot):
+    if shutil.which("zstd") is None:raise RuntimeError("zstd is required to capture a snapshot")
+    if not DATA.is_dir():raise RuntimeError("This station has no team deployment root")
     root=CACHE/snapshot
     if (root/"snapshot.json").exists():
         print("Complete snapshot already exists",snapshot);return
@@ -324,9 +327,10 @@ def collect(snapshot):
     if (root/"assets").exists():
         raise RuntimeError("Partial capture found; use a fresh snapshot name. Completed uploads can resume independently.")
     start=dt.datetime.now(dt.timezone.utc)
-    previous,old_rows=prior_snapshot()
-    shards=Shards(root/"assets"); lookup={r["sha256"]:(r["release"],r["asset"]) for r in old_rows.values()}
-    counts=collections.Counter();bytes_by=collections.Counter();matched=set();changed=0
+    lookup={}
+    previous,old_rows=prior_snapshot(lookup)
+    shards=Shards(root/"assets")
+    counts=collections.Counter();bytes_by=collections.Counter();matched=set();changed=0;readables=0
     runs=set();trees=set();removed=[];last=time.monotonic()
     man=root/"paths.jsonl.gz"
     with tempfile.TemporaryDirectory(prefix="db-",dir=root) as w, gzip.open(man,"wt",encoding="utf8",compresslevel=4) as out:
@@ -351,7 +355,8 @@ def collect(snapshot):
                 matched.add(logical)
                 if prior is None or prior["sha256"]!=sha:
                     out.write(json.dumps(row,ensure_ascii=True,separators=(",",":"))+"\n");changed+=1
-                    if want_readable(row):write_readable(root/"readable",row,content)
+                    if want_readable(row):
+                        write_readable(root/"readable",row,content);readables+=1
                 counts[kind]+=1;bytes_by[kind]+=size
                 pathparts=logical.split("/")
                 if pathparts[0]=="deployments":trees.add(pathparts[1])
@@ -368,6 +373,7 @@ def collect(snapshot):
     with gzip.open(root/"removed-paths.json.gz","wt") as f:json.dump(deleted,f)
     (root/"runs.txt").write_text("\n".join(sorted(runs))+"\n")
     save(root/"exclusions.json",removed)
+    save(root/"readable-complete.json",{"paths":readables})
     save(root/"snapshot.json",{"snapshot":snapshot,"started_utc":start.isoformat(),"finished_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
         "source":"R2R-5090","repository":REPOSITORY,"paths":sum(counts.values()),"unique_objects":len(lookup),"deployment_trees":sorted(trees),
         "run_prefixes":len(runs),"classes":dict(counts),"logical_bytes_by_class":dict(bytes_by),"assets":shards.assets,
@@ -401,6 +407,7 @@ def supplement(snapshot):
         recovered.add(logical)
     shards.close()
     if not extra:return
+    if (root/"readable-complete.json").exists():(root/"readable-complete.json").unlink()
     with gzip.open(root/"paths.jsonl.gz","at",encoding="utf8",compresslevel=4) as out:
         for row in extra:
             out.write(json.dumps(row,separators=(",",":"))+"\n")
@@ -410,6 +417,8 @@ def supplement(snapshot):
     index["assets"].extend(shards.assets);index["unique_objects"]=len(seen);index["paths"]+=len(extra)
     remaining=[r for r in missing if r["path"] not in recovered]
     index["exclusions_count"]=len(remaining);index["manifest_sha256"]=file_hash(root/"paths.jsonl.gz")
+    index["finished_utc"]=dt.datetime.now(dt.timezone.utc).isoformat()
+    index["policy"]=META
     save(root/"exclusions.json",remaining);save(root/"snapshot.json",index)
     print("Recovered",len(extra),"label-bearing signals or license files",flush=True)
 
@@ -601,7 +610,7 @@ def publish(snapshot,workers,stage_only=False):
                 "GIT_AUTHOR_EMAIL":f"{user['id']}+{ACTOR}@users.noreply.github.com",
                 "GIT_COMMITTER_EMAIL":f"{user['id']}+{ACTOR}@users.noreply.github.com"}
     if git(["diff","--cached","--name-only"],env,True):
-        git(["commit","-m",f"Archive 5090 station validation logs for {snapshot}"],commit_env)
+        git(["commit","--quiet","-m",f"Archive 5090 station validation logs for {snapshot}"],commit_env)
     git(["push","origin","HEAD:refs/heads/"+BRANCH],env)
     commit=git(["rev-parse","HEAD"],env,True)
     if stage_only:
@@ -630,7 +639,12 @@ def publish(snapshot,workers,stage_only=False):
         run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}",
              "-f","target_commitish="+commit,"-f",f"body={doc['paths']:,} indexed source paths. Manifest and checksums: https://github.com/{REPOSITORY}/tree/{commit}/validation/station-5090/{snapshot}","--silent"],env=env)
         run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}","-F","draft=false","-f","make_latest=false","--silent"],env=env)
-    if release_info(snapshot,env)!=(identifier,False):raise RuntimeError("Release publication could not be verified")
+    for delay in (0,1,2,4,8,15):
+        if delay:time.sleep(delay)
+        if release_info(snapshot,env)==(identifier,False):break
+    else:raise RuntimeError("Release publication could not be verified")
+    save(root/"published.json",{"snapshot":snapshot,"commit":commit,"release_id":identifier,
+                               "manifest_sha256":doc["manifest_sha256"],"verified_assets":len(rows)})
     print("Verified published",snapshot,len(rows),"assets at commit",commit,flush=True)
 
 
@@ -643,6 +657,16 @@ def sync(workers):
             print("Another publication is active; it owns this interval.");return
         pending=CACHE/"pending.json"
         name=json.loads(pending.read_text())["snapshot"] if pending.exists() else None
+        pointer=CHECKOUT/"validation/station-5090"/"latest.json"
+        prior=json.loads(pointer.read_text())["snapshot"] if pointer.exists() else None
+        if prior and prior!=name and not (CACHE/prior/"published.json").exists():
+            env=github_env();info=release_info(prior,env)
+            prior_doc=json.loads((CHECKOUT/"validation/station-5090"/prior/"snapshot.json").read_text())
+            if info is None or info[1]:raise RuntimeError("Previous snapshot is still publishing; retry this interval after its public release.")
+            previous_assets=assets_for(info[0],env)
+            if not all(verified(a,previous_assets.get(a["name"]),env) for a in prior_doc["assets"]):
+                raise RuntimeError("Previous release assets could not be verified.")
+            save(CACHE/prior/"published.json",{"snapshot":prior,"release_id":info[0],"manifest_sha256":prior_doc["manifest_sha256"],"verified_assets":len(prior_doc["assets"])})
         if not name or not (CACHE/name/"snapshot.json").exists():
             name="station-5090-"+dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ").lower()
             save(pending,{"snapshot":name});collect(name)
@@ -682,7 +706,7 @@ def main():
     if args.action=="sync":return sync(args.workers)
     if args.action=="locate":
         row=manifest_rows(args.manifest.parent)[args.logical]
-        print(json.dumps(row,indent=2));return
+        print(json.dumps({**row,"download_url":f"https://github.com/{REPOSITORY}/releases/download/{row['release']}/{row['asset']}"},indent=2));return
     if args.action=="restore":return restore(args.manifest,args.logical,args.asset_directory,args.destination)
     if not re.fullmatch(r"station-5090-[a-z0-9][a-z0-9.-]{1,75}",args.snapshot):parser.error("Use an immutable station-5090-... snapshot name")
     if args.action=="collect":collect(args.snapshot)

@@ -1,6 +1,6 @@
 # RTX 5090 validation logs
 
-This snapshot contains 223,876 paths from 53 team deployment trees and station diagnostics. The capture covered 2026-11-28T21:43:44.846823+00:00 through 2026-11-28T21:49:30.271067+00:00. The list of run prefixes includes individual trials, shipment runs and partial runs.
+This snapshot contains 223,876 paths from 53 team deployment trees and station diagnostics. The capture covered 2026-11-28T21:43:44.846823+00:00 through 2026-11-28T21:52:59.486653+00:00. The list of run prefixes includes individual trials, shipment runs and partial runs.
 
 - [Compressed numerical traces, sensor stills, logs and frozen code](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/tag/station-5090-20261128-a)
 - [Browse plain per-run controller, worker, service and operator logs and scores](../logs/)
