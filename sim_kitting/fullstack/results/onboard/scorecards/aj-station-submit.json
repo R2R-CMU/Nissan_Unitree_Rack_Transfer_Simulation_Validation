@@ -1,0 +1,20 @@
+{
+  "source_url": "http://100.122.29.80:8770/onboard?trial=hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "request": {
+    "profile": "head-rgbd",
+    "seed": 1059548187,
+    "source": 3,
+    "recipe": "hatch-aj"
+  },
+  "response": {
+    "slug": "station-be922d7575fa497e840b6dee69e994dc",
+    "profile": "head-rgbd",
+    "seed": 1059548187,
+    "source": 3,
+    "status": "queued",
+    "started": 1795904578.2403333,
+    "recipe": "hatch-aj",
+    "recipe_label": "Upper hatch finisher · recessed receiver",
+    "observer": true
+  }
+}

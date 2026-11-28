@@ -1,0 +1,38 @@
+{
+  "scope": "Joined original prefix and contact-dynamic restored branch; do not count as a fresh source order.",
+  "source_rack": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "fixture": "shortened guides and thumb recess",
+  "prefix_ticks": 1412,
+  "branch_ticks": 629,
+  "result": {
+    "source": 3,
+    "destination": 3,
+    "family": "upper_hatch_finisher",
+    "attempted": true,
+    "accepted": true,
+    "drop": false,
+    "operator_intervention": false,
+    "cycle_seconds": 40.802,
+    "stop": "placed",
+    "initial_pose": {
+      "offset_xy_m": [
+        -0.0005976566781540826,
+        0.008696648395287523
+      ],
+      "yaw_deg": -4.272199931762155,
+      "xyz_m": [
+        0.3594023433218459,
+        0.008696648395287523,
+        1.116
+      ]
+    },
+    "position_error_mm": 20.79,
+    "angular_error_deg": 0.93,
+    "rest_speed_m_s": 0.0,
+    "in_assigned_pocket": true,
+    "physically_released": true,
+    "robot_requested_help": false,
+    "lift_m": 0.1812,
+    "unsupported_descent_m": 0.0
+  }
+}

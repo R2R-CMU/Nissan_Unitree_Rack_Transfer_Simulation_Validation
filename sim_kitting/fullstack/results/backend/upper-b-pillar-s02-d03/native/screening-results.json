@@ -1908,5 +1908,253 @@
         0
       ]
     }
+  },
+  {
+    "seed": 13,
+    "recipe": "limited-reobserve",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.86,
+    "drop": true,
+    "error_mm": 1138.8972974092223,
+    "orientation_deg": 167.99391632998865,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "c2655bf8cc2460100a6b70284abc406a659e9beb23d82c33d6811c7ef58ee31e",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19430,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14426,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "limited-arm",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 32.4,
+    "drop": true,
+    "error_mm": 1353.6251750984204,
+    "orientation_deg": 145.71153905543537,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "9193ceffe0ceeb58fe793b9fbcb2996db438fe41ff1470504e7fb62d46e8c707",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 16200,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        11165,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "limited-arm",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.86,
+    "drop": true,
+    "error_mm": 1138.8972974092223,
+    "orientation_deg": 167.99391632998865,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "c2655bf8cc2460100a6b70284abc406a659e9beb23d82c33d6811c7ef58ee31e",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19430,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14426,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "limited-reobserve",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 32.26,
+    "drop": true,
+    "error_mm": 1231.5134945005248,
+    "orientation_deg": 73.48095009586042,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "f5cc98fe2b1ac3b5b505a5085efb1e1c2e4ba2587332641fe25aee813ce25e7c",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 16130,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        11076,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
   }
 ]

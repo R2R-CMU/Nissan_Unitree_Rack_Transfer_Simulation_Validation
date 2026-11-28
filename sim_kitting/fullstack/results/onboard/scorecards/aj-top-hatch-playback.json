@@ -1,0 +1,88 @@
+{
+  "run_id": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "teamUrl": "http://100.122.29.80:8770/history?run=hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "verifiedBy": "two-dimensional decoded frames in Chromium at 100% desktop zoom",
+  "sim_seconds": 40.722,
+  "checks": [
+    {
+      "label": "Head camera used by controller",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/policy-head",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "label": "Both racks",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/wide",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Follow robot",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/robot",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Source rack",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/source",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Assembly rack",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/destination",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Docking view",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/eye",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "G1 head replay",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/head",
+      "seconds": 40.72,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Right hand",
+      "path": "/api/whole-body/video/onboard-hatch-withdraw-aj-1059548187-head-rgbd-s03/grip",
+      "seconds": 40.72,
+      "decodedAt": 38.5,
+      "size": [
+        768,
+        486
+      ]
+    }
+  ]
+}

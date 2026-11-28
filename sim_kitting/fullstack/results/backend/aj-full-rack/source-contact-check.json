@@ -1,0 +1,77 @@
+{
+  "method": "Scorer reconstructed native MuJoCo contact geometry from saved Warp qpos after execution, eligible signed distance <=1 mm; frequencies indicate possible physical interference, not force measurements or policy inputs.",
+  "sample_period_s": 0.1,
+  "sample_count": 1056,
+  "top_pairs": [
+    {
+      "robot_link": "right_hand_middle_1_link",
+      "object": "source_cell09_shelf",
+      "samples": 346
+    },
+    {
+      "robot_link": "right_hand_index_1_link",
+      "object": "source_cell09_shelf",
+      "samples": 66
+    }
+  ],
+  "examples": [
+    {
+      "time": 51.626,
+      "contacts": [
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    },
+    {
+      "time": 52.327,
+      "contacts": [
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    },
+    {
+      "time": 52.427,
+      "contacts": [
+        [
+          "right_hand_index_1_link",
+          "source_cell09_shelf"
+        ],
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    },
+    {
+      "time": 52.527,
+      "contacts": [
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    },
+    {
+      "time": 52.927,
+      "contacts": [
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    },
+    {
+      "time": 53.027,
+      "contacts": [
+        [
+          "right_hand_middle_1_link",
+          "source_cell09_shelf"
+        ]
+      ]
+    }
+  ]
+}

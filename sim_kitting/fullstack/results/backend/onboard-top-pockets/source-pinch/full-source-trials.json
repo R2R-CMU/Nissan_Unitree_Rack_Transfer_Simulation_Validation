@@ -1,0 +1,1122 @@
+{
+  "pairs": [
+    {
+      "seed": 1059548187,
+      "baseline": {
+        "run_id": "top-combined-ag-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "load_observation_missing",
+        "accepted": false,
+        "drop": false,
+        "interventions": 1,
+        "sim_seconds": 19.619,
+        "physics_seconds": 23.227,
+        "real_time_factor": 0.586,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 5.574,
+            "p95": 18.795,
+            "samples": 982
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 16.1,
+        "withdrawal_events": [],
+        "source_camera_fixes": 0,
+        "last_source_face_s": null,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 27,
+            "observed_ticks": 63,
+            "first_two_digit_s": 10.94,
+            "last_two_digit_s": 11.46,
+            "end_palm_lateral_mm": -21.27,
+            "end_palm_height_mm": 38.96,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 20,
+            "observed_ticks": 59,
+            "first_two_digit_s": 11.48,
+            "last_two_digit_s": 11.9,
+            "end_palm_lateral_mm": -90.54,
+            "end_palm_height_mm": 87.3,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 0,
+            "observed_ticks": 166,
+            "first_two_digit_s": null,
+            "last_two_digit_s": null,
+            "end_palm_lateral_mm": -271.08,
+            "end_palm_height_mm": 136.1,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "b93afc5999f064e308690a0bfe73379e15102dc8f6c6f45d68a15e702020df64",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "1b4ef93894ec220f1d528158f45192aca057b5571a289206c627beda5c926343",
+        "film_seconds": 19.6,
+        "film_frames": 490,
+        "recorded_view_sha256": {
+          "wide": "a17d92a7ad2c1d1bd04176817648d9538626f78bea18be88d1c7e8cd9ec0fe88",
+          "robot": "76c2e2b9830026b57d8920a4a015d5db95d054263415efdf1dba1cd3f51ba0d8",
+          "source": "536bf504a1b2c9e2e2ac11ee62e5f4949627966ddd9cf05079cb0cce5fcf6468",
+          "destination": "3631d4fe377c1d03359a5ce7d6af26d1488da2c9bdb899efa11c508b0623c4ad",
+          "eye": "36501697d548978e071dc6ce33caa32d492785fe76a6bf96d19ea3933e2ed6d2",
+          "head": "30d04bccc8c54072bf85ebd7504fe786aa2ffcba1b2db972d147510d12373eef",
+          "grip": "7223814169c0e512e8a2f35e28800d09da4367642388a37eb7f1c42b5a020c1c"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=top-combined-ag-1059548187-head-rgbd-s03"
+      },
+      "centered": {
+        "run_id": "hatch-pinch-ai-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "load_observation_missing",
+        "accepted": false,
+        "drop": true,
+        "interventions": 1,
+        "sim_seconds": 19.239,
+        "physics_seconds": 29.494,
+        "real_time_factor": 0.499,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.811,
+            "p95": 20.697,
+            "samples": 963
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 75.5,
+        "withdrawal_events": [],
+        "source_camera_fixes": 22,
+        "last_source_face_s": 9.8,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 47,
+            "observed_ticks": 63,
+            "first_two_digit_s": 10.28,
+            "last_two_digit_s": 11.24,
+            "end_palm_lateral_mm": -3.39,
+            "end_palm_height_mm": 16.22,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 11.26,
+            "last_two_digit_s": 12.26,
+            "end_palm_lateral_mm": -3.51,
+            "end_palm_height_mm": 16.78,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 58,
+            "observed_ticks": 166,
+            "first_two_digit_s": 12.28,
+            "last_two_digit_s": 13.46,
+            "end_palm_lateral_mm": -13.97,
+            "end_palm_height_mm": 164.99,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf",
+              "source_cell13_shelf",
+              "source_cell14_shelf",
+              "source_crossmember_0_0",
+              "source_woven_apron"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "69070b59664a2c90574294054f6615352e26175a1cd1f2f1ad39e1c416e3eefe",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "7ef8b0add413c5977ee64b9591f2ddb7a139bfa852dcadb2b07381b0a6a4be77",
+        "film_seconds": 19.24,
+        "film_frames": 481,
+        "recorded_view_sha256": {
+          "wide": "a85a45147d694c5d552f28d303aba02901f762ca263022561bdd455dcc4428f8",
+          "robot": "9d2cbe9f6db3b4a4fc01f342ede902bd05308d51784add8292bc93f3e78816ee",
+          "source": "f6e9ec052705ea4bd7aad8423b3e644f3f431c0120d9f761713467fbacd16294",
+          "destination": "dff4d269bf855382993d7871b11fda473c0544fdc09019bc3f4aa3cfb07c4daa",
+          "eye": "562bd20812b2bb7d9dea7dad20ba8a011a396ac1198055c97196e6bf0ca763f0",
+          "head": "64170cea52b0e322294191f6500b14f89aac4d425e454c8e359613e7bce8357d",
+          "grip": "6b021f6e32c71e27b9f43dd60042d50a3876ae9bfac6e761ec796b657f2f3201"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-pinch-ai-1059548187-head-rgbd-s03"
+      },
+      "bounded_withdrawal": {
+        "run_id": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "released_part_seen_in_requested_pocket",
+        "accepted": true,
+        "drop": false,
+        "interventions": 0,
+        "sim_seconds": 40.722,
+        "physics_seconds": 95.922,
+        "real_time_factor": 0.357,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.651,
+            "p95": 17.608,
+            "samples": 2037
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 181.2,
+        "withdrawal_events": [
+          [
+            12.44,
+            "start",
+            0.378
+          ],
+          [
+            15.2,
+            "cleared_lip",
+            0.214
+          ],
+          [
+            15.66,
+            "withdrawn",
+            0.273
+          ]
+        ],
+        "source_camera_fixes": 25,
+        "last_source_face_s": 9.8,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 43,
+            "observed_ticks": 63,
+            "first_two_digit_s": 10.54,
+            "last_two_digit_s": 11.38,
+            "end_palm_lateral_mm": -3.55,
+            "end_palm_height_mm": 16.18,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 11.4,
+            "last_two_digit_s": 12.4,
+            "end_palm_lateral_mm": -3.4,
+            "end_palm_height_mm": 15.64,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 161,
+            "observed_ticks": 162,
+            "first_two_digit_s": 12.42,
+            "last_two_digit_s": 15.64,
+            "end_palm_lateral_mm": -4.05,
+            "end_palm_height_mm": 15.63,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 454,
+            "observed_ticks": 455,
+            "first_two_digit_s": 16.18,
+            "last_two_digit_s": 25.259,
+            "end_palm_lateral_mm": -7.84,
+            "end_palm_height_mm": 32.29,
+            "rack_contact_geometries": []
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "99742e7c5c6c190c29288f7a7e3fd3b7fffb1dfc8f0fbfba565fbfce0a7ccb12",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "aeb3f996c11596454faf65b52466360f50a9804c68f8cdb52862d189a0ca7b80",
+        "film_seconds": 40.72,
+        "film_frames": 1018,
+        "recorded_view_sha256": {
+          "wide": "8abb96d96fded2155620f749b223e8126c03e77579a47c7dfd0e245fcf8a1fa2",
+          "robot": "c347bd51d04621ee3c4bbde9d69fb0ba8188f814da279da989137fc48c359d66",
+          "source": "a7c7805ceb569602398a0822ff014fc8717a436d0ac9ce606cb58b954897092f",
+          "destination": "911c81e536bca23efa16cccc1dd23f124ba11456aa5b44088333132ea12acedb",
+          "eye": "21223bd6d76353a93e6e38d55da75e324d4d1dcd58f5a1196c2da7c03c7962ff",
+          "head": "837a4d74964a4799ff8b531bd901ea3b304b742f999cb57a6503b327a85a633f",
+          "grip": "243e1fe521a98a272598db1f48bca146fefd36a3eab395f6acd48bc6de850037"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-withdraw-aj-1059548187-head-rgbd-s03"
+      },
+      "original_receiver": {
+        "run_id": "hatch-original-ak-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "source_withdrawal_incomplete",
+        "accepted": false,
+        "drop": false,
+        "interventions": 1,
+        "sim_seconds": 18.359,
+        "physics_seconds": 49.464,
+        "real_time_factor": 0.315,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.793,
+            "p95": 19.328,
+            "samples": 919
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 91.1,
+        "withdrawal_events": [
+          [
+            12.36,
+            "start",
+            0.383
+          ],
+          [
+            14.98,
+            "cleared_lip",
+            0.231
+          ]
+        ],
+        "source_camera_fixes": 23,
+        "last_source_face_s": 4.18,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 46,
+            "observed_ticks": 63,
+            "first_two_digit_s": 10.36,
+            "last_two_digit_s": 11.3,
+            "end_palm_lateral_mm": -4.28,
+            "end_palm_height_mm": 16.14,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 11.32,
+            "last_two_digit_s": 12.32,
+            "end_palm_lateral_mm": -3.47,
+            "end_palm_height_mm": 15.74,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 301,
+            "observed_ticks": 301,
+            "first_two_digit_s": 12.34,
+            "last_two_digit_s": 18.339,
+            "end_palm_lateral_mm": 2.54,
+            "end_palm_height_mm": 21.81,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "b19e2f1228fbc7bc55ccecab6fd3189dc7e5ca9ec76d279579a8b99e305bf62e",
+        "canonical_xml_and_assets_sha256": "9e99cf23885e623aaad4166438ac4e3e0af2d4963385687dfa8fcd159b63e15c",
+        "physics_sha256": "a204744954261b72b1d800bcaee6bfed94576cbed4695b06c5e3c313b6a291a1",
+        "film_seconds": 18.36,
+        "film_frames": 459,
+        "recorded_view_sha256": {
+          "wide": "01daec26a479fab0b91c147700722d50e4a2ec6039bb15a63950c549a219205f",
+          "robot": "5a07910938ffe19eb4cb1d6195da12fcfbc9957f31d11de83b6970eba80aeaef",
+          "source": "6867986ac63cb26f46499ddf90f1ddb8da64fb5512b5b7c2046360e9409ee892",
+          "destination": "b28a08418e55146780479db4494bfd73f8ec1f928370c1c99929fc8a219418ec",
+          "eye": "fea39c434f5307ed0cd17cae643cb8273f05d3b19cee2aedf5a437bd12aca1cc",
+          "head": "d1105df2bff3f94618c036479cd1b25f662aba3c4969078a259fa38e40899277",
+          "grip": "167127344fff9c921ba9867c126a3b9e44c5afb7955d85fb6dc18d572ad7de84"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-original-ak-1059548187-head-rgbd-s03"
+      },
+      "same_randomized_start": true,
+      "same_robot_scene_and_assets_in_AG_AI_AJ": true
+    },
+    {
+      "seed": 1939906775,
+      "baseline": {
+        "run_id": "top-combined-ag-1939906775-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "load_observation_missing",
+        "accepted": false,
+        "drop": true,
+        "interventions": 1,
+        "sim_seconds": 19.619,
+        "physics_seconds": 33.417,
+        "real_time_factor": 0.46,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.715,
+            "p95": 16.445,
+            "samples": 982
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 69.6,
+        "withdrawal_events": [],
+        "source_camera_fixes": 0,
+        "last_source_face_s": null,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 40,
+            "observed_ticks": 63,
+            "first_two_digit_s": 10.84,
+            "last_two_digit_s": 11.62,
+            "end_palm_lateral_mm": -21.84,
+            "end_palm_height_mm": 16.2,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1",
+              "source_cell09_divider-1"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 11.64,
+            "last_two_digit_s": 12.64,
+            "end_palm_lateral_mm": -19.38,
+            "end_palm_height_mm": 17.61,
+            "rack_contact_geometries": [
+              "source_cell04_divider-1"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 78,
+            "observed_ticks": 166,
+            "first_two_digit_s": 12.66,
+            "last_two_digit_s": 14.24,
+            "end_palm_lateral_mm": 328.71,
+            "end_palm_height_mm": 1366.5,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf",
+              "source_cell04_divider-1",
+              "source_cell08_divider-1",
+              "source_cell08_shelf",
+              "source_crossmember_0_1",
+              "source_woven_apron"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "b93afc5999f064e308690a0bfe73379e15102dc8f6c6f45d68a15e702020df64",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "c2681a107e8ccc91c06c2a5d7b603b3c7c90cc56d6c2f25b846f1d3f504a82d8",
+        "film_seconds": 19.6,
+        "film_frames": 490,
+        "recorded_view_sha256": {
+          "wide": "57b786adf99e21e23c4478bd8460ea34c853dc090a273aa219defdfc133b0ce1",
+          "robot": "8259d556401b620cd8e3c116db822a315cdfef272fdd8ca542bd67cafcf0cf52",
+          "source": "fce654fb62f1114686282918cedd82276bfe8e36b1fd5e268a27dcd2bf549335",
+          "destination": "468c615ea86f198fb1458207b54e9c54181ff4ba25a3bfab424125718532f75d",
+          "eye": "0ed1c957100e4b7dc8bb1efb5891926ceb3c10cf203a01bc77ce1306bfc948c6",
+          "head": "519bec1242f3934ab065ffb201834a74999de560f8099dcfab48e6994df71449",
+          "grip": "cf2378b36b09f7aa99ca60dfebbdf4abff9598b920dd1de28b7aa98dba6b78ce"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=top-combined-ag-1939906775-head-rgbd-s03"
+      },
+      "centered": {
+        "run_id": "hatch-pinch-ai-1939906775-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "placement_unverified_by_camera",
+        "accepted": false,
+        "drop": true,
+        "interventions": 1,
+        "sim_seconds": 38.161,
+        "physics_seconds": 80.076,
+        "real_time_factor": 0.376,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 6.474,
+            "p95": 19.01,
+            "samples": 1909
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 68.5,
+        "withdrawal_events": [],
+        "source_camera_fixes": 15,
+        "last_source_face_s": 8.96,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 46,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.48,
+            "last_two_digit_s": 10.4,
+            "end_palm_lateral_mm": -3.27,
+            "end_palm_height_mm": 16.28,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.42,
+            "last_two_digit_s": 11.42,
+            "end_palm_lateral_mm": -3.15,
+            "end_palm_height_mm": 16.75,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 164,
+            "observed_ticks": 166,
+            "first_two_digit_s": 11.44,
+            "last_two_digit_s": 14.74,
+            "end_palm_lateral_mm": -22.24,
+            "end_palm_height_mm": 19.25,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 307,
+            "observed_ticks": 308,
+            "first_two_digit_s": 15.34,
+            "last_two_digit_s": 21.479,
+            "end_palm_lateral_mm": -19.58,
+            "end_palm_height_mm": 24.91,
+            "rack_contact_geometries": []
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "69070b59664a2c90574294054f6615352e26175a1cd1f2f1ad39e1c416e3eefe",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "582082e44d0c329d40d2e2ad6abf4b1bb4c165477c12b239a8c0e09f82a7fbcf",
+        "film_seconds": 38.16,
+        "film_frames": 954,
+        "recorded_view_sha256": {
+          "wide": "f861b3b430fe1df8c6bef2abdc2145e5d5771b6affc5cf0f4f9e9c7d9bcff91f",
+          "robot": "5714bfc616655979cbf589902e6bd2c0436b5382bc55f3fe0a6595102697ea7e",
+          "source": "bf743296312554d179a2a1f593fc7a8e6fa337c14170da539bc049b79739b173",
+          "destination": "e146ab419f2310836eef259f5945f0188953c040cedbe8a9838b8a3b3660c3eb",
+          "eye": "2d10c61ecd7749130f2f4af5ed8e7b4128fe24659692688abd93af57d71378e8",
+          "head": "54570c8ad0e7e332c985e1fde08bf5541bde55d1d646324f02a04be5593d43d6",
+          "grip": "2e77dc5334ed3a4b71dde389ccce8c1acd1ac4feb51ca485ada0425a5c10a914"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-pinch-ai-1939906775-head-rgbd-s03"
+      },
+      "bounded_withdrawal": {
+        "run_id": "hatch-withdraw-aj-1939906775-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "load_observation_missing",
+        "accepted": false,
+        "drop": true,
+        "interventions": 1,
+        "sim_seconds": 19.379,
+        "physics_seconds": 28.137,
+        "real_time_factor": 0.5,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.816,
+            "p95": 22.693,
+            "samples": 970
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 78.9,
+        "withdrawal_events": [
+          [
+            11.34,
+            "start",
+            0.369
+          ],
+          [
+            14.84,
+            "cleared_lip",
+            0.208
+          ],
+          [
+            15.74,
+            "withdrawn",
+            0.267
+          ]
+        ],
+        "source_camera_fixes": 13,
+        "last_source_face_s": 3.04,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 42,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.46,
+            "last_two_digit_s": 10.28,
+            "end_palm_lateral_mm": -7.2,
+            "end_palm_height_mm": 13.35,
+            "rack_contact_geometries": [
+              "source_cell03_shelf",
+              "source_cell04_divider-1"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.3,
+            "last_two_digit_s": 11.3,
+            "end_palm_lateral_mm": -4.91,
+            "end_palm_height_mm": 13.86,
+            "rack_contact_geometries": [
+              "source_cell04_divider-1"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 116,
+            "observed_ticks": 221,
+            "first_two_digit_s": 11.32,
+            "last_two_digit_s": 13.7,
+            "end_palm_lateral_mm": -314.91,
+            "end_palm_height_mm": -70.46,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf",
+              "source_cell04_divider-1",
+              "source_crossmember_0_0"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "99742e7c5c6c190c29288f7a7e3fd3b7fffb1dfc8f0fbfba565fbfce0a7ccb12",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "3dba10654021f88faa844a0c3481644168c283b0bfb581e699fa8a0f4b9c4dff",
+        "film_seconds": 19.36,
+        "film_frames": 484,
+        "recorded_view_sha256": {
+          "wide": "e9ed1f1dabc750064d869eae3d8cc4ee852813e9a62f26a77870f6a0655a7f91",
+          "robot": "8085931cc36f96d4fc00a6fdee39739f94de36607f85469844c299ff19498876",
+          "source": "9710e1dd6a2c022f5a8de5ca5cc42d33577a8ff9a7d2a7a8df3ce6775709c415",
+          "destination": "8b321bbdb4fcb2ed87c28e6094f24466f5f37dd6430c139497ef870805dfcefc",
+          "eye": "a497c9dd9dd869ad0c1009bb03b6723d1600745f6e09b843c3354fa4da68373a",
+          "head": "f2656def85dd5b030151e7ff7dd09e54b66286d566878db1c87583145ef90c84",
+          "grip": "b6eeef94acc18ff5c538fcd5e4ecce7a000652dfb7b14cd54bed21e8ad323f6e"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-withdraw-aj-1939906775-head-rgbd-s03"
+      },
+      "original_receiver": null,
+      "same_randomized_start": true,
+      "same_robot_scene_and_assets_in_AG_AI_AJ": true
+    },
+    {
+      "seed": 3031396671,
+      "baseline": {
+        "run_id": "hatch-control-ag-3031396671-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "released_part_seen_in_requested_pocket",
+        "accepted": true,
+        "drop": false,
+        "interventions": 0,
+        "sim_seconds": 44.824,
+        "physics_seconds": 88.366,
+        "real_time_factor": 0.415,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.619,
+            "p95": 15.114,
+            "samples": 2242
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 169.4,
+        "withdrawal_events": [],
+        "source_camera_fixes": 0,
+        "last_source_face_s": null,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 40,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.8,
+            "last_two_digit_s": 10.58,
+            "end_palm_lateral_mm": -4.24,
+            "end_palm_height_mm": 25.37,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.6,
+            "last_two_digit_s": 11.6,
+            "end_palm_lateral_mm": -4.15,
+            "end_palm_height_mm": 28.15,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 165,
+            "observed_ticks": 166,
+            "first_two_digit_s": 11.62,
+            "last_two_digit_s": 14.92,
+            "end_palm_lateral_mm": -8.39,
+            "end_palm_height_mm": 32.09,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 675,
+            "observed_ticks": 675,
+            "first_two_digit_s": 15.52,
+            "last_two_digit_s": 28.999,
+            "end_palm_lateral_mm": -18.9,
+            "end_palm_height_mm": 40.26,
+            "rack_contact_geometries": []
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "b93afc5999f064e308690a0bfe73379e15102dc8f6c6f45d68a15e702020df64",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "0eca2ab142c9ad9aed770441224eae316406ed475790c7144e014124d94acfaa",
+        "film_seconds": 44.84,
+        "film_frames": 1121,
+        "recorded_view_sha256": {
+          "wide": "b326431cc4362f1c1e54729381f7ca0dce3b2e77c0f8470396e43fe8a1cca5bf",
+          "robot": "d41796a20b16ba76b0a37e3661d7c3749ce9db4ae177e73ff707b69842854ef4",
+          "source": "cec1663c0568f6e787449e2a95b5ddea22a8a36966bf0318cf522718639c103b",
+          "destination": "5a58e74f1cdd1a53a2fcffe76cfd8d1710884ce12fea867180a16cb371727170",
+          "eye": "6e3c218bb0ca9366f53c7ad57a40e2690f5534f12f6ef3969ce6e68eb07c68c8",
+          "head": "b973f8c3f920cb285874402ba71740ef71241b124af2ee3f25dde69dce7e9384",
+          "grip": "7bee1835232ee21b55907c378463a11b3256b750778c49602f1b3e7d983c7b0a"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-control-ag-3031396671-head-rgbd-s03"
+      },
+      "centered": {
+        "run_id": "hatch-pinch-ai-3031396671-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "imu_tilt_limit",
+        "accepted": false,
+        "drop": false,
+        "interventions": 1,
+        "sim_seconds": 47.345,
+        "physics_seconds": 103.416,
+        "real_time_factor": 0.369,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.746,
+            "p95": 19.082,
+            "samples": 2368
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 157.7,
+        "withdrawal_events": [],
+        "source_camera_fixes": 17,
+        "last_source_face_s": 3.36,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 47,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.62,
+            "last_two_digit_s": 10.58,
+            "end_palm_lateral_mm": -4.63,
+            "end_palm_height_mm": 15.52,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.6,
+            "last_two_digit_s": 11.6,
+            "end_palm_lateral_mm": -3.59,
+            "end_palm_height_mm": 13.47,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 164,
+            "observed_ticks": 166,
+            "first_two_digit_s": 11.62,
+            "last_two_digit_s": 14.92,
+            "end_palm_lateral_mm": -7.46,
+            "end_palm_height_mm": 13.21,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 806,
+            "observed_ticks": 806,
+            "first_two_digit_s": 15.52,
+            "last_two_digit_s": 31.618,
+            "end_palm_lateral_mm": -7.03,
+            "end_palm_height_mm": 23.97,
+            "rack_contact_geometries": []
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "69070b59664a2c90574294054f6615352e26175a1cd1f2f1ad39e1c416e3eefe",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "135e74f67d0827cf4d5f42a9994bb608925e0350e74621d4d050e77a0dd6e5d1",
+        "film_seconds": 47.36,
+        "film_frames": 1184,
+        "recorded_view_sha256": {
+          "wide": "3b2c3f9d297a58743bfb5e1db7ad37a405db2b1289a92691522cc67c65defe93",
+          "robot": "9cda7fb24532b42ebed31519837e18ae57c6ad89e0438cc7b29aebfbd8646e2d",
+          "source": "820b2ae3d55ed7adc2bb7577fc311759216f89f9398002863c0861db70176cca",
+          "destination": "18018e97fe13277975632b70cfc93e6b7e8c786621d146082e4b757f8b194846",
+          "eye": "41255450533f36fc23c3ed5d66b55f2eba86941fc1ac82af8441a1deead2d6f9",
+          "head": "7a78c5530155681e3ad4fa189b7178ea5c4ecf84c7fe093ad9a798c611fdca60",
+          "grip": "9b03af011dc866bddda8094d2c2ed8b24cedaa47961481258d552514f0a4ead3"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-pinch-ai-3031396671-head-rgbd-s03"
+      },
+      "bounded_withdrawal": {
+        "run_id": "hatch-withdraw-aj-3031396671-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "load_observation_missing",
+        "accepted": false,
+        "drop": false,
+        "interventions": 1,
+        "sim_seconds": 27.779,
+        "physics_seconds": 69.717,
+        "real_time_factor": 0.34,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.68,
+            "p95": 16.975,
+            "samples": 1390
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 72.9,
+        "withdrawal_events": [
+          [
+            11.6,
+            "start",
+            0.374
+          ],
+          [
+            14.34,
+            "cleared_lip",
+            0.213
+          ],
+          [
+            14.86,
+            "withdrawn",
+            0.275
+          ]
+        ],
+        "source_camera_fixes": 16,
+        "last_source_face_s": 3.32,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 45,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.6,
+            "last_two_digit_s": 10.54,
+            "end_palm_lateral_mm": -4.36,
+            "end_palm_height_mm": 17.57,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.56,
+            "last_two_digit_s": 11.56,
+            "end_palm_lateral_mm": -3.17,
+            "end_palm_height_mm": 14.45,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 164,
+            "observed_ticks": 164,
+            "first_two_digit_s": 11.58,
+            "last_two_digit_s": 14.84,
+            "end_palm_lateral_mm": 0.19,
+            "end_palm_height_mm": 7.45,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_shelf"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 616,
+            "observed_ticks": 622,
+            "first_two_digit_s": 15.34,
+            "last_two_digit_s": 27.759,
+            "end_palm_lateral_mm": -2.85,
+            "end_palm_height_mm": 37.24,
+            "rack_contact_geometries": [
+              "source_upright_0_1"
+            ]
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "99742e7c5c6c190c29288f7a7e3fd3b7fffb1dfc8f0fbfba565fbfce0a7ccb12",
+        "canonical_xml_and_assets_sha256": "e7b7975ecf6c992d3b73ed092f633d62ab731077ca7f5e14051240fdcb3f9756",
+        "physics_sha256": "33a783857a690c2530edc683139acd144735cfe95ac7d7e874c51287a44204d8",
+        "film_seconds": 27.76,
+        "film_frames": 694,
+        "recorded_view_sha256": {
+          "wide": "2afb9515864e9246be53709c1f623ee02fd7ac5b0953859a5193b4858cad070a",
+          "robot": "7381451db8eeb537cde2e2395bfc37dbe8e2ac521e76fde1e36dbbc90eb3f60d",
+          "source": "54c18ceeafe48419395cb5be77102076efdd07d3298f9dab091b3d4f85a1a370",
+          "destination": "82384719b31197fa01e80d535b6b78d8ef7e6a0b6ccb209df36945dc48388387",
+          "eye": "8b225d26509b88094d0350aa0f226852135513dca1d55acc9a0f2b3b968e908f",
+          "head": "fea66238852f1cea424d2f34d31afaecf046344796a895138ccf1a53d1437c68",
+          "grip": "a40db82827b1446f704bdf5c2ff847c1a6c6f549882643765c1db7b003a5741a"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-withdraw-aj-3031396671-head-rgbd-s03"
+      },
+      "original_receiver": {
+        "run_id": "hatch-original-ak-3031396671-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "status": "camera_timeout_load_observation_missing",
+        "accepted": false,
+        "drop": true,
+        "interventions": 1,
+        "sim_seconds": 27.599,
+        "physics_seconds": 49.098,
+        "real_time_factor": 0.397,
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 6.463,
+            "p95": 30.033,
+            "samples": 1381
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "lift_mm": 164.7,
+        "withdrawal_events": [
+          [
+            11.64,
+            "start",
+            0.373
+          ],
+          [
+            14.76,
+            "cleared_lip",
+            0.214
+          ],
+          [
+            15.98,
+            "withdrawn",
+            0.266
+          ]
+        ],
+        "source_camera_fixes": 17,
+        "last_source_face_s": 3.36,
+        "source_contacts": {
+          "close": {
+            "two_digit_ticks": 44,
+            "observed_ticks": 63,
+            "first_two_digit_s": 9.62,
+            "last_two_digit_s": 10.58,
+            "end_palm_lateral_mm": -3.57,
+            "end_palm_height_mm": 15.74,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "lift": {
+            "two_digit_ticks": 51,
+            "observed_ticks": 51,
+            "first_two_digit_s": 10.6,
+            "last_two_digit_s": 11.6,
+            "end_palm_lateral_mm": -3.08,
+            "end_palm_height_mm": 14.46,
+            "rack_contact_geometries": [
+              "source_cell03_shelf"
+            ]
+          },
+          "extract": {
+            "two_digit_ticks": 217,
+            "observed_ticks": 218,
+            "first_two_digit_s": 11.62,
+            "last_two_digit_s": 15.96,
+            "end_palm_lateral_mm": -21.99,
+            "end_palm_height_mm": 31.96,
+            "rack_contact_geometries": [
+              "source_cell03_divider-1",
+              "source_cell03_roof",
+              "source_cell03_shelf",
+              "source_cell04_divider-1",
+              "source_crossmember_0_1"
+            ]
+          },
+          "carry": {
+            "two_digit_ticks": 2,
+            "observed_ticks": 541,
+            "first_two_digit_s": 16.78,
+            "last_two_digit_s": 16.8,
+            "end_palm_lateral_mm": -714.75,
+            "end_palm_height_mm": 495.55,
+            "rack_contact_geometries": []
+          }
+        },
+        "robot_only_motor_replay": true,
+        "max_motor_delta": 0.0,
+        "seven_views": 7,
+        "policy_exposures_film": true,
+        "xml_sha256": "b19e2f1228fbc7bc55ccecab6fd3189dc7e5ca9ec76d279579a8b99e305bf62e",
+        "canonical_xml_and_assets_sha256": "9e99cf23885e623aaad4166438ac4e3e0af2d4963385687dfa8fcd159b63e15c",
+        "physics_sha256": "95f2272c0c3c59a4c34dbc52389ff4bcb0671f7a006e1bc579f092a726448e71",
+        "film_seconds": 27.6,
+        "film_frames": 690,
+        "recorded_view_sha256": {
+          "wide": "fb97f46a113c6bcfb226726d74511a690cbf6bee5cf75e0a3ce8c1a883977efb",
+          "robot": "d1135030886937bdb4ac584ef4a8b297c2d18419b0db4ca5593b379c941677f7",
+          "source": "d3b76d19061398676c090b05817d3bd857edb84b142ca4ffc32bc8ddf355fd13",
+          "destination": "b7e5735e187a12cce55ff36704eae15c6feb748efb57719ac490ea19c8f2e8c1",
+          "eye": "d6cf7f8e64d79983bed59e4633f1931ac34b23c965502d4243d9caafd3ebed4a",
+          "head": "f4ed897b2d5226bf23fa4b00870bf79d4a5f7369756278598ac98c7b374cd886",
+          "grip": "6a5901c47abb08d11445cd33eaa258c0863a4ec6f7e36603d2c3edc95982bf40"
+        },
+        "ui": "http://100.122.29.80:8770/history?run=hatch-original-ak-3031396671-head-rgbd-s03"
+      },
+      "same_randomized_start": true,
+      "same_robot_scene_and_assets_in_AG_AI_AJ": true
+    }
+  ],
+  "scope": "Whole free-base simulated G1 from cold command for S03 to D03. AG/AI/AJ share a shorter pair of destination rails and thumb recess. AK uses the original continuous shelf and both original rails. The source shelf is identical throughout. Synthetic part proxy, one head RGB-D with encoders and pelvis IMU.",
+  "archived_full_source_orders": 11,
+  "verified_synchronized_observer_films": 77,
+  "actual_head_streams": 11
+}

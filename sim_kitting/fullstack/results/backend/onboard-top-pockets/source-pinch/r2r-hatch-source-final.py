@@ -2,12 +2,24 @@
 from pathlib import Path
 from contextlib import redirect_stdout
 import io, json, hashlib
+import xml.etree.ElementTree as ET
 import numpy as np
 import mujoco
 
 base=Path('sim_kitting/fullstack/results/onboard')
 seeds=(1059548187,1939906775,3031396671)
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def scene_contents(path):
+ root=ET.parse(path).getroot()
+ compiler=root.find("compiler")
+ meshdir=Path(compiler.get("meshdir",str(path.parent)))
+ for node in root.iter():
+  if node.get("file") is None:continue
+  f=Path(node.get("file"))
+  if not f.is_absolute():f=(meshdir if node.tag=="mesh" else path.parent)/f
+  node.set("file",digest(f))
+ if compiler.get("meshdir") is not None:compiler.set("meshdir","assets-by-content-hash")
+ return hashlib.sha256(ET.tostring(root)).hexdigest()
 def read(folder):
  score=json.loads((folder/'onboard-score.json').read_text())
  receipt=folder/'sensor-replay.json'
@@ -41,18 +53,19 @@ def read(folder):
          'withdrawal_events':score['provenance']['vision'].get('source_withdrawal',[]),'source_camera_fixes':len(fixes),'last_source_face_s':fixes[-1][0] if fixes else None,'source_contacts':states,
          'initial_pose':score['initial_pose'],'robot_only_motor_replay':proof.get('passed'),'max_motor_delta':proof.get('max_command_delta'),
          'seven_views':len(films.get('sha256',{})), 'policy_exposures_film':(folder/'policy-head.json').exists(),
-         'xml_sha256':digest(folder/'scene.xml'),'physics_sha256':digest(folder/'trajectory.npz')}
+         'xml_sha256':digest(folder/'scene.xml'),'canonical_xml_and_assets_sha256':scene_contents(folder/'scene.xml'),'physics_sha256':digest(folder/'trajectory.npz')}
 pairs=[]
 for i in seeds:
  names=[('hatch-control-ag' if i==3031396671 else 'top-combined-ag')+f'-{i}-head-rgbd-s03',f'hatch-pinch-ai-{i}-head-rgbd-s03']
  names.append(f'hatch-withdraw-aj-{i}-head-rgbd-s03')
+ if i!=1939906775:names.append(f'hatch-original-ak-{i}-head-rgbd-s03')
  rows=[read(base/n) if (base/n/'onboard-score.json').exists() else None for n in names]
- out=dict(seed=i,baseline=rows[0],centered=rows[1],bounded_withdrawal=rows[2])
+ out=dict(seed=i,baseline=rows[0],centered=rows[1],bounded_withdrawal=rows[2],original_receiver=rows[3] if len(rows)>3 else None)
  if all(rows):
   out['same_randomized_start']=all(x['initial_pose']==rows[0]['initial_pose'] for x in rows)
-  out['same_geometry']=all(x['xml_sha256']==rows[0]['xml_sha256'] for x in rows)
+  out['same_robot_scene_and_assets_in_AG_AI_AJ']=all(x['canonical_xml_and_assets_sha256']==rows[0]['canonical_xml_and_assets_sha256'] for x in rows[:3])
  for row in rows:
   if row:row.pop('initial_pose')
  pairs.append(out)
  print(i,[(row['status'],row['lift_mm'],row['drop'],row['source_camera_fixes'],row['source_contacts'].get('lift',{}).get('end_palm_lateral_mm')) if row else None for row in rows],flush=True)
-Path('/tmp/r2r-hatch-source-geometry-trials.json').write_text(json.dumps({'pairs':pairs,'scope':'Whole free-base simulated G1 from cold command for S03 to D03. Original and changed share AG’s shortened destination rails and thumb recess. Source shelf unchanged. Synthetic part proxy, one head RGB-D with encoders and pelvis IMU.'},indent=2)+'\n')
+Path('/tmp/r2r-hatch-source-geometry-trials.json').write_text(json.dumps({'pairs':pairs,'scope':'Whole free-base simulated G1 from cold command for S03 to D03. AG/AI/AJ share a shorter pair of destination rails and thumb recess. AK uses the original continuous shelf and both original rails. The source shelf is identical throughout. Synthetic part proxy, one head RGB-D with encoders and pelvis IMU.'},indent=2)+'\n')

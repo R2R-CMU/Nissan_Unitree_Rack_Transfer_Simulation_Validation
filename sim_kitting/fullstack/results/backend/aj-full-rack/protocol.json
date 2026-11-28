@@ -1,0 +1,18 @@
+{
+  "seed": 901009688,
+  "profile": "head-rgbd",
+  "cohort": "hatch-withdraw-aj",
+  "requested": 15,
+  "mode": "uninterrupted standard full shipment; first operator-required stops execution",
+  "source_reference": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "score_includes_unattempted": true,
+  "changes_to_qualified_source": false,
+  "camera": "G1 head RGB-D only",
+  "initialization": "standard source and destination sequence, with one randomized scene only",
+  "fixture_options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": true,
+    "top_receiver_recess": true
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "run_id": "station-be922d7575fa497e840b6dee69e994dc",
+  "teamUrl": "http://100.122.29.80:8770/history?run=station-be922d7575fa497e840b6dee69e994dc",
+  "verifiedBy": "two-dimensional decoded frames in Chromium at 100% desktop zoom",
+  "sim_seconds": 43.183,
+  "checks": [
+    {
+      "label": "Head camera used by controller",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/policy-head",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        640,
+        360
+      ]
+    },
+    {
+      "label": "Both racks",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/wide",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Follow robot",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/robot",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Source rack",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/source",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Assembly rack",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/destination",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Docking view",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/eye",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "G1 head replay",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/head",
+      "seconds": 43.2,
+      "decodedAt": 20,
+      "size": [
+        768,
+        486
+      ]
+    },
+    {
+      "label": "Right hand",
+      "path": "/api/whole-body/video/onboard-station-be922d7575fa497e840b6dee69e994dc/grip",
+      "seconds": 43.2,
+      "decodedAt": 38.5,
+      "size": [
+        768,
+        486
+      ]
+    }
+  ]
+}

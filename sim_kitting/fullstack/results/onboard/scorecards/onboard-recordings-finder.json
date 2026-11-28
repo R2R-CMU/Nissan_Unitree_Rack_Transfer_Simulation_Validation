@@ -1,0 +1,34 @@
+{
+  "station": "http://100.122.29.80:8770/onboard",
+  "date": "2026-11-28",
+  "trial": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "trial_start_field": "station request.started, else .trial-lock time; explicitly labeled score date only when both are missing",
+  "browser": "Google Chrome on macOS",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      600
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "outer_scroll": false,
+  "verified": [
+    "date + part + rack + outcome + camera filters",
+    "newest first, pagination and clear filters",
+    "keyboard open, focus, and Escape",
+    "right-hand close-up switched to original controller camera at 34.56s",
+    "copy on team HTTP URL and reopen in fresh browser at 34.56s",
+    "finder camera change within same run keeps 17.23s",
+    "missing trial shows no video",
+    "unknown camera and out-of-range time canonicalize to available view and video duration",
+    "8 camera choices on test transfer"
+  ],
+  "deep_link": "http://100.122.29.80:8770/onboard?trial=hatch-withdraw-aj-1059548187-head-rgbd-s03&camera=grip&time=10.14"
+}

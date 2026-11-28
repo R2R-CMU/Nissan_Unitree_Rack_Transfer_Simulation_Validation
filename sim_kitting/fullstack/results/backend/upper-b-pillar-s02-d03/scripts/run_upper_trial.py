@@ -25,6 +25,8 @@ VARIANTS = (
     "center-32",
     "flange-dock",
     "flange-active",
+    "limited-arm",
+    "limited-reobserve",
 )
 
 
@@ -54,13 +56,19 @@ def configure(job, variant):
         job.grasp_family = "calibrated_flange"
         job.hand_shut = FLANGE_FINGERS.copy()
         job._normal_grip = job.hand_shut.copy()
-    if variant in {"clearance", "mouth-vision", "dock-vision", "reobserve"}:
+    if variant in {
+        "clearance",
+        "mouth-vision",
+        "dock-vision",
+        "reobserve",
+        "limited-reobserve",
+    }:
         enable_pillar_clearance(job)
     if variant in {"mouth-vision", "dock-vision"}:
         from r2r_upper_mouth import MouthControl
 
         MouthControl(job)
-    elif variant in {"reobserve", "flange-active"}:
+    elif variant in {"reobserve", "flange-active", "limited-reobserve"}:
         from r2r_upper_reobserve import ReobservedMouth
 
         ReobservedMouth(job)
@@ -74,6 +82,11 @@ def configure(job, variant):
         install_velocity_guard(job, 0.120 if variant == "dock-velocity" else 0.065)
         if variant in {"center-18", "center-32"}:
             install_centered_exit(job, 0.018 if variant == "center-18" else 0.032)
+
+    if variant in {"limited-arm", "limited-reobserve"}:
+        from r2r_upper_arm_rate import install as rate_limit
+
+        rate_limit(job)
 
 
 def simulate(args, output):
@@ -144,6 +157,7 @@ def simulate(args, output):
         for key, fname in (
             ("mouth_samples", "mouth-optics.json"),
             ("reobserve_log", "reobserve.json"),
+            ("arm_rate_events", "arm-rate.json"),
         ):
             if hasattr(job, key):
                 (output / fname).write_text(json.dumps(getattr(job, key), indent=2))
