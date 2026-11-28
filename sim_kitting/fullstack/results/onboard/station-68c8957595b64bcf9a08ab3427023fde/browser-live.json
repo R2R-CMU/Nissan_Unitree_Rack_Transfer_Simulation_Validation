@@ -1,0 +1,77 @@
+{
+  "slug": "station-68c8957595b64bcf9a08ab3427023fde",
+  "template": "flat-turn-g-913041-head-rgb-s08",
+  "submitted": [
+    {
+      "profile": "head-rgb",
+      "seed": 913041,
+      "source": 8,
+      "recipe": "flat-g"
+    }
+  ],
+  "setup": "Flat part labels",
+  "sim": 41.162,
+  "wall": 42.889,
+  "rtf": 0.96,
+  "accepted": 1,
+  "unaided": 1,
+  "interventions": 0,
+  "drops": 0,
+  "trial": [
+    {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 41.162,
+      "stop": "placed",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.003371454506657304,
+          0.011209247386643625
+        ],
+        "yaw_deg": -11.491204995961553,
+        "xyz_m": [
+          0.3633714545066573,
+          0.011209247386643625,
+          0.921
+        ]
+      },
+      "position_error_mm": 17.7,
+      "angular_error_deg": 4.28,
+      "rest_speed_m_s": 0,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1129,
+      "unsupported_descent_m": 0.0046
+    }
+  ],
+  "frames_observed": 745,
+  "distinct_frames": 745,
+  "stream_sim_range": [
+    3.399970531463623,
+    41.162113189697266
+  ],
+  "phases": [
+    "reach_pre",
+    "enter",
+    "reach",
+    "close",
+    "lift",
+    "extract",
+    "inspect_load",
+    "carry",
+    "orient_payload",
+    "preinsert",
+    "insert",
+    "lower",
+    "open",
+    "withdraw",
+    "verify_placement",
+    "finished"
+  ]
+}

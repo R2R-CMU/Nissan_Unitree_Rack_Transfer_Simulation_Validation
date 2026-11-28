@@ -1,0 +1,63 @@
+{
+  "hardware": "One registered G1 head RGB-D and encoder-measured hand-to-camera transform. Robot-only FK camera transform refreshed per exposure. Rack-relative marker pose from surveyed depth and known printed serial.",
+  "gate": "Norm position <45mm, orientation <=20 degrees, distance from the right hand >130mm, consecutive pose translations <6mm (3 observations); at most .65s between observations.",
+  "results": [
+    {
+      "run": "common-cart-u-901009688-head-rgbd-shipment",
+      "first_three_valid": {
+        "t": 39.441418,
+        "p": "withdraw",
+        "times": [
+          39.201321,
+          39.321369,
+          39.441418
+        ],
+        "error_mm": 10.48,
+        "angle": 3.26,
+        "gap_mm": 183.46
+      },
+      "frames": 50,
+      "decoded_serial": 31,
+      "decoded_or_tracked_serial": 34
+    },
+    {
+      "run": "flat-turn-g-530709-head-rgbd-s08",
+      "first_three_valid": {
+        "t": 37.880787,
+        "p": "withdraw",
+        "times": [
+          37.64069,
+          37.760738,
+          37.880787
+        ],
+        "error_mm": 15.88,
+        "angle": 3.14,
+        "gap_mm": 211.9
+      },
+      "frames": 30,
+      "decoded_serial": 21,
+      "decoded_or_tracked_serial": 26
+    },
+    {
+      "run": "receiver-l-2625981690-head-rgbd-s05",
+      "first_three_valid": null,
+      "frames": 51,
+      "decoded_serial": 29,
+      "decoded_or_tracked_serial": 38
+    },
+    {
+      "run": "insertion-e-1020416611-head-rgbd-s08",
+      "first_three_valid": null,
+      "frames": 51,
+      "decoded_serial": 0,
+      "decoded_or_tracked_serial": 0
+    },
+    {
+      "run": "insertion-e-2625981690-head-rgbd-s05",
+      "first_three_valid": null,
+      "frames": 51,
+      "decoded_serial": 38,
+      "decoded_or_tracked_serial": 42
+    }
+  ]
+}

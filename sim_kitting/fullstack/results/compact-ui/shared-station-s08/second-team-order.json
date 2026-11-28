@@ -1,0 +1,28 @@
+{
+  "case": "B-pillar S08 \u2192 D08, seed 0",
+  "test": "second",
+  "run_id_path": "/api/whole-body/watch/5a9802fcada1405d844edeadcce183c2/grip",
+  "simulated_seconds": 38.541,
+  "accepted": true,
+  "placement_error_mm": 9.79,
+  "engine": "mujoco_warp.step",
+  "device": "NVIDIA GeForce RTX 5090",
+  "final_pocket": {
+    "unit": "part_08",
+    "cell": 7,
+    "orientation_error_deg": 3.321,
+    "edge_tilt_deg": 0.011,
+    "sole_occupant": true,
+    "upright": true
+  },
+  "active_wall_seconds": 45.2,
+  "active_real_time_factor": 0.852,
+  "median_served_camera_fps": {
+    "wide": 22.9,
+    "head": 23.1,
+    "grip": 23.1
+  },
+  "left_contact_seen": false,
+  "browser_errors": [],
+  "note": "One shared work order on two machines; operator pause verified and excluded from active time."
+}

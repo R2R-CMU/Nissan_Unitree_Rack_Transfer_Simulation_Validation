@@ -1,0 +1,49 @@
+{
+  "method": "Recorded MuJoCo-Warp qpos sampled at 50 Hz. Host mj_forward evaluates the relative pose between the right grasp centre and actual workpiece body. Named fingertip occupancy is reconstructed geometric contact (palm/knuckle contact and solved force are separate). Each phase drift is referenced to the first sample of that phase.",
+  "right_hand_to_workpiece": [
+    {
+      "phase": "close",
+      "first_s": 9.5,
+      "last_s": 10.74,
+      "maximum_translation_change_mm": 22.27,
+      "maximum_angle_change_deg": 5.15,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 0,
+      "frames": 63
+    },
+    {
+      "phase": "lift",
+      "first_s": 10.76,
+      "last_s": 11.74,
+      "maximum_translation_change_mm": 9.72,
+      "maximum_angle_change_deg": 12.0,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 0,
+      "frames": 50
+    }
+  ],
+  "applied_contact_record": {
+    "right_contact_point_samples": 8409,
+    "right_peak_single_normal_force_N": 221.731674,
+    "left_contact_samples": 0,
+    "opposed_fingertip_samples": 0
+  },
+  "thumb_gap_to_grasp_face_mm": [
+    {
+      "time_s": 10.5,
+      "pad_gap_mm": 1.79,
+      "rigid_distal_shell_gap_mm": -0.5
+    },
+    {
+      "time_s": 10.75,
+      "pad_gap_mm": 1.44,
+      "rigid_distal_shell_gap_mm": -0.5
+    },
+    {
+      "time_s": 11.3,
+      "pad_gap_mm": 1.72,
+      "rigid_distal_shell_gap_mm": -0.5
+    }
+  ],
+  "mechanism": "During close and lift the hard distal thumb shell loaded the flange while the fingerprint pad remained clear. An isolated 3 mm physical elastomer cover tests geometric pad engagement without changing commands, flange or friction."
+}

@@ -1,0 +1,288 @@
+{
+  "scope": "Diagnostic physical branch from saved release. This does not substitute for a complete shipment.",
+  "backend": "MuJoCo Warp",
+  "rack": false,
+  "restored_tick": 1894,
+  "restored_time": 37.88078689575195,
+  "source_trace_sha256": "692074c33b98e1cbb884f3ed603be13b19c0377b4e279b6b9de75b51946ac052",
+  "accepted": null,
+  "checks": [
+    {
+      "t": 37.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.101,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.301,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.501,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.701,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 38.901,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 39.101,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 39.301,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 1
+    },
+    {
+      "t": 39.501,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 3
+    },
+    {
+      "t": 39.702,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 5
+    },
+    {
+      "t": 39.902,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 6
+    },
+    {
+      "t": 40.102,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 8
+    },
+    {
+      "t": 40.302,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 10
+    },
+    {
+      "t": 40.502,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 11
+    },
+    {
+      "t": 40.702,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 13
+    },
+    {
+      "t": 40.902,
+      "phase": "withdraw",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 15
+    },
+    {
+      "t": 41.002,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 16
+    },
+    {
+      "t": 41.102,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 16
+    },
+    {
+      "t": 41.302,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 17
+    },
+    {
+      "t": 41.502,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 18
+    },
+    {
+      "t": 41.702,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 19
+    },
+    {
+      "t": 41.902,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 21
+    },
+    {
+      "t": 42.102,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 22
+    },
+    {
+      "t": 42.303,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 22
+    },
+    {
+      "t": 42.503,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 42.703,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 42.903,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 43.103,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 43.303,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 43.503,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 43.703,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 23
+    },
+    {
+      "t": 43.903,
+      "phase": "verify_placement",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    },
+    {
+      "t": 44.003,
+      "phase": "placement_unverified_by_camera",
+      "source": 8,
+      "target_mm": 9.34,
+      "angle": 1.99,
+      "evidence": 0
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 44.00326156616211,
+      "duration_s": 44.00326156616211,
+      "measured_success": false
+    }
+  ],
+  "phase": "placement_unverified_by_camera"
+}

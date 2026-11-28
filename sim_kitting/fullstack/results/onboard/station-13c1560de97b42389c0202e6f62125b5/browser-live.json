@@ -1,0 +1,76 @@
+{
+  "slug": "station-13c1560de97b42389c0202e6f62125b5",
+  "template": "door-m-confirm-1700569-head-rgbd-s07",
+  "submitted": [
+    {
+      "profile": "head-rgbd",
+      "seed": 1700569,
+      "source": 7,
+      "recipe": "door-m"
+    }
+  ],
+  "setup": "Back-door V-guides",
+  "sim": 39.862,
+  "wall": 52.806,
+  "rtf": 0.755,
+  "accepted": 0,
+  "unaided": 0,
+  "interventions": 1,
+  "drops": 0,
+  "trial": [
+    {
+      "source": 7,
+      "destination": 7,
+      "family": "back_door_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 39.862,
+      "stop": "placement_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.006504611232322941,
+          -0.009051670602574193
+        ],
+        "yaw_deg": 6.692566181485024,
+        "xyz_m": [
+          0.3665046112323229,
+          -0.31905167060257417,
+          0.922
+        ]
+      },
+      "position_error_mm": 27.59,
+      "angular_error_deg": 31.69,
+      "rest_speed_m_s": 0,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.1203,
+      "unsupported_descent_m": 0.0008
+    }
+  ],
+  "frames_observed": 857,
+  "distinct_frames": 857,
+  "stream_sim_range": [
+    4.459984302520752,
+    39.86158752441406
+  ],
+  "phases": [
+    "reach_pre",
+    "enter",
+    "reach",
+    "close",
+    "lift",
+    "extract",
+    "carry",
+    "orient_payload",
+    "preinsert",
+    "insert",
+    "lower",
+    "open",
+    "withdraw",
+    "verify_placement",
+    "placement_unverified_by_camera"
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "cohort": "receiver-l",
+  "scored_runs": 32,
+  "scored_drops": 15,
+  "criterion_phase": {
+    "open": 2,
+    "extract": 1,
+    "carry": 4,
+    "lift": 1,
+    "close": 1,
+    "insert": 5,
+    "retry_backout": 1
+  },
+  "drops": [
+    {
+      "run": "receiver-l-1059548187-head-rgb-s03",
+      "source": 3,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "upper_hatch_finisher",
+      "stop": "placement_unverified_by_camera",
+      "trajectory_sha256": "db9a8eadf2aa79b9824543fce97ab10f34b2b9f67ed730d161299dc66638d6ac",
+      "timing": {
+        "time_s": 34.599,
+        "phase": "open",
+        "first_free_phase": "open",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-1455995325-head-rgbd-s12",
+      "source": 12,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "upper_hatch_finisher",
+      "stop": "load_observation_missing",
+      "trajectory_sha256": "f9bb665486d18f0030bf92433305bc1737040ad4c5f99eddae6d585d38f5559e",
+      "timing": {
+        "time_s": 14.18,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-1737542600-head-rgbd-s07",
+      "source": 7,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "back_door_finisher",
+      "stop": "load_observation_missing",
+      "trajectory_sha256": "4a3b90723aaff32edf9d41f47986a220fc160370a3e35bc66b80a12b86827d66",
+      "timing": {
+        "time_s": 18.659,
+        "phase": "carry",
+        "first_free_phase": "carry",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-1796533264-head-rgbd-s13",
+      "source": 13,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "back_door_finisher",
+      "stop": "lift_unverified_by_camera",
+      "trajectory_sha256": "0828b9f5b0603ac46076277e8f1b510552847c920776d24000b03a258cc06251",
+      "timing": {
+        "time_s": 11.08,
+        "phase": "lift",
+        "first_free_phase": "lift",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-2073922251-head-rgbd-s04",
+      "source": 4,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "back_door_finisher",
+      "stop": "source_observation_missing",
+      "trajectory_sha256": "e0b7cda2ecbf172fc2519b1dfc02afc7235be876970e1f16095c196b84a24ecb",
+      "timing": {
+        "time_s": 16.16,
+        "phase": "close",
+        "first_free_phase": "reach",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-2483885053-head-rgb-s01",
+      "source": 1,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "back_door_finisher",
+      "stop": "head_localization_lost",
+      "trajectory_sha256": "fc7f539183808e90a0774dc35021fe3d950e70e4c0ccf67fbd2c1d2eceac29e3",
+      "timing": {
+        "time_s": 59.349,
+        "phase": "carry",
+        "first_free_phase": "carry",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-2483885053-head-rgbd-s01",
+      "source": 1,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "back_door_finisher",
+      "stop": "load_observation_missing",
+      "trajectory_sha256": "e03cd21e7fec865fc78fefe1dfa23def404d9baac8dbc9b948d77765b54d3616",
+      "timing": {
+        "time_s": 29.919,
+        "phase": "carry",
+        "first_free_phase": "carry",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-2625981690-head-rgb-s05",
+      "source": 5,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "lh_upper_b_pillar",
+      "stop": "placement_unverified_by_camera",
+      "trajectory_sha256": "13d66edfd3b463dd4f4b46151847a065eb24bfbc4d82fb26fecac954e0f343e9",
+      "timing": {
+        "time_s": 63.111,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-3171226975-head-rgb-s09",
+      "source": 9,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "upper_hatch_finisher",
+      "stop": "placement_unverified_by_camera",
+      "trajectory_sha256": "65ec589dd0ec834944256ff26b102f4cb08a5822c78348dab32fcb2c16d72be5",
+      "timing": {
+        "time_s": 30.619,
+        "phase": "open",
+        "first_free_phase": "open",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-3201078859-head-rgbd-s10",
+      "source": 10,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "back_door_finisher",
+      "stop": "placement_unverified_by_camera",
+      "trajectory_sha256": "09f115ef39647afcd892353d9538771b046dbd9417e4b2432961e5cfe002baf1",
+      "timing": {
+        "time_s": 27.519,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-3890115952-head-rgb-s15",
+      "source": 15,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "upper_hatch_finisher",
+      "stop": "head_localization_lost",
+      "trajectory_sha256": "aa6ae4926566ec8921e20d0505c7ccca60eae3edf5415af1268417542669353c",
+      "timing": {
+        "time_s": 27.339,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-3890115952-head-rgbd-s15",
+      "source": 15,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "upper_hatch_finisher",
+      "stop": "source_observation_missing",
+      "trajectory_sha256": "da6c34f78d8bc38ec1e1cc2df8eb5ea5012201de4e4ba42ab1754113b1026f10",
+      "timing": {
+        "time_s": 12.6,
+        "phase": "retry_backout",
+        "first_free_phase": "retry_backout",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-416176220-head-rgbd-s11",
+      "source": 11,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "lh_upper_b_pillar",
+      "stop": "load_observation_missing",
+      "trajectory_sha256": "b11a97fc2162ab4d9da31df08326daf39082d2449260389655158db16bc2b85c",
+      "timing": {
+        "time_s": 19.459,
+        "phase": "carry",
+        "first_free_phase": "carry",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-4187464910-head-rgb-s02",
+      "source": 2,
+      "kind": "lane",
+      "profile": "head-rgb",
+      "family": "lh_upper_b_pillar",
+      "stop": "sensor_execution_timeout",
+      "trajectory_sha256": "ca8d71c1a01757e8106788e0964528779cae9688cb2521d6337e21b3cf13b119",
+      "timing": {
+        "time_s": 51.386,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    },
+    {
+      "run": "receiver-l-4187464910-head-rgbd-s02",
+      "source": 2,
+      "kind": "lane",
+      "profile": "head-rgbd",
+      "family": "lh_upper_b_pillar",
+      "stop": "head_localization_lost",
+      "trajectory_sha256": "92fb0d35cb18a2377356cbaeadd946b55060dc822ca72e00735f28d95fde038d",
+      "timing": {
+        "time_s": 60.47,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      }
+    }
+  ],
+  "method": "First recorded floor contact or 30 mm unsupported descent on the ordered part after hand contact. Floor contact also counts before hand contact. Phase comes from the saved physics frame. A late contact between saved frames can remain unresolved."
+}

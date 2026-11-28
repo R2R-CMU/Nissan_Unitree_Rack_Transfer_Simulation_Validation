@@ -1,0 +1,75 @@
+{
+  "scope": "Matched candidate on GPU, scene and controls unchanged through initial grasp. Target/workpiece poses, collision geometry, sleeve and acceptance carry over from the preceding 3mm cover trial. Controller anchors lift to measured wrist, preserves its orientation, requests 67mm and limits sudden arm-joint jumps during lift. Previously the lift targeted the source estimate +41mm. A finite 1.8s window precedes the existing load proof and one allowed retry.",
+  "selected_FK_endpoint_checks": [
+    {
+      "frame": 10.74,
+      "forward": 0.0,
+      "lift": 0.067,
+      "ease": 0.0,
+      "achieved": 0.067,
+      "err": 0.0001,
+      "orient_deg": 0.0,
+      "rack_pen": 0
+    },
+    {
+      "frame": 11.0,
+      "forward": 0.0,
+      "lift": 0.067,
+      "ease": 0.0,
+      "achieved": 0.067,
+      "err": 0.0,
+      "orient_deg": 0.0,
+      "rack_pen": 0
+    },
+    {
+      "frame": 11.3,
+      "forward": 0.0,
+      "lift": 0.067,
+      "ease": 0.0,
+      "achieved": 0.067,
+      "err": 0.0,
+      "orient_deg": 0.0,
+      "rack_pen": 0
+    },
+    {
+      "frame": 11.6,
+      "forward": 0.0,
+      "lift": 0.067,
+      "ease": 0.0,
+      "achieved": 0.067,
+      "err": 0.0,
+      "orient_deg": 0.0,
+      "rack_pen": 0
+    },
+    {
+      "frame": 11.74,
+      "forward": 0.0,
+      "lift": 0.067,
+      "ease": 0.0,
+      "achieved": 0.067,
+      "err": 0.0,
+      "orient_deg": 0.0,
+      "rack_pen": 0
+    }
+  ],
+  "analytical_method": "Five recorded floating-base and arm postures from the preceding physical test. For each sampled posture solve seven-joint wrist IK using warm, neutral and dock-facing seeds, then reconstruct contact geometry. Endpoints only; the bench result is not a claim of swept collision-free execution.",
+  "baseline_scene_sha256": "d2362612b268b67236547eb190e33ad813b6342108c2030a8f338bcd1be2c4fb",
+  "candidate_scene_sha256": "d2362612b268b67236547eb190e33ad813b6342108c2030a8f338bcd1be2c4fb",
+  "accepted": 0,
+  "source_wrist_rise_estimate_m": 0.0561,
+  "optically_verified_lift_m": 0.046305734079522765,
+  "loaded_horizontal_displacement_m": 1.9839498772528505,
+  "sonic_tracker_calls": 290,
+  "solved_final_contacts": {
+    "pads": [
+      "pad_middle",
+      "pad_thumb"
+    ],
+    "destination_support": false,
+    "floor_contact": false
+  },
+  "peak_workpiece_hand_normal_n": 1274.72119140625,
+  "terminal_state": "load_observation_missing",
+  "meaning": "Source lift and carried travel physically occurred. The shell moved relative to the hand during extraction, with a very high simulated contact and consequential loss of viewing angle at the destination. No insertion or controlled release occurred. Further tests need to stabilize the grip through withdrawal and reacquire an actual held-part pose before insertion.",
+  "identical_scene_xml": true
+}

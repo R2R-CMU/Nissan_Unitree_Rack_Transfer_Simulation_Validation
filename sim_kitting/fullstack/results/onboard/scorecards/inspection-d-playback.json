@@ -1,0 +1,2827 @@
+{
+  "source": "http://100.122.29.80:8770",
+  "cohort": "inspection-d",
+  "trials": 48,
+  "includingWrist": 16,
+  "allMeasuredHeadPlusSeven": 48,
+  "browserValidatedStreams": 400,
+  "checks": [
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "destination",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "eye",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "grip",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "head",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "policy-head",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "robot",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "source",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgb-s08",
+      "view": "wide",
+      "t": 20.599,
+      "range_status": 206,
+      "video_duration_s": 20.6
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "destination",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "eye",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "grip",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "head",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "policy-head",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "robot",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "source",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-rgbd-s08",
+      "view": "wide",
+      "t": 35.88,
+      "range_status": 206,
+      "video_duration_s": 35.88
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "destination",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "eye",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "grip",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "head",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "policy-head",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "policy-wrist",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "robot",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "source",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "view": "wide",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "destination",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "eye",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "grip",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "head",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "policy-head",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "robot",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "source",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgb-s03",
+      "view": "wide",
+      "t": 16.48,
+      "range_status": 206,
+      "video_duration_s": 16.48
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "destination",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "eye",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "grip",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "head",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "policy-head",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "robot",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "source",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-rgbd-s03",
+      "view": "wide",
+      "t": 16.42,
+      "range_status": 206,
+      "video_duration_s": 16.4
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "destination",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "eye",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "grip",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "head",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "policy-head",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "policy-wrist",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "robot",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "source",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1059548187-head-wrist-rgbd-s03",
+      "view": "wide",
+      "t": 25.759,
+      "range_status": 206,
+      "video_duration_s": 25.76
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "destination",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "eye",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "grip",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "head",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "policy-head",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "robot",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "source",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgb-s12",
+      "view": "wide",
+      "t": 22.139,
+      "range_status": 206,
+      "video_duration_s": 22.12
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "destination",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "eye",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "grip",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "head",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "policy-head",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "robot",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "source",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-rgbd-s12",
+      "view": "wide",
+      "t": 21.579,
+      "range_status": 206,
+      "video_duration_s": 21.56
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "destination",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "eye",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "grip",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "head",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "policy-head",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "policy-wrist",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "robot",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "source",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1455995325-head-wrist-rgbd-s12",
+      "view": "wide",
+      "t": 25.319,
+      "range_status": 206,
+      "video_duration_s": 25.32
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "destination",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "eye",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "grip",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "head",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "policy-head",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "robot",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "source",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgb-s07",
+      "view": "wide",
+      "t": 29.679,
+      "range_status": 206,
+      "video_duration_s": 29.68
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "destination",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "eye",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "grip",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "head",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "policy-head",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "robot",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "source",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-rgbd-s07",
+      "view": "wide",
+      "t": 26.779,
+      "range_status": 206,
+      "video_duration_s": 26.76
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "destination",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "eye",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "grip",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "head",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "policy-head",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "policy-wrist",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "robot",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "source",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1737542600-head-wrist-rgbd-s07",
+      "view": "wide",
+      "t": 27.039,
+      "range_status": 206,
+      "video_duration_s": 27.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "destination",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "eye",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "grip",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "head",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "policy-head",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "robot",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "source",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgb-s13",
+      "view": "wide",
+      "t": 21.259,
+      "range_status": 206,
+      "video_duration_s": 21.24
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "destination",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "eye",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "grip",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "head",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "policy-head",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "robot",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "source",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-rgbd-s13",
+      "view": "wide",
+      "t": 12.64,
+      "range_status": 206,
+      "video_duration_s": 12.64
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "destination",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "eye",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "grip",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "head",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "policy-head",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "policy-wrist",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "robot",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "source",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-1796533264-head-wrist-rgbd-s13",
+      "view": "wide",
+      "t": 65.051,
+      "range_status": 206,
+      "video_duration_s": 65.04
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "destination",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "eye",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "grip",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "head",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "policy-head",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "robot",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "source",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgb-s04",
+      "view": "wide",
+      "t": 15.84,
+      "range_status": 206,
+      "video_duration_s": 15.84
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "destination",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "eye",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "grip",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "head",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "policy-head",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "robot",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "source",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-rgbd-s04",
+      "view": "wide",
+      "t": 15.82,
+      "range_status": 206,
+      "video_duration_s": 15.8
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "destination",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "eye",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "grip",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "head",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "policy-head",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "policy-wrist",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "robot",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "source",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-2073922251-head-wrist-rgbd-s04",
+      "view": "wide",
+      "t": 96.454,
+      "range_status": 206,
+      "video_duration_s": 96.44
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "destination",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "eye",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "grip",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "head",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "policy-head",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "robot",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "source",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgb-shipment",
+      "view": "wide",
+      "t": 43.783,
+      "range_status": 206,
+      "video_duration_s": 43.8
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "destination",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "eye",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "grip",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "head",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "policy-head",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "robot",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "source",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-rgbd-shipment",
+      "view": "wide",
+      "t": 40.182,
+      "range_status": 206,
+      "video_duration_s": 40.2
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "destination",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "eye",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "grip",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "head",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "policy-head",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "policy-wrist",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "robot",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "source",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-240613-head-wrist-rgbd-shipment",
+      "view": "wide",
+      "t": 21.039,
+      "range_status": 206,
+      "video_duration_s": 21.04
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "destination",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "eye",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "grip",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "head",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "policy-head",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "robot",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "source",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgb-s06",
+      "view": "wide",
+      "t": 30.519,
+      "range_status": 206,
+      "video_duration_s": 30.52
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "destination",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "eye",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "grip",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "head",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "policy-head",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "robot",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "source",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-rgbd-s06",
+      "view": "wide",
+      "t": 44.644,
+      "range_status": 206,
+      "video_duration_s": 44.64
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "destination",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "eye",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "grip",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "head",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "policy-head",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "policy-wrist",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "robot",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "source",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "view": "wide",
+      "t": 44.664,
+      "range_status": 206,
+      "video_duration_s": 44.68
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "destination",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "eye",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "grip",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "head",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "policy-head",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "robot",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "source",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgb-s01",
+      "view": "wide",
+      "t": 15.3,
+      "range_status": 206,
+      "video_duration_s": 15.28
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "destination",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "eye",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "grip",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "head",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "policy-head",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "robot",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "source",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-rgbd-s01",
+      "view": "wide",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "destination",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "eye",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "grip",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "head",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "policy-head",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "policy-wrist",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "robot",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "source",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2483885053-head-wrist-rgbd-s01",
+      "view": "wide",
+      "t": 53.847,
+      "range_status": 206,
+      "video_duration_s": 53.84
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "destination",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "eye",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "grip",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "head",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "policy-head",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "robot",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "source",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgb-s05",
+      "view": "wide",
+      "t": 16.72,
+      "range_status": 206,
+      "video_duration_s": 16.72
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "destination",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "eye",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "grip",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "head",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "policy-head",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "robot",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "source",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-rgbd-s05",
+      "view": "wide",
+      "t": 16.52,
+      "range_status": 206,
+      "video_duration_s": 16.52
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "destination",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "eye",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "grip",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "head",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "policy-head",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "policy-wrist",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "robot",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "source",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "view": "wide",
+      "t": 49.666,
+      "range_status": 206,
+      "video_duration_s": 49.68
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "destination",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "eye",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "grip",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "head",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "policy-head",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "robot",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "source",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgb-s09",
+      "view": "wide",
+      "t": 28.999,
+      "range_status": 206,
+      "video_duration_s": 29
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "destination",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "eye",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "grip",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "head",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "policy-head",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "robot",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "source",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-rgbd-s09",
+      "view": "wide",
+      "t": 37.921,
+      "range_status": 206,
+      "video_duration_s": 37.92
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "destination",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "eye",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "grip",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "head",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "policy-head",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "policy-wrist",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "robot",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "source",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3171226975-head-wrist-rgbd-s09",
+      "view": "wide",
+      "t": 29.879,
+      "range_status": 206,
+      "video_duration_s": 29.88
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "destination",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "eye",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "grip",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "head",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "policy-head",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "robot",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "source",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgb-s10",
+      "view": "wide",
+      "t": 23.819,
+      "range_status": 206,
+      "video_duration_s": 23.8
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "destination",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "eye",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "grip",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "head",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "policy-head",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "robot",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "source",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-rgbd-s10",
+      "view": "wide",
+      "t": 38.481,
+      "range_status": 206,
+      "video_duration_s": 38.48
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "destination",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "eye",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "grip",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "head",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "policy-head",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "policy-wrist",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "robot",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "source",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3201078859-head-wrist-rgbd-s10",
+      "view": "wide",
+      "t": 39.962,
+      "range_status": 206,
+      "video_duration_s": 39.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "destination",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "eye",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "grip",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "head",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "policy-head",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "robot",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "source",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgb-s14",
+      "view": "wide",
+      "t": 19.859,
+      "range_status": 206,
+      "video_duration_s": 19.84
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "destination",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "eye",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "grip",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "head",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "policy-head",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "robot",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "source",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-rgbd-s14",
+      "view": "wide",
+      "t": 15.9,
+      "range_status": 206,
+      "video_duration_s": 15.88
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "destination",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "eye",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "grip",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "head",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "policy-head",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "policy-wrist",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "robot",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "source",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3372551538-head-wrist-rgbd-s14",
+      "view": "wide",
+      "t": 25.959,
+      "range_status": 206,
+      "video_duration_s": 25.96
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "destination",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "eye",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "grip",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "head",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "policy-head",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "robot",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "source",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgb-s15",
+      "view": "wide",
+      "t": 26.939,
+      "range_status": 206,
+      "video_duration_s": 26.92
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "destination",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "eye",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "grip",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "head",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "policy-head",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "robot",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "source",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-rgbd-s15",
+      "view": "wide",
+      "t": 23.319,
+      "range_status": 206,
+      "video_duration_s": 23.32
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "destination",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "eye",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "grip",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "head",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "policy-head",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "policy-wrist",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "robot",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "source",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-3890115952-head-wrist-rgbd-s15",
+      "view": "wide",
+      "t": 36.6,
+      "range_status": 206,
+      "video_duration_s": 36.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "destination",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "eye",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "grip",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "head",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "policy-head",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "robot",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "source",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgb-s11",
+      "view": "wide",
+      "t": 20.299,
+      "range_status": 206,
+      "video_duration_s": 20.28
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "destination",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "eye",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "grip",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "head",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "policy-head",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "robot",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "source",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-rgbd-s11",
+      "view": "wide",
+      "t": 31.618,
+      "range_status": 206,
+      "video_duration_s": 31.6
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "destination",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "eye",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "grip",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "head",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "policy-head",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "policy-wrist",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "robot",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "source",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-416176220-head-wrist-rgbd-s11",
+      "view": "wide",
+      "t": 19.819,
+      "range_status": 206,
+      "video_duration_s": 19.8
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "destination",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "eye",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "grip",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "head",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "policy-head",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "robot",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "source",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgb-s02",
+      "view": "wide",
+      "t": 15.7,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "destination",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "eye",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "grip",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "head",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "policy-head",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "robot",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "source",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-rgbd-s02",
+      "view": "wide",
+      "t": 15.68,
+      "range_status": 206,
+      "video_duration_s": 15.68
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "destination",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "eye",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "grip",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "head",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "policy-head",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "policy-wrist",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "robot",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "source",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "view": "wide",
+      "t": 45.224,
+      "range_status": 206,
+      "video_duration_s": 45.24
+    }
+  ],
+  "per_view": {
+    "destination": 48,
+    "eye": 48,
+    "grip": 48,
+    "head": 48,
+    "policy-head": 48,
+    "policy-wrist": 16,
+    "robot": 48,
+    "source": 48,
+    "wide": 48
+  },
+  "verification": {
+    "viewer": "Chromium via team Tailscale address",
+    "range": "Each distinct MP4 returned HTTP 206 and a valid MP4 file-type header.",
+    "duration": "Browser-loaded media duration agreed with its scored simulation duration within one 25 fps frame plus timestamp rounding.",
+    "maximum_absolute_duration_error_seconds": 0.02
+  }
+}

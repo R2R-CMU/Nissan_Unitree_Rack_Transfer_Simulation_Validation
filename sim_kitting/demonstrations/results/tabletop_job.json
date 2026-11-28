@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "moves": [
+    {
+      "part_type": "a_pillar_trim",
+      "source_slot": 1,
+      "target_slot": 1
+    }
+  ],
+  "provenance": {
+    "source_kind": "human_tabletop",
+    "method": "fixed-camera color marker and calibrated rack zones",
+    "calibration_sha256": "0c8c1baff46a8060ba685215f408cc95dfa006d9d570d2802c6412223ace7ac9",
+    "episodes": 1,
+    "clips": [
+      {
+        "file": "puzzle_6OGe2Zfy6Jk_122_132.mp4",
+        "sha256": "ac81a8a2b1485fed194fbe9bd6dd3c51ef89b2cfefc6155f8873e997fac43cd7",
+        "frames": 300,
+        "fps": 29.97,
+        "duration_s": 10.01,
+        "visible_frames": 272,
+        "frames_between_slots": 118
+      }
+    ]
+  }
+}

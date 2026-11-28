@@ -1,0 +1,89 @@
+{
+  "source": "summary.json",
+  "goal_roll_deg": -90,
+  "note": "Angles are computed from the free part relative to the assembly cart. Release requires separation from every modeled digit and wrist-yaw palm surface on both hands. Final checks use the design gates of 20 degrees orientation error and 15 degrees tilt from upright.",
+  "accepted": 1,
+  "orders_requested": 15,
+  "orders": [
+    {
+      "order": 1,
+      "unit": "part_08",
+      "family": "lh_upper_b_pillar",
+      "zero_based_slot": 7,
+      "controller_success": true,
+      "position_error_mm": 20.79,
+      "first_clear_of_all_digits_and_both_palms": {
+        "time_s": 31.665536880493164,
+        "phase": "open",
+        "measured_roll_deg": -89.64071698569455,
+        "angular_error_deg": 4.427524521364202,
+        "edge_tilt_deg": 0.35822684449037734,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "end_of_this_order": {
+        "time_s": 37.542625427246094,
+        "phase": "walk_to_source",
+        "measured_roll_deg": -89.90825421664715,
+        "angular_error_deg": 7.779512755900534,
+        "edge_tilt_deg": 0.09090154051228976,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "end_of_recording": {
+        "time_s": 80.11922454833984,
+        "phase": "finished",
+        "measured_roll_deg": -89.90922147277416,
+        "angular_error_deg": 7.747537457296784,
+        "edge_tilt_deg": 0.08994998661544505,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "settled_orientation_and_physical_release": true,
+      "accepted_position_release_and_orientation": true
+    },
+    {
+      "order": 2,
+      "unit": "part_09",
+      "family": "upper_hatch_finisher",
+      "zero_based_slot": 8,
+      "controller_success": false,
+      "position_error_mm": 122.0,
+      "first_clear_of_all_digits_and_both_palms": {
+        "time_s": 76.52120208740234,
+        "phase": "open",
+        "measured_roll_deg": -108.86963567989683,
+        "angular_error_deg": 31.61451968795224,
+        "edge_tilt_deg": 18.587773805275162,
+        "target_shelf_contact": false,
+        "target_pocket_support": false,
+        "any_hand_surface_contact": false
+      },
+      "end_of_this_order": {
+        "time_s": 80.11922454833984,
+        "phase": "finished",
+        "measured_roll_deg": -45.07539404080453,
+        "angular_error_deg": 92.35136297041596,
+        "edge_tilt_deg": 0.04121079790446872,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "end_of_recording": {
+        "time_s": 80.11922454833984,
+        "phase": "finished",
+        "measured_roll_deg": -45.07539404080453,
+        "angular_error_deg": 92.35136297041596,
+        "edge_tilt_deg": 0.04121079790446872,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "settled_orientation_and_physical_release": false,
+      "accepted_position_release_and_orientation": false
+    }
+  ]
+}

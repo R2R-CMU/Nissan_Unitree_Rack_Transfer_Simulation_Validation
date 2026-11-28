@@ -1,0 +1,254 @@
+{
+  "seed": 412309,
+  "engine": "MuJoCo Warp 4.0.1 on one RTX 5090, 250 Hz",
+  "eligible_production_update": false,
+  "pairs": [
+    {
+      "lane": "S01-D01",
+      "family": "back_door_finisher",
+      "matching_start_qpos": true,
+      "normalized_scene_hash": "18c7f8b3655c664ea2eb16cc51325faec388cc7ec130a639a34116a2167e34c2",
+      "original": {
+        "phase": "source_observation_missing",
+        "end_s": 3.36,
+        "source_observed": false,
+        "placed": 0,
+        "summary_hash": "44a9cc574d68ca8570ae4f56c8b7ef7f6651d3a3a877f483afd91a9368810f06",
+        "scene_hash": "478b6c6e9190de0b31205421a6d07c5ed6f9d844c7839998986c8e4dc2161781",
+        "trajectory_hash": "1c7614f1f1f8a04e84d7da7a9285006b0aea5e21991295a0841c47e3e099d35f",
+        "physics_resets": 0
+      },
+      "active": {
+        "phase": "lift_not_verified",
+        "end_s": 24.599,
+        "source_observed": true,
+        "placed": 0,
+        "summary_hash": "76e6067cbb1f4bfef26751cdcb81139c2721dc69c5a35c3bad788ada575f965a",
+        "scene_hash": "84b427a6261a2da0571dbc459e376130df11dbe8e25c8c8df35b2a9141e4eff1",
+        "trajectory_hash": "d8cbb5d1cde553778be130d51ba196f5fb3444868ce451526b1ce347f582ab9a",
+        "physics_resets": 0
+      },
+      "image_check": {
+        "source": 1,
+        "target": 1,
+        "family": "back_door_finisher",
+        "camera": "grasp_face_depth",
+        "received_t": 3.92,
+        "pose_sample_t": 3.919963836669922,
+        "active_search": true,
+        "first_miss_t": 3.34,
+        "marker_pixels_reported": 137,
+        "source_fix_error_mm": 1.2,
+        "source_fix_angle_error_deg": 0.4,
+        "fitted_image_point_px": [
+          402,
+          44
+        ],
+        "wrist_travel_world_mm": 99.2,
+        "wrist_travel_relative_to_pelvis_mm": 122.0,
+        "method": "Fit preserved 8-bit RGB and millimetre-quantized depth at the nearest recorded robot pose. Only after fitting, compare the measured pose with the corresponding free part in that simulation state; body truth never drives the scan."
+      }
+    },
+    {
+      "lane": "S03-D03",
+      "family": "upper_hatch_finisher",
+      "matching_start_qpos": true,
+      "normalized_scene_hash": "18c7f8b3655c664ea2eb16cc51325faec388cc7ec130a639a34116a2167e34c2",
+      "original": {
+        "phase": "source_observation_missing",
+        "end_s": 3.36,
+        "source_observed": false,
+        "placed": 0,
+        "summary_hash": "572c703fb7127f60ab7724614ef63887d37de3907b223f560970d1462e469324",
+        "scene_hash": "478b6c6e9190de0b31205421a6d07c5ed6f9d844c7839998986c8e4dc2161781",
+        "trajectory_hash": "a0d17785dd42abbf0a87b65e9bc84c54c32e148406426f60a029827b3c49a62c",
+        "physics_resets": 0
+      },
+      "active": {
+        "phase": "load_observation_missing",
+        "end_s": 22.919,
+        "source_observed": true,
+        "placed": 0,
+        "summary_hash": "37edf656db55f2c2fde8330806a53389655e044085fd317bf0bf6c774d9ea56e",
+        "scene_hash": "84b427a6261a2da0571dbc459e376130df11dbe8e25c8c8df35b2a9141e4eff1",
+        "trajectory_hash": "845c61708541f117b5cea4add1f31f7324da1bb7df189231900314d162cff4d0",
+        "physics_resets": 0,
+        "physical_hold_at_optical_stop": {
+          "file": "active/S03-D03/terminal-hold.json",
+          "sha256": "220d3cde0c1e7405444494f1de52802a847d16c6d553dde02b5a306cba4fdfd7",
+          "gpu_loaded_named_pads": [
+            "pad_index",
+            "pad_middle"
+          ],
+          "replayed_samples_opposed": 36,
+          "replayed_samples_total": 36,
+          "replay_window_s": 0.7,
+          "external_support_contact": [],
+          "relative_hand_movement_mm": 0.24
+        }
+      },
+      "image_check": {
+        "source": 3,
+        "target": 3,
+        "family": "upper_hatch_finisher",
+        "camera": "grasp_face_depth",
+        "received_t": 3.94,
+        "pose_sample_t": 3.9399635791778564,
+        "active_search": true,
+        "first_miss_t": 3.36,
+        "marker_pixels_reported": 142,
+        "source_fix_error_mm": 1.14,
+        "source_fix_angle_error_deg": 0.09,
+        "fitted_image_point_px": [
+          400,
+          43
+        ],
+        "wrist_travel_world_mm": 99.3,
+        "wrist_travel_relative_to_pelvis_mm": 120.1,
+        "method": "Fit preserved 8-bit RGB and millimetre-quantized depth at the nearest recorded robot pose. Only after fitting, compare the measured pose with the corresponding free part in that simulation state; body truth never drives the scan."
+      },
+      "bridge": {
+        "terminal_phase": "orientation_not_reached",
+        "end_s": 33.199,
+        "matched_start_qpos": true,
+        "placed": 0,
+        "encoder_tactile_prediction_used": false,
+        "release_requires_current_mounted_rgbd": true,
+        "bridge_events": [],
+        "image_pose_fixes": {
+          "grasp_face_depth": 94,
+          "g1_head_rgb": 5
+        },
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "carry",
+          "orient_payload",
+          "orientation_not_reached"
+        ],
+        "optical_orientation_error_deg": [
+          103.74,
+          24.2,
+          24.35
+        ],
+        "operator_reason": [],
+        "summary_sha256": "d27b55f35a01b2c17002b7a68324891195f822cc2afeaf9b344863cb96b9dd70",
+        "trajectory_sha256": "b3c413b9838e8b4143da5217859f00429956e3661d3dc78c09d8d9f14791a881",
+        "scene_sha256": "84b427a6261a2da0571dbc459e376130df11dbe8e25c8c8df35b2a9141e4eff1"
+      }
+    },
+    {
+      "lane": "S11-D11",
+      "family": "lh_upper_b_pillar",
+      "matching_start_qpos": true,
+      "normalized_scene_hash": "18c7f8b3655c664ea2eb16cc51325faec388cc7ec130a639a34116a2167e34c2",
+      "original": {
+        "phase": "dropped",
+        "end_s": 28.719,
+        "source_observed": true,
+        "placed": 0,
+        "summary_hash": "b77afeafc3bc0d9520688341acd3af8f84b285f911740ef1f56d03afac2a8881",
+        "scene_hash": "478b6c6e9190de0b31205421a6d07c5ed6f9d844c7839998986c8e4dc2161781",
+        "trajectory_hash": "f3c4aaa43416bcf35be1e7295c0bc259be60e575cdb8f5a781b8103b0103f927",
+        "physics_resets": 0
+      },
+      "active": {
+        "phase": "load_observation_missing",
+        "end_s": 38.561,
+        "source_observed": true,
+        "placed": 0,
+        "summary_hash": "e17d05d983579e9eb3fa9ef66fcb56e1f4eb7db473d3256dea8867a5d5d7d3b8",
+        "scene_hash": "84b427a6261a2da0571dbc459e376130df11dbe8e25c8c8df35b2a9141e4eff1",
+        "trajectory_hash": "ed2128c415332556d6082de42edb51c15efde80b0804bd359d3b695335878893",
+        "physics_resets": 0,
+        "physical_hold_at_optical_stop": {
+          "file": "active/S11-D11/terminal-hold.json",
+          "sha256": "a5a7b56f2f07b05509f3766b589ab4c9c78d0aaf4a61d23b96abdc3124907b94",
+          "gpu_loaded_named_pads": [
+            "pad_index"
+          ],
+          "replayed_samples_opposed": 36,
+          "replayed_samples_total": 36,
+          "replay_window_s": 0.7,
+          "external_support_contact": [],
+          "relative_hand_movement_mm": 2.2
+        }
+      },
+      "image_check": {
+        "source": 11,
+        "target": 11,
+        "family": "lh_upper_b_pillar",
+        "camera": "g1_head_rgb",
+        "received_t": 3.36,
+        "pose_sample_t": 3.359971046447754,
+        "active_search": false,
+        "first_miss_t": null,
+        "marker_pixels_reported": 38,
+        "source_fix_error_mm": 0.54,
+        "source_fix_angle_error_deg": 0.53,
+        "fitted_image_point_px": [
+          390,
+          181
+        ],
+        "wrist_travel_world_mm": 0.0,
+        "wrist_travel_relative_to_pelvis_mm": 0,
+        "method": "Fit preserved 8-bit RGB and millimetre-quantized depth at the nearest recorded robot pose. Only after fitting, compare the measured pose with the corresponding free part in that simulation state; body truth never drives the scan."
+      },
+      "bridge": {
+        "terminal_phase": "dropped",
+        "end_s": 32.639,
+        "matched_start_qpos": true,
+        "placed": 0,
+        "encoder_tactile_prediction_used": false,
+        "release_requires_current_mounted_rgbd": true,
+        "bridge_events": [],
+        "image_pose_fixes": {
+          "g1_head_rgb": 12,
+          "grasp_face_depth": 76
+        },
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "holding_for_operator",
+          "dropped"
+        ],
+        "optical_orientation_error_deg": [
+          14.47
+        ],
+        "operator_reason": [
+          "load_lost"
+        ],
+        "summary_sha256": "b64ab26e5f9c81219cc94f351f346bcd70124ac5b383bee852d59f8001908c4e",
+        "trajectory_sha256": "a757341ca96d22ffb197d978c126c96bd9bba5c6fef4a894f41293a9baa8a8f0",
+        "scene_sha256": "84b427a6261a2da0571dbc459e376130df11dbe8e25c8c8df35b2a9141e4eff1"
+      }
+    }
+  ],
+  "totals": {
+    "paired_orders": 3,
+    "sources_observed_original": 1,
+    "sources_observed_active": 3,
+    "orders_delivered_original": 0,
+    "orders_delivered_active": 0
+  },
+  "limitation": "Each slot was tested once per setting at one seed. In S11 the scan never ran. Independent physical rollouts can diverge after initial state.",
+  "bridge_result": {
+    "cases_tested": 2,
+    "correctly_delivered": 0,
+    "dead_reckoning_uses": 0,
+    "deployed": false
+  }
+}

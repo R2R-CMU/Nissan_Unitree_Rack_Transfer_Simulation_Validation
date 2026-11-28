@@ -1,0 +1,1615 @@
+[
+  {
+    "wall": 0.012,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 0.968,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 1.926,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 2.881,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 3.837,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 4.792,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 5.753,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0,
+    "phase": "initializing",
+    "status": "starting",
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 6.716,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 0.7,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.999,
+      "mean_real_time_factor": 0.999,
+      "active_wall_s": 0.7
+    },
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 7.679,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 1.62,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 1.62
+    },
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 8.644,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 2.56,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 2.56
+    },
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 0,
+      "visible": false
+    }
+  },
+  {
+    "wall": 9.601,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 3.6,
+    "phase": "reach_pre",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 3.6
+    },
+    "fps": 26.24,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": false
+    }
+  },
+  {
+    "wall": 10.558,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 4.54,
+    "phase": "reach_pre",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 4.54
+    },
+    "fps": 26.1,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 11.52,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 5.52,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 5.52
+    },
+    "fps": 25.79,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 12.476,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 6.42,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 6.42
+    },
+    "fps": 25.49,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 13.434,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 7.54,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 7.54
+    },
+    "fps": 25.38,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 14.39,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 8.3,
+    "phase": "reach",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 8.3
+    },
+    "fps": 25.31,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 15.348,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 9.46,
+    "phase": "reach",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 9.46
+    },
+    "fps": 25.17,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 16.309,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 10.2,
+    "phase": "close",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 10.2
+    },
+    "fps": 25.07,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 17.266,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 11.22,
+    "phase": "lift",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 11.22
+    },
+    "fps": 25.26,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 18.224,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 12.22,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 12.22
+    },
+    "fps": 25.21,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 19.183,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 13.18,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 13.18
+    },
+    "fps": 25.21,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 20.142,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 14.14,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 14.14
+    },
+    "fps": 25.24,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 21.098,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 15.06,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 15.06
+    },
+    "fps": 25.14,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 22.062,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 16,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 16
+    },
+    "fps": 24.96,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 23.021,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 16.92,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 16.92
+    },
+    "fps": 24.7,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 23.98,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 17.84,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 17.84
+    },
+    "fps": 24.76,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 24.937,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 18.96,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.995,
+      "mean_real_time_factor": 0.999,
+      "active_wall_s": 18.98
+    },
+    "fps": 24.75,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 25.894,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 19.9,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.998,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 19.91
+    },
+    "fps": 25.26,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 26.852,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 20.82,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.002,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 20.82
+    },
+    "fps": 25.55,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 27.813,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 21.76,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.01,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 21.76
+    },
+    "fps": 25.99,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 28.773,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 22.74,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.004,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 22.74
+    },
+    "fps": 25.37,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 29.732,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 23.7,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 23.7
+    },
+    "fps": 25.99,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 30.692,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 24.64,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 24.64
+    },
+    "fps": 25.88,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 31.654,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 25.68,
+    "phase": "preinsert",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 25.68
+    },
+    "fps": 25.02,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 32.61,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 26.62,
+    "phase": "insert",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 26.62
+    },
+    "fps": 25.02,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 33.57,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 27.58,
+    "phase": "insert",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 27.58
+    },
+    "fps": 25.11,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 34.527,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 28.54,
+    "phase": "insert",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 28.54
+    },
+    "fps": 25.23,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 35.485,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 29.5,
+    "phase": "insert",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 29.5
+    },
+    "fps": 25.19,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 36.447,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 30.52,
+    "phase": "lower",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 30.52
+    },
+    "fps": 25.28,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 37.403,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 31.28,
+    "phase": "open",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 31.28
+    },
+    "fps": 25.32,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 38.362,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 32.46,
+    "phase": "withdraw",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 32.46
+    },
+    "fps": 25.05,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 39.321,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 33.34,
+    "phase": "withdraw",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 33.34
+    },
+    "fps": 24.95,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 40.28,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 34.22,
+    "phase": "withdraw",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 34.22
+    },
+    "fps": 24.76,
+    "placed": 0,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 41.238,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 35.32,
+    "phase": "return_to_aisle",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.999,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 35.32
+    },
+    "fps": 25.1,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 42.194,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 36.22,
+    "phase": "return_to_aisle",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 36.22
+    },
+    "fps": 25.18,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 43.151,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 37.1,
+    "phase": "return_to_aisle",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 37.1
+    },
+    "fps": 24.63,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 44.109,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 38.22,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 38.22
+    },
+    "fps": 25.28,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 45.067,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 39.1,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 39.1
+    },
+    "fps": 25.25,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 46.027,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 39.98,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 39.98
+    },
+    "fps": 25.27,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 46.986,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 40.88,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 40.88
+    },
+    "fps": 25.42,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 47.945,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 42,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.001,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 42
+    },
+    "fps": 25.75,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 48.903,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 42.88,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 42.88
+    },
+    "fps": 25.4,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 49.869,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 43.76,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 43.76
+    },
+    "fps": 25.08,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 50.828,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 44.86,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 44.86
+    },
+    "fps": 25.25,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 51.789,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 45.74,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 45.74
+    },
+    "fps": 25.39,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 52.748,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 46.84,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 46.84
+    },
+    "fps": 24.96,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 53.711,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 47.72,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 47.73
+    },
+    "fps": 25,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 54.673,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 48.61,
+    "phase": "walk_to_source",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 48.61
+    },
+    "fps": 24.77,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 55.633,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 49.53,
+    "phase": "reach_pre",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 49.53
+    },
+    "fps": 24.9,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 56.589,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 50.55,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 50.55
+    },
+    "fps": 24.94,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 57.547,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 51.43,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 51.43
+    },
+    "fps": 24.37,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 58.503,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 52.09,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 52.09
+    },
+    "fps": 23.08,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 59.465,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 52.75,
+    "phase": "enter",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 52.75
+    },
+    "fps": 21.84,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 60.427,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 53.33,
+    "phase": "reach",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 53.33
+    },
+    "fps": 19.98,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 61.386,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 54.99,
+    "phase": "close",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 54.99
+    },
+    "fps": 21.37,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 62.344,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 56.25,
+    "phase": "lift",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 56.25
+    },
+    "fps": 23.95,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 63.302,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 57.25,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.996,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 57.26
+    },
+    "fps": 26.02,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 64.259,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 58.37,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 58.37
+    },
+    "fps": 27.79,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 65.216,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 59.25,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 59.25
+    },
+    "fps": 29.45,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 66.172,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 60.13,
+    "phase": "extract",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 60.13
+    },
+    "fps": 29.05,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 67.13,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 61.21,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.005,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 61.21
+    },
+    "fps": 25.8,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 68.088,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 62.09,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 62.09
+    },
+    "fps": 25.38,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 69.046,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 63.01,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 63.01
+    },
+    "fps": 25.19,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 70.007,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 63.91,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 63.91
+    },
+    "fps": 25.46,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 70.964,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 65.05,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.999,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 65.05
+    },
+    "fps": 25.7,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 71.921,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 65.77,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 65.77
+    },
+    "fps": 25.41,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 72.876,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 66.97,
+    "phase": "carry",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.002,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 66.97
+    },
+    "fps": 25.61,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 73.83,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 67.89,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1.002,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 67.89
+    },
+    "fps": 25.25,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 74.788,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 68.85,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 68.85
+    },
+    "fps": 25.26,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 75.744,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 69.81,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 69.81
+    },
+    "fps": 24.97,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 76.701,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 70.53,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 70.53
+    },
+    "fps": 25.43,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 77.657,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 71.73,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 71.73
+    },
+    "fps": 25.02,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 78.613,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 72.69,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 72.69
+    },
+    "fps": 25.27,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 79.569,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 73.63,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 73.63
+    },
+    "fps": 25.14,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 80.525,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 74.59,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 74.59
+    },
+    "fps": 25.33,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 81.485,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 75.54,
+    "phase": "orient_payload",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 1,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 75.55
+    },
+    "fps": 25.28,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 82.445,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 76,
+    "phase": "orientation_not_reached",
+    "status": "running",
+    "truth": {
+      "real_time_factor": 0.995,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 76.02
+    },
+    "fps": 25.45,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  },
+  {
+    "wall": 83.415,
+    "id": "8820d68e2b6446b6a1b012a4a7e2b034",
+    "t": 76,
+    "phase": "orientation_not_reached",
+    "status": "failed",
+    "truth": {
+      "real_time_factor": 0.995,
+      "mean_real_time_factor": 1,
+      "active_wall_s": 76.02
+    },
+    "fps": 25.45,
+    "placed": 1,
+    "total": 15,
+    "image": {
+      "width": 800,
+      "visible": true
+    }
+  }
+]

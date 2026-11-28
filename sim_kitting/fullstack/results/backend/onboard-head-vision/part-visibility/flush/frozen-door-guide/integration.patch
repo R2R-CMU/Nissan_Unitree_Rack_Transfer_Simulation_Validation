@@ -1,0 +1,94 @@
+--- onboard-frozen-flat-g/sim_kitting/fullstack/onboard_labels.py	2026-11-28 13:41:43.000000000 -0500
++++ onboard-frozen-door-m-guide/sim_kitting/fullstack/onboard_labels.py	2026-11-28 15:05:49.269783408 -0500
+@@ -19,7 +19,7 @@
+         "back_door_finisher": ([0.158, 0, -hz + 0.0185], 0.017),
+     }[family]
+     return (
+-        ([-hx - 0.0007, 0, 0], [0, -1, 0], [0, 0, 1], 0.033),
++        ([-hx - 0.0007, 0.008, -0.025] if family == "back_door_finisher" else [-hx - 0.0007, 0, 0], [0,-1,0], [0,0,1], 0.033),
+         ([0, 0, hz + 0.0007], [0, -1, 0], [1, 0, 0], 0.022),
+         ([0, -hy * 0.55 - 0.0007, 0], [1, 0, 0], [0, 0, 1], 0.023),
+         ([0, hy * 0.55 + 0.0007, 0], [-1, 0, 0], [0, 0, 1], 0.023),
+--- onboard-frozen-flat-g/sim_kitting/fullstack/onboard-settings.json	2026-11-28 14:33:49.000000000 -0500
++++ onboard-frozen-door-m-guide/sim_kitting/fullstack/onboard-settings.json	2026-11-28 15:05:51.008867566 -0500
+@@ -1,5 +1,6 @@
+ {
+   "inspection_recovery": true,
+   "serial_stock": true,
+-  "flush_serials": true
++  "flush_serials": true,
++  "door_guides": true
+ }
+--- onboard-frozen-flat-g/sim_kitting/fullstack/onboard_trials.py	2026-11-28 14:33:49.000000000 -0500
++++ onboard-frozen-door-m-guide/sim_kitting/fullstack/onboard_trials.py	2026-11-28 15:05:49.270663601 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'flush_serials': False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'flush_serials': False,'door_guides': False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+@@ -45,6 +45,7 @@
+                'factory_cycle.py','robot_self_contact.py','onboard_flush.py','onboard_qualification.py',
+                'solver_capacity.py','interactive_budget.py','navigation.py','batch_physics.py','../physics/scene.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
++    policy+=("onboard_withdrawal.py","onboard_seating.py","onboard_seat_vision.py","onboard_door_guide.py","free_wrist_turn.py")
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+ 
+@@ -202,7 +203,7 @@
+                         code_sha256=hashes,physics_resets=0,vision=inputs,policy_options=options,
+                         robot_bus_sha256=sha256((out/'robot-bus.npz').read_bytes()).hexdigest(),
+                         trajectory_sha256=sha256((out/'trajectory.npz').read_bytes()).hexdigest(),
+-                        physical_assumptions='Proxy parts and racks. Five flush serial labels per part. No raised optical posts, coloured dots or coloured stripes. Surveyed rack and aisle landmarks. Factory dimensions, optics and friction have not been measured.')
++                        physical_assumptions='Proxy parts and racks. Five flush serial labels per part. No raised optical posts, coloured dots or coloured stripes. Surveyed rack and aisle landmarks. Back-door front label shifted 8 mm sideways, 25 mm down. Door seating uses bounded waist and arm IK plus image checks during withdrawal. See policy_options for the 55-degree receiving insert. Factory dimensions, optics and friction have not been measured.')
+         summary=dict(orders=job.orders,orders_requested=len(seq),orders_attempted=attempted,completed=done,
+                      correctly_occupied_targets=sum(r.get('in_assigned_pocket',False) for r in rows),
+                      layout='compact perpendicular racks',t=sim,status=job.status,final_phase=stop,
+--- onboard-frozen-flat-g/sim_kitting/fullstack/onboard_control.py	2026-11-28 14:33:49.000000000 -0500
++++ onboard-frozen-door-m-guide/sim_kitting/fullstack/onboard_control.py	2026-11-28 15:05:49.270473771 -0500
+@@ -427,11 +427,12 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,flush_serials=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,flush_serials=False,door_guides=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.sensor_profile = sensor_profile
+         self.serial_stock = serial_stock
+         self.flush_serials = flush_serials
++        self.door_guides = door_guides
+         if flush_serials and not serial_stock:
+             raise ValueError("Flush-label optics require an operator stock manifest.")
+         self.inspection_recovery = inspection_recovery
+@@ -448,8 +449,8 @@
+                 order['serial']='part_%02d'%(order['source']+1)
+         policy=OnboardPolicy
+         if inspection_recovery:
+-            from .onboard_recovery import InspectionPolicy
+-            policy=InspectionPolicy
++            from .onboard_door_guide import DoorInspectionPolicy
++            policy=DoorInspectionPolicy
+         self.policy = policy(calibration_model(self.xml),tuple(requested),gait,
+                              models or Path(__file__).parent/'.sonic-models',sensor_profile)
+         if self.flush_serials:
+@@ -465,6 +466,9 @@
+     def _make_scene(self,*args):
+         from .onboard_vision import prepare_onboard_scene
+         xml = super()._make_scene(*args)
++        if self.door_guides:
++            from .onboard_door_guide import install_door_guides
++            xml = install_door_guides(xml,self.pocket_part_types)
+         if self.sensor_profile == 'head-wrist-rgbd':
+             from .wrist_mount import install_wrist_camera
+             xml = install_wrist_camera(xml)
+@@ -488,6 +492,7 @@
+         # A transition can request a fresh exposure. All controller poses use an
+         # image and FK from this same instant, including between periodic updates.
+         need_pose = (bool(p.pending_optics) or
++                     (p.phase=='verify_placement') or
+                      (p.phase in ('walk_to_source','carry') and p.nav.at_goal) or
+                      (p.phase=='lift' and p.stage_age>=.96) or
+                      (p.phase=='orient_payload' and p.stage_age>=2.9))

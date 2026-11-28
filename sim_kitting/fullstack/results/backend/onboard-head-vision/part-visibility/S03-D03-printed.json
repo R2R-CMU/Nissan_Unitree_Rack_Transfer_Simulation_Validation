@@ -1,0 +1,411 @@
+[
+  {
+    "time": 0.0,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 0.5,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 1.0,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 1.5,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 2.0,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 2.5,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 3.0,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 3.5,
+    "phase": "walk_to_source",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 4.0,
+    "phase": "reach_pre",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 4.5,
+    "phase": "reach_pre",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 5.0,
+    "phase": "reach_pre",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 5.5,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 6.0,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 6.5,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 7.0,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 7.5,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 8.0,
+    "phase": "enter",
+    "group": "pickup",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "coloured marks",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 0.82,
+    "angle_error_deg": 0.66
+  },
+  {
+    "time": 8.5,
+    "phase": "reach",
+    "group": "pickup",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "coloured marks",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 1.24,
+    "angle_error_deg": 1.36
+  },
+  {
+    "time": 9.0,
+    "phase": "reach",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 9.5,
+    "phase": "reach",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 10.0,
+    "phase": "reach",
+    "group": "pickup",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 10.5,
+    "phase": "close",
+    "group": "pickup",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 10.4,
+    "angle_error_deg": 5.18
+  },
+  {
+    "time": 11.0,
+    "phase": "close",
+    "group": "pickup",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 13.07,
+    "angle_error_deg": 3.5
+  },
+  {
+    "time": 11.5,
+    "phase": "lift",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 13.31,
+    "angle_error_deg": 3.09
+  },
+  {
+    "time": 12.0,
+    "phase": "lift",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 12.5,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 13.0,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 13.5,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 14.0,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 14.5,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 15.0,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 15.5,
+    "phase": "extract",
+    "group": "carry",
+    "visible": false,
+    "accepted_camera_pose": true
+  },
+  {
+    "time": 16.0,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 4.33,
+    "angle_error_deg": 0.5
+  },
+  {
+    "time": 16.5,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.82,
+    "angle_error_deg": 1.54
+  },
+  {
+    "time": 16.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 10.79,
+    "angle_error_deg": 2.33
+  },
+  {
+    "time": 17.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 13.78,
+    "angle_error_deg": 2.07
+  },
+  {
+    "time": 17.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 7.68,
+    "angle_error_deg": 1.86
+  },
+  {
+    "time": 18.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.2,
+    "angle_error_deg": 1.87
+  },
+  {
+    "time": 18.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 12.0,
+    "angle_error_deg": 2.81
+  },
+  {
+    "time": 19.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 14.24,
+    "angle_error_deg": 1.75
+  },
+  {
+    "time": 19.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 12.33,
+    "angle_error_deg": 1.79
+  },
+  {
+    "time": 20.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.01,
+    "angle_error_deg": 1.64
+  },
+  {
+    "time": 20.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 8.89,
+    "angle_error_deg": 1.99
+  },
+  {
+    "time": 21.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.22,
+    "angle_error_deg": 3.0
+  },
+  {
+    "time": 21.999,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.98,
+    "angle_error_deg": 2.53
+  },
+  {
+    "time": 22.499,
+    "phase": "carry",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 11.35,
+    "angle_error_deg": 1.45
+  },
+  {
+    "time": 22.919,
+    "phase": "load_observation_missing",
+    "group": "carry",
+    "visible": true,
+    "accepted_camera_pose": true,
+    "method": "serial label",
+    "closer_to_wrong_workpiece": false,
+    "position_error_mm": 13.44,
+    "angle_error_deg": 2.96
+  }
+]

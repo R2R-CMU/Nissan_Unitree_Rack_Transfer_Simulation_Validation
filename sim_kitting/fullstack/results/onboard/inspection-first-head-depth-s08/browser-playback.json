@@ -1,0 +1,89 @@
+{
+  "trial": "inspection-first-head-depth-s08",
+  "protocol": "A Chromium window on the team Tailscale connection played four seconds per view at normal speed, beginning at 12 simulated seconds. Media time and wall time are in seconds. Frame counts come from HTMLVideoElement.getVideoPlaybackQuality().",
+  "sampled_frames": 800,
+  "dropped_frames": 1,
+  "buffering_events": 0,
+  "views": [
+    {
+      "view": "wide",
+      "sim": 4.002699999999999,
+      "wall": 4.002799999952316,
+      "factor": 0.9999750174996707,
+      "displayed": 100,
+      "dropped": 1,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "robot",
+      "sim": 4.002800000000001,
+      "wall": 4.002799999952316,
+      "factor": 1.0000000000119127,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "head",
+      "sim": 4.002200000000002,
+      "wall": 4.002100000143051,
+      "factor": 1.0000249868461426,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "grip",
+      "sim": 4.002300000000002,
+      "wall": 4.002299999952316,
+      "factor": 1.0000000000119145,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "source",
+      "sim": 4.0031,
+      "wall": 4.003200000047683,
+      "factor": 0.9999750199721018,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "destination",
+      "sim": 4.0024000000000015,
+      "wall": 4.002299999952316,
+      "factor": 1.0000249856451757,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "eye",
+      "sim": 4.002500000000001,
+      "wall": 4.0025,
+      "factor": 1.0000000000000002,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    },
+    {
+      "view": "policy-head",
+      "sim": 4.002800000000001,
+      "wall": 4.002700000047684,
+      "factor": 1.0000249831244699,
+      "displayed": 100,
+      "dropped": 0,
+      "waits": 0,
+      "duration": 36.68
+    }
+  ]
+}

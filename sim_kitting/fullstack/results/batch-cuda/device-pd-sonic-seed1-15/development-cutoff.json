@@ -1,0 +1,16 @@
+{
+  "status": "development run intentionally stopped for the requested compact rack",
+  "all_orders_passed": null,
+  "orders_requested": 15,
+  "orders_completed_before_cutoff": 1,
+  "last_phase": "walk_to_source",
+  "sim_seconds": 66.06694793701172,
+  "controller": "live NVIDIA GEAR-SONIC planner and motion tracker",
+  "physics": "MuJoCo Warp on NVIDIA GeForce RTX 5090",
+  "final_target_shelf_contacts_reconstructed_from_poses": {
+    "part_14": "target_b0_shelf"
+  },
+  "world_resets": 0,
+  "recorded_50hz_samples": 3306,
+  "trace_sha256": "7e20c305e63a02d473130499c7ff5fe75d9b9ce0fcffb4644c1f37ac626b7787"
+}

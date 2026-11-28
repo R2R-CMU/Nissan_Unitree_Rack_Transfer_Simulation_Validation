@@ -1,0 +1,13 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Physical rear nose pocket and front flange feet + calibrated grip",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "5bd2ddb6c671329ee99b294a175eb2b7fd179e25a0990a151d0e395ad6ab6bf5",
+    "scene.xml": "0c467a771d2cfbc2d516043b3a8b7943222e9ee3cedc02f7beebdbfe51456788",
+    "trajectory.npz": "0512e3333c005fee6dcaf6bc5447837a0e74cc5b2969eccaf32bf59a7a0fed5e"
+  }
+}

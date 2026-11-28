@@ -1,0 +1,97 @@
+--- warp_cycle.py
++++ latency_experiment.py
+@@ -1,5 +1,6 @@
+ """Run the same clipped joint PD law on the device between MuJoCo's two step stages."""
+ 
++import os
+ import mujoco
+ import mujoco_warp as mjw
+ import numpy as np
+@@ -142,29 +143,47 @@
+                     raise ValueError(
+                         "The fused experiment uses the standard 3.5.0 rack dynamics."
+                     )
+-            with wp.ScopedCapture(
+-                device=self.device, force_module_load=False
+-            ) as capture:
+-                if self.resting_manifolds:
+-                    self.resting_manifolds.step1(fused=fused)
+-                elif fused:
+-                    forward.fwd_position(m, d, factorize=False)
+-                    forward.fwd_velocity(m, d)
+-                else:
+-                    mjw.step1(m, d)
+-                wp.launch(joint_torques, dim=n, inputs=self.args)
+-                if fused:
+-                    # Match upstream forward()'s fused inertia factorization/solve.
+-                    # The optical controller reads host sensors after the control period.
+-                    forward.fwd_actuation(m, d)
+-                    forward.fwd_acceleration(m, d, factorize=True)
+-                    solver.solve(m, d)
+-                    forward.implicit(m, d)
++            def append_substep():
++                if os.getenv("TEST_FULL_STEP") == "1":
++                    def joint_control(mm, dd):
++                        wp.launch(joint_torques, dim=n, inputs=self.args)
++                    m.callback.control = joint_control
++                    mjw.step(m, d)
+                 else:
+-                    mjw.step2(m, d)
++                    if self.resting_manifolds:
++                        self.resting_manifolds.step1(fused=fused)
++                    elif fused:
++                        forward.fwd_position(m, d, factorize=False)
++                        forward.fwd_velocity(m, d)
++                    else:
++                        mjw.step1(m, d)
++                    wp.launch(joint_torques, dim=n, inputs=self.args)
++                    if fused:
++                        # Match upstream forward()'s fused inertia factorization/solve.
++                        # The optical controller reads host sensors after the control period.
++                        forward.fwd_actuation(m, d)
++                        forward.fwd_acceleration(m, d, factorize=True)
++                        solver.solve(m, d)
++                        forward.implicit(m, d)
++                    else:
++                        mjw.step2(m, d)
+                 self._audit_hands()
+                 wp.launch(count_peaks, dim=1, inputs=[d.nacon, d.nefc, self.peaks])
++            with wp.ScopedCapture(
++                device=self.device, force_module_load=False
++            ) as capture:
++                append_substep()
+             self.cycle_graph = capture.graph
++            self.full_control = None
++            if os.getenv("TEST_FRAME_GRAPH") == "1":
++                with wp.ScopedCapture(device=self.device, force_module_load=False) as frame:
++                    for name in ("targets", "kp", "kd"):
++                        wp.copy(getattr(self,name),self.commands[name])
++                    for _ in range(self.nsteps):
++                        append_substep()
++                    for name,field in self.return_fields.items():
++                        wp.copy(self.host[name],field)
++                self.full_control=frame.graph
+ 
+     def control_cycle(self, job):
+         m, d = job.model, job.data
+@@ -181,11 +200,15 @@
+                 ("kd", job.kd),
+             ):
+                 self.command_views[name][:] = values
+-                wp.copy(getattr(self, name), self.commands[name])
+-            for _ in range(self.nsteps):
+-                wp.capture_launch(self.cycle_graph)
+-            for name, field in self.return_fields.items():
+-                wp.copy(self.host[name], field)
++                if self.full_control is None:
++                    wp.copy(getattr(self, name), self.commands[name])
++            if self.full_control is not None:
++                wp.capture_launch(self.full_control)
++            else:
++                for _ in range(self.nsteps):
++                    wp.capture_launch(self.cycle_graph)
++                for name, field in self.return_fields.items():
++                    wp.copy(self.host[name], field)
+             wp.synchronize_stream(wp.get_stream(self.device))
+             data = self.views
+             d.qpos[:] = data["qpos"][0]

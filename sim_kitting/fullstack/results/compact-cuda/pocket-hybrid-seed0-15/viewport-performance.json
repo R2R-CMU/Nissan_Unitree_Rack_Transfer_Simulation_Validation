@@ -1,0 +1,41 @@
+{
+  "width": 800,
+  "height": 450,
+  "hardware": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "poses_per_trial": 75,
+  "warmup": 8,
+  "before": "Non-indexed factory meshes, shadow pass on every pose",
+  "after": "Indexed factory meshes, one shadow pass for each pose that uses a factory view",
+  "views": {
+    "wide-robot": {
+      "before_fps": 70.55241045402562,
+      "after_fps": 72.31739554728298,
+      "identical_frames": 8,
+      "checked_images": 8
+    },
+    "wide-head": {
+      "before_fps": 65.52651841767874,
+      "after_fps": 69.14546912882182,
+      "identical_frames": 7,
+      "checked_images": 8
+    },
+    "head": {
+      "before_fps": 149.82047290600403,
+      "after_fps": 145.5786791586767,
+      "identical_frames": 2,
+      "checked_images": 4
+    }
+  },
+  "runtime_before": 3.1747413179982686,
+  "runtime_after": 3.4507716889929725
+}

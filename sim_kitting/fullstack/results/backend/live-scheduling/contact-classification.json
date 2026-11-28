@@ -1,0 +1,184 @@
+[
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 3.51,
+        "rtf": 0.906,
+        "p95_ms": 32.71
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 1.64,
+        "rtf": 0.89,
+        "p95_ms": 29.89
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 3.301,
+        "rtf": 0.909,
+        "p95_ms": 27.89
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 2.274,
+        "rtf": 0.73,
+        "p95_ms": 36.92
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 2.269,
+        "rtf": 0.555,
+        "p95_ms": 47.84
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 1.877,
+        "rtf": 0.533,
+        "p95_ms": 48.64
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 5.655,
+        "rtf": 0.584,
+        "p95_ms": 45.87
+      },
+      "carry": {
+        "sim_s": 7.38,
+        "active_wall_s": 19.134,
+        "rtf": 0.386,
+        "p95_ms": 67.14
+      },
+      "orient_payload": {
+        "sim_s": 2.96,
+        "active_wall_s": 8.829,
+        "rtf": 0.335,
+        "p95_ms": 74.06
+      },
+      "preinsert": {
+        "sim_s": 0.1,
+        "active_wall_s": 0.433,
+        "rtf": 0.231,
+        "p95_ms": 105.51
+      }
+    },
+    "sonic_calls": 159,
+    "planners": 7,
+    "method": "base",
+    "steps": 6375,
+    "dt": 0.004,
+    "sim": 25.3,
+    "wall": 48.92251405699062,
+    "rtf": 0.5171443145895492,
+    "median_control_ms": 36.02,
+    "median_engine_ms": 31.98,
+    "p95_control_ms": 66.32,
+    "views": {
+      "head": 1087,
+      "grip": 1029
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 164,
+    "max_constraints": 1236,
+    "max_contacts": 306,
+    "audit_call_ms": {
+      "mean": 0.10067427686274509,
+      "p95": 0.1521186
+    },
+    "identical_force_audit_snapshots": 183
+  },
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 5.663,
+        "rtf": 0.561,
+        "p95_ms": 49.16
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 2.191,
+        "rtf": 0.666,
+        "p95_ms": 42.1
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 4.358,
+        "rtf": 0.688,
+        "p95_ms": 39.46
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 3.159,
+        "rtf": 0.525,
+        "p95_ms": 55.48
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 4.331,
+        "rtf": 0.291,
+        "p95_ms": 95.42
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 3.58,
+        "rtf": 0.279,
+        "p95_ms": 90.98
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 9.803,
+        "rtf": 0.337,
+        "p95_ms": 73.18
+      },
+      "carry": {
+        "sim_s": 6.82,
+        "active_wall_s": 24.143,
+        "rtf": 0.282,
+        "p95_ms": 87.37
+      },
+      "orient_payload": {
+        "sim_s": 2.96,
+        "active_wall_s": 7.408,
+        "rtf": 0.4,
+        "p95_ms": 65.6
+      },
+      "preinsert": {
+        "sim_s": 0.66,
+        "active_wall_s": 1.655,
+        "rtf": 0.399,
+        "p95_ms": 84.2
+      }
+    },
+    "sonic_calls": 148,
+    "planners": 7,
+    "method": "compact",
+    "steps": 6375,
+    "dt": 0.004,
+    "sim": 25.3,
+    "wall": 66.29263756625005,
+    "rtf": 0.38164117357249894,
+    "median_control_ms": 54.52,
+    "median_engine_ms": 49.91,
+    "p95_control_ms": 81.33,
+    "views": {
+      "head": 1203,
+      "grip": 1137
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 164,
+    "max_constraints": 1236,
+    "max_contacts": 306,
+    "audit_call_ms": {
+      "mean": 0.1990704925490196,
+      "p95": 0.22537669999999999
+    },
+    "identical_force_audit_snapshots": 183
+  }
+]

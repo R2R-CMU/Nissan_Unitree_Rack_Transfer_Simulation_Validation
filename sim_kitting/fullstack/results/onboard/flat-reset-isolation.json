@@ -1,0 +1,71 @@
+{
+  "hardware_inputs_replayed": "same actual head images, encoder positions/velocities, gyro, accelerometer and time",
+  "isolation": "Separate policy instances and robot-only FK. Only plant B had different stock poses and floor contacts.",
+  "policy_actuation_max_abs_difference": 0.0,
+  "comparisons": 21,
+  "original_active_part_xyz_m": [
+    0.35796127,
+    0.00090031683,
+    0.921
+  ],
+  "altered_active_part_xyz_m": [
+    -0.58,
+    -0.18,
+    0.012
+  ],
+  "hidden_initial_offset_m": 1.3186270392530282,
+  "release_changed_to_requested_slot": true,
+  "branches": [
+    {
+      "branch": "initial localization and leg commands",
+      "result": "walk_to_source"
+    },
+    {
+      "branch": "one frozen camera image replayed on 20 motor packets",
+      "result": "one accepted exposure"
+    },
+    {
+      "branch": "dock tick without fresh image",
+      "result": "hold and request fresh exposure"
+    },
+    {
+      "branch": "unobstructed grasp",
+      "result": false
+    },
+    {
+      "branch": "opposed encoder undertravel",
+      "result": true
+    },
+    {
+      "branch": "release and next-part gating with hidden target pose changed",
+      "result": "placement_unverified_by_camera"
+    }
+  ],
+  "model_sizes": {
+    "plant_bodies": 68,
+    "policy_bodies": 45
+  },
+  "hashes": {
+    "onboard_control.py": "75021d412d486e0c3a2a7212733717482b6628227806f9124ef7d1f7a96494c4",
+    "onboard_state.py": "6f53414e4e26886ac83c1066a2d517d86249ed624f95765db71b493fb1e8e5ea",
+    "onboard_vision.py": "faa7e671a2130ca900a440f738b9b5da671f7dfa8ec30b92c2291773b446a7e0",
+    "onboard_part.py": "1b35e4fcb9f9ab2cea44201910bc6821a301e1bf642e81456b17a5589556823e",
+    "onboard_isolation.py": "129ac484352cddb648ba3236ca4233de2d5c6778cb3bee870f2828ae41d59dbf",
+    "onboard_recovery.py": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b",
+    "onboard_labels.py": "9e9b81ecbbbebd56b66e1275afe5dfd771fb2503e149842188426bbf5ee0eef4",
+    "wrist_mount.py": "96b7333f65e148ce0dc356e9106d187f533902c2710f75b1d590ca56bcecb5d5",
+    "onboard_lower_shelf.py": "d30c298d1174255c0a76760f1ff4b2d0a53e55ed8dd2277c1e80d180255fa494",
+    "onboard_seating.py": "7f6485d331d2c7a7c1cb599d28b3813e013613d262f745cf5902dc1229020157",
+    "onboard_seat_vision.py": "68d94baa88703d5a423ab61fb91d6075ae66be9e7e0198aa24ef7ba75b53b2da",
+    "onboard_fixture.py": "51ecb763b02f2de796ba7baf9d07514462ff2c394e72ec13809c3bcff1e940ad",
+    "onboard_flush.py": "a5e608aadfa84a4ed9e40af6a1e8d0511aee2b95bfaa906b5f88a758ce09ceb3",
+    "onboard_locomotion.py": "9bb6a79799f2986d0775252977a0e67356d35c408d72763d08a1787c15f76f74",
+    "sonic_transfer.py": "ebc13cb9356fc685f78203b452529e28be81aaa91fc58617f9d0279709da794f"
+  },
+  "inspection_recovery": true,
+  "physical_serial_labels": true,
+  "posture_seating": false,
+  "wide_hatch_cradle": false,
+  "reset_rack_velocity": true,
+  "flush_serials": true
+}

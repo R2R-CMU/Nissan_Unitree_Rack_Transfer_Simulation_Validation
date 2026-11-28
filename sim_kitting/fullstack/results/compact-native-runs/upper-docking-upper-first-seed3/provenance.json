@@ -1,0 +1,81 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Fixed pilot receivers, wrist-guided calibration, upper rack docking reference",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "1619004942dd760c8a01b56c632ac275eb35563c0615ce41522fa5ebd4c86639",
+    "scene.xml": "23d064e673e97f9493990a7890ed90c3b34c8189503f244520df2e042b3d757a",
+    "trajectory.npz": "a321e5685a04145217a4ce17045df2459e3914ee7626fcc4e3281041c7585c9c"
+  },
+  "row_adjustment": "Top receiver stance +25mm forward, pelvis 145mm laterally from pocket center",
+  "queue_zero_based": [
+    7,
+    8,
+    6,
+    4,
+    1,
+    3,
+    5,
+    10,
+    11,
+    9,
+    2,
+    0,
+    13,
+    14,
+    12
+  ],
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.compact_trials --fixtures pilot --upper-first --upper-dock --retry-free-turn --seat-feedback --grasp-feedback --seed 3 --count 15 --out /tmp/nissan-upper",
+  "repeatability": {
+    "fresh_process_replayed_with_recorded_command": true,
+    "all_samples_bit_identical": {
+      "time": true,
+      "qpos": true,
+      "ctrl": true,
+      "phase": true,
+      "order_index": true,
+      "active_part": true,
+      "source_slot": true,
+      "target_slot": true
+    },
+    "trajectory_samples": 13292,
+    "nominal_step_s": 0.002
+  },
+  "observed_first_failure": {
+    "job": {
+      "source": 3,
+      "target": 4,
+      "unit": "part_04",
+      "family": "back_door_finisher"
+    },
+    "phase": "load_lost",
+    "measured_lift_m": 0.02060407732262748,
+    "contact_peaks": [
+      {
+        "body": "right_hand_middle_0_link",
+        "fixture": "source_cell04_shelf",
+        "phase": "extract",
+        "t": 264.44,
+        "force_n": 163.0258754107521
+      },
+      {
+        "body": "right_hand_middle_1_link",
+        "fixture": "source_cell04_shelf",
+        "phase": "extract",
+        "t": 264.02,
+        "force_n": 37.92463570787444
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell04_shelf",
+        "phase": "extract",
+        "t": 264.42,
+        "force_n": 129.2243328689822
+      }
+    ],
+    "interpretation": "The middle finger and wrist collided with the source shelf as the robot withdrew the upper-row back-door finisher. The robot lost the part before it reached the aisle. The crouch, right hand and front edge of the shelf require a new approach or a different grasp. The fault latch does not prove safe physical retention."
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "sample_count": 1352,
+  "sample_period_s": 0.1,
+  "pair_groups": {
+    "right_forearm / trunk": {
+      "minimum_signed_distance_m": -0.13210922120734359,
+      "overlap_samples": 307,
+      "time_s": 86.97999999997869,
+      "phase": "withdraw"
+    },
+    "right_forearm / left_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / trunk": {
+      "minimum_signed_distance_m": 0.06138132298649256,
+      "overlap_samples": 0,
+      "time_s": 111.8599999999207,
+      "phase": "extract"
+    },
+    "right_hand / left_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "left_forearm / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.7000000000000005,
+      "phase": "walk_to_source"
+    },
+    "left_forearm / left_thigh": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 8.099999999999374,
+      "phase": "reach"
+    },
+    "left_forearm / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "left_hand / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.5000000000000003,
+      "phase": "walk_to_source"
+    },
+    "left_hand / left_thigh": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.20000000000000015,
+      "phase": "walk_to_source"
+    },
+    "left_hand / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / left_forearm": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / left_hand": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / left_forearm": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / left_hand": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    }
+  },
+  "interpretation": "Checks vendor collision geometry on replayed poses. Robot self-contact is filtered during integration. Distances greater than 10 cm are truncated. Fingers of one hand and adjacent links are excluded."
+}

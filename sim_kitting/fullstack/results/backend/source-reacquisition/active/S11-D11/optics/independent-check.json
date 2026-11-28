@@ -1,0 +1,20 @@
+{
+  "source": 11,
+  "target": 11,
+  "family": "lh_upper_b_pillar",
+  "camera": "g1_head_rgb",
+  "received_t": 3.36,
+  "pose_sample_t": 3.359971046447754,
+  "active_search": false,
+  "first_miss_t": null,
+  "marker_pixels_reported": 38,
+  "source_fix_error_mm": 0.54,
+  "source_fix_angle_error_deg": 0.53,
+  "fitted_image_point_px": [
+    390,
+    181
+  ],
+  "wrist_travel_world_mm": 0.0,
+  "wrist_travel_relative_to_pelvis_mm": 0,
+  "method": "Fit preserved 8-bit RGB and millimetre-quantized depth at the nearest recorded robot pose. Only after fitting, compare the measured pose with the corresponding free part in that simulation state; body truth never drives the scan."
+}

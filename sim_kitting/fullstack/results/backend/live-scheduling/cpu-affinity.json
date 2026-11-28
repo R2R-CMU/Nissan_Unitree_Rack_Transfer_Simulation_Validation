@@ -1,0 +1,344 @@
+[
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 2.891,
+        "rtf": 1.1,
+        "p95_ms": 25.62
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 1.359,
+        "rtf": 1.075,
+        "p95_ms": 26.1
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 2.673,
+        "rtf": 1.122,
+        "p95_ms": 24.65
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 1.742,
+        "rtf": 0.953,
+        "p95_ms": 29.09
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 1.67,
+        "rtf": 0.754,
+        "p95_ms": 33.85
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 1.448,
+        "rtf": 0.691,
+        "p95_ms": 44.15
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 4.159,
+        "rtf": 0.794,
+        "p95_ms": 33.41
+      },
+      "carry": {
+        "sim_s": 6.5,
+        "active_wall_s": 10.394,
+        "rtf": 0.625,
+        "p95_ms": 43.07
+      },
+      "orient_payload": {
+        "sim_s": 2.96,
+        "active_wall_s": 3.726,
+        "rtf": 0.794,
+        "p95_ms": 34.18
+      },
+      "preinsert": {
+        "sim_s": 0.98,
+        "active_wall_s": 1.516,
+        "rtf": 0.647,
+        "p95_ms": 58.3
+      }
+    },
+    "sonic_calls": 157,
+    "planners": 7,
+    "method": "base",
+    "steps": 6375,
+    "dt": 0.004,
+    "sim": 25.3,
+    "wall": 31.578063139822916,
+    "rtf": 0.8011891004199784,
+    "median_control_ms": 23.36,
+    "median_engine_ms": 19.83,
+    "p95_control_ms": 37.09,
+    "views": {
+      "head": 910,
+      "grip": 874
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 164,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 2.936,
+        "rtf": 1.083,
+        "p95_ms": 26.49
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 1.338,
+        "rtf": 1.091,
+        "p95_ms": 27.22
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 2.746,
+        "rtf": 1.092,
+        "p95_ms": 25.44
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 1.787,
+        "rtf": 0.929,
+        "p95_ms": 29.77
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 1.761,
+        "rtf": 0.716,
+        "p95_ms": 36.79
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 1.647,
+        "rtf": 0.607,
+        "p95_ms": 45.5
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 4.78,
+        "rtf": 0.69,
+        "p95_ms": 37.65
+      },
+      "carry": {
+        "sim_s": 5.9,
+        "active_wall_s": 10.12,
+        "rtf": 0.583,
+        "p95_ms": 46.23
+      },
+      "orient_payload": {
+        "sim_s": 2.96,
+        "active_wall_s": 4.183,
+        "rtf": 0.708,
+        "p95_ms": 36.79
+      },
+      "preinsert": {
+        "sim_s": 1.58,
+        "active_wall_s": 2.748,
+        "rtf": 0.575,
+        "p95_ms": 60.92
+      }
+    },
+    "sonic_calls": 155,
+    "planners": 7,
+    "method": "affinity",
+    "steps": 6375,
+    "dt": 0.004,
+    "sim": 25.3,
+    "wall": 34.04733782626863,
+    "rtf": 0.7430830606814793,
+    "median_control_ms": 26.1,
+    "median_engine_ms": 22.68,
+    "p95_control_ms": 39.92,
+    "views": {
+      "head": 951,
+      "grip": 925
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 164,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 2.673,
+        "rtf": 1.19,
+        "p95_ms": 24.13
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 1.276,
+        "rtf": 1.145,
+        "p95_ms": 26.77
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 2.803,
+        "rtf": 1.07,
+        "p95_ms": 27.16
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 1.931,
+        "rtf": 0.86,
+        "p95_ms": 32.0
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 1.891,
+        "rtf": 0.666,
+        "p95_ms": 37.97
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 1.861,
+        "rtf": 0.537,
+        "p95_ms": 49.96
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 6.0,
+        "rtf": 0.55,
+        "p95_ms": 47.74
+      },
+      "carry": {
+        "sim_s": 7.32,
+        "active_wall_s": 14.697,
+        "rtf": 0.498,
+        "p95_ms": 50.59
+      },
+      "orient_payload": {
+        "sim_s": 2.96,
+        "active_wall_s": 4.676,
+        "rtf": 0.633,
+        "p95_ms": 41.82
+      },
+      "preinsert": {
+        "sim_s": 0.16,
+        "active_wall_s": 0.276,
+        "rtf": 0.579,
+        "p95_ms": 46.62
+      }
+    },
+    "sonic_calls": 164,
+    "planners": 8,
+    "method": "affinity",
+    "steps": 6375,
+    "dt": 0.004,
+    "sim": 25.3,
+    "wall": 38.08637383807218,
+    "rtf": 0.6642795690544168,
+    "median_control_ms": 30.58,
+    "median_engine_ms": 27.52,
+    "p95_control_ms": 46.56,
+    "views": {
+      "head": 999,
+      "grip": 916
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 164,
+    "max_constraints": 1236,
+    "max_contacts": 306
+  },
+  {
+    "phases": {
+      "walk_to_source": {
+        "sim_s": 3.18,
+        "active_wall_s": 3.645,
+        "rtf": 0.872,
+        "p95_ms": 29.42
+      },
+      "reach_pre": {
+        "sim_s": 1.46,
+        "active_wall_s": 1.715,
+        "rtf": 0.851,
+        "p95_ms": 30.05
+      },
+      "enter": {
+        "sim_s": 3.0,
+        "active_wall_s": 3.473,
+        "rtf": 0.864,
+        "p95_ms": 30.71
+      },
+      "reach": {
+        "sim_s": 1.66,
+        "active_wall_s": 2.431,
+        "rtf": 0.683,
+        "p95_ms": 40.0
+      },
+      "close": {
+        "sim_s": 1.26,
+        "active_wall_s": 2.477,
+        "rtf": 0.509,
+        "p95_ms": 50.21
+      },
+      "lift": {
+        "sim_s": 1.0,
+        "active_wall_s": 2.186,
+        "rtf": 0.457,
+        "p95_ms": 58.68
+      },
+      "extract": {
+        "sim_s": 3.3,
+        "active_wall_s": 6.454,
+        "rtf": 0.511,
+        "p95_ms": 50.69
+      },
+      "carry": {
+        "sim_s": 4.76,
+        "active_wall_s": 10.347,
+        "rtf": 0.46,
+        "p95_ms": 55.52
+      },
+      "holding_for_operator": {
+        "sim_s": 0.84,
+        "active_wall_s": 1.117,
+        "rtf": 0.752,
+        "p95_ms": 39.0
+      }
+    },
+    "sonic_calls": 149,
+    "planners": 7,
+    "method": "base",
+    "steps": 5165,
+    "dt": 0.004,
+    "sim": 20.46,
+    "wall": 33.845904030240604,
+    "rtf": 0.6045044618019191,
+    "median_control_ms": 27.19,
+    "median_engine_ms": 27.2,
+    "p95_control_ms": 49.29,
+    "views": {
+      "head": 866,
+      "grip": 803
+    },
+    "renderers": {
+      "head": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "grip": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "nav_frames": 129,
+    "max_constraints": 1236,
+    "max_contacts": 306,
+    "attempted_ticks": 1275,
+    "actual_measured_sim_s_excluding_warmup": 20.46,
+    "loop_wall_s_including_terminal_poll": 33.91790403024061,
+    "note": "Stopped advancing at the terminal state. Aggregate factor uses actual integrated steps and excludes terminal polling. Per-phase carry duration uses active simulation steps."
+  }
+]

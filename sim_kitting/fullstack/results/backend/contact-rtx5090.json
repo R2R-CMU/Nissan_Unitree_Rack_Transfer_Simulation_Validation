@@ -1,0 +1,17 @@
+{
+  "backend": "mujoco_warp.step",
+  "device": "cuda:0",
+  "device_name": "NVIDIA GeForce RTX 5090",
+  "mujoco": "3.5.0",
+  "mujoco_warp": "3.5.0",
+  "warp": "1.12.1",
+  "graph_capture": true,
+  "steps": 200,
+  "max_contacts": 1,
+  "max_constraints": 4,
+  "wall_seconds": 54.396,
+  "sim_seconds": 0.4000004529953003,
+  "rest_height_m": 0.034633152186870575,
+  "cpu_reference_max_coordinate_error": 1.6667578872642252e-06,
+  "pass": true
+}

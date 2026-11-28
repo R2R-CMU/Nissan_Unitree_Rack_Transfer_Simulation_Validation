@@ -1,0 +1,24 @@
+{
+  "case": "B-pillar S08 \u2192 D08, seed 0",
+  "test": "first",
+  "run_id_path": "/media/rack-view-grip.jpg",
+  "simulated_seconds": 35.5,
+  "accepted": true,
+  "placement_error_mm": 5.37,
+  "engine": "mujoco_warp.step",
+  "device": "NVIDIA GeForce RTX 5090",
+  "final_pocket": {
+    "unit": "part_08",
+    "cell": 7,
+    "orientation_error_deg": 2.615,
+    "edge_tilt_deg": 0.591,
+    "sole_occupant": true,
+    "upright": true
+  },
+  "active_wall_seconds": 42.79,
+  "active_real_time_factor": 0.827,
+  "median_served_camera_fps": {},
+  "left_contact_seen": false,
+  "browser_errors": [],
+  "note": "One shared work order on two machines; operator pause verified and excluded from active time."
+}

@@ -1,0 +1,17 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Actual rendered head/wrist RGB-D, collidable and visible 15 g camera/housing, hatch opening requires a measured pose",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "94b622833a25098271bc4c692e7b0a21e2a0621375b34b9b04e1f47ca21b7d15",
+    "scene.xml": "dadbf1cf32232a5ba77d2c4c938bca5e5f379de77853d2a67086e7cbaae2472e",
+    "trajectory.npz": "24b651635cc6d3325e410d105ebdbef089a1f804e52f72b3704c5084ab77bba1"
+  },
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.mounted_trial --seed 3 --count 3 --housing --guard-release --out /tmp/nissan-guarded",
+  "optical_source": "Rendered head/wrist camera color and metric depth; colored workpiece markers and surveyed cell coordinates; separate physical AprilTag tracking camera.",
+  "open_gate": "15 degrees, 35/23/30 mm XYZ",
+  "completion_evidence": "One completed of three requested. Second stopped and requested operator after optically unverified placement. Third unattempted."
+}

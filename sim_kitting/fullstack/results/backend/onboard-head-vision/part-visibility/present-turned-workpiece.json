@@ -1,0 +1,331 @@
+[
+  {
+    "seed": 83017,
+    "slot": 11,
+    "target_inspection_states": [
+      {
+        "t": 27.6,
+        "stage": "orient_payload",
+        "true": [
+          0.253,
+          1.674,
+          0.959
+        ],
+        "onstock": [
+          "right_hand_thumb_1_link",
+          "right_hand_thumb_2_link",
+          "right_hand_middle_0_link",
+          "right_hand_middle_1_link",
+          "right_hand_index_1_link"
+        ],
+        "obj_offset": [
+          0.003,
+          0.018,
+          0.048
+        ]
+      },
+      {
+        "t": 30.56,
+        "stage": "present_turned_part",
+        "true": [
+          0.368,
+          1.667,
+          1.066
+        ],
+        "onstock": [
+          "right_hand_thumb_1_link",
+          "right_hand_thumb_2_link",
+          "right_hand_middle_0_link",
+          "right_hand_middle_1_link",
+          "right_hand_index_1_link"
+        ],
+        "obj_offset": [
+          0.006,
+          0.014,
+          0.054
+        ]
+      },
+      {
+        "t": 31.26,
+        "stage": "preinsert",
+        "true": [
+          0.284,
+          1.707,
+          1.038
+        ],
+        "onstock": [
+          "right_hand_thumb_2_link",
+          "right_hand_middle_0_link",
+          "right_hand_middle_1_link"
+        ],
+        "obj_offset": [
+          0.007,
+          0.011,
+          0.055
+        ]
+      },
+      {
+        "t": 32.92,
+        "stage": "insert",
+        "true": [
+          0.336,
+          1.77,
+          0.706
+        ],
+        "onstock": [
+          "right_hand_thumb_2_link",
+          "right_hand_middle_0_link",
+          "right_hand_middle_1_link"
+        ],
+        "obj_offset": [
+          0.006,
+          -0.001,
+          0.054
+        ]
+      },
+      {
+        "t": 36.58,
+        "stage": "lower",
+        "true": [
+          0.32,
+          1.854,
+          0.046
+        ],
+        "onstock": [
+          "right_ankle_roll_link"
+        ],
+        "obj_offset": [
+          -0.086,
+          -0.214,
+          0.665
+        ]
+      },
+      {
+        "t": 44.64,
+        "stage": "placement_unverified_by_camera",
+        "true": [
+          0.346,
+          1.756,
+          0.046
+        ],
+        "onstock": [],
+        "obj_offset": [
+          0.36,
+          0.212,
+          0.66
+        ]
+      }
+    ],
+    "result": "placement_unverified_by_camera",
+    "physical_endpoint": {
+      "mm": 648.78,
+      "deg": 131.13,
+      "part": [
+        0.346,
+        1.756,
+        0.046
+      ],
+      "expected": [
+        0.33,
+        2.06,
+        0.619
+      ],
+      "height": 0.046
+    }
+  },
+  {
+    "seed": 83018,
+    "slot": 11,
+    "target_inspection_states": [
+      {
+        "t": 25.92,
+        "stage": "orient_payload",
+        "true": [
+          0.237,
+          1.648,
+          0.945
+        ],
+        "onstock": [
+          "right_wrist_yaw_link",
+          "right_hand_thumb_2_link",
+          "right_hand_middle_1_link"
+        ],
+        "obj_offset": [
+          0.011,
+          -0.043,
+          0.055
+        ]
+      },
+      {
+        "t": 28.88,
+        "stage": "preinsert",
+        "true": [
+          0.335,
+          1.649,
+          0.994
+        ],
+        "onstock": [
+          "right_hand_thumb_2_link",
+          "right_hand_middle_1_link"
+        ],
+        "obj_offset": [
+          0.011,
+          -0.035,
+          0.06
+        ]
+      },
+      {
+        "t": 30.54,
+        "stage": "insert",
+        "true": [
+          0.38,
+          1.759,
+          0.046
+        ],
+        "onstock": [],
+        "obj_offset": [
+          -0.026,
+          -0.102,
+          0.748
+        ]
+      },
+      {
+        "t": 34.2,
+        "stage": "lower",
+        "true": [
+          0.38,
+          1.759,
+          0.046
+        ],
+        "onstock": [],
+        "obj_offset": [
+          -0.293,
+          -0.104,
+          0.735
+        ]
+      },
+      {
+        "t": 42.26,
+        "stage": "placement_unverified_by_camera",
+        "true": [
+          0.38,
+          1.759,
+          0.046
+        ],
+        "onstock": [],
+        "obj_offset": [
+          0.162,
+          -0.384,
+          0.735
+        ]
+      }
+    ],
+    "result": "placement_unverified_by_camera",
+    "physical_endpoint": {
+      "mm": 649.1,
+      "deg": 179.72,
+      "part": [
+        0.38,
+        1.759,
+        0.046
+      ],
+      "expected": [
+        0.33,
+        2.06,
+        0.619
+      ],
+      "height": 0.046
+    }
+  },
+  {
+    "seed": 83019,
+    "slot": 11,
+    "target_inspection_states": [
+      {
+        "t": 24.54,
+        "stage": "orient_payload",
+        "true": [
+          0.246,
+          1.684,
+          0.937
+        ],
+        "onstock": [
+          "right_hand_thumb_2_link",
+          "right_hand_middle_0_link",
+          "right_hand_middle_1_link",
+          "right_hand_index_1_link"
+        ],
+        "obj_offset": [
+          0.005,
+          -0.003,
+          0.055
+        ]
+      },
+      {
+        "t": 27.5,
+        "stage": "present_turned_part",
+        "true": [
+          0.402,
+          1.644,
+          1.031
+        ],
+        "onstock": [
+          "right_hand_thumb_2_link",
+          "right_hand_middle_1_link",
+          "right_hand_index_1_link"
+        ],
+        "obj_offset": [
+          0.01,
+          -0.006,
+          0.062
+        ]
+      },
+      {
+        "t": 28.68,
+        "stage": "orient_payload",
+        "true": [
+          0.272,
+          1.733,
+          0.952
+        ],
+        "onstock": [],
+        "obj_offset": [
+          0.038,
+          -0.003,
+          0.069
+        ]
+      },
+      {
+        "t": 32.44,
+        "stage": "orientation_unobserved",
+        "true": [
+          0.28,
+          1.747,
+          0.046
+        ],
+        "onstock": [],
+        "obj_offset": [
+          -0.145,
+          0.04,
+          0.934
+        ]
+      }
+    ],
+    "result": "orientation_unobserved",
+    "physical_endpoint": {
+      "mm": 654.71,
+      "deg": 111.36,
+      "part": [
+        0.28,
+        1.747,
+        0.046
+      ],
+      "expected": [
+        0.33,
+        2.06,
+        0.619
+      ],
+      "height": 0.046
+    }
+  }
+]

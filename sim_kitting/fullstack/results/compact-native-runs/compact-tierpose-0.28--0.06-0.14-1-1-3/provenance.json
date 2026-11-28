@@ -1,0 +1,11 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Fixed pilot cart; deployment alternative described in directory label",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "25cb806d2e39fd3e80034c0a97a17551166e6e2eebec9627fc0747375b9ca3f8"
+  }
+}

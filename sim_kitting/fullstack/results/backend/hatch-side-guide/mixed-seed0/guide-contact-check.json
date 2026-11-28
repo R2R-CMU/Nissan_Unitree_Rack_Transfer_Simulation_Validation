@@ -1,0 +1,79 @@
+{
+  "method": "Native MuJoCo collision queries from saved 50 Hz MuJoCo Warp poses. No forces inferred. Minimum distance between guide pieces and both hands, wrists and elbows during insertion, release and withdrawal.",
+  "orders": [
+    {
+      "part": "part_08",
+      "transition_log": [
+        {
+          "t": 25.159,
+          "phase": "preinsert",
+          "guide_contacts": []
+        }
+      ],
+      "minimum_hand_gap_mm": 0.0,
+      "nearest_hand": {
+        "t": 29.519,
+        "phase": "insert",
+        "guide": "target_cell09_dunnage_web_ledge",
+        "hand_body": "right_hand_index_1_link"
+      },
+      "workpiece_gap_mm": 0.0,
+      "nearest_workpiece": {
+        "t": 28.499,
+        "phase": "insert",
+        "geom": "part_08_end_web",
+        "guide": "target_cell09_dunnage_web_ledge"
+      }
+    },
+    {
+      "part": "part_09",
+      "transition_log": [
+        {
+          "t": 75.405,
+          "phase": "preinsert",
+          "guide_contacts": []
+        },
+        {
+          "t": 80.242,
+          "phase": "insert",
+          "guide_contacts": [
+            "target_cell09_dunnage_web_ledge"
+          ]
+        },
+        {
+          "t": 80.302,
+          "phase": "insert",
+          "guide_contacts": []
+        }
+      ],
+      "minimum_hand_gap_mm": 45.83,
+      "nearest_hand": {
+        "t": 81.202,
+        "phase": "lower",
+        "guide": "target_cell09_dunnage_web_ledge",
+        "hand_body": "right_hand_thumb_2_link"
+      },
+      "workpiece_gap_mm": -1.12,
+      "nearest_workpiece": {
+        "t": 80.282,
+        "phase": "insert",
+        "geom": "part_09_grasp_face",
+        "guide": "target_cell09_dunnage_web_ledge"
+      }
+    },
+    {
+      "part": "part_07",
+      "transition_log": [
+        {
+          "t": 113.464,
+          "phase": "dropped",
+          "guide_contacts": []
+        }
+      ],
+      "minimum_hand_gap_mm": null,
+      "nearest_hand": null,
+      "workpiece_gap_mm": null,
+      "nearest_workpiece": null
+    }
+  ]
+}

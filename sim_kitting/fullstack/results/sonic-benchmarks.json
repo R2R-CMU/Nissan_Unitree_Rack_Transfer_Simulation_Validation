@@ -1,0 +1,320 @@
+{
+  "physics": "MuJoCo Warp 3.5.0 / NVIDIA RTX 5090",
+  "gait": "Official NVIDIA GEAR-SONIC planner, encoder, decoder",
+  "navigation": "Surveyed map and AprilTag RGB fixes with IMU and foot odometry",
+  "pre_revision": {
+    "attempts": 5,
+    "distinct_inputs": 4,
+    "verified_placements": 2,
+    "placed_with_no_robot_rack_contact": 0,
+    "part_hit_floor": 2,
+    "detected_robot_rack_contact": 3,
+    "maximum_measured_gpu_point_normal_n": 559.058349609375,
+    "terminal_phases": {
+      "finished": 2,
+      "dropped": 2,
+      "load_observation_missing": 1
+    },
+    "jobs": [
+      {
+        "evidence": "results/sonic-warp/summary.json",
+        "part": "air_duct",
+        "seed": 0,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": true,
+        "cleared_both_openings": true,
+        "status": "complete",
+        "final_phase": "finished",
+        "sim_seconds": 51.655,
+        "final_position_error_mm": 24.408091060690584,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": null,
+        "actual_final_device_contacts": null,
+        "loaded_displacement_m": 2.0008902197163136,
+        "tag_fixes": 307
+      },
+      {
+        "evidence": "results/development/early-operator-order.json",
+        "part": "air_duct",
+        "seed": 0,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "dropped",
+        "sim_seconds": 37.003,
+        "final_position_error_mm": 964.8359963107547,
+        "part_hit_floor": true,
+        "robot_touched_rack": false,
+        "gpu_peak_robot_rack_normal_n": 0.0,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": true
+        },
+        "loaded_displacement_m": 1.9473472481052907,
+        "tag_fixes": 197
+      },
+      {
+        "evidence": "results/sonic-replication/a-pillar-seed1.json",
+        "part": "a_pillar_trim",
+        "seed": 1,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "dropped",
+        "sim_seconds": 45.538,
+        "final_position_error_mm": 1324.2365075783732,
+        "part_hit_floor": true,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 32.82741928100586,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": true
+        },
+        "loaded_displacement_m": 1.9927031738916219,
+        "tag_fixes": 285
+      },
+      {
+        "evidence": "results/sonic-replication/air-cross-slot-seed3.json",
+        "part": "air_duct",
+        "seed": 3,
+        "source_slot": 0,
+        "target_slot": 2,
+        "placed": true,
+        "cleared_both_openings": true,
+        "status": "complete",
+        "final_phase": "finished",
+        "sim_seconds": 53.154,
+        "final_position_error_mm": 24.29229427607916,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 559.058349609375,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": true,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 2.6131686181829146,
+        "tag_fixes": 306
+      },
+      {
+        "evidence": "results/sonic-replication/sill-seed2.json",
+        "part": "sill_trim",
+        "seed": 2,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "load_observation_missing",
+        "sim_seconds": 43.579,
+        "final_position_error_mm": 2021.6880086830256,
+        "part_hit_floor": false,
+        "robot_touched_rack": false,
+        "gpu_peak_robot_rack_normal_n": 0.0,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 0.0515037549618285,
+        "tag_fixes": 280
+      }
+    ]
+  },
+  "frozen_physics_sha256": "724bf57e256dd2621b78a6ec67554e6422e71f5ec1f8c8ab9d840131e4e712b0",
+  "revised_grip": {
+    "attempts": 6,
+    "distinct_inputs": 6,
+    "verified_placements": 1,
+    "placed_with_no_robot_rack_contact": 0,
+    "part_hit_floor": 1,
+    "detected_robot_rack_contact": 5,
+    "maximum_measured_gpu_point_normal_n": 518.6506958007812,
+    "terminal_phases": {
+      "localization_lost": 1,
+      "dropped": 1,
+      "finished": 2,
+      "no_pinch": 2
+    },
+    "jobs": [
+      {
+        "evidence": "results/sonic-frozen/air0.json",
+        "part": "air_duct",
+        "seed": 0,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "operator_required",
+        "final_phase": "localization_lost",
+        "sim_seconds": 20.201,
+        "final_position_error_mm": 1927.220265099125,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 151.95155334472656,
+        "actual_final_device_contacts": {
+          "pads": [
+            "pad_middle",
+            "pad_thumb"
+          ],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 0.05777051126766527,
+        "tag_fixes": 92
+      },
+      {
+        "evidence": "results/sonic-frozen/air3.json",
+        "part": "air_duct",
+        "seed": 3,
+        "source_slot": 0,
+        "target_slot": 2,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "dropped",
+        "sim_seconds": 45.078,
+        "final_position_error_mm": 2291.4945373034907,
+        "part_hit_floor": true,
+        "robot_touched_rack": false,
+        "gpu_peak_robot_rack_normal_n": 0.0,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": true
+        },
+        "loaded_displacement_m": 2.605305573444145,
+        "tag_fixes": 275
+      },
+      {
+        "evidence": "results/sonic-frozen/pillar1.json",
+        "part": "a_pillar_trim",
+        "seed": 1,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "complete",
+        "final_phase": "finished",
+        "sim_seconds": 48.716,
+        "final_position_error_mm": 66.34616111587977,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 518.6506958007812,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": true,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 1.992672894732076,
+        "tag_fixes": 284
+      },
+      {
+        "evidence": "results/sonic-frozen/pillar4.json",
+        "part": "a_pillar_trim",
+        "seed": 4,
+        "source_slot": 2,
+        "target_slot": 0,
+        "placed": true,
+        "cleared_both_openings": true,
+        "status": "complete",
+        "final_phase": "finished",
+        "sim_seconds": 44.239,
+        "final_position_error_mm": 20.703962289169937,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 22.956920623779297,
+        "actual_final_device_contacts": {
+          "pads": [],
+          "destination_support": true,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 1.3708360387799092,
+        "tag_fixes": 261
+      },
+      {
+        "evidence": "results/sonic-frozen/sill2.json",
+        "part": "sill_trim",
+        "seed": 2,
+        "source_slot": 1,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "no_pinch",
+        "sim_seconds": 13.379,
+        "final_position_error_mm": 2013.7108204095462,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 480.2398986816406,
+        "actual_final_device_contacts": {
+          "pads": [
+            "pad_thumb"
+          ],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 0.0,
+        "tag_fixes": 70
+      },
+      {
+        "evidence": "results/sonic-frozen/sill5.json",
+        "part": "sill_trim",
+        "seed": 5,
+        "source_slot": 0,
+        "target_slot": 1,
+        "placed": false,
+        "cleared_both_openings": false,
+        "status": "failed",
+        "final_phase": "no_pinch",
+        "sim_seconds": 14.879,
+        "final_position_error_mm": 2275.3579232378793,
+        "part_hit_floor": false,
+        "robot_touched_rack": true,
+        "gpu_peak_robot_rack_normal_n": 11.041451454162598,
+        "actual_final_device_contacts": {
+          "pads": [
+            "pad_thumb"
+          ],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "loaded_displacement_m": 0.0,
+        "tag_fixes": 76
+      }
+    ]
+  },
+  "frozen_cohort_definition": "Distinct seeds 0 to 5; 2 jobs per part type. Original marker arrangement. Same six conditions do not establish per-type reliability.",
+  "force_sampling": "The direct device audit samples individual elliptic contact constraint normal forces every 20 ms. It can miss briefer peaks. A controller-reported finished job must independently satisfy placement and clearance.",
+  "hybrid_development": {
+    "evidence": "results/comparisons/hybrid-air0.json",
+    "part": "air_duct",
+    "seed": 0,
+    "source_slot": 1,
+    "target_slot": 1,
+    "placed": true,
+    "cleared_both_openings": true,
+    "status": "complete",
+    "final_phase": "finished",
+    "sim_seconds": 40.061,
+    "final_position_error_mm": 22.287527990938564,
+    "part_hit_floor": false,
+    "robot_touched_rack": true,
+    "gpu_peak_robot_rack_normal_n": 326.9186706542969,
+    "actual_final_device_contacts": {
+      "pads": [],
+      "destination_support": true,
+      "floor_contact": false
+    },
+    "loaded_displacement_m": 2.441059434918645,
+    "tag_fixes": 236
+  }
+}

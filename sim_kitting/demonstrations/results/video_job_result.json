@@ -1,0 +1,172 @@
+{
+  "workcell": "industrial",
+  "scope": "Video specifies the order and rack slots. The fixed robot skill supplies the arm and hand motion.",
+  "synthetic_fixture": {
+    "slot_color_cases": 27,
+    "correctly_decoded": 27,
+    "partial_transfer_rejected": true,
+    "destination_counterfactual": [
+      {
+        "video_sha256": "1686e8cfbdfd0f3d227932da1b3f2d2ec7b8b684416772deae4aaa50d5b48add",
+        "part_type": "air_duct",
+        "source_slot": 1,
+        "target_slot": 0,
+        "seed": 715,
+        "status": "completed",
+        "lift_observed": true,
+        "released": true,
+        "destination_xyz_m": [
+          0.36,
+          1.71,
+          0.92
+        ],
+        "part_xyz_m": [
+          0.37676884530003846,
+          1.7127194430193637,
+          0.9199711319617261
+        ],
+        "error_mm": 16.99,
+        "cycle_seconds": 27.212,
+        "passed": true
+      },
+      {
+        "video_sha256": "bc282b7933692ffab3c156a0aed80c731b8d5de8bfdfb7e9f6ab8548d20a150b",
+        "part_type": "air_duct",
+        "source_slot": 1,
+        "target_slot": 2,
+        "seed": 715,
+        "status": "completed",
+        "lift_observed": true,
+        "released": true,
+        "destination_xyz_m": [
+          0.36,
+          2.33,
+          0.92
+        ],
+        "part_xyz_m": [
+          0.37655519246554026,
+          2.3328618633512654,
+          0.9199711319617262
+        ],
+        "error_mm": 16.8,
+        "cycle_seconds": 27.212,
+        "passed": true
+      }
+    ],
+    "final_separation_m": 0.6201,
+    "three_move_recipe_individual_replays": [
+      {
+        "part_type": "air_duct",
+        "source_slot": 1,
+        "target_slot": 2,
+        "seed": 900,
+        "status": "completed",
+        "lift_observed": true,
+        "released": true,
+        "destination_xyz_m": [
+          0.36,
+          2.33,
+          0.92
+        ],
+        "part_xyz_m": [
+          0.3765790785779291,
+          2.3329391591824273,
+          0.9199711319617262
+        ],
+        "error_mm": 16.84,
+        "cycle_seconds": 27.212,
+        "passed": true
+      },
+      {
+        "part_type": "a_pillar_trim",
+        "source_slot": 0,
+        "target_slot": 1,
+        "seed": 901,
+        "status": "completed",
+        "lift_observed": true,
+        "released": true,
+        "destination_xyz_m": [
+          0.36,
+          2.02,
+          0.919
+        ],
+        "part_xyz_m": [
+          0.3746543401340993,
+          2.022050652688618,
+          0.9189726777382251
+        ],
+        "error_mm": 14.8,
+        "cycle_seconds": 27.212,
+        "passed": true
+      },
+      {
+        "part_type": "sill_trim",
+        "source_slot": 2,
+        "target_slot": 0,
+        "seed": 902,
+        "status": "completed",
+        "lift_observed": true,
+        "released": true,
+        "destination_xyz_m": [
+          0.36,
+          1.71,
+          0.917
+        ],
+        "part_xyz_m": [
+          0.37713197494386913,
+          1.7132916999646743,
+          0.9169709739878772
+        ],
+        "error_mm": 17.45,
+        "cycle_seconds": 28.052,
+        "passed": true
+      }
+    ]
+  },
+  "learned_motion_training_episodes": 0,
+  "teleoperation_episodes": 0,
+  "human_tabletop": {
+    "calibration": "Manually defined zones and red object color for this clip",
+    "source": "100 Days of Hands, puzzle_6OGe2Zfy6Jk_122_132.mp4. A person handles and sets down a red toy piece.",
+    "mapping": "Upper and lower table regions map to the middle source and target slots. The red object stands in for the A-pillar trim.",
+    "provenance": {
+      "source_kind": "human_tabletop",
+      "method": "fixed-camera color marker and calibrated rack zones",
+      "calibration_sha256": "0c8c1baff46a8060ba685215f408cc95dfa006d9d570d2802c6412223ace7ac9",
+      "episodes": 1,
+      "clips": [
+        {
+          "file": "puzzle_6OGe2Zfy6Jk_122_132.mp4",
+          "sha256": "ac81a8a2b1485fed194fbe9bd6dd3c51ef89b2cfefc6155f8873e997fac43cd7",
+          "frames": 300,
+          "fps": 29.97,
+          "duration_s": 10.01,
+          "visible_frames": 272,
+          "frames_between_slots": 118
+        }
+      ]
+    },
+    "physical_replay": {
+      "part_type": "a_pillar_trim",
+      "source_slot": 1,
+      "target_slot": 1,
+      "seed": 636,
+      "status": "completed",
+      "lift_observed": true,
+      "released": true,
+      "destination_xyz_m": [
+        0.36,
+        2.02,
+        0.919
+      ],
+      "part_xyz_m": [
+        0.37461738972867437,
+        2.0221279053335315,
+        0.9189726777382251
+      ],
+      "error_mm": 14.77,
+      "cycle_seconds": 27.212,
+      "passed": true
+    }
+  }
+}

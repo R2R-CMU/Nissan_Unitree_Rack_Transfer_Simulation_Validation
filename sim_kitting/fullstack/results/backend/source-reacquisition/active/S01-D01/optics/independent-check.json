@@ -1,0 +1,20 @@
+{
+  "source": 1,
+  "target": 1,
+  "family": "back_door_finisher",
+  "camera": "grasp_face_depth",
+  "received_t": 3.92,
+  "pose_sample_t": 3.919963836669922,
+  "active_search": true,
+  "first_miss_t": 3.34,
+  "marker_pixels_reported": 137,
+  "source_fix_error_mm": 1.2,
+  "source_fix_angle_error_deg": 0.4,
+  "fitted_image_point_px": [
+    402,
+    44
+  ],
+  "wrist_travel_world_mm": 99.2,
+  "wrist_travel_relative_to_pelvis_mm": 122.0,
+  "method": "Fit preserved 8-bit RGB and millimetre-quantized depth at the nearest recorded robot pose. Only after fitting, compare the measured pose with the corresponding free part in that simulation state; body truth never drives the scan."
+}

@@ -1,0 +1,176 @@
+{
+  "scope": "Paired branch comparison from the same physically held hatch at 24.179s in hatch-turn-m-83017-head-rgbd-s09; includes preinsertion and first 7.2s only.",
+  "conditioning": "All archived sensor-bus actions matched exactly before branching. Robot camera, encoders and IMU drive all subsequent controls; physical truth used only for scoring.",
+  "trajectory_sha256": "a4fd282efa3ea3bd70b3c9de4f0b1587188c19c14fdc88bc4fb880e1bd8772f7",
+  "robot_bus_sha256": "72ffac59d2890f0be151a3956a084d5ca48af96c4d1e72f0b33c77fd4c5e5871",
+  "rows": [
+    {
+      "backend": "native",
+      "control": "M",
+      "prebranch_motor_max_delta": 0.0,
+      "offsets_s": {
+        "0.0": {
+          "phase": "preinsert",
+          "target_error_mm": 383.64,
+          "target_rotation_deg": 8.47,
+          "grasp_slip_deg": 0.02,
+          "number_finger_links": 4
+        },
+        "0.9": {
+          "phase": "preinsert",
+          "target_error_mm": 226.97,
+          "target_rotation_deg": 69.46,
+          "grasp_slip_deg": 2.05,
+          "number_finger_links": 5
+        },
+        "1.6": {
+          "phase": "preinsert",
+          "target_error_mm": 249.85,
+          "target_rotation_deg": 78.28,
+          "grasp_slip_deg": 1.95,
+          "number_finger_links": 5
+        },
+        "3.4": {
+          "phase": "insert",
+          "target_error_mm": 133.32,
+          "target_rotation_deg": 82.61,
+          "grasp_slip_deg": 16.37,
+          "number_finger_links": 3
+        },
+        "7.2": {
+          "phase": "insert",
+          "target_error_mm": 178.99,
+          "target_rotation_deg": 135.7,
+          "grasp_slip_deg": 77.27,
+          "number_finger_links": 3
+        }
+      }
+    },
+    {
+      "backend": "native",
+      "control": "Q",
+      "prebranch_motor_max_delta": 0.0,
+      "offsets_s": {
+        "0.0": {
+          "phase": "preinsert",
+          "target_error_mm": 383.64,
+          "target_rotation_deg": 8.47,
+          "grasp_slip_deg": 0.02,
+          "number_finger_links": 4
+        },
+        "0.9": {
+          "phase": "preinsert",
+          "target_error_mm": 289.07,
+          "target_rotation_deg": 12.65,
+          "grasp_slip_deg": 1.52,
+          "number_finger_links": 4
+        },
+        "1.6": {
+          "phase": "preinsert",
+          "target_error_mm": 311.53,
+          "target_rotation_deg": 2.11,
+          "grasp_slip_deg": 0.48,
+          "number_finger_links": 4
+        },
+        "3.4": {
+          "phase": "insert",
+          "target_error_mm": 155.64,
+          "target_rotation_deg": 1.4,
+          "grasp_slip_deg": 1.54,
+          "number_finger_links": 4
+        },
+        "7.2": {
+          "phase": "insert",
+          "target_error_mm": 162.49,
+          "target_rotation_deg": 9.07,
+          "grasp_slip_deg": 2.9,
+          "number_finger_links": 4
+        }
+      }
+    },
+    {
+      "backend": "warp",
+      "control": "M",
+      "prebranch_motor_max_delta": 0.0,
+      "offsets_s": {
+        "0.0": {
+          "phase": "preinsert",
+          "target_error_mm": 383.64,
+          "target_rotation_deg": 8.47,
+          "grasp_slip_deg": 0.02,
+          "number_finger_links": 4
+        },
+        "0.9": {
+          "phase": "preinsert",
+          "target_error_mm": 228.12,
+          "target_rotation_deg": 68.71,
+          "grasp_slip_deg": 1.94,
+          "number_finger_links": 5
+        },
+        "1.6": {
+          "phase": "preinsert",
+          "target_error_mm": 249.83,
+          "target_rotation_deg": 78.2,
+          "grasp_slip_deg": 1.84,
+          "number_finger_links": 5
+        },
+        "3.4": {
+          "phase": "insert",
+          "target_error_mm": 140.29,
+          "target_rotation_deg": 84.11,
+          "grasp_slip_deg": 13.31,
+          "number_finger_links": 4
+        },
+        "7.2": {
+          "phase": "insert",
+          "target_error_mm": 158.01,
+          "target_rotation_deg": 117.43,
+          "grasp_slip_deg": 62.33,
+          "number_finger_links": 3
+        }
+      }
+    },
+    {
+      "backend": "warp",
+      "control": "Q",
+      "prebranch_motor_max_delta": 0.0,
+      "offsets_s": {
+        "0.0": {
+          "phase": "preinsert",
+          "target_error_mm": 383.64,
+          "target_rotation_deg": 8.47,
+          "grasp_slip_deg": 0.02,
+          "number_finger_links": 4
+        },
+        "0.9": {
+          "phase": "preinsert",
+          "target_error_mm": 279.9,
+          "target_rotation_deg": 16.59,
+          "grasp_slip_deg": 1.62,
+          "number_finger_links": 4
+        },
+        "1.6": {
+          "phase": "preinsert",
+          "target_error_mm": 312.69,
+          "target_rotation_deg": 2.09,
+          "grasp_slip_deg": 0.71,
+          "number_finger_links": 4
+        },
+        "3.4": {
+          "phase": "insert",
+          "target_error_mm": 144.17,
+          "target_rotation_deg": 2.18,
+          "grasp_slip_deg": 1.23,
+          "number_finger_links": 4
+        },
+        "7.2": {
+          "phase": "insert",
+          "target_error_mm": 164.48,
+          "target_rotation_deg": 10.06,
+          "grasp_slip_deg": 2.79,
+          "number_finger_links": 3
+        }
+      }
+    }
+  ]
+}

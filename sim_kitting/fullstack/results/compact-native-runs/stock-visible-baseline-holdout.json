@@ -1,0 +1,157 @@
+{
+  "controller": "calibrated right-hand posture, fixed code; baseline without wrist placement correction",
+  "rendered_fiducial_camera_includes_stock": true,
+  "constraints": "Stops on the first failed transfer. Different counts install different fixture sets in this experiment.",
+  "runs": [
+    {
+      "seed": 50,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 76.52,
+      "final_upright": 1
+    },
+    {
+      "seed": 51,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 77.38,
+      "final_upright": 1
+    },
+    {
+      "seed": 52,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "orientation_not_reached",
+      "dropped": 0,
+      "simulated_s": 75.58,
+      "final_upright": 1
+    },
+    {
+      "seed": 53,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "finished",
+      "dropped": 0,
+      "simulated_s": 80.56,
+      "final_upright": 1
+    },
+    {
+      "seed": 54,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "orientation_not_reached",
+      "dropped": 0,
+      "simulated_s": 75.92,
+      "final_upright": 1
+    },
+    {
+      "seed": 55,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "finished",
+      "dropped": 0,
+      "simulated_s": 79.9,
+      "final_upright": 1
+    },
+    {
+      "seed": 56,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "finished",
+      "dropped": 0,
+      "simulated_s": 82.48,
+      "final_upright": 1
+    },
+    {
+      "seed": 57,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 78.16,
+      "final_upright": 1
+    },
+    {
+      "seed": 58,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "finished",
+      "dropped": 0,
+      "simulated_s": 79.98,
+      "final_upright": 1
+    },
+    {
+      "seed": 59,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "orientation_not_reached",
+      "dropped": 0,
+      "simulated_s": 75.92,
+      "final_upright": 1
+    },
+    {
+      "seed": 60,
+      "orders": 3,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "finished",
+      "dropped": 0,
+      "simulated_s": 82.92,
+      "final_upright": 1
+    },
+    {
+      "seed": 61,
+      "orders": 3,
+      "attempted": 1,
+      "placed": 0,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 32.5,
+      "final_upright": 0
+    },
+    {
+      "seed": 62,
+      "orders": 15,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 76.52,
+      "final_upright": 1
+    },
+    {
+      "seed": 63,
+      "orders": 15,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "dropped",
+      "dropped": 1,
+      "simulated_s": 76.48,
+      "final_upright": 1
+    },
+    {
+      "seed": 64,
+      "orders": 15,
+      "attempted": 2,
+      "placed": 1,
+      "final_phase": "orientation_not_reached",
+      "dropped": 0,
+      "simulated_s": 75.6,
+      "final_upright": 1
+    }
+  ]
+}

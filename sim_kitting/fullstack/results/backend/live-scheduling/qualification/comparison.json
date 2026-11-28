@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-28",
+  "layout": "Same 30-cell pilot fixture and 15-piece stock. S08\u2192D08 LH upper B-pillar, seed 0. CUDA physics and camera-based AprilTag navigation, CPU SONIC + Unitree inference, right-hand code policy. No spectator renderer attached for this CLI qualification.",
+  "rate_hz": 250,
+  "command": "python -m sim_kitting.fullstack.warp_batch --layout compact --units-per-family 5 --arm-body-contact --physics-profile sleep-250hz --device cuda:0 --device-torques --gait sonic-aisle --fixtures pilot --orders 7:7 --seed 0 --pillar-clearance --yield-to-station --solver-capacity <compact-15|full> --out <new-directory>",
+  "same_scene_sha256": "0aeb601c13969f54bf8a17c7c1020cc480a797a23f1f1336992e35419cd7d2be",
+  "results": {
+    "compact-15": {
+      "accepted_transfers": 1,
+      "requested_transfers": 1,
+      "clean_transfer": true,
+      "placement_error_mm": 13.884,
+      "orientation_error_deg": 1.261,
+      "settled_speed_m_s": 0.0,
+      "drop": false,
+      "contacts_peak": 306,
+      "constraints_peak": 1236,
+      "physical_steps": 8840,
+      "physics_dt_s": 0.004,
+      "sim_seconds": 35.36,
+      "warm_loop_wall_s": 37.25227213300241,
+      "warm_loop_real_time_factor": 0.9491975104449368,
+      "wall_with_setup_s": 43.165,
+      "sonic_planner_calls": 8,
+      "sonic_tracker_calls": 167,
+      "optical_fixes": 223,
+      "solver_capacity": {
+        "profile": "compact-15",
+        "contact_rows": 384,
+        "constraint_rows": 1536,
+        "overflow_flags": 0
+      },
+      "raw_summary": "S08-seed0-compact-15/summary.json"
+    },
+    "full": {
+      "accepted_transfers": 1,
+      "requested_transfers": 1,
+      "clean_transfer": true,
+      "placement_error_mm": 6.214,
+      "orientation_error_deg": 1.646,
+      "settled_speed_m_s": 0.0,
+      "drop": false,
+      "contacts_peak": 306,
+      "constraints_peak": 1236,
+      "physical_steps": 8980,
+      "physics_dt_s": 0.004,
+      "sim_seconds": 35.92,
+      "warm_loop_wall_s": 37.034365749001154,
+      "warm_loop_real_time_factor": 0.9699097473830827,
+      "wall_with_setup_s": 43.066,
+      "sonic_planner_calls": 9,
+      "sonic_tracker_calls": 207,
+      "optical_fixes": 230,
+      "solver_capacity": {
+        "profile": "full",
+        "contact_rows": 720,
+        "constraint_rows": 1920,
+        "overflow_flags": null
+      },
+      "raw_summary": "S08-seed0-full/summary.json"
+    }
+  },
+  "physical_exhaustion_test": "capacity-guard.json",
+  "api_checks": [
+    "Omitted selects full",
+    "Explicit compact CUDA order accepted",
+    "Native engine rejected",
+    "Legacy layout rejected",
+    "Unknown choice rejected"
+  ]
+}

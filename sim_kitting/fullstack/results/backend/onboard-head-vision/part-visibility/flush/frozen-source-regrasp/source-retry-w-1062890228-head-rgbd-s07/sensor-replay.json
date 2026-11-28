@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "ticks": 2131,
+  "checked_exposures": 375,
+  "max_command_delta": 0.0,
+  "terminal_phase": "placement_unverified_by_camera",
+  "seconds": 42.60269546508789,
+  "robot_bus_sha256": "3a77ae67ebc609066d35f2e5b988120f6b59733bac2e7f43c21eab133334211f",
+  "replay_inputs": [
+    "robot calibration",
+    "work order",
+    "joint encoders",
+    "gyro",
+    "accelerometer",
+    "timestamped camera frames"
+  ],
+  "policy_class": "ShelfRetryPolicy",
+  "vision_class": "FlushSerialVision",
+  "replay_adapter_sha256": "aacf6b738ab981652bf7c9f64550a1d5dbfda07dd7a94b01bb264aabeb3fdaa2"
+}

@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "measured_date": "2026-11-28",
+  "scope": "Locomotion network inference alone, one robot and one request at a time. No physics, rendering, image processing, kinematics, navigation, code-as-policy manipulation or model loading in these latency numbers.",
+  "sample_source": "S09 to D09 compact-rack simulation, seed 0. Pre-recorded observations and recurrent states consumed identically by both providers. 7 distinct planner inputs, 36 paired tracker samples, 70 gait samples.",
+  "unit": "Milliseconds per warm host-input/host-output invocation. The tracker row is an actual serial encoder plus decoder pair. CUDA times include host-device transfers.",
+  "runtime": {
+    "sonic_tracker_hz_during_aisle_walk": 50,
+    "planner_replan_seconds_during_aisle_walk": 0.46,
+    "planner_also_runs_if_mode_changes": true,
+    "manipulation": "prewritten code-as-policy, no learned model inference or per-call tokens in manipulation"
+  },
+  "live_cpu_onnx": {
+    "device": "Intel(R) Core(TM) i9-14900K",
+    "provider": "CPUExecutionProvider",
+    "onnxruntime": "1.32.0",
+    "models": {
+      "unitree": {
+        "n": 350,
+        "representative_inputs": 70,
+        "p50_ms": 0.044,
+        "p95_ms": 0.0496,
+        "p99_ms": 0.0517
+      },
+      "encoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 2.2629,
+        "p95_ms": 4.0493,
+        "p99_ms": 4.2298
+      },
+      "decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 1.0518,
+        "p95_ms": 2.5595,
+        "p99_ms": 2.7166
+      },
+      "planner": {
+        "n": 70,
+        "representative_inputs": 7,
+        "p50_ms": 51.2705,
+        "p95_ms": 57.8998,
+        "p99_ms": 63.6619
+      },
+      "tracker_encoder_decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 5.434,
+        "p95_ms": 6.1142,
+        "p99_ms": 6.6923
+      }
+    },
+    "raw": "inference/cpu-live.json"
+  },
+  "live_cpu_unitree_numpy": {
+    "device": "Intel(R) Core(TM) i9-14900K",
+    "provider": "NumPy float32, CPU",
+    "numpy": "2.5.5",
+    "n": 350,
+    "representative_inputs": 70,
+    "p50_ms": 0.129,
+    "p95_ms": 0.1405,
+    "p99_ms": 0.145,
+    "raw": "inference/unitree-live-numpy.json"
+  },
+  "matched_cpu_onnx": {
+    "device": "Intel(R) Core(TM) i9-14900K",
+    "provider": "CPUExecutionProvider",
+    "onnxruntime": "1.26.0",
+    "models": {
+      "unitree": {
+        "n": 350,
+        "representative_inputs": 70,
+        "p50_ms": 0.0151,
+        "p95_ms": 0.017,
+        "p99_ms": 0.0193
+      },
+      "encoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 1.1761,
+        "p95_ms": 1.6847,
+        "p99_ms": 1.927
+      },
+      "decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 0.8399,
+        "p95_ms": 1.052,
+        "p99_ms": 1.1735
+      },
+      "planner": {
+        "n": 70,
+        "representative_inputs": 7,
+        "p50_ms": 52.0495,
+        "p95_ms": 66.9709,
+        "p99_ms": 67.3433
+      },
+      "tracker_encoder_decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 3.1934,
+        "p95_ms": 3.732,
+        "p99_ms": 3.9988
+      }
+    },
+    "raw": "inference/cpu-matched.json"
+  },
+  "unitree_onnx": "Numerically checked export of the live NumPy recurrent gait. Live station still runs the NumPy implementation.",
+  "jetson_orin_agx": {
+    "measured": false,
+    "latency_ms": null
+  },
+  "matched_rtx5090_onnx": {
+    "device": "NVIDIA GeForce RTX 5090",
+    "provider": "CUDAExecutionProvider",
+    "onnxruntime": "1.26.0",
+    "models": {
+      "unitree": {
+        "n": 350,
+        "representative_inputs": 70,
+        "p50_ms": 9.0594,
+        "p95_ms": 11.9425,
+        "p99_ms": 12.7612
+      },
+      "encoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 30.0514,
+        "p95_ms": 34.1405,
+        "p99_ms": 35.2661
+      },
+      "decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 25.3447,
+        "p95_ms": 32.0195,
+        "p99_ms": 34.1478
+      },
+      "planner": {
+        "n": 70,
+        "representative_inputs": 7,
+        "p50_ms": 334.8261,
+        "p95_ms": 380.079,
+        "p99_ms": 386.3993
+      },
+      "tracker_encoder_decoder": {
+        "n": 350,
+        "representative_inputs": 36,
+        "p50_ms": 44.5828,
+        "p95_ms": 59.704,
+        "p99_ms": 61.9042
+      }
+    },
+    "raw": "inference/gpu-matched.json",
+    "deployed_in_station": false,
+    "use_tf32": false,
+    "concurrent_gpu_load": {
+      "samples": 12,
+      "total_compute_processes_range": [
+        16,
+        16
+      ],
+      "gpu_utilization_percent_range": [
+        98,
+        98
+      ],
+      "source": "inference/gpu-load.json"
+    }
+  }
+}

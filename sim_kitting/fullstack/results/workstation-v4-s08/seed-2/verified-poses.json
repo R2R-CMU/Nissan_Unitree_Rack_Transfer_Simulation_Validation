@@ -1,0 +1,51 @@
+{
+  "source": "summary.json",
+  "goal_roll_deg": -90,
+  "note": "Angles are computed from the free part relative to the assembly cart. Release requires separation from every modeled digit and wrist-yaw palm surface on both hands. Final checks use the design gates of 20 degrees orientation error and 15 degrees tilt from upright.",
+  "accepted": 0,
+  "retained_accepted_at_last_frame": 0,
+  "orders_requested": 1,
+  "orders": [
+    {
+      "order": 1,
+      "unit": "part_08",
+      "family": "lh_upper_b_pillar",
+      "zero_based_slot": 7,
+      "controller_success": false,
+      "position_error_mm": 844.82,
+      "first_clear_of_all_digits_and_both_palms": {
+        "time_s": 32.49861145019531,
+        "phase": "open",
+        "measured_roll_deg": -97.61950276150446,
+        "angular_error_deg": 25.81720942466104,
+        "edge_tilt_deg": 6.926738222168118,
+        "target_shelf_contact": false,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "end_of_this_order": {
+        "time_s": 33.278926849365234,
+        "phase": "dropped",
+        "measured_roll_deg": 64.43085601338167,
+        "angular_error_deg": 169.40572642190534,
+        "edge_tilt_deg": 13.956535234722951,
+        "target_shelf_contact": false,
+        "target_pocket_support": false,
+        "any_hand_surface_contact": false
+      },
+      "end_of_recording": {
+        "time_s": 33.278926849365234,
+        "phase": "dropped",
+        "measured_roll_deg": 64.43085601338167,
+        "angular_error_deg": 169.40572642190534,
+        "edge_tilt_deg": 13.956535234722951,
+        "target_shelf_contact": false,
+        "target_pocket_support": false,
+        "any_hand_surface_contact": false
+      },
+      "retained_accepted_at_last_frame": false,
+      "settled_orientation_and_physical_release": false,
+      "accepted_position_release_and_orientation": false
+    }
+  ]
+}

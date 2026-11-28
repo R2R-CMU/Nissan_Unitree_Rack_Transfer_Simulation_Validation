@@ -1,0 +1,19 @@
+{
+  "controller": "Two-stage finger withdrawal, MuJoCo Warp, SONIC in aisle",
+  "case": "S08 to D08, seed 0",
+  "run": "8bd3b5f6fd834bb498be07faaea57306",
+  "shared_pause_resume": true,
+  "duplicate_start_rejected": true,
+  "simulation_seconds": 35.52,
+  "active_wall_seconds": 41.81,
+  "accepted": true,
+  "final_pocket": {
+    "unit": "part_08",
+    "cell": 7,
+    "orientation_error_deg": 3.96,
+    "edge_tilt_deg": 0.003,
+    "sole_occupant": true,
+    "upright": true
+  },
+  "initial_pose_cases": "See ../../workstation-v4-clearance/cohort.json"
+}

@@ -1,0 +1,108 @@
+{
+  "slug": "station-e5b3ff16e7934d4988debb6a5c0ada07",
+  "sim": 40.322,
+  "wall": 48.966,
+  "speed": 0.823,
+  "outcome": [
+    {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 40.322,
+      "stop": "placed",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.003647786915654317,
+          -0.003106262334131039
+        ],
+        "yaw_deg": 7.772787018882141,
+        "xyz_m": [
+          0.35635221308434567,
+          -0.003106262334131039,
+          0.921
+        ]
+      },
+      "position_error_mm": 18.36,
+      "angular_error_deg": 6.6,
+      "rest_speed_m_s": 0.00027,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1104,
+      "unsupported_descent_m": 0
+    }
+  ],
+  "sensor_counts": {
+    "head": 316
+  },
+  "timing": {
+    "median": 1.408,
+    "p95": 8.759,
+    "samples": 2017
+  },
+  "decoded": {
+    "wide": {
+      "frames": 10,
+      "seconds": 0.36019999980926515,
+      "decoded_fps": 24.98611883610695,
+      "unique_pose_frames": 10,
+      "median_server_age_ms": 29.2,
+      "sim_start": 1.6399930715560913,
+      "sim_end": 2.199985980987549
+    },
+    "robot": {
+      "frames": 10,
+      "seconds": 0.40469999980926513,
+      "decoded_fps": 22.238695340355065,
+      "unique_pose_frames": 10,
+      "median_server_age_ms": 49,
+      "sim_start": 2.3199844360351562,
+      "sim_end": 2.879977226257324
+    },
+    "source": {
+      "frames": 10,
+      "seconds": 0.388,
+      "decoded_fps": 23.195876288659793,
+      "unique_pose_frames": 10,
+      "median_server_age_ms": 54.4,
+      "sim_start": 3.039975166320801,
+      "sim_end": 3.539968729019165
+    },
+    "destination": {
+      "frames": 10,
+      "seconds": 0.4024000000953674,
+      "decoded_fps": 22.365805163685465,
+      "unique_pose_frames": 10,
+      "median_server_age_ms": 67.7,
+      "sim_start": 3.719966411590576,
+      "sim_end": 4.239974021911621
+    },
+    "eye": {
+      "frames": 10,
+      "seconds": 0.4225999999046326,
+      "decoded_fps": 21.29673450551589,
+      "unique_pose_frames": 10,
+      "median_server_age_ms": 44.4,
+      "sim_start": 4.419982433319092,
+      "sim_end": 6.340072154998779
+    },
+    "grip": {
+      "frames": 98,
+      "seconds": 5.018399999856949,
+      "decoded_fps": 19.328869759836802,
+      "unique_pose_frames": 98,
+      "median_server_age_ms": 31.2,
+      "sim_start": 6.46007776260376,
+      "sim_end": 11.239914894104004
+    }
+  },
+  "scroll": [
+    0,
+    0
+  ],
+  "errors": []
+}

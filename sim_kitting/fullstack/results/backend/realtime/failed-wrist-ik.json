@@ -1,0 +1,11 @@
+{
+  "source_folder": "shaped-pocket-250hz-hybrid-seed5-15",
+  "trajectory_sha256": "6eef4e8ae7f5135fb0b7b454927b7f8985165fb58fa9b96aa5fdf0843c6b0985",
+  "frame": 3587,
+  "simulation_time_s": 71.70710754394531,
+  "method": "Kinematic reach check seeded from a recorded failed physical pose. The measured part-to-wrist transform determined the desired axis. Online trials use the wrist optical observation. This check only predicts reach and sampled link clearance.",
+  "event": "free_space_wrist_reach",
+  "original_predicted_error_deg": 39.22,
+  "revised_predicted_error_deg": 0.35,
+  "minimum_sampled_link_clearance_m": 0.028
+}

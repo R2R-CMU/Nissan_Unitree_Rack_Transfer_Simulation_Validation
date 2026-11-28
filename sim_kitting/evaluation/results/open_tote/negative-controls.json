@@ -1,0 +1,25 @@
+{
+  "workcell": "open_tote",
+  "interrupted_at_0_2_s": {
+    "timed_out": true,
+    "scored_transfer": false
+  },
+  "alternate_slot": {
+    "commanded_slot": 2,
+    "error_to_commanded_mm": 16.9428236539291,
+    "wrong_slot": 1,
+    "error_to_wrong_slot_mm": 314.4386723565284
+  },
+  "free_part_joint": true,
+  "model_equality_constraints": 0,
+  "source_sensor_disabled": {
+    "terminal": "needs_operator",
+    "attempts": 0,
+    "requested_operator": true,
+    "transfer": false
+  },
+  "synthetic_path_through_tote_wall": {
+    "rejected": true,
+    "rim_clearance_mm": -110.04985120966215
+  }
+}

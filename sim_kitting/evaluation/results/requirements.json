@@ -1,0 +1,92 @@
+{
+  "suite": "industrial-02",
+  "workcell": "industrial",
+  "requirements_source": "https://docs.google.com/presentation/d/1gtRIofdPWwfYBMCiMwOYFFP9W3UkoIiIdXHnja5niCo/edit?slide=id.h28fea2cb583688ea_1_12",
+  "requirements": [
+    {
+      "criterion": "End-to-end task, \u226590% with a video-trained policy",
+      "status": "Partial",
+      "evidence": "One human grasp video supplied three finger-closure targets, completing 89/90 separate transfers. The arm path and task logic are still hand-authored. A full manipulation policy learned from Nissan footage remains open. [Taught-grasp results](../commissioning/results/taught_grasp.json)"
+    },
+    {
+      "criterion": "Source pose, \u226420 mm and \u226410\u00b0 on \u226590%",
+      "status": "Met in simulation",
+      "evidence": "90/90 met both. P95 errors were 0.56 mm and 0.05\u00b0."
+    },
+    {
+      "criterion": "Grasp success, \u226590%",
+      "status": "Met in simulation",
+      "evidence": "90/90 first attempts reached a confirmed grip and lifted the part \u226520 mm."
+    },
+    {
+      "criterion": "All parts placed within 50 mm",
+      "status": "Missed",
+      "evidence": "89/90 released, stationary and touching the target shelf within 50 mm, with a completed work order. P95 final position error 18.74 mm."
+    },
+    {
+      "criterion": "Median cycle \u22641.5\u00d7 human median",
+      "status": "Open",
+      "evidence": "27.22 simulated s per successful transfer. To meet the ratio, the matched human median must be at least 18.15 s. Nissan still needs to measure it."
+    },
+    {
+      "criterion": "Respond to start and stop within 2 s on \u226590%",
+      "status": "Met in simulation",
+      "evidence": "12/12 starts and 6/6 ordinary stops confirmed via loopback HTTP."
+    },
+    {
+      "criterion": "Detect 20/20 induced failures, \u22645% false alarms",
+      "status": "Met in simulation",
+      "evidence": "20/20 challenge episodes had the right alarm and independent physical evidence. 0/90 nominal jobs raised an uncorroborated alarm; 1/90 raised any alarm."
+    },
+    {
+      "criterion": "Begin retry within 5 s of a failed grasp on \u226590%",
+      "status": "Met in simulation",
+      "evidence": "10/10 failed-grasp episodes began retry within the time limit. 5/5 single misses recovered. Persistent misses allow one retry, then request help."
+    },
+    {
+      "criterion": "Correct status within 2 s on \u226590%",
+      "status": "Met in simulation",
+      "evidence": "50/50 API observations across control transitions and observed autonomous endpoints. The test ends at the HTTP response; browser painting time is unmeasured."
+    },
+    {
+      "criterion": "\u226590% transfer success per required part type",
+      "status": "Met in simulation",
+      "evidence": "Air duct 30/30, A-pillar trim 30/30, Sill trim 28/30. One requested destination per transfer."
+    },
+    {
+      "criterion": "Halt all motion \u22640.5 s after every emergency stop",
+      "status": "Missed",
+      "evidence": "8/12 whole-scene cases reached sustained rest. Robot joints were below threshold at 0.5 s in 12/12 replays; the free part can still move. 12/12 kept the stop latched. [Residual-motion traces](results/brake-diagnostics.json)"
+    },
+    {
+      "criterion": "\u22651 full shift between failures",
+      "status": "Missed in simulation",
+      "evidence": "The industrial run logged 8.00 simulated hours out of an assumed 8 h shift and completed 885/913 orders with 28 incidents. Longest uninterrupted period: 33.4 min. Nissan shift length and wear remain open. [Shift trace](../commissioning/results/shift.json)"
+    },
+    {
+      "criterion": "Non-expert adds a new part in <1 shift without code",
+      "status": "Partial",
+      "evidence": "The operator UI commissioned a fourth proxy and tested it on the industrial fixture. A timed non-expert study on a new Nissan part remains open. [UI check](../commissioning/results/industrial_new_part_ui.json)"
+    },
+    {
+      "criterion": "One battery charge with only human oversight",
+      "status": "Open",
+      "evidence": "Battery power, thermal limits, balance and hardware runtime need measurement on the robot."
+    },
+    {
+      "criterion": "Added cameras, mounts and cables \u22642.0 kg",
+      "status": "Open",
+      "evidence": "The simulated rack sensors have no weighed robot-mounted camera, cabling or mounts."
+    },
+    {
+      "criterion": "One hand or gripper for \u22653 part types",
+      "status": "Met in simulation",
+      "evidence": "The same right Dex3 model and contact pads handled the three proxy parts."
+    },
+    {
+      "criterion": "Second robot, interface-only changes",
+      "status": "Partial",
+      "evidence": "An H1-2 arm and a simulated Dex3 flange adapter completed 25/27 transfers on the industrial carriage. Whole-body portability and hardware commissioning remain open. [H1-2 trials](../commissioning/results/h1_arm_port.json)"
+    }
+  ]
+}

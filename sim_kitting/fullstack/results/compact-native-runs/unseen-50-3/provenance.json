@@ -1,0 +1,11 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Calibrated flange grip without correction",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "123277cafc5409152963ec4032404fe2e346ac13f7c95891a154a5802c01e33e"
+  }
+}

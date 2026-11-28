@@ -1,0 +1,287 @@
+{
+  "7": {
+    "physical": {
+      "result": {
+        "index": 0,
+        "source": 6,
+        "target": 6,
+        "phase": "inspect_load",
+        "reason": "load_observation_missing",
+        "t": 18.740000000000492,
+        "duration_s": 18.740000000000492,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 2338.67,
+        "deg": 133.59,
+        "part": [
+          -0.041,
+          -0.274,
+          0.941
+        ],
+        "expected": [
+          0.105,
+          2.06,
+          0.939
+        ],
+        "height": 0.941
+      },
+      "decoded": {
+        "head_part": 1,
+        "head_flush serial": 1
+      }
+    },
+    "withdraw": {
+      "result": {
+        "index": 0,
+        "source": 6,
+        "target": 6,
+        "phase": "carry",
+        "reason": "load_observation_missing",
+        "t": 27.65999999999555,
+        "duration_s": 27.65999999999555,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 390.02,
+        "deg": 91.19,
+        "part": [
+          0.021,
+          1.679,
+          0.938
+        ],
+        "expected": [
+          0.105,
+          2.06,
+          0.939
+        ],
+        "height": 0.938
+      },
+      "decoded": {
+        "head_part": 13,
+        "head_flush serial": 13
+      }
+    },
+    "carry": {
+      "result": {
+        "index": 0,
+        "source": 6,
+        "target": 6,
+        "phase": "carry",
+        "reason": "load_observation_missing",
+        "t": 27.65999999999555,
+        "duration_s": 27.65999999999555,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 390.02,
+        "deg": 91.19,
+        "part": [
+          0.021,
+          1.679,
+          0.938
+        ],
+        "expected": [
+          0.105,
+          2.06,
+          0.939
+        ],
+        "height": 0.938
+      },
+      "decoded": {
+        "head_part": 16,
+        "head_flush serial": 16
+      }
+    }
+  },
+  "8": {
+    "physical": {
+      "result": {
+        "index": 0,
+        "source": 7,
+        "target": 7,
+        "phase": "verify_placement",
+        "reason": "released_part_seen_in_requested_pocket",
+        "t": 37.139999999999425,
+        "duration_s": 37.139999999999425,
+        "measured_success": true
+      },
+      "final_physical_score": {
+        "mm": 3.55,
+        "deg": 1.66,
+        "part": [
+          -0.119,
+          2.062,
+          0.924
+        ],
+        "expected": [
+          -0.12,
+          2.06,
+          0.927
+        ],
+        "height": 0.924
+      },
+      "decoded": {
+        "head_part": 21,
+        "head_flush serial": 21
+      }
+    },
+    "withdraw": {
+      "result": {
+        "index": 0,
+        "source": 7,
+        "target": 7,
+        "phase": "verify_placement",
+        "reason": "released_part_seen_in_requested_pocket",
+        "t": 37.1199999999994,
+        "duration_s": 37.1199999999994,
+        "measured_success": true
+      },
+      "final_physical_score": {
+        "mm": 16.49,
+        "deg": 3.12,
+        "part": [
+          -0.124,
+          2.076,
+          0.925
+        ],
+        "expected": [
+          -0.12,
+          2.06,
+          0.927
+        ],
+        "height": 0.925
+      },
+      "decoded": {
+        "head_part": 35,
+        "head_flush serial": 35
+      }
+    },
+    "carry": {
+      "result": {
+        "index": 0,
+        "source": 7,
+        "target": 7,
+        "phase": "verify_placement",
+        "reason": "released_part_seen_in_requested_pocket",
+        "t": 37.1199999999994,
+        "duration_s": 37.1199999999994,
+        "measured_success": true
+      },
+      "final_physical_score": {
+        "mm": 16.49,
+        "deg": 3.12,
+        "part": [
+          -0.124,
+          2.076,
+          0.925
+        ],
+        "expected": [
+          -0.12,
+          2.06,
+          0.927
+        ],
+        "height": 0.925
+      },
+      "decoded": {
+        "head_part": 107,
+        "head_flush serial": 107
+      }
+    }
+  },
+  "9": {
+    "physical": {
+      "result": {
+        "index": 0,
+        "source": 8,
+        "target": 8,
+        "phase": "inspect_load",
+        "reason": "load_observation_missing",
+        "t": 18.700000000000514,
+        "duration_s": 18.700000000000514,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 1742.46,
+        "deg": 119.44,
+        "part": [
+          -0.029,
+          0.383,
+          0.938
+        ],
+        "expected": [
+          -0.345,
+          2.096,
+          0.892
+        ],
+        "height": 0.938
+      },
+      "decoded": {
+        "head_part": 8,
+        "head_flush serial": 8
+      }
+    },
+    "withdraw": {
+      "result": {
+        "index": 0,
+        "source": 8,
+        "target": 8,
+        "phase": "carry",
+        "reason": "load_observation_missing",
+        "t": 24.539999999997278,
+        "duration_s": 24.539999999997278,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 424.18,
+        "deg": 135.74,
+        "part": [
+          -0.434,
+          1.684,
+          0.935
+        ],
+        "expected": [
+          -0.345,
+          2.096,
+          0.892
+        ],
+        "height": 0.935
+      },
+      "decoded": {
+        "head_part": 16,
+        "head_flush serial": 16
+      }
+    },
+    "carry": {
+      "result": {
+        "index": 0,
+        "source": 8,
+        "target": 8,
+        "phase": "carry",
+        "reason": "load_observation_missing",
+        "t": 24.539999999997278,
+        "duration_s": 24.539999999997278,
+        "measured_success": false
+      },
+      "final_physical_score": {
+        "mm": 424.18,
+        "deg": 135.74,
+        "part": [
+          -0.434,
+          1.684,
+          0.935
+        ],
+        "expected": [
+          -0.345,
+          2.096,
+          0.892
+        ],
+        "height": 0.935
+      },
+      "decoded": {
+        "head_part": 17,
+        "head_flush serial": 17
+      }
+    }
+  }
+}

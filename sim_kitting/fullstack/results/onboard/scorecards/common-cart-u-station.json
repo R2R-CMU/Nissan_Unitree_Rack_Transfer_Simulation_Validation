@@ -1,0 +1,49 @@
+{
+  "base": "http://100.122.29.80:8770",
+  "cohort": "common-cart-u",
+  "initialPoses": [
+    3039584005,
+    901009688
+  ],
+  "recipes": [
+    {
+      "trial": "common-cart-u-3039584005-head-rgb-shipment",
+      "profile": "head-rgb",
+      "seed": 3039584005,
+      "requested": 15,
+      "attempted": 1,
+      "unaided": 0,
+      "prefilled15": true
+    },
+    {
+      "trial": "common-cart-u-3039584005-head-rgbd-shipment",
+      "profile": "head-rgbd",
+      "seed": 3039584005,
+      "requested": 15,
+      "attempted": 2,
+      "unaided": 1,
+      "prefilled15": true
+    },
+    {
+      "trial": "common-cart-u-901009688-head-rgb-shipment",
+      "profile": "head-rgb",
+      "seed": 901009688,
+      "requested": 15,
+      "attempted": 2,
+      "unaided": 1,
+      "prefilled15": true
+    },
+    {
+      "trial": "common-cart-u-901009688-head-rgbd-shipment",
+      "profile": "head-rgbd",
+      "seed": 901009688,
+      "requested": 15,
+      "attempted": 1,
+      "unaided": 0,
+      "prefilled15": true
+    }
+  ],
+  "operatorStarts": 0,
+  "comparison": "Full rack · three part families · continuous 15-part orders. Head RGB / Head RGB + depth. 2 matched starts per setup. No transfers succeeded unaided in both setups. A speed ranking needs a shared success.",
+  "table": "Head RGB\t901009688, 3039584005\t1 / 30\t1 / 30\t1 / 3 (33%)\t2 / 3 (67%)\t34.72 s\t—\t0 / 2\nHead RGB + depth\t901009688, 3039584005\t1 / 30\t2 / 30\t1 / 3 (33%)\t2 / 3 (67%)\t37.38 s\t—\t0 / 2"
+}

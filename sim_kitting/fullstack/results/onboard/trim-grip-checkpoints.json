@@ -1,0 +1,65 @@
+{
+  "backend": "3.3.7",
+  "experiment": "2.6 s native MuJoCo branches from a saved G1 turn. Recorded arm and leg targets drive free-base physics. Only the hand commands and PD gains differ.",
+  "archived_files_sha256": {
+    "scene.xml": "e155f283b4adc1ff4076019bab5c947b0602eef75b62541c65946f1052c7445c",
+    "trajectory.npz": "2a5b4af057095821742b5561fe7e0d1cb567b62f11be3ef418e8ed4649b2bfa1",
+    "robot-bus.npz": "238010596e7d4be639b22d458b613468d52064e686fca6d7147a8e7cf89f2dbe"
+  },
+  "rows": [
+    {
+      "start_s": 26.118837356567383,
+      "opposition_preload": false,
+      "relative_rotation_deg": 22.46,
+      "relative_displacement_mm": 10.04,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 0
+    },
+    {
+      "start_s": 26.118837356567383,
+      "opposition_preload": true,
+      "relative_rotation_deg": 9.04,
+      "relative_displacement_mm": 4.16,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 108
+    },
+    {
+      "start_s": 27.098766326904297,
+      "opposition_preload": false,
+      "relative_rotation_deg": 33.94,
+      "relative_displacement_mm": 15.81,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 0
+    },
+    {
+      "start_s": 27.098766326904297,
+      "opposition_preload": true,
+      "relative_rotation_deg": 21.1,
+      "relative_displacement_mm": 9.99,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 7
+    },
+    {
+      "start_s": 28.09869384765625,
+      "opposition_preload": false,
+      "relative_rotation_deg": 30.94,
+      "relative_displacement_mm": 15.81,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 0
+    },
+    {
+      "start_s": 28.09869384765625,
+      "opposition_preload": true,
+      "relative_rotation_deg": 20.54,
+      "relative_displacement_mm": 11.5,
+      "touch_samples": 130,
+      "opposed_fingers": 130,
+      "all_three_digits": 15
+    }
+  ]
+}

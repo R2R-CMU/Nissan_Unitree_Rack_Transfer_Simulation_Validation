@@ -1,0 +1,38 @@
+{
+  "states": 4080,
+  "trace_seconds": 81.49846649169922,
+  "pelvis_heading_span_deg": 103.20532856206763,
+  "pelvis_motion_xyz_span_m": [
+    0.6872675940394402,
+    2.1211572885513306,
+    0.09193724393844604
+  ],
+  "chase_motion_xyz_span_m": [
+    1.8638619031853323,
+    2.305373151688581,
+    0.09193724393844604
+  ],
+  "head_motion_xyz_span_m": [
+    0.7965717374083254,
+    2.2057848634306128,
+    0.08625897336103505
+  ],
+  "max_head_mount_position_error_m": 7.841026868715396e-16,
+  "max_head_mount_rotation_change": 1.7763568394002505e-15,
+  "chase_rack_occlusion_counts": {
+    "pelvis": 0,
+    "torso": 0,
+    "left foot": 0,
+    "right foot": 0,
+    "head": 0
+  },
+  "chase_outside_picture_counts": {
+    "pelvis": 0,
+    "torso": 0,
+    "left foot": 0,
+    "right foot": 0,
+    "head": 0
+  },
+  "head_sensor": "g1_head_rgb",
+  "docking_sensor": "dock_rgb"
+}

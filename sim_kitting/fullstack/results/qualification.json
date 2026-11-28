@@ -1,0 +1,54 @@
+{
+  "scope": "One floating G1 with contact-driven manipulation, optical navigation and Unitree gait. Native MuJoCo.",
+  "engine": "3.3.7",
+  "platform": "arm64",
+  "gait": "Unitree RL Gym G1",
+  "design": "All three part types and all nine ordered source/target slot pairs. Random initial part x/y and yaw, fresh independent seeds.",
+  "seed": 71141,
+  "policy_sha256": "65d1c1dc9e830298f01211b62ee847d5c2c1c7fa8390ef2b66b3d490c3868548",
+  "trials_file": "qualification-trials.jsonl",
+  "trials_sha256": "4de2e7a4d77df3c753401bccfdfd11b1d6b2345646dfd8e1352019e36a93c048",
+  "wall_s": 304.12,
+  "overall": {
+    "n": 54,
+    "passed": 41,
+    "clean": 41,
+    "dropped": 5,
+    "median_success_s": 37.76,
+    "failures_by_terminal_phase": {
+      "dropped": 5,
+      "no_pinch": 5,
+      "fall": 3
+    }
+  },
+  "by_part": {
+    "air_duct": {
+      "n": 18,
+      "passed": 18,
+      "clean": 18,
+      "dropped": 0,
+      "median_success_s": 38.29,
+      "failures_by_terminal_phase": {}
+    },
+    "a_pillar_trim": {
+      "n": 18,
+      "passed": 18,
+      "clean": 18,
+      "dropped": 0,
+      "median_success_s": 37.74,
+      "failures_by_terminal_phase": {}
+    },
+    "sill_trim": {
+      "n": 18,
+      "passed": 5,
+      "clean": 5,
+      "dropped": 5,
+      "median_success_s": 36.0,
+      "failures_by_terminal_phase": {
+        "dropped": 5,
+        "no_pinch": 5,
+        "fall": 3
+      }
+    }
+  }
+}

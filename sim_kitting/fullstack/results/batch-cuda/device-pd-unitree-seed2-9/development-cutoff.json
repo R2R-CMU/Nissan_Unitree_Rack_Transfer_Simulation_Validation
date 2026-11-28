@@ -1,0 +1,22 @@
+{
+  "status": "development run intentionally stopped for the requested compact rack",
+  "all_orders_passed": null,
+  "orders_requested": 9,
+  "orders_completed_before_cutoff": 2,
+  "current_order_index": 2,
+  "last_phase": "walk_to_source",
+  "sim_seconds": 93.5918197631836,
+  "controller": "Unitree stock velocity gait",
+  "physics": "MuJoCo Warp on NVIDIA GeForce RTX 5090",
+  "completed_units": [
+    "part_08",
+    "part_09"
+  ],
+  "final_target_shelf_contacts_reconstructed_from_poses": {
+    "part_08": "target_b0_shelf",
+    "part_09": "target_b0_shelf"
+  },
+  "world_resets": 0,
+  "recorded_50hz_samples": 4684,
+  "trace_sha256": "55d68e609fe4a2dce23b9f6771d63933fe085b0163a82ac612b54d65cdb42647"
+}

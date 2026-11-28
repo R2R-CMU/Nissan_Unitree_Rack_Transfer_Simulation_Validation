@@ -1,0 +1,178 @@
+{
+  "S11-D11/original": {
+    "pickup": {
+      "sampled": 34,
+      "detected": 15,
+      "within_15mm_15deg": 15,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 45,
+      "detected": 32,
+      "within_15mm_15deg": 32,
+      "wrong_workpiece": 0
+    }
+  },
+  "S11-D11/printed": {
+    "pickup": {
+      "sampled": 34,
+      "detected": 23,
+      "within_15mm_15deg": 23,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 45,
+      "detected": 32,
+      "within_15mm_15deg": 32,
+      "wrong_workpiece": 0
+    }
+  },
+  "S03-D03/original": {
+    "pickup": {
+      "sampled": 23,
+      "detected": 2,
+      "within_15mm_15deg": 2,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 24,
+      "detected": 15,
+      "within_15mm_15deg": 15,
+      "wrong_workpiece": 0
+    }
+  },
+  "S03-D03/printed": {
+    "pickup": {
+      "sampled": 23,
+      "detected": 4,
+      "within_15mm_15deg": 4,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 24,
+      "detected": 16,
+      "within_15mm_15deg": 16,
+      "wrong_workpiece": 0
+    }
+  },
+  "capacity-station-s08/original": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 42,
+      "detected": 31,
+      "within_15mm_15deg": 31,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 9,
+      "detected": 7,
+      "within_15mm_15deg": 7,
+      "wrong_workpiece": 0
+    }
+  },
+  "capacity-station-s08/printed": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 42,
+      "detected": 35,
+      "within_15mm_15deg": 33,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 9,
+      "detected": 8,
+      "within_15mm_15deg": 8,
+      "wrong_workpiece": 0
+    }
+  },
+  "s09-to-d09/original": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 44,
+      "detected": 27,
+      "within_15mm_15deg": 26,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 9,
+      "detected": 0,
+      "within_15mm_15deg": 0,
+      "wrong_workpiece": 0
+    }
+  },
+  "s09-to-d09/printed": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 44,
+      "detected": 28,
+      "within_15mm_15deg": 27,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 9,
+      "detected": 5,
+      "within_15mm_15deg": 4,
+      "wrong_workpiece": 0
+    }
+  },
+  "s07-to-d07-thumb-cover/original": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 81,
+      "detected": 67,
+      "within_15mm_15deg": 61,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 10,
+      "detected": 10,
+      "within_15mm_15deg": 10,
+      "wrong_workpiece": 0
+    }
+  },
+  "s07-to-d07-thumb-cover/printed": {
+    "pickup": {
+      "sampled": 22,
+      "detected": 22,
+      "within_15mm_15deg": 22,
+      "wrong_workpiece": 0
+    },
+    "carry": {
+      "sampled": 81,
+      "detected": 67,
+      "within_15mm_15deg": 62,
+      "wrong_workpiece": 0
+    },
+    "placed": {
+      "sampled": 10,
+      "detected": 10,
+      "within_15mm_15deg": 10,
+      "wrong_workpiece": 0
+    }
+  }
+}

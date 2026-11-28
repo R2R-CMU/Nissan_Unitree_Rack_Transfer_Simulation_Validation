@@ -1,0 +1,262 @@
+{
+  "blend-7-grip_back": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.94,
+    "final_error_mm": 383.66,
+    "final_error_deg": 93.84,
+    "observations": 60
+  },
+  "blend-7-standard": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 27.66,
+    "final_error_mm": 390.02,
+    "final_error_deg": 91.19,
+    "observations": 44
+  },
+  "blend-9-grip_back": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 36.48,
+    "final_error_mm": 463.28,
+    "final_error_deg": 103.68,
+    "observations": 73
+  },
+  "blend-9-standard": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "load_observation_missing",
+    "stopped_in": "inspect_load",
+    "sim_s": 18.7,
+    "final_error_mm": 1937.81,
+    "final_error_deg": 136.13,
+    "observations": 9
+  },
+  "hd-7": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.06,
+    "final_error_mm": 1058.23,
+    "final_error_deg": 174.42,
+    "observations": 50
+  },
+  "hd-8": {
+    "seed": 83017,
+    "source": 8,
+    "terminal": "finished",
+    "stopped_in": "verify_placement",
+    "sim_s": 37.86,
+    "final_error_mm": 4.11,
+    "final_error_deg": 2.94,
+    "observations": 142
+  },
+  "hd-9": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "head_localization_lost",
+    "stopped_in": "hold_for_localization",
+    "sim_s": 37.66,
+    "final_error_mm": 968.38,
+    "final_error_deg": 148.31,
+    "observations": 77
+  },
+  "faces-7-grip_back": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.94,
+    "final_error_mm": 379.96,
+    "final_error_deg": 93.99,
+    "observations": 15
+  },
+  "faces-7-split": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.94,
+    "final_error_mm": 379.88,
+    "final_error_deg": 93.99,
+    "observations": 15
+  },
+  "faces-9-grip_back": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 41.24,
+    "final_error_mm": 108.03,
+    "final_error_deg": 84.4,
+    "observations": 68
+  },
+  "faces-9-split": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 36.48,
+    "final_error_mm": 463.28,
+    "final_error_deg": 103.68,
+    "observations": 71
+  },
+  "reprint-basic-83017": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.88,
+    "final_error_mm": 1188.51,
+    "final_error_deg": 92.45,
+    "observations": 49
+  },
+  "reprint-basic-83018": {
+    "seed": 83018,
+    "source": 7,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 42.56,
+    "final_error_mm": 20.57,
+    "final_error_deg": 33.94,
+    "observations": 154
+  },
+  "reprint-basic-83019": {
+    "seed": 83019,
+    "source": 7,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 41.58,
+    "final_error_mm": 63.03,
+    "final_error_deg": 27.39,
+    "observations": 149
+  },
+  "reprint-metric-83017": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 26.88,
+    "final_error_mm": 1188.51,
+    "final_error_deg": 92.45,
+    "observations": 50
+  },
+  "reprint-metric-83018": {
+    "seed": 83018,
+    "source": 7,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 42.56,
+    "final_error_mm": 20.57,
+    "final_error_deg": 33.94,
+    "observations": 158
+  },
+  "reprint-metric-83019": {
+    "seed": 83019,
+    "source": 7,
+    "terminal": "placement_unverified_by_camera",
+    "stopped_in": "verify_placement",
+    "sim_s": 41.58,
+    "final_error_mm": 63.03,
+    "final_error_deg": 27.39,
+    "observations": 155
+  },
+  "dock-7--0.55": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 29.86,
+    "final_error_mm": 359.53,
+    "final_error_deg": 67.65,
+    "observations": 16
+  },
+  "dock-7-0.55": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 29.86,
+    "final_error_mm": 384.84,
+    "final_error_deg": 109.27,
+    "observations": 16
+  },
+  "dock-7-0": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 29.86,
+    "final_error_mm": 370.62,
+    "final_error_deg": 87.81,
+    "observations": 16
+  },
+  "dock-9--0.55": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 26.74,
+    "final_error_mm": 383.13,
+    "final_error_deg": 116.15,
+    "observations": 17
+  },
+  "dock-9-0.55": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 26.74,
+    "final_error_mm": 402.67,
+    "final_error_deg": 156.96,
+    "observations": 17
+  },
+  "dock-9-0": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "docked_load_unobserved",
+    "stopped_in": "present_docked_part",
+    "sim_s": 26.74,
+    "final_error_mm": 393.99,
+    "final_error_deg": 133.93,
+    "observations": 17
+  },
+  "metric-7": {
+    "seed": 83017,
+    "source": 7,
+    "terminal": "load_observation_missing",
+    "stopped_in": "carry",
+    "sim_s": 27.02,
+    "final_error_mm": 385.07,
+    "final_error_deg": 92.51,
+    "observations": 2
+  },
+  "metric-8": {
+    "seed": 83017,
+    "source": 8,
+    "terminal": "finished",
+    "stopped_in": "verify_placement",
+    "sim_s": 33.98,
+    "final_error_mm": 10.03,
+    "final_error_deg": 2.65,
+    "observations": 21
+  },
+  "metric-9": {
+    "seed": 83017,
+    "source": 9,
+    "terminal": "load_observation_missing",
+    "stopped_in": "inspect_load",
+    "sim_s": 18.7,
+    "final_error_mm": 1937.81,
+    "final_error_deg": 136.13,
+    "observations": 9
+  }
+}

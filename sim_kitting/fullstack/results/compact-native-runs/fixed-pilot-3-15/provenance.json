@@ -1,0 +1,15 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Registered grasp, wrist-guided back door, optically corrected hatch insertion",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "210b93040aa04ba1d53b5193fed3f8c777ba5de0a05135bea67d17ee15a8f2b4",
+    "scene.xml": "9c55e62d20954cc668977817082a452ca6dce798ec7854dffa9d14d31c7c59d4",
+    "trajectory.npz": "d5567bd8bf11c632a974c3126a54dd56691330218d3a2d60b774a6fdb592663f"
+  },
+  "fixture_set": "pilot",
+  "replay": "python -m sim_kitting.fullstack.compact_trials --seat-feedback --grasp-feedback --fixtures pilot --seed 3 --count 15 --out /tmp/nissan-replay"
+}

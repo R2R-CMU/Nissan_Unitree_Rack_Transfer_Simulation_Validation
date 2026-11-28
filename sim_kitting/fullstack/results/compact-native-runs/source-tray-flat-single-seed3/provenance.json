@@ -1,0 +1,16 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Paired upper back-door S04 to D05, factory proxy; opponent flat shelf versus machined U tray with two side guides",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "63afaddd19eab3aa0d3d238ce72a4627c812212cb9daa0b7350a2b169de7a3f9",
+    "scene.xml": "23d064e673e97f9493990a7890ed90c3b34c8189503f244520df2e042b3d757a",
+    "trajectory.npz": "7fc6c7e88c7663c8f7a773e782d8fdbc91f6ba6d4cfba56a9b1235c44d9726e8"
+  },
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.compact_trials --fixtures pilot --upper-dock --retry-free-turn --seat-feedback --grasp-feedback --seed 3 --upper-door-only --out /tmp/s04-paired-flat",
+  "workpiece": "Unchanged free 99 gram back-door finisher geometric proxy; manufacturer CAD and mass not supplied.",
+  "shifts_geometry_or_scoring_after_start": false
+}

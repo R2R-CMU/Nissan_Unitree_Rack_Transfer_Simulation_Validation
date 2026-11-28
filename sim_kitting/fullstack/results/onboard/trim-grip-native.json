@@ -1,0 +1,893 @@
+{
+  "backend": "native MuJoCo 3.3.7, 500 Hz, physical G1 under encoder/gyro/head controls",
+  "stock": "F-style original serial stickers and geometry (raised inspection markers)",
+  "trials": [
+    {
+      "seed": 83017,
+      "opposing_thumb_middle": false,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 40.96,
+        "stop": "seating_pose_not_reached",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.005020671508338781,
+            -0.006067580003807922
+          ],
+          "yaw_deg": 3.938068201796459,
+          "xyz_m": [
+            0.3650206715083388,
+            -0.3160675800038079,
+            0.922
+          ]
+        },
+        "position_error_mm": 923.29,
+        "angular_error_deg": 173.21,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.2156,
+        "unsupported_descent_m": 0.5473
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.4,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.86,
+          "phase": "enter"
+        },
+        {
+          "t": 7.88,
+          "phase": "reach"
+        },
+        {
+          "t": 9.54,
+          "phase": "close"
+        },
+        {
+          "t": 10.8,
+          "phase": "lift"
+        },
+        {
+          "t": 11.8,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.8,
+          "phase": "extract"
+        },
+        {
+          "t": 15.1,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.14,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.14,
+          "phase": "carry"
+        },
+        {
+          "t": 25.32,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 28.28,
+          "event": "measured_placement_orientation",
+          "error_deg": 7.46,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 25.32
+        },
+        {
+          "t": 28.28,
+          "phase": "preinsert"
+        },
+        {
+          "t": 29.94,
+          "phase": "insert"
+        },
+        {
+          "t": 37.96,
+          "phase": "lower"
+        },
+        {
+          "t": 40.96,
+          "event": "seating_wrist_error",
+          "error_mm": [
+            -75.7,
+            81.2,
+            -92.1
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 83017,
+      "opposing_thumb_middle": true,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 38.72,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.005020671508338781,
+            -0.006067580003807922
+          ],
+          "yaw_deg": 3.938068201796459,
+          "xyz_m": [
+            0.3650206715083388,
+            -0.3160675800038079,
+            0.922
+          ]
+        },
+        "position_error_mm": 6.02,
+        "angular_error_deg": 3.59,
+        "rest_speed_m_s": 4e-05,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.1086,
+        "unsupported_descent_m": 0.0
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.4,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.86,
+          "phase": "enter"
+        },
+        {
+          "t": 7.88,
+          "phase": "reach"
+        },
+        {
+          "t": 9.54,
+          "phase": "close"
+        },
+        {
+          "t": 10.8,
+          "phase": "lift"
+        },
+        {
+          "t": 11.8,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.8,
+          "phase": "extract"
+        },
+        {
+          "t": 15.1,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.14,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.14,
+          "phase": "carry"
+        },
+        {
+          "t": 25.32,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 28.28,
+          "event": "measured_placement_orientation",
+          "error_deg": 7.51,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 25.32
+        },
+        {
+          "t": 28.28,
+          "phase": "preinsert"
+        },
+        {
+          "t": 29.94,
+          "phase": "insert"
+        },
+        {
+          "t": 33.6,
+          "phase": "lower"
+        },
+        {
+          "t": 34.6,
+          "phase": "open"
+        },
+        {
+          "t": 35.56,
+          "phase": "withdraw"
+        },
+        {
+          "t": 38.66,
+          "phase": "finished"
+        }
+      ]
+    },
+    {
+      "seed": 83018,
+      "opposing_thumb_middle": false,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 47.96,
+        "stop": "placement_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.003934942575898116,
+            -0.002462860390843588
+          ],
+          "yaw_deg": -0.06562002850972881,
+          "xyz_m": [
+            0.3560650574241019,
+            -0.3124628603908436,
+            0.922
+          ]
+        },
+        "position_error_mm": 1159.44,
+        "angular_error_deg": 169.17,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.2009,
+        "unsupported_descent_m": 0.9454
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.36,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.82,
+          "phase": "enter"
+        },
+        {
+          "t": 7.84,
+          "phase": "reach"
+        },
+        {
+          "t": 9.5,
+          "phase": "close"
+        },
+        {
+          "t": 10.76,
+          "phase": "lift"
+        },
+        {
+          "t": 11.76,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.76,
+          "phase": "extract"
+        },
+        {
+          "t": 15.06,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.1,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.1,
+          "phase": "carry"
+        },
+        {
+          "t": 28.88,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 31.84,
+          "event": "measured_placement_orientation",
+          "error_deg": 7.35,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 28.88
+        },
+        {
+          "t": 31.84,
+          "phase": "preinsert"
+        },
+        {
+          "t": 33.5,
+          "phase": "insert"
+        },
+        {
+          "t": 39.9,
+          "phase": "lower"
+        },
+        {
+          "t": 40.9,
+          "phase": "open"
+        },
+        {
+          "t": 41.86,
+          "phase": "withdraw"
+        },
+        {
+          "t": 44.96,
+          "phase": "finished"
+        }
+      ]
+    },
+    {
+      "seed": 83018,
+      "opposing_thumb_middle": true,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 32.64,
+        "stop": "orientation_unobserved",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.003934942575898116,
+            -0.002462860390843588
+          ],
+          "yaw_deg": -0.06562002850972881,
+          "xyz_m": [
+            0.3560650574241019,
+            -0.3124628603908436,
+            0.922
+          ]
+        },
+        "position_error_mm": 430.06,
+        "angular_error_deg": 23.78,
+        "rest_speed_m_s": 0.07506,
+        "in_assigned_pocket": false,
+        "physically_released": false,
+        "robot_requested_help": true,
+        "lift_m": 0.0921,
+        "unsupported_descent_m": 0.0
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.36,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.82,
+          "phase": "enter"
+        },
+        {
+          "t": 7.84,
+          "phase": "reach"
+        },
+        {
+          "t": 9.5,
+          "phase": "close"
+        },
+        {
+          "t": 10.76,
+          "phase": "lift"
+        },
+        {
+          "t": 11.76,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.76,
+          "phase": "extract"
+        },
+        {
+          "t": 15.06,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.1,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.1,
+          "phase": "carry"
+        },
+        {
+          "t": 28.88,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 32.64,
+          "event": "orientation_unobserved",
+          "observation_wait_s": 0.8,
+          "distinct_exposures": 20
+        }
+      ]
+    },
+    {
+      "seed": 83019,
+      "opposing_thumb_middle": false,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 42.0,
+        "stop": "placement_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.00398778587857622,
+            -0.011653668391959486
+          ],
+          "yaw_deg": -11.410766079138703,
+          "xyz_m": [
+            0.3639877858785762,
+            -0.32165366839195947,
+            0.922
+          ]
+        },
+        "position_error_mm": 84.98,
+        "angular_error_deg": 26.47,
+        "rest_speed_m_s": 0.0002,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.1032,
+        "unsupported_descent_m": 0.0007
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 2.76,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.22,
+          "phase": "enter"
+        },
+        {
+          "t": 7.24,
+          "phase": "reach"
+        },
+        {
+          "t": 8.9,
+          "phase": "close"
+        },
+        {
+          "t": 10.16,
+          "phase": "lift"
+        },
+        {
+          "t": 11.16,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.16,
+          "phase": "extract"
+        },
+        {
+          "t": 14.46,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 14.5,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 14.5,
+          "phase": "carry"
+        },
+        {
+          "t": 25.66,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 28.62,
+          "event": "measured_placement_orientation",
+          "error_deg": 6.12,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 25.66
+        },
+        {
+          "t": 28.62,
+          "phase": "preinsert"
+        },
+        {
+          "t": 30.28,
+          "phase": "insert"
+        },
+        {
+          "t": 33.94,
+          "phase": "lower"
+        },
+        {
+          "t": 34.94,
+          "phase": "open"
+        },
+        {
+          "t": 35.9,
+          "phase": "withdraw"
+        },
+        {
+          "t": 39.0,
+          "phase": "finished"
+        }
+      ]
+    },
+    {
+      "seed": 83019,
+      "opposing_thumb_middle": true,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 32.4,
+        "stop": "orientation_unobserved",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.00398778587857622,
+            -0.011653668391959486
+          ],
+          "yaw_deg": -11.410766079138703,
+          "xyz_m": [
+            0.3639877858785762,
+            -0.32165366839195947,
+            0.922
+          ]
+        },
+        "position_error_mm": 1035.52,
+        "angular_error_deg": 33.66,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.1037,
+        "unsupported_descent_m": 0.8339
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 2.76,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.22,
+          "phase": "enter"
+        },
+        {
+          "t": 7.24,
+          "phase": "reach"
+        },
+        {
+          "t": 8.9,
+          "phase": "close"
+        },
+        {
+          "t": 10.16,
+          "phase": "lift"
+        },
+        {
+          "t": 11.16,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.16,
+          "phase": "extract"
+        },
+        {
+          "t": 14.46,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 14.5,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 14.5,
+          "phase": "carry"
+        },
+        {
+          "t": 25.66,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 28.64,
+          "event": "measured_placement_orientation",
+          "error_deg": 38.69,
+          "measurement": "camera",
+          "last_image_s": 28.64
+        },
+        {
+          "t": 28.64,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 32.4,
+          "event": "orientation_unobserved",
+          "observation_wait_s": 0.8,
+          "distinct_exposures": 20
+        }
+      ]
+    },
+    {
+      "seed": 530709,
+      "opposing_thumb_middle": false,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 57.46,
+        "stop": "placement_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.0009412484305816822,
+            -0.002137238580264388
+          ],
+          "yaw_deg": 10.252549372555096,
+          "xyz_m": [
+            0.3590587515694183,
+            -0.3121372385802644,
+            0.922
+          ]
+        },
+        "position_error_mm": 123.29,
+        "angular_error_deg": 32.69,
+        "rest_speed_m_s": 0.00051,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.2028,
+        "unsupported_descent_m": 0.0321
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 2.68,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.14,
+          "phase": "enter"
+        },
+        {
+          "t": 7.16,
+          "phase": "reach"
+        },
+        {
+          "t": 8.82,
+          "phase": "close"
+        },
+        {
+          "t": 10.08,
+          "event": "retry_grasp"
+        },
+        {
+          "t": 10.08,
+          "phase": "retry_open"
+        },
+        {
+          "t": 11.28,
+          "phase": "retry_backout"
+        },
+        {
+          "t": 14.08,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 16.36,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 17.82,
+          "phase": "enter"
+        },
+        {
+          "t": 20.84,
+          "phase": "reach"
+        },
+        {
+          "t": 22.5,
+          "phase": "close"
+        },
+        {
+          "t": 23.76,
+          "phase": "lift"
+        },
+        {
+          "t": 24.78,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 24.78,
+          "phase": "extract"
+        },
+        {
+          "t": 28.1,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 28.12,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 28.12,
+          "phase": "carry"
+        },
+        {
+          "t": 39.8,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 42.76,
+          "event": "measured_placement_orientation",
+          "error_deg": 5.1,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 39.8
+        },
+        {
+          "t": 42.76,
+          "phase": "preinsert"
+        },
+        {
+          "t": 44.42,
+          "phase": "insert"
+        },
+        {
+          "t": 48.08,
+          "phase": "lower"
+        },
+        {
+          "t": 50.4,
+          "phase": "open"
+        },
+        {
+          "t": 51.36,
+          "phase": "withdraw"
+        },
+        {
+          "t": 54.46,
+          "phase": "finished"
+        }
+      ]
+    },
+    {
+      "seed": 530709,
+      "opposing_thumb_middle": true,
+      "outcome": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 31.44,
+        "stop": "head_localization_lost",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.0009412484305816822,
+            -0.002137238580264388
+          ],
+          "yaw_deg": 10.252549372555096,
+          "xyz_m": [
+            0.3590587515694183,
+            -0.3121372385802644,
+            0.922
+          ]
+        },
+        "position_error_mm": 2321.16,
+        "angular_error_deg": 151.16,
+        "rest_speed_m_s": 0.0001,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0122,
+        "unsupported_descent_m": 0.0
+      },
+      "events": [
+        {
+          "t": 0.3,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 2.68,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.14,
+          "phase": "enter"
+        },
+        {
+          "t": 7.16,
+          "phase": "reach"
+        },
+        {
+          "t": 8.82,
+          "phase": "close"
+        },
+        {
+          "t": 10.08,
+          "event": "retry_grasp"
+        },
+        {
+          "t": 10.08,
+          "phase": "retry_open"
+        },
+        {
+          "t": 11.28,
+          "phase": "retry_backout"
+        },
+        {
+          "t": 14.08,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 18.0,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 19.46,
+          "phase": "enter"
+        },
+        {
+          "t": 30.42,
+          "phase": "hold_for_localization"
+        }
+      ]
+    }
+  ]
+}

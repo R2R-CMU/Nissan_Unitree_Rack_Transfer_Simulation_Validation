@@ -1,0 +1,23 @@
+{
+  "log": [
+    {
+      "role": "developer",
+      "view": "head",
+      "details": {
+        "src": "http://100.122.29.80:8770/api/whole-body/watch/0b113f3f821b497b814e06622ac6dd49/head",
+        "width": 800,
+        "height": 450
+      }
+    },
+    {
+      "role": "operator",
+      "view": "grip",
+      "details": {
+        "src": "http://100.122.29.80:8770/api/whole-body/watch/0b113f3f821b497b814e06622ac6dd49/grip",
+        "width": 800,
+        "height": 450
+      }
+    }
+  ],
+  "errors": []
+}

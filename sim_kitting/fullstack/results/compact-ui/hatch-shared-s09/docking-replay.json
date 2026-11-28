@@ -1,0 +1,1621 @@
+{
+  "original_shared_work_order": "7ace8af8395a4cdc9ba8342830256776",
+  "trajectory_sha256": "2b7d84546c084a36d84a776854481a38eaf3c021b142980cf6de0a7a7a12c5d9",
+  "mode": "Replay of the same recorded physics through the docking camera and estimator. Robot motion is held fixed for this comparison.",
+  "last_position_error_m": {
+    "original": 0.403,
+    "two_matching_optical_fixes": 0.01
+  },
+  "first_recovered_time_s": 21.38,
+  "frames": 149,
+  "replayed": [
+    {
+      "t": 0.0,
+      "phase": "walk_to_source",
+      "ids": [
+        112,
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 0.14,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        116,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 0.28,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        116,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 0.42,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        102,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 0.56,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        102,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 0.7,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 0.84,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 0.98,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        112,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 1.14,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 1.3,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        103,
+        102,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 1.46,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        116,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 1.62,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 1.78,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        112,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 1.94,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 2.1,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        103,
+        102,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 2.26,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 2.42,
+      "phase": "walk_to_source",
+      "ids": [
+        112,
+        114
+      ],
+      "raw_error": 0.002,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 2.58,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 2.74,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 2.9,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 3.06,
+      "phase": "walk_to_source",
+      "ids": [
+        114,
+        116,
+        112
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 3.22,
+      "phase": "walk_to_source",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 3.38,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 3.54,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 3.7,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 3.86,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 4.02,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 4.16,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 4.3,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 4.44,
+      "phase": "reach_pre",
+      "ids": [
+        104,
+        116,
+        103,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 4.58,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 4.72,
+      "phase": "reach_pre",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 4.86,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 5.0,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.14,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.28,
+      "phase": "enter",
+      "ids": [
+        116,
+        104,
+        103,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.42,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.002,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.56,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.7,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.84,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 5.98,
+      "phase": "enter",
+      "ids": [
+        116,
+        104,
+        114,
+        103
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 6.12,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 6.26,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 6.4,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 6.54,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 6.68,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 6.82,
+      "phase": "enter",
+      "ids": [
+        104,
+        116,
+        114,
+        103
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 6.96,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.1,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.24,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.38,
+      "phase": "enter",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.52,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.66,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 7.8,
+      "phase": "enter",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 7.94,
+      "phase": "reach",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 8.1,
+      "phase": "reach",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 8.26,
+      "phase": "reach",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 8.42,
+      "phase": "reach",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.007,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 8.58,
+      "phase": "reach",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.005,
+      "revised_estimator_error_m": 0.005
+    },
+    {
+      "t": 8.74,
+      "phase": "reach",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 8.9,
+      "phase": "reach",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 9.06,
+      "phase": "reach",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 9.22,
+      "phase": "reach",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 9.38,
+      "phase": "reach",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 9.54,
+      "phase": "close",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 9.7,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 9.86,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.0,
+      "revised_estimator_error_m": 0.0
+    },
+    {
+      "t": 10.02,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 10.18,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 10.34,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 10.5,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 10.66,
+      "phase": "close",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 10.82,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 10.98,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 11.14,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 11.3,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 11.46,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 11.62,
+      "phase": "lift",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 11.78,
+      "phase": "extract",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.005,
+      "revised_estimator_error_m": 0.005
+    },
+    {
+      "t": 11.94,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 12.1,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 12.26,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 12.42,
+      "phase": "extract",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.004,
+      "revised_estimator_error_m": 0.004
+    },
+    {
+      "t": 12.58,
+      "phase": "extract",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.006,
+      "revised_estimator_error_m": 0.006
+    },
+    {
+      "t": 12.74,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.004,
+      "revised_estimator_error_m": 0.004
+    },
+    {
+      "t": 12.9,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 13.06,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 13.22,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 13.38,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 13.54,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 13.7,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 13.86,
+      "phase": "extract",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.02,
+      "phase": "extract",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.18,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.34,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.5,
+      "phase": "extract",
+      "ids": [
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.66,
+      "phase": "extract",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.82,
+      "phase": "extract",
+      "ids": [
+        104,
+        103,
+        116,
+        114
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 14.98,
+      "phase": "extract",
+      "ids": [
+        116,
+        114,
+        112
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 15.14,
+      "phase": "carry",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 15.3,
+      "phase": "carry",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 15.46,
+      "phase": "carry",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 15.62,
+      "phase": "carry",
+      "ids": [
+        103,
+        116,
+        104
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 15.78,
+      "phase": "carry",
+      "ids": [
+        114,
+        116
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.002,
+      "revised_estimator_error_m": 0.002
+    },
+    {
+      "t": 15.94,
+      "phase": "carry",
+      "ids": [
+        114
+      ],
+      "raw_error": 0.017,
+      "original_estimator_error_m": 0.008,
+      "revised_estimator_error_m": 0.008
+    },
+    {
+      "t": 16.1,
+      "phase": "carry",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.025,
+      "original_estimator_error_m": 0.015,
+      "revised_estimator_error_m": 0.015
+    },
+    {
+      "t": 16.26,
+      "phase": "carry",
+      "ids": [
+        116
+      ],
+      "raw_error": 0.028,
+      "original_estimator_error_m": 0.021,
+      "revised_estimator_error_m": 0.021
+    },
+    {
+      "t": 16.42,
+      "phase": "carry",
+      "ids": [
+        116,
+        190
+      ],
+      "raw_error": 0.004,
+      "original_estimator_error_m": 0.013,
+      "revised_estimator_error_m": 0.013
+    },
+    {
+      "t": 16.58,
+      "phase": "carry",
+      "ids": [
+        116,
+        202
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.007,
+      "revised_estimator_error_m": 0.007
+    },
+    {
+      "t": 16.74,
+      "phase": "carry",
+      "ids": [
+        116,
+        30
+      ],
+      "raw_error": 0.003,
+      "original_estimator_error_m": 0.005,
+      "revised_estimator_error_m": 0.005
+    },
+    {
+      "t": 16.9,
+      "phase": "carry",
+      "ids": [
+        116,
+        30
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 17.06,
+      "phase": "carry",
+      "ids": [
+        116,
+        30,
+        191
+      ],
+      "raw_error": 0.002,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 17.22,
+      "phase": "carry",
+      "ids": [
+        30
+      ],
+      "raw_error": 0.015,
+      "original_estimator_error_m": 0.008,
+      "revised_estimator_error_m": 0.008
+    },
+    {
+      "t": 17.38,
+      "phase": "carry",
+      "ids": [
+        30,
+        192
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.005,
+      "revised_estimator_error_m": 0.005
+    },
+    {
+      "t": 17.54,
+      "phase": "carry",
+      "ids": [
+        30,
+        204
+      ],
+      "raw_error": 0.001,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 17.7,
+      "phase": "carry",
+      "ids": [
+        30,
+        193
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 17.86,
+      "phase": "carry",
+      "ids": [
+        30,
+        206
+      ],
+      "raw_error": 0.0,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 18.02,
+      "phase": "carry",
+      "ids": [
+        193,
+        194,
+        206,
+        191
+      ],
+      "raw_error": 0.003,
+      "original_estimator_error_m": 0.001,
+      "revised_estimator_error_m": 0.001
+    },
+    {
+      "t": 18.18,
+      "phase": "carry",
+      "ids": [
+        193,
+        194
+      ],
+      "raw_error": 0.005,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 18.34,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.003,
+      "revised_estimator_error_m": 0.003
+    },
+    {
+      "t": 18.5,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.025,
+      "revised_estimator_error_m": 0.025
+    },
+    {
+      "t": 18.66,
+      "phase": "carry",
+      "ids": [
+        193,
+        192
+      ],
+      "raw_error": 0.011,
+      "original_estimator_error_m": 0.04,
+      "revised_estimator_error_m": 0.04
+    },
+    {
+      "t": 18.82,
+      "phase": "carry",
+      "ids": [
+        192
+      ],
+      "raw_error": 0.026,
+      "original_estimator_error_m": 0.027,
+      "revised_estimator_error_m": 0.027
+    },
+    {
+      "t": 18.98,
+      "phase": "carry",
+      "ids": [
+        193,
+        194
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.047,
+      "revised_estimator_error_m": 0.047
+    },
+    {
+      "t": 19.14,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.155,
+      "revised_estimator_error_m": 0.155
+    },
+    {
+      "t": 19.3,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.281,
+      "revised_estimator_error_m": 0.281
+    },
+    {
+      "t": 19.46,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.44,
+      "revised_estimator_error_m": 0.44
+    },
+    {
+      "t": 19.62,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.42,
+      "revised_estimator_error_m": 0.42
+    },
+    {
+      "t": 19.78,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.417,
+      "revised_estimator_error_m": 0.417
+    },
+    {
+      "t": 19.94,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.395,
+      "revised_estimator_error_m": 0.395
+    },
+    {
+      "t": 20.1,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.392,
+      "revised_estimator_error_m": 0.392
+    },
+    {
+      "t": 20.26,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.391,
+      "revised_estimator_error_m": 0.391
+    },
+    {
+      "t": 20.42,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.386,
+      "revised_estimator_error_m": 0.386
+    },
+    {
+      "t": 20.58,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.391,
+      "revised_estimator_error_m": 0.391
+    },
+    {
+      "t": 20.74,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.391,
+      "revised_estimator_error_m": 0.391
+    },
+    {
+      "t": 20.9,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.393,
+      "revised_estimator_error_m": 0.393
+    },
+    {
+      "t": 21.06,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.394,
+      "revised_estimator_error_m": 0.394
+    },
+    {
+      "t": 21.22,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.008,
+      "original_estimator_error_m": 0.398,
+      "revised_estimator_error_m": 0.398
+    },
+    {
+      "t": 21.38,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.007,
+      "original_estimator_error_m": 0.398,
+      "revised_estimator_error_m": 0.007
+    },
+    {
+      "t": 21.54,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.007,
+      "original_estimator_error_m": 0.398,
+      "revised_estimator_error_m": 0.007
+    },
+    {
+      "t": 21.7,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.398,
+      "revised_estimator_error_m": 0.009
+    },
+    {
+      "t": 21.86,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.398,
+      "revised_estimator_error_m": 0.009
+    },
+    {
+      "t": 22.02,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.009,
+      "original_estimator_error_m": 0.4,
+      "revised_estimator_error_m": 0.009
+    },
+    {
+      "t": 22.18,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.009,
+      "original_estimator_error_m": 0.401,
+      "revised_estimator_error_m": 0.008
+    },
+    {
+      "t": 22.34,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.015,
+      "original_estimator_error_m": 0.401,
+      "revised_estimator_error_m": 0.011
+    },
+    {
+      "t": 22.5,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.402,
+      "revised_estimator_error_m": 0.013
+    },
+    {
+      "t": 22.66,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.402,
+      "revised_estimator_error_m": 0.013
+    },
+    {
+      "t": 22.82,
+      "phase": "carry",
+      "ids": [],
+      "raw_error": null,
+      "original_estimator_error_m": 0.402,
+      "revised_estimator_error_m": 0.013
+    },
+    {
+      "t": 22.98,
+      "phase": "carry",
+      "ids": [
+        194
+      ],
+      "raw_error": 0.007,
+      "original_estimator_error_m": 0.403,
+      "revised_estimator_error_m": 0.01
+    }
+  ],
+  "relocalizations_on_two_passing_reference_trajectories": {
+    "S08 to D08 B-pillar": 0,
+    "S09 to D09 hatch": 0
+  }
+}

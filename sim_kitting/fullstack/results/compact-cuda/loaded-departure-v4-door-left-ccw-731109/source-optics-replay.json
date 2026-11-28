@@ -1,0 +1,122 @@
+{
+  "method": "Evaluate the nominal source optical routine on the archived recorded poses. Independent free-body position/orientation shown only for diagnosis.",
+  "frames": [
+    {
+      "t": 0.0,
+      "phase": "walk_to_source",
+      "px": 90,
+      "physical_xyz_m": [
+        0.352,
+        -0.298,
+        0.922
+      ],
+      "physical_yaw_deg": 12.0,
+      "normal_source_estimate": {
+        "xyz_m": [
+          0.352,
+          -0.2979,
+          0.922
+        ],
+        "yaw_deg": 12.0
+      }
+    },
+    {
+      "t": 3.92,
+      "phase": "walk_to_source",
+      "px": 90,
+      "physical_xyz_m": [
+        0.352,
+        -0.298,
+        0.92
+      ],
+      "physical_yaw_deg": 12.0,
+      "normal_source_estimate": {
+        "xyz_m": [
+          0.352,
+          -0.2979,
+          0.9201
+        ],
+        "yaw_deg": 12.0
+      }
+    },
+    {
+      "t": 10.06,
+      "phase": "close",
+      "px": 71,
+      "physical_xyz_m": [
+        0.3789,
+        -0.2866,
+        0.92
+      ],
+      "physical_yaw_deg": 19.9,
+      "normal_source_estimate": {
+        "xyz_m": [
+          0.3789,
+          -0.2866,
+          0.9202
+        ],
+        "yaw_deg": 19.93
+      }
+    },
+    {
+      "t": 11.3,
+      "phase": "close",
+      "px": 0,
+      "physical_xyz_m": [
+        0.3356,
+        -0.2166,
+        0.92
+      ],
+      "physical_yaw_deg": -8.65,
+      "normal_source_estimate": null
+    },
+    {
+      "t": 12.52,
+      "phase": "retry_backout",
+      "px": 0,
+      "physical_xyz_m": [
+        0.3294,
+        -0.2033,
+        0.92
+      ],
+      "physical_yaw_deg": -18.14,
+      "normal_source_estimate": null
+    },
+    {
+      "t": 15.3,
+      "phase": "retry_backout",
+      "px": 0,
+      "physical_xyz_m": [
+        0.3294,
+        -0.2033,
+        0.92
+      ],
+      "physical_yaw_deg": -18.14,
+      "normal_source_estimate": null
+    },
+    {
+      "t": 15.32,
+      "phase": "holding_for_operator",
+      "px": 0,
+      "physical_xyz_m": [
+        0.3294,
+        -0.2033,
+        0.92
+      ],
+      "physical_yaw_deg": -18.14,
+      "normal_source_estimate": null
+    },
+    {
+      "t": 16.3,
+      "phase": "holding_for_operator",
+      "px": 0,
+      "physical_xyz_m": [
+        0.3294,
+        -0.2033,
+        0.92
+      ],
+      "physical_yaw_deg": -18.14,
+      "normal_source_estimate": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Mounted rendered RGB and depth for all manipulation observations",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "dd254bd1aebf62264cf3316443e6817cce5703740b54f4f6356b4a563e151836",
+    "scene.xml": "23d064e673e97f9493990a7890ed90c3b34c8189503f244520df2e042b3d757a",
+    "trajectory.npz": "1007a3e4e0fb235a13917577d2735f20c40376653d8c94c9f5d9a0b0cca5d3ed"
+  },
+  "raycast_manipulation_proxy": false,
+  "operator_thresholds": "Original placement <50 mm and orientation/edge-on limit unchanged.",
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.mounted_trial --seed 3 --count 3 --lower-mount --out /tmp/r2r-mounted"
+}

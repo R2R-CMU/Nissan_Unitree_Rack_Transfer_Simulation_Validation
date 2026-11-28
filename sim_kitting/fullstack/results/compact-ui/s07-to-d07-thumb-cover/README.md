@@ -1,0 +1,7 @@
+# Back-door trim transfer from S07 to D07
+
+The G1 picked the back-door trim with its right hand, carried it 2.40 m and seated it in D07. The final position error was 9.13 mm. Orientation error was 5.16°, with the trim tilted 4.26° from vertical. The part stayed supported after both hands cleared it. The 55.528-second run used seed 3, a prototype 3 mm thumb cover and a departure route that accounts for the held part's swept radius. This is one successful simulation transfer.
+
+The part touched the source and destination dividers. At the destination its swept outline exceeded the nominal opening by 10.65 mm on one side. The largest simulated part-to-fixture contact was **58.28 N**, between the source shelf and the trim’s grasp flange at 10.44 s. The largest right-hand-to-part contact was 75.02 N. Neither value establishes an allowable contact force for Nissan's parts. [Force history at 250 Hz](contact-trace.npz) · [Clearance and contact results](summary.json)
+
+The published trial used one physical world with fifteen loose parts, NVIDIA SONIC for aisle walking, Unitree docking and code-as-policy manipulation. MuJoCo Warp 4.0.1 and presentation rendering ran on the RTX 5090. The docking and head camera tracks were reconstructed from the original scene and recorded poses. [Nissan KPI measurements](nissan-kpis.json) · [Independent final-pose check](verified-poses.json) · [Seven synchronized cameras](film-views.json) · [Workpiece silhouettes at six recorded poses](door-proof.jpg) · [Native Blender close-up](cover.jpg)

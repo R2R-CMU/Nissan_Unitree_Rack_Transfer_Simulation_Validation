@@ -1,0 +1,95 @@
+--- onboard-frozen-e/sim_kitting/fullstack/onboard_control.py	2026-11-28 13:41:14.000000000 -0500
++++ onboard-frozen-flat-g/sim_kitting/fullstack/onboard_control.py	2026-11-28 14:33:49.000000000 -0500
+@@ -427,10 +427,13 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,flush_serials=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.sensor_profile = sensor_profile
+         self.serial_stock = serial_stock
++        self.flush_serials = flush_serials
++        if flush_serials and not serial_stock:
++            raise ValueError("Flush-label optics require an operator stock manifest.")
+         self.inspection_recovery = inspection_recovery
+         kwargs['fixture_set']='pilot'
+         super().__init__(*args,**kwargs)
+@@ -449,6 +452,9 @@
+             policy=InspectionPolicy
+         self.policy = policy(calibration_model(self.xml),tuple(requested),gait,
+                              models or Path(__file__).parent/'.sonic-models',sensor_profile)
++        if self.flush_serials:
++            from .onboard_flush import FlushSerialVision
++            self.policy.vision = FlushSerialVision()
+         self.nav = self.policy.nav
+         self.next_frame = 0.
+         self.attempt_log = self.policy.attempt_log
+@@ -462,7 +468,12 @@
+         if self.sensor_profile == 'head-wrist-rgbd':
+             from .wrist_mount import install_wrist_camera
+             xml = install_wrist_camera(xml)
+-        root = ET.fromstring(prepare_onboard_scene(xml,self.stock if self.serial_stock else None))
++        if self.flush_serials:
++            from .onboard_flush import prepare_flush_scene
++            xml = prepare_flush_scene(xml,self.stock)
++        else:
++            xml = prepare_onboard_scene(xml,self.stock if self.serial_stock else None)
++        root = ET.fromstring(xml)
+         add_encoders(root)
+         return ET.tostring(root,encoding='unicode')
+ 
+@@ -502,6 +513,7 @@
+     def vision_evidence(self):
+         return dict(profile=self.sensor_profile,camera_captures=dict(self.camera_captures),
+                     experimental_inspection=self.inspection_recovery,physical_serial_labels=self.serial_stock,
++                    flush_serial_labels_only=self.flush_serials,raised_part_markers=not self.flush_serials,
+                     part_fixes=dict(self.policy.fixes), head_tag_fixes=self.nav.fixes,
+                     last_tag_ids=self.nav.tag_ids, events=self.events, gait='sonic-aisle' if self.policy.tracker else 'unitree',
+                     sonic_tracker_calls=self.policy.tracker.tracker.calls if self.policy.tracker else 0,
+--- onboard-frozen-e/sim_kitting/fullstack/onboard_trials.py	2026-11-28 14:26:20.000000000 -0500
++++ onboard-frozen-flat-g/sim_kitting/fullstack/onboard_trials.py	2026-11-28 14:33:49.000000000 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'flush_serials': False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+@@ -42,7 +42,8 @@
+               '../kitting_sim.py','../locomotion/aisle.py','../physics/industrial_cell.py',
+               '../locomotion/walk_weights.npz')
+     policy += ('wrist_mount.py','onboard_recovery.py','onboard_lower_shelf.py','onboard_labels.py','onboard-settings.json',
+-               'factory_cycle.py','robot_self_contact.py')
++               'factory_cycle.py','robot_self_contact.py','onboard_flush.py','onboard_qualification.py',
++               'solver_capacity.py','interactive_budget.py','navigation.py','batch_physics.py','../physics/scene.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+@@ -201,7 +202,7 @@
+                         code_sha256=hashes,physics_resets=0,vision=inputs,policy_options=options,
+                         robot_bus_sha256=sha256((out/'robot-bus.npz').read_bytes()).hexdigest(),
+                         trajectory_sha256=sha256((out/'trajectory.npz').read_bytes()).hexdigest(),
+-                        physical_assumptions='Proxy parts and racks, marked parts and surveyed printed landmarks. Factory dimensions, optics and friction have not been measured.')
++                        physical_assumptions='Proxy parts and racks. Five flush serial labels per part. No raised optical posts, coloured dots or coloured stripes. Surveyed rack and aisle landmarks. Factory dimensions, optics and friction have not been measured.')
+         summary=dict(orders=job.orders,orders_requested=len(seq),orders_attempted=attempted,completed=done,
+                      correctly_occupied_targets=sum(r.get('in_assigned_pocket',False) for r in rows),
+                      layout='compact perpendicular racks',t=sim,status=job.status,final_phase=stop,
+--- onboard-frozen-e/sim_kitting/fullstack/onboard_qualification.py	2026-11-28 13:39:51.000000000 -0500
++++ onboard-frozen-flat-g/sim_kitting/fullstack/onboard_qualification.py	2026-11-28 14:33:49.000000000 -0500
+@@ -17,6 +17,13 @@
+     a=OnboardJob(orders=[(7,7)],seed=0,sensor_profile=profile,**options)
+     b=OnboardJob(orders=[(7,7)],seed=1,sensor_profile=profile,**options)
+     try:
++        if options.get("flush_serials"):
++            from .onboard_flush import COLOUR_MARK,FlushSerialVision
++            for job in (a,b):
++                assert isinstance(job.policy.vision,FlushSerialVision)
++                names=[job.model.geom(i).name for i in range(job.model.ngeom)]
++                assert sum(n.startswith("stock_label_") for n in names)==75
++                assert not any(COLOUR_MARK.fullmatch(n) for n in names)
+         address=b.model.joint('part_08_free').qposadr.item()
+         b.data.qpos[address:address+3]=[-.70,-.20,.001]
+         b.data.qpos[:2]+=[.4,-.22]

@@ -1,0 +1,95 @@
+{
+  "film": "rack-order.mp4",
+  "file_sha256": "555c390cbc81974f64cfb7a97f61e1d4b66b4896deeae8c80d49e7029454af7f",
+  "scene": "../fullstack/results/compact-cuda/pocket-hybrid-seed0-15/scene.xml",
+  "scene_sha256": "d5dd7ac3f77783aea0ea34839b24a02fa7f90ca239eaf332dd17b1700262f37c",
+  "trajectory": "../fullstack/results/compact-cuda/pocket-hybrid-seed0-15/trajectory.npz",
+  "trajectory_sha256": "38e223cf4f7cccd22ff951c60b71d749ba226c92818c4fbcc5b0db8a6968bfc9",
+  "summary": "../fullstack/results/compact-cuda/pocket-hybrid-seed0-15/summary.json",
+  "order_size": 15,
+  "slots_filled": 1,
+  "terminal_phase": "finished",
+  "excerpt_sim_seconds": [
+    0.0,
+    81.49846649169922
+  ],
+  "full_sim_seconds": 81.498,
+  "physics": "mujoco_warp.step",
+  "physics_device": "NVIDIA GeForce RTX 5090",
+  "locomotion": "sonic-aisle",
+  "renderer": "Blender 4.5.3 LTS / EEVEE",
+  "render_runtime": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "physical_arm_torso_mask": true,
+  "sampled_clearance": null,
+  "left_hand_contacts_with_stock": 0,
+  "actual_rack_contacts": [
+    {
+      "unit": "part_08",
+      "pairs": [
+        [
+          "right_elbow_link",
+          "target_cell03_shelf"
+        ],
+        [
+          "right_hand_index_0_link",
+          "target_cell09_divider-1"
+        ],
+        [
+          "right_hand_index_1_link",
+          "target_cell03_shelf"
+        ],
+        [
+          "right_hand_index_1_link",
+          "target_cell09_divider-1"
+        ],
+        [
+          "right_hand_middle_0_link",
+          "target_cell08_divider-1"
+        ],
+        [
+          "right_hand_middle_1_link",
+          "target_cell08_divider-1"
+        ],
+        [
+          "right_shoulder_yaw_link",
+          "target_cell03_shelf"
+        ],
+        [
+          "right_wrist_yaw_link",
+          "source_cell08_shelf"
+        ],
+        [
+          "right_wrist_yaw_link",
+          "target_cell08_divider-1"
+        ]
+      ]
+    },
+    {
+      "unit": "part_09",
+      "pairs": [
+        [
+          "right_hand_index_1_link",
+          "target_cell10_divider-1"
+        ],
+        [
+          "right_hip_yaw_link",
+          "target_cell14_shelf"
+        ],
+        [
+          "right_hip_yaw_link",
+          "target_cell15_shelf"
+        ]
+      ]
+    }
+  ]
+}

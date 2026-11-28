@@ -1,0 +1,57 @@
+{
+  "run": "receiver-l-3171226975-head-rgbd-s09",
+  "open_s": 29.438596725463867,
+  "experiment": "Given only head image pixels, registered head depth, fixture and marker designs, requested serial and timing from the actual command trace. No physical world, contact, evaluation trajectory or final score loaded.",
+  "candidate": {
+    "printed_only": {
+      "decision": "in_position",
+      "recent": [
+        {
+          "time": 29.238611,
+          "method": "tracked printed serial",
+          "rack_error_m": [
+            -0.021634035222069248,
+            0.0006137867981227396,
+            0.019302939368463834
+          ],
+          "angle_deg": 9.655426517476394
+        },
+        {
+          "time": 29.378601,
+          "method": "tracked printed serial",
+          "rack_error_m": [
+            -0.034679623693186834,
+            0.00848893175585147,
+            0.002400624740857782
+          ],
+          "angle_deg": 7.156034568679751
+        }
+      ]
+    },
+    "existing_marks": {
+      "decision": "in_position",
+      "recent": [
+        {
+          "time": 29.238611,
+          "method": "tracked printed serial",
+          "rack_error_m": [
+            -0.021634035222069248,
+            0.0006137867981227396,
+            0.019302939368463834
+          ],
+          "angle_deg": 9.655426517476394
+        },
+        {
+          "time": 29.378601,
+          "method": "tracked printed serial",
+          "rack_error_m": [
+            -0.034679623693186834,
+            0.00848893175585147,
+            0.002400624740857782
+          ],
+          "angle_deg": 7.156034568679751
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "view": "wide",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/wide",
+    "bytes": 1792118,
+    "sha256": "8253479fb802469c596ee69315ef7caab2ab7aa3393846d2b5ac409e30f5c0e6"
+  },
+  {
+    "view": "robot",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/robot",
+    "bytes": 10799509,
+    "sha256": "989b495de397657ab6bb3c80f41a35bf3e736549d1137b6c6046fabbc13c55fd"
+  },
+  {
+    "view": "source",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/source",
+    "bytes": 2068242,
+    "sha256": "c3d91158a7dfe3ba8d2d7346efc9b78c26b0c05bf0425622655ee83174069260"
+  },
+  {
+    "view": "destination",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/destination",
+    "bytes": 1488446,
+    "sha256": "d1624068ca2ec360cd46e02a6e83fde88e6b12ff70611c32956c37dc99c4f071"
+  },
+  {
+    "view": "eye",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/eye",
+    "bytes": 8491944,
+    "sha256": "80eaf2f2352139282ecb1acfae7d1ce1d0b3b666993a5d9e0bcc87c43e8c1381"
+  },
+  {
+    "view": "head",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/head",
+    "bytes": 8295027,
+    "sha256": "bcccf97c0a76ddede51ca3520884950b154c62b89349c7a0d083fc9b7dca9c1a"
+  },
+  {
+    "view": "grip",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/grip",
+    "bytes": 6019151,
+    "sha256": "ba379d6de81cf71d51a9fa73769d8f5687abd697875d500f1a246de54bf35bf3"
+  },
+  {
+    "view": "policy-head",
+    "http": 200,
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-blind-1339369626-head-rgbd-s07/policy-head",
+    "bytes": 4240577,
+    "sha256": "92e00ae9cca8fccb3dbf19ac18da3de21387ef6585121c9273c297d548f30ab2"
+  }
+]

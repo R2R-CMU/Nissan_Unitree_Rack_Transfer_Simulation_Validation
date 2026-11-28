@@ -1,0 +1,191 @@
+{
+  "workcell": "industrial",
+  "status": "completed",
+  "seed": 715,
+  "target_slot": 2,
+  "cycle_s": 27.212,
+  "release_error_mm": 16.8,
+  "released": true,
+  "video_rate": "1 simulated second per playback second",
+  "events": [
+    {
+      "id": 1,
+      "time": 0.0,
+      "type": "command",
+      "command": "start"
+    },
+    {
+      "id": 2,
+      "time": 0.0,
+      "type": "phase_changed",
+      "phase": "navigate_source"
+    },
+    {
+      "id": 3,
+      "time": 2.4,
+      "type": "source_observed",
+      "xyz": [
+        0.35436611581735555,
+        -0.01261162738005948,
+        0.9201394418819141
+      ],
+      "yaw": -0.08638439448286797,
+      "pixels": 76
+    },
+    {
+      "id": 4,
+      "time": 2.4,
+      "type": "grasp_attempt",
+      "attempt": 1
+    },
+    {
+      "id": 5,
+      "time": 2.4,
+      "type": "phase_changed",
+      "phase": "approach"
+    },
+    {
+      "id": 6,
+      "time": 3.3,
+      "type": "phase_changed",
+      "phase": "enter_source"
+    },
+    {
+      "id": 7,
+      "time": 5.052,
+      "type": "phase_changed",
+      "phase": "reach"
+    },
+    {
+      "id": 8,
+      "time": 5.592,
+      "type": "phase_changed",
+      "phase": "close_hand"
+    },
+    {
+      "id": 9,
+      "time": 6.312,
+      "type": "grasp_verified"
+    },
+    {
+      "id": 10,
+      "time": 6.312,
+      "type": "phase_changed",
+      "phase": "unseat"
+    },
+    {
+      "id": 11,
+      "time": 6.812,
+      "type": "phase_changed",
+      "phase": "retract_source"
+    },
+    {
+      "id": 12,
+      "time": 8.512,
+      "type": "phase_changed",
+      "phase": "lift_clear"
+    },
+    {
+      "id": 13,
+      "time": 9.312,
+      "type": "phase_changed",
+      "phase": "carry"
+    },
+    {
+      "id": 14,
+      "time": 14.712,
+      "type": "in_hand_observed",
+      "xyz": [
+        0.0540984316520612,
+        2.331795668265798,
+        1.0690921554564445
+      ],
+      "tool_offset_m": [
+        0.0351454553913216,
+        -0.008682530217177731,
+        0.006371748976060328
+      ]
+    },
+    {
+      "id": 15,
+      "time": 14.712,
+      "type": "phase_changed",
+      "phase": "preplace"
+    },
+    {
+      "id": 16,
+      "time": 15.764,
+      "type": "phase_changed",
+      "phase": "insert_target"
+    },
+    {
+      "id": 17,
+      "time": 17.516,
+      "type": "phase_changed",
+      "phase": "place"
+    },
+    {
+      "id": 18,
+      "time": 18.068,
+      "type": "phase_changed",
+      "phase": "release"
+    },
+    {
+      "id": 19,
+      "time": 18.068,
+      "type": "release"
+    },
+    {
+      "id": 20,
+      "time": 18.788,
+      "type": "phase_changed",
+      "phase": "clear_grasp_boss"
+    },
+    {
+      "id": 21,
+      "time": 19.34,
+      "type": "phase_changed",
+      "phase": "retract_target"
+    },
+    {
+      "id": 22,
+      "time": 20.992,
+      "type": "phase_changed",
+      "phase": "clear_fixture"
+    },
+    {
+      "id": 23,
+      "time": 21.792,
+      "type": "phase_changed",
+      "phase": "verify_placement"
+    },
+    {
+      "id": 24,
+      "time": 22.092,
+      "type": "phase_changed",
+      "phase": "verify_placement"
+    },
+    {
+      "id": 25,
+      "time": 22.312,
+      "type": "placement_verified",
+      "error_m": 0.016830144817890115,
+      "xyz": [
+        0.3765119312870404,
+        2.3332569879087104,
+        0.9199560736329329
+      ]
+    },
+    {
+      "id": 26,
+      "time": 22.312,
+      "type": "phase_changed",
+      "phase": "return_home"
+    },
+    {
+      "id": 27,
+      "time": 27.212,
+      "type": "completed"
+    }
+  ]
+}

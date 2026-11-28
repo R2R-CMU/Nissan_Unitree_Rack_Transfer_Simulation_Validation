@@ -1,0 +1,2111 @@
+{
+  "entries": [
+    {
+      "wall": 11.346,
+      "t": 0.2,
+      "status": "running",
+      "phase": "walk_to_source",
+      "fps": {},
+      "rtf": 0.703,
+      "mean": 0.703,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 12.159,
+      "t": 0.92,
+      "status": "running",
+      "phase": "walk_to_source",
+      "fps": {},
+      "rtf": 0.999,
+      "mean": 0.889,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 12.858,
+      "t": 1.88,
+      "status": "running",
+      "phase": "walk_to_source",
+      "fps": {},
+      "rtf": 1,
+      "mean": 0.951,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 13.642,
+      "t": 2.58,
+      "status": "running",
+      "phase": "walk_to_source",
+      "fps": {},
+      "rtf": 1,
+      "mean": 0.965,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 14.375,
+      "t": 3.3,
+      "status": "running",
+      "phase": "walk_to_source",
+      "fps": {},
+      "rtf": 1,
+      "mean": 0.973,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 15.146,
+      "t": 4.06,
+      "status": "running",
+      "phase": "reach_pre",
+      "fps": {},
+      "rtf": 0.999,
+      "mean": 0.977,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 15.9,
+      "t": 4.84,
+      "status": "running",
+      "phase": "enter",
+      "fps": {},
+      "rtf": 1,
+      "mean": 0.982,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 16.722,
+      "t": 5.5,
+      "status": "running",
+      "phase": "enter",
+      "fps": {},
+      "rtf": 1,
+      "mean": 0.984,
+      "shots": [
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 17.619,
+      "t": 6.4,
+      "status": "running",
+      "phase": "enter",
+      "fps": {
+        "wide": {
+          "sim_s": 6.360073089599609,
+          "received_fps": 1.4
+        },
+        "head": {
+          "sim_s": 6.360073089599609,
+          "received_fps": 10.6
+        },
+        "grip": {
+          "sim_s": 6.360073089599609,
+          "received_fps": 12.5
+        }
+      },
+      "rtf": 1,
+      "mean": 0.986,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 18.493,
+      "t": 7.3,
+      "status": "running",
+      "phase": "enter",
+      "fps": {
+        "wide": {
+          "sim_s": 7.240114212036133,
+          "received_fps": 5.8
+        },
+        "head": {
+          "sim_s": 7.300117015838623,
+          "received_fps": 22.2
+        },
+        "grip": {
+          "sim_s": 7.300117015838623,
+          "received_fps": 21
+        }
+      },
+      "rtf": 0.997,
+      "mean": 0.987,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 19.134,
+      "t": 8.04,
+      "status": "running",
+      "phase": "reach",
+      "fps": {
+        "wide": {
+          "sim_s": 8.100142478942871,
+          "received_fps": 10.8
+        },
+        "head": {
+          "sim_s": 8.100142478942871,
+          "received_fps": 22.7
+        },
+        "grip": {
+          "sim_s": 8.060145378112793,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.995,
+      "mean": 0.986,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 19.774,
+      "t": 8.74,
+      "status": "running",
+      "phase": "reach",
+      "fps": {
+        "wide": {
+          "sim_s": 8.76009464263916,
+          "received_fps": 13.4
+        },
+        "head": {
+          "sim_s": 8.720097541809082,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 8.720097541809082,
+          "received_fps": 22.5
+        }
+      },
+      "rtf": 0.998,
+      "mean": 0.989,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 20.409,
+      "t": 9.3,
+      "status": "running",
+      "phase": "reach",
+      "fps": {
+        "wide": {
+          "sim_s": 9.280056953430176,
+          "received_fps": 15.1
+        },
+        "head": {
+          "sim_s": 9.240059852600098,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 9.240059852600098,
+          "received_fps": 22.6
+        }
+      },
+      "rtf": 0.965,
+      "mean": 0.975,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 21.042,
+      "t": 9.68,
+      "status": "running",
+      "phase": "close",
+      "fps": {
+        "wide": {
+          "sim_s": 9.760022163391113,
+          "received_fps": 19
+        },
+        "head": {
+          "sim_s": 9.720025062561035,
+          "received_fps": 22.8
+        },
+        "grip": {
+          "sim_s": 9.720025062561035,
+          "received_fps": 22.5
+        }
+      },
+      "rtf": 0.94,
+      "mean": 0.965,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 21.679,
+      "t": 10.16,
+      "status": "running",
+      "phase": "close",
+      "fps": {
+        "wide": {
+          "sim_s": 10.179991722106934,
+          "received_fps": 20.6
+        },
+        "head": {
+          "sim_s": 10.179991722106934,
+          "received_fps": 23
+        },
+        "grip": {
+          "sim_s": 10.179991722106934,
+          "received_fps": 23.1
+        }
+      },
+      "rtf": 0.881,
+      "mean": 0.946,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 22.314,
+      "t": 10.62,
+      "status": "running",
+      "phase": "close",
+      "fps": {
+        "wide": {
+          "sim_s": 10.599961280822754,
+          "received_fps": 22.7
+        },
+        "head": {
+          "sim_s": 10.559964179992676,
+          "received_fps": 23
+        },
+        "grip": {
+          "sim_s": 10.559964179992676,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.819,
+      "mean": 0.926,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 22.954,
+      "t": 10.9,
+      "status": "running",
+      "phase": "lift",
+      "fps": {
+        "wide": {
+          "sim_s": 10.979933738708496,
+          "received_fps": 23
+        },
+        "head": {
+          "sim_s": 10.939936637878418,
+          "received_fps": 23
+        },
+        "grip": {
+          "sim_s": 10.939936637878418,
+          "received_fps": 23
+        }
+      },
+      "rtf": 0.768,
+      "mean": 0.912,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 23.586,
+      "t": 11.34,
+      "status": "running",
+      "phase": "lift",
+      "fps": {
+        "wide": {
+          "sim_s": 11.379904747009277,
+          "received_fps": 22.8
+        },
+        "head": {
+          "sim_s": 11.379904747009277,
+          "received_fps": 22.8
+        },
+        "grip": {
+          "sim_s": 11.3399076461792,
+          "received_fps": 22.8
+        }
+      },
+      "rtf": 0.703,
+      "mean": 0.897,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 24.226,
+      "t": 11.76,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 11.779875755310059,
+          "received_fps": 22.7
+        },
+        "head": {
+          "sim_s": 11.779875755310059,
+          "received_fps": 22.7
+        },
+        "grip": {
+          "sim_s": 11.73987865447998,
+          "received_fps": 22.6
+        }
+      },
+      "rtf": 0.674,
+      "mean": 0.883,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 24.865,
+      "t": 12.24,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 12.199845314025879,
+          "received_fps": 22.8
+        },
+        "head": {
+          "sim_s": 12.199845314025879,
+          "received_fps": 22.8
+        },
+        "grip": {
+          "sim_s": 12.199845314025879,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.65,
+      "mean": 0.873,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 25.498,
+      "t": 12.6,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 12.659811973571777,
+          "received_fps": 23
+        },
+        "head": {
+          "sim_s": 12.6198148727417,
+          "received_fps": 23
+        },
+        "grip": {
+          "sim_s": 12.6198148727417,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.648,
+      "mean": 0.867,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 26.134,
+      "t": 13.1,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 13.099780082702637,
+          "received_fps": 23
+        },
+        "head": {
+          "sim_s": 13.099780082702637,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 13.099780082702637,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.659,
+      "mean": 0.859,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 26.77,
+      "t": 13.4,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 13.499751091003418,
+          "received_fps": 22.9
+        },
+        "head": {
+          "sim_s": 13.499751091003418,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 13.4397554397583,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.654,
+      "mean": 0.85,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 27.409,
+      "t": 13.94,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 14.019713401794434,
+          "received_fps": 23.2
+        },
+        "head": {
+          "sim_s": 13.959717750549316,
+          "received_fps": 23.2
+        },
+        "grip": {
+          "sim_s": 13.959717750549316,
+          "received_fps": 23.1
+        }
+      },
+      "rtf": 0.678,
+      "mean": 0.846,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 28.048,
+      "t": 14.48,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 14.499678611755371,
+          "received_fps": 23.2
+        },
+        "head": {
+          "sim_s": 14.459681510925293,
+          "received_fps": 23.2
+        },
+        "grip": {
+          "sim_s": 14.459681510925293,
+          "received_fps": 23.2
+        }
+      },
+      "rtf": 0.704,
+      "mean": 0.843,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 28.686,
+      "t": 14.84,
+      "status": "running",
+      "phase": "extract",
+      "fps": {
+        "wide": {
+          "sim_s": 14.979643821716309,
+          "received_fps": 23.1
+        },
+        "head": {
+          "sim_s": 14.93964672088623,
+          "received_fps": 23.2
+        },
+        "grip": {
+          "sim_s": 14.93964672088623,
+          "received_fps": 23.2
+        }
+      },
+      "rtf": 0.716,
+      "mean": 0.841,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 29.322,
+      "t": 15.38,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 15.419611930847168,
+          "received_fps": 23
+        },
+        "head": {
+          "sim_s": 15.399613380432129,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 15.399613380432129,
+          "received_fps": 22.9
+        }
+      },
+      "rtf": 0.724,
+      "mean": 0.837,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 29.958,
+      "t": 15.9,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 15.919575691223145,
+          "received_fps": 23.7
+        },
+        "head": {
+          "sim_s": 15.919575691223145,
+          "received_fps": 23.7
+        },
+        "grip": {
+          "sim_s": 15.879578590393066,
+          "received_fps": 23.8
+        }
+      },
+      "rtf": 0.732,
+      "mean": 0.833,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 30.677,
+      "t": 16.36,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 16.35954475402832,
+          "received_fps": 23.9
+        },
+        "head": {
+          "sim_s": 16.35954475402832,
+          "received_fps": 23.9
+        },
+        "grip": {
+          "sim_s": 16.319547653198242,
+          "received_fps": 23.9
+        }
+      },
+      "rtf": 0.735,
+      "mean": 0.827,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 31.478,
+      "t": 16.78,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 16.79951286315918,
+          "received_fps": 23.3
+        },
+        "head": {
+          "sim_s": 16.79951286315918,
+          "received_fps": 23.3
+        },
+        "grip": {
+          "sim_s": 16.7595157623291,
+          "received_fps": 23.3
+        }
+      },
+      "rtf": 0.708,
+      "mean": 0.819,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 32.437,
+      "t": 17.22,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 17.299476623535156,
+          "received_fps": 22.8
+        },
+        "head": {
+          "sim_s": 17.259479522705078,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 17.299476623535156,
+          "received_fps": 23.2
+        }
+      },
+      "rtf": 0.69,
+      "mean": 0.813,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 33.257,
+      "t": 17.84,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 17.85943603515625,
+          "received_fps": 20.2
+        },
+        "head": {
+          "sim_s": 17.899433135986328,
+          "received_fps": 19.1
+        },
+        "grip": {
+          "sim_s": 17.899433135986328,
+          "received_fps": 22.2
+        }
+      },
+      "rtf": 0.661,
+      "mean": 0.806,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 34.105,
+      "t": 18.4,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 18.379398345947266,
+          "received_fps": 17.8
+        },
+        "head": {
+          "sim_s": 18.339401245117188,
+          "received_fps": 16.9
+        },
+        "grip": {
+          "sim_s": 18.339401245117188,
+          "received_fps": 21.2
+        }
+      },
+      "rtf": 0.633,
+      "mean": 0.797,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 35.063,
+      "t": 19,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 18.91935920715332,
+          "received_fps": 15.1
+        },
+        "head": {
+          "sim_s": 18.89936065673828,
+          "received_fps": 14.6
+        },
+        "grip": {
+          "sim_s": 18.89936065673828,
+          "received_fps": 19.8
+        }
+      },
+      "rtf": 0.619,
+      "mean": 0.79,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 35.909,
+      "t": 19.78,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 19.619308471679688,
+          "received_fps": 13
+        },
+        "head": {
+          "sim_s": 19.57931137084961,
+          "received_fps": 13.1
+        },
+        "grip": {
+          "sim_s": 19.639307022094727,
+          "received_fps": 19.1
+        }
+      },
+      "rtf": 0.679,
+      "mean": 0.792,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 36.544,
+      "t": 20.4,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 20.39925193786621,
+          "received_fps": 14.3
+        },
+        "head": {
+          "sim_s": 20.39925193786621,
+          "received_fps": 14.9
+        },
+        "grip": {
+          "sim_s": 20.39925193786621,
+          "received_fps": 19.4
+        }
+      },
+      "rtf": 0.723,
+      "mean": 0.794,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 37.183,
+      "t": 20.94,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 20.899215698242188,
+          "received_fps": 15.8
+        },
+        "head": {
+          "sim_s": 20.899215698242188,
+          "received_fps": 16.6
+        },
+        "grip": {
+          "sim_s": 20.899215698242188,
+          "received_fps": 20
+        }
+      },
+      "rtf": 0.734,
+      "mean": 0.794,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 37.883,
+      "t": 21.32,
+      "status": "running",
+      "phase": "carry",
+      "fps": {
+        "wide": {
+          "sim_s": 21.439176559448242,
+          "received_fps": 17.5
+        },
+        "head": {
+          "sim_s": 21.439176559448242,
+          "received_fps": 18.2
+        },
+        "grip": {
+          "sim_s": 21.399179458618164,
+          "received_fps": 20.4
+        }
+      },
+      "rtf": 0.77,
+      "mean": 0.794,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 38.52,
+      "t": 21.76,
+      "status": "running",
+      "phase": "orient_payload",
+      "fps": {
+        "wide": {
+          "sim_s": 21.8791446685791,
+          "received_fps": 18.8
+        },
+        "head": {
+          "sim_s": 21.859146118164062,
+          "received_fps": 19.2
+        },
+        "grip": {
+          "sim_s": 21.859146118164062,
+          "received_fps": 20.8
+        }
+      },
+      "rtf": 0.782,
+      "mean": 0.791,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 39.153,
+      "t": 22.3,
+      "status": "running",
+      "phase": "orient_payload",
+      "fps": {
+        "wide": {
+          "sim_s": 22.35910987854004,
+          "received_fps": 20.8
+        },
+        "head": {
+          "sim_s": 22.35910987854004,
+          "received_fps": 20.8
+        },
+        "grip": {
+          "sim_s": 22.31911277770996,
+          "received_fps": 21.5
+        }
+      },
+      "rtf": 0.796,
+      "mean": 0.791,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 39.784,
+      "t": 22.92,
+      "status": "running",
+      "phase": "orient_payload",
+      "fps": {
+        "wide": {
+          "sim_s": 22.95906639099121,
+          "received_fps": 22.1
+        },
+        "head": {
+          "sim_s": 22.919069290161133,
+          "received_fps": 21.8
+        },
+        "grip": {
+          "sim_s": 22.919069290161133,
+          "received_fps": 21.8
+        }
+      },
+      "rtf": 0.802,
+      "mean": 0.793,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 40.421,
+      "t": 23.54,
+      "status": "running",
+      "phase": "orient_payload",
+      "fps": {
+        "wide": {
+          "sim_s": 23.479028701782227,
+          "received_fps": 22
+        },
+        "head": {
+          "sim_s": 23.479028701782227,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 23.479028701782227,
+          "received_fps": 22
+        }
+      },
+      "rtf": 0.809,
+      "mean": 0.795,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 41.053,
+      "t": 23.9,
+      "status": "running",
+      "phase": "orient_payload",
+      "fps": {
+        "wide": {
+          "sim_s": 24.01898956298828,
+          "received_fps": 22
+        },
+        "head": {
+          "sim_s": 23.998991012573242,
+          "received_fps": 22
+        },
+        "grip": {
+          "sim_s": 23.998991012573242,
+          "received_fps": 22
+        }
+      },
+      "rtf": 0.803,
+      "mean": 0.795,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 41.685,
+      "t": 24.56,
+      "status": "running",
+      "phase": "preinsert",
+      "fps": {
+        "wide": {
+          "sim_s": 24.598947525024414,
+          "received_fps": 22.2
+        },
+        "head": {
+          "sim_s": 24.598947525024414,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 24.558950424194336,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.815,
+      "mean": 0.797,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 42.316,
+      "t": 25.1,
+      "status": "running",
+      "phase": "preinsert",
+      "fps": {
+        "wide": {
+          "sim_s": 25.058914184570312,
+          "received_fps": 22.5
+        },
+        "head": {
+          "sim_s": 25.058914184570312,
+          "received_fps": 22.6
+        },
+        "grip": {
+          "sim_s": 25.058914184570312,
+          "received_fps": 22.5
+        }
+      },
+      "rtf": 0.833,
+      "mean": 0.797,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 43.007,
+      "t": 25.44,
+      "status": "running",
+      "phase": "preinsert",
+      "fps": {
+        "wide": {
+          "sim_s": 25.55887794494629,
+          "received_fps": 22.4
+        },
+        "head": {
+          "sim_s": 25.55887794494629,
+          "received_fps": 22.4
+        },
+        "grip": {
+          "sim_s": 25.55887794494629,
+          "received_fps": 22.5
+        }
+      },
+      "rtf": 0.832,
+      "mean": 0.796,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 43.639,
+      "t": 25.94,
+      "status": "running",
+      "phase": "preinsert",
+      "fps": {
+        "wide": {
+          "sim_s": 26.018844604492188,
+          "received_fps": 22.3
+        },
+        "head": {
+          "sim_s": 26.018844604492188,
+          "received_fps": 22.4
+        },
+        "grip": {
+          "sim_s": 25.99884605407715,
+          "received_fps": 22.3
+        }
+      },
+      "rtf": 0.804,
+      "mean": 0.794,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 44.272,
+      "t": 26.4,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 26.458812713623047,
+          "received_fps": 22.2
+        },
+        "head": {
+          "sim_s": 26.458812713623047,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 26.458812713623047,
+          "received_fps": 22.2
+        }
+      },
+      "rtf": 0.78,
+      "mean": 0.792,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 44.903,
+      "t": 26.86,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 26.878782272338867,
+          "received_fps": 22
+        },
+        "head": {
+          "sim_s": 26.878782272338867,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 26.878782272338867,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.751,
+      "mean": 0.79,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 45.53,
+      "t": 27.4,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 27.378746032714844,
+          "received_fps": 22.1
+        },
+        "head": {
+          "sim_s": 27.378746032714844,
+          "received_fps": 22.2
+        },
+        "grip": {
+          "sim_s": 27.358747482299805,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.735,
+      "mean": 0.789,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 46.161,
+      "t": 27.74,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 27.818714141845703,
+          "received_fps": 22.1
+        },
+        "head": {
+          "sim_s": 27.818714141845703,
+          "received_fps": 22.1
+        },
+        "grip": {
+          "sim_s": 27.818714141845703,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.723,
+      "mean": 0.788,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 47.375,
+      "t": 28.22,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 28.29867935180664,
+          "received_fps": 22.3
+        },
+        "head": {
+          "sim_s": 28.29867935180664,
+          "received_fps": 22.3
+        },
+        "grip": {
+          "sim_s": 28.29867935180664,
+          "received_fps": 22.3
+        }
+      },
+      "rtf": 0.707,
+      "mean": 0.785,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 48.031,
+      "t": 28.96,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 28.95863151550293,
+          "received_fps": 22.3
+        },
+        "head": {
+          "sim_s": 28.95863151550293,
+          "received_fps": 22.4
+        },
+        "grip": {
+          "sim_s": 28.95863151550293,
+          "received_fps": 22.3
+        }
+      },
+      "rtf": 0.672,
+      "mean": 0.779,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 48.866,
+      "t": 29.36,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 29.318605422973633,
+          "received_fps": 20.9
+        },
+        "head": {
+          "sim_s": 29.318605422973633,
+          "received_fps": 22.6
+        },
+        "grip": {
+          "sim_s": 29.318605422973633,
+          "received_fps": 22.6
+        }
+      },
+      "rtf": 0.644,
+      "mean": 0.774,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 49.685,
+      "t": 29.76,
+      "status": "running",
+      "phase": "insert",
+      "fps": {
+        "wide": {
+          "sim_s": 29.698577880859375,
+          "received_fps": 18.8
+        },
+        "head": {
+          "sim_s": 29.77857208251953,
+          "received_fps": 22
+        },
+        "grip": {
+          "sim_s": 29.758573532104492,
+          "received_fps": 22.1
+        }
+      },
+      "rtf": 0.617,
+      "mean": 0.77,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 50.51,
+      "t": 30.28,
+      "status": "running",
+      "phase": "lower",
+      "fps": {
+        "wide": {
+          "sim_s": 30.19854164123535,
+          "received_fps": 16.7
+        },
+        "head": {
+          "sim_s": 30.23853874206543,
+          "received_fps": 21.6
+        },
+        "grip": {
+          "sim_s": 30.23853874206543,
+          "received_fps": 21.7
+        }
+      },
+      "rtf": 0.57,
+      "mean": 0.765,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 51.41,
+      "t": 30.56,
+      "status": "running",
+      "phase": "lower",
+      "fps": {
+        "wide": {
+          "sim_s": 30.578514099121094,
+          "received_fps": 15.1
+        },
+        "head": {
+          "sim_s": 30.578514099121094,
+          "received_fps": 21.3
+        },
+        "grip": {
+          "sim_s": 30.578514099121094,
+          "received_fps": 21.3
+        }
+      },
+      "rtf": 0.526,
+      "mean": 0.758,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 52.654,
+      "t": 31.12,
+      "status": "running",
+      "phase": "open",
+      "fps": {
+        "wide": {
+          "sim_s": 31.11847496032715,
+          "received_fps": 14.5
+        },
+        "head": {
+          "sim_s": 31.138473510742188,
+          "received_fps": 21.4
+        },
+        "grip": {
+          "sim_s": 31.11847496032715,
+          "received_fps": 21.5
+        }
+      },
+      "rtf": 0.487,
+      "mean": 0.748,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 53.539,
+      "t": 31.64,
+      "status": "running",
+      "phase": "open",
+      "fps": {
+        "wide": {
+          "sim_s": 31.658435821533203,
+          "received_fps": 15.3
+        },
+        "head": {
+          "sim_s": 31.578441619873047,
+          "received_fps": 20.6
+        },
+        "grip": {
+          "sim_s": 31.658435821533203,
+          "received_fps": 22.7
+        }
+      },
+      "rtf": 0.488,
+      "mean": 0.744,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 54.174,
+      "t": 32.14,
+      "status": "running",
+      "phase": "withdraw",
+      "fps": {
+        "wide": {
+          "sim_s": 32.138465881347656,
+          "received_fps": 17.4
+        },
+        "head": {
+          "sim_s": 32.138465881347656,
+          "received_fps": 21.3
+        },
+        "grip": {
+          "sim_s": 32.138465881347656,
+          "received_fps": 24.1
+        }
+      },
+      "rtf": 0.508,
+      "mean": 0.742,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 54.806,
+      "t": 32.54,
+      "status": "running",
+      "phase": "withdraw",
+      "fps": {
+        "wide": {
+          "sim_s": 32.518619537353516,
+          "received_fps": 19.1
+        },
+        "head": {
+          "sim_s": 32.458595275878906,
+          "received_fps": 21.4
+        },
+        "grip": {
+          "sim_s": 32.458595275878906,
+          "received_fps": 24.1
+        }
+      },
+      "rtf": 0.516,
+      "mean": 0.739,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 55.433,
+      "t": 33.02,
+      "status": "running",
+      "phase": "withdraw",
+      "fps": {
+        "wide": {
+          "sim_s": 33.11886215209961,
+          "received_fps": 20.4
+        },
+        "head": {
+          "sim_s": 33.11886215209961,
+          "received_fps": 21.9
+        },
+        "grip": {
+          "sim_s": 33.11886215209961,
+          "received_fps": 24.6
+        }
+      },
+      "rtf": 0.592,
+      "mean": 0.742,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 56.071,
+      "t": 33.84,
+      "status": "running",
+      "phase": "withdraw",
+      "fps": {
+        "wide": {
+          "sim_s": 33.87916946411133,
+          "received_fps": 21.7
+        },
+        "head": {
+          "sim_s": 33.87916946411133,
+          "received_fps": 22.3
+        },
+        "grip": {
+          "sim_s": 33.83915328979492,
+          "received_fps": 25.1
+        }
+      },
+      "rtf": 0.733,
+      "mean": 0.749,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 56.705,
+      "t": 34.66,
+      "status": "running",
+      "phase": "withdraw",
+      "fps": {
+        "wide": {
+          "sim_s": 34.67949295043945,
+          "received_fps": 23.7
+        },
+        "head": {
+          "sim_s": 34.63947677612305,
+          "received_fps": 22.9
+        },
+        "grip": {
+          "sim_s": 34.63947677612305,
+          "received_fps": 25.7
+        }
+      },
+      "rtf": 0.853,
+      "mean": 0.756,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/watch/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    },
+    {
+      "wall": 57.408,
+      "t": 34.92,
+      "status": "failed",
+      "phase": "finished",
+      "fps": {
+        "wide": {
+          "sim_s": 34.91958999633789,
+          "received_fps": 23.8
+        },
+        "head": {
+          "sim_s": 34.91958999633789,
+          "received_fps": 23.4
+        },
+        "grip": {
+          "sim_s": 34.91958999633789,
+          "received_fps": 25.7
+        }
+      },
+      "rtf": 0.87,
+      "mean": 0.758,
+      "shots": [
+        {
+          "width": 800,
+          "shown": true,
+          "src": "/api/whole-body/last/159f58a3879942809a132bfa50bc4847/grip"
+        },
+        {
+          "width": 0,
+          "shown": true,
+          "src": "/api/whole-body/last/159f58a3879942809a132bfa50bc4847/head"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

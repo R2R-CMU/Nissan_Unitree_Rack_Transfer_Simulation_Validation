@@ -1,0 +1,63 @@
+{
+  "model": "Operator workstation v4.0.1, full G1, 15 free workpieces, S08 to D08 right hand only. Two independent constructions of identically seeded S08 world per flag. 50 control frames / 250 solves per world, observed qpos from entire model. Global GPU shared with independent experiments.",
+  "tested_flags": {
+    "0": "default",
+    "1": "contact order",
+    "3": "contact order + constraint order",
+    "4": "invariant atomics",
+    "7": "all"
+  },
+  "results": [
+    {
+      "mask": 0,
+      "same_joint_states": false,
+      "max_qpos_abs": 1.2516975402832031e-06,
+      "first_different_frame": 0,
+      "warm_rtf": [
+        0.5480608785587053,
+        0.5382795893352413
+      ]
+    },
+    {
+      "mask": 1,
+      "same_joint_states": false,
+      "max_qpos_abs": 2.384185791015625e-06,
+      "first_different_frame": 0,
+      "warm_rtf": [
+        0.4671599397183165,
+        0.4952823536112687
+      ]
+    },
+    {
+      "mask": 3,
+      "same_joint_states": false,
+      "max_qpos_abs": 1.3113021850585938e-06,
+      "first_different_frame": 0,
+      "warm_rtf": [
+        0.4852543750841742,
+        0.4869044115028657
+      ]
+    },
+    {
+      "mask": 4,
+      "same_joint_states": false,
+      "max_qpos_abs": 1.3113021850585938e-06,
+      "first_different_frame": 0,
+      "warm_rtf": [
+        0.023386710738960585,
+        0.017880918182974825
+      ]
+    },
+    {
+      "mask": 7,
+      "same_joint_states": false,
+      "max_qpos_abs": 1.9073486328125e-06,
+      "first_different_frame": 0,
+      "warm_rtf": [
+        0.014907385855820493,
+        0.015903891901956346
+      ]
+    }
+  ],
+  "decision": "All tested modes differed in world state by the first sampled 20 ms frame. In this end-to-end stack ALL reached 0.015\u20130.016x under shared GPU load. No deterministic setting promoted. Longer ALL transfer stopped intentionally after 11.76s simulated because its warm frame interval failed the real-time requirement and the short paired check disproved bitwise full-stack replay."
+}

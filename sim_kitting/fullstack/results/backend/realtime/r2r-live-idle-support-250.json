@@ -1,0 +1,97 @@
+{
+  "model": "free-base G1, one world, 15 free workpieces, two 3x5 racks, live tag camera, real actuator control",
+  "control": "hybrid",
+  "solver_iterations": 35,
+  "solver": "Newton",
+  "line_search_iterations": 50,
+  "idle_shelf_manifolds": true,
+  "dt": 0.004,
+  "ngeom": 953,
+  "nv": 139,
+  "integration_steps": 420,
+  "mujoco_warp": true,
+  "phase_frames": {
+    "walk_to_source": 72
+  },
+  "simulation_seconds": 1.4399927407503128,
+  "wall_seconds": 1.230191296999692,
+  "real_time_factor": 1.1705437554812042,
+  "init_seconds_to_loaded_models_and_cuda_graph": 4.269753415996092,
+  "optical_fixes": 12,
+  "camera_frames": 12,
+  "sonic_tracker_calls": 0,
+  "max_contacts": 306,
+  "max_constraints": 504,
+  "durations_ms": {
+    "camera_and_odometry_inclusive": {
+      "mean": 0.5628573328269542,
+      "p50": 0.05320049967849627,
+      "p95": 3.6650433925387924
+    },
+    "policy_inclusive": {
+      "mean": 1.4327950694779348,
+      "p50": 0.8659160012030043,
+      "p95": 4.655685451143654
+    },
+    "host_forward": {
+      "mean": 0.6086440832101895,
+      "p50": 0.5835694973939098,
+      "p95": 0.810163893766003
+    },
+    "gpu_force_sample": {
+      "mean": 0.4369365698140528,
+      "p50": 0.3985130024375394,
+      "p95": 0.7459708453097855
+    },
+    "physics_and_host_observations": {
+      "mean": 14.071521915967525,
+      "p50": 13.68881400412647,
+      "p95": 18.389620698144427
+    },
+    "host_contact_queries": {
+      "mean": 0.6853775137440405,
+      "p50": 0.633548988844268,
+      "p95": 1.1009031528374191
+    },
+    "wall": {
+      "mean": 17.06063106980259,
+      "p50": 16.204006504267454,
+      "p95": 21.927116291044513
+    },
+    "cuda_graph_on_stream": {
+      "mean": 12.37319552898407,
+      "p50": 11.995376110076904,
+      "p95": 16.12714385986328
+    }
+  },
+  "resources_before": {
+    "measured_pid": 548505,
+    "gpu": "NVIDIA GeForce RTX 5090, 98, 13519",
+    "compute_clients": [
+      "471989, 1052",
+      "530969, 957",
+      "531229, 957",
+      "531233, 957",
+      "532837, 3774",
+      "539083, 784",
+      "547935, 3798",
+      "548505, 895"
+    ],
+    "per_process": "# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command \n# Idx           #    C/G      %      %      %      %      %      %    name \n    0       2445     G      -      -      -      -      -      -    Xorg           \n    0       2739     G      -      -      -      -      -      -    gnome-shell    \n    0       3646     G      -      -      -      -      -      -    TeamViewer     \n    0     471989     C     49      3      -      -      -      -    python         \n    0     530969   C+G      -      -      -      -      -      -    python         \n    0     531229   C+G      -      -      -      -      -      -    python         \n    0     531233   C+G      -      -      -      -      -      -    python         \n    0     532837     C     10      0      -      -      -      -    python         \n    0     539083   C+G      -      -      -      -      -      -    python         \n    0     547935     C     17      0      -      -      -      -    python         \n    0     548505   C+G      -      -      -      -      -      -    python"
+  },
+  "resources_after": {
+    "measured_pid": 548505,
+    "gpu": "NVIDIA GeForce RTX 5090, 94, 13678",
+    "compute_clients": [
+      "471989, 1052",
+      "530969, 957",
+      "531229, 957",
+      "531233, 957",
+      "532837, 3770",
+      "539083, 1015",
+      "547935, 3800",
+      "548505, 672"
+    ],
+    "per_process": "# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command \n# Idx           #    C/G      %      %      %      %      %      %    name \n    0       2445     G      -      -      -      -      -      -    Xorg           \n    0       2739     G      -      -      -      -      -      -    gnome-shell    \n    0       3646     G      -      -      -      -      -      -    TeamViewer     \n    0     471989     C     16      0      -      -      -      -    python         \n    0     530969   C+G      -      -      -      -      -      -    python         \n    0     531229   C+G      -      -      -      -      -      -    python         \n    0     531233   C+G      -      -      -      -      -      -    python         \n    0     532837     C      -      -      -      -      -      -    python         \n    0     539083   C+G      -      -      -      -      -      -    python         \n    0     547935     C     16      0      -      -      -      -    python         \n    0     548505     C     65      2      -      -      -      -    python"
+  }
+}

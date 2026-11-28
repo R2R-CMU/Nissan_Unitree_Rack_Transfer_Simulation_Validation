@@ -1,0 +1,488 @@
+{
+  "workcell": "industrial",
+  "protocol": "Same fixture and code policy. Test offsets \u00b120 mm in depth and \u00b128 mm across the slot, with yaw outside the nominal \u00b18.6\u00b0 range. Do not pool with acceptance rates.",
+  "tests": 18,
+  "successes": 1,
+  "cases": [
+    {
+      "part": "air_duct",
+      "seed": 1683955361,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": -60,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.023753082933786196,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 2216.088386097275,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "air_duct",
+      "seed": 1172389253,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": -30,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "completed",
+      "lift_mm": 154.16237463612126,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": true,
+      "final_error_mm": 16.488239953833073,
+      "source_estimate_error_deg": 0.01087553345801115,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "seed": 4184699378,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": -15,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "completed",
+      "lift_mm": 138.2540824479629,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 17.314771666178284,
+      "source_estimate_error_deg": 0.02714721964355568,
+      "events": []
+    },
+    {
+      "part": "air_duct",
+      "seed": 1288972952,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": 15,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 167.50900940996394,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 74.93611122849741,
+      "source_estimate_error_deg": 0.15719851716662148,
+      "events": [
+        [
+          "fault_detected",
+          "fixture_collision"
+        ],
+        [
+          "operator_requested",
+          "wrist/arm collision"
+        ]
+      ]
+    },
+    {
+      "part": "air_duct",
+      "seed": 2003226828,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": 30,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 37.71948517453738,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 2379.6053239179,
+      "source_estimate_error_deg": 0.0026171169095711684,
+      "events": [
+        [
+          "fault_detected",
+          "grasp_not_secure"
+        ],
+        [
+          "fault_detected",
+          "fixture_collision"
+        ],
+        [
+          "operator_requested",
+          "wrist/arm collision"
+        ]
+      ]
+    },
+    {
+      "part": "air_duct",
+      "seed": 994310883,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": 60,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.023753485661082152,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 1514.1339659177897,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 3151687207,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": -60,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.013199935362084858,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 2216.090247347081,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 2663407632,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": -30,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "completed",
+      "lift_mm": 147.37085914101132,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 15.057127690873319,
+      "source_estimate_error_deg": 0.08443810388647091,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 1389102211,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": -15,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "completed",
+      "lift_mm": 147.1570533141653,
+      "initial_contacts": [
+        "source_divider2",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 14.353065263402735,
+      "source_estimate_error_deg": 0.002069507869878727,
+      "events": []
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 2733421294,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": 15,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 71.49419283614134,
+      "initial_contacts": [
+        "source_divider1",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2333.2371631628175,
+      "source_estimate_error_deg": 0.0058611326390892,
+      "events": [
+        [
+          "fault_detected",
+          "grasp_not_secure"
+        ],
+        [
+          "fault_detected",
+          "grasp_not_secure"
+        ],
+        [
+          "operator_requested",
+          "grasp retry limit"
+        ]
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 4277397733,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": 30,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 55.73667279292216,
+      "initial_contacts": [
+        "source_divider2",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2367.2211033566823,
+      "source_estimate_error_deg": 0.0020728885681274493,
+      "events": [
+        [
+          "fault_detected",
+          "grasp_not_secure"
+        ],
+        [
+          "fault_detected",
+          "fixture_collision"
+        ],
+        [
+          "operator_requested",
+          "wrist/arm collision"
+        ]
+      ]
+    },
+    {
+      "part": "a_pillar_trim",
+      "seed": 1261410942,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": 60,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.01319993536219588,
+      "initial_contacts": [
+        "source_shelf"
+      ],
+      "starts_against_panel": false,
+      "success": false,
+      "final_error_mm": 1514.1335171147884,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "seed": 1580342399,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": -60,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.0,
+      "initial_contacts": [
+        "source_divider1",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2217.1990214642083,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "seed": 1866639330,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": -30,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 54.660629583324734,
+      "initial_contacts": [
+        "source_divider1",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2471.2697646587626,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "seed": 1937358758,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": -15,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "completed",
+      "lift_mm": 137.02242329615655,
+      "initial_contacts": [
+        "source_divider2",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 16.810049646365304,
+      "source_estimate_error_deg": 0.002689671561913537,
+      "events": []
+    },
+    {
+      "part": "sill_trim",
+      "seed": 2673355893,
+      "slot": 0,
+      "target": 1,
+      "start_yaw_deg": 15,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 23.264884701841847,
+      "initial_contacts": [
+        "source_divider1",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2353.8239766461884,
+      "source_estimate_error_deg": 0.002689656385278466,
+      "events": [
+        [
+          "fault_detected",
+          "lost_grasp"
+        ],
+        [
+          "operator_requested",
+          "grasp lost during transfer"
+        ]
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "seed": 1193957574,
+      "slot": 1,
+      "target": 2,
+      "start_yaw_deg": 30,
+      "x_offset_m": 0.02,
+      "y_offset_m": 0.028,
+      "status": "needs_operator",
+      "lift_mm": 60.19323498296281,
+      "initial_contacts": [
+        "source_divider2",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 2207.317218625912,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    },
+    {
+      "part": "sill_trim",
+      "seed": 2790337072,
+      "slot": 2,
+      "target": 0,
+      "start_yaw_deg": 60,
+      "x_offset_m": -0.02,
+      "y_offset_m": -0.028,
+      "status": "needs_operator",
+      "lift_mm": 0.0,
+      "initial_contacts": [
+        "source_divider2",
+        "source_shelf"
+      ],
+      "starts_against_panel": true,
+      "success": false,
+      "final_error_mm": 1513.0233946987105,
+      "source_estimate_error_deg": null,
+      "events": [
+        [
+          "fault_detected",
+          "source_part_not_observed"
+        ],
+        [
+          "operator_requested",
+          "source part not observed"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "run": "receiver-l-1059548187-head-rgb-s03",
+  "replay": {
+    "passed": true,
+    "ticks": 2045,
+    "checked_exposures": 311,
+    "max_command_delta": 0.0,
+    "terminal_phase": "placement_unverified_by_camera",
+    "seconds": 40.88199996948242,
+    "robot_bus_sha256": "6f1ee651278d9334ea36c9b46f3b8b18a69294580836020a97fe5e90162dfca2",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "sample_count": 0,
+  "base_checks_passing": 0,
+  "wrist_checks_passing": 0,
+  "wrist_error_median_mm": null,
+  "command_error_median_mm": null,
+  "both_checks_passing": 0,
+  "sample_series": [
+    {
+      "t": 29.179,
+      "age": 0.02,
+      "base_x": -0.2213,
+      "error_mm": [
+        -46.5,
+        -19.0,
+        -8.8
+      ],
+      "wrist_error_mm": 51.0,
+      "command_error_mm": 0.1,
+      "near_limits": []
+    },
+    {
+      "t": 29.679,
+      "age": 0.52,
+      "base_x": -0.2199,
+      "error_mm": [
+        -1.8,
+        20.3,
+        5.1
+      ],
+      "wrist_error_mm": 21.0,
+      "command_error_mm": 0.4,
+      "near_limits": []
+    },
+    {
+      "t": 30.179,
+      "age": 1.02,
+      "base_x": -0.215,
+      "error_mm": [
+        -3.2,
+        0.6,
+        4.0
+      ],
+      "wrist_error_mm": 5.1,
+      "command_error_mm": 0.0,
+      "near_limits": []
+    },
+    {
+      "t": 30.679,
+      "age": 1.52,
+      "base_x": -0.1833,
+      "error_mm": [
+        -0.7,
+        -4.7,
+        -2.9
+      ],
+      "wrist_error_mm": 5.6,
+      "command_error_mm": 0.0,
+      "near_limits": []
+    },
+    {
+      "t": 31.178,
+      "age": 2.02,
+      "base_x": -0.1244,
+      "error_mm": [
+        3.7,
+        17.9,
+        -1.7
+      ],
+      "wrist_error_mm": 18.3,
+      "command_error_mm": 0.4,
+      "near_limits": []
+    },
+    {
+      "t": 31.678,
+      "age": 2.52,
+      "base_x": -0.0731,
+      "error_mm": [
+        2.6,
+        -17.9,
+        -9.4
+      ],
+      "wrist_error_mm": 20.3,
+      "command_error_mm": 0.1,
+      "near_limits": []
+    },
+    {
+      "t": 32.178,
+      "age": 3.02,
+      "base_x": -0.0122,
+      "error_mm": [
+        1.0,
+        4.4,
+        4.3
+      ],
+      "wrist_error_mm": 6.2,
+      "command_error_mm": 0.2,
+      "near_limits": []
+    },
+    {
+      "t": 32.679,
+      "age": 3.52,
+      "base_x": 0.0382,
+      "error_mm": [
+        7.0,
+        9.3,
+        1.3
+      ],
+      "wrist_error_mm": 11.7,
+      "command_error_mm": 0.3,
+      "near_limits": []
+    }
+  ],
+  "last_sample": {
+    "t": 32.799,
+    "age": 3.64,
+    "base_x": 0.0467,
+    "error_mm": [
+      3.0,
+      13.2,
+      0.8
+    ],
+    "wrist_error_mm": 13.5,
+    "command_error_mm": 0.1,
+    "near_limits": []
+  }
+}

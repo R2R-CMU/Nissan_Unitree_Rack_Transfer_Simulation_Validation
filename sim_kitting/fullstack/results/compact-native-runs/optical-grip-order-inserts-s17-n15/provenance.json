@@ -1,0 +1,11 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Wrist-depth at grasp closure and hatch placement",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "9a581cce5416dfdf0f3adf5252a0ec612431bcfdcd17569398268fcdc746a4dd"
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_index_0_link",
+      "target_lip"
+    ],
+    [
+      "right_hand_index_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_lip"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_shelf"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_shelf"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "target_divider1"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "target_shelf"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hip_roll_link",
+      "target_tier_-1"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "target_roof"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "target_tier_1"
+    ],
+    [
+      "torso_link",
+      "target_cap"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_lip",
+      "phase": "withdraw",
+      "t": 47.757,
+      "force_n": 72.86024841121574
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 175.4739804964911
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_lip",
+      "phase": "withdraw",
+      "t": 47.837,
+      "force_n": 175.56444182124267
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 454.9178957560181
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_shelf",
+      "phase": "withdraw",
+      "t": 47.837,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 408.0094902248309
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 46.658,
+      "force_n": 420.5151017655334
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_shelf",
+      "phase": "open",
+      "t": 45.118,
+      "force_n": 0.0
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 1154.409837936421
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "target_divider1",
+      "phase": "withdraw",
+      "t": 46.238,
+      "force_n": 91.91942681612474
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "target_shelf",
+      "phase": "open",
+      "t": 45.618,
+      "force_n": 95.51215183393376
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 47.337,
+      "force_n": 99.13382324839256
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 508.6396134943927
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 46.618,
+      "force_n": 196.50583674960203
+    },
+    {
+      "body": "right_hip_roll_link",
+      "fixture": "target_tier_-1",
+      "phase": "withdraw",
+      "t": 47.277,
+      "force_n": 112.72580698396958
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 46.638,
+      "force_n": 578.1201575182965
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 46.638,
+      "force_n": 546.5279117461384
+    },
+    {
+      "body": "torso_link",
+      "fixture": "target_cap",
+      "phase": "withdraw",
+      "t": 47.857,
+      "force_n": 431.2031510997727
+    }
+  ],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 48.716,
+  "part": "a_pillar_trim",
+  "part_xyz_m": [
+    0.3115568161010742,
+    2.0653328895568848,
+    0.9189876317977905
+  ],
+  "error_m": 0.06634616111587976,
+  "part_rest_speed_m_s": 0.003715357897301951,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7209891676902771,
+  "foot_landings": [
+    31,
+    30
+  ],
+  "max_part_lift_m": 0.06575364255905147,
+  "max_loaded_y_distance_m": 1.992672894732076,
+  "carry_observations_with_pad": 921,
+  "carry_observations": 921,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 1,
+  "events": [
+    {
+      "t": 4.92,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 6.38,
+      "phase": "enter"
+    },
+    {
+      "t": 9.38,
+      "phase": "reach"
+    },
+    {
+      "t": 11.04,
+      "phase": "close"
+    },
+    {
+      "t": 12.299,
+      "phase": "lift"
+    },
+    {
+      "t": 13.299,
+      "phase": "extract"
+    },
+    {
+      "t": 16.599,
+      "phase": "carry"
+    },
+    {
+      "t": 35.024,
+      "phase": "preinsert"
+    },
+    {
+      "t": 36.683,
+      "phase": "insert"
+    },
+    {
+      "t": 43.659,
+      "phase": "lower"
+    },
+    {
+      "t": 44.659,
+      "phase": "open"
+    },
+    {
+      "t": 45.618,
+      "phase": "withdraw"
+    },
+    {
+      "t": 48.716,
+      "phase": "finished"
+    }
+  ],
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 24360,
+    "max_contacts": 28,
+    "max_constraints": 117,
+    "physical_contact_audit": {
+      "sample_period_steps": 10,
+      "samples": 2436,
+      "bilateral_pinch_samples": 1613,
+      "destination_support_samples": 447,
+      "part_floor_contact_samples": 0,
+      "final": {
+        "pads": [],
+        "destination_support": true,
+        "floor_contact": false
+      },
+      "robot_fixture_peak_normal_n": {
+        "right_hand_index_0_link/target_roof": 36.30207824707031,
+        "right_wrist_yaw_link/target_roof": 483.397216796875,
+        "right_hand_middle_1_link/target_shelf": 48.60942077636719,
+        "right_hand_middle_1_link/target_divider1": 76.033447265625,
+        "right_hand_thumb_2_link/target_tier_1": 147.4998321533203,
+        "right_hand_index_1_link/target_roof": 148.89089965820312,
+        "right_hand_index_1_link/target_tier_1": 109.29598999023438,
+        "right_hand_thumb_2_link/target_roof": 269.6466979980469,
+        "right_wrist_yaw_link/target_tier_1": 447.8785400390625,
+        "right_hand_middle_0_link/target_tier_1": 518.6506958007812,
+        "right_hand_middle_0_link/target_roof": 295.4080505371094,
+        "torso_link/target_cap": 429.54827880859375,
+        "right_hip_roll_link/target_tier_-1": 89.1316146850586,
+        "right_hand_middle_1_link/target_tier_1": 84.63097381591797,
+        "right_hand_middle_1_link/target_roof": 28.630586624145508,
+        "right_hand_index_1_link/target_lip": 91.52425384521484,
+        "right_hand_index_0_link/target_lip": 64.56869506835938
+      }
+    },
+    "wall_seconds": 189.084
+  },
+  "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "loaded_foot_landings": [
+    12,
+    8
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 67,
+    "source_exit_s": 15.379250526428223,
+    "max_center_rise_before_exit_mm": 41.13066577911373,
+    "source_min_edge_clearance_mm": 9.013814024222633,
+    "target_cross_samples": 413,
+    "target_entry_s": 45.018516540527344,
+    "target_min_edge_clearance_mm": -3.390007259199912,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 74.3907455288944,
+        "right": 82.23383570133107,
+        "lip": 9.013814024222633,
+        "roof": 39.93725699251027
+      },
+      "target": {
+        "left": 53.873944312476716,
+        "right": 38.88692092638158,
+        "lip": -3.390007259199912,
+        "roof": 29.002329451846443
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [
+      "target_divider2"
+    ],
+    "release": {
+      "sim_s": 44.658714294433594,
+      "fully_inside": false,
+      "front_depth_mm": -34.59528140946083
+    },
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 284,
+    "camera_frames": 322,
+    "lateral_pose_p95_m": 0.03858251521968892
+  },
+  "scene_sha256": "439e81749ce81150eb15c9823126596d9ee1853c3c061aae188c8ef5c63cfc78",
+  "trajectory_sha256": "1135ca1368215203bd3aff68781caebcdca994a91b9aff950002fff2be50383c",
+  "navigation_input": "map + AprilTags",
+  "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f",
+  "planner_calls": 109,
+  "model_updates": 2437,
+  "peak_requested_speed_m_s": 0.4386342439892262,
+  "apriltag_fixes": 284,
+  "camera_frames": 322
+}

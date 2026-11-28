@@ -1,0 +1,158 @@
+{
+  "fps": 25,
+  "playback_speed": 1,
+  "clips": [
+    {
+      "chapter": "Continuous order",
+      "part": "B-pillar trim",
+      "run": "mixed-warp-web-guide",
+      "view": "wide",
+      "source_start_s": 1,
+      "frames": 100,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "68ec842f1fb578bc608ce838eee7024e4df0597b07d2294723e2c4295db42935"
+    },
+    {
+      "chapter": "Continuous order",
+      "part": "B-pillar trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 9,
+      "frames": 150,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Continuous order",
+      "part": "B-pillar trim",
+      "run": "mixed-warp-web-guide",
+      "view": "robot",
+      "source_start_s": 15.6,
+      "frames": 50,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "48d81b78aa6970f024aaed7819ccb27a66296e8a55b9a875ee616dac2a2cc48a"
+    },
+    {
+      "chapter": "Continuous order",
+      "part": "B-pillar trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 19,
+      "frames": 150,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Continuous order",
+      "part": "B-pillar trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 30,
+      "frames": 125,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Same order",
+      "part": "Upper hatch trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 55,
+      "frames": 125,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Same order",
+      "part": "Upper hatch trim",
+      "run": "mixed-warp-web-guide",
+      "view": "robot",
+      "source_start_s": 63,
+      "frames": 50,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "48d81b78aa6970f024aaed7819ccb27a66296e8a55b9a875ee616dac2a2cc48a"
+    },
+    {
+      "chapter": "Same order",
+      "part": "Upper hatch trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 67,
+      "frames": 150,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Same order",
+      "part": "Upper hatch trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 80,
+      "frames": 125,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Same order",
+      "part": "Back-door trim",
+      "run": "mixed-warp-web-guide",
+      "view": "grip",
+      "source_start_s": 107,
+      "frames": 162,
+      "trajectory_sha256": "b63a8cb42dde36def1daba87d363b9944f9cab299522b24a7fb21a91d1edc183",
+      "source_file_sha256": "89fa6b7642de805881c85063b95c18a4984c29f5d09a253b296a53fd9f496293"
+    },
+    {
+      "chapter": "Separate prototype trial",
+      "part": "Back-door trim",
+      "run": "s07-to-d07-thumb-cover",
+      "view": "grip",
+      "source_start_s": 9,
+      "frames": 150,
+      "trajectory_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced",
+      "source_file_sha256": "09c297f543a489c0fd2ff7d821ff574345e2cb807bedcadfa49cf652b95e0b43"
+    },
+    {
+      "chapter": "Separate prototype trial",
+      "part": "Back-door trim",
+      "run": "s07-to-d07-thumb-cover",
+      "view": "grip",
+      "source_start_s": 19,
+      "frames": 100,
+      "trajectory_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced",
+      "source_file_sha256": "09c297f543a489c0fd2ff7d821ff574345e2cb807bedcadfa49cf652b95e0b43"
+    },
+    {
+      "chapter": "Separate prototype trial",
+      "part": "Back-door trim",
+      "run": "s07-to-d07-thumb-cover",
+      "view": "robot",
+      "source_start_s": 34,
+      "frames": 50,
+      "trajectory_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced",
+      "source_file_sha256": "c5b16da43925c37e860cb6d3973af5ed66825805f9007d9f28a82b14c4ea1055"
+    },
+    {
+      "chapter": "Separate prototype trial",
+      "part": "Back-door trim",
+      "run": "s07-to-d07-thumb-cover",
+      "view": "grip",
+      "source_start_s": 40,
+      "frames": 75,
+      "trajectory_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced",
+      "source_file_sha256": "09c297f543a489c0fd2ff7d821ff574345e2cb807bedcadfa49cf652b95e0b43"
+    },
+    {
+      "chapter": "Separate prototype trial",
+      "part": "Back-door trim",
+      "run": "s07-to-d07-thumb-cover",
+      "view": "grip",
+      "source_start_s": 50,
+      "frames": 138,
+      "trajectory_sha256": "085e2d93cf26d780f2414f264b9eb75a318e77ee163af24a9beb150482574ced",
+      "source_file_sha256": "09c297f543a489c0fd2ff7d821ff574345e2cb807bedcadfa49cf652b95e0b43"
+    }
+  ],
+  "duration_s": 68.0,
+  "sha256": "437eac5b64ad9694cecc8c2650d83787db4134740e94751ee55d5ec8aaf123f2"
+}

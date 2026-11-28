@@ -1,0 +1,19 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Wrist-depth at grasp closure and hatch placement",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "7f303974e51e92c054d6e2332fda97083da86eaee45b86408c1229e7ac40aa30",
+    "scene.xml": "9c55e62d20954cc668977817082a452ca6dce798ec7854dffa9d14d31c7c59d4",
+    "trajectory.npz": "3b313b43c8d7aca6483b901cadd431458b07b38f11ef3910137b3bbdb0b87343"
+  },
+  "replay": "python -m sim_kitting.fullstack.compact_trials --seed 3 --count 3 --seat-feedback --grasp-feedback --fixtures order --out /tmp/nissan-three",
+  "fixture_set": "order (three tested inserts installed)",
+  "reproduction": {
+    "full_pose_trace_identical": true,
+    "release": "optical-grip-order-inserts-s3-n3"
+  }
+}

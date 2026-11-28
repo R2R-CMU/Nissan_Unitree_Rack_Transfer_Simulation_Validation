@@ -1,0 +1,101 @@
+{
+  "workcell": "industrial",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "architecture": "arm64",
+  "mujoco": "3.3.7",
+  "processing_device": "Host CPU",
+  "inference_calls": 0,
+  "token_usage": 0,
+  "trained_weights": 0,
+  "scope": "Single process, no rendering, no operator server. Nine warm trials after three model warmups. Whole-job timings include physics stepping, sensing, task code and actuator commands. Per-call times are host wall time; IK includes occasional episode initialization between measured jobs.",
+  "peak_process_memory_mib": 1442.828125,
+  "runtime_wall_s_per_job": {
+    "n": 9,
+    "p50": 0.27517283405177295,
+    "p95": 0.28669674168340864,
+    "max": 0.2876729581039399
+  },
+  "runtime_cpu_s_per_job": {
+    "n": 9,
+    "p50": 0.27489600000000003,
+    "p95": 0.28631719999999994,
+    "max": 0.28722000000000003
+  },
+  "sensor_wall_ms": {
+    "n": 27,
+    "p50": 2.152208,
+    "p95": 2.2409247999999997,
+    "max": 2.286292
+  },
+  "ik_wall_ms": {
+    "n": 506,
+    "p50": 0.07477049999999999,
+    "p95": 0.14263475,
+    "max": 0.549833
+  },
+  "samples": [
+    {
+      "part_type": "air_duct",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.2760334159247577,
+      "process_cpu_s": 0.27569
+    },
+    {
+      "part_type": "a_pillar_trim",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.2740834169089794,
+      "process_cpu_s": 0.2737999999999998
+    },
+    {
+      "part_type": "sill_trim",
+      "status": "completed",
+      "sim_s": 28.052,
+      "wall_s": 0.2876729581039399,
+      "process_cpu_s": 0.28722000000000003
+    },
+    {
+      "part_type": "air_duct",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.27517283405177295,
+      "process_cpu_s": 0.27489600000000003
+    },
+    {
+      "part_type": "a_pillar_trim",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.2728507909923792,
+      "process_cpu_s": 0.2726120000000001
+    },
+    {
+      "part_type": "sill_trim",
+      "status": "completed",
+      "sim_s": 28.052,
+      "wall_s": 0.2852324170526117,
+      "process_cpu_s": 0.28496299999999986
+    },
+    {
+      "part_type": "air_duct",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.27505258400924504,
+      "process_cpu_s": 0.2748370000000002
+    },
+    {
+      "part_type": "a_pillar_trim",
+      "status": "completed",
+      "sim_s": 27.212,
+      "wall_s": 0.2747662919573486,
+      "process_cpu_s": 0.2742709999999997
+    },
+    {
+      "part_type": "sill_trim",
+      "status": "completed",
+      "sim_s": 28.052,
+      "wall_s": 0.2842364169191569,
+      "process_cpu_s": 0.28390199999999943
+    }
+  ]
+}

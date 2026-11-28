@@ -1,0 +1,45 @@
+{
+  "method": "Recorded MuJoCo-Warp qpos sampled at 50 Hz. Host mj_forward evaluates the relative pose between the right grasp centre and actual workpiece body. Named fingertip occupancy is reconstructed geometric contact (palm/knuckle contact and solved force are separate). Each phase drift is referenced to the first sample of that phase.",
+  "right_hand_to_workpiece": [
+    {
+      "phase": "close",
+      "first_s": 9.5,
+      "last_s": 10.74,
+      "maximum_translation_change_mm": 21.64,
+      "maximum_angle_change_deg": 5.56,
+      "with_all_three_pads": 6,
+      "with_thumb_and_opposing_pad": 6,
+      "frames": 63
+    },
+    {
+      "phase": "lift",
+      "first_s": 10.76,
+      "last_s": 11.74,
+      "maximum_translation_change_mm": 8.94,
+      "maximum_angle_change_deg": 14.06,
+      "with_all_three_pads": 45,
+      "with_thumb_and_opposing_pad": 49,
+      "frames": 50
+    },
+    {
+      "phase": "extract",
+      "first_s": 11.76,
+      "last_s": 15.04,
+      "maximum_translation_change_mm": 66.59,
+      "maximum_angle_change_deg": 94.28,
+      "with_all_three_pads": 2,
+      "with_thumb_and_opposing_pad": 8,
+      "frames": 165
+    },
+    {
+      "phase": "carry",
+      "first_s": 15.06,
+      "last_s": 23.819,
+      "maximum_translation_change_mm": 18.0,
+      "maximum_angle_change_deg": 41.18,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 214,
+      "frames": 439
+    }
+  ]
+}

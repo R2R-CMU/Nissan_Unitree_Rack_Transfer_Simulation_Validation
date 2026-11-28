@@ -1,0 +1,48 @@
+{
+  "tests": [
+    {
+      "id": "insertion-e-2429434180-head-rgbd-s06",
+      "opening_s": 39.842,
+      "printed_only": "unknown",
+      "with_existing_dots": "unknown"
+    },
+    {
+      "id": "inspection-d-2429434180-head-rgbd-s06",
+      "opening_s": 37.581,
+      "printed_only": "unknown",
+      "with_existing_dots": "unknown"
+    },
+    {
+      "id": "inspection-d-3171226975-head-rgbd-s09",
+      "opening_s": 30.858,
+      "printed_only": "unknown",
+      "with_existing_dots": "unknown"
+    },
+    {
+      "id": "receiver-l-3171226975-head-rgbd-s09",
+      "opening_s": 29.439,
+      "printed_only": "in_position",
+      "with_existing_dots": "in_position"
+    },
+    {
+      "id": "station-a6e289efb6514341b0db9bbeb37103c5",
+      "opening_s": 35.4,
+      "printed_only": "unknown",
+      "with_existing_dots": "off_center"
+    }
+  ],
+  "thresholds": {
+    "two_exposures_within_s": 0.3,
+    "newest_within_s": 0.15,
+    "centerline_lateral_mm": 20,
+    "insertion_axis_mm": 50,
+    "vertical_mm": [
+      -10,
+      25
+    ],
+    "angle_deg": 20
+  },
+  "interpretation": "In the matched L pair the visible pre-opening pose separated correct alignment from a lateral miss. Camera geometry cannot measure shelf contact or finger release. The three other S06/S09 archive replays were inconclusive. The three-colour pose fallback applies only to the actual L prototype containing raised printed markers; flush-label hatch stock needs a new physical test.",
+  "inspector_sha256": "fbd006e141336529d6ebe9251d919b394c68290fc3e428bef90fac5989e0cccc",
+  "tracker_sha256": "198ac95892553aa15d27a8d24511a395b426db527ebee205c309d1984e3001eb"
+}

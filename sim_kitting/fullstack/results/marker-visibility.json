@@ -1,0 +1,2792 @@
+{
+  "scope": "Fixed trajectory replay of an actual camera-loss order on RTX 5090. Optical A/B on identical body poses.",
+  "conditions": {
+    "baseline": {
+      "valid_frames": 99,
+      "frames": 134,
+      "longest_time_without_fix_s": 5.101,
+      "frames_by_time": [
+        {
+          "time": 0.0,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0011
+        },
+        {
+          "time": 0.14,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 0.28,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 0.42,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 0.56,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 0.7,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0008
+        },
+        {
+          "time": 0.84,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 0.98,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 1.12,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0
+        },
+        {
+          "time": 1.26,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.001
+        },
+        {
+          "time": 1.4,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.001
+        },
+        {
+          "time": 1.54,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 1.68,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 1.82,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.001
+        },
+        {
+          "time": 1.96,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 2.1,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 2.24,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 2.38,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 2.52,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 2.66,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 2.8,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 2.94,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 3.08,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 3.22,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 3.36,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 3.5,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 3.64,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 3.78,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 3.92,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.06,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.22,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 4.38,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 4.54,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 4.7,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.86,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 5.02,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 5.18,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 5.34,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            12
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 5.5,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 5.66,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 5.82,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 5.98,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 6.14,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0017
+        },
+        {
+          "time": 6.3,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 6.46,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 6.62,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 6.78,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 6.94,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.1,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 7.26,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.42,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.58,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.74,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0
+        },
+        {
+          "time": 7.9,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 8.04,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 8.2,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 8.36,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            30,
+            11,
+            10
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 8.52,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            30,
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 8.68,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            30,
+            12,
+            11,
+            10
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 8.84,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            30,
+            11,
+            10
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 9.0,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 9.16,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 9.32,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 9.48,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0
+        },
+        {
+          "time": 9.64,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 9.8,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 9.96,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            30
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 10.12,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            11
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 10.28,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            11
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 10.44,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 10.6,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 10.76,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 10.92,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 11.08,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.24,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.4,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.56,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.72,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.88,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 12.039,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 12.199,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 12.359,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 12.519,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 12.679,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 12.839,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 12.999,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 13.159,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 13.319,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 13.479,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 13.639,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 13.799,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 13.959,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 14.119,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 14.279,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            30
+          ],
+          "error_m": 0.0073
+        },
+        {
+          "time": 14.439,
+          "phase": "close",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 14.599,
+          "phase": "close",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 14.759,
+          "phase": "close",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 14.919,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.079,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.239,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.399,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.559,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.719,
+          "phase": "lift",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 15.879,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.019,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.159,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.299,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.439,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.579,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.719,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 16.86,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.0,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.14,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.28,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.42,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.56,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.7,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.84,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 17.98,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.12,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.26,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.4,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.54,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.68,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.82,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 18.96,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 19.1,
+          "phase": "extract",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 19.241,
+          "phase": "hold_for_localization",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 19.381,
+          "phase": "hold_for_localization",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 19.521,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 19.661,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 19.801,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 19.941,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11
+          ],
+          "error_m": 0.0013
+        },
+        {
+          "time": 20.081,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            12,
+            11
+          ],
+          "error_m": 0.0
+        }
+      ]
+    },
+    "upper": {
+      "valid_frames": 133,
+      "frames": 134,
+      "longest_time_without_fix_s": 0.14,
+      "frames_by_time": [
+        {
+          "time": 0.0,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 0.14,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 0.28,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            40,
+            41
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 0.42,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 0.56,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0008
+        },
+        {
+          "time": 0.7,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 0.84,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 0.98,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 1.12,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 1.26,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 1.4,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 1.54,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 1.68,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 1.82,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0009
+        },
+        {
+          "time": 1.96,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 2.1,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 2.24,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 2.38,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 2.52,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 2.66,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 2.8,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 2.94,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 3.08,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 3.22,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 3.36,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 3.5,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 3.64,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 3.78,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 3.92,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.06,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 4.22,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            40
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.38,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 4.54,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 4.7,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 4.86,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 5.02,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 5.18,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 5.34,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            12,
+            41,
+            40
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 5.5,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 5.66,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 5.82,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 5.98,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 6.14,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0016
+        },
+        {
+          "time": 6.3,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 6.46,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 6.62,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 6.78,
+          "phase": "walk_to_source",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 6.94,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 7.1,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 7.26,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.42,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 7.58,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.74,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 7.9,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 8.04,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 8.2,
+          "phase": "reach_pre",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 8.36,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            30,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 8.52,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            30,
+            12,
+            11,
+            10,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 8.68,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            30,
+            12,
+            11,
+            10,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 8.84,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            30,
+            11,
+            10,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 9.0,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 9.16,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 9.32,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 9.48,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 9.64,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            10,
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 9.8,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 9.96,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 10.12,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 10.28,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 10.44,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 10.6,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0009
+        },
+        {
+          "time": 10.76,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 10.92,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.001
+        },
+        {
+          "time": 11.08,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 11.24,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 11.4,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 11.56,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 11.72,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 11.88,
+          "phase": "enter",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 12.039,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 12.199,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 12.359,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0007
+        },
+        {
+          "time": 12.519,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 12.679,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 12.839,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 12.999,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 13.159,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 13.319,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            12,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 13.479,
+          "phase": "reach",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 13.639,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            40,
+            41
+          ],
+          "error_m": 0.0005
+        },
+        {
+          "time": 13.799,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0003
+        },
+        {
+          "time": 13.959,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30,
+            40,
+            41
+          ],
+          "error_m": 0.0002
+        },
+        {
+          "time": 14.119,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            11,
+            30,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 14.279,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            30,
+            41
+          ],
+          "error_m": 0.0001
+        },
+        {
+          "time": 14.439,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0035
+        },
+        {
+          "time": 14.599,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0024
+        },
+        {
+          "time": 14.759,
+          "phase": "close",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0025
+        },
+        {
+          "time": 14.919,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0019
+        },
+        {
+          "time": 15.079,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0029
+        },
+        {
+          "time": 15.239,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0026
+        },
+        {
+          "time": 15.399,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0036
+        },
+        {
+          "time": 15.559,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0031
+        },
+        {
+          "time": 15.719,
+          "phase": "lift",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0041
+        },
+        {
+          "time": 15.879,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0024
+        },
+        {
+          "time": 16.019,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0023
+        },
+        {
+          "time": 16.159,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0039
+        },
+        {
+          "time": 16.299,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0037
+        },
+        {
+          "time": 16.439,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0052
+        },
+        {
+          "time": 16.579,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0042
+        },
+        {
+          "time": 16.719,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0019
+        },
+        {
+          "time": 16.86,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0022
+        },
+        {
+          "time": 17.0,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0025
+        },
+        {
+          "time": 17.14,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0016
+        },
+        {
+          "time": 17.28,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0016
+        },
+        {
+          "time": 17.42,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0019
+        },
+        {
+          "time": 17.56,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0018
+        },
+        {
+          "time": 17.7,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0021
+        },
+        {
+          "time": 17.84,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0021
+        },
+        {
+          "time": 17.98,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0014
+        },
+        {
+          "time": 18.12,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0014
+        },
+        {
+          "time": 18.26,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0014
+        },
+        {
+          "time": 18.4,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0018
+        },
+        {
+          "time": 18.54,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0021
+        },
+        {
+          "time": 18.68,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0023
+        },
+        {
+          "time": 18.82,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0021
+        },
+        {
+          "time": 18.96,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0026
+        },
+        {
+          "time": 19.1,
+          "phase": "extract",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0027
+        },
+        {
+          "time": 19.241,
+          "phase": "hold_for_localization",
+          "fix": false,
+          "ids": [],
+          "error_m": null
+        },
+        {
+          "time": 19.381,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            41
+          ],
+          "error_m": 0.0076
+        },
+        {
+          "time": 19.521,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 19.661,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 19.801,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0004
+        },
+        {
+          "time": 19.941,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0006
+        },
+        {
+          "time": 20.081,
+          "phase": "hold_for_localization",
+          "fix": true,
+          "ids": [
+            12,
+            11,
+            41,
+            40
+          ],
+          "error_m": 0.0
+        }
+      ]
+    }
+  }
+}

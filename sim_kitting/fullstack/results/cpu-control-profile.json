@@ -1,0 +1,81 @@
+{
+  "task": "First compact B-pillar from a full 15-piece stock, 2 ms integrator and 7.14 Hz RGB AprilTag camera, single native MuJoCo process.",
+  "before": {
+    "instrumented_wall_s": 12.666,
+    "simulated_s": 35.2399999999971,
+    "real_time_factor": 2.782,
+    "functions": {
+      "solve_physics": {
+        "calls": 17620,
+        "own_wall_s": 4.223,
+        "incl_children_wall_s": 4.223
+      },
+      "draw_color_camera": {
+        "calls": 252,
+        "own_wall_s": 4.39,
+        "incl_children_wall_s": 4.39
+      },
+      "read_camera_pixels": {
+        "calls": 252,
+        "own_wall_s": 0.694,
+        "incl_children_wall_s": 0.694
+      },
+      "depth_ray_queries": {
+        "calls": 184,
+        "own_wall_s": 0.697,
+        "incl_children_wall_s": 0.697
+      },
+      "kinematics_solver": {
+        "calls": 1661,
+        "own_wall_s": 0.077,
+        "incl_children_wall_s": 0.389
+      },
+      "hand_contact_audit": {
+        "calls": 17620,
+        "own_wall_s": 0.128,
+        "incl_children_wall_s": 0.234
+      }
+    }
+  },
+  "after": {
+    "instrumented_wall_s": 10.824,
+    "simulated_s": 35.2399999999971,
+    "real_time_factor": 3.256,
+    "functions": {
+      "solve_physics": {
+        "calls": 17620,
+        "own_wall_s": 4.163,
+        "incl_children_wall_s": 4.163
+      },
+      "draw_color_camera": {
+        "calls": 252,
+        "own_wall_s": 4.381,
+        "incl_children_wall_s": 4.381
+      },
+      "read_camera_pixels": {
+        "calls": 252,
+        "own_wall_s": 0.694,
+        "incl_children_wall_s": 0.694
+      },
+      "depth_ray_queries": {
+        "calls": 14,
+        "own_wall_s": 0.035,
+        "incl_children_wall_s": 0.035
+      },
+      "kinematics_solver": {
+        "calls": 1661,
+        "own_wall_s": 0.075,
+        "incl_children_wall_s": 0.381
+      },
+      "hand_contact_audit": {
+        "calls": 17620,
+        "own_wall_s": 0.126,
+        "incl_children_wall_s": 0.229
+      }
+    }
+  },
+  "changes": [
+    "Skip depth rays in the existing disjunction when tactile contact already proves retained load.",
+    "Preselect relevant contact pairs with arrays before classifying parts, racks and feet."
+  ]
+}

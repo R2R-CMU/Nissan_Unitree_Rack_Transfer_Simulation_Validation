@@ -1,0 +1,43 @@
+{
+  "purpose": "One continuous mixed order using the previously successful D09 hatch cradle with side ledge, pillar withdrawal policy and new back-door right-thumb cover, measured lift, continuous joint targets and loaded departure route. Every piece and the thumb cover are present from time zero. No switch of collision geometry, pose reset, weld or hand replacement.",
+  "fixed_hardware": "The 3 mm thumb cover affects all three families. Its effect on hatch success cannot be isolated from other differences in a single mixed run.",
+  "physics_device": "NVIDIA GeForce RTX 5090",
+  "physics_timestep_s": 0.004,
+  "duration_s": 80.262,
+  "orders": [
+    {
+      "source": 7,
+      "target": 7,
+      "unit": "part_08",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 8,
+      "target": 8,
+      "unit": "part_09",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 6,
+      "target": 6,
+      "unit": "part_07",
+      "family": "back_door_finisher"
+    }
+  ],
+  "attempted": 2,
+  "accepted_and_retained": 1,
+  "physics_resets": 0,
+  "gait_resets": 0,
+  "left_workpiece_contact": false,
+  "failure": "Second piece upper hatch reached orientation check before insertion. Camera angle errors were 31.02, 32.11 and 31.41 degrees. No destination or floor support at terminal contact. Third order not attempted.",
+  "seed": 0,
+  "phase_force_data": "contact-trace.npz switches which free workpiece it audits when the physical queue advances; solved every 4 ms.",
+  "replay_command": "R2R_HIGH_TAGS=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 python -m sim_kitting.fullstack.mixed_door --out <new-result-folder>",
+  "file_sha256": {
+    "scene.xml": "16e4565129e4ee1a0e2018ba342303720952731454a4d77ffc1c40bd5ccbff97",
+    "trajectory.npz": "955eb6ac07edcd585efde91d01443334e08d4750f602edea0b54073d8f4cddeb",
+    "contact-trace.npz": "97026ee03c891a3ca99bd39bfff8b0eab57bf6f733afcd5bbc773badda5a558a",
+    "summary.json": "d53c85fea20ea0d2633e5f17ba1f035bc34b2c13b0f230a978cc6eecc2d0aa06",
+    "verified-poses.json": "ab85a716743a66e88231b9bcdb33ae823616b9e77fdce217b18ac7969cf17ade"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Fixed pilot receivers, wrist-guided calibration, upper rack docking reference",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "1bfb1785654ae15e3b7cf317324473f96d42f8bf4bd5098bd5c28391b94c8cde"
+  },
+  "row_adjustment": "Top receiver stance +25mm forward, pelvis 145mm laterally from pocket center",
+  "queue_zero_based": [
+    7,
+    8,
+    6,
+    4,
+    3,
+    1,
+    5,
+    10,
+    11,
+    9,
+    2,
+    0,
+    13,
+    14,
+    12
+  ]
+}

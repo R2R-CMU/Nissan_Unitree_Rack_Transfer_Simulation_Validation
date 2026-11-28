@@ -1,0 +1,21 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Matched upper back-door tray hardware A/B, fixed removable U trays in S01 and S04",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "f939c57474149b371a95d93fe75effec30a322fc31963db25f5cffb23b377398",
+    "scene.xml": "e8467939bc9f82c4e83d0d8e2ca0894e2594bfb3df0ce96f77e35d118fd22889",
+    "trajectory.npz": "51d66c8bb746b7bfda881e35ecc673dc0e2c9725f7271ee51f8fa7cfc0684575"
+  },
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.compact_trials --fixtures pilot --upper-dock --retry-free-turn --seat-feedback --grasp-feedback --seed 3 --upper-first --count 15 --upper-source-relief --out /tmp/nissan-source-tray-15",
+  "baseline_run": "upper-docking-upper-first-seed3",
+  "prototype_dimensions_mm": {
+    "open_front_width": 254,
+    "front_cutout_depth": 119,
+    "shell_guide_height": 22,
+    "shell_guide_inner_width": 144
+  }
+}

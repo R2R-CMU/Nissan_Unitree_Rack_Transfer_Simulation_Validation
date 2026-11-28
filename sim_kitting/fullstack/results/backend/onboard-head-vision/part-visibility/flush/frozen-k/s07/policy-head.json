@@ -1,0 +1,10 @@
+{
+  "camera": "G1 head RGB inputs",
+  "trajectory_sha256": "48eea4657b837420eee8c57806a16bb675a90474cd1edf992199bf6de434f8f7",
+  "sha256": "9d0a0e3f93fc5bec7090f23bc68451b66f704fa306ebadcf5520e1cbbe439cb0",
+  "duration_s": 19.08,
+  "frames": 477,
+  "fps": 25,
+  "unique_head_exposures": 158,
+  "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+}

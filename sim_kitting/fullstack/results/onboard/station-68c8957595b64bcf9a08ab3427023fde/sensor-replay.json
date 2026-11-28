@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "ticks": 2059,
+  "checked_exposures": 326,
+  "max_command_delta": 0.0,
+  "terminal_phase": "finished",
+  "seconds": 41.162113189697266,
+  "robot_bus_sha256": "05f616965789d4a1f79e4846c5ef92b3d145ae1f7db21019a51113d61e59f738",
+  "dark_camera_replay": {
+    "stop": "head_localization_unavailable",
+    "seconds": 3.019975423812866,
+    "tag_fixes": 0
+  },
+  "replay_inputs": [
+    "robot calibration",
+    "work order",
+    "joint encoders",
+    "gyro",
+    "accelerometer",
+    "timestamped camera frames"
+  ]
+}

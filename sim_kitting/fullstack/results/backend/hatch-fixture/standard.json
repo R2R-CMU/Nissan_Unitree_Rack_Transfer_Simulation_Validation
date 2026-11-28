@@ -1,0 +1,256 @@
+{
+  "test": "Passive fixture in native MuJoCo, no robot present. True colliding geometry of the same hatch and 15 destination pockets; zero release velocity from 12mm above ideal target. Vary initial translation and roll as listed; gravity for 1.5 s. This is a fixture diagnostic, not evidence of a robot transfer.",
+  "source_scene": "../../compact-cuda/pilot-v4-guided-seed0-3/scene.xml",
+  "initial_target_xyz": [
+    0.39599999999999996,
+    0.225,
+    0.892
+  ],
+  "success": 16,
+  "total": 27,
+  "rows": [
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 911.46,
+      "angle_error_deg": 162.1,
+      "target_support": false,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 55.95,
+      "angle_error_deg": 20.29,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 41.41,
+      "angle_error_deg": 20.93,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 35.49,
+      "angle_error_deg": 0.44,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 39.17,
+      "angle_error_deg": 1.62,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 23.65,
+      "angle_error_deg": 0.65,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 64.3,
+      "angle_error_deg": 50.18,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 27.38,
+      "angle_error_deg": 23.5,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": -25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 21.12,
+      "angle_error_deg": 12.01,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 20.52,
+      "angle_error_deg": 7.27,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 23.57,
+      "angle_error_deg": 7.53,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 17.4,
+      "angle_error_deg": 18.0,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 0.77,
+      "angle_error_deg": 0.32,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 0.77,
+      "angle_error_deg": 0.02,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 1.18,
+      "angle_error_deg": 0.22,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 50.6,
+      "angle_error_deg": 17.42,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 42.51,
+      "angle_error_deg": 29.83,
+      "target_support": false,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 0.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 13.92,
+      "angle_error_deg": 11.33,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 25.92,
+      "angle_error_deg": 2.74,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 27.92,
+      "angle_error_deg": 1.82,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": -20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 31.26,
+      "angle_error_deg": 17.95,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 25.22,
+      "angle_error_deg": 0.3,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 25.04,
+      "angle_error_deg": 0.02,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 0.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 25.41,
+      "angle_error_deg": 0.5,
+      "target_support": true,
+      "accepted": true
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": -12,
+      "position_error_mm": 42.3,
+      "angle_error_deg": 48.37,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 0,
+      "position_error_mm": 35.74,
+      "angle_error_deg": 25.26,
+      "target_support": true,
+      "accepted": false
+    },
+    {
+      "release_dx_mm": 25.0,
+      "release_dy_mm": 20.0,
+      "release_roll_error_deg": 12,
+      "position_error_mm": 31.38,
+      "angle_error_deg": 11.67,
+      "target_support": true,
+      "accepted": true
+    }
+  ]
+}

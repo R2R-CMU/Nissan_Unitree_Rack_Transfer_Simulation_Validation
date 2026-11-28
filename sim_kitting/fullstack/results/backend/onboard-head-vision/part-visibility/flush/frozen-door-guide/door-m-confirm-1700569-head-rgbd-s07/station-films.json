@@ -1,0 +1,58 @@
+[
+  {
+    "view": "wide",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/wide",
+    "http": 200,
+    "bytes": 1806702,
+    "sha256": "bbc53da0e556220a3eb7f2559ffa5f4f8c20950c4a21a2419d5726e1df9f1e55"
+  },
+  {
+    "view": "robot",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/robot",
+    "http": 200,
+    "bytes": 10962478,
+    "sha256": "03b0810cb976dad223c2545e5e1d7e590100f7d445343f681cad076b5d4f0d87"
+  },
+  {
+    "view": "source",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/source",
+    "http": 200,
+    "bytes": 2090433,
+    "sha256": "9d06ac69ebc647469d7b1abd4a2c36a6a5ab787436471fc3172fa371175979d6"
+  },
+  {
+    "view": "destination",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/destination",
+    "http": 200,
+    "bytes": 1541273,
+    "sha256": "bddc4bc1087ac54a52224ccc911a405a9f4b947dacbea83d6c7ceb94b31ebc46"
+  },
+  {
+    "view": "eye",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/eye",
+    "http": 200,
+    "bytes": 8629152,
+    "sha256": "f32aed4b55665fd1f3850934d0e4a3b19b1df4d839cafe164ff31da5f62a7181"
+  },
+  {
+    "view": "head",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/head",
+    "http": 200,
+    "bytes": 8326503,
+    "sha256": "58c5f110ff8bb0d04f6e99d3cb4647cf84f3ef8b12aaeeec28c9acd3878c1ca8"
+  },
+  {
+    "view": "grip",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/grip",
+    "http": 200,
+    "bytes": 6233681,
+    "sha256": "a016b734e65d1cd480aeb39530116fc6bce48d8182663b7b41c2f26a0b1da29e"
+  },
+  {
+    "view": "policy-head",
+    "url": "http://100.122.29.80:8770/api/whole-body/video/onboard-door-m-confirm-1700569-head-rgbd-s07/policy-head",
+    "http": 200,
+    "bytes": 4306688,
+    "sha256": "447eed1d813307282d5bc516a281c5c6b36d72ab49395760c00a04bcc8c8339b"
+  }
+]

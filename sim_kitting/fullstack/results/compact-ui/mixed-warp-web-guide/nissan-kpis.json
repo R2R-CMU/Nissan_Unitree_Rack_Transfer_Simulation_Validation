@@ -1,0 +1,68 @@
+{
+  "source_run": "mixed-seed0",
+  "summary": "summary.json",
+  "verified_poses": "verified-poses.json",
+  "seed": 0,
+  "geometry": "Prototype midspan ledge and fitted nose cradle; proxy geometry and part masses.",
+  "orders_attempted": 3,
+  "orders_placed": 2,
+  "orders": [
+    {
+      "source": 8,
+      "destination": 8,
+      "part": "lh_upper_b_pillar",
+      "passed": true,
+      "final_phase": "finished",
+      "task_s": 35.52,
+      "automatic_grasp_retries": 0
+    },
+    {
+      "source": 9,
+      "destination": 9,
+      "part": "upper_hatch_finisher",
+      "passed": true,
+      "final_phase": "finished",
+      "task_s": 48.039,
+      "automatic_grasp_retries": 0
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "part": "back_door_finisher",
+      "passed": false,
+      "final_phase": "dropped",
+      "task_s": 25.506,
+      "automatic_grasp_retries": 1
+    }
+  ],
+  "quality_dropped": {
+    "numerator": 1,
+    "denominator": 3,
+    "unit": "parts attempted"
+  },
+  "intervention_required": {
+    "numerator": 1,
+    "denominator": 3,
+    "actual_manual_interventions": 0,
+    "definition": "Autonomous task ended and needed an operator to continue."
+  },
+  "cycle_time": {
+    "simulated_order_s": 113.464,
+    "completed_tasks_mean_s": 41.779,
+    "unit": "simulated seconds per individual attempt; queue time includes transitions"
+  },
+  "task_specific_training_episodes": {
+    "human_video": 0,
+    "teleoperation": 0,
+    "simulated_training": 0,
+    "meaning": "This evaluation uses authored manipulation code and pretrained locomotion models. No new demonstrations or training runs were used for this trial."
+  },
+  "compute": {
+    "physics_device": "NVIDIA GeForce RTX 5090",
+    "physics": "MuJoCo Warp 4.0.1",
+    "control_hz": 250,
+    "sonic_inference": "ONNX Runtime CPU execution provider",
+    "minimum_factory_inference_device": "unmeasured",
+    "render_device": "NVIDIA GeForce RTX 5090"
+  }
+}

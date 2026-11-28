@@ -1,0 +1,17 @@
+{
+  "backend": "mujoco_warp.step",
+  "device": "cpu",
+  "device_name": "arm",
+  "mujoco": "3.5.0",
+  "mujoco_warp": "3.5.0",
+  "warp": "1.12.1",
+  "graph_capture": false,
+  "steps": 200,
+  "max_contacts": 1,
+  "max_constraints": 4,
+  "wall_seconds": 6.213,
+  "sim_seconds": 0.4000004529953003,
+  "rest_height_m": 0.034633152186870575,
+  "cpu_reference_max_coordinate_error": 2.620432202782297e-06,
+  "pass": true
+}

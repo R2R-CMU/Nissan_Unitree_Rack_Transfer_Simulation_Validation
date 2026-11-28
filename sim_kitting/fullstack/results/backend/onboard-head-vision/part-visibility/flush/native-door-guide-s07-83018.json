@@ -1,0 +1,27 @@
+{
+  "physics": "native MuJoCo, 50 Hz archived contact samples",
+  "seed": 83018,
+  "floor_contact_samples": 0,
+  "by_order": [
+    {
+      "source": 7,
+      "destination": 7,
+      "family": "back_door_finisher",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 39.66,
+      "stop": "placed",
+      "initial_pose": {},
+      "position_error_mm": 17.57,
+      "angular_error_deg": 16.93,
+      "rest_speed_m_s": 0.00034,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1069,
+      "unsupported_descent_m": 0.0
+    }
+  ]
+}

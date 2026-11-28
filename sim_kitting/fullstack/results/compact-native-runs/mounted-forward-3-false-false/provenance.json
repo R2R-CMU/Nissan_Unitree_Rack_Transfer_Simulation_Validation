@@ -1,0 +1,15 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Head/wrist RGB-D frames with 15 g prototype mounting; strict release where specified",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "b4a0a76b90bde15e1e9f6c90edd603e041633ac53f8f647c1abb15950709e795"
+  },
+  "camera_case_collides": true,
+  "camera_case_visible_in_rgb": false,
+  "geometric_id_raycast_manipulation": false,
+  "guarded_release": false
+}

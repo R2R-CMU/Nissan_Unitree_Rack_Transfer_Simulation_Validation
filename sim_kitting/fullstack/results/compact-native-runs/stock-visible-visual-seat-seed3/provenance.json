@@ -1,0 +1,13 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Calibrated posture + optical pre-release reach correction",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "b81d9fb18a8b5f5f094738077e27b9748e4f2f4509ae6557c8ecea801dd61a92",
+    "scene.xml": "9c55e62d20954cc668977817082a452ca6dce798ec7854dffa9d14d31c7c59d4",
+    "trajectory.npz": "be0de69dfe597f2f590983d9bfe8264b8297175a7a53a13751533f1ea7d0f336"
+  }
+}

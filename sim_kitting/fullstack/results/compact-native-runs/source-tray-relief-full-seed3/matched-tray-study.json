@@ -1,0 +1,157 @@
+{
+  "method": "Matched seed 3, fixed stock and fixed receiving rack, same physical torque controllers and unchanged acceptance. Only the original decks of upper source S01 and S04 were shortened. Two colliding front wings and two open lateral shell guides were added to each. Geometry is a prototype assumption. All 15 stock bodies kept the same inertia, mass, starting poses and collision shapes. No support changes during either run.",
+  "first_five_in_continuous_tests": "The same five pieces placed in the same pockets, with exactly equal position and orientation errors in both runs.",
+  "evidence": {
+    "single_flat": {
+      "evidence": "source-tray-flat-single-seed3",
+      "observed_placed": 0,
+      "orders_requested": 1,
+      "terminal_phase_S04": "source_part_not_visible",
+      "measured_lift_m": 0.006089198452247757,
+      "measured_s04_loaded_horizontal_displacement_m": 0.0,
+      "source_shelf_hand_wrist_peak_N": 50.01714775204835,
+      "all_robot_fixture_peaks_S04": [
+        {
+          "body": "right_hand_index_1_link",
+          "fixture": "source_crossmember_0_1",
+          "phase": "retry_backout",
+          "t": 14.12,
+          "force_n": 30.314600480037278
+        },
+        {
+          "body": "right_hand_middle_0_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "close",
+          "t": 10.6,
+          "force_n": 0.0
+        },
+        {
+          "body": "right_hand_middle_1_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "retry_backout",
+          "t": 13.98,
+          "force_n": 31.285261964744823
+        },
+        {
+          "body": "right_wrist_yaw_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "close",
+          "t": 10.68,
+          "force_n": 50.01714775204835
+        }
+      ],
+      "s04_stock_contact_with_panels_before_release": [
+        "source_cell04_divider-1",
+        "source_cell04_roof"
+      ],
+      "left_stock_contact_samples_total": 0,
+      "s04_reach_and_grasp_retries": 1
+    },
+    "single_tray": {
+      "evidence": "source-tray-relief-single-seed3",
+      "observed_placed": 0,
+      "orders_requested": 1,
+      "terminal_phase_S04": "dropped",
+      "measured_lift_m": 0.055396725992161056,
+      "measured_s04_loaded_horizontal_displacement_m": 1.7486980657527516,
+      "source_shelf_hand_wrist_peak_N": 0.0,
+      "all_robot_fixture_peaks_S04": [],
+      "s04_stock_contact_with_panels_before_release": [
+        "source_cell05_divider-1"
+      ],
+      "left_stock_contact_samples_total": 0,
+      "s04_reach_and_grasp_retries": 0
+    },
+    "continuous_flat": {
+      "evidence": "upper-docking-upper-first-seed3",
+      "observed_placed": 5,
+      "orders_requested": 15,
+      "terminal_phase_S04": "load_lost",
+      "measured_lift_m": 0.02060407732262748,
+      "measured_s04_loaded_horizontal_displacement_m": 0.1325190691634269,
+      "source_shelf_hand_wrist_peak_N": 163.0258754107521,
+      "all_robot_fixture_peaks_S04": [
+        {
+          "body": "right_hand_middle_0_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "extract",
+          "t": 264.44,
+          "force_n": 163.0258754107521
+        },
+        {
+          "body": "right_hand_middle_1_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "extract",
+          "t": 264.02,
+          "force_n": 37.92463570787444
+        },
+        {
+          "body": "right_wrist_yaw_link",
+          "fixture": "source_cell04_shelf",
+          "phase": "extract",
+          "t": 264.42,
+          "force_n": 129.2243328689822
+        }
+      ],
+      "s04_stock_contact_with_panels_before_release": [
+        "source_cell05_divider-1"
+      ],
+      "left_stock_contact_samples_total": 69,
+      "s04_reach_and_grasp_retries": 1
+    },
+    "continuous_tray": {
+      "evidence": "source-tray-relief-full-seed3",
+      "observed_placed": 5,
+      "orders_requested": 15,
+      "terminal_phase_S04": "dropped",
+      "measured_lift_m": 0.03209245771881686,
+      "measured_s04_loaded_horizontal_displacement_m": 0.18844921129444933,
+      "source_shelf_hand_wrist_peak_N": 0.0,
+      "all_robot_fixture_peaks_S04": [
+        {
+          "body": "left_knee_link",
+          "fixture": "source_woven_apron",
+          "phase": "close",
+          "t": 251.78,
+          "force_n": 75.80845385496184
+        },
+        {
+          "body": "right_hand_index_0_link",
+          "fixture": "source_crossmember_0_1",
+          "phase": "extract",
+          "t": 254.26,
+          "force_n": 38.453035147279834
+        },
+        {
+          "body": "right_hand_index_1_link",
+          "fixture": "source_crossmember_0_1",
+          "phase": "extract",
+          "t": 254.22,
+          "force_n": 51.9052298669214
+        },
+        {
+          "body": "right_hand_middle_1_link",
+          "fixture": "source_cell04_dunnage_shell_guide_left",
+          "phase": "reach",
+          "t": 250.28,
+          "force_n": 3.20817488434411
+        },
+        {
+          "body": "right_wrist_yaw_link",
+          "fixture": "source_cell04_divider-1",
+          "phase": "lift",
+          "t": 252.3,
+          "force_n": 102.22242303721823
+        }
+      ],
+      "s04_stock_contact_with_panels_before_release": [
+        "source_cell04_divider-1",
+        "source_cell05_divider-1",
+        "source_cell09_divider-1"
+      ],
+      "left_stock_contact_samples_total": 0,
+      "s04_reach_and_grasp_retries": 0
+    }
+  },
+  "interpretation": "The isolated pickup cleared the original shelf and the G1 carried the part 1.75 m. It dropped during pre-insertion after the index pad slipped above the flange. During the six-order prefix of the continuous queue the tray eliminated the 163 N shelf strike and the first grip lifted the part 32 mm, but the wrist hit the side divider at 102 N and the index finger hit the crossmember at 52 N. The part fell. The original flat shelf remains default. A collision-aware hand/forearm approach with margin to the divider and frame is necessary before qualifying this tray or counting another transfer."
+}

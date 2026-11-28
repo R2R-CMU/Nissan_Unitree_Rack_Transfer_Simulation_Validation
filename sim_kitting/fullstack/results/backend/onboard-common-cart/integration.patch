@@ -1,0 +1,331 @@
+--- a/sim_kitting/fullstack/onboard_control.py
++++ b/sim_kitting/fullstack/onboard_control.py
+@@ -427,16 +427,17 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,flush_serials=False,door_guides=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,flush_serials=False,door_guides=False,mixed_workcell=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.sensor_profile = sensor_profile
++        self.mixed_workcell = mixed_workcell
+         self.serial_stock = serial_stock
+         self.flush_serials = flush_serials
+         self.door_guides = door_guides
+         if flush_serials and not serial_stock:
+             raise ValueError("Flush-label optics require an operator stock manifest.")
+         self.inspection_recovery = inspection_recovery
+-        kwargs['fixture_set']='pilot'
++        kwargs['fixture_set']='shipment' if mixed_workcell else 'pilot'
+         super().__init__(*args,**kwargs)
+         self.nav.close()
+         self.upper[:] = False
+@@ -448,7 +449,12 @@
+             for order in requested:
+                 order['serial']='part_%02d'%(order['source']+1)
+         policy=OnboardPolicy
+-        if inspection_recovery:
++        if mixed_workcell:
++            from .onboard_mixed import MixedShipmentPolicy
++            if not (inspection_recovery and serial_stock) or flush_serials or door_guides:
++                raise ValueError('Mixed workcell requires a serial manifest and family-specific inspection settings.')
++            policy=MixedShipmentPolicy
++        elif inspection_recovery:
+             from .onboard_door_guide import DoorInspectionPolicy
+             policy=DoorInspectionPolicy
+         self.policy = policy(calibration_model(self.xml),tuple(requested),gait,
+@@ -472,7 +478,10 @@
+         if self.sensor_profile == 'head-wrist-rgbd':
+             from .wrist_mount import install_wrist_camera
+             xml = install_wrist_camera(xml)
+-        if self.flush_serials:
++        if self.mixed_workcell:
++            from .onboard_mixed import prepare_mixed_scene
++            xml=prepare_mixed_scene(xml,self.stock,self.pocket_part_types)
++        elif self.flush_serials:
+             from .onboard_flush import prepare_flush_scene
+             xml = prepare_flush_scene(xml,self.stock)
+         else:
+@@ -492,7 +501,7 @@
+         # A transition can request a fresh exposure. All controller poses use an
+         # image and FK from this same instant, including between periodic updates.
+         need_pose = (bool(p.pending_optics) or
+-                     (p.phase=='verify_placement') or
++                     (p.phase=='verify_placement' and (not self.mixed_workcell or p.part_type=='back_door_finisher')) or
+                      (p.phase in ('walk_to_source','carry') and p.nav.at_goal) or
+                      (p.phase=='lift' and p.stage_age>=.96) or
+                      (p.phase=='orient_payload' and p.stage_age>=2.9))
+@@ -517,6 +526,8 @@
+ 
+     def vision_evidence(self):
+         return dict(profile=self.sensor_profile,camera_captures=dict(self.camera_captures),
++                    mixed_workcell=self.mixed_workcell,
++                    stock_optics_by_family={'upper_hatch_finisher':'serial and visible raised marks','back_door_finisher':'flush serial only','lh_upper_b_pillar':'flush serial only'} if self.mixed_workcell else {},
+                     experimental_inspection=self.inspection_recovery,physical_serial_labels=self.serial_stock,
+                     flush_serial_labels_only=self.flush_serials,raised_part_markers=not self.flush_serials,
+                     part_fixes=dict(self.policy.fixes), head_tag_fixes=self.nav.fixes,
+--- a/sim_kitting/fullstack/onboard_replay.py
++++ b/sim_kitting/fullstack/onboard_replay.py
+@@ -29,15 +29,22 @@
+     return CameraFrame(rgb,depth,row['fovy'],row['name'],row['t'])
+ 
+ 
+-def replay(folder):
++def replay(folder, use_combined=False):
+     register_nissan_parts()
+     recipe=json.loads((folder/'work-order.json').read_text())
+     model=mujoco.MjModel.from_xml_path(str(folder/'robot-calibration.xml'))
+     if model.nbody!=45 or list(model.body_parentid).count(0)!=2 or model.nq!=model.nu+7:
+         raise ValueError('Expected a world containing only the G1')
+-    cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
++    if use_combined or recipe['options'].get('mixed_workcell'):
++        from .onboard_mixed import MixedShipmentPolicy
++        cls=MixedShipmentPolicy
++    else:
++        cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
+     policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'])
+-    image_dir=folder/'sensors'
++    if not (use_combined or recipe['options'].get('mixed_workcell')) and recipe['options'].get('flush_serials'):
++        from .onboard_flush import FlushSerialVision
++        policy.vision=FlushSerialVision()
++    image_dir=folder/'sensors' 
+     exposures={(r['camera'],r['t']):r for r in json.loads((image_dir/'exposures.json').read_text())}
+     path=folder/'robot-bus.npz'
+     with np.load(path,allow_pickle=False) as src:
+--- a/sim_kitting/fullstack/onboard_trials.py
++++ b/sim_kitting/fullstack/onboard_trials.py
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'flush_serials': False,'door_guides': False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'flush_serials': False,'door_guides': False,'mixed_workcell': False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+@@ -46,6 +46,7 @@
+                'solver_capacity.py','interactive_budget.py','navigation.py','batch_physics.py','../physics/scene.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=("onboard_withdrawal.py","onboard_seating.py","onboard_seat_vision.py","onboard_door_guide.py","free_wrist_turn.py")
++    policy+=("onboard_mixed.py","onboard_fixture.py","onboard_replay.py","common_qualification.py")
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+ 
+@@ -203,7 +204,7 @@
+                         code_sha256=hashes,physics_resets=0,vision=inputs,policy_options=options,
+                         robot_bus_sha256=sha256((out/'robot-bus.npz').read_bytes()).hexdigest(),
+                         trajectory_sha256=sha256((out/'trajectory.npz').read_bytes()).hexdigest(),
+-                        physical_assumptions='Proxy parts and racks. Five flush serial labels per part. No raised optical posts, coloured dots or coloured stripes. Surveyed rack and aisle landmarks. Back-door front label shifted 8 mm sideways, 25 mm down. Door seating uses bounded waist and arm IK plus image checks during withdrawal. See policy_options for the 55-degree receiving insert. Factory dimensions, optics and friction have not been measured.')
++                        physical_assumptions='Proxy Nissan parts and a full 15-pocket cart. Five printed serials on every workpiece. Only hatch trims additionally carry raised and coloured optical marks. B-pillar uses its G slot, hatch its short flange-clear guides, back-door trim its 55-degree V guides with relocated printed label. Surveyed stationary rack tags; factory dimensions, stiffness, friction and camera noise remain unmeasured.')
+         summary=dict(orders=job.orders,orders_requested=len(seq),orders_attempted=attempted,completed=done,
+                      correctly_occupied_targets=sum(r.get('in_assigned_pocket',False) for r in rows),
+                      layout='compact perpendicular racks',t=sim,status=job.status,final_phase=stop,
+--- a/sim_kitting/fullstack/onboard-settings.json
++++ b/sim_kitting/fullstack/onboard-settings.json
+@@ -1,6 +1,7 @@
+ {
+   "inspection_recovery": true,
+   "serial_stock": true,
+-  "flush_serials": true,
+-  "door_guides": true
++  "flush_serials": false,
++  "door_guides": false,
++  "mixed_workcell": true
+ }
+--- /dev/null
++++ b/sim_kitting/fullstack/onboard_fixture.py
+@@ -0,0 +1,59 @@
++"""Install the independently tested removable hatch holder as a separate fixture option."""
++import xml.etree.ElementTree as ET
++
++from ..physics.scene import nums
++from .compact_cell import cell,slot_name
++
++
++def clear_hatch_flange(xml,pocket_families):
++    """Keep both original moulded bow guides and cut back their rack-facing tips."""
++    import numpy as np
++
++    root=ET.fromstring(xml)
++    cart=root.find(".//body[@name='target_cart']")
++    for slot,family in pocket_families.items():
++        if family!='upper_hatch_finisher':
++            continue
++        name=slot_name('target',slot)
++        # The seated hatch flange projects 29.7 mm beyond the part origin.
++        # Leave 30 mm of insertion clearance before the two bow guides begin.
++        front=cell('target',slot)[0]+.036+.0297+.030
++        for index in (0,1):
++            geom=cart.find(f"geom[@name='{name}_dunnage{index}']")
++            if geom is None or geom.get('type')!='box':
++                raise ValueError(f'Missing narrow bow guide in {name}.')
++            center=np.fromstring(geom.get('pos'),sep=' ')
++            half=np.fromstring(geom.get('size'),sep=' ')
++            back=center[0]+half[0]
++            if front>=back:
++                raise ValueError(f'The requested clearance would remove the bow guide in {name}.')
++            center[0],half[0]=(back+front)/2,(back-front)/2
++            geom.set('pos',nums(center))
++            geom.set('size',nums(half))
++    return ET.tostring(root,encoding='unicode')
++
++
++def install_wide_hatch_cradles(xml, pocket_families):
++    root=ET.fromstring(xml)
++    cart=root.find(".//body[@name='target_cart']")
++    if cart is None:
++        raise ValueError('The receiving cart must exist before installing a cradle.')
++    for slot,family in pocket_families.items():
++        if family!='upper_hatch_finisher':
++            continue
++        prefix=slot_name('target',slot)+'_dunnage'
++        for old in list(cart):
++            if old.get('name','').startswith(prefix):
++                cart.remove(old)
++        _,y,z=cell('target',slot)
++        # Dimensions of the project's wide nose cradle and front supports.
++        pads=[('nose_base',[.491,y-.039,z+.033],[.042,.043,.008],0.)]
++        for side in (-1,1):
++            pads.append(('cheek'+str(side),[.491,y-.039+side*.035,z+.055],[.052,.004,.031],-side*.52))
++        for side in (-1,1):
++            pads.append(('foot'+str(side),[.392,y+side*.034,z+.004],[.038,.012,.004],0.))
++        for suffix,position,extent,roll in pads:
++            ET.SubElement(cart,'geom',name=prefix+'_'+suffix,type='box',pos=nums(position),size=nums(extent),
++                          euler=nums([roll,0,0]),friction='.42 .007 .001',solref='.016 1',
++                          contype='8',conaffinity='23',rgba='.29 .28 .27 1',group='0')
++    return ET.tostring(root,encoding='unicode')
+--- /dev/null
++++ b/sim_kitting/fullstack/onboard_mixed.py
+@@ -0,0 +1,69 @@
++"""Run the three demonstrated part skills in one persistent rack-to-rack workcell."""
++import xml.etree.ElementTree as ET
++
++from .onboard_door_guide import DoorInspectionPolicy, install_door_guides
++from .onboard_fixture import clear_hatch_flange
++from .onboard_flush import COLOUR_MARK, FlushSerialVision
++from .onboard_recovery import InspectionPolicy
++from .onboard_vision import OnboardVision, prepare_onboard_scene
++
++
++HATCH = 'upper_hatch_finisher'
++DOOR = 'back_door_finisher'
++PILLAR = 'lh_upper_b_pillar'
++
++
++def prepare_mixed_scene(xml, stock, pocket_families):
++    if len(stock) != 15 or set(pocket_families) != set(range(15)):
++        raise ValueError('The cart needs an assigned fixture at every destination.')
++    xml = clear_hatch_flange(xml, pocket_families)
++    xml = install_door_guides(xml, pocket_families)
++    root = ET.fromstring(xml)
++    for number, family in enumerate(stock, 1):
++        if family == HATCH:
++            continue
++        body = root.find(f".//body[@name='part_{number:02d}']")
++        for geom in body.findall('geom'):
++            if COLOUR_MARK.fullmatch(geom.get('name', '')):
++                if any(float(geom.get(attr, '0')) != 0 for attr in ('mass', 'contype', 'conaffinity')):
++                    raise ValueError('The optical marker affects workpiece dynamics.')
++                body.remove(geom)
++    return prepare_onboard_scene(ET.tostring(root, encoding='unicode'), stock)
++
++
++class MixedShipmentPolicy(DoorInspectionPolicy):
++    def _select(self):
++        super()._select()
++        if self.part_type not in (PILLAR, HATCH, DOOR):
++            raise ValueError(f'Unexpected work order family {self.part_type!r}.')
++        self.vision = OnboardVision() if self.part_type == HATCH else FlushSerialVision()
++        # All orders share one odometer, navigator and body. The only change at
++        # handover is the skill specified by the serialised work order.
++        if hasattr(self, 'pose_waist') and self.part_type != DOOR:
++            self.pose_waist[:] = 0.
++            self.targetq[self.waist_act] = 0.
++
++    def _ik(self, xyz, rotation, seed_q=None):
++        if self.part_type == DOOR:
++            return super()._ik(xyz, rotation, seed_q)
++        return InspectionPolicy._ik(self, xyz, rotation, seed_q)
++
++    def _check_lift(self):
++        # Both the G/L and the door-finisher variants use the standard
++        # inspection at lift for their respective workpieces.
++        return InspectionPolicy._check_lift(self)
++
++    def _goto(self, phase):
++        if self.part_type == DOOR:
++            return super()._goto(phase)
++        return InspectionPolicy._goto(self, phase)
++
++    def _view(self, around, prior):
++        if self.part_type == DOOR:
++            return super()._view(around, prior)
++        return InspectionPolicy._view(self, around, prior)
++
++    def update(self, sample, frames):
++        if self.part_type == DOOR:
++            return super().update(sample, frames)
++        return InspectionPolicy.update(self, sample, frames)
+--- /dev/null
++++ b/sim_kitting/fullstack/common_qualification.py
+@@ -0,0 +1,60 @@
++"""Check the complete cart and reproduce the three previously demonstrated controller paths."""
++from collections import Counter
++from hashlib import sha256
++import json
++from pathlib import Path
++import mujoco
++import numpy as np
++from .compact_cell import SEQUENCE,TARGETS
++from .onboard_control import OnboardJob
++from .onboard_flush import COLOUR_MARK,FlushSerialVision
++from .onboard_mixed import PILLAR,HATCH,DOOR,MixedShipmentPolicy
++from .onboard_replay import replay
++from .onboard_trials import HERE, dump, fingerprints,policy_options
++
++WINS=('flat-serial-g-83017-head-rgb-s08','receiver-l-3171226975-head-rgbd-s09','door-m-confirm-1700569-head-rgbd-s07')
++
++def qualify():
++    layouts={}
++    for profile in ('head-rgbd','head-rgb'):
++        j=OnboardJob(orders=list(zip(SEQUENCE,TARGETS)),sensor_profile=profile,**policy_options())
++        try:
++            m=j.model
++            assert j.fixture_set=='shipment' and len(j.orders)==len(j.pocket_part_types)==15
++            assert m.neq==0 and m.nmocap==0 and not np.any(j.upper)
++            assert Counter(j.pocket_part_types.values())=={PILLAR:5,HATCH:5,DOOR:5}
++            all_geoms=[m.geom(i).name for i in range(m.ngeom)]
++            assert len([n for n in all_geoms if n.startswith('stock_label_')])==75
++            for order in j.orders:
++                fam,unit,slot=(order[n] for n in ('family','unit','target'))
++                bid=m.body(unit).id
++                gs=[n for n,bi in zip(all_geoms,m.geom_bodyid) if bi==bid]
++                assert bool(any(COLOUR_MARK.fullmatch(n) for n in gs))==(fam==HATCH)
++                assert m.jnt_type[m.body_jntadr[bid]]==mujoco.mjtJoint.mjJNT_FREE
++                assert m.body_mass[bid]>0 and m.body_jntnum[bid]==1
++                assert not np.any(m.jnt_bodyid[m.actuator_trnid[:,0]]==bid)
++                d=m.geom(f'target_cell{slot+1:02d}_dunnage0')
++                if fam==DOOR: assert np.allclose(d.size,[.066,.003,.042])
++                if fam==HATCH: assert abs((d.pos[0]-d.size[0])-.4557)<.0001
++            p=j.policy
++            assert isinstance(p,MixedShipmentPolicy)
++            for k,order in enumerate(j.orders):
++                p.order_index=k
++                p._select()
++                assert isinstance(p.vision,FlushSerialVision)==(order['family']!=HATCH)
++            layouts[profile]=dict(xml=sha256(j.xml.encode()).hexdigest(),parts=len(j.stock),pockets=len(j.pocket_part_types),
++                                  fixture_types=dict(Counter(j.pocket_part_types.values())),policy_cameras=p.cameras)
++        finally:j.close()
++    assert layouts['head-rgb']['xml']==layouts['head-rgbd']['xml']
++    root=HERE/'results/onboard'
++    replayed=[]
++    for run in WINS:
++        result=replay(root/run,use_combined=True)
++        assert result['passed'] and result['max_command_delta']<1e-7 and result['terminal_phase']=='finished'
++        replayed.append(dict(run=run,**result))
++    audit=json.loads((HERE/'results/onboard-audit.json').read_text())
++    assert audit['passed'] and audit['source_hashes']==fingerprints()
++    dump(root/'common-cart-u-qualification.json',dict(passed=True,layouts=layouts,replayed_originals=replayed,
++                                                      policy_options=policy_options(),source_hashes=fingerprints()))
++    print('Full cart geometry, sensor isolation and three full original command streams passed.',flush=True)
++if __name__=='__main__':qualify()

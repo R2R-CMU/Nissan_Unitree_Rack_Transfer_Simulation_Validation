@@ -1,0 +1,4450 @@
+{
+  "method": "Original wrist sensor images and depth hashes checked. Calibrated part and rack poses reconstructed independently from the same original exposure using known printed geometry and measured depth.",
+  "cases": [
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "camera": {
+        "name": "grasp_face_depth",
+        "pos": "0.037 0.015 0.065",
+        "xyaxes": "0.40613847 -0.91381155 0 0.50335269 0.22371231 0.834619",
+        "fovy": "62"
+      },
+      "intrinsic_shape": [
+        360,
+        640,
+        3
+      ],
+      "role": "physically seated",
+      "src": 2,
+      "dst": 2,
+      "src_refs": [
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "window": {
+        "open": 38.161,
+        "withdraw": 39.121,
+        "verification": 42.223
+      },
+      "windows": {
+        "open": {
+          "part": 0,
+          "destination": 0,
+          "rack": 0,
+          "pocket": 0,
+          "pair": 0,
+          "direct_pair": 0,
+          "n": 0,
+          "detected": {}
+        },
+        "withdraw": {
+          "part": 25,
+          "destination": 25,
+          "rack": 25,
+          "pocket": 0,
+          "pair": 24,
+          "direct_pair": 24,
+          "n": 26,
+          "detected": {
+            "191": 25,
+            "405": 17,
+            "406": 8
+          }
+        },
+        "verify": {
+          "part": 25,
+          "destination": 25,
+          "rack": 25,
+          "pocket": 2,
+          "pair": 25,
+          "direct_pair": 25,
+          "n": 25,
+          "detected": {
+            "191": 25,
+            "405": 25,
+            "331": 2
+          }
+        }
+      },
+      "all": {
+        "part": 50,
+        "destination": 50,
+        "rack": 50,
+        "pocket": 2,
+        "pair": 49,
+        "direct_pair": 49,
+        "n": 51,
+        "detected": {
+          "191": 50,
+          "405": 42,
+          "406": 8,
+          "331": 2
+        }
+      },
+      "observations": [
+        {
+          "time": 39.161304,
+          "filename": "wrist-00482.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 39.281353,
+          "filename": "wrist-00484.png",
+          "stage": "withdraw",
+          "ids": [
+            191
+          ],
+          "part": [],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.401402,
+          "filename": "wrist-00486.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 39.52145,
+          "filename": "wrist-00488.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 39.641499,
+          "filename": "wrist-00490.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 39.761547,
+          "filename": "wrist-00492.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 39.881596,
+          "filename": "wrist-00494.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.001644,
+          "filename": "wrist-00496.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.121693,
+          "filename": "wrist-00498.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.241741,
+          "filename": "wrist-00500.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.36179,
+          "filename": "wrist-00502.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.481838,
+          "filename": "wrist-00504.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.601887,
+          "filename": "wrist-00506.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.721935,
+          "filename": "wrist-00508.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.841984,
+          "filename": "wrist-00510.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 40.962032,
+          "filename": "wrist-00512.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.082081,
+          "filename": "wrist-00514.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.202129,
+          "filename": "wrist-00516.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.322178,
+          "filename": "wrist-00518.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.442226,
+          "filename": "wrist-00520.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.562275,
+          "filename": "wrist-00522.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.682323,
+          "filename": "wrist-00524.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.802372,
+          "filename": "wrist-00526.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 41.922421,
+          "filename": "wrist-00528.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.042469,
+          "filename": "wrist-00530.png",
+          "stage": "withdraw",
+          "ids": [
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.162518,
+          "filename": "wrist-00532.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.282566,
+          "filename": "wrist-00534.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.402615,
+          "filename": "wrist-00536.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.522663,
+          "filename": "wrist-00538.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.642712,
+          "filename": "wrist-00540.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            331,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191,
+            331
+          ],
+          "rack": [
+            191,
+            331
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.76276,
+          "filename": "wrist-00542.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            331,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191,
+            331
+          ],
+          "rack": [
+            191,
+            331
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 42.882809,
+          "filename": "wrist-00544.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.002857,
+          "filename": "wrist-00546.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.122906,
+          "filename": "wrist-00548.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.242954,
+          "filename": "wrist-00550.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.363003,
+          "filename": "wrist-00552.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.483051,
+          "filename": "wrist-00554.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.6031,
+          "filename": "wrist-00556.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.723148,
+          "filename": "wrist-00558.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.843197,
+          "filename": "wrist-00560.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.963245,
+          "filename": "wrist-00562.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.083294,
+          "filename": "wrist-00564.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.203342,
+          "filename": "wrist-00566.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.323391,
+          "filename": "wrist-00568.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.443439,
+          "filename": "wrist-00570.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.563488,
+          "filename": "wrist-00572.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.683537,
+          "filename": "wrist-00574.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.803585,
+          "filename": "wrist-00576.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.923634,
+          "filename": "wrist-00578.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.043682,
+          "filename": "wrist-00580.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.163731,
+          "filename": "wrist-00582.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true
+        }
+      ],
+      "fits_from_wrist_depth": [
+        {
+          "time": 39.161304,
+          "filename": "wrist-00482.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.11781450833911133,
+            2.0508906777327223,
+            1.2292216375751788
+          ],
+          "goal_error_mm": 16.750547706115846,
+          "goal_angle_deg": 24.089427595589964,
+          "rack_fit_mm": 0.3235448342273447,
+          "part_fit_mm": 0.25433704166149684
+        },
+        {
+          "time": 39.401402,
+          "filename": "wrist-00486.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.12119750238908966,
+            2.0548767941053425,
+            1.2281323393751145
+          ],
+          "goal_error_mm": 18.324057540354495,
+          "goal_angle_deg": 23.286828843164358,
+          "rack_fit_mm": 0.3540428624358651,
+          "part_fit_mm": 0.2634586141103501
+        },
+        {
+          "time": 39.52145,
+          "filename": "wrist-00488.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.12338065848972612,
+            2.053044684612167,
+            1.2285989745287564
+          ],
+          "goal_error_mm": 20.668772236000848,
+          "goal_angle_deg": 20.753643417964422,
+          "rack_fit_mm": 0.3093830394448783,
+          "part_fit_mm": 0.2850691862035758
+        },
+        {
+          "time": 39.641499,
+          "filename": "wrist-00490.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.11934313116888828,
+            2.0522246995060724,
+            1.2249254522595159
+          ],
+          "goal_error_mm": 19.174911255964133,
+          "goal_angle_deg": 17.243482668098135,
+          "rack_fit_mm": 0.30071833241224616,
+          "part_fit_mm": 0.40187583893427814
+        },
+        {
+          "time": 39.761547,
+          "filename": "wrist-00492.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10993684567481155,
+            2.0524346479450593,
+            1.2158209179904695
+          ],
+          "goal_error_mm": 21.200098671006245,
+          "goal_angle_deg": 10.77000961589833,
+          "rack_fit_mm": 0.32627240048902506,
+          "part_fit_mm": 0.4248542632636255
+        },
+        {
+          "time": 39.881596,
+          "filename": "wrist-00494.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10819741333890864,
+            2.0518793506662645,
+            1.2163341703315704
+          ],
+          "goal_error_mm": 20.60537781435128,
+          "goal_angle_deg": 8.681854640736894,
+          "rack_fit_mm": 0.30798562468103985,
+          "part_fit_mm": 0.37800739311929654
+        },
+        {
+          "time": 40.001644,
+          "filename": "wrist-00496.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10831243180223005,
+            2.0518239201991246,
+            1.2175521980915878
+          ],
+          "goal_error_mm": 19.551119578937282,
+          "goal_angle_deg": 10.492240626362564,
+          "rack_fit_mm": 0.2925353364657216,
+          "part_fit_mm": 0.46321210043325395
+        },
+        {
+          "time": 40.121693,
+          "filename": "wrist-00498.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            406
+          ],
+          "part": [
+            406
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10979143432814886,
+            2.0523604703941483,
+            1.2150343650052975
+          ],
+          "goal_error_mm": 21.907688975821767,
+          "goal_angle_deg": 10.737203193115974,
+          "rack_fit_mm": 0.37469240803964726,
+          "part_fit_mm": 0.6013512818267479
+        },
+        {
+          "time": 40.241741,
+          "filename": "wrist-00500.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10780604824169893,
+            2.0529264156256586,
+            1.2157904307830665
+          ],
+          "goal_error_mm": 20.661971158043777,
+          "goal_angle_deg": 9.922669539737285,
+          "rack_fit_mm": 0.3480443611390725,
+          "part_fit_mm": 0.3113773271836049
+        },
+        {
+          "time": 40.36179,
+          "filename": "wrist-00502.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10840886150329254,
+            2.0528319221471776,
+            1.2160793198345214
+          ],
+          "goal_error_mm": 20.518133803469823,
+          "goal_angle_deg": 9.100788331779665,
+          "rack_fit_mm": 0.3224737871735062,
+          "part_fit_mm": 0.31960844998656274
+        },
+        {
+          "time": 40.481838,
+          "filename": "wrist-00504.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10846705767916665,
+            2.053220812639063,
+            1.21496426256329
+          ],
+          "goal_error_mm": 21.433820118171734,
+          "goal_angle_deg": 9.510054355274645,
+          "rack_fit_mm": 0.4331936213057684,
+          "part_fit_mm": 0.3322413925960046
+        },
+        {
+          "time": 40.601887,
+          "filename": "wrist-00506.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10811088618566245,
+            2.0533456982618272,
+            1.2146697233188533
+          ],
+          "goal_error_mm": 21.616602286547675,
+          "goal_angle_deg": 9.488086805192651,
+          "rack_fit_mm": 0.3171455267244177,
+          "part_fit_mm": 0.3202719128348652
+        },
+        {
+          "time": 40.721935,
+          "filename": "wrist-00508.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10945669495020827,
+            2.0537994614418276,
+            1.2129210423970638
+          ],
+          "goal_error_mm": 23.3621312624267,
+          "goal_angle_deg": 10.331230629181977,
+          "rack_fit_mm": 0.3350286872663993,
+          "part_fit_mm": 0.30958984837997877
+        },
+        {
+          "time": 40.962032,
+          "filename": "wrist-00512.png",
+          "stage": "withdraw",
+          "ids": [
+            191,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191
+          ],
+          "rack": [
+            191
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.10919607169921186,
+            2.0523794126360193,
+            1.218023674397895
+          ],
+          "goal_error_mm": 19.07553407969697,
+          "goal_angle_deg": 9.124628594835563,
+          "rack_fit_mm": 0.26956811118615975,
+          "part_fit_mm": 0.3350147796415671
+        },
+        {
+          "time": 42.642712,
+          "filename": "wrist-00540.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            331,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191,
+            331
+          ],
+          "rack": [
+            191,
+            331
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.1077607670995906,
+            2.0515688767710767,
+            1.2151351560709802
+          ],
+          "goal_error_mm": 21.7558658343857,
+          "goal_angle_deg": 10.79623250345914,
+          "rack_fit_mm": 1.1752372347811624,
+          "part_fit_mm": 0.3925234474916598
+        },
+        {
+          "time": 42.76276,
+          "filename": "wrist-00542.png",
+          "stage": "verify",
+          "ids": [
+            191,
+            331,
+            405
+          ],
+          "part": [
+            405
+          ],
+          "destination": [
+            191,
+            331
+          ],
+          "rack": [
+            191,
+            331
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.11004182778279759,
+            2.0535404233245584,
+            1.2155321181536003
+          ],
+          "goal_error_mm": 21.122134877958754,
+          "goal_angle_deg": 9.431308056361344,
+          "rack_fit_mm": 1.5543186170543128,
+          "part_fit_mm": 0.4272025217838811
+        }
+      ],
+      "slot_height": "top"
+    },
+    {
+      "slug": "inspection-d-2625981690-head-wrist-rgbd-s05",
+      "camera": {
+        "name": "grasp_face_depth",
+        "pos": "0.037 0.015 0.065",
+        "xyaxes": "0.40613847 -0.91381155 0 0.50335269 0.22371231 0.834619",
+        "fovy": "62"
+      },
+      "intrinsic_shape": [
+        360,
+        640,
+        3
+      ],
+      "role": "failed",
+      "src": 5,
+      "dst": 6,
+      "src_refs": [
+        420,
+        421,
+        422,
+        423,
+        424
+      ],
+      "window": {
+        "open": 42.603,
+        "withdraw": 43.563,
+        "verification": 46.664
+      },
+      "windows": {
+        "open": {
+          "part": 0,
+          "destination": 0,
+          "rack": 0,
+          "pocket": 0,
+          "pair": 0,
+          "direct_pair": 0,
+          "n": 0,
+          "detected": {}
+        },
+        "withdraw": {
+          "part": 26,
+          "destination": 21,
+          "rack": 26,
+          "pocket": 21,
+          "pair": 26,
+          "direct_pair": 21,
+          "n": 26,
+          "detected": {
+            "420": 25,
+            "335": 21,
+            "422": 21,
+            "340": 20,
+            "196": 16,
+            "341": 11
+          }
+        },
+        "verify": {
+          "part": 10,
+          "destination": 4,
+          "rack": 25,
+          "pocket": 4,
+          "pair": 10,
+          "direct_pair": 3,
+          "n": 25,
+          "detected": {
+            "196": 25,
+            "340": 24,
+            "420": 10,
+            "341": 10,
+            "197": 9,
+            "335": 4
+          }
+        }
+      },
+      "all": {
+        "part": 36,
+        "destination": 25,
+        "rack": 51,
+        "pocket": 25,
+        "pair": 36,
+        "direct_pair": 24,
+        "n": 51,
+        "detected": {
+          "340": 44,
+          "196": 41,
+          "420": 35,
+          "335": 25,
+          "422": 21,
+          "341": 21,
+          "197": 9
+        }
+      },
+      "observations": [
+        {
+          "time": 43.6031,
+          "filename": "wrist-00558.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.723148,
+          "filename": "wrist-00560.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422
+          ],
+          "part": [
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.843197,
+          "filename": "wrist-00562.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420,
+            340
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 43.963245,
+          "filename": "wrist-00564.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.083294,
+          "filename": "wrist-00566.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.203342,
+          "filename": "wrist-00568.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.323391,
+          "filename": "wrist-00570.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.443439,
+          "filename": "wrist-00572.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            420,
+            422,
+            340
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.563488,
+          "filename": "wrist-00574.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.683537,
+          "filename": "wrist-00576.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.803585,
+          "filename": "wrist-00578.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 44.923634,
+          "filename": "wrist-00580.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.043682,
+          "filename": "wrist-00582.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.163731,
+          "filename": "wrist-00584.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.283779,
+          "filename": "wrist-00586.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.403828,
+          "filename": "wrist-00588.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.523876,
+          "filename": "wrist-00590.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            341,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.643925,
+          "filename": "wrist-00592.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.763973,
+          "filename": "wrist-00594.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            341,
+            340,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 45.884022,
+          "filename": "wrist-00596.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.00407,
+          "filename": "wrist-00598.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.124119,
+          "filename": "wrist-00600.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            420,
+            335,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 46.244167,
+          "filename": "wrist-00602.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            420,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.364216,
+          "filename": "wrist-00604.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            420,
+            340,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.484264,
+          "filename": "wrist-00606.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            341,
+            340,
+            420
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.604313,
+          "filename": "wrist-00608.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 46.724361,
+          "filename": "wrist-00610.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 46.84441,
+          "filename": "wrist-00612.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            420,
+            340,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 46.964458,
+          "filename": "wrist-00614.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            420,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 47.084507,
+          "filename": "wrist-00616.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340,
+            420,
+            335
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 47.204556,
+          "filename": "wrist-00618.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            341,
+            420,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 47.324604,
+          "filename": "wrist-00620.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340,
+            341,
+            420
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 47.444653,
+          "filename": "wrist-00622.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            341,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 47.564701,
+          "filename": "wrist-00624.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            335,
+            420,
+            341,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true
+        },
+        {
+          "time": 47.68475,
+          "filename": "wrist-00626.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 47.804798,
+          "filename": "wrist-00628.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 47.924847,
+          "filename": "wrist-00630.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            341,
+            420,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 48.044895,
+          "filename": "wrist-00632.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            420,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 48.164944,
+          "filename": "wrist-00634.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.284992,
+          "filename": "wrist-00636.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            335,
+            341,
+            340
+          ],
+          "part": [],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.405041,
+          "filename": "wrist-00638.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.525089,
+          "filename": "wrist-00640.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.645138,
+          "filename": "wrist-00642.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.765186,
+          "filename": "wrist-00644.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 48.885235,
+          "filename": "wrist-00646.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            341,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 49.005283,
+          "filename": "wrist-00648.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            341,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340,
+            341
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 49.125332,
+          "filename": "wrist-00650.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340,
+            420
+          ],
+          "part": [
+            420
+          ],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": true,
+          "direct_pair": false
+        },
+        {
+          "time": 49.24538,
+          "filename": "wrist-00652.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 49.365429,
+          "filename": "wrist-00654.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 49.485477,
+          "filename": "wrist-00656.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            197,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            197,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 49.605526,
+          "filename": "wrist-00658.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340
+          ],
+          "part": [],
+          "destination": [],
+          "rack": [
+            196,
+            340
+          ],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        }
+      ],
+      "fits_from_wrist_depth": [
+        {
+          "time": 43.6031,
+          "filename": "wrist-00558.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.3005995353293962,
+            2.0893323228215586,
+            0.9586654695528443
+          ],
+          "goal_error_mm": 52.225228069943824,
+          "goal_angle_deg": 52.24670633883989,
+          "rack_fit_mm": 0.26478005314681685,
+          "part_fit_mm": 0.44845069029382306
+        },
+        {
+          "time": 43.723148,
+          "filename": "wrist-00560.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422
+          ],
+          "part": [
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.30025961650869093,
+            2.0898541185564135,
+            0.957383954806144
+          ],
+          "goal_error_mm": 51.95135719740454,
+          "goal_angle_deg": 52.7090517163114,
+          "rack_fit_mm": 0.3101908667610144,
+          "part_fit_mm": 0.2398000869898536
+        },
+        {
+          "time": 43.843197,
+          "filename": "wrist-00562.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420,
+            340
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2999214646309688,
+            2.0903819153562395,
+            0.9571960197794751
+          ],
+          "goal_error_mm": 52.34098471735328,
+          "goal_angle_deg": 53.41964023759709,
+          "rack_fit_mm": 0.34633300876291706,
+          "part_fit_mm": 0.40694685794987623
+        },
+        {
+          "time": 43.963245,
+          "filename": "wrist-00564.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29933644318652963,
+            2.091343029223504,
+            0.9560138028761758
+          ],
+          "goal_error_mm": 52.577941712242,
+          "goal_angle_deg": 53.291834023991754,
+          "rack_fit_mm": 0.33085922742580864,
+          "part_fit_mm": 0.5091565350861803
+        },
+        {
+          "time": 44.083294,
+          "filename": "wrist-00566.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29795213523296993,
+            2.0902054089652538,
+            0.955784813584251
+          ],
+          "goal_error_mm": 52.61176541387067,
+          "goal_angle_deg": 53.31213043475904,
+          "rack_fit_mm": 0.29228718979552754,
+          "part_fit_mm": 0.47874806762747685
+        },
+        {
+          "time": 44.203342,
+          "filename": "wrist-00568.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            422,
+            420
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2975866127805673,
+            2.091105321088653,
+            0.9549094500715894
+          ],
+          "goal_error_mm": 52.88767412510817,
+          "goal_angle_deg": 53.92962881214246,
+          "rack_fit_mm": 0.4277222511272731,
+          "part_fit_mm": 0.39992679693956196
+        },
+        {
+          "time": 44.323391,
+          "filename": "wrist-00570.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29617762991962,
+            2.091455818857034,
+            0.9542777831464879
+          ],
+          "goal_error_mm": 53.64232201543421,
+          "goal_angle_deg": 53.29276798531262,
+          "rack_fit_mm": 0.2988092994793786,
+          "part_fit_mm": 0.48165189978534145
+        },
+        {
+          "time": 44.443439,
+          "filename": "wrist-00572.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            420,
+            422,
+            340
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29634965088025794,
+            2.0921896698852267,
+            0.9537766411044628
+          ],
+          "goal_error_mm": 53.71693729204596,
+          "goal_angle_deg": 55.93299557498449,
+          "rack_fit_mm": 0.3630749293625266,
+          "part_fit_mm": 0.4473699771799668
+        },
+        {
+          "time": 44.563488,
+          "filename": "wrist-00574.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2956732770799447,
+            2.092744801544302,
+            0.953056101247032
+          ],
+          "goal_error_mm": 54.12454477223402,
+          "goal_angle_deg": 56.00938832117616,
+          "rack_fit_mm": 0.43491321926458965,
+          "part_fit_mm": 0.39699472185234624
+        },
+        {
+          "time": 44.683537,
+          "filename": "wrist-00576.png",
+          "stage": "withdraw",
+          "ids": [
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29481236221155716,
+            2.092839549849004,
+            0.9524865692838821
+          ],
+          "goal_error_mm": 54.46256605484175,
+          "goal_angle_deg": 56.34987005220489,
+          "rack_fit_mm": 0.3978716023676873,
+          "part_fit_mm": 0.4877526348518971
+        },
+        {
+          "time": 44.803585,
+          "filename": "wrist-00578.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29401808214015723,
+            2.0927438306789816,
+            0.9507736720738927
+          ],
+          "goal_error_mm": 54.14835495454384,
+          "goal_angle_deg": 57.245170187486934,
+          "rack_fit_mm": 1.1504615663083226,
+          "part_fit_mm": 0.4648880500521714
+        },
+        {
+          "time": 44.923634,
+          "filename": "wrist-00580.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29245301975362165,
+            2.0923388191223684,
+            0.9501291394299534
+          ],
+          "goal_error_mm": 54.68575718248223,
+          "goal_angle_deg": 56.55933554238364,
+          "rack_fit_mm": 1.0964117076422728,
+          "part_fit_mm": 0.8563209228271792
+        },
+        {
+          "time": 45.043682,
+          "filename": "wrist-00582.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2929597110067864,
+            2.0944435850613026,
+            0.9505470153289786
+          ],
+          "goal_error_mm": 55.792521823978454,
+          "goal_angle_deg": 58.286554027612674,
+          "rack_fit_mm": 0.6506471454185941,
+          "part_fit_mm": 0.5655836473441667
+        },
+        {
+          "time": 45.163731,
+          "filename": "wrist-00584.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29194732516666566,
+            2.0949967870201913,
+            0.9496729015594765
+          ],
+          "goal_error_mm": 56.452118019024006,
+          "goal_angle_deg": 59.66028449561363,
+          "rack_fit_mm": 0.8458560476795726,
+          "part_fit_mm": 0.5034946346041582
+        },
+        {
+          "time": 45.283779,
+          "filename": "wrist-00586.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29067062728589543,
+            2.0948964604777096,
+            0.949084710811655
+          ],
+          "goal_error_mm": 57.02891340006164,
+          "goal_angle_deg": 59.95333911883778,
+          "rack_fit_mm": 1.0549655260370283,
+          "part_fit_mm": 0.6516366550283393
+        },
+        {
+          "time": 45.403828,
+          "filename": "wrist-00588.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2906193894697792,
+            2.095263603132952,
+            0.9479906765636966
+          ],
+          "goal_error_mm": 56.876732450563686,
+          "goal_angle_deg": 59.763353138032905,
+          "rack_fit_mm": 0.5035325044478747,
+          "part_fit_mm": 0.6881854134996471
+        },
+        {
+          "time": 45.523876,
+          "filename": "wrist-00590.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            341,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.29012872707248427,
+            2.0977362378331073,
+            0.9479470937926555
+          ],
+          "goal_error_mm": 58.75817210410469,
+          "goal_angle_deg": 61.84561276309841,
+          "rack_fit_mm": 0.8987791474649082,
+          "part_fit_mm": 0.5636621153567725
+        },
+        {
+          "time": 45.643925,
+          "filename": "wrist-00592.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            341,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.28905964794652705,
+            2.0968434215647767,
+            0.9469611937806327
+          ],
+          "goal_error_mm": 58.58326890853839,
+          "goal_angle_deg": 61.96060281971488,
+          "rack_fit_mm": 1.246749222962589,
+          "part_fit_mm": 0.7340582179198035
+        },
+        {
+          "time": 45.763973,
+          "filename": "wrist-00594.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            341,
+            340,
+            335,
+            420,
+            422
+          ],
+          "part": [
+            420,
+            422
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2913847269984868,
+            2.097580864978774,
+            0.9464041442736649
+          ],
+          "goal_error_mm": 57.27112305977114,
+          "goal_angle_deg": 63.55998853013317,
+          "rack_fit_mm": 1.4757524596581884,
+          "part_fit_mm": 0.6373888587138827
+        },
+        {
+          "time": 46.124119,
+          "filename": "wrist-00600.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            420,
+            335,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.28748352732797045,
+            2.102672744615336,
+            0.9437496192953513
+          ],
+          "goal_error_mm": 62.52330228016061,
+          "goal_angle_deg": 64.87460569273098,
+          "rack_fit_mm": 1.3294790332587045,
+          "part_fit_mm": 0.9415305440748907
+        },
+        {
+          "time": 46.604313,
+          "filename": "wrist-00608.png",
+          "stage": "withdraw",
+          "ids": [
+            196,
+            340,
+            335,
+            420,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2872283811656719,
+            2.1015262764680886,
+            0.9419899003388
+          ],
+          "goal_error_mm": 61.469831032632065,
+          "goal_angle_deg": 70.08698166027334,
+          "rack_fit_mm": 0.6796429616657241,
+          "part_fit_mm": 1.1583344832076896
+        },
+        {
+          "time": 46.724361,
+          "filename": "wrist-00610.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            335,
+            340,
+            420,
+            341
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.28549981971540705,
+            2.1029002288588967,
+            0.9414681263268714
+          ],
+          "goal_error_mm": 63.48245711153037,
+          "goal_angle_deg": 69.7380115809743,
+          "rack_fit_mm": 1.2152273484833989,
+          "part_fit_mm": 0.7649410946513626
+        },
+        {
+          "time": 47.084507,
+          "filename": "wrist-00616.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            340,
+            420,
+            335
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.28529962781380336,
+            2.1073211745551657,
+            0.9394631323546999
+          ],
+          "goal_error_mm": 66.27779796399186,
+          "goal_angle_deg": 72.67945990609076,
+          "rack_fit_mm": 1.4733008118413295,
+          "part_fit_mm": 0.6038902047472182
+        },
+        {
+          "time": 47.564701,
+          "filename": "wrist-00624.png",
+          "stage": "verify",
+          "ids": [
+            196,
+            335,
+            420,
+            341,
+            340
+          ],
+          "part": [
+            420
+          ],
+          "destination": [
+            335
+          ],
+          "rack": [
+            196,
+            335,
+            340,
+            341
+          ],
+          "pocket": true,
+          "pair": true,
+          "direct_pair": true,
+          "part_xyz_m": [
+            0.2838212873426709,
+            2.1129243237745006,
+            0.935528487677597
+          ],
+          "goal_error_mm": 70.75445322906008,
+          "goal_angle_deg": 72.7478637654601,
+          "rack_fit_mm": 1.8732101550242666,
+          "part_fit_mm": 0.773759363076174
+        }
+      ],
+      "slot_height": "middle"
+    },
+    {
+      "slug": "inspection-d-2429434180-head-wrist-rgbd-s06",
+      "camera": {
+        "name": "grasp_face_depth",
+        "pos": "0.037 0.015 0.065",
+        "xyaxes": "0.40613847 -0.91381155 0 0.50335269 0.22371231 0.834619",
+        "fovy": "62"
+      },
+      "intrinsic_shape": [
+        360,
+        640,
+        3
+      ],
+      "role": "failed",
+      "src": 6,
+      "dst": 10,
+      "src_refs": [
+        425,
+        426,
+        427,
+        428,
+        429
+      ],
+      "window": {
+        "open": 37.601,
+        "withdraw": 38.561,
+        "verification": 41.662
+      },
+      "windows": {
+        "open": {
+          "part": 0,
+          "destination": 0,
+          "rack": 0,
+          "pocket": 0,
+          "pair": 0,
+          "direct_pair": 0,
+          "n": 0,
+          "detected": {}
+        },
+        "withdraw": {
+          "part": 0,
+          "destination": 0,
+          "rack": 0,
+          "pocket": 0,
+          "pair": 0,
+          "direct_pair": 0,
+          "n": 25,
+          "detected": {}
+        },
+        "verify": {
+          "part": 0,
+          "destination": 0,
+          "rack": 0,
+          "pocket": 0,
+          "pair": 0,
+          "direct_pair": 0,
+          "n": 25,
+          "detected": {}
+        }
+      },
+      "all": {
+        "part": 0,
+        "destination": 0,
+        "rack": 0,
+        "pocket": 0,
+        "pair": 0,
+        "direct_pair": 0,
+        "n": 50,
+        "detected": {}
+      },
+      "observations": [
+        {
+          "time": 38.68111,
+          "filename": "wrist-00496.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 38.801159,
+          "filename": "wrist-00498.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 38.921207,
+          "filename": "wrist-00500.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.041256,
+          "filename": "wrist-00502.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.161304,
+          "filename": "wrist-00504.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.281353,
+          "filename": "wrist-00506.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.401402,
+          "filename": "wrist-00508.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.52145,
+          "filename": "wrist-00510.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.641499,
+          "filename": "wrist-00512.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.761547,
+          "filename": "wrist-00514.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 39.881596,
+          "filename": "wrist-00516.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.001644,
+          "filename": "wrist-00518.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.121693,
+          "filename": "wrist-00520.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.241741,
+          "filename": "wrist-00522.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.36179,
+          "filename": "wrist-00524.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.481838,
+          "filename": "wrist-00526.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.601887,
+          "filename": "wrist-00528.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.721935,
+          "filename": "wrist-00530.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.841984,
+          "filename": "wrist-00532.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 40.962032,
+          "filename": "wrist-00534.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.082081,
+          "filename": "wrist-00536.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.202129,
+          "filename": "wrist-00538.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.322178,
+          "filename": "wrist-00540.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.442226,
+          "filename": "wrist-00542.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.562275,
+          "filename": "wrist-00544.png",
+          "stage": "withdraw",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.682323,
+          "filename": "wrist-00546.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.802372,
+          "filename": "wrist-00548.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 41.922421,
+          "filename": "wrist-00550.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.042469,
+          "filename": "wrist-00552.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.162518,
+          "filename": "wrist-00554.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.282566,
+          "filename": "wrist-00556.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.402615,
+          "filename": "wrist-00558.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.522663,
+          "filename": "wrist-00560.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.642712,
+          "filename": "wrist-00562.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.76276,
+          "filename": "wrist-00564.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 42.882809,
+          "filename": "wrist-00566.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.002857,
+          "filename": "wrist-00568.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.122906,
+          "filename": "wrist-00570.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.242954,
+          "filename": "wrist-00572.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.363003,
+          "filename": "wrist-00574.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.483051,
+          "filename": "wrist-00576.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.6031,
+          "filename": "wrist-00578.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.723148,
+          "filename": "wrist-00580.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.843197,
+          "filename": "wrist-00582.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 43.963245,
+          "filename": "wrist-00584.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 44.083294,
+          "filename": "wrist-00586.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 44.203342,
+          "filename": "wrist-00588.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 44.323391,
+          "filename": "wrist-00590.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 44.443439,
+          "filename": "wrist-00592.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        },
+        {
+          "time": 44.563488,
+          "filename": "wrist-00594.png",
+          "stage": "verify",
+          "ids": [],
+          "part": [],
+          "destination": [],
+          "rack": [],
+          "pocket": false,
+          "pair": false,
+          "direct_pair": false
+        }
+      ],
+      "fits_from_wrist_depth": [],
+      "slot_height": "middle"
+    }
+  ]
+}

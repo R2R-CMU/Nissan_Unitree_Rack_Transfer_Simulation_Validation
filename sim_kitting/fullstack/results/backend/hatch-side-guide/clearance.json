@@ -1,0 +1,246 @@
+{
+  "method": "At every saved 50 Hz pose from carry through withdrawal, MuJoCo minimum distance between the three proposed insert solids and both hands, wrists and elbows. Loose workpiece intersections with the hypothetical guide signal contact opportunities. These two sweeps do not simulate the new fixture.",
+  "references": {
+    "good": {
+      "trace_sha256": "ab6e57240970b157fccb1cbb7f54826dd1ce313712df0e1acc776dbdcebf9e06",
+      "scene_sha256": "ba33b65d98a8fd07799d4f9fcd81c42287ef2e11752b1dfe20391df43f52723c",
+      "minimum_clearance_mm": {
+        "web_ledge": 40.64,
+        "web_mount_front": 51.33,
+        "web_mount_rear": 74.96
+      },
+      "minimum_clearance_frames": [
+        {
+          "guide": "web_ledge",
+          "t": 33.259,
+          "hand_geom": "pad_middle"
+        },
+        {
+          "guide": "web_mount_front",
+          "t": 33.259,
+          "hand_geom": "pad_middle"
+        },
+        {
+          "guide": "web_mount_rear",
+          "t": 32.138,
+          "hand_geom": "arm collision mesh"
+        }
+      ],
+      "forward_sill_worst_observed_penetration_mm": 44.37,
+      "parts_crossing_guide": [
+        {
+          "key": "web_ledge",
+          "pos": [
+            0.439,
+            -0.082,
+            0.086
+          ],
+          "half": [
+            0.034,
+            0.006,
+            0.004
+          ],
+          "hand": 0.04063878660771526,
+          "nearest_hand": [
+            33.259,
+            "pad_middle"
+          ],
+          "part": [
+            0.0,
+            -0.0021511525322539266,
+            0.0
+          ],
+          "first": [
+            30.699,
+            "insert",
+            "part_09_neck"
+          ]
+        },
+        {
+          "key": "web_mount_front",
+          "pos": [
+            0.408,
+            -0.098,
+            0.086
+          ],
+          "half": [
+            0.003,
+            0.011,
+            0.004
+          ],
+          "hand": 0.05133437858105255,
+          "nearest_hand": [
+            33.259,
+            "pad_middle"
+          ],
+          "part": [
+            0.014810171037607494,
+            0.0,
+            0.016027646796627514
+          ],
+          "first": [
+            31.618,
+            "lower",
+            "part_09_neck"
+          ]
+        },
+        {
+          "key": "web_mount_rear",
+          "pos": [
+            0.47,
+            -0.098,
+            0.086
+          ],
+          "half": [
+            0.003,
+            0.011,
+            0.004
+          ],
+          "hand": 0.0749627575191782,
+          "nearest_hand": [
+            32.138,
+            ""
+          ],
+          "part": [
+            0.01782938552817002,
+            0.0,
+            0.0
+          ],
+          "first": [
+            31.898,
+            "lower",
+            "part_09_bow_segment_3"
+          ]
+        }
+      ]
+    },
+    "bad": {
+      "trace_sha256": "b136074dca69ca2ac108194d1bead40a9e40ab0f02fb7bda41cbf3d0c4ef1fd8",
+      "scene_sha256": "8a2b55f9039fbbd9cc5cbbe98e6e4f706bc3991cf3648e4780d6c024d9c15143",
+      "minimum_clearance_mm": {
+        "web_ledge": 33.97,
+        "web_mount_front": 43.02,
+        "web_mount_rear": 78.87
+      },
+      "minimum_clearance_frames": [
+        {
+          "guide": "web_ledge",
+          "t": 32.218,
+          "hand_geom": "pad_middle"
+        },
+        {
+          "guide": "web_mount_front",
+          "t": 32.218,
+          "hand_geom": "pad_middle"
+        },
+        {
+          "guide": "web_mount_rear",
+          "t": 29.219,
+          "hand_geom": "arm collision mesh"
+        }
+      ],
+      "forward_sill_worst_observed_penetration_mm": 0,
+      "parts_crossing_guide": [
+        {
+          "key": "web_ledge",
+          "pos": [
+            0.439,
+            -0.082,
+            0.086
+          ],
+          "half": [
+            0.034,
+            0.006,
+            0.004
+          ],
+          "hand": 0.03397246881404903,
+          "nearest_hand": [
+            32.218,
+            "pad_middle"
+          ],
+          "part": [
+            0.0,
+            0.0,
+            -0.014725209132178424
+          ],
+          "first": [
+            29.019,
+            "insert",
+            "part_09_grasp_face"
+          ]
+        },
+        {
+          "key": "web_mount_front",
+          "pos": [
+            0.408,
+            -0.098,
+            0.086
+          ],
+          "half": [
+            0.003,
+            0.011,
+            0.004
+          ],
+          "hand": 0.04301751212599582,
+          "nearest_hand": [
+            32.218,
+            "pad_middle"
+          ],
+          "part": [
+            0.0,
+            0.0,
+            -0.0015248545493375704
+          ],
+          "first": [
+            29.319,
+            "insert",
+            "part_09_grasp_face"
+          ]
+        },
+        {
+          "key": "web_mount_rear",
+          "pos": [
+            0.47,
+            -0.098,
+            0.086
+          ],
+          "half": [
+            0.003,
+            0.011,
+            0.004
+          ],
+          "hand": 0.07886844947305284,
+          "nearest_hand": [
+            29.219,
+            ""
+          ],
+          "part": [
+            0.02876155129834249,
+            0.0,
+            0.0
+          ],
+          "first": [
+            30.119,
+            "lower",
+            "part_09_bow_segment_3"
+          ]
+        }
+      ]
+    }
+  },
+  "model": {
+    "ledge": {
+      "size_mm": [
+        68,
+        12,
+        8
+      ],
+      "location_in_pocket_mm": [
+        439,
+        -82,
+        86
+      ]
+    },
+    "existing_front_sill_start_mm": 367
+  }
+}

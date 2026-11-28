@@ -1,0 +1,382 @@
+{
+  "scope": "All archived compact-cuda/*/summary.json with physical Warp peaks at time of measurement; these are past observations, not a bound on future contacts.",
+  "n": 62,
+  "max_contacts": 308,
+  "max_constraints": 1240,
+  "proposed_contact_capacity": 384,
+  "proposed_constraint_capacity": 1536,
+  "runs": [
+    {
+      "run": "bpillar-200-0",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1237
+    },
+    {
+      "run": "bpillar-200-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1237
+    },
+    {
+      "run": "bpillar-200-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1237
+    },
+    {
+      "run": "continuous-insertion-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "continuous-withdrawal-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "fitted-250hz-seed3-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "fitted-500hz-seed3-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "flange-500hz-hatch-seed0-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "free-wrist-250hz-seed3-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 496
+    },
+    {
+      "run": "free-wrist-250hz-seed5-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "guarded250-hatch3-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 440
+    },
+    {
+      "run": "guided-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "guided250-seed3-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "guided500-seed3-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "hatch-first-v4-mixed-seed0-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "hatch-nose-v4-seed0-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "hatch-nose-v4-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "hatch-preload-v4-seed0-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "hatch-servo-v4-seed0-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "height-slot13-seed3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "idle-stock-250hz-hybrid-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "idle-stock-250hz-hybrid-seed0-single",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "initial-sonic-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 308,
+      "max_constraints": 1240
+    },
+    {
+      "run": "initial-unitree-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "joint-roll-hybrid-hatch-first-seed1-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "joint-roll-hybrid-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "joint-roll-hybrid-seed2-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "joint-roll-unitree-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "loaded-departure-v4-door-left-ccw-731109",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "loaded-departure-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "markers-sonic-seed1-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 308,
+      "max_constraints": 1240
+    },
+    {
+      "run": "markers-unitree-seed1-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "measured-lift-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "mixed-swept-v4-seed0-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "mixed-wrist-v4-hatch-seed0-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "mounted-guard-v4-seed3-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "nose-clearance-v4-mixed-seed0-15",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "nose-v4-mixed-seed0-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "pilot-unitree-v4-seed3-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "pilot-v4-guided-seed0-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "pilot-v4-guided-seed3-15",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "pilot250-seed3-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "pilot250-seed3-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "pocket-hybrid-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "rails-sonic-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 308,
+      "max_constraints": 1240
+    },
+    {
+      "run": "rails-unitree-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "realtime-validated-seed0-single",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "sensed-release-250hz-seed0-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "sensed-release-500hz-hatch-seed0-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "shaped-pocket-250hz-hybrid-seed5-15",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 504
+    },
+    {
+      "run": "shaped-pocket-500hz-hatch-seed0-3",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "thumb-cover-v4-door-seed3-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-0",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-12",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-13",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-14",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "tier-2",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "upper-250hz-bpillar-seed3-1",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "upper-dock145-first",
+      "mujoco_warp": "3.5.0",
+      "max_contacts": 306,
+      "max_constraints": 500
+    },
+    {
+      "run": "wide-nose-v4-hatch-seed0-1",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    },
+    {
+      "run": "wide-nose-v4-mixed-seed0-3",
+      "mujoco_warp": "4.0.1",
+      "max_contacts": 306,
+      "max_constraints": 1236
+    }
+  ]
+}

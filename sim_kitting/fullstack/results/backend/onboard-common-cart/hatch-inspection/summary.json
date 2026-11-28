@@ -1,0 +1,275 @@
+{
+  "scope": "Diagnostic releases only. An operator stop never counts as a completed transfer.",
+  "branches": [
+    {
+      "source": "l",
+      "guarded": false,
+      "incoming_trace_sha256": "02ae543fae8fb59c31c444ef51819331bef95a832007aa8756bdb507c7ca4fbd",
+      "start_tick": 1154,
+      "start_sim_s": 23.079057693481445,
+      "terminal_sim_s": 35.52,
+      "terminal_phase": "finished",
+      "autonomously_confirmed": true,
+      "time_of_autonomous_confirmation_s": 35.519832611083984,
+      "floor_contact_steps": 0,
+      "part_height_m": 0.892,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 33.13,
+      "terminal_orientation_error_deg": 4.64,
+      "accepted_guard_observations": []
+    },
+    {
+      "source": "l",
+      "guarded": true,
+      "incoming_trace_sha256": "02ae543fae8fb59c31c444ef51819331bef95a832007aa8756bdb507c7ca4fbd",
+      "start_tick": 1154,
+      "start_sim_s": 23.079057693481445,
+      "terminal_sim_s": 37.0,
+      "terminal_phase": "placement_unverified_by_camera",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 234,
+      "part_height_m": 0.047,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 1006.17,
+      "terminal_orientation_error_deg": 128.64,
+      "accepted_guard_observations": [
+        {
+          "t": 23.639017,
+          "phase": "preinsert",
+          "grip_gap_mm": 22.31
+        },
+        {
+          "t": 23.918997,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.9
+        },
+        {
+          "t": 24.478956,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.33
+        },
+        {
+          "t": 24.758936,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.13
+        }
+      ]
+    },
+    {
+      "source": "l-repeat",
+      "guarded": false,
+      "incoming_trace_sha256": "59717d9a75c976581792f071281cc911d91df51fa2c2678ce5427c1741b65761",
+      "start_tick": 1453,
+      "start_sim_s": 29.058624267578125,
+      "terminal_sim_s": 42.463,
+      "terminal_phase": "placement_unverified_by_camera",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 251,
+      "part_height_m": 0.059,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 1330.04,
+      "terminal_orientation_error_deg": 172.99,
+      "accepted_guard_observations": []
+    },
+    {
+      "source": "l-repeat",
+      "guarded": true,
+      "incoming_trace_sha256": "59717d9a75c976581792f071281cc911d91df51fa2c2678ce5427c1741b65761",
+      "start_tick": 1453,
+      "start_sim_s": 29.058624267578125,
+      "terminal_sim_s": 36.9,
+      "terminal_phase": "hatch_seat_not_confirmed",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 0,
+      "part_height_m": 0.6503,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 246.39,
+      "terminal_orientation_error_deg": 151.44,
+      "accepted_guard_observations": [
+        {
+          "t": 29.618584,
+          "phase": "preinsert",
+          "grip_gap_mm": 22.2
+        },
+        {
+          "t": 29.758574,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.48
+        },
+        {
+          "t": 29.898563,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.58
+        },
+        {
+          "t": 30.038553,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.54
+        },
+        {
+          "t": 30.458523,
+          "phase": "preinsert",
+          "grip_gap_mm": 21.26
+        },
+        {
+          "t": 30.598513,
+          "phase": "preinsert",
+          "grip_gap_mm": 20.92
+        },
+        {
+          "t": 30.738503,
+          "phase": "preinsert",
+          "grip_gap_mm": 20.91
+        }
+      ]
+    },
+    {
+      "source": "u",
+      "guarded": false,
+      "incoming_trace_sha256": "e83ad21f750b6dfa42c8db3b720693e813ff867e2ddf1138514cc410a477c47e",
+      "start_tick": 3727,
+      "start_sim_s": 74.54554748535156,
+      "terminal_sim_s": 87.998,
+      "terminal_phase": "placement_unverified_by_camera",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 245,
+      "part_height_m": 0.0316,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 936.58,
+      "terminal_orientation_error_deg": 76.22,
+      "accepted_guard_observations": []
+    },
+    {
+      "source": "u",
+      "guarded": true,
+      "incoming_trace_sha256": "e83ad21f750b6dfa42c8db3b720693e813ff867e2ddf1138514cc410a477c47e",
+      "start_tick": 3727,
+      "start_sim_s": 74.54554748535156,
+      "terminal_sim_s": 82.401,
+      "terminal_phase": "hatch_seat_not_confirmed",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 0,
+      "part_height_m": 0.9333,
+      "thumb_and_another_finger_at_stop": true,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 103.03,
+      "terminal_orientation_error_deg": 8.52,
+      "accepted_guard_observations": [
+        {
+          "t": 74.685471,
+          "phase": "preinsert",
+          "grip_gap_mm": 18.96
+        },
+        {
+          "t": 74.825394,
+          "phase": "preinsert",
+          "grip_gap_mm": 18.95
+        },
+        {
+          "t": 75.10524,
+          "phase": "preinsert",
+          "grip_gap_mm": 19.22
+        },
+        {
+          "t": 75.245163,
+          "phase": "preinsert",
+          "grip_gap_mm": 18.67
+        },
+        {
+          "t": 75.385086,
+          "phase": "preinsert",
+          "grip_gap_mm": 18.25
+        },
+        {
+          "t": 75.525009,
+          "phase": "preinsert",
+          "grip_gap_mm": 18.46
+        }
+      ]
+    },
+    {
+      "source": "v",
+      "guarded": false,
+      "incoming_trace_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+      "start_tick": 3735,
+      "start_sim_s": 74.70545959472656,
+      "terminal_sim_s": 89.517,
+      "terminal_phase": "verify_placement",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 0,
+      "part_height_m": 0.9295,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 74.32,
+      "terminal_orientation_error_deg": 86.93,
+      "accepted_guard_observations": []
+    },
+    {
+      "source": "v-complete",
+      "guarded": false,
+      "incoming_trace_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+      "start_tick": 3735,
+      "start_sim_s": 74.70545959472656,
+      "terminal_sim_s": 88.498,
+      "terminal_phase": "placement_unverified_by_camera",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 0,
+      "part_height_m": 0.6291,
+      "thumb_and_another_finger_at_stop": false,
+      "supported_grip_samples_during_hold": 0,
+      "number_of_hold_samples": 0,
+      "terminal_position_error_mm": 275.45,
+      "terminal_orientation_error_deg": 160.9,
+      "accepted_guard_observations": []
+    },
+    {
+      "source": "v",
+      "guarded": true,
+      "incoming_trace_sha256": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+      "start_tick": 3735,
+      "start_sim_s": 74.70545959472656,
+      "terminal_sim_s": 76.784,
+      "terminal_phase": "hatch_grip_shift_before_insertion",
+      "autonomously_confirmed": false,
+      "time_of_autonomous_confirmation_s": null,
+      "floor_contact_steps": 0,
+      "part_height_m": 1.0208,
+      "thumb_and_another_finger_at_stop": true,
+      "supported_grip_samples_during_hold": 9,
+      "number_of_hold_samples": 9,
+      "terminal_position_error_mm": 451.86,
+      "terminal_orientation_error_deg": 9.81,
+      "accepted_guard_observations": [
+        {
+          "t": 75.125229,
+          "phase": "preinsert",
+          "grip_gap_mm": 41.58
+        },
+        {
+          "t": 75.265152,
+          "phase": "preinsert",
+          "grip_gap_mm": 41.69
+        }
+      ]
+    }
+  ]
+}

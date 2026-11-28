@@ -1,0 +1,76 @@
+{
+  "slug": "station-a6e289efb6514341b0db9bbeb37103c5",
+  "template": "receiver-l-3171226975-head-rgbd-s09",
+  "submitted": [
+    {
+      "profile": "head-rgbd",
+      "seed": 3171226975,
+      "source": 9,
+      "recipe": "receiver-l"
+    }
+  ],
+  "setup": "Shorter receiving guides",
+  "sim": 42.463,
+  "wall": 50.758,
+  "rtf": 0.837,
+  "accepted": 0,
+  "unaided": 0,
+  "interventions": 1,
+  "drops": 1,
+  "trial": [
+    {
+      "source": 9,
+      "destination": 9,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 42.463,
+      "stop": "placement_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.005270602651340394,
+          -0.0014305933339289062
+        ],
+        "yaw_deg": -6.019481720754765,
+        "xyz_m": [
+          0.36527060265134037,
+          0.3085694066660711,
+          0.922
+        ]
+      },
+      "position_error_mm": 957.07,
+      "angular_error_deg": 125.32,
+      "rest_speed_m_s": 0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.1241,
+      "unsupported_descent_m": 0.4871
+    }
+  ],
+  "frames_observed": 813,
+  "distinct_frames": 813,
+  "stream_sim_range": [
+    3.959963321685791,
+    42.46263885498047
+  ],
+  "phases": [
+    "reach_pre",
+    "enter",
+    "reach",
+    "close",
+    "lift",
+    "extract",
+    "carry",
+    "orient_payload",
+    "preinsert",
+    "insert",
+    "lower",
+    "open",
+    "withdraw",
+    "verify_placement",
+    "placement_unverified_by_camera"
+  ]
+}

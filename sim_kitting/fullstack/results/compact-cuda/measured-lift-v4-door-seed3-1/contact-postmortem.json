@@ -1,0 +1,298 @@
+{
+  "gpu_peak_right_hand_part_n": 1274.72119140625,
+  "force_logging": "The GPU force reduction retained the maximum over all contacts of this hand and unit at 250 Hz. That version did not retain the timestamp or collision shape pair for its peak. It cannot be assigned to a particular 50 Hz pose sample.",
+  "independent_method": "At every recorded qpos sample (50 Hz), reconstruct contact shape names and gap/penetration using MuJoCo mj_forward. Distances identify possible contact geometry; they do not recreate CUDA contact impulses.",
+  "deepest_reconstructed_hand_contacts": [
+    {
+      "hand_geometry": "right_hand_middle_1_link",
+      "part_geometry": "part_07_neck",
+      "overlap_mm": 17.361,
+      "t": 11.8199,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "right_hand_middle_0_link",
+      "part_geometry": "part_07_grasp_face",
+      "overlap_mm": 15.689,
+      "t": 11.7999,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "pad_middle",
+      "part_geometry": "part_07_neck",
+      "overlap_mm": 6.907,
+      "t": 11.7999,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "right_hand_middle_1_link",
+      "part_geometry": "part_07_grasp_face",
+      "overlap_mm": 6.733,
+      "t": 11.7999,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "right_hand_middle_0_link",
+      "part_geometry": "part_07_neck",
+      "overlap_mm": 4.576,
+      "t": 11.8799,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "pad_middle",
+      "part_geometry": "part_07_grasp_face",
+      "overlap_mm": 4.328,
+      "t": 11.7999,
+      "phase": "extract"
+    },
+    {
+      "hand_geometry": "right_hand_index_0_link",
+      "part_geometry": "part_07_grasp_face",
+      "overlap_mm": 3.615,
+      "t": 9.82,
+      "phase": "close"
+    },
+    {
+      "hand_geometry": "right_hand_middle_1_link",
+      "part_geometry": "part_07_return_0",
+      "overlap_mm": 3.461,
+      "t": 9.84,
+      "phase": "close"
+    }
+  ],
+  "deepest_reconstructed_source_cart_contacts": [
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_bridge_corner_1",
+      "overlap_mm": 2.712,
+      "t": 11.8399,
+      "phase": "extract"
+    },
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_side_1",
+      "overlap_mm": 2.38,
+      "t": 11.8399,
+      "phase": "extract"
+    },
+    {
+      "cart_geometry": "source_cell08_shelf",
+      "part_geometry": "part_07_bridge_corner_1",
+      "overlap_mm": 1.57,
+      "t": 16.3995,
+      "phase": "carry"
+    },
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_grasp_face",
+      "overlap_mm": 0.85,
+      "t": 10.58,
+      "phase": "close"
+    },
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_side_0",
+      "overlap_mm": 0.718,
+      "t": 11.5999,
+      "phase": "lift"
+    },
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_bridge_corner_0",
+      "overlap_mm": 0.677,
+      "t": 9.86,
+      "phase": "close"
+    },
+    {
+      "cart_geometry": "source_cell07_shelf",
+      "part_geometry": "part_07_rounded_bridge",
+      "overlap_mm": 0.603,
+      "t": 9.86,
+      "phase": "close"
+    },
+    {
+      "cart_geometry": "source_cell09_divider-1",
+      "part_geometry": "part_07_rounded_bridge",
+      "overlap_mm": 0.525,
+      "t": 17.3595,
+      "phase": "carry"
+    }
+  ],
+  "first_sample_at_relative_rotation_threshold": [
+    {
+      "threshold_deg": 10,
+      "t": 11.8,
+      "relative_rotation_deg": 23.27,
+      "part_world_xyz_m": [
+        0.3724,
+        -0.2535,
+        0.9853
+      ],
+      "part_source_cart_contacts": []
+    },
+    {
+      "threshold_deg": 30,
+      "t": 11.82,
+      "relative_rotation_deg": 32.46,
+      "part_world_xyz_m": [
+        0.3674,
+        -0.2442,
+        0.9626
+      ],
+      "part_source_cart_contacts": []
+    },
+    {
+      "threshold_deg": 45,
+      "t": 11.92,
+      "relative_rotation_deg": 46.79,
+      "part_world_xyz_m": [
+        0.3874,
+        -0.2743,
+        0.9762
+      ],
+      "part_source_cart_contacts": []
+    },
+    {
+      "threshold_deg": 60,
+      "t": 11.96,
+      "relative_rotation_deg": 80.09,
+      "part_world_xyz_m": [
+        0.3946,
+        -0.2757,
+        0.9558
+      ],
+      "part_source_cart_contacts": []
+    },
+    {
+      "threshold_deg": 90,
+      "t": 12.74,
+      "relative_rotation_deg": 90.03,
+      "part_world_xyz_m": [
+        0.2906,
+        -0.2766,
+        0.9138
+      ],
+      "part_source_cart_contacts": []
+    }
+  ],
+  "scene_assumptions": {
+    "right_hand": "Simulated Dex3 model, fitted finger collision shapes and 3 mm removable thumb cover. Cover has 8.75 g modeled mass and baseline friction.",
+    "workpiece": "Free rigid 99 g proxy for FIN-ASSY BACK DOOR, not calibrated Nissan CAD or measured mass.",
+    "fixtures": "Two locked perpendicular carts, rigid rectangular cells and passive guides; middle source S07\u2192D07 target; spare nose cradle fitted only at unused D09."
+  },
+  "worst_contact_context": "A deep reconstructed interference appears 40\u201360 ms after extraction starts. The middle finger overlaps the neck by 17.36 mm and the proximal middle-finger link overlaps the grip flange by 15.69 mm. The rear shell corner overlaps its source shelf by 2.71 mm at 11.84 s. Those local collisions and the 94.28\u00b0 part/wrist rotation are incompatible with a qualified physical grasp. The recorded samples identify a potential pinch between hand, shell and shelf but do not establish the exact time or bodies of the 1274.72 N GPU force peak.",
+  "status": "Controller experiment only; stroke and carry observed but handling physically unacceptable. Not approved for station or physical robot.",
+  "early_transition": [
+    {
+      "time_s": 11.72,
+      "phase": "lift",
+      "wrist_xyz_m": [
+        0.3843,
+        -0.295,
+        0.9679
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 6.87,
+      "joint": "right_elbow_joint"
+    },
+    {
+      "time_s": 11.74,
+      "phase": "lift",
+      "wrist_xyz_m": [
+        0.3828,
+        -0.3025,
+        0.9798
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 5.7,
+      "joint": "right_elbow_joint"
+    },
+    {
+      "time_s": 11.76,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3833,
+        -0.3058,
+        0.9979
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 13.68,
+      "joint": "right_shoulder_yaw_joint"
+    },
+    {
+      "time_s": 11.78,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3839,
+        -0.2833,
+        1.0033
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 30.54,
+      "joint": "right_wrist_roll_joint"
+    },
+    {
+      "time_s": 11.8,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3778,
+        -0.2599,
+        0.9864
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 23.4,
+      "joint": "right_wrist_roll_joint"
+    },
+    {
+      "time_s": 11.82,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3745,
+        -0.2544,
+        0.964
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 11.29,
+      "joint": "right_wrist_roll_joint"
+    },
+    {
+      "time_s": 11.84,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3752,
+        -0.2608,
+        0.9535
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 6.92,
+      "joint": "right_wrist_yaw_joint"
+    },
+    {
+      "time_s": 11.86,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3769,
+        -0.2636,
+        0.9613
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 4.64,
+      "joint": "right_wrist_yaw_joint"
+    },
+    {
+      "time_s": 11.88,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.381,
+        -0.2715,
+        0.9704
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 4.64,
+      "joint": "right_wrist_yaw_joint"
+    },
+    {
+      "time_s": 11.9,
+      "phase": "extract",
+      "wrist_xyz_m": [
+        0.3858,
+        -0.2838,
+        0.978
+      ],
+      "max_observed_arm_joint_change_over_last_20ms_deg": 4.96,
+      "joint": "right_wrist_yaw_joint"
+    }
+  ],
+  "phase_transition_findings": "The experimental controller limits IK joint-target changes to 0.12 rad/tick only while its phase is lift. This guard switches off on entry to extract (11.76 s). The measured wrist-roll joint then changed 30.54\u00b0 in the next 20 ms and 23.4\u00b0 in the following 20 ms, coincident with the earliest severe finger/part interference. This is a concrete discontinuity to fix across the phase handoff. No evidence here certifies that fixing it would yield a valid placement."
+}

@@ -1,0 +1,95 @@
+{
+  "scope": "Native MuJoCo, Unitree gait, center air duct, assumed initial base xy offset -35/+130 mm applied to the estimate only.",
+  "rows": [
+    {
+      "mode": "camera_and_odometry",
+      "seed": 55,
+      "success": true,
+      "end": "finished",
+      "sim_s": 38.32,
+      "position_error_m": 0.03126191792168928,
+      "camera_fixes": 249,
+      "base_xy_error_p95_m": 0.014534203008093131
+    },
+    {
+      "mode": "odometry_only",
+      "seed": 55,
+      "success": false,
+      "end": "no_pinch",
+      "sim_s": 10.58,
+      "position_error_m": 2.014073540277741,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.1462354511452965
+    },
+    {
+      "mode": "covered_camera",
+      "seed": 55,
+      "success": false,
+      "end": "localization_lost",
+      "sim_s": 2.0,
+      "position_error_m": 2.0140735404446404,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.13954040855770128
+    },
+    {
+      "mode": "camera_and_odometry",
+      "seed": 555,
+      "success": true,
+      "end": "finished",
+      "sim_s": 38.3,
+      "position_error_m": 0.030419252246372746,
+      "camera_fixes": 252,
+      "base_xy_error_p95_m": 0.014934409472268522
+    },
+    {
+      "mode": "odometry_only",
+      "seed": 555,
+      "success": false,
+      "end": "no_pinch",
+      "sim_s": 10.48,
+      "position_error_m": 2.027804130118528,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.13410866443447056
+    },
+    {
+      "mode": "covered_camera",
+      "seed": 555,
+      "success": false,
+      "end": "localization_lost",
+      "sim_s": 2.0,
+      "position_error_m": 2.0278041292329116,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.13954040855770128
+    },
+    {
+      "mode": "camera_and_odometry",
+      "seed": 5555,
+      "success": true,
+      "end": "finished",
+      "sim_s": 38.32,
+      "position_error_m": 0.03163756679699468,
+      "camera_fixes": 249,
+      "base_xy_error_p95_m": 0.015255602877209496
+    },
+    {
+      "mode": "odometry_only",
+      "seed": 5555,
+      "success": false,
+      "end": "no_pinch",
+      "sim_s": 10.48,
+      "position_error_m": 2.0192543034090784,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.1388627753042539
+    },
+    {
+      "mode": "covered_camera",
+      "seed": 5555,
+      "success": false,
+      "end": "localization_lost",
+      "sim_s": 2.0,
+      "position_error_m": 2.0192543065391284,
+      "camera_fixes": 0,
+      "base_xy_error_p95_m": 0.13954040855770128
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "question": "Can this fixed 3 mm right-thumb cover, three physical Nissan proxy families and D09 nose/web guide support a bounded hatch wrist replan after a measured miss?",
+  "fixture_and_part_assumptions": "CAD proxy racks, fifteen free rigid trim parts. D09 padded nose and bolted web guide; D07 fitted pocket; 3 mm experimental thumb cover stays fixed for the entire session.",
+  "comparison": "mixed-swept-v4-seed0-3",
+  "diagnosis": "The measured first free-space turn passed at 6.63 degrees, so repositioning was never called. With the fixed 3 mm thumb cover and D09 nose/web support, the hatch rested on the correct shelf and stayed free of both hands. The right thumb nevertheless struck the receiving shelf at 109.94 N during lowering.",
+  "scene_hash": "16e4565129e4ee1a0e2018ba342303720952731454a4d77ffc1c40bd5ccbff97",
+  "physics": {
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "torque_hz": 250,
+    "steps": 8950,
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1"
+  },
+  "continuous_time_s": 35.8,
+  "orders_requested": 1,
+  "orders_attempted": 1,
+  "independently_retained": 1,
+  "world_resets": 0,
+  "gait_resets": 0,
+  "left_hand_touched_stock": false,
+  "optical_turn_and_retry_events": [
+    {
+      "t": 25.319,
+      "event": "measured_placement_orientation",
+      "error_deg": 6.63
+    }
+  ],
+  "trial_scope": "Each fresh physical process began with the same nominal seeded pose. These two runs do not estimate factory or independent-pose reliability. Neither branch executed the optional hatch retry.",
+  "reproduce": "R2R_HIGH_TAGS=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 python -m sim_kitting.fullstack.mixed_door --hatch-only --hatch-wrist-retry --out <new-run-directory>",
+  "physics_records": "source-manifest.txt fingerprints runnable modules in the frozen 5090 snapshot. controller-overlay.tar.gz contains the exact eight experiment modules, including the original pillar withdrawal implementation. All other files match the base production-v4-guided snapshot. contact-trace.npz records all 250 Hz solves.",
+  "file_sha256": {
+    "scene.xml": "16e4565129e4ee1a0e2018ba342303720952731454a4d77ffc1c40bd5ccbff97",
+    "trajectory.npz": "2d9e68650aece399550e11dd1dd5db64d9c1647228fb443251a91476be075154",
+    "summary.json": "df386d6a4453df9c8c17b519a0c496fa7e834abebb7a61140d8d24113d96ed04",
+    "contact-trace.npz": "e8400b0ff67d5ae53ecb5d68ea91721dc85c19946ce963ef8b569750cc6549a0",
+    "source-manifest.txt": "66e958637e6b90dd511808a52c826b60b0ef21431aa39460e915086270b8df64",
+    "controller-overlay.tar.gz": "75a0b01228277b7e896939162e8a1fec646c2665882fdde1c74e01f9849c2e81",
+    "verified-poses.json": "ecfc0e30cb88acba79223fab8d164d0b5a760b74dc68360e4397dad33483ee7a"
+  }
+}

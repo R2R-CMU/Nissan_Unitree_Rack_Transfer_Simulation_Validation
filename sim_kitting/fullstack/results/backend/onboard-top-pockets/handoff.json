@@ -1,0 +1,69 @@
+{
+  "updated": "2026-11-28",
+  "unchanged_pocket": true,
+  "full_source_orders": [
+    {
+      "seed": 1059548187,
+      "controller": "Y",
+      "destination": "D03",
+      "terminal": "load_observation_missing",
+      "seconds": 19.299,
+      "accepted": false,
+      "drops": 0,
+      "interventions": 1,
+      "replay_ticks": 966,
+      "exposures": 160
+    },
+    {
+      "seed": 1939906775,
+      "controller": "Y",
+      "destination": "D03",
+      "terminal": "no_pinch",
+      "seconds": 31.118,
+      "accepted": false,
+      "drops": 0,
+      "interventions": 1,
+      "replay_ticks": 1557,
+      "exposures": 232
+    },
+    {
+      "seed": 1939906775,
+      "controller": "L",
+      "destination": "D03",
+      "terminal": "load_observation_missing",
+      "seconds": 18.399,
+      "accepted": false,
+      "drops": 1,
+      "interventions": 1
+    }
+  ],
+  "release_branch": {
+    "source": "receiver-l-1059548187-head-rgb-s03",
+    "contact": "target_cell03_dunnage1",
+    "contact_at_s": 33.099,
+    "thumb_lost_s": 33.259,
+    "opening_s": 33.819,
+    "rotation_at_open_deg": 54.93,
+    "wrist_vertical_error_mm": 3.11
+  },
+  "additional_physics_queue": {
+    "pid": 1424438,
+    "host": "R2R-5090",
+    "entry": "/tmp/r2r-run-top-look.sh",
+    "log": "/tmp/r2r-run-top-look.log",
+    "D03": "/tmp/r2r-top-y-angle-warp.json",
+    "D02": [
+      "/tmp/r2r-top-z-base.json",
+      "/tmp/r2r-top-z-look.json",
+      "/tmp/r2r-top-z-empty.json"
+    ],
+    "scope": "physical branches, never substitute for a source-to-destination work order"
+  },
+  "fixture_bench": {
+    "independent_settle_cases_per_pose": 2,
+    "clear_candidates": 152,
+    "stable_candidates": 36,
+    "within_44mm_and_other_strict_gates": 6,
+    "relevant_candidate": "40mm setback, 10mm lateral, 12deg yaw, 5deg pitch; actual settle 42.8mm/11.8deg, only 0.51mm worst finger clearance across four captures."
+  }
+}

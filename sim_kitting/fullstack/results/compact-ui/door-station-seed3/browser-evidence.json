@@ -1,0 +1,754 @@
+{
+  "id": "f7f3cebff6c2418dbf1e2d41633f37a2",
+  "input": {
+    "src": "6",
+    "dst": "6",
+    "seed": "3",
+    "locked": true,
+    "title": "S07 \u2192 D07. Uses a prototype thumb cover and a wider turn between racks."
+  },
+  "sampling": [
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0,
+      "phase": "initializing",
+      "status": "starting"
+    },
+    {
+      "t": 0.02,
+      "phase": "walk_to_source",
+      "status": "running"
+    },
+    {
+      "t": 0.74,
+      "phase": "walk_to_source",
+      "status": "running"
+    },
+    {
+      "t": 1.44,
+      "phase": "walk_to_source",
+      "status": "running"
+    },
+    {
+      "t": 2.12,
+      "phase": "walk_to_source",
+      "status": "running"
+    },
+    {
+      "t": 2.84,
+      "phase": "walk_to_source",
+      "status": "running"
+    },
+    {
+      "t": 3.62,
+      "phase": "reach_pre",
+      "status": "running"
+    },
+    {
+      "t": 4.3,
+      "phase": "reach_pre",
+      "status": "running"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter",
+      "status": "running"
+    },
+    {
+      "t": 5.28,
+      "phase": "enter",
+      "status": "running",
+      "camera": 5.440030097961426
+    },
+    {
+      "t": 5.96,
+      "phase": "enter",
+      "status": "running",
+      "camera": 6.000056266784668
+    },
+    {
+      "t": 6.66,
+      "phase": "enter",
+      "status": "running",
+      "camera": 6.680088043212891
+    },
+    {
+      "t": 7.1,
+      "phase": "enter",
+      "status": "running",
+      "camera": 7.240114212036133
+    },
+    {
+      "t": 7.84,
+      "phase": "reach",
+      "status": "running",
+      "camera": 7.800140380859375
+    },
+    {
+      "t": 8.28,
+      "phase": "reach",
+      "status": "running",
+      "camera": 8.440117835998535
+    },
+    {
+      "t": 8.94,
+      "phase": "reach",
+      "status": "running",
+      "camera": 8.96008014678955
+    },
+    {
+      "t": 9.28,
+      "phase": "reach",
+      "status": "running",
+      "camera": 9.360051155090332
+    },
+    {
+      "t": 9.62,
+      "phase": "close",
+      "status": "running",
+      "camera": 9.680027961730957
+    },
+    {
+      "t": 9.94,
+      "phase": "close",
+      "status": "running",
+      "camera": 9.920010566711426
+    },
+    {
+      "t": 10.18,
+      "phase": "close",
+      "status": "running",
+      "camera": 10.199990272521973
+    },
+    {
+      "t": 10.52,
+      "phase": "close",
+      "status": "running",
+      "camera": 10.519967079162598
+    },
+    {
+      "t": 10.76,
+      "phase": "lift",
+      "status": "running",
+      "camera": 10.859942436218262
+    },
+    {
+      "t": 11.22,
+      "phase": "lift",
+      "status": "running",
+      "camera": 11.219916343688965
+    },
+    {
+      "t": 11.5,
+      "phase": "lift",
+      "status": "running",
+      "camera": 11.559891700744629
+    },
+    {
+      "t": 11.96,
+      "phase": "extract",
+      "status": "running",
+      "camera": 12.039856910705566
+    },
+    {
+      "t": 12.84,
+      "phase": "extract",
+      "status": "running",
+      "camera": 12.759804725646973
+    },
+    {
+      "t": 13.24,
+      "phase": "extract",
+      "status": "running",
+      "camera": 13.299765586853027
+    },
+    {
+      "t": 13.84,
+      "phase": "extract",
+      "status": "running",
+      "camera": 13.839726448059082
+    },
+    {
+      "t": 14.46,
+      "phase": "extract",
+      "status": "running",
+      "camera": 14.439682960510254
+    },
+    {
+      "t": 14.88,
+      "phase": "extract",
+      "status": "running",
+      "camera": 14.95964527130127
+    },
+    {
+      "t": 15.68,
+      "phase": "carry",
+      "status": "running",
+      "camera": 15.639595985412598
+    },
+    {
+      "t": 16.06,
+      "phase": "carry",
+      "status": "running",
+      "camera": 16.199556350708008
+    },
+    {
+      "t": 16.58,
+      "phase": "carry",
+      "status": "running",
+      "camera": 16.659523010253906
+    },
+    {
+      "t": 16.94,
+      "phase": "carry",
+      "status": "running",
+      "camera": 17.03949546813965
+    },
+    {
+      "t": 17.34,
+      "phase": "carry",
+      "status": "running",
+      "camera": 17.379470825195312
+    },
+    {
+      "t": 17.74,
+      "phase": "carry",
+      "status": "running",
+      "camera": 17.759443283081055
+    },
+    {
+      "t": 17.98,
+      "phase": "carry",
+      "status": "running",
+      "camera": 18.0394229888916
+    },
+    {
+      "t": 18.26,
+      "phase": "carry",
+      "status": "running",
+      "camera": 18.339401245117188
+    },
+    {
+      "t": 18.68,
+      "phase": "carry",
+      "status": "running",
+      "camera": 18.67937660217285
+    },
+    {
+      "t": 19.04,
+      "phase": "carry",
+      "status": "running",
+      "camera": 19.059349060058594
+    },
+    {
+      "t": 19.32,
+      "phase": "carry",
+      "status": "running",
+      "camera": 19.33932876586914
+    },
+    {
+      "t": 19.6,
+      "phase": "carry",
+      "status": "running",
+      "camera": 19.639307022094727
+    },
+    {
+      "t": 19.96,
+      "phase": "carry",
+      "status": "running",
+      "camera": 19.97928237915039
+    },
+    {
+      "t": 20.24,
+      "phase": "carry",
+      "status": "running",
+      "camera": 20.299259185791016
+    },
+    {
+      "t": 20.52,
+      "phase": "carry",
+      "status": "running",
+      "camera": 20.579238891601562
+    },
+    {
+      "t": 21.02,
+      "phase": "carry",
+      "status": "running",
+      "camera": 20.999208450317383
+    },
+    {
+      "t": 21.46,
+      "phase": "carry",
+      "status": "running",
+      "camera": 21.439176559448242
+    },
+    {
+      "t": 21.7,
+      "phase": "carry",
+      "status": "running",
+      "camera": 21.739154815673828
+    },
+    {
+      "t": 22.08,
+      "phase": "carry",
+      "status": "running",
+      "camera": 22.079130172729492
+    },
+    {
+      "t": 22.36,
+      "phase": "carry",
+      "status": "running",
+      "camera": 22.379108428955078
+    },
+    {
+      "t": 22.58,
+      "phase": "carry",
+      "status": "running",
+      "camera": 22.679086685180664
+    },
+    {
+      "t": 22.86,
+      "phase": "carry",
+      "status": "running",
+      "camera": 22.95906639099121
+    },
+    {
+      "t": 23.28,
+      "phase": "carry",
+      "status": "running",
+      "camera": 23.299041748046875
+    },
+    {
+      "t": 23.5,
+      "phase": "carry",
+      "status": "running",
+      "camera": 23.579021453857422
+    },
+    {
+      "t": 23.92,
+      "phase": "carry",
+      "status": "running",
+      "camera": 23.918996810913086
+    },
+    {
+      "t": 24.42,
+      "phase": "carry",
+      "status": "running",
+      "camera": 24.45895767211914
+    },
+    {
+      "t": 24.84,
+      "phase": "carry",
+      "status": "running",
+      "camera": 24.818931579589844
+    },
+    {
+      "t": 25.14,
+      "phase": "carry",
+      "status": "running",
+      "camera": 25.218902587890625
+    },
+    {
+      "t": 25.58,
+      "phase": "carry",
+      "status": "running",
+      "camera": 25.598875045776367
+    },
+    {
+      "t": 26.16,
+      "phase": "carry",
+      "status": "running",
+      "camera": 26.218830108642578
+    },
+    {
+      "t": 26.6,
+      "phase": "carry",
+      "status": "running",
+      "camera": 26.61880111694336
+    },
+    {
+      "t": 26.9,
+      "phase": "carry",
+      "status": "running",
+      "camera": 26.938777923583984
+    },
+    {
+      "t": 27.26,
+      "phase": "carry",
+      "status": "running",
+      "camera": 27.25875473022461
+    },
+    {
+      "t": 27.54,
+      "phase": "carry",
+      "status": "running",
+      "camera": 27.63872718811035
+    },
+    {
+      "t": 27.98,
+      "phase": "carry",
+      "status": "running",
+      "camera": 27.978702545166016
+    },
+    {
+      "t": 28.26,
+      "phase": "carry",
+      "status": "running",
+      "camera": 28.31867790222168
+    },
+    {
+      "t": 28.64,
+      "phase": "carry",
+      "status": "running",
+      "camera": 28.618656158447266
+    },
+    {
+      "t": 28.92,
+      "phase": "carry",
+      "status": "running",
+      "camera": 28.95863151550293
+    },
+    {
+      "t": 29.2,
+      "phase": "carry",
+      "status": "running",
+      "camera": 29.278608322143555
+    },
+    {
+      "t": 29.68,
+      "phase": "carry",
+      "status": "running",
+      "camera": 29.658580780029297
+    },
+    {
+      "t": 30.04,
+      "phase": "carry",
+      "status": "running",
+      "camera": 30.098548889160156
+    },
+    {
+      "t": 30.58,
+      "phase": "carry",
+      "status": "running",
+      "camera": 30.558515548706055
+    },
+    {
+      "t": 30.98,
+      "phase": "carry",
+      "status": "running",
+      "camera": 31.018482208251953
+    },
+    {
+      "t": 31.36,
+      "phase": "carry",
+      "status": "running",
+      "camera": 31.51844596862793
+    },
+    {
+      "t": 31.98,
+      "phase": "carry",
+      "status": "running",
+      "camera": 31.998411178588867
+    },
+    {
+      "t": 32.42,
+      "phase": "carry",
+      "status": "running",
+      "camera": 32.55863571166992
+    },
+    {
+      "t": 33.06,
+      "phase": "carry",
+      "status": "running",
+      "camera": 33.0788459777832
+    },
+    {
+      "t": 33.48,
+      "phase": "carry",
+      "status": "running",
+      "camera": 33.61906433105469
+    },
+    {
+      "t": 34.14,
+      "phase": "carry",
+      "status": "running",
+      "camera": 34.13927459716797
+    },
+    {
+      "t": 34.58,
+      "phase": "carry",
+      "status": "running",
+      "camera": 34.699501037597656
+    },
+    {
+      "t": 35.24,
+      "phase": "carry",
+      "status": "running",
+      "camera": 35.21971130371094
+    },
+    {
+      "t": 35.68,
+      "phase": "carry",
+      "status": "running",
+      "camera": 35.73992156982422
+    },
+    {
+      "t": 36.34,
+      "phase": "carry",
+      "status": "running",
+      "camera": 36.34016418457031
+    },
+    {
+      "t": 36.78,
+      "phase": "carry",
+      "status": "running",
+      "camera": 36.900390625
+    },
+    {
+      "t": 37.42,
+      "phase": "carry",
+      "status": "running",
+      "camera": 37.500633239746094
+    },
+    {
+      "t": 38.08,
+      "phase": "carry",
+      "status": "running",
+      "camera": 38.10087585449219
+    },
+    {
+      "t": 38.72,
+      "phase": "carry",
+      "status": "running",
+      "camera": 38.721126556396484
+    },
+    {
+      "t": 39.24,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 39.28135299682617
+    },
+    {
+      "t": 39.92,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 39.86158752441406
+    },
+    {
+      "t": 40.38,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 40.461830139160156
+    },
+    {
+      "t": 41.04,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 41.06207275390625
+    },
+    {
+      "t": 41.44,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 41.602291107177734
+    },
+    {
+      "t": 42.06,
+      "phase": "orient_payload",
+      "status": "running",
+      "camera": 42.08248519897461
+    },
+    {
+      "t": 42.6,
+      "phase": "preinsert",
+      "status": "running",
+      "camera": 42.58268737792969
+    },
+    {
+      "t": 42.96,
+      "phase": "preinsert",
+      "status": "running",
+      "camera": 43.022865295410156
+    },
+    {
+      "t": 43.5,
+      "phase": "preinsert",
+      "status": "running",
+      "camera": 43.48305130004883
+    },
+    {
+      "t": 43.86,
+      "phase": "insert",
+      "status": "running",
+      "camera": 43.9432373046875
+    },
+    {
+      "t": 44.48,
+      "phase": "insert",
+      "status": "running",
+      "camera": 44.46344757080078
+    },
+    {
+      "t": 44.84,
+      "phase": "insert",
+      "status": "running",
+      "camera": 44.92363357543945
+    },
+    {
+      "t": 45.54,
+      "phase": "insert",
+      "status": "running",
+      "camera": 45.48386001586914
+    },
+    {
+      "t": 45.96,
+      "phase": "insert",
+      "status": "running",
+      "camera": 45.98406219482422
+    },
+    {
+      "t": 46.36,
+      "phase": "insert",
+      "status": "running",
+      "camera": 46.5042724609375
+    },
+    {
+      "t": 46.94,
+      "phase": "insert",
+      "status": "running",
+      "camera": 46.96445846557617
+    },
+    {
+      "t": 47.32,
+      "phase": "insert",
+      "status": "running",
+      "camera": 47.38462829589844
+    },
+    {
+      "t": 47.96,
+      "phase": "lower",
+      "status": "running",
+      "camera": 47.92484664916992
+    },
+    {
+      "t": 48.39,
+      "phase": "lower",
+      "status": "running",
+      "camera": 48.425048828125
+    },
+    {
+      "t": 48.87,
+      "phase": "open",
+      "status": "running",
+      "camera": 48.86522674560547
+    },
+    {
+      "t": 49.25,
+      "phase": "open",
+      "status": "running",
+      "camera": 49.30540466308594
+    },
+    {
+      "t": 49.63,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 49.6855583190918
+    },
+    {
+      "t": 50.11,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 50.065711975097656
+    },
+    {
+      "t": 50.55,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 50.625938415527344
+    },
+    {
+      "t": 51.29,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 51.28620529174805
+    },
+    {
+      "t": 51.67,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 51.74639129638672
+    },
+    {
+      "t": 52.05,
+      "phase": "withdraw",
+      "status": "running",
+      "camera": 52.06652069091797
+    },
+    {
+      "t": 52.57,
+      "phase": "finished",
+      "status": "running",
+      "camera": 52.56672286987305
+    },
+    {
+      "t": 52.57,
+      "phase": "finished",
+      "status": "failed",
+      "camera": 52.56672286987305
+    }
+  ],
+  "performance": {
+    "real_time_factor": 0.736,
+    "mean_real_time_factor": 0.754,
+    "active_wall_s": 69.68
+  }
+}

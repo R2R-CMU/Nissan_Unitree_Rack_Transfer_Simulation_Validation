@@ -1,0 +1,44 @@
+{
+  "physics_backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "3.5.0",
+    "mujoco_warp": "3.5.0",
+    "warp": "1.12.1",
+    "graph_capture": true,
+    "steps": 25830,
+    "max_contacts": 20,
+    "max_constraints": 94,
+    "wall_seconds": 150.116
+  },
+  "locomotion": "NVIDIA GEAR-SONIC live planner, encoder and decoder",
+  "renderer": "Blender 4.5.3 LTS / Cycles",
+  "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f",
+  "trajectory_sha256": "3a00628b776fb31756e734422e85337ce0463225358102da2f4024ff1aadc17d",
+  "trace_file": "trajectory.npz",
+  "frames": 1,
+  "source_state_count": 2585,
+  "sampled_sim_time": [
+    31.805593490600586,
+    31.805593490600586
+  ],
+  "frame_rate": 24,
+  "playback_speed": 1.0,
+  "camera": "portrait",
+  "samples": 30,
+  "resolution": [
+    1600,
+    900
+  ],
+  "phase_changes": [
+    {
+      "frame": 0,
+      "time": 31.805593490600586,
+      "phase": "carry"
+    }
+  ],
+  "sampled_indices": [
+    1590
+  ]
+}

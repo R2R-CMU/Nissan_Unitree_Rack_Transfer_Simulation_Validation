@@ -1,0 +1,1157 @@
+{
+  "station": "http://100.122.29.80:8770",
+  "checked": "2026-11-28T07:49:16.509Z",
+  "sizes": [
+    {
+      "role": "operator",
+      "w": 1366,
+      "h": 768,
+      "doc": [
+        1366,
+        768,
+        768
+      ],
+      "bounds": [
+        1366,
+        768
+      ],
+      "camera": [
+        943,
+        451
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "quantity",
+          "w": 286,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "part",
+          "w": 286,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "source-cell",
+          "w": 138,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "target-cell",
+          "w": 138,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "start",
+          "w": 286,
+          "h": 41,
+          "hit": true
+        },
+        {
+          "t": "pause",
+          "w": 138,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "cancel",
+          "w": 138,
+          "h": 36,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 1366,
+      "h": 768,
+      "doc": [
+        1366,
+        768,
+        768
+      ],
+      "bounds": [
+        1366,
+        768
+      ],
+      "camera": [
+        943,
+        486
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "diag-section",
+          "w": 286,
+          "h": 39,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 1280,
+      "h": 720,
+      "doc": [
+        1280,
+        720,
+        720
+      ],
+      "bounds": [
+        1280,
+        720
+      ],
+      "camera": [
+        882,
+        410
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "quantity",
+          "w": 268,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "part",
+          "w": 268,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "source-cell",
+          "w": 129,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "target-cell",
+          "w": 129,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "start",
+          "w": 268,
+          "h": 41,
+          "hit": true
+        },
+        {
+          "t": "pause",
+          "w": 129,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "cancel",
+          "w": 129,
+          "h": 36,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 1280,
+      "h": 720,
+      "doc": [
+        1280,
+        720,
+        720
+      ],
+      "bounds": [
+        1280,
+        720
+      ],
+      "camera": [
+        882,
+        445
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "diag-section",
+          "w": 268,
+          "h": 39,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 1440,
+      "h": 900,
+      "doc": [
+        1440,
+        900,
+        900
+      ],
+      "bounds": [
+        1440,
+        900
+      ],
+      "camera": [
+        995,
+        574
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "quantity",
+          "w": 301,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "part",
+          "w": 301,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "source-cell",
+          "w": 146,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "target-cell",
+          "w": 146,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "start",
+          "w": 301,
+          "h": 41,
+          "hit": true
+        },
+        {
+          "t": "pause",
+          "w": 146,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "cancel",
+          "w": 146,
+          "h": 36,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 1440,
+      "h": 900,
+      "doc": [
+        1440,
+        900,
+        900
+      ],
+      "bounds": [
+        1440,
+        900
+      ],
+      "camera": [
+        995,
+        610
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 100,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 123,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 76,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 105,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "diag-section",
+          "w": 301,
+          "h": 39,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 930,
+      "h": 600,
+      "doc": [
+        930,
+        600,
+        600
+      ],
+      "bounds": [
+        930,
+        600
+      ],
+      "camera": [
+        603,
+        333
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 87,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 108,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 65,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 92,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "quantity",
+          "w": 252,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "part",
+          "w": 252,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "source-cell",
+          "w": 122,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "target-cell",
+          "w": 122,
+          "h": 39,
+          "hit": true
+        },
+        {
+          "t": "start",
+          "w": 252,
+          "h": 41,
+          "hit": true
+        },
+        {
+          "t": "pause",
+          "w": 122,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "cancel",
+          "w": 122,
+          "h": 36,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 930,
+      "h": 600,
+      "doc": [
+        930,
+        600,
+        600
+      ],
+      "bounds": [
+        930,
+        600
+      ],
+      "camera": [
+        603,
+        365
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 85,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 93,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 87,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 108,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 65,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 92,
+          "h": 36,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 226,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "diag-section",
+          "w": 252,
+          "h": 39,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 390,
+      "h": 844,
+      "doc": [
+        390,
+        844,
+        844
+      ],
+      "bounds": [
+        390,
+        844
+      ],
+      "camera": [
+        368,
+        486
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 87,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 108,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 65,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 92,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 214,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Work order\n↗",
+          "w": 370,
+          "h": 42,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 390,
+      "h": 844,
+      "doc": [
+        390,
+        844,
+        844
+      ],
+      "bounds": [
+        390,
+        844
+      ],
+      "camera": [
+        368,
+        520
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 87,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 108,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 65,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 92,
+          "h": 35,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 214,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Diagnostics\n↗",
+          "w": 370,
+          "h": 42,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 320,
+      "h": 568,
+      "doc": [
+        320,
+        568,
+        568
+      ],
+      "bounds": [
+        320,
+        568
+      ],
+      "camera": [
+        298,
+        188
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 76,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 96,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 55,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 81,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 188,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Work order\n↗",
+          "w": 300,
+          "h": 42,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 320,
+      "h": 568,
+      "doc": [
+        320,
+        568,
+        568
+      ],
+      "bounds": [
+        320,
+        568
+      ],
+      "camera": [
+        303,
+        218
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 76,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 96,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 55,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 81,
+          "h": 32,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 191,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Diagnostics\n↗",
+          "w": 300,
+          "h": 42,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "operator",
+      "w": 744,
+      "h": 360,
+      "doc": [
+        744,
+        360,
+        360
+      ],
+      "bounds": [
+        744,
+        360
+      ],
+      "camera": [
+        592,
+        234
+      ],
+      "image": 960,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 83,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 104,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 61,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 88,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "operator-view",
+          "w": 214,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Work order\n↗",
+          "w": 120,
+          "h": 28,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "role": "developer",
+      "w": 744,
+      "h": 360,
+      "doc": [
+        744,
+        360,
+        360
+      ],
+      "bounds": [
+        744,
+        360
+      ],
+      "camera": [
+        592,
+        234
+      ],
+      "image": 0,
+      "controls": [
+        {
+          "t": "operator-tab",
+          "w": 73,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "developer-tab",
+          "w": 80,
+          "h": 28,
+          "hit": true
+        },
+        {
+          "t": "open-recordings",
+          "w": 83,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "Rack inventory",
+          "w": 104,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "Run log",
+          "w": 61,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "result-trigger",
+          "w": 88,
+          "h": 30,
+          "hit": true
+        },
+        {
+          "t": "developer-view",
+          "w": 214,
+          "h": 34,
+          "hit": true
+        },
+        {
+          "t": "Diagnostics\n↗",
+          "w": 120,
+          "h": 28,
+          "hit": true
+        }
+      ]
+    }
+  ],
+  "films": [
+    {
+      "run": "accepted",
+      "camera": "grip",
+      "src": "http://100.122.29.80:8770/api/whole-body/video/accepted/grip",
+      "duration": 36.2,
+      "size": [
+        960,
+        602
+      ],
+      "sameTimeAfterSwitch": true
+    },
+    {
+      "run": "reference",
+      "camera": "head",
+      "src": "http://100.122.29.80:8770/api/whole-body/video/reference/head",
+      "duration": 81.48,
+      "size": [
+        960,
+        602
+      ],
+      "sameTimeAfterSwitch": true
+    },
+    {
+      "run": "three-family",
+      "camera": "grip",
+      "src": "http://100.122.29.80:8770/api/whole-body/video/three-family/grip",
+      "duration": 137.16,
+      "size": [
+        960,
+        602
+      ],
+      "sameTimeAfterSwitch": true
+    }
+  ],
+  "proof": {
+    "duration": 36.2,
+    "w": 1280,
+    "h": 802
+  },
+  "errors": []
+}

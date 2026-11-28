@@ -1,0 +1,1314 @@
+{
+  "method": "Single-cell tests on the same 15 predeclared starts (240613 seed block). Row is the requested destination. Entered insertion/open are commanded phases, not evidence of physical support or contact. All tests retain drops and interventions.",
+  "inspection-d": {
+    "profiles": [
+      "head-rgb",
+      "head-rgbd"
+    ],
+    "summary": [
+      {
+        "row": "top",
+        "orders": 10,
+        "entered_insertion": 0,
+        "commanded_release": 0,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 1,
+        "terminal_reasons": {
+          "lift_unverified_by_camera": 2,
+          "load_observation_missing": 7,
+          "head_localization_lost": 1
+        }
+      },
+      {
+        "row": "middle",
+        "orders": 10,
+        "entered_insertion": 3,
+        "commanded_release": 3,
+        "completed_without_help": 1,
+        "drops_at_any_phase": 1,
+        "terminal_reasons": {
+          "load_observation_missing": 5,
+          "placement_unverified_by_camera": 2,
+          "imu_tilt_limit": 1,
+          "placed": 1,
+          "orientation_unobserved": 1
+        }
+      },
+      {
+        "row": "bottom",
+        "orders": 10,
+        "entered_insertion": 1,
+        "commanded_release": 1,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 2,
+        "terminal_reasons": {
+          "load_observation_missing": 2,
+          "placement_unverified_by_camera": 1,
+          "imu_tilt_limit": 1,
+          "no_pinch": 2,
+          "source_observation_missing": 2,
+          "head_localization_lost": 2
+        }
+      }
+    ],
+    "orders": [
+      {
+        "run": "inspection-d-2483885053-head-rgb-s01",
+        "profile": "head-rgb",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "lift_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2483885053-head-rgbd-s01",
+        "profile": "head-rgbd",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-4187464910-head-rgb-s02",
+        "profile": "head-rgb",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-4187464910-head-rgbd-s02",
+        "profile": "head-rgbd",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1059548187-head-rgb-s03",
+        "profile": "head-rgb",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2073922251-head-rgb-s04",
+        "profile": "head-rgb",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2073922251-head-rgbd-s04",
+        "profile": "head-rgbd",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2625981690-head-rgb-s05",
+        "profile": "head-rgb",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2625981690-head-rgbd-s05",
+        "profile": "head-rgbd",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2429434180-head-rgb-s06",
+        "profile": "head-rgb",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-2429434180-head-rgbd-s06",
+        "profile": "head-rgbd",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 31.258,
+          "insert": 32.919,
+          "lower": 36.58,
+          "open": 37.581,
+          "withdraw": 38.541
+        }
+      },
+      {
+        "run": "inspection-d-1737542600-head-rgb-s07",
+        "profile": "head-rgb",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1737542600-head-rgbd-s07",
+        "profile": "head-rgbd",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1020416611-head-rgb-s08",
+        "profile": "head-rgb",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "imu_tilt_limit",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1020416611-head-rgbd-s08",
+        "profile": "head-rgbd",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "placed",
+        "unaided": true,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 23.679,
+          "insert": 25.339,
+          "lower": 28.999,
+          "open": 30.019,
+          "withdraw": 30.978
+        }
+      },
+      {
+        "run": "inspection-d-3171226975-head-rgb-s09",
+        "profile": "head-rgb",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "orientation_unobserved",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3171226975-head-rgbd-s09",
+        "profile": "head-rgbd",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 24.519,
+          "insert": 26.179,
+          "lower": 29.839,
+          "open": 30.858,
+          "withdraw": 31.818
+        }
+      },
+      {
+        "run": "inspection-d-3201078859-head-rgb-s10",
+        "profile": "head-rgb",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3201078859-head-rgbd-s10",
+        "profile": "head-rgbd",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 25.059,
+          "insert": 26.719,
+          "lower": 30.399,
+          "open": 31.418,
+          "withdraw": 32.379
+        }
+      },
+      {
+        "run": "inspection-d-416176220-head-rgb-s11",
+        "profile": "head-rgb",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "imu_tilt_limit",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-416176220-head-rgbd-s11",
+        "profile": "head-rgbd",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1455995325-head-rgb-s12",
+        "profile": "head-rgb",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "source_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1455995325-head-rgbd-s12",
+        "profile": "head-rgbd",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1796533264-head-rgb-s13",
+        "profile": "head-rgb",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-1796533264-head-rgbd-s13",
+        "profile": "head-rgbd",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "lift_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3372551538-head-rgb-s14",
+        "profile": "head-rgb",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3372551538-head-rgbd-s14",
+        "profile": "head-rgbd",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3890115952-head-rgb-s15",
+        "profile": "head-rgb",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "inspection-d-3890115952-head-rgbd-s15",
+        "profile": "head-rgbd",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "source_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      }
+    ]
+  },
+  "receiver-l": {
+    "profiles": [
+      "head-rgb",
+      "head-rgbd"
+    ],
+    "summary": [
+      {
+        "row": "top",
+        "orders": 10,
+        "entered_insertion": 3,
+        "commanded_release": 1,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 7,
+        "terminal_reasons": {
+          "head_localization_lost": 3,
+          "load_observation_missing": 1,
+          "sensor_execution_timeout": 1,
+          "placement_unverified_by_camera": 1,
+          "lift_unverified_by_camera": 3,
+          "source_observation_missing": 1
+        }
+      },
+      {
+        "row": "middle",
+        "orders": 10,
+        "entered_insertion": 7,
+        "commanded_release": 7,
+        "completed_without_help": 3,
+        "drops_at_any_phase": 3,
+        "terminal_reasons": {
+          "placement_unverified_by_camera": 4,
+          "orientation_unobserved": 1,
+          "camera_timeout_load_observation_missing": 1,
+          "load_observation_missing": 1,
+          "placed": 3
+        }
+      },
+      {
+        "row": "bottom",
+        "orders": 10,
+        "entered_insertion": 2,
+        "commanded_release": 1,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 5,
+        "terminal_reasons": {
+          "no_pinch": 2,
+          "placement_unverified_by_camera": 1,
+          "load_observation_missing": 5,
+          "head_localization_lost": 1,
+          "source_observation_missing": 1
+        }
+      }
+    ],
+    "orders": [
+      {
+        "run": "receiver-l-2483885053-head-rgb-s01",
+        "profile": "head-rgb",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-2483885053-head-rgbd-s01",
+        "profile": "head-rgbd",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-4187464910-head-rgb-s02",
+        "profile": "head-rgb",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "sensor_execution_timeout",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 27.579,
+          "insert": 29.239
+        }
+      },
+      {
+        "run": "receiver-l-4187464910-head-rgbd-s02",
+        "profile": "head-rgbd",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 35.96,
+          "insert": 37.621
+        }
+      },
+      {
+        "run": "receiver-l-1059548187-head-rgb-s03",
+        "profile": "head-rgb",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 27.499,
+          "insert": 29.159,
+          "lower": 32.819,
+          "open": 33.819,
+          "withdraw": 34.78
+        }
+      },
+      {
+        "run": "receiver-l-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "lift_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-2073922251-head-rgb-s04",
+        "profile": "head-rgb",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-2073922251-head-rgbd-s04",
+        "profile": "head-rgbd",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "source_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-2625981690-head-rgb-s05",
+        "profile": "head-rgb",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 26.419,
+          "insert": 28.079,
+          "lower": 68.309,
+          "open": 69.328,
+          "withdraw": 70.288
+        }
+      },
+      {
+        "run": "receiver-l-2625981690-head-rgbd-s05",
+        "profile": "head-rgbd",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 29.439,
+          "insert": 31.098,
+          "lower": 34.76,
+          "open": 35.76,
+          "withdraw": 36.72
+        }
+      },
+      {
+        "run": "receiver-l-2429434180-head-rgb-s06",
+        "profile": "head-rgb",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 33.679,
+          "insert": 35.34,
+          "lower": 39.421,
+          "open": 40.422,
+          "withdraw": 41.382
+        }
+      },
+      {
+        "run": "receiver-l-2429434180-head-rgbd-s06",
+        "profile": "head-rgbd",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "orientation_unobserved",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1737542600-head-rgb-s07",
+        "profile": "head-rgb",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "camera_timeout_load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1737542600-head-rgbd-s07",
+        "profile": "head-rgbd",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1020416611-head-rgb-s08",
+        "profile": "head-rgb",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "placed",
+        "unaided": true,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 25.219,
+          "insert": 26.879,
+          "lower": 30.539,
+          "open": 31.558,
+          "withdraw": 32.519
+        }
+      },
+      {
+        "run": "receiver-l-1020416611-head-rgbd-s08",
+        "profile": "head-rgbd",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "placed",
+        "unaided": true,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 30.539,
+          "insert": 32.198,
+          "lower": 35.86,
+          "open": 36.86,
+          "withdraw": 37.821
+        }
+      },
+      {
+        "run": "receiver-l-3171226975-head-rgb-s09",
+        "profile": "head-rgb",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 23.479,
+          "insert": 25.139,
+          "lower": 28.799,
+          "open": 29.819,
+          "withdraw": 30.778
+        }
+      },
+      {
+        "run": "receiver-l-3171226975-head-rgbd-s09",
+        "profile": "head-rgbd",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "placed",
+        "unaided": true,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 23.099,
+          "insert": 24.759,
+          "lower": 28.419,
+          "open": 29.439,
+          "withdraw": 30.399
+        }
+      },
+      {
+        "run": "receiver-l-3201078859-head-rgb-s10",
+        "profile": "head-rgb",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-3201078859-head-rgbd-s10",
+        "profile": "head-rgbd",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 23.439,
+          "insert": 25.099,
+          "lower": 28.759,
+          "open": 29.779,
+          "withdraw": 30.739
+        }
+      },
+      {
+        "run": "receiver-l-416176220-head-rgb-s11",
+        "profile": "head-rgb",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-416176220-head-rgbd-s11",
+        "profile": "head-rgbd",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1455995325-head-rgb-s12",
+        "profile": "head-rgb",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1455995325-head-rgbd-s12",
+        "profile": "head-rgbd",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1796533264-head-rgb-s13",
+        "profile": "head-rgb",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "lift_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-1796533264-head-rgbd-s13",
+        "profile": "head-rgbd",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "lift_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-3372551538-head-rgb-s14",
+        "profile": "head-rgb",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-3372551538-head-rgbd-s14",
+        "profile": "head-rgbd",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "receiver-l-3890115952-head-rgb-s15",
+        "profile": "head-rgb",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 22.959,
+          "insert": 24.619
+        }
+      },
+      {
+        "run": "receiver-l-3890115952-head-rgbd-s15",
+        "profile": "head-rgbd",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "source_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      }
+    ]
+  },
+  "insertion-e": {
+    "profiles": [
+      "head-rgb",
+      "head-rgbd"
+    ],
+    "summary": [
+      {
+        "row": "top",
+        "orders": 10,
+        "entered_insertion": 5,
+        "commanded_release": 1,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 7,
+        "terminal_reasons": {
+          "head_localization_lost": 4,
+          "load_observation_missing": 3,
+          "sensor_execution_timeout": 1,
+          "placement_unverified_by_camera": 1,
+          "no_pinch": 1
+        }
+      },
+      {
+        "row": "middle",
+        "orders": 10,
+        "entered_insertion": 6,
+        "commanded_release": 5,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 2,
+        "terminal_reasons": {
+          "placement_unverified_by_camera": 5,
+          "head_localization_lost": 3,
+          "imu_tilt_limit": 1,
+          "orientation_unobserved": 1
+        }
+      },
+      {
+        "row": "bottom",
+        "orders": 10,
+        "entered_insertion": 4,
+        "commanded_release": 2,
+        "completed_without_help": 0,
+        "drops_at_any_phase": 6,
+        "terminal_reasons": {
+          "placement_unverified_by_camera": 2,
+          "load_observation_missing": 3,
+          "no_pinch": 1,
+          "source_observation_missing": 1,
+          "orientation_unobserved": 1,
+          "head_localization_lost": 2
+        }
+      }
+    ],
+    "orders": [
+      {
+        "run": "insertion-e-2483885053-head-rgb-s01",
+        "profile": "head-rgb",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-2483885053-head-rgbd-s01",
+        "profile": "head-rgbd",
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-4187464910-head-rgb-s02",
+        "profile": "head-rgb",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 34.98,
+          "insert": 36.64
+        }
+      },
+      {
+        "run": "insertion-e-4187464910-head-rgbd-s02",
+        "profile": "head-rgbd",
+        "source": 2,
+        "destination": 2,
+        "family": "lh_upper_b_pillar",
+        "stop": "sensor_execution_timeout",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 30.299,
+          "insert": 31.958
+        }
+      },
+      {
+        "run": "insertion-e-1059548187-head-rgb-s03",
+        "profile": "head-rgb",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 25.919,
+          "insert": 27.579,
+          "lower": 31.238,
+          "open": 32.239,
+          "withdraw": 33.199
+        }
+      },
+      {
+        "run": "insertion-e-1059548187-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-2073922251-head-rgb-s04",
+        "profile": "head-rgb",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 55.488,
+          "insert": 57.149
+        }
+      },
+      {
+        "run": "insertion-e-2073922251-head-rgbd-s04",
+        "profile": "head-rgbd",
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 29.859,
+          "insert": 31.518
+        }
+      },
+      {
+        "run": "insertion-e-2625981690-head-rgb-s05",
+        "profile": "head-rgb",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 32.679,
+          "insert": 34.339,
+          "lower": 38.001,
+          "open": 39.001,
+          "withdraw": 39.962
+        }
+      },
+      {
+        "run": "insertion-e-2625981690-head-rgbd-s05",
+        "profile": "head-rgbd",
+        "source": 5,
+        "destination": 6,
+        "family": "lh_upper_b_pillar",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 28.699,
+          "insert": 30.359,
+          "lower": 34.019,
+          "open": 35.02,
+          "withdraw": 35.98
+        }
+      },
+      {
+        "run": "insertion-e-2429434180-head-rgb-s06",
+        "profile": "head-rgb",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 24.539,
+          "insert": 26.199,
+          "lower": 29.859,
+          "open": 30.878,
+          "withdraw": 31.838
+        }
+      },
+      {
+        "run": "insertion-e-2429434180-head-rgbd-s06",
+        "profile": "head-rgbd",
+        "source": 6,
+        "destination": 10,
+        "family": "upper_hatch_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {
+          "preinsert": 33.439,
+          "insert": 35.1,
+          "lower": 38.841,
+          "open": 39.842,
+          "withdraw": 40.802
+        }
+      },
+      {
+        "run": "insertion-e-1737542600-head-rgb-s07",
+        "profile": "head-rgb",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1737542600-head-rgbd-s07",
+        "profile": "head-rgbd",
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 26.519,
+          "insert": 28.179
+        }
+      },
+      {
+        "run": "insertion-e-1020416611-head-rgb-s08",
+        "profile": "head-rgb",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "imu_tilt_limit",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1020416611-head-rgbd-s08",
+        "profile": "head-rgbd",
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 24.099,
+          "insert": 25.759,
+          "lower": 34.619,
+          "open": 35.62,
+          "withdraw": 36.58
+        }
+      },
+      {
+        "run": "insertion-e-3171226975-head-rgb-s09",
+        "profile": "head-rgb",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-3171226975-head-rgbd-s09",
+        "profile": "head-rgbd",
+        "source": 9,
+        "destination": 9,
+        "family": "upper_hatch_finisher",
+        "stop": "orientation_unobserved",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-3201078859-head-rgb-s10",
+        "profile": "head-rgb",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 24.999,
+          "insert": 26.659,
+          "lower": 30.319,
+          "open": 31.338,
+          "withdraw": 32.299
+        }
+      },
+      {
+        "run": "insertion-e-3201078859-head-rgbd-s10",
+        "profile": "head-rgbd",
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "stop": "placement_unverified_by_camera",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 23.579,
+          "insert": 25.239,
+          "lower": 28.899,
+          "open": 29.919,
+          "withdraw": 30.878
+        }
+      },
+      {
+        "run": "insertion-e-416176220-head-rgb-s11",
+        "profile": "head-rgb",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-416176220-head-rgbd-s11",
+        "profile": "head-rgbd",
+        "source": 11,
+        "destination": 11,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1455995325-head-rgb-s12",
+        "profile": "head-rgb",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1455995325-head-rgbd-s12",
+        "profile": "head-rgbd",
+        "source": 12,
+        "destination": 12,
+        "family": "upper_hatch_finisher",
+        "stop": "source_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1796533264-head-rgb-s13",
+        "profile": "head-rgb",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "no_pinch",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-1796533264-head-rgbd-s13",
+        "profile": "head-rgbd",
+        "source": 13,
+        "destination": 4,
+        "family": "back_door_finisher",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-3372551538-head-rgb-s14",
+        "profile": "head-rgb",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "orientation_unobserved",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-3372551538-head-rgbd-s14",
+        "profile": "head-rgbd",
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "stop": "load_observation_missing",
+        "unaided": false,
+        "scored_drop": false,
+        "phases_entered_s": {}
+      },
+      {
+        "run": "insertion-e-3890115952-head-rgb-s15",
+        "profile": "head-rgb",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 24.099,
+          "insert": 25.759
+        }
+      },
+      {
+        "run": "insertion-e-3890115952-head-rgbd-s15",
+        "profile": "head-rgbd",
+        "source": 15,
+        "destination": 15,
+        "family": "upper_hatch_finisher",
+        "stop": "head_localization_lost",
+        "unaided": false,
+        "scored_drop": true,
+        "phases_entered_s": {
+          "preinsert": 22.959,
+          "insert": 24.619
+        }
+      }
+    ]
+  }
+}

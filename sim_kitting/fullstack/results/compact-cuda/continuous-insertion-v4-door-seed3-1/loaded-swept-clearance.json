@@ -1,0 +1,58 @@
+{
+  "method": "True projected workpiece extent from collision geometry recorded at 50 Hz. Rack divider front plane x=0.291m in source frame. Negative clearance means workpiece envelope enters the rack depth plane and might hit a divider while moving laterally; it is not itself a penetration depth. Solved contact pairs/timestamp are in summary and contact-trace.npz.",
+  "sample_near_largest_solved_fixture_impact": {
+    "t_s": 17.499,
+    "pelvis_x_m": -0.0295,
+    "pelvis_y_m": 0.1859,
+    "workpiece_origin_xyz_m": [
+      0.219,
+      0.325,
+      0.9745
+    ],
+    "workpiece_frontmost_x_m": 0.3957,
+    "clear_to_divider_front_mm": -104.7,
+    "frontmost_geom": "part_07_rounded_bridge"
+  },
+  "first_negative_margin_while_still_in_source_y_span": {
+    "t_s": 16.34,
+    "pelvis_x_m": -0.1764,
+    "pelvis_y_m": -0.0725,
+    "workpiece_origin_xyz_m": [
+      0.1144,
+      -0.1062,
+      0.9636
+    ],
+    "workpiece_frontmost_x_m": 0.2927,
+    "clear_to_divider_front_mm": -1.7,
+    "frontmost_geom": "part_07_bridge_corner_0"
+  },
+  "most_negative_margin_in_source_y_span": {
+    "t_s": 17.579,
+    "pelvis_x_m": -0.0262,
+    "pelvis_y_m": 0.2008,
+    "workpiece_origin_xyz_m": [
+      0.2232,
+      0.3239,
+      0.9765
+    ],
+    "workpiece_frontmost_x_m": 0.3996,
+    "clear_to_divider_front_mm": -108.6,
+    "frontmost_geom": "part_07_rounded_bridge"
+  },
+  "first_carry_sample": {
+    "t_s": 15.12,
+    "pelvis_x_m": -0.1981,
+    "pelvis_y_m": -0.1914,
+    "workpiece_origin_xyz_m": [
+      0.0762,
+      -0.2795,
+      0.9587
+    ],
+    "workpiece_frontmost_x_m": 0.2567,
+    "clear_to_divider_front_mm": 34.3,
+    "frontmost_geom": "part_07_bridge_corner_1"
+  },
+  "source_front_plane_m": 0.291,
+  "samples_in_source_y_span_with_negative_plane_margin": 97,
+  "samples_in_y_span": 215
+}

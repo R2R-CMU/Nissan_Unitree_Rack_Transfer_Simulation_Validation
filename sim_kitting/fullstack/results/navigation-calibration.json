@@ -1,0 +1,146 @@
+{
+  "test": "Onboard RGB AprilTag detections at nine known reference poses. Robot pose is set only by this calibration test. Roll, pitch and cell-aligned yaw supplied by simulated IMU.",
+  "camera_positions": [
+    {
+      "xy_yaw_pitch": [
+        -0.25,
+        -0.28,
+        0,
+        0
+      ],
+      "tags": [
+        10,
+        11
+      ],
+      "position_error_m": 0.001105998586630504
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.12,
+        0.08,
+        0.1,
+        0.05
+      ],
+      "tags": [
+        11,
+        30
+      ],
+      "position_error_m": 0.0006391359017593733
+    },
+    {
+      "xy_yaw_pitch": [
+        0.025,
+        0.145,
+        -0.06,
+        0
+      ],
+      "tags": [
+        11
+      ],
+      "position_error_m": 0.00013961621172764533
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.3,
+        0.73,
+        0,
+        0.04
+      ],
+      "tags": [
+        12,
+        30
+      ],
+      "position_error_m": 0.0007631992580455863
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.28,
+        1.13,
+        0.04,
+        0
+      ],
+      "tags": [
+        30
+      ],
+      "position_error_m": 0.014318999374918172
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.28,
+        1.58,
+        -0.1,
+        -0.05
+      ],
+      "tags": [
+        20,
+        30
+      ],
+      "position_error_m": 0.0007112384979929969
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.28,
+        2.05,
+        0.12,
+        0
+      ],
+      "tags": [
+        20,
+        21,
+        22
+      ],
+      "position_error_m": 0.00024135416836635942
+    },
+    {
+      "xy_yaw_pitch": [
+        -0.1,
+        2.05,
+        -0.05,
+        -0.03
+      ],
+      "tags": [
+        21,
+        20
+      ],
+      "position_error_m": 0.00015629335860519307
+    },
+    {
+      "xy_yaw_pitch": [
+        0.025,
+        2.165,
+        0,
+        0
+      ],
+      "tags": [
+        21
+      ],
+      "position_error_m": 9.130275338110128e-05
+    }
+  ],
+  "fixes": 9,
+  "positions": 9,
+  "max_error_m": 0.014318999374918172,
+  "blank_frame_rejected": true,
+  "map_test": {
+    "blocked_straight_line": true,
+    "all_segments_clear": true,
+    "path_m": [
+      [
+        -0.27,
+        0.1
+      ],
+      [
+        -0.49999999999999994,
+        0.8500000000000002
+      ],
+      [
+        -0.39999999999999997,
+        1.7000000000000002
+      ],
+      [
+        -0.27,
+        2.02
+      ]
+    ]
+  }
+}

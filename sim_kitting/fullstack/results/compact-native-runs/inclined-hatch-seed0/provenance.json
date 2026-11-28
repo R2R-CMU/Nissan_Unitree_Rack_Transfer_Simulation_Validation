@@ -1,0 +1,13 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "baseline right-hand grip; hatch yaw of minus 60 deg before minus 90 deg roll",
+  "april_tag_camera_rendered_stock": false,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "0b819fc52c6687cf968e1314158b68627ce8082acf4ca5397689d7aabf22785c",
+    "scene.xml": "ed0903c2ddcc1fcc4ee5100bf982d1c7bb2300cda60017e629cfb111ab5ec8c0",
+    "trajectory.npz": "46df7ac4c456df0292c78214e25603fcecf7921f41a5652a9417e7eaece898e7"
+  }
+}

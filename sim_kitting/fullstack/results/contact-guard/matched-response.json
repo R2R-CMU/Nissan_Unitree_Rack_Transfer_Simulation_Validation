@@ -1,0 +1,45 @@
+{
+  "model": "free-base G1 with source cart and destination rack",
+  "backend": "MuJoCo native 3.5.0",
+  "part": "air_duct",
+  "seed": 0,
+  "threshold_n": 25,
+  "identical_full_state_samples_before_trigger": 594,
+  "trigger": {
+    "time": 11.86200000000063,
+    "phase": "reach",
+    "body": "right_shoulder_yaw_link",
+    "fixture": "source_guide2",
+    "normal_n": 25.068528460179692,
+    "away": [
+      -0.3136181395334569,
+      -0.4000600520942132,
+      0.8611594610024026
+    ]
+  },
+  "guard_enabled": {
+    "active_steps": 137,
+    "peak_single_point_normal_n": 58.40793082617348,
+    "sum_normal_impulse_ns": 6.342445395855623
+  },
+  "monitor_only": {
+    "active_steps": 188,
+    "peak_single_point_normal_n": 162.60943721396194,
+    "sum_normal_impulse_ns": 22.554012120685417
+  },
+  "guarded_final_0_3_s": {
+    "active_steps": 0,
+    "peak_single_point_normal_n": 0.0,
+    "sum_normal_impulse_ns": 0.0
+  },
+  "operator_handoff": [
+    {
+      "time": 13.062000000001031,
+      "phase": "fixture_contact_guard",
+      "fell": false,
+      "final_grip_pads": [],
+      "part_on_floor": false
+    }
+  ],
+  "scope": "Single deterministic paired air-duct approach. Force is simulated robot-to-fixture normal force at each contact point, not a certified threshold. Sum of normal impulses over points is an aggregate measure."
+}

@@ -1,0 +1,704 @@
+{
+  "source_scene_sha256": "ff3f1176b9cd1889d9e5d2308353ca5076adc7b6c7f3a4bec4c4c79e3c9cbb0c",
+  "probe": "Separate passive hatch release test in destination cell 10 of the supplied proxy rack",
+  "physics_version": "3.3.7",
+  "fixtures": {
+    "original": {
+      "nominal_interference": [
+        {
+          "surfaces": [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ],
+          "depth_mm": 15.35
+        },
+        {
+          "surfaces": [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ],
+          "depth_mm": 15.35
+        },
+        {
+          "surfaces": [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ],
+          "depth_mm": 15.35
+        },
+        {
+          "surfaces": [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ],
+          "depth_mm": 15.35
+        }
+      ],
+      "retained": 0,
+      "cases": [
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 867.86,
+          "angle_deg": 175.87,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 865.94,
+          "angle_deg": 168.52,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 863.52,
+          "angle_deg": 161.96,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 866.76,
+          "angle_deg": 149.03,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 865.38,
+          "angle_deg": 146.49,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 864.86,
+          "angle_deg": 147.3,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 926.45,
+          "angle_deg": 163.88,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 864.78,
+          "angle_deg": 146.74,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 863.59,
+          "angle_deg": 149.54,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 888.28,
+          "angle_deg": 90.91,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 996.2,
+          "angle_deg": 91.89,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 914.97,
+          "angle_deg": 30.6,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 884.22,
+          "angle_deg": 141.42,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 861.62,
+          "angle_deg": 155.07,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 864.0,
+          "angle_deg": 149.89,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 40.61,
+          "angle_deg": 79.45,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 923.25,
+          "angle_deg": 162.97,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 920.77,
+          "angle_deg": 127.32,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 62.16,
+          "angle_deg": 37.12,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 62.05,
+          "angle_deg": 36.53,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 68.14,
+          "angle_deg": 44.42,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 68.39,
+          "angle_deg": 51.06,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 65.68,
+          "angle_deg": 46.5,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 72.07,
+          "angle_deg": 35.99,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 44.19,
+          "angle_deg": 77.86,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 41.98,
+          "angle_deg": 81.75,
+          "retained": false
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 87.7,
+          "angle_deg": 52.73,
+          "retained": false
+        }
+      ]
+    },
+    "shortened": {
+      "nominal_interference": [],
+      "retained": 27,
+      "cases": [
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 21.16,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 19.21,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 17.46,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 15.25,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 14.99,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 15.27,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 17.47,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 19.2,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            -15,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 21.2,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 14.97,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 12.01,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 8.99,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 2.97,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 0.08,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 3.01,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 9.03,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 11.99,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            0,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 15.01,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 21.23,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 19.22,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            -12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 17.52,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 15.34,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 15.01,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            0
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 15.33,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": -8,
+          "error_mm": 17.55,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": 0,
+          "error_mm": 19.21,
+          "angle_deg": 0.04,
+          "retained": true
+        },
+        {
+          "initial_offset_mm": [
+            15,
+            12
+          ],
+          "initial_roll_deg": 8,
+          "error_mm": 21.25,
+          "angle_deg": 0.04,
+          "retained": true
+        }
+      ]
+    }
+  },
+  "archived_g1_transfer": {
+    "trajectory_sha256": "3e4d761f40feed027a560ed25dda1c27e3073c393a4fd59801733044890f3221",
+    "samples": [
+      {
+        "t_s": 35.1,
+        "phase": "insert",
+        "angle_error_deg": 4.27,
+        "offset_in_rack_mm": [
+          -277.28,
+          9.02,
+          78.77
+        ],
+        "rack_contacts": []
+      },
+      {
+        "t_s": 38.841,
+        "phase": "lower",
+        "angle_error_deg": 12.05,
+        "offset_in_rack_mm": [
+          19.78,
+          3.69,
+          64.9
+        ],
+        "rack_contacts": [
+          [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ]
+        ]
+      },
+      {
+        "t_s": 39.842,
+        "phase": "open",
+        "angle_error_deg": 62.66,
+        "offset_in_rack_mm": [
+          31.36,
+          11.99,
+          61.98
+        ],
+        "rack_contacts": [
+          [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ]
+        ]
+      },
+      {
+        "t_s": 40.802,
+        "phase": "withdraw",
+        "angle_error_deg": 36.55,
+        "offset_in_rack_mm": [
+          31.37,
+          -19.2,
+          57.67
+        ],
+        "rack_contacts": [
+          [
+            "target_cell10_divider-1",
+            "part_06_bow_segment_2"
+          ],
+          [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ]
+        ]
+      },
+      {
+        "t_s": 43.903,
+        "phase": "verify_placement",
+        "angle_error_deg": 37.03,
+        "offset_in_rack_mm": [
+          31.12,
+          -19.48,
+          57.43
+        ],
+        "rack_contacts": [
+          [
+            "target_cell10_divider-1",
+            "part_06_bow_segment_1"
+          ],
+          [
+            "target_cell10_divider-1",
+            "part_06_bow_segment_2"
+          ],
+          [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ]
+        ]
+      },
+      {
+        "t_s": 46.904,
+        "phase": "placement_unverified_by_camera",
+        "angle_error_deg": 37.03,
+        "offset_in_rack_mm": [
+          31.12,
+          -19.48,
+          57.43
+        ],
+        "rack_contacts": [
+          [
+            "target_cell10_divider-1",
+            "part_06_bow_segment_1"
+          ],
+          [
+            "target_cell10_divider-1",
+            "part_06_bow_segment_2"
+          ],
+          [
+            "target_cell10_dunnage1",
+            "part_06_grasp_face"
+          ]
+        ]
+      }
+    ]
+  }
+}

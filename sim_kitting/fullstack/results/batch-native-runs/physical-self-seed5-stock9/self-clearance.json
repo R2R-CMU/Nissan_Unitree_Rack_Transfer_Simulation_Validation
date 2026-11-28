@@ -1,0 +1,83 @@
+{
+  "sample_count": 3297,
+  "sample_period_s": 0.1,
+  "pair_groups": {
+    "right_forearm / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 2.3999999999999573,
+      "phase": "walk_to_source"
+    },
+    "right_forearm / left_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 263.92000000053207,
+      "phase": "withdraw"
+    },
+    "right_hand / left_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "left_forearm / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.7000000000000005,
+      "phase": "walk_to_source"
+    },
+    "left_forearm / left_thigh": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 16.900000000001512,
+      "phase": "carry"
+    },
+    "left_forearm / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "left_hand / trunk": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.5000000000000003,
+      "phase": "walk_to_source"
+    },
+    "left_hand / left_thigh": {
+      "minimum_signed_distance_m": 0.0,
+      "overlap_samples": 0,
+      "time_s": 0.20000000000000015,
+      "phase": "walk_to_source"
+    },
+    "left_hand / right_thigh": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / left_forearm": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_forearm / left_hand": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / left_forearm": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    },
+    "right_hand / left_hand": {
+      "minimum_signed_distance_m": 0.1,
+      "overlap_samples": 0
+    }
+  },
+  "interpretation": "Signed distances from vendor collision envelopes on replayed poses. Distances above 10 cm are truncated. Adjacent links and fingers on the same hand are excluded."
+}

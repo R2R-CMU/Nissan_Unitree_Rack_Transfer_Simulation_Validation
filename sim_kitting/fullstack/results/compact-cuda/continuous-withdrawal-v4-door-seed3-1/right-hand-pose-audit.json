@@ -1,0 +1,65 @@
+{
+  "method": "Recorded MuJoCo-Warp qpos sampled at 50 Hz. Host mj_forward evaluates the relative pose between the right grasp centre and actual workpiece body. Named fingertip occupancy is reconstructed geometric contact (palm/knuckle contact and solved force are separate). Each phase drift is referenced to the first sample of that phase.",
+  "right_hand_to_workpiece": [
+    {
+      "phase": "close",
+      "first_s": 9.5,
+      "last_s": 10.74,
+      "maximum_translation_change_mm": 23.47,
+      "maximum_angle_change_deg": 5.39,
+      "with_all_three_pads": 6,
+      "with_thumb_and_opposing_pad": 9,
+      "frames": 63
+    },
+    {
+      "phase": "lift",
+      "first_s": 10.76,
+      "last_s": 11.74,
+      "maximum_translation_change_mm": 10.14,
+      "maximum_angle_change_deg": 15.28,
+      "with_all_three_pads": 47,
+      "with_thumb_and_opposing_pad": 49,
+      "frames": 50
+    },
+    {
+      "phase": "extract",
+      "first_s": 11.76,
+      "last_s": 15.04,
+      "maximum_translation_change_mm": 3.71,
+      "maximum_angle_change_deg": 5.07,
+      "with_all_three_pads": 165,
+      "with_thumb_and_opposing_pad": 165,
+      "frames": 165
+    },
+    {
+      "phase": "carry",
+      "first_s": 15.06,
+      "last_s": 24.359,
+      "maximum_translation_change_mm": 9.28,
+      "maximum_angle_change_deg": 13.55,
+      "with_all_three_pads": 462,
+      "with_thumb_and_opposing_pad": 465,
+      "frames": 466
+    },
+    {
+      "phase": "orient_payload",
+      "first_s": 24.379,
+      "last_s": 27.319,
+      "maximum_translation_change_mm": 1.53,
+      "maximum_angle_change_deg": 2.2,
+      "with_all_three_pads": 148,
+      "with_thumb_and_opposing_pad": 148,
+      "frames": 148
+    },
+    {
+      "phase": "preinsert",
+      "first_s": 27.339,
+      "last_s": 28.199,
+      "maximum_translation_change_mm": 396.87,
+      "maximum_angle_change_deg": 169.48,
+      "with_all_three_pads": 27,
+      "with_thumb_and_opposing_pad": 29,
+      "frames": 44
+    }
+  ]
+}

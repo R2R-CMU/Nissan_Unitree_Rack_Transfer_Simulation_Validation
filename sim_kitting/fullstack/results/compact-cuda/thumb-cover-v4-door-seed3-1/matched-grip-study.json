@@ -1,0 +1,48 @@
+{
+  "comparison": "Factory solver MuJoCo Warp 4 on RTX 5090 at 250 Hz, unchanged G1 gait/commands, fifteen free workpieces, S07/D07 seed3. The reference D07 receiver is fixed. A nose cradle for another family at unused D09 exists in both scenes. The only tested change is an opt-in simulated 3 mm thumb sleeve with 8.75 g mass and unchanged friction. Both jobs yielded to interactive work.",
+  "gait": "SONIC aisle-carry specified; the close-range Unitree gait operated at the source. Both jobs failed before SONIC travel.",
+  "results": {
+    "guided-v4-door-seed3-1": {
+      "physical_solved_opposing_pad_samples": 0,
+      "max_vertical_rise_of_grasp_center_mm": 13.8,
+      "max_vertical_rise_of_workpiece_origin_mm": 10.69,
+      "wrist_phase_net_xyz_mm": [
+        -32.7,
+        13.2,
+        9.0
+      ],
+      "part_phase_net_xyz_mm": [
+        -28.6,
+        17.9,
+        6.0
+      ],
+      "floor_contact_seen": true,
+      "sonic_tracker_calls": 0,
+      "accepted": 0,
+      "final_phase": "dropped",
+      "simulation_seconds": 15.84
+    },
+    "thumb-cover-v4-door-seed3-1": {
+      "physical_solved_opposing_pad_samples": 71,
+      "max_vertical_rise_of_grasp_center_mm": 10.8,
+      "max_vertical_rise_of_workpiece_origin_mm": 7.0,
+      "wrist_phase_net_xyz_mm": [
+        3.7,
+        7.6,
+        4.4
+      ],
+      "part_phase_net_xyz_mm": [
+        8.6,
+        5.5,
+        1.1
+      ],
+      "floor_contact_seen": true,
+      "sonic_tracker_calls": 0,
+      "accepted": 0,
+      "final_phase": "dropped",
+      "simulation_seconds": 18.679
+    }
+  },
+  "interpretation": "The sleeve established opposed fingertip loading. The hand and part moved mostly sideways in the lift phase and did not actually lift sufficiently off the shelf. The controller opened for a retry. Both runs ultimately dropped the part. The next design fault to isolate is the stance/arm reach and measured upward wrist motion at the source before releasing pressure for a retry.",
+  "reproduction": "R2R_HIGH_TAGS=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 python -m sim_kitting.fullstack.thumb_cover --out <fresh-directory>"
+}

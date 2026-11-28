@@ -1,0 +1,40 @@
+{
+  "question": "Can this fixed 3 mm right-thumb cover, three physical Nissan proxy families and D09 nose/web guide support a bounded hatch wrist replan after a measured miss?",
+  "fixture_and_part_assumptions": "CAD proxy racks, fifteen free rigid trim parts. D09 padded nose and bolted web guide; D07 fitted pocket; 3 mm experimental thumb cover stays fixed for the entire session.",
+  "comparison": "mixed-swept-v4-seed0-3",
+  "diagnosis": "At 30.798 s the controller requested opening with the first B-pillar wholly across the target aperture (71.9 mm front depth). In withdrawal the right middle pad and B-pillar grasp face experienced 222.90 N at 32.523 s while that face struck the D08 saddle at 61.39 N in the same 4 ms step. The index had hit the adjacent divider at 165.3 N. At termination the B-pillar was below the opening without pocket or hand support. The controller declared a drop; no ground contact had occurred in the saved horizon. The hatch and back-door were never started. The hatch-only retry cannot affect the first order.",
+  "scene_hash": "16e4565129e4ee1a0e2018ba342303720952731454a4d77ffc1c40bd5ccbff97",
+  "physics": {
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "torque_hz": 250,
+    "steps": 8300,
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1"
+  },
+  "continuous_time_s": 33.199,
+  "orders_requested": 3,
+  "orders_attempted": 1,
+  "independently_retained": 0,
+  "world_resets": 0,
+  "gait_resets": 0,
+  "left_hand_touched_stock": false,
+  "optical_turn_and_retry_events": [
+    {
+      "t": 24.479,
+      "event": "measured_placement_orientation",
+      "error_deg": 10.36
+    }
+  ],
+  "trial_scope": "Each fresh physical process began with the same nominal seeded pose. These two runs do not estimate factory or independent-pose reliability. Neither branch executed the optional hatch retry.",
+  "reproduce": "R2R_HIGH_TAGS=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 python -m sim_kitting.fullstack.mixed_door --hatch-wrist-retry --out <new-run-directory>",
+  "physics_records": "source-manifest.txt fingerprints runnable modules in the frozen 5090 snapshot. controller-overlay.tar.gz contains the exact eight experiment modules, including the original pillar withdrawal implementation. All other files match the base production-v4-guided snapshot. contact-trace.npz records all 250 Hz solves.",
+  "file_sha256": {
+    "scene.xml": "16e4565129e4ee1a0e2018ba342303720952731454a4d77ffc1c40bd5ccbff97",
+    "trajectory.npz": "4caecf59724ef51f9a8a6238dcb40720f443f9661462aaeed3c686b6e3cbb365",
+    "summary.json": "86f802b222c8407fc2482229488b712d1158b87d3ee8327038fc5264dadc39a0",
+    "contact-trace.npz": "eee96d7b850d5fc4bab6a60c0eacda004d63a39be84a633ec369759fa5a67410",
+    "source-manifest.txt": "66e958637e6b90dd511808a52c826b60b0ef21431aa39460e915086270b8df64",
+    "controller-overlay.tar.gz": "75a0b01228277b7e896939162e8a1fec646c2665882fdde1c74e01f9849c2e81",
+    "verified-poses.json": "a84a7e2eaf837a3abb4eab758c458ab8648dad83006105df1fb28beda90c2cb9"
+  }
+}

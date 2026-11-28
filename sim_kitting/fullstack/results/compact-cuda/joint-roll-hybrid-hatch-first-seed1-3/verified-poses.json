@@ -1,0 +1,40 @@
+{
+  "source": "summary.json",
+  "goal_roll_deg": -90,
+  "note": "Angles are computed from the free part relative to the assembly cart. Release requires separation from every modeled digit and wrist-yaw palm surface on both hands. Final checks use the design gates of 20 degrees orientation error and 15 degrees tilt from upright.",
+  "accepted": 0,
+  "orders_requested": 3,
+  "orders": [
+    {
+      "order": 1,
+      "unit": "part_09",
+      "family": "upper_hatch_finisher",
+      "zero_based_slot": 8,
+      "controller_success": false,
+      "position_error_mm": 140.11,
+      "first_clear_of_all_digits_and_both_palms": null,
+      "end_of_this_order": {
+        "time_s": 24.902803421020508,
+        "phase": "load_lost",
+        "measured_roll_deg": -66.51268615619178,
+        "angular_error_deg": 118.55122031811462,
+        "edge_tilt_deg": 0.03880476840209844,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "end_of_recording": {
+        "time_s": 24.902803421020508,
+        "phase": "load_lost",
+        "measured_roll_deg": -66.51268615619178,
+        "angular_error_deg": 118.55122031811462,
+        "edge_tilt_deg": 0.03880476840209844,
+        "target_shelf_contact": true,
+        "target_pocket_support": true,
+        "any_hand_surface_contact": false
+      },
+      "settled_orientation_and_physical_release": false,
+      "accepted_position_release_and_orientation": false
+    }
+  ]
+}

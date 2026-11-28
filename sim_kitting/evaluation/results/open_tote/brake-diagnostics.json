@@ -1,0 +1,150 @@
+{
+  "workcell": "open_tote",
+  "comparison": "A single sample at 0.5 s identifies remaining motion. The formal sustained-rest test is in control.json.",
+  "trials": [
+    {
+      "number": 0,
+      "seed": 477645525,
+      "phase": "navigate_source",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 1,
+      "seed": 4241084685,
+      "phase": "navigate_source",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 2,
+      "seed": 1025396502,
+      "phase": "approach",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 3,
+      "seed": 3624741230,
+      "phase": "enter_source",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 4,
+      "seed": 2830092063,
+      "phase": "reach",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 5,
+      "seed": 1049101,
+      "phase": "close_hand",
+      "whole_scene_held_stop": false,
+      "over_tolerance_at_0_5s": [
+        [
+          "base_y",
+          0.0013444625306549857,
+          "m/s"
+        ],
+        [
+          "right_hand_thumb_1_joint",
+          0.029507695346799392,
+          "rad/s"
+        ],
+        [
+          "right_hand_thumb_2_joint",
+          0.015576921574562419,
+          "rad/s"
+        ],
+        [
+          "right_hand_middle_0_joint",
+          0.02265552334033148,
+          "rad/s"
+        ],
+        [
+          "right_hand_middle_1_joint",
+          0.011806711177668898,
+          "rad/s"
+        ],
+        [
+          "part_free.linear",
+          0.0033276630450553026,
+          "m/s"
+        ],
+        [
+          "part_free.angular",
+          0.09964987727564385,
+          "rad/s"
+        ]
+      ],
+      "robot_below_tolerance_at_0_5s": false
+    },
+    {
+      "number": 6,
+      "seed": 3900829197,
+      "phase": "lift_from_tote",
+      "whole_scene_held_stop": false,
+      "over_tolerance_at_0_5s": [
+        [
+          "part_free.angular",
+          0.1340889856426071,
+          "rad/s"
+        ]
+      ],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 7,
+      "seed": 1739340940,
+      "phase": "retract_source",
+      "whole_scene_held_stop": false,
+      "over_tolerance_at_0_5s": [
+        [
+          "part_free.angular",
+          0.01885296371287783,
+          "rad/s"
+        ]
+      ],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 8,
+      "seed": 2759379977,
+      "phase": "lift_clear",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 9,
+      "seed": 1262945949,
+      "phase": "carry",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 10,
+      "seed": 2113332194,
+      "phase": "preplace",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    },
+    {
+      "number": 11,
+      "seed": 910907166,
+      "phase": "clear_grasp_boss",
+      "whole_scene_held_stop": true,
+      "over_tolerance_at_0_5s": [],
+      "robot_below_tolerance_at_0_5s": true
+    }
+  ]
+}

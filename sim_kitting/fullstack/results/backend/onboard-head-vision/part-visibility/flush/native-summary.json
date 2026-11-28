@@ -1,0 +1,150 @@
+[
+  {
+    "sensor": "head-rgbd",
+    "slot": 7,
+    "seed": 83017,
+    "stage": "load_observation_missing",
+    "attempt": [
+      {
+        "index": 0,
+        "source": 6,
+        "target": 6,
+        "phase": "inspect_load",
+        "reason": "load_observation_missing",
+        "t": 18.740000000000492,
+        "duration_s": 18.740000000000492,
+        "measured_success": false
+      }
+    ],
+    "parts_seen": {
+      "head_part": 1,
+      "head_flush serial": 1
+    },
+    "physical_check": {
+      "mm": 2338.67,
+      "deg": 133.59,
+      "part": [
+        -0.041,
+        -0.274,
+        0.941
+      ],
+      "expected": [
+        0.105,
+        2.06,
+        0.939
+      ],
+      "height": 0.941
+    }
+  },
+  {
+    "sensor": "head-rgbd",
+    "slot": 8,
+    "seed": 83017,
+    "stage": "finished",
+    "attempt": [
+      {
+        "index": 0,
+        "source": 7,
+        "target": 7,
+        "phase": "verify_placement",
+        "reason": "released_part_seen_in_requested_pocket",
+        "t": 37.139999999999425,
+        "duration_s": 37.139999999999425,
+        "measured_success": true
+      }
+    ],
+    "parts_seen": {
+      "head_part": 21,
+      "head_flush serial": 21
+    },
+    "physical_check": {
+      "mm": 3.55,
+      "deg": 1.66,
+      "part": [
+        -0.119,
+        2.062,
+        0.924
+      ],
+      "expected": [
+        -0.12,
+        2.06,
+        0.927
+      ],
+      "height": 0.924
+    }
+  },
+  {
+    "sensor": "head-rgbd",
+    "slot": 9,
+    "seed": 83017,
+    "stage": "load_observation_missing",
+    "attempt": [
+      {
+        "index": 0,
+        "source": 8,
+        "target": 8,
+        "phase": "inspect_load",
+        "reason": "load_observation_missing",
+        "t": 18.700000000000514,
+        "duration_s": 18.700000000000514,
+        "measured_success": false
+      }
+    ],
+    "parts_seen": {
+      "head_part": 8,
+      "head_flush serial": 8
+    },
+    "physical_check": {
+      "mm": 1742.46,
+      "deg": 119.44,
+      "part": [
+        -0.029,
+        0.383,
+        0.938
+      ],
+      "expected": [
+        -0.345,
+        2.096,
+        0.892
+      ],
+      "height": 0.938
+    }
+  },
+  {
+    "sensor": "head-rgbd",
+    "slot": 11,
+    "seed": 83017,
+    "stage": "load_observation_missing",
+    "attempt": [
+      {
+        "index": 0,
+        "source": 10,
+        "target": 10,
+        "phase": "carry",
+        "reason": "load_observation_missing",
+        "t": 33.95999999999554,
+        "duration_s": 33.95999999999554,
+        "measured_success": false
+      }
+    ],
+    "parts_seen": {
+      "head_part": 10,
+      "head_flush serial": 10
+    },
+    "physical_check": {
+      "mm": 554.6,
+      "deg": 102.39,
+      "part": [
+        0.226,
+        1.646,
+        0.973
+      ],
+      "expected": [
+        0.33,
+        2.06,
+        0.619
+      ],
+      "height": 0.973
+    }
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "method": "Native MuJoCo collision queries from saved 50 Hz MuJoCo Warp poses. No forces inferred. Minimum distance between guide pieces and both hands, wrists and elbows during insertion, release and withdrawal.",
+  "orders": [
+    {
+      "part": "part_09",
+      "transition_log": [
+        {
+          "t": 25.379,
+          "phase": "preinsert",
+          "guide_contacts": []
+        }
+      ],
+      "minimum_hand_gap_mm": 36.71,
+      "nearest_hand": {
+        "t": 31.578,
+        "phase": "lower",
+        "guide": "target_cell09_dunnage_web_ledge",
+        "hand_body": "right_hand_middle_1_link"
+      },
+      "workpiece_gap_mm": 0.0,
+      "nearest_workpiece": {
+        "t": 29.639,
+        "phase": "insert",
+        "geom": "part_09_grasp_face",
+        "guide": "target_cell09_dunnage_web_ledge"
+      }
+    }
+  ]
+}

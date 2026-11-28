@@ -1,0 +1,364 @@
+{
+  "serial": "part_09",
+  "part": "Upper hatch finisher",
+  "test": "Retrospective optical read of five frozen head RGB-D simulations. Each used a surveyed rack and marked proxy stock. No new motion was run.",
+  "procedure": {
+    "grip": "Decode the requested printed serial, fit its face to registered depth, and reconstruct part center from the known printed-face transform. Compare with the right-hand grasp center from synchronized joint encoders and calibrated head-to-hand kinematics. These distances use no map or rack pose.",
+    "seating": "Read the requested printed serial or track the existing three coloured hatch marks near the pocket from the head camera, using visible surveyed rack marks as reference. Positive placement requires recent serial identity.",
+    "judge": "The second reader loaded the saved simulation trajectory only after estimates were computed. It scored physical hand links in contact and part pose; the optical reader never loaded it.",
+    "missing_measurement": "The camera can lose the tag behind the fingers and pocket. An unknown observation does not identify a slip."
+  },
+  "comparison": {
+    "poor_grip": "In the V run, separation was already large at the first measurable carry exposures and grew during the approach. U and the earlier L Chromium drop had normal grip distances in carry. Their problems appeared at seating.",
+    "interpretation": "Two serial-confirmed readings over 30 mm separated V during carry from the four other runs. This simulated part-specific threshold was selected on these archives. New runs must test it and the recovery action before a reliability claim. Camera and encoders measure displacement, not grip force.",
+    "false_stop": "Requiring a fresh preinsert reading would stop the successful F narrow case; all 39 carry observations were available but its printed face was hidden throughout preinsert. The final two-observation seating gate also returned unknown on this genuine success."
+  },
+  "runs": [
+    {
+      "run": "receiver-l-3171226975-head-rgbd-s09",
+      "outcome": "placed",
+      "opening_s": 29.439,
+      "head_metrics": {
+        "carry": {
+          "raw_exposures": 39,
+          "depth_fitted_serial_count": 39,
+          "grasp_center_distance_mm_min_median_max": [
+            20.53,
+            20.91,
+            21.17
+          ]
+        },
+        "preinsert": {
+          "raw_exposures": 11,
+          "depth_fitted_serial_count": 3,
+          "grasp_center_distance_mm_min_median_max": [
+            21.34,
+            21.4,
+            21.94
+          ]
+        },
+        "insert": {
+          "raw_exposures": 27,
+          "depth_fitted_serial_count": 19,
+          "grasp_center_distance_mm_min_median_max": [
+            19.57,
+            20.31,
+            21.65
+          ]
+        }
+      },
+      "source_sha256": {
+        "work-order.json": "cc04b5b7cc7d0056e1fd972948d448a319d339b501fe15777c2e4c186316a5f8",
+        "robot-calibration.xml": "04365cec2d50a947063a9b34407420593c04fd17c8ff39db7f6ea49de468c752",
+        "policy-head.mp4": "f68ec58f589a1b71f499abfc34a0d1f8bfe54fd6040f97e6bb391218a8f08b77",
+        "robot-bus.npz": "9510074564dee26ba19bab3f497a933be3802551f244cce73ada20f14b9caef8",
+        "trajectory.npz": "02ae543fae8fb59c31c444ef51819331bef95a832007aa8756bdb507c7ca4fbd",
+        "sensors/exposures.json": "81230c2626fb013b2057790030260df3d50555aa2974cb2afa4bb8bc47ea06f9",
+        "onboard-score.json": "0a7d7b8b73fb42a7476ed9e9ec2f0c26963210526e623abbc4ff2f0ab398608c"
+      },
+      "selected_preinsert_reads": [
+        {
+          "sim_s": 24.338966,
+          "frame": "head-00182.png",
+          "distance_mm": 21.4,
+          "tilt_deg": 1.89
+        },
+        {
+          "sim_s": 24.478956,
+          "frame": "head-00183.png",
+          "distance_mm": 21.34,
+          "tilt_deg": 2.0
+        }
+      ],
+      "independent_scoring_at_same_reads": [
+        {
+          "time": 24.339,
+          "finger_links_with_contact": 3,
+          "grasp_center_distance_mm": 21.47
+        },
+        {
+          "time": 24.479,
+          "finger_links_with_contact": 3,
+          "grasp_center_distance_mm": 21.33
+        }
+      ],
+      "latest_optical_seat_decision_before_open": "in_position"
+    },
+    {
+      "run": "common-cart-v-901009688-head-rgbd-shipment",
+      "outcome": "dropped before opening",
+      "opening_s": 81.402,
+      "head_metrics": {
+        "carry": {
+          "raw_exposures": 79,
+          "depth_fitted_serial_count": 55,
+          "grasp_center_distance_mm_min_median_max": [
+            33.21,
+            35.8,
+            41.18
+          ]
+        },
+        "preinsert": {
+          "raw_exposures": 11,
+          "depth_fitted_serial_count": 2,
+          "grasp_center_distance_mm_min_median_max": [
+            41.65,
+            41.78,
+            41.91
+          ]
+        },
+        "insert": {
+          "raw_exposures": 29,
+          "depth_fitted_serial_count": 1,
+          "grasp_center_distance_mm_min_median_max": [
+            75.88,
+            75.88,
+            75.88
+          ]
+        }
+      },
+      "source_sha256": {
+        "work-order.json": "401c45181eb05a99f8eb6815ae1a0e485e7fd6bed607e09ae9bdbbc0b1d152ab",
+        "robot-calibration.xml": "b2a5e468072dc21d23f19d71e264b44e74f0b33f506265ffd26e0404cf1ba0ce",
+        "policy-head.mp4": "6a7aef3491056616518c4ba79550ed8f5bbeabd75dff230c7104f9f58814410a",
+        "robot-bus.npz": "20e7d27d146c529cec64317df0bcb7b24d797d9d8c5cfcbe65d95d5cce15621f",
+        "trajectory.npz": "63899765477d69281eaf56f3a91c9d3674a58bc4cc99ea03d18aba2793d749d5",
+        "sensors/exposures.json": "25dcf636ac5b1838bfe8d517cfa9f0749d4f67fe2b84cc3254263cc64ff18dff",
+        "onboard-score.json": "360eb6044ff92868be641938fbaa7be4ffaa7913317c70ec4e63f54d94daa937"
+      },
+      "selected_preinsert_reads": [
+        {
+          "sim_s": 75.125229,
+          "frame": "head-00583.png",
+          "distance_mm": 41.65,
+          "tilt_deg": 6.53
+        },
+        {
+          "sim_s": 75.265152,
+          "frame": "head-00584.png",
+          "distance_mm": 41.91,
+          "tilt_deg": 6.35
+        }
+      ],
+      "independent_scoring_at_same_reads": [
+        {
+          "time": 75.125,
+          "finger_links_with_contact": 2,
+          "grasp_center_distance_mm": 41.76
+        },
+        {
+          "time": 75.265,
+          "finger_links_with_contact": 2,
+          "grasp_center_distance_mm": 41.83
+        }
+      ],
+      "latest_optical_seat_decision_before_open": "unknown",
+      "signed_slip_before_open": [
+        {
+          "time": 79.602768,
+          "seconds_before_open": 1.799,
+          "frame": "head-00615.png",
+          "printed_ids": [
+            441
+          ],
+          "camera_angle_deg": 49.61,
+          "camera_hand_gap_mm": 75.88,
+          "camera_height_vs_pocket_mm": 27.22,
+          "independent_scoring_angle_deg": 50.29,
+          "independent_scoring_hand_gap_mm": 75.63
+        },
+        {
+          "time": 80.442307,
+          "seconds_before_open": 0.959,
+          "frame": "head-00621.png",
+          "printed_ids": [
+            441
+          ],
+          "camera_angle_deg": 29.35,
+          "camera_hand_gap_mm": 96.18,
+          "camera_height_vs_pocket_mm": 5.07,
+          "independent_scoring_angle_deg": 29.75,
+          "independent_scoring_hand_gap_mm": 95.79
+        },
+        {
+          "time": 81.141922,
+          "seconds_before_open": 0.26,
+          "frame": "head-00626.png",
+          "printed_ids": [
+            443
+          ],
+          "camera_angle_deg": 86.79,
+          "camera_hand_gap_mm": 371.43,
+          "camera_height_vs_pocket_mm": -273.92,
+          "independent_scoring_angle_deg": 86.7,
+          "independent_scoring_hand_gap_mm": 372.08
+        }
+      ]
+    },
+    {
+      "run": "common-cart-u-3039584005-head-rgbd-shipment",
+      "outcome": "dropped after opening",
+      "opening_s": 80.902,
+      "head_metrics": {
+        "carry": {
+          "raw_exposures": 77,
+          "depth_fitted_serial_count": 77,
+          "grasp_center_distance_mm_min_median_max": [
+            16.99,
+            17.72,
+            20.12
+          ]
+        },
+        "preinsert": {
+          "raw_exposures": 11,
+          "depth_fitted_serial_count": 6,
+          "grasp_center_distance_mm_min_median_max": [
+            18.28,
+            18.68,
+            19.22
+          ]
+        },
+        "insert": {
+          "raw_exposures": 27,
+          "depth_fitted_serial_count": 8,
+          "grasp_center_distance_mm_min_median_max": [
+            16.51,
+            17.34,
+            18.07
+          ]
+        }
+      },
+      "source_sha256": {
+        "work-order.json": "45bd44977503bb1a03665e809fae302e42b8cdf61300a8a3c0691cc414b1b16c",
+        "robot-calibration.xml": "850faf0f61f6f5df933d86a3943c26aa79fae96a54be9fea2e128dae35cb179d",
+        "policy-head.mp4": "f3df3c2ec5fd3abedf6ce0c9ca108a2a655460166a5b6002fa8be9232c81c04d",
+        "robot-bus.npz": "c7130714e91a4790cef4981f1d0f7ed49598ede3bdce55c7b7b889365467e49f",
+        "trajectory.npz": "e83ad21f750b6dfa42c8db3b720693e813ff867e2ddf1138514cc410a477c47e",
+        "sensors/exposures.json": "b1078bcb6ce9c404acdde516a1ed74a62eccd4b58083fd7180e02f42f202a839",
+        "onboard-score.json": "45cdeae54922da3b5580c159ee14eb1aecb08d32b52f6d05c9d0a5f346567343"
+      },
+      "selected_preinsert_reads": [
+        {
+          "sim_s": 75.385086,
+          "frame": "head-00592.png",
+          "distance_mm": 18.44,
+          "tilt_deg": 4.24
+        },
+        {
+          "sim_s": 75.525009,
+          "frame": "head-00593.png",
+          "distance_mm": 18.28,
+          "tilt_deg": 3.22
+        }
+      ],
+      "independent_scoring_at_same_reads": [
+        {
+          "time": 75.385,
+          "finger_links_with_contact": 3,
+          "grasp_center_distance_mm": 18.29
+        },
+        {
+          "time": 75.525,
+          "finger_links_with_contact": 3,
+          "grasp_center_distance_mm": 18.26
+        }
+      ],
+      "latest_optical_seat_decision_before_open": "off_center"
+    },
+    {
+      "run": "seating-f-narrow-83018-head-rgbd-s09",
+      "outcome": "placed",
+      "opening_s": 29.959,
+      "head_metrics": {
+        "carry": {
+          "raw_exposures": 39,
+          "depth_fitted_serial_count": 39,
+          "grasp_center_distance_mm_min_median_max": [
+            21.34,
+            21.91,
+            22.33
+          ]
+        },
+        "preinsert": {
+          "raw_exposures": 11,
+          "depth_fitted_serial_count": 0,
+          "grasp_center_distance_mm_min_median_max": null
+        },
+        "insert": {
+          "raw_exposures": 27,
+          "depth_fitted_serial_count": 0,
+          "grasp_center_distance_mm_min_median_max": null
+        }
+      },
+      "source_sha256": {
+        "work-order.json": "fedca3d05245268ef065abe7c06d5612e5e97999fddc7c421186cd41f2011d82",
+        "robot-calibration.xml": "571b8718cc93c073ffdf846a1aa06296eed457b7a60408006588dc6ba9183432",
+        "policy-head.mp4": "458f161de58a76caf0f2c2a9cf7f2e44a39fe5e27b93341e187ad3b82488d4ee",
+        "robot-bus.npz": "e8f177e1447ab2593cf5b19517076af84f22fbfc04ef0224c4a3459135422f18",
+        "trajectory.npz": "4eec8b65248c6bd416a1bf559fa4512f91ab3946c0a25d925fd0f000f8719d17",
+        "sensors/exposures.json": "e4ed94a0ba6bdc2f92f266a0b5b80cddddfd177597b3c61cb1c2dfc15742ebf0",
+        "onboard-score.json": "7687bdc9d86216b77d89871e96a8069882e7e651cc25bf6e815ac8a1d78c61f3"
+      },
+      "selected_preinsert_reads": [],
+      "latest_optical_seat_decision_before_open": "unknown"
+    },
+    {
+      "run": "station-a6e289efb6514341b0db9bbeb37103c5",
+      "outcome": "dropped after opening",
+      "opening_s": 35.4,
+      "head_metrics": {
+        "carry": {
+          "raw_exposures": 79,
+          "depth_fitted_serial_count": 79,
+          "grasp_center_distance_mm_min_median_max": [
+            20.17,
+            20.68,
+            21.36
+          ]
+        },
+        "preinsert": {
+          "raw_exposures": 11,
+          "depth_fitted_serial_count": 6,
+          "grasp_center_distance_mm_min_median_max": [
+            21.13,
+            21.45,
+            22.19
+          ]
+        },
+        "insert": {
+          "raw_exposures": 29,
+          "depth_fitted_serial_count": 15,
+          "grasp_center_distance_mm_min_median_max": [
+            19.2,
+            20.27,
+            21.06
+          ]
+        }
+      },
+      "source_sha256": {
+        "work-order.json": "cc04b5b7cc7d0056e1fd972948d448a319d339b501fe15777c2e4c186316a5f8",
+        "robot-calibration.xml": "6d3df35d902d3d99d4b448d905797ea0b94795c323a594042a4b25ee3ba21c38",
+        "policy-head.mp4": "aa7f09b023a3a7cdd03f9e4bc3d0ab635dc78a9a0db100ea26b0f01d4ee3be8f",
+        "robot-bus.npz": "3f3e3f92b94e7318c284ec34b83a11deac88a9224073d2292cda3e97765797be",
+        "trajectory.npz": "59717d9a75c976581792f071281cc911d91df51fa2c2678ce5427c1741b65761",
+        "sensors/exposures.json": "f384e8cf3f7122b68c3d886c8c7a4cb869f2776329a25aa3327a9210939327e2",
+        "onboard-score.json": "f7efe021f7eaaf68ed15b21000666018e2396d7faa0dfb7c9723afb46d2f19a7"
+      },
+      "selected_preinsert_reads": [
+        {
+          "sim_s": 30.458523,
+          "frame": "head-00224.png",
+          "distance_mm": 21.29,
+          "tilt_deg": 1.91
+        },
+        {
+          "sim_s": 30.598513,
+          "frame": "head-00225.png",
+          "distance_mm": 21.13,
+          "tilt_deg": 1.79
+        }
+      ],
+      "latest_optical_seat_decision_before_open": "off_center"
+    }
+  ]
+}

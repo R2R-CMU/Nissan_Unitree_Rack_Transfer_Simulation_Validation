@@ -1,0 +1,62 @@
+{
+  "seed": 3,
+  "orders_completed": 0,
+  "condition": "Rate- and acceleration-limited IK through both pickup and destination insertion. Identical physical scene to preceding continuous-withdrawal-v4-door-seed3-1. The destination phases were not reached in this run.",
+  "terminal_phase": "dropped",
+  "exit_all_pads_contact_frames": 165,
+  "exit_total_frames": 165,
+  "exit_maximum_measured_wrist_relative_rotation_deg": 6.55,
+  "loaded_transport_m": 0.8792536158641888,
+  "solved_force_peaks_250hz": {
+    "every_physics_step": true,
+    "samples": 4895,
+    "timestep_s": 0.004,
+    "channels": {
+      "right_hand_to_part": {
+        "time_s": 11.743878364562988,
+        "normal_n": 95.08671569824219,
+        "position_world_m": [
+          0.4177623689174652,
+          -0.33981195092201233,
+          0.9041345119476318
+        ],
+        "geom_indices": [
+          134,
+          833
+        ],
+        "geom_names": [
+          "pad_middle",
+          "part_07_neck"
+        ],
+        "body_names": [
+          "right_hand_middle_1_link",
+          "part_07"
+        ]
+      },
+      "part_to_fixture": {
+        "time_s": 17.49546241760254,
+        "normal_n": 93.88619995117188,
+        "position_world_m": [
+          0.3230365514755249,
+          0.4625299572944641,
+          0.9702076315879822
+        ],
+        "geom_indices": [
+          408,
+          836
+        ],
+        "geom_names": [
+          "source_cell10_divider-1",
+          "part_07_side_1"
+        ],
+        "body_names": [
+          "source_cart",
+          "part_07"
+        ]
+      }
+    }
+  },
+  "source_cart_hit": "True part to S10 divider impact during loaded transit before visual orientation or destination preinsertion. See loaded-swept-clearance.json for actual payload extent and pelvis location.",
+  "qualified": false,
+  "reproduction": "R2R_HIGH_TAGS=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 python -m sim_kitting.fullstack.source_withdrawal --through-insertion --out <fresh-run-directory>"
+}

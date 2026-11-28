@@ -1,0 +1,43 @@
+{
+  "camera": "dock_rgb",
+  "trial": "sonic-warp",
+  "method": "Decode AprilTag 36h11 corners independently in MuJoCo and Blender images from the same onboard camera at the same recorded pose.",
+  "captures": [
+    {
+      "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f",
+      "trajectory_sha256": "3a00628b776fb31756e734422e85337ce0463225358102da2f4024ff1aadc17d",
+      "simulation_time_s": 1.99998140335083,
+      "camera": "dock_rgb",
+      "view_size_px": [
+        960,
+        540
+      ],
+      "tag_ids": [
+        10,
+        11,
+        30
+      ],
+      "observed_corners": 12,
+      "max_corner_difference_px": 1.0,
+      "median_corner_difference_px": 1.0
+    },
+    {
+      "scene_sha256": "50cf5f922c95da5e9ae0636467f011162d73e4bd4e90c66450483dc26447251f",
+      "trajectory_sha256": "3a00628b776fb31756e734422e85337ce0463225358102da2f4024ff1aadc17d",
+      "simulation_time_s": 36.00347137451172,
+      "camera": "dock_rgb",
+      "view_size_px": [
+        960,
+        540
+      ],
+      "tag_ids": [
+        20,
+        21,
+        30
+      ],
+      "observed_corners": 12,
+      "max_corner_difference_px": 2.0,
+      "median_corner_difference_px": 1.0
+    }
+  ]
+}

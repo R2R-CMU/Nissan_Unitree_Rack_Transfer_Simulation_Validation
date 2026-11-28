@@ -1,0 +1,1970 @@
+[
+  {
+    "t": 33.72,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -39.0,
+      -40.0,
+      14.0
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 33.88,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -47.7,
+      -31.0,
+      38.2
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 34.04,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -42.6,
+      -31.6,
+      35.8
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 34.2,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -25.7,
+      -32.9,
+      27.4
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 34.36,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -22.6,
+      -24.6,
+      28.1
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 34.52,
+    "phase": "open",
+    "truth_minus_target_mm": [
+      -27.5,
+      -21.4,
+      34.4
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 34.68,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -26.6,
+      -20.1,
+      35.9
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -0.8,
+        -1.6,
+        2.2
+      ]
+    }
+  },
+  {
+    "t": 34.84,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -25.1,
+      -21.5,
+      36.6
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -0.1,
+        -1.4,
+        2.1
+      ]
+    }
+  },
+  {
+    "t": 35.0,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -22.8,
+      -23.9,
+      36.8
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  {
+    "t": 35.16,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -28.2,
+      -28.1,
+      36.6
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -0.3,
+        -1.9,
+        2.6
+      ]
+    }
+  },
+  {
+    "t": 35.32,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -25.4,
+      -35.0,
+      35.1
+    ],
+    "tag_fixes": [
+      339,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -1.1,
+        -2.2,
+        3.3
+      ]
+    }
+  },
+  {
+    "t": 35.48,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -19.2,
+      -38.7,
+      28.8
+    ],
+    "tag_fixes": [
+      339,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -0.7,
+        -0.7,
+        0.9
+      ]
+    }
+  },
+  {
+    "t": 35.64,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -14.4,
+      -40.9,
+      26.7
+    ],
+    "tag_fixes": [
+      339,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        1.6,
+        1.5,
+        -3.4
+      ],
+      "estimated_minus_target_mm": [
+        -12.8,
+        -39.4,
+        23.3
+      ],
+      "part_angle_error_deg": 1.4,
+      "decoded": [
+        [
+          441,
+          0.58
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.9,
+        -1.1,
+        1.1
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        1.7,
+        -0.9,
+        -2.3
+      ],
+      "estimated_minus_target_mm": [
+        -12.7,
+        -41.7,
+        24.4
+      ],
+      "part_angle_error_deg": 1.3,
+      "decoded": [
+        [
+          441,
+          0.58
+        ]
+      ]
+    }
+  },
+  {
+    "t": 35.8,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -10.6,
+      -42.8,
+      23.6
+    ],
+    "tag_fixes": [
+      339,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        1.8,
+        1.8,
+        -3.4
+      ],
+      "estimated_minus_target_mm": [
+        -8.8,
+        -41.0,
+        20.2
+      ],
+      "part_angle_error_deg": 1.1,
+      "decoded": [
+        [
+          441,
+          0.52
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -1.3,
+        -1.3,
+        1.1
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        1.7,
+        -1.2,
+        -2.3
+      ],
+      "estimated_minus_target_mm": [
+        -9.0,
+        -44.0,
+        21.3
+      ],
+      "part_angle_error_deg": 0.8,
+      "decoded": [
+        [
+          441,
+          0.52
+        ]
+      ]
+    }
+  },
+  {
+    "t": 35.96,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -14.3,
+      -40.4,
+      20.5
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        2.6,
+        2.4,
+        -4.7
+      ],
+      "estimated_minus_target_mm": [
+        -11.7,
+        -38.0,
+        15.8
+      ],
+      "part_angle_error_deg": 1.0,
+      "decoded": [
+        [
+          441,
+          0.44
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.7,
+        -1.6,
+        2.1
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        2.8,
+        -0.4,
+        -2.6
+      ],
+      "estimated_minus_target_mm": [
+        -11.5,
+        -40.9,
+        17.9
+      ],
+      "part_angle_error_deg": 0.9,
+      "decoded": [
+        [
+          441,
+          0.44
+        ]
+      ]
+    }
+  },
+  {
+    "t": 36.12,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -21.9,
+      -32.3,
+      9.6
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        0.1,
+        -1.7,
+        2.6
+      ]
+    }
+  },
+  {
+    "t": 36.28,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.7,
+      2.3
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -0.2,
+        0.3
+      ],
+      "estimated_minus_target_mm": [
+        -20.6,
+        -23.8,
+        2.6
+      ],
+      "part_angle_error_deg": 0.5,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -5.5,
+        -6.1,
+        7.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -11.4,
+        7.3
+      ],
+      "estimated_minus_target_mm": [
+        -20.6,
+        -35.0,
+        9.6
+      ],
+      "part_angle_error_deg": 1.6,
+      "decoded": []
+    }
+  },
+  {
+    "t": 36.44,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.7,
+      2.4
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.2,
+        -3.2,
+        5.5
+      ],
+      "estimated_minus_target_mm": [
+        -21.7,
+        -27.0,
+        7.9
+      ],
+      "part_angle_error_deg": 5.3,
+      "decoded": [
+        [
+          442,
+          0.77
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -2.2,
+        -6.4,
+        5.3
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -0.2,
+        -11.4,
+        10.8
+      ],
+      "estimated_minus_target_mm": [
+        -20.8,
+        -35.1,
+        13.2
+      ],
+      "part_angle_error_deg": 5.5,
+      "decoded": [
+        [
+          442,
+          0.77
+        ]
+      ]
+    }
+  },
+  {
+    "t": 36.6,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.6,
+      -23.8,
+      2.3
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.2,
+        -5.6,
+        7.8
+      ],
+      "estimated_minus_target_mm": [
+        -21.8,
+        -29.3,
+        10.1
+      ],
+      "part_angle_error_deg": 7.0,
+      "decoded": [
+        [
+          442,
+          0.89
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.2,
+        -7.5,
+        5.8
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        0.1,
+        -13.7,
+        13.6
+      ],
+      "estimated_minus_target_mm": [
+        -20.5,
+        -37.4,
+        16.0
+      ],
+      "part_angle_error_deg": 7.1,
+      "decoded": [
+        [
+          442,
+          0.89
+        ]
+      ]
+    }
+  },
+  {
+    "t": 36.76,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.8,
+      2.3
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.5,
+        -0.5,
+        0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.0,
+        -24.4,
+        2.4
+      ],
+      "part_angle_error_deg": 0.4,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        4.5,
+        -10.4,
+        8.5
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        2.9,
+        -10.1,
+        8.6
+      ],
+      "estimated_minus_target_mm": [
+        -17.7,
+        -33.9,
+        10.9
+      ],
+      "part_angle_error_deg": 0.6,
+      "decoded": []
+    }
+  },
+  {
+    "t": 36.92,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.8,
+      2.3
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        2.4,
+        2.9,
+        -0.2
+      ],
+      "estimated_minus_target_mm": [
+        -18.2,
+        -20.9,
+        2.1
+      ],
+      "part_angle_error_deg": 4.3,
+      "decoded": [
+        [
+          442,
+          0.54
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        1.7,
+        -10.7,
+        7.9
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        3.5,
+        -7.5,
+        7.7
+      ],
+      "estimated_minus_target_mm": [
+        -17.1,
+        -31.3,
+        10.0
+      ],
+      "part_angle_error_deg": 4.3,
+      "decoded": [
+        [
+          442,
+          0.54
+        ]
+      ]
+    }
+  },
+  {
+    "t": 37.08,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.9,
+      2.3
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -0.6,
+        -0.5,
+        3.1
+      ],
+      "estimated_minus_target_mm": [
+        -21.1,
+        -24.3,
+        5.4
+      ],
+      "part_angle_error_deg": 6.5,
+      "decoded": [
+        [
+          442,
+          0.7
+        ]
+      ]
+    }
+  },
+  {
+    "t": 37.24,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.9,
+      2.3
+    ],
+    "tag_fixes": [
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -0.2,
+        -1.1,
+        3.8
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -25.0,
+        6.0
+      ],
+      "part_angle_error_deg": 6.7,
+      "decoded": [
+        [
+          442,
+          0.67
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        6.7,
+        -14.6,
+        9.4
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        3.4,
+        -14.8,
+        13.1
+      ],
+      "estimated_minus_target_mm": [
+        -17.1,
+        -38.7,
+        15.4
+      ],
+      "part_angle_error_deg": 6.7,
+      "decoded": [
+        [
+          442,
+          0.67
+        ]
+      ]
+    }
+  },
+  {
+    "t": 37.4,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -23.9,
+      2.3
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.3,
+        -0.7,
+        0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.1,
+        -24.7,
+        2.3
+      ],
+      "part_angle_error_deg": 0.2,
+      "decoded": []
+    }
+  },
+  {
+    "t": 37.56,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -24.0,
+      2.3
+    ],
+    "tag_fixes": [
+      343,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -0.5,
+        -0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.6,
+        -24.5,
+        2.2
+      ],
+      "part_angle_error_deg": 0.2,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.8,
+        -0.6,
+        0.7
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -1.3,
+        0.6
+      ],
+      "estimated_minus_target_mm": [
+        -20.6,
+        -25.3,
+        2.9
+      ],
+      "part_angle_error_deg": 0.3,
+      "decoded": []
+    }
+  },
+  {
+    "t": 37.72,
+    "phase": "withdraw",
+    "truth_minus_target_mm": [
+      -20.5,
+      -24.0,
+      2.2
+    ],
+    "tag_fixes": [
+      343,
+      344
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        2.3,
+        9.9,
+        -5.1
+      ],
+      "estimated_minus_target_mm": [
+        -18.1,
+        -14.1,
+        -2.8
+      ],
+      "part_angle_error_deg": 3.0,
+      "decoded": [
+        [
+          442,
+          0.52
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.8,
+        -2.6,
+        2.6
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        2.2,
+        7.1,
+        -2.5
+      ],
+      "estimated_minus_target_mm": [
+        -18.2,
+        -16.9,
+        -0.2
+      ],
+      "part_angle_error_deg": 3.0,
+      "decoded": [
+        [
+          442,
+          0.52
+        ]
+      ]
+    }
+  },
+  {
+    "t": 37.88,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.4,
+      -24.1,
+      2.2
+    ],
+    "tag_fixes": [
+      343,
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.3,
+        -3.4,
+        6.1
+      ],
+      "estimated_minus_target_mm": [
+        -21.7,
+        -27.4,
+        8.3
+      ],
+      "part_angle_error_deg": 8.6,
+      "decoded": [
+        [
+          442,
+          0.79
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.7,
+        -0.5,
+        0.6
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.0,
+        -3.8,
+        6.6
+      ],
+      "estimated_minus_target_mm": [
+        -21.4,
+        -27.9,
+        8.9
+      ],
+      "part_angle_error_deg": 8.6,
+      "decoded": [
+        [
+          442,
+          0.79
+        ]
+      ]
+    }
+  },
+  {
+    "t": 38.04,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.4,
+      -24.1,
+      2.2
+    ],
+    "tag_fixes": [
+      342,
+      343,
+      339
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        0.5,
+        6.9,
+        -1.9
+      ],
+      "estimated_minus_target_mm": [
+        -20.0,
+        -17.1,
+        0.3
+      ],
+      "part_angle_error_deg": 4.4,
+      "decoded": [
+        [
+          442,
+          0.45
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.2,
+        -0.9,
+        0.8
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        0.4,
+        6.1,
+        -1.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.0,
+        -18.0,
+        1.1
+      ],
+      "part_angle_error_deg": 4.4,
+      "decoded": [
+        [
+          442,
+          0.45
+        ]
+      ]
+    }
+  },
+  {
+    "t": 38.2,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.4,
+      -24.1,
+      2.2
+    ],
+    "tag_fixes": [
+      342
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.3,
+        -0.4,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -24.6,
+        2.2
+      ],
+      "part_angle_error_deg": 0.6,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -26.3,
+        -15.9,
+        21.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -7.1,
+        -17.4,
+        21.1
+      ],
+      "estimated_minus_target_mm": [
+        -27.5,
+        -41.5,
+        23.3
+      ],
+      "part_angle_error_deg": 1.8,
+      "decoded": []
+    }
+  },
+  {
+    "t": 38.36,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.4,
+      -24.2,
+      2.2
+    ],
+    "tag_fixes": [
+      342,
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.4,
+        -0.5,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -24.6,
+        2.2
+      ],
+      "part_angle_error_deg": 0.0,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.7,
+        -0.9,
+        1.1
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.7,
+        -1.4,
+        1.2
+      ],
+      "estimated_minus_target_mm": [
+        -21.1,
+        -25.6,
+        3.4
+      ],
+      "part_angle_error_deg": 0.1,
+      "decoded": []
+    }
+  },
+  {
+    "t": 38.52,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.4,
+      -24.2,
+      2.2
+    ],
+    "tag_fixes": [
+      343,
+      342
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.0,
+        -0.0,
+        0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.3,
+        -24.2,
+        2.3
+      ],
+      "part_angle_error_deg": 0.6,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -2.8,
+        -5.3,
+        5.4
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.5,
+        -5.5,
+        5.5
+      ],
+      "estimated_minus_target_mm": [
+        -21.9,
+        -29.7,
+        7.7
+      ],
+      "part_angle_error_deg": 0.5,
+      "decoded": []
+    }
+  },
+  {
+    "t": 38.68,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.2,
+      2.2
+    ],
+    "tag_fixes": [
+      343,
+      342
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.6,
+        -7.2,
+        6.9
+      ],
+      "estimated_minus_target_mm": [
+        -21.9,
+        -31.4,
+        9.0
+      ],
+      "part_angle_error_deg": 6.2,
+      "decoded": [
+        [
+          442,
+          0.41
+        ]
+      ]
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -0.9,
+        -0.4,
+        0.5
+      ],
+      "method": "printed serial",
+      "part_pose_error_mm": [
+        -1.9,
+        -7.7,
+        7.4
+      ],
+      "estimated_minus_target_mm": [
+        -22.2,
+        -31.9,
+        9.6
+      ],
+      "part_angle_error_deg": 6.1,
+      "decoded": [
+        [
+          442,
+          0.41
+        ]
+      ]
+    }
+  },
+  {
+    "t": 38.84,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.3,
+      2.1
+    ],
+    "tag_fixes": [
+      342,
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -0.6,
+        -0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.4,
+        -24.9,
+        2.0
+      ],
+      "part_angle_error_deg": 0.7,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.7,
+        -2.4,
+        2.1
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.0,
+        -3.2,
+        2.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.4,
+        -27.4,
+        4.1
+      ],
+      "part_angle_error_deg": 0.8,
+      "decoded": []
+    }
+  },
+  {
+    "t": 39.0,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.3,
+      2.1
+    ],
+    "tag_fixes": [
+      342,
+      343,
+      341
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.1,
+        -0.0,
+        -0.5
+      ],
+      "estimated_minus_target_mm": [
+        -21.4,
+        -24.3,
+        1.6
+      ],
+      "part_angle_error_deg": 0.5,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -1.9,
+        0.4,
+        -0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.3,
+        0.4,
+        -0.5
+      ],
+      "estimated_minus_target_mm": [
+        -21.6,
+        -23.9,
+        1.6
+      ],
+      "part_angle_error_deg": 0.4,
+      "decoded": []
+    }
+  },
+  {
+    "t": 39.16,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.3,
+      2.1
+    ],
+    "tag_fixes": [
+      343,
+      342
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.5,
+        -0.5,
+        -0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.8,
+        -24.9,
+        2.1
+      ],
+      "part_angle_error_deg": 0.3,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.8,
+        -1.7,
+        1.7
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.4,
+        -2.2,
+        1.7
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -26.5,
+        3.8
+      ],
+      "part_angle_error_deg": 0.5,
+      "decoded": []
+    }
+  },
+  {
+    "t": 39.32,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.4,
+      2.1
+    ],
+    "tag_fixes": [
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        1.0,
+        -0.8,
+        0.1
+      ],
+      "estimated_minus_target_mm": [
+        -19.2,
+        -25.1,
+        2.2
+      ],
+      "part_angle_error_deg": 0.7,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -32.6,
+        -26.9,
+        23.5
+      ]
+    }
+  },
+  {
+    "t": 39.48,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.3,
+      -24.4,
+      2.1
+    ],
+    "tag_fixes": [
+      197,
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.2,
+        -0.6,
+        0.2
+      ],
+      "estimated_minus_target_mm": [
+        -20.0,
+        -25.0,
+        2.3
+      ],
+      "part_angle_error_deg": 0.4,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -3.9,
+        1.9,
+        0.6
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.2,
+        1.0,
+        0.8
+      ],
+      "estimated_minus_target_mm": [
+        -20.1,
+        -23.4,
+        2.9
+      ],
+      "part_angle_error_deg": 0.3,
+      "decoded": []
+    }
+  },
+  {
+    "t": 39.64,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.2,
+      -24.4,
+      2.1
+    ],
+    "tag_fixes": [
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.5,
+        -1.0,
+        -0.7
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -25.5,
+        1.4
+      ],
+      "part_angle_error_deg": 0.3,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": false,
+      "cam_world_error_mm": [
+        -11.1,
+        -67.0,
+        53.8
+      ]
+    }
+  },
+  {
+    "t": 39.8,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.2,
+      -24.5,
+      2.1
+    ],
+    "tag_fixes": [
+      197,
+      343
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.0,
+        -0.3,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -21.2,
+        -24.7,
+        2.1
+      ],
+      "part_angle_error_deg": 0.4,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        -4.1,
+        0.4,
+        2.3
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.4,
+        0.2,
+        2.4
+      ],
+      "estimated_minus_target_mm": [
+        -21.6,
+        -24.3,
+        4.4
+      ],
+      "part_angle_error_deg": 0.2,
+      "decoded": []
+    }
+  },
+  {
+    "t": 39.96,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.2,
+      -24.5,
+      2.1
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -1.2,
+        -0.7,
+        -0.2
+      ],
+      "estimated_minus_target_mm": [
+        -21.4,
+        -25.2,
+        1.9
+      ],
+      "part_angle_error_deg": 1.2,
+      "decoded": []
+    }
+  },
+  {
+    "t": 40.12,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.2,
+      -24.5,
+      2.0
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.0,
+        -0.2,
+        -0.2
+      ],
+      "estimated_minus_target_mm": [
+        -20.2,
+        -24.7,
+        1.8
+      ],
+      "part_angle_error_deg": 0.2,
+      "decoded": []
+    }
+  },
+  {
+    "t": 40.28,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.2,
+      -24.6,
+      2.0
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        0.2,
+        -0.3,
+        -0.1
+      ],
+      "estimated_minus_target_mm": [
+        -20.0,
+        -24.9,
+        2.0
+      ],
+      "part_angle_error_deg": 0.8,
+      "decoded": []
+    }
+  },
+  {
+    "t": 40.44,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.1,
+      -24.6,
+      2.0
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.5,
+        -0.9,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.7,
+        -25.5,
+        2.0
+      ],
+      "part_angle_error_deg": 0.2,
+      "decoded": []
+    }
+  },
+  {
+    "t": 40.6,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.1,
+      -24.7,
+      2.0
+    ],
+    "tag_fixes": [
+      344
+    ],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.1,
+        -3.7,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.2,
+        -28.3,
+        2.0
+      ],
+      "part_angle_error_deg": 1.9,
+      "decoded": []
+    },
+    "observed_rack_pose": {
+      "valid": true,
+      "cam_world_error_mm": [
+        39.7,
+        -35.0,
+        31.2
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        15.4,
+        -39.8,
+        31.3
+      ],
+      "estimated_minus_target_mm": [
+        -4.8,
+        -64.5,
+        33.3
+      ],
+      "part_angle_error_deg": 2.8,
+      "decoded": []
+    }
+  },
+  {
+    "t": 40.76,
+    "phase": "verify_placement",
+    "truth_minus_target_mm": [
+      -20.1,
+      -24.7,
+      2.0
+    ],
+    "tag_fixes": [],
+    "known_camera_reference": {
+      "valid": true,
+      "cam_world_error_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "method": "coloured marks + depth",
+      "part_pose_error_mm": [
+        -0.3,
+        -0.9,
+        0.0
+      ],
+      "estimated_minus_target_mm": [
+        -20.4,
+        -25.6,
+        2.0
+      ],
+      "part_angle_error_deg": 0.7,
+      "decoded": []
+    }
+  }
+]

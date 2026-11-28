@@ -1,0 +1,47 @@
+{
+  "trajectory_sha256": "9719692e99dab161c1eb25612bfc69de807d64cd062b627459995840686dab9e",
+  "recorded_survey": {
+    "frames": 97,
+    "valid_fixes": 53,
+    "longest_loss_s": 5.88,
+    "p95_xy_error_mm": 15.3,
+    "frames_by_phase": {
+      "walk_to_source": 25,
+      "reach_pre": 10,
+      "enter": 22,
+      "reach": 11,
+      "close": 9,
+      "lift": 8,
+      "retry_open": 5,
+      "holding_for_operator": 7
+    },
+    "misses_by_phase": {
+      "walk_to_source": 1,
+      "enter": 3,
+      "reach": 11,
+      "close": 9,
+      "lift": 8,
+      "retry_open": 5,
+      "holding_for_operator": 7
+    }
+  },
+  "current_survey": {
+    "frames": 97,
+    "valid_fixes": 96,
+    "longest_loss_s": 0.14,
+    "p95_xy_error_mm": 7.5,
+    "frames_by_phase": {
+      "walk_to_source": 25,
+      "reach_pre": 10,
+      "enter": 22,
+      "reach": 11,
+      "close": 9,
+      "lift": 8,
+      "retry_open": 5,
+      "holding_for_operator": 7
+    },
+    "misses_by_phase": {
+      "holding_for_operator": 1
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "7-joint fitted three-finger posture, calibrated 38 mm flange",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "f7d310c783d09d4d83d3f6cb976ff9afa4fb7b991719e35a16c00f24bc099079"
+  }
+}

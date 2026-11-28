@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "ticks": 2198,
+  "checked_exposures": 386,
+  "max_command_delta": 0.0,
+  "terminal_phase": "placement_unverified_by_camera",
+  "seconds": 43.9432373046875,
+  "robot_bus_sha256": "04408c2ac82d3d86728b3229e9992f42fbac78f339004d163fff0774fa8d30af",
+  "replay_inputs": [
+    "robot calibration",
+    "work order",
+    "joint encoders",
+    "gyro",
+    "accelerometer",
+    "timestamped camera frames"
+  ],
+  "policy_class": "DoorInspectionPolicy",
+  "vision_class": "FlushSerialVision",
+  "replay_adapter_sha256": "8acba37600450b33df863838d71f302c6dde999973bab54f6e1c64df14d8c5d2"
+}

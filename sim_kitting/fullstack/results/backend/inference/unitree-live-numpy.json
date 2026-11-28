@@ -1,0 +1,18 @@
+{
+  "cpu": "Intel(R) Core(TM) i9-14900K",
+  "provider": "NumPy float32, CPU",
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "weights_sha256": "f052bb4bdea16506c3f9a02e17ec28b3a5eecf72cd9f75907bec586741f14eb0",
+  "model_bytes": 119465,
+  "n": 350,
+  "representative_inputs": 70,
+  "warmup": 20,
+  "p50_ms": 0.12896849999999999,
+  "p95_ms": 0.14052185,
+  "p99_ms": 0.14498321,
+  "max_ms": 1.159226,
+  "mean_ms": 0.1330101,
+  "max_abs_vs_reference": 0.0,
+  "notes": "Live G1 walking policy (Walk.__call__). Single CPU process, 1 BLAS thread. Hidden and cell states restored from capture outside timed sections. No simulator or renderer."
+}

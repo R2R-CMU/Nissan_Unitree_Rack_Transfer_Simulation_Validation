@@ -1,0 +1,105 @@
+{
+  "method": "Recorded MuJoCo-Warp qpos sampled at 50 Hz. Host mj_forward evaluates the relative pose between the right grasp centre and actual workpiece body. Named fingertip occupancy is reconstructed geometric contact (palm/knuckle contact and solved force are separate). Each phase drift is referenced to the first sample of that phase.",
+  "right_hand_to_workpiece": [
+    {
+      "phase": "close",
+      "first_s": 9.5,
+      "last_s": 10.74,
+      "maximum_translation_change_mm": 22.87,
+      "maximum_angle_change_deg": 5.53,
+      "with_all_three_pads": 9,
+      "with_thumb_and_opposing_pad": 13,
+      "frames": 63
+    },
+    {
+      "phase": "lift",
+      "first_s": 10.76,
+      "last_s": 11.74,
+      "maximum_translation_change_mm": 7.18,
+      "maximum_angle_change_deg": 10.88,
+      "with_all_three_pads": 50,
+      "with_thumb_and_opposing_pad": 50,
+      "frames": 50
+    },
+    {
+      "phase": "extract",
+      "first_s": 11.76,
+      "last_s": 15.04,
+      "maximum_translation_change_mm": 16.22,
+      "maximum_angle_change_deg": 9.49,
+      "with_all_three_pads": 161,
+      "with_thumb_and_opposing_pad": 163,
+      "frames": 165
+    },
+    {
+      "phase": "carry",
+      "first_s": 15.06,
+      "last_s": 39.221,
+      "maximum_translation_change_mm": 15.53,
+      "maximum_angle_change_deg": 7.4,
+      "with_all_three_pads": 1209,
+      "with_thumb_and_opposing_pad": 1209,
+      "frames": 1209
+    },
+    {
+      "phase": "orient_payload",
+      "first_s": 39.241,
+      "last_s": 45.144,
+      "maximum_translation_change_mm": 8.07,
+      "maximum_angle_change_deg": 28.61,
+      "with_all_three_pads": 22,
+      "with_thumb_and_opposing_pad": 296,
+      "frames": 296
+    },
+    {
+      "phase": "preinsert",
+      "first_s": 45.164,
+      "last_s": 46.804,
+      "maximum_translation_change_mm": 0.94,
+      "maximum_angle_change_deg": 1.67,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 83,
+      "frames": 83
+    },
+    {
+      "phase": "insert",
+      "first_s": 46.824,
+      "last_s": 50.466,
+      "maximum_translation_change_mm": 7.87,
+      "maximum_angle_change_deg": 17.54,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 183,
+      "frames": 183
+    },
+    {
+      "phase": "lower",
+      "first_s": 50.486,
+      "last_s": 51.466,
+      "maximum_translation_change_mm": 5.91,
+      "maximum_angle_change_deg": 11.26,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 50,
+      "frames": 50
+    },
+    {
+      "phase": "open",
+      "first_s": 51.486,
+      "last_s": 52.427,
+      "maximum_translation_change_mm": 30.04,
+      "maximum_angle_change_deg": 5.35,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 7,
+      "frames": 48
+    },
+    {
+      "phase": "withdraw",
+      "first_s": 52.447,
+      "last_s": 55.528,
+      "maximum_translation_change_mm": 279.88,
+      "maximum_angle_change_deg": 50.7,
+      "with_all_three_pads": 0,
+      "with_thumb_and_opposing_pad": 0,
+      "frames": 155
+    }
+  ]
+}

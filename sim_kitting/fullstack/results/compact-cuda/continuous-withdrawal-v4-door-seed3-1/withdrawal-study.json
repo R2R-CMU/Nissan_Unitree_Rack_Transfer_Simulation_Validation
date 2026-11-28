@@ -1,0 +1,241 @@
+{
+  "status": "Experimental. This is a failed placement, with a successful lift, withdrawal, carry and confirmed in-hand target orientation. Keep out of the station profile.",
+  "matched_input": "S07 to D07, seed 3, same fixed workpieces, rack and 3 mm thumb sleeve as measured-lift-v4-door-seed3-1; changed arm target-rate/acceleration continuity through extraction and carry, plus a read-only GPU force recorder. The part is a 99g geometric proxy with no scanned Nissan geometry or calibrated material.",
+  "scene_identical_to_preceding_run": true,
+  "batch_accepted": 0,
+  "verified_lift_m": 0.04235120535527659,
+  "loaded_horizontal_m": 2.106738133339188,
+  "source_phase_max_arm_joint_step_deg_first_100_ms": 3.58,
+  "time_s_of_arm_step": 11.7599,
+  "source_extraction_relative_rotation_deg": 5.07,
+  "preceding_source_extraction_relative_rotation_deg": 94.28,
+  "destination_wrist_observation_deg": 1.97,
+  "all_force_samples": 7110,
+  "per_phase_contact": [
+    {
+      "phase": "close",
+      "hand_part": {
+        "peak_n": 55.916,
+        "time_s": 10.66396,
+        "pair": [
+          "pad_middle",
+          "part_07_neck"
+        ],
+        "xyz_world_m": [
+          0.3864000141620636,
+          -0.32030001282691956,
+          0.8845000267028809
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 38.37,
+        "time_s": 10.39598,
+        "pair": [
+          "source_cell07_shelf",
+          "part_07_grasp_face"
+        ],
+        "xyz_world_m": [
+          0.335999995470047,
+          -0.33550000190734863,
+          0.8726999759674072
+        ]
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 3.772,
+        "time_s": 9.82,
+        "pair": [
+          "right_hand_index_0_link",
+          "part_07_grasp_face"
+        ]
+      }
+    },
+    {
+      "phase": "lift",
+      "hand_part": {
+        "peak_n": 43.793,
+        "time_s": 11.59589,
+        "pair": [
+          "right_hand_middle_0_link",
+          "part_07_return_0"
+        ],
+        "xyz_world_m": [
+          0.4075999855995178,
+          -0.32089999318122864,
+          0.89410001039505
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 37.203,
+        "time_s": 11.58789,
+        "pair": [
+          "source_cell07_shelf",
+          "part_07_side_0"
+        ],
+        "xyz_world_m": [
+          0.4165000021457672,
+          -0.3409999907016754,
+          0.8723000288009644
+        ]
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 1.182,
+        "time_s": 11.6,
+        "pair": [
+          "right_hand_middle_0_link",
+          "part_07_return_0"
+        ]
+      }
+    },
+    {
+      "phase": "extract",
+      "hand_part": {
+        "peak_n": 16.575,
+        "time_s": 12.25184,
+        "pair": [
+          "pad_thumb",
+          "part_07_grasp_face"
+        ],
+        "xyz_world_m": [
+          0.3434999883174896,
+          -0.31310001015663147,
+          0.9750000238418579
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 0.0,
+        "time_s": 11.74388,
+        "pair": [],
+        "xyz_world_m": null
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 0.789,
+        "time_s": 12.34,
+        "pair": [
+          "right_hand_middle_0_link",
+          "part_07_grasp_face"
+        ]
+      }
+    },
+    {
+      "phase": "carry",
+      "hand_part": {
+        "peak_n": 31.243,
+        "time_s": 17.20348,
+        "pair": [
+          "right_hand_middle_0_link",
+          "part_07_return_0"
+        ],
+        "xyz_world_m": [
+          0.18170000612735748,
+          0.07800000160932541,
+          0.9682000279426575
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 58.915,
+        "time_s": 17.20348,
+        "pair": [
+          "source_cell09_divider-1",
+          "part_07_rounded_bridge"
+        ],
+        "xyz_world_m": [
+          0.2919999957084656,
+          0.15240000188350677,
+          0.9778000116348267
+        ]
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 1.604,
+        "time_s": 17.239,
+        "pair": [
+          "right_hand_middle_0_link",
+          "part_07_return_0"
+        ]
+      }
+    },
+    {
+      "phase": "orient_payload",
+      "hand_part": {
+        "peak_n": 15.225,
+        "time_s": 26.44681,
+        "pair": [
+          "pad_thumb",
+          "part_07_grasp_face"
+        ],
+        "xyz_world_m": [
+          0.0681999996304512,
+          1.6950000524520874,
+          1.0618000030517578
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 0.0,
+        "time_s": 24.36296,
+        "pair": [],
+        "xyz_world_m": null
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 0.279,
+        "time_s": 27.239,
+        "pair": [
+          "pad_thumb",
+          "part_07_grasp_face"
+        ]
+      }
+    },
+    {
+      "phase": "preinsert",
+      "hand_part": {
+        "peak_n": 74.587,
+        "time_s": 27.93071,
+        "pair": [
+          "pad_index",
+          "part_07_grasp_face"
+        ],
+        "xyz_world_m": [
+          -0.03709999844431877,
+          1.7063000202178955,
+          0.9865000247955322
+        ]
+      },
+      "cart_or_floor_part": {
+        "peak_n": 0.0,
+        "time_s": 27.32275,
+        "pair": [],
+        "xyz_world_m": null
+      },
+      "largest_50hz_hand_penetration": {
+        "overlap_mm": 4.852,
+        "time_s": 27.939,
+        "pair": [
+          "right_hand_index_1_link",
+          "part_07_grasp_face"
+        ]
+      }
+    },
+    {
+      "phase": "holding_for_operator",
+      "hand_part": {
+        "peak_n": 0.0,
+        "time_s": 28.20269,
+        "pair": [],
+        "xyz_world_m": null
+      },
+      "cart_or_floor_part": {
+        "peak_n": 9.71,
+        "time_s": 28.28268,
+        "pair": [
+          "target_upright_0_0",
+          "part_07_bridge_corner_1"
+        ],
+        "xyz_world_m": [
+          0.4652999937534332,
+          1.952299952507019,
+          0.5511999726295471
+        ]
+      }
+    }
+  ],
+  "recording": "contact-trace.npz contains per-step maximum normal force, both geom indices, solving time and collision point for right hand/part (channel 0) and active part/fixture (channel 1). The contact trace GPU maximum equals the independent per-workpiece aggregate. Qpos-based finite shape overlaps and joint-step diagnostics use 50 Hz and can miss the substep maximum.",
+  "handoff_diagnosis": "No part/receiving-fixture reaction was recorded during preinsertion before grip loss. Geometric replay shows the shoulder yaw changing 32.07 and 39.29 degrees within two of the sampled 20 ms intervals. The finger/flange impulse peaked while that free-space branch was being commanded, motivating the separate continuous-insertion experiment."
+}

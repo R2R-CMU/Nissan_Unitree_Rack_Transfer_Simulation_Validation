@@ -1,0 +1,183 @@
+[
+  {
+    "source": 8,
+    "family": "lh_upper_b_pillar",
+    "seed": 1020416611,
+    "stop": "placed",
+    "dropped": false,
+    "required_help": false,
+    "accepted": true,
+    "lift_mm": 106.4
+  },
+  {
+    "source": 3,
+    "family": "upper_hatch_finisher",
+    "seed": 1059548187,
+    "stop": "load_observation_missing",
+    "dropped": true,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 64.8,
+    "end_contact": [],
+    "end_grip_distance_mm": 1200.4
+  },
+  {
+    "source": 12,
+    "family": "upper_hatch_finisher",
+    "seed": 1455995325,
+    "stop": "head_localization_lost",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 21.7
+  },
+  {
+    "source": 7,
+    "family": "back_door_finisher",
+    "seed": 1737542600,
+    "stop": "load_observation_missing",
+    "dropped": true,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 60.7,
+    "end_contact": [],
+    "end_grip_distance_mm": 1358.4
+  },
+  {
+    "source": 13,
+    "family": "back_door_finisher",
+    "seed": 1796533264,
+    "stop": "lift_unverified_by_camera",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 51.5
+  },
+  {
+    "source": 4,
+    "family": "back_door_finisher",
+    "seed": 2073922251,
+    "stop": "load_observation_missing",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 60.9,
+    "end_contact": [
+      "right_hand_index_1_link",
+      "right_hand_middle_0_link",
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "end_grip_distance_mm": 31.3
+  },
+  {
+    "source": 6,
+    "family": "upper_hatch_finisher",
+    "seed": 2429434180,
+    "stop": "placement_unverified_by_camera",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 203.5
+  },
+  {
+    "source": 1,
+    "family": "back_door_finisher",
+    "seed": 2483885053,
+    "stop": "load_observation_missing",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 63.5,
+    "end_contact": [
+      "right_hand_index_1_link",
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "end_grip_distance_mm": 22.9
+  },
+  {
+    "source": 5,
+    "family": "lh_upper_b_pillar",
+    "seed": 2625981690,
+    "stop": "load_observation_missing",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 48.8,
+    "end_contact": [
+      "right_hand_index_1_link",
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "end_grip_distance_mm": 35.4
+  },
+  {
+    "source": 9,
+    "family": "upper_hatch_finisher",
+    "seed": 3171226975,
+    "stop": "placement_unverified_by_camera",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 165.7
+  },
+  {
+    "source": 10,
+    "family": "back_door_finisher",
+    "seed": 3201078859,
+    "stop": "placement_unverified_by_camera",
+    "dropped": true,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 94.6
+  },
+  {
+    "source": 14,
+    "family": "lh_upper_b_pillar",
+    "seed": 3372551538,
+    "stop": "load_observation_missing",
+    "dropped": true,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 64.6,
+    "end_contact": [],
+    "end_grip_distance_mm": 769.0
+  },
+  {
+    "source": 15,
+    "family": "upper_hatch_finisher",
+    "seed": 3890115952,
+    "stop": "source_observation_missing",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 53.7
+  },
+  {
+    "source": 11,
+    "family": "lh_upper_b_pillar",
+    "seed": 416176220,
+    "stop": "no_pinch",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 16.4
+  },
+  {
+    "source": 2,
+    "family": "lh_upper_b_pillar",
+    "seed": 4187464910,
+    "stop": "load_observation_missing",
+    "dropped": false,
+    "required_help": true,
+    "accepted": false,
+    "lift_mm": 49.9,
+    "end_contact": [
+      "right_hand_index_1_link",
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "end_grip_distance_mm": 37.2
+  }
+]

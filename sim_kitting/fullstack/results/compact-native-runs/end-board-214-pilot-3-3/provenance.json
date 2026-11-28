@@ -1,0 +1,12 @@
+{
+  "physics": "native MuJoCo 3.3.7",
+  "gait": "Unitree recurrent leg controller",
+  "stocked_parts": 15,
+  "grip": "Fixed pilot receiver; wrist-guided flange grasp and seating, supplemental tag 214",
+  "april_tag_camera_rendered_stock": true,
+  "no_external_forces_or_pose_writes_after_start": true,
+  "file_sha256": {
+    "summary.json": "b6c7c138a288812c66b9b2db79a05ae74e0c6b99fc9e82a7d629b028fcb2d5c5"
+  },
+  "replay": "R2R_END_BOARD=1 python -m sim_kitting.fullstack.compact_trials --fixtures pilot --seat-feedback --grasp-feedback --seed 3 --count 3 --out /tmp/nissan-end-board"
+}

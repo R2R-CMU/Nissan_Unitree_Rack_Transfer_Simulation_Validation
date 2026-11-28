@@ -1,0 +1,57 @@
+{
+  "source": "Saved 50 Hz free-body and robot poses. Re-run existing optical held-part fit and frozen arm IK with normal position-anchored pose versus bounded free-space right-hand position. Neither moved a real simulated body here.",
+  "samples": [
+    {
+      "time_s": 71.43,
+      "observed": true,
+      "fixed_position_predicted_deg": 26.75,
+      "free_position_predicted_deg": 0.87,
+      "solver_result": {
+        "t": 71.427,
+        "event": "free_space_wrist_reach",
+        "original_predicted_error_deg": 26.75,
+        "revised_predicted_error_deg": 0.87,
+        "minimum_sampled_link_clearance_m": 0.028
+      }
+    },
+    {
+      "time_s": 74.346,
+      "observed": true,
+      "fixed_position_predicted_deg": 30.54,
+      "free_position_predicted_deg": 0.26,
+      "solver_result": {
+        "t": 74.346,
+        "event": "free_space_wrist_reach",
+        "original_predicted_error_deg": 30.54,
+        "revised_predicted_error_deg": 0.26,
+        "minimum_sampled_link_clearance_m": 0.028
+      }
+    },
+    {
+      "time_s": 77.304,
+      "observed": true,
+      "fixed_position_predicted_deg": 31.48,
+      "free_position_predicted_deg": 0.02,
+      "solver_result": {
+        "t": 77.304,
+        "event": "free_space_wrist_reach",
+        "original_predicted_error_deg": 31.48,
+        "revised_predicted_error_deg": 0.02,
+        "minimum_sampled_link_clearance_m": 0.028
+      }
+    },
+    {
+      "time_s": 80.262,
+      "observed": true,
+      "fixed_position_predicted_deg": 32.61,
+      "free_position_predicted_deg": 0.19,
+      "solver_result": {
+        "t": 80.262,
+        "event": "free_space_wrist_reach",
+        "original_predicted_error_deg": 32.61,
+        "revised_predicted_error_deg": 0.19,
+        "minimum_sampled_link_clearance_m": 0.028
+      }
+    }
+  ]
+}
