@@ -1,0 +1,81 @@
+{
+  "success": false,
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 41.1,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.27861103471476106,
+    2.010857629049727,
+    0.8964940968684079
+  ],
+  "error_m": 0.08520724205621266,
+  "part_rest_speed_m_s": 0.03819942336651004,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.727398053386474,
+  "foot_landings": [
+    54,
+    52
+  ],
+  "max_part_lift_m": 0.08609126285824054,
+  "max_loaded_y_distance_m": 2.0180234030085002,
+  "carry_observations_with_pad": 331,
+  "carry_observations": 331,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 12.0,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 13.46,
+      "phase": "reach"
+    },
+    {
+      "t": 15.12,
+      "phase": "close"
+    },
+    {
+      "t": 16.38,
+      "phase": "lift"
+    },
+    {
+      "t": 17.38,
+      "phase": "extract"
+    },
+    {
+      "t": 20.68,
+      "phase": "carry"
+    },
+    {
+      "t": 27.3,
+      "phase": "preinsert"
+    },
+    {
+      "t": 28.96,
+      "phase": "insert"
+    },
+    {
+      "t": 36.04,
+      "phase": "lower"
+    },
+    {
+      "t": 37.04,
+      "phase": "open"
+    },
+    {
+      "t": 38.0,
+      "phase": "withdraw"
+    },
+    {
+      "t": 41.1,
+      "phase": "finished"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "Unitree RL Gym G1 recurrent policy"
+}

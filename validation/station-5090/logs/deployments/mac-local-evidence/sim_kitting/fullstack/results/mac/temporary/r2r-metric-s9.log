@@ -1,0 +1,6 @@
+lift 10 [('baseline', 1, 1), ('depth_checked', 2, 2)]
+extract 33 [('baseline', 10, 10), ('depth_checked', 17, 17)]
+inspect_load 0 [('baseline', 0, 0), ('depth_checked', 0, 0)]
+carry 104 [('baseline', 1, 1), ('depth_checked', 48, 43)]
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

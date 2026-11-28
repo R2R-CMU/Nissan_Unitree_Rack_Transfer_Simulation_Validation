@@ -1,0 +1,43 @@
+/tmp/r2r-physical-warp.mapRyN
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: /tmp/r2r-physical-warp.mapRyN/venv
+Activate with: source /tmp/r2r-physical-warp.mapRyN/venv/bin/activate
+Using Python 3.12.3 environment at: /tmp/r2r-physical-warp.mapRyN/venv
+Resolved 19 packages in 526ms
+Downloading pillow (6.8MiB)
+Downloading onnxruntime (26.5MiB)
+Downloading numpy (15.0MiB)
+Downloading imageio-ffmpeg (64.8MiB)
+Downloading warp-lang (130.1MiB)
+Downloading mujoco (6.8MiB)
+Downloading mujoco-warp (1.9MiB)
+Downloading opencv-python-headless (60.8MiB)
+ Downloaded mujoco-warp
+ Downloaded pillow
+ Downloaded mujoco
+ Downloaded numpy
+ Downloaded onnxruntime
+ Downloaded opencv-python-headless
+ Downloaded imageio-ffmpeg
+ Downloaded warp-lang
+Prepared 12 packages in 9.00s
+Installed 19 packages in 91ms
+ + absl-py==2.5.1
+ + etils==1.15.0
+ + flatbuffers==25.12.19
+ + fsspec==2026.9.0
+ + glfw==2.11.0
+ + imageio-ffmpeg==0.8.2
+ + mujoco==3.5.0
+ + mujoco-warp==3.5.0
+ + numpy==2.5.5
+ + onnxruntime==1.32.0
+ + opencv-python-headless==5.1.0.95
+ + packaging==26.4
+ + pillow==13.0.0
+ + protobuf==7.36.2
+ + pyopengl==3.1.10
+ + pyyaml==6.0.4
+ + typing-extensions==4.16.0
+ + warp-lang==1.12.1
+ + zipp==4.1.2

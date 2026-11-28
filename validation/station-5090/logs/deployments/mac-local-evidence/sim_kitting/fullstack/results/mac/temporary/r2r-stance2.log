@@ -1,0 +1,236 @@
+0.0 walk_to_source [-0.25  -0.28   0.793] [0 0] set()
+0.5 walk_to_source [-0.228 -0.291  0.772] [1 2] set()
+1.0 walk_to_source [-0.221 -0.243  0.778] [2 2] set()
+1.5 walk_to_source [-0.215 -0.182  0.779] [2 3] set()
+2.0 walk_to_source [-0.205 -0.093  0.768] [3 4] set()
+2.5 walk_to_source [-0.202 -0.002  0.781] [4 4] set()
+3.0 walk_to_source [-0.196  0.047  0.775] [4 5] set()
+3.5 reach_pre [-0.197  0.105  0.777] [5 5] set()
+4.0 reach_pre [-0.198  0.124  0.778] [5 6] set()
+4.5 reach_pre [-0.192  0.129  0.773] [6 7] set()
+5.0 enter [-0.189  0.167  0.779] [7 7] set()
+5.5 enter [-0.179  0.15   0.779] [7 8] set()
+6.0 enter [-0.148  0.161  0.768] [8 9] set()
+6.5 enter [-0.098  0.177  0.776] [9 9] set()
+7.0 enter [-0.042  0.151  0.774] [ 9 10] set()
+7.5 enter [-0.008  0.174  0.774] [10 10] set()
+8.0 reach [0.019 0.168 0.777] [10 11] set()
+/tmp/r2r_stance_two.py:38: RuntimeWarning: divide by zero encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+/tmp/r2r_stance_two.py:38: RuntimeWarning: overflow encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+/tmp/r2r_stance_two.py:38: RuntimeWarning: invalid value encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+S [ 0.011 -0.011] [312.1  28.5] 22.79585509817754
+8.5 reach [0.01  0.2   0.756] [11 11] set()
+9.0 reach [0.002 0.195 0.755] [11 11] set()
+S [0.003 0.01 ] [185.  152.2] 18.364224577831322
+9.5 reach [0.001 0.192 0.755] [11 11] set()
+10.0 close [0.002 0.189 0.755] [11 11] {'thumb', 'middle'}
+S [0.003 0.006] [173.1 164. ] 17.808916382689056
+10.5 close [0.002 0.185 0.756] [11 11] {'index', 'thumb'}
+11.0 lift [-0.001  0.182  0.756] [11 11] {'index', 'thumb', 'middle'}
+S [ 0.002 -0.   ] [165.1 172. ] 17.225801238093464
+11.5 lift [-0.003  0.186  0.756] [11 11] {'index', 'thumb', 'middle'}
+12.0 extract [-0.001  0.213  0.763] [12 11] {'index', 'thumb', 'middle'}
+12.5 extract [0.02  0.16  0.768] [12 12] {'index', 'thumb', 'middle'}
+13.0 extract [0.006 0.159 0.78 ] [13 12] {'index', 'thumb', 'middle'}
+13.5 extract [-0.049  0.139  0.779] [13 13] {'index', 'thumb', 'middle'}
+14.0 extract [-0.114  0.143  0.772] [14 14] {'index', 'thumb', 'middle'}
+14.5 extract [-0.179  0.14   0.781] [15 14] {'index', 'thumb', 'middle'}
+15.0 extract [-0.208  0.114  0.778] [15 15] {'index', 'thumb', 'middle'}
+15.5 carry [-0.232  0.18   0.777] [16 15] {'index', 'thumb', 'middle'}
+16.0 carry [-0.265  0.261  0.78 ] [17 16] {'index', 'thumb', 'middle'}
+16.5 carry [-0.274  0.332  0.77 ] [17 17] {'index', 'thumb', 'middle'}
+17.0 carry [-0.284  0.431  0.781] [18 17] {'index', 'thumb', 'middle'}
+17.5 carry [-0.288  0.493  0.78 ] [18 18] {'index', 'thumb', 'middle'}
+18.0 carry [-0.289  0.583  0.768] [19 19] {'index', 'thumb', 'middle'}
+18.5 carry [-0.295  0.674  0.782] [20 19] {'index', 'thumb', 'middle'}
+19.0 carry [-0.292  0.736  0.776] [20 20] {'index', 'thumb', 'middle'}
+19.5 carry [-0.294  0.838  0.776] [21 20] {'index', 'thumb', 'middle'}
+20.0 carry [-0.294  0.911  0.781] [21 21] {'index', 'thumb', 'middle'}
+20.5 carry [-0.29   0.985  0.77 ] [22 22] {'index', 'thumb', 'middle'}
+21.0 carry [-0.291  1.086  0.781] [23 22] {'index', 'thumb', 'middle'}
+21.5 carry [-0.28   1.146  0.779] [23 23] {'index', 'thumb', 'middle'}
+22.0 carry [-0.275  1.235  0.767] [24 24] {'index', 'thumb', 'middle'}
+22.5 carry [-0.277  1.326  0.782] [25 24] {'index', 'thumb', 'middle'}
+23.0 carry [-0.272  1.387  0.776] [25 25] {'index', 'thumb', 'middle'}
+23.5 carry [-0.275  1.488  0.775] [26 25] {'index', 'thumb', 'middle'}
+24.0 carry [-0.281  1.563  0.781] [26 26] {'index', 'thumb', 'middle'}
+24.5 carry [-0.281  1.638  0.77 ] [27 27] {'index', 'thumb', 'middle'}
+25.0 carry [-0.285  1.739  0.781] [28 27] {'index', 'thumb', 'middle'}
+25.5 carry [-0.282  1.8    0.78 ] [28 28] {'index', 'thumb', 'middle'}
+26.0 carry [-0.282  1.889  0.768] [29 29] {'index', 'thumb', 'middle'}
+26.5 carry [-0.285  1.98   0.781] [30 29] {'index', 'thumb', 'middle'}
+27.0 carry [-0.283  2.036  0.776] [30 30] {'index', 'thumb', 'middle'}
+27.5 carry [-0.285  2.105  0.777] [31 30] {'index', 'thumb', 'middle'}
+28.0 carry [-0.28   2.128  0.78 ] [31 31] {'index', 'thumb', 'middle'}
+28.5 preinsert [-0.28   2.14   0.773] [32 32] {'index', 'thumb', 'middle'}
+29.0 preinsert [-0.275  2.163  0.78 ] [33 32] {'index', 'thumb', 'middle'}
+29.5 preinsert [-0.257  2.153  0.779] [33 33] {'index', 'thumb', 'middle'}
+30.0 insert [-0.26   2.165  0.768] [34 34] {'index', 'thumb', 'middle'}
+30.5 insert [-0.249  2.181  0.778] [35 34] {'index', 'thumb', 'middle'}
+31.0 insert [-0.217  2.159  0.778] [35 35] {'index', 'thumb', 'middle'}
+31.5 insert [-0.172  2.182  0.773] [36 35] {'index', 'thumb', 'middle'}
+32.0 insert [-0.108  2.177  0.779] [36 36] {'index', 'thumb', 'middle'}
+32.5 insert [-0.05   2.162  0.77 ] [37 37] {'index', 'thumb', 'middle'}
+33.0 insert [-0.005  2.187  0.776] [38 37] {'index', 'thumb', 'middle'}
+33.5 lower [0.03  2.162 0.78 ] [38 38] {'index', 'thumb', 'middle'}
+S [0.014 0.006] [243.6  91.4] 24.096546879559046
+34.0 lower [0.019 2.21  0.759] [39 38] {'index', 'thumb', 'middle'}
+34.5 open [0.007 2.211 0.755] [39 38] {'index', 'thumb', 'middle'}
+S [-0.001  0.007] [180.2 156.9] 17.836062158483752
+35.0 open [0.006 2.205 0.756] [39 38] set()
+35.5 withdraw [0.019 2.168 0.769] [39 38] set()
+36.0 withdraw [0.045 2.133 0.785] [39 39] set()
+36.5 withdraw [0.015 2.144 0.774] [40 40] set()
+37.0 withdraw [-0.042  2.177  0.781] [41 40] set()
+37.5 withdraw [-0.109  2.155  0.782] [41 41] set()
+38.0 withdraw [-0.172  2.157  0.77 ] [42 42] set()
+{
+  "success": true,
+  "clean_success": true,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_wrist_yaw_link",
+      "target_roof"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "target_roof",
+      "phase": "lower",
+      "t": 33.38,
+      "force_n": 6.835869094195033
+    }
+  ],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 38.38,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.37995871635574613,
+    2.024175995379806,
+    0.9199711319617255
+  ],
+  "error_m": 0.02039093252759483,
+  "part_rest_speed_m_s": 2.2138978115937078e-14,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7551439059521411,
+  "foot_landings": [
+    42,
+    42
+  ],
+  "max_part_lift_m": 0.07027405449109259,
+  "max_loaded_y_distance_m": 2.0072617331939324,
+  "carry_observations_with_pad": 647,
+  "carry_observations": 647,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 3.38,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter"
+    },
+    {
+      "t": 7.84,
+      "phase": "reach"
+    },
+    {
+      "t": 9.5,
+      "phase": "close"
+    },
+    {
+      "t": 10.76,
+      "phase": "lift"
+    },
+    {
+      "t": 11.76,
+      "phase": "extract"
+    },
+    {
+      "t": 15.06,
+      "phase": "carry"
+    },
+    {
+      "t": 28.0,
+      "phase": "preinsert"
+    },
+    {
+      "t": 29.66,
+      "phase": "insert"
+    },
+    {
+      "t": 33.32,
+      "phase": "lower"
+    },
+    {
+      "t": 34.32,
+      "phase": "open"
+    },
+    {
+      "t": 35.28,
+      "phase": "withdraw"
+    },
+    {
+      "t": 38.38,
+      "phase": "finished"
+    }
+  ],
+  "backend": "function",
+  "gait": "Unitree RL Gym G1 recurrent policy",
+  "loaded_foot_landings": [
+    16,
+    16
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 61,
+    "source_exit_s": 13.760000000001265,
+    "max_center_rise_before_exit_mm": 46.40933620914245,
+    "source_min_edge_clearance_mm": 12.19871242466153,
+    "target_cross_samples": 79,
+    "target_entry_s": 32.51999999999378,
+    "target_min_edge_clearance_mm": 26.870423327846837,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 77.42821114394975,
+        "right": 87.78345275066091,
+        "lip": 12.19871242466153,
+        "roof": 24.536223562130253
+      },
+      "target": {
+        "left": 88.77460490353228,
+        "right": 84.15827655225038,
+        "lip": 26.870423327846837,
+        "roof": 36.45600463275045
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [],
+    "release": {
+      "sim_s": 34.31999999999598,
+      "fully_inside": true,
+      "front_depth_mm": 65.78051368246895
+    },
+    "cleared_both_openings": true
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 267,
+    "camera_frames": 275,
+    "lateral_pose_p95_m": 0.014326358830903309
+  }
+}

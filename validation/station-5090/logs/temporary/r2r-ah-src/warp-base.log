@@ -70,3 +70,4 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 70.18 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 10.61 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 3.03 ms  (cached)
+{'backend': 'MuJoCo Warp', 'run': 'wrist-paired-ab-4187464910-head-wrist-rgbd-s02', 'servo': False, 'preinsert_start_s': 37.180503845214844, 'end_s': 51.82642364501953, 'decision': 'head_localization_lost', 'final_position_mm': 8530.756388890408, 'final_rotation_deg': 88.33154285990796}

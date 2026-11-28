@@ -1,0 +1,12 @@
+0.000s order 1 walk_to_source base [-0.25 -0.28  0.79]
+7.240s order 1 reach_pre base [-0.22  0.11  0.77]
+8.700s order 1 enter base [-0.13  0.04  0.78]
+11.700s order 1 reach base [-0.02  0.11  0.77]
+13.360s order 1 close base [0.09 0.17 0.78]
+14.620s order 1 lift base [0.07 0.12 0.78]
+15.620s order 1 extract base [0.1  0.15 0.78]
+18.920s order 1 carry base [0.09 0.16 0.78]
+19.980s order 1 carry base [-0.01  0.18  0.76]
+28.280s order 1 hold_for_localization base [-0.05 -0.15  0.74]
+29.260s order 1 localization_lost base [-0.05 -0.09  0.78]
+{"success": false, "status": "operator_required", "controller": {"gait": "sonic-payload", "sonic_model_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f", "sonic_planner_calls": 68, "sonic_tracker_calls": 1464, "navigation": "body camera AprilTags and foot odometry", "two_height_markers": true, "arm_body_contact_enabled": true, "grip_fixture": "plain", "sonic_carrying_mode_updates": 464, "sonic_stationary_turn_updates": 4}, "wall_seconds": 22.048}

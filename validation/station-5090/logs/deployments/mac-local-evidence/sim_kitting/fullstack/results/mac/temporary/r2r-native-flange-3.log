@@ -1,0 +1,15 @@
+WARN `--no-project` was provided, but no project was found
+3 flange-dock 0.02 walk_to_source
+3 flange-dock 3.34 reach_pre
+3 flange-dock 4.8 enter
+3 flange-dock 7.8 reach
+3 flange-dock 8.0 tick
+3 flange-dock 9.46 close
+3 flange-dock 10.72 lift
+3 flange-dock 11.72 extract
+3 flange-dock 15.02 carry
+3 flange-dock 16.0 tick
+3 flange-dock 23.24 hold_for_localization
+3 flange-dock 24.0 tick
+3 flange-dock 24.22 localization_lost
+RESULT 3 flange-dock False operator_required localization_lost 24.22

@@ -1,0 +1,57 @@
+         2935045 function calls in 10.824 seconds
+
+   Ordered by: internal time
+   List reduced from 313 to 48 due to restriction <48>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      252    4.381    0.017    4.381    0.017 {built-in method mujoco._render.mjr_render}
+    17620    4.163    0.000    4.163    0.000 {built-in method mujoco._functions.mj_step}
+      252    0.694    0.003    0.694    0.003 {built-in method mujoco._render.mjr_readPixels}
+      252    0.150    0.001    0.150    0.001 {method 'detectMarkers' of 'cv2.aruco.ArucoDetector' objects}
+    17620    0.126    0.000    0.229    0.000 batch_physics.py:221(_sample_stock_contacts)
+     1763    0.122    0.000   10.765    0.006 physics.py:551(step)
+    74189    0.107    0.000    0.107    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     1661    0.075    0.000    0.381    0.000 kitting_sim.py:307(_ik)
+      262    0.068    0.000    0.069    0.000 physics_recovery.py:30(_touch)
+    12038    0.052    0.000    0.072    0.000 _index_tricks_impl.py:346(__getitem__)
+     9758    0.051    0.000    0.051    0.000 {built-in method mujoco._functions.mj_kinematics}
+     8061    0.039    0.000    0.113    0.000 numeric.py:1522(cross)
+    46051    0.038    0.000    0.064    0.000 _linalg.py:2575(norm)
+       14    0.035    0.003    0.035    0.003 {built-in method mujoco._functions.mj_multiRay}
+     1763    0.030    0.000    0.052    0.000 physics.py:528(_contacts)
+    44173    0.027    0.000    0.027    0.000 _methods.py:99(_clip)
+     1763    0.025    0.000   10.824    0.006 batch_physics.py:302(step)
+     1763    0.024    0.000    6.014    0.003 physics.py:369(_policy)
+    24183    0.022    0.000    0.065    0.000 numeric.py:1448(moveaxis)
+    48366    0.022    0.000    0.033    0.000 numeric.py:1386(normalize_axis_tuple)
+     6510    0.020    0.000    0.043    0.000 _linalg.py:320(solve)
+    99995    0.020    0.000    0.020    0.000 {built-in method numpy.array}
+     1763    0.019    0.000    5.396    0.003 compact_navigation.py:58(command)
+     1763    0.017    0.000    0.104    0.000 physics.py:348(_leg)
+    44173    0.016    0.000    0.062    0.000 fromnumeric.py:2241(clip)
+     1763    0.016    0.000    5.311    0.003 navigation.py:247(observe)
+     1763    0.016    0.000    0.063    0.000 aisle.py:28(__call__)
+     7651    0.014    0.000    0.014    0.000 {built-in method mujoco._functions.mj_geomDistance}
+    60062    0.013    0.000    0.054    0.000 fromnumeric.py:51(_wrapfunc)
+     1652    0.013    0.000    0.050    0.000 batch_physics.py:184(score)
+      252    0.011    0.000    5.089    0.020 renderer.py:129(render)
+     7054    0.011    0.000    0.011    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+      252    0.011    0.000    0.182    0.001 navigation.py:156(detect_pose)
+    44367    0.011    0.000    0.011    0.000 {method 'dot' of 'numpy.ndarray' objects}
+    22115    0.010    0.000    0.015    0.000 compact_navigation.py:19(_clear)
+     8061    0.010    0.000    0.010    0.000 {built-in method mujoco._functions.mj_comPos}
+     4767    0.008    0.000    0.015    0.000 compact_cell.py:28(local)
+     5289    0.008    0.000    0.016    0.000 aisle.py:38(sigmoid)
+     1763    0.007    0.000    0.015    0.000 physics.py:271(_read_navigation_pose)
+      245    0.007    0.000    0.010    0.000 _linalg.py:2394(lstsq)
+     1762    0.007    0.000    0.052    0.000 passage.py:116(sample)
+   123686    0.007    0.000    0.007    0.000 {built-in method builtins.max}
+     2833    0.007    0.000    0.038    0.000 passage.py:96(bounds)
+     1763    0.007    0.000    0.014    0.000 _shape_base_impl.py:742(array_split)
+     6510    0.007    0.000    0.007    0.000 {built-in method mujoco._functions.mj_jacSite}
+     6510    0.007    0.000    0.013    0.000 shape_base.py:220(vstack)
+   198417    0.006    0.000    0.006    0.000 {built-in method builtins.len}
+    15389    0.006    0.000    0.016    0.000 kitting_sim.py:38(rz)
+
+
+sim_s 35.2399999999971

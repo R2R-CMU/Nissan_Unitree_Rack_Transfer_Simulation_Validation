@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Snapshot and publish the team's 5090 validation evidence without interrupting the station.
 
-Run on R2R-5090. Commands: collect SNAPSHOT, publish SNAPSHOT, restore MANIFEST PATH DEST.
-Only publish talks to GitHub. It verifies the named account and remote repository.
+Run "sync --workers 4" on R2R-5090 to publish incremental snapshots.
+Use "locate MANIFEST PATH" to find a release asset, then
+"restore MANIFEST PATH ASSET_DIRECTORY DESTINATION" to verify and unpack one file.
+Publication commands check the GitHub account and target repository.
 """
 from __future__ import annotations
 
@@ -36,11 +38,11 @@ CACHE = Path.home()/".local/share/r2r-validation-archives"
 CHECKOUT = Path.home()/".local/share/r2r-validation-publication"
 STATE = Path.home()/".local/state/r2r-kitting"
 CHUNK = 128 * 1024**2
-TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".html",".css",".sh",".py",".service"}
+TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".cjs",".html",".css",".sh",".command",".py",".service",".sha256",".patch"}
 IMAGE = {".png",".jpg",".jpeg",".webp"}
 SIGNALS = {".npy",".npz"}
 DB = {".db",".sqlite",".sqlite3"}
-SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models","__MACOSX","dist"}
+SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models",".sonic-models","__MACOSX","dist"}
 TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:integrated|notch|rails)-d03-[0-9]+(?:\.json)?$)")
 EXPERIMENT_DIR = re.compile(r"history-station|top-view|repeat-latest|release-read|physical-warp|^r2r-(?:ab-src|ah-src|top-stance-test|d03-clip|assisted-upper-experiment-v[0-9]+)$|^top-(?:integrated|notch|rails)-d03-[0-9]+$")
 EXPERIMENT_MARKERS = {"onboard-score.json","paired-outcomes.json","full-source.log","run-comparison.json","trajectory.npz","robot-bus.npz"}
@@ -142,7 +144,8 @@ def category(p,rel,tree=True):
     name=p.name.lower();suffix=p.suffix.lower()
     if name.startswith("r2r-validation-collector") or name.startswith("r2r-validation-publisher"):return None
     if name.startswith("license") or name.endswith("-license") or name=="notice":return "license"
-    if name in {"stop","watch-grip","watch-robot","watch-source","watch-eye","watch-destination","watch-wide"}:return "control-marker"
+    if name in {"stop","live.stop","watch-grip","watch-robot","watch-source","watch-eye","watch-destination","watch-wide"}:return "control-marker"
+    if name=="onboard_trials.py.orig" and "fullstack" in rel:return "team-source"
     if suffix in DB:return "database"
     if suffix not in TEXT|IMAGE|SIGNALS:return None
     if any(k in name for k in ("credential","passwd","password","private-key",".env",".pem")):return None
@@ -150,9 +153,11 @@ def category(p,rel,tree=True):
     if tree and "sim_kitting" in rel:
         start=rel.index("sim_kitting"); tail=rel[start+1:]
         if "results" in tail:return "measurements"
+        if tail[:2]==("physics","verification") and suffix in {".csv",".jpg",".png",".json"}:return "measurements"
+        if tail[:2] in (("fullstack","tags"),("fullstack","cell_labels"),("physics","labels")) and suffix in IMAGE:return "simulation-label"
         if tail and tail[0]=="media":return "evidence" if suffix in IMAGE or suffix==".json" else None
-        if tail and tail[0] in CODE_DIR and suffix in {".py",".js",".css",".html",".xml",".md",".json",".yml",".yaml",".toml",".txt",".sh"}:return "team-source"
-        if len(tail)==1 and suffix in {".py",".txt",".md",".toml"}:return "team-source"
+        if tail and tail[0] in CODE_DIR and suffix in {".py",".js",".cjs",".css",".html",".xml",".md",".json",".yml",".yaml",".toml",".txt",".sh"}:return "team-source"
+        if len(tail)==1 and suffix in {".py",".txt",".md",".toml",".command"}:return "team-source"
         return None
     if suffix in {".py",".sh",".js",".service"}:return "diagnostic-source"
     if suffix in IMAGE:return "sensor-or-evidence"
@@ -286,7 +291,7 @@ def want_readable(row):
     if "recordings-final" in path.parts or name.endswith(".render.json"):return False
     if ".operator-runs" in path.parts and path.suffix==".json":return True
     if name in ("progress.json","summary.json","work-order.json","onboard-score.json","events.json","score.json","status.json"):return True
-    if any(t in name for t in ("score","result","checkpoint-progress","controller","worker","journal","diagnostic","audit","kpi","incident")):
+    if any(t in name for t in ("score","result","trials","checkpoint-progress","controller","worker","journal","diagnostic","audit","kpi","incident")):
         return row["bytes"]<=2_000_000
     return row["path"].startswith(("temporary/","journal/")) and row["bytes"]<=2_000_000
 
@@ -348,7 +353,7 @@ def collect(snapshot):
                 elif kind=="database":content=sqlite_snapshot(p,work);mtime=p.stat().st_mtime_ns
                 else:
                     content,mtime=consistent_read(p)
-                    if p.suffix.lower() in TEXT or kind in ("license","control-marker"):guarded_text(content)
+                    if p.suffix.lower() in TEXT or kind in ("license","control-marker","team-source"):guarded_text(content)
                     elif p.suffix.lower() in IMAGE|SIGNALS:validate_binary(content,p.suffix.lower())
                 if content is not None:sha=digest(content);size=len(content)
                 location=lookup.get(sha)

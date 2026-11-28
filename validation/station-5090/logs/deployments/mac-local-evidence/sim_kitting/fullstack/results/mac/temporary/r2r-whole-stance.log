@@ -1,0 +1,74 @@
+[
+  {
+    "part": "air_duct",
+    "seed": 0,
+    "success": false,
+    "clean_part_passage": false,
+    "result": "fall",
+    "placement_error_m": 0.46971155927558245,
+    "time_under_standing_control_s": 4.934,
+    "number_of_double_support_transitions": 2,
+    "maximum_horizontal_com_distance_from_desired_m": 0.3102100161940148,
+    "peak_single_robot_fixture_contact_n": 0.0
+  },
+  {
+    "part": "air_duct",
+    "seed": 3,
+    "success": false,
+    "clean_part_passage": false,
+    "result": "fall",
+    "placement_error_m": 0.1057442372268698,
+    "time_under_standing_control_s": 4.716,
+    "number_of_double_support_transitions": 2,
+    "maximum_horizontal_com_distance_from_desired_m": 0.11633992935053317,
+    "peak_single_robot_fixture_contact_n": 229.600178730035
+  },
+  {
+    "part": "a_pillar_trim",
+    "seed": 0,
+    "success": true,
+    "clean_part_passage": true,
+    "result": "finished",
+    "placement_error_m": 0.015891771373823554,
+    "time_under_standing_control_s": 5.3340000000000005,
+    "number_of_double_support_transitions": 2,
+    "maximum_horizontal_com_distance_from_desired_m": 0.027049441165581802,
+    "peak_single_robot_fixture_contact_n": 0.0
+  },
+  {
+    "part": "a_pillar_trim",
+    "seed": 3,
+    "success": false,
+    "clean_part_passage": false,
+    "result": "fall",
+    "placement_error_m": 0.061538861655378994,
+    "time_under_standing_control_s": 4.274,
+    "number_of_double_support_transitions": 2,
+    "maximum_horizontal_com_distance_from_desired_m": 0.08499562780453469,
+    "peak_single_robot_fixture_contact_n": 1152.523388989513
+  },
+  {
+    "part": "sill_trim",
+    "seed": 0,
+    "success": false,
+    "clean_part_passage": false,
+    "result": "fall",
+    "placement_error_m": 2.0729013686409705,
+    "time_under_standing_control_s": 2.174,
+    "number_of_double_support_transitions": 1,
+    "maximum_horizontal_com_distance_from_desired_m": 0.0920521983002034,
+    "peak_single_robot_fixture_contact_n": 430.64324176149387
+  },
+  {
+    "part": "sill_trim",
+    "seed": 3,
+    "success": false,
+    "clean_part_passage": false,
+    "result": "fall",
+    "placement_error_m": 2.0006204643899763,
+    "time_under_standing_control_s": 2.112,
+    "number_of_double_support_transitions": 1,
+    "maximum_horizontal_com_distance_from_desired_m": 0.06989302155468083,
+    "peak_single_robot_fixture_contact_n": 61.63904615394811
+  }
+]

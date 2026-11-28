@@ -1,0 +1,37 @@
+{
+  "success": false,
+  "status": "failed",
+  "final_phase": "timeout",
+  "t": 75.0,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.361645671406816,
+    -0.0036835300896560907,
+    0.919981811187196
+  ],
+  "error_m": 2.023684199306143,
+  "part_rest_speed_m_s": 2.612362062954481e-10,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7525767064461645,
+  "foot_landings": [
+    94,
+    95
+  ],
+  "max_part_lift_m": 0.0,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 75.0,
+      "phase": "timeout"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "Unitree RL Gym G1 recurrent policy"
+}

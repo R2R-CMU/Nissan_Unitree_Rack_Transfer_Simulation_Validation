@@ -1,0 +1,22 @@
+2 0 deep 6 False False dropped 1.864 34.6
+2 0 fitted 6 True True finished 0.006 55.1
+2 0 base 6 True True finished 0.045 340.5
+2 1 fitted 3 False False finished 0.054 140.2
+2 0 light 6 False False finished 0.107 351.5
+2 1 deep 3 False False dropped 0.943 41.5
+Traceback (most recent call last):
+  File "/tmp/r2r-batch-profile.py", line 5, in <module>
+    family,seed,mode,slot=sys.argv[1:];flat=int(slot);target=flat%3;s=BatchJob(orders=[(flat,target)],seed=int(seed));assert s.part_type==FAMILIES[int(family)]
+  File "/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/batch_physics.py", line 131, in __init__
+    self.body_ids={f'part_{i+1:02d}':self.model.body(f'part_{i+1:02d}').id for i in range(len(stock))}
+TypeError: object of type 'NoneType' has no len()
+Traceback (most recent call last):
+  File "/tmp/r2r-batch-profile.py", line 5, in <module>
+    family,seed,mode,slot=sys.argv[1:];flat=int(slot);target=flat%3;s=BatchJob(orders=[(flat,target)],seed=int(seed));assert s.part_type==FAMILIES[int(family)]
+  File "/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/batch_physics.py", line 131, in __init__
+    self.body_ids={f'part_{i+1:02d}':self.model.body(f'part_{i+1:02d}').id for i in range(len(stock))}
+TypeError: object of type 'NoneType' has no len()
+2 1 light 3 False False finished 0.077 298.1
+2 1 base 3 True False finished 0.043 268.5
+2 4 light 0 False False dropped 0.895 0
+2 4 fitted 0 False False finished 0.05 321.3

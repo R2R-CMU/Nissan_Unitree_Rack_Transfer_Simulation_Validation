@@ -1,0 +1,61 @@
+0.0 walk_to_source base [-0.25  -0.28   0.793] part [ 0.362 -0.004  0.922] palm [-0.005 -0.45   1.059] goal None pads set()
+1.0 walk_to_source base [-0.203 -0.246  0.779] part [ 0.362 -0.004  0.92 ] palm [ 0.036 -0.408  1.05 ] goal [ 0.03 -0.41  1.05] pads set()
+2.0 walk_to_source base [-0.046 -0.106  0.764] part [ 0.362 -0.004  0.92 ] palm [ 0.195 -0.272  1.03 ] goal [ 0.19 -0.27  1.04] pads set()
+3.0 walk_to_source base [-0.001  0.005  0.777] part [ 0.362 -0.004  0.92 ] palm [ 0.24  -0.153  1.048] goal [ 0.24 -0.16  1.05] pads set()
+4.0 walk_to_source base [0.04  0.102 0.78 ] part [ 0.362 -0.004  0.92 ] palm [ 0.281 -0.053  1.053] goal [ 0.28 -0.06  1.05] pads set()
+4.06 reach_pre base [0.041 0.109 0.778] part [ 0.362 -0.004  0.92 ] palm [ 0.281 -0.043  1.052] goal [ 0.28 -0.05  1.05] pads set()
+5.0 reach_pre base [0.031 0.084 0.783] part [ 0.362 -0.004  0.92 ] palm [ 0.287 -0.053  1.037] goal [ 0.29 -0.02  0.98] pads set()
+5.52 reach base [-0.087  0.207  0.759] part [ 0.362 -0.004  0.92 ] palm [ 0.265 -0.059  1.034] goal [ 0.29 -0.01  0.97] pads set()
+6.0 reach base [-0.071  0.202  0.77 ] part [ 0.362 -0.004  0.92 ] palm [ 0.287 -0.118  1.04 ] goal [ 0.31 -0.04  0.99] pads set()
+7.0 reach base [-0.019  0.214  0.769] part [ 0.362 -0.004  0.92 ] palm [ 0.307 -0.157  1.035] goal [ 0.38 -0.01  0.92] pads set()
+7.18 close base [-0.027  0.233  0.766] part [ 0.362 -0.004  0.92 ] palm [ 0.292 -0.152  1.032] goal [ 0.38 -0.01  0.92] pads set()
+8.0 close base [-0.008  0.226  0.766] part [ 0.362 -0.004  0.92 ] palm [ 0.302 -0.15   1.038] goal [ 0.38 -0.01  0.92] pads set()
+{
+  "success": false,
+  "status": "failed",
+  "final_phase": "no_pinch",
+  "t": 8.42,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.3616414562074749,
+    -0.0036832976679688776,
+    0.9199712562746752
+  ],
+  "error_m": 2.023683963583491,
+  "part_rest_speed_m_s": 2.521371740483078e-06,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.757500357329267,
+  "foot_landings": [
+    11,
+    11
+  ],
+  "max_part_lift_m": 0.0,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 4.04,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 5.5,
+      "phase": "reach"
+    },
+    {
+      "t": 7.16,
+      "phase": "close"
+    },
+    {
+      "t": 8.42,
+      "phase": "no_pinch"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "Unitree RL Gym G1 recurrent policy"
+}

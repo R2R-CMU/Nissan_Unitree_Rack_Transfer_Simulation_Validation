@@ -1,0 +1,296 @@
+0.0 walk_to_source base [-0.25   0.03   0.793] part [0.36  0.31  0.919] palm [ 0.01  -0.13   0.998] goal None pads set()
+1.0 walk_to_source base [-0.222  0.067  0.778] part [0.36  0.31  0.917] palm [ 0.037 -0.094  0.983] goal [ 0.04 -0.1   0.98] pads set()
+2.0 walk_to_source base [-0.205  0.217  0.768] part [0.36  0.31  0.917] palm [0.055 0.052 0.969] goal [0.05 0.05 0.98] pads set()
+3.0 walk_to_source base [-0.197  0.357  0.775] part [0.36  0.31  0.917] palm [0.063 0.197 0.981] goal [0.06 0.19 0.98] pads set()
+3.4 reach_pre base [-0.197  0.413  0.78 ] part [0.36  0.31  0.917] palm [0.062 0.252 0.985] goal [0.06 0.25 0.99] pads set()
+4.0 reach_pre base [-0.198  0.434  0.778] part [0.36  0.31  0.917] palm [0.117 0.288 0.978] goal [0.12 0.28 0.98] pads set()
+4.86 enter base [-0.187  0.469  0.777] part [0.36  0.31  0.917] palm [0.168 0.312 0.968] goal [0.17 0.3  0.97] pads set()
+5.0 enter base [-0.189  0.477  0.779] part [0.36  0.31  0.917] palm [0.18  0.303 0.964] goal [0.18 0.3  0.97] pads set()
+6.0 enter base [-0.149  0.471  0.768] part [0.36  0.31  0.917] palm [0.219 0.29  0.957] goal [0.22 0.3  0.97] pads set()
+7.0 enter base [-0.042  0.461  0.774] part [0.36  0.31  0.917] palm [0.326 0.304 0.97 ] goal [0.32 0.3  0.97] pads set()
+7.86 reach base [0.011 0.462 0.777] part [0.362 0.31  0.917] palm [0.379 0.306 0.967] goal [0.38 0.3  0.97] pads set()
+8.0 reach base [0.017 0.477 0.778] part [0.363 0.317 0.919] palm [0.38  0.314 0.97 ] goal [0.38 0.3  0.97] pads set()
+9.0 reach base [0.036 0.481 0.782] part [0.364 0.316 0.919] palm [0.383 0.3   0.936] goal [0.38 0.3  0.92] pads {'middle'}
+9.52 close base [0.01  0.48  0.776] part [0.365 0.318 0.917] palm [0.384 0.304 0.936] goal [0.38 0.3  0.92] pads {'middle'}
+10.0 close base [0.013 0.479 0.779] part [0.364 0.315 0.919] palm [0.391 0.288 0.936] goal [0.38 0.3  0.92] pads {'thumb', 'index', 'middle'}
+10.78 lift base [0.05  0.43  0.777] part [0.359 0.321 0.916] palm [0.389 0.297 0.932] goal [0.38 0.3  0.92] pads {'thumb', 'index', 'middle'}
+11.0 lift base [0.047 0.422 0.776] part [0.358 0.332 0.92 ] palm [0.391 0.307 0.935] goal [0.39 0.3  0.94] pads {'thumb', 'index', 'middle'}
+11.78 extract base [0.059 0.452 0.774] part [0.355 0.328 0.944] palm [0.384 0.303 0.96 ] goal [0.38 0.3  0.96] pads {'thumb', 'index', 'middle'}
+12.0 extract base [0.06  0.467 0.777] part [0.351 0.333 0.945] palm [0.379 0.308 0.961] goal [0.38 0.3  0.96] pads {'thumb', 'index', 'middle'}
+13.0 extract base [0.008 0.478 0.78 ] part [0.223 0.325 0.94 ] palm [0.25  0.299 0.957] goal [0.25 0.3  0.96] pads {'thumb', 'index', 'middle'}
+14.0 extract base [-0.129  0.465  0.773] part [0.081 0.318 0.931] palm [0.108 0.292 0.951] goal [0.11 0.3  0.96] pads {'thumb', 'index', 'middle'}
+15.0 extract base [-0.227  0.445  0.778] part [0.068 0.329 0.937] palm [0.093 0.304 0.96 ] goal [0.09 0.3  0.96] pads {'thumb', 'middle'}
+15.08 carry base [-0.231  0.447  0.779] part [0.068 0.331 0.935] palm [0.092 0.306 0.958] goal [0.09 0.3  0.96] pads {'thumb', 'index', 'middle'}
+16.0 carry base [-0.265  0.604  0.779] part [-0.027  0.47   0.964] palm [-0.005  0.449  0.989] goal [-0.    0.44  0.99] pads {'thumb', 'index', 'middle'}
+17.0 carry base [-0.281  0.78   0.781] part [-0.043  0.641  0.959] palm [-0.021  0.619  0.985] goal [-0.02  0.62  0.99] pads {'thumb', 'index', 'middle'}
+18.0 carry base [-0.284  0.933  0.768] part [-0.045  0.791  0.942] palm [-0.024  0.768  0.969] goal [-0.03  0.77  0.98] pads {'thumb', 'index', 'middle'}
+19.0 carry base [-0.28   1.087  0.775] part [-0.041  0.949  0.952] palm [-0.02   0.927  0.981] goal [-0.04  0.92  0.98] pads {'thumb', 'index', 'middle'}
+20.0 carry base [-0.278  1.263  0.781] part [-0.04   1.129  0.96 ] palm [-0.018  1.107  0.99 ] goal [-0.03  1.1   0.99] pads {'thumb', 'index', 'middle'}
+21.0 carry base [-0.281  1.438  0.78 ] part [-0.042  1.3    0.954] palm [-0.021  1.277  0.984] goal [-0.03  1.28  0.99] pads {'thumb', 'index', 'middle'}
+22.0 carry base [-0.287  1.592  0.768] part [-0.048  1.452  0.939] palm [-0.026  1.427  0.969] goal [-0.03  1.43  0.98] pads {'thumb', 'index', 'middle'}
+23.0 carry base [-0.288  1.738  0.775] part [-0.049  1.603  0.95 ] palm [-0.028  1.578  0.981] goal [-0.03  1.57  0.98] pads {'thumb', 'index', 'middle'}
+23.98 preinsert base [-0.287  1.82   0.78 ] part [-0.035  1.676  0.961] palm [-0.014  1.649  0.992] goal [-0.03  1.66  0.99] pads {'thumb', 'index', 'middle'}
+24.0 preinsert base [-0.289  1.823  0.78 ] part [-0.008  1.659  0.96 ] palm [0.007 1.632 0.989] goal [-0.03  1.66  0.99] pads {'thumb', 'index', 'middle'}
+25.0 preinsert base [-0.281  1.872  0.779] part [0.067 1.713 0.964] palm [0.069 1.69  1.   ] goal [0.07 1.69 1.  ] pads {'thumb', 'index', 'middle'}
+25.64 insert base [-0.265  1.876  0.776] part [0.07  1.726 0.968] palm [0.074 1.704 1.005] goal [0.07 1.69 1.  ] pads {'thumb', 'index', 'middle'}
+26.0 insert base [-0.267  1.866  0.769] part [0.073 1.704 0.958] palm [0.079 1.68  0.994] goal [0.08 1.69 1.  ] pads {'thumb', 'middle'}
+27.0 insert base [-0.219  1.86   0.776] part [0.119 1.717 0.97 ] palm [0.125 1.693 1.007] goal [0.12 1.69 1.  ] pads {'thumb', 'middle'}
+28.0 insert base [-0.108  1.878  0.776] part [0.23  1.725 0.967] palm [0.237 1.702 1.004] goal [0.23 1.69 1.  ] pads {'thumb', 'middle'}
+29.0 insert base [-0.013  1.881  0.777] part [0.322 1.713 0.965] palm [0.332 1.691 1.003] goal [0.33 1.69 1.  ] pads {'thumb', 'middle'}
+29.3 lower base [0.008 1.849 0.772] part [0.342 1.707 0.963] palm [0.353 1.685 1.   ] goal [0.35 1.69 1.  ] pads {'thumb', 'middle'}
+30.0 lower base [-0.003  1.882  0.78 ] part [0.336 1.722 0.936] palm [0.339 1.704 0.973] goal [0.36 1.69 0.96] pads {'thumb', 'middle'}
+30.3 open base [-0.047  1.92   0.774] part [0.295 1.771 0.934] palm [0.3   1.755 0.971] goal [0.36 1.69 0.96] pads {'thumb', 'middle'}
+31.0 open base [-0.072  1.937  0.765] part [0.32  1.807 0.924] palm [0.279 1.75  0.965] goal [0.34 1.69 0.96] pads set()
+31.26 withdraw base [-0.091  1.958  0.774] part [0.321 1.811 0.917] palm [0.259 1.798 0.964] goal [0.34 1.69 0.96] pads set()
+32.0 withdraw base [0.043 1.937 0.774] part [0.32  1.812 0.917] palm [-0.056  1.443  1.056] goal [0.22 1.77 0.98] pads set()
+33.0 withdraw base [-0.038  1.844  0.78 ] part [0.32  1.812 0.917] palm [-0.19   1.372  1.074] goal [0.12 1.7  1.01] pads set()
+34.0 withdraw base [-0.154  1.794  0.768] part [0.32  1.812 0.917] palm [-0.317  1.301  1.038] goal [0.07 1.67 1.02] pads set()
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 1.4,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_index_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_0_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_index_1_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_lip"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_middle_0_link",
+      "target_tier_1"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "target_roof"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "target_tier_1"
+    ],
+    [
+      "right_wrist_yaw_link",
+      "target_lip"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 634.9074840217315
+    },
+    {
+      "body": "right_hand_index_0_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 282.89368986585924
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 162.54867862193737
+    },
+    {
+      "body": "right_hand_index_1_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 69.54421751249876
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_lip",
+      "phase": "withdraw",
+      "t": 31.6,
+      "force_n": 101.98298959946032
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 97.61241214235764
+    },
+    {
+      "body": "right_hand_middle_0_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 110.09333389493041
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "target_roof",
+      "phase": "withdraw",
+      "t": 31.66,
+      "force_n": 151.07517970625133
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "target_tier_1",
+      "phase": "withdraw",
+      "t": 31.68,
+      "force_n": 125.60330178267147
+    },
+    {
+      "body": "right_wrist_yaw_link",
+      "fixture": "target_lip",
+      "phase": "lower",
+      "t": 30.0,
+      "force_n": 65.85554732173513
+    }
+  ],
+  "status": "complete",
+  "final_phase": "finished",
+  "t": 34.34,
+  "part": "sill_trim",
+  "part_xyz_m": [
+    0.3200177500564422,
+    1.8119508580743404,
+    0.9169816307804176
+  ],
+  "error_m": 0.10951053880824287,
+  "part_rest_speed_m_s": 1.59293895636427e-08,
+  "final_pads_released": true,
+  "target_shelf_contact": true,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.7567247359569665,
+  "foot_landings": [
+    43,
+    44
+  ],
+  "max_part_lift_m": 0.06560205537240937,
+  "max_loaded_y_distance_m": 1.3760464324198394,
+  "carry_observations_with_pad": 445,
+  "carry_observations": 445,
+  "source_slot": 2,
+  "target_slot": 0,
+  "seed": 1894423068,
+  "events": [
+    {
+      "t": 3.38,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter"
+    },
+    {
+      "t": 7.84,
+      "phase": "reach"
+    },
+    {
+      "t": 9.5,
+      "phase": "close"
+    },
+    {
+      "t": 10.76,
+      "phase": "lift"
+    },
+    {
+      "t": 11.76,
+      "phase": "extract"
+    },
+    {
+      "t": 15.06,
+      "phase": "carry"
+    },
+    {
+      "t": 23.96,
+      "phase": "preinsert"
+    },
+    {
+      "t": 25.62,
+      "phase": "insert"
+    },
+    {
+      "t": 29.28,
+      "phase": "lower"
+    },
+    {
+      "t": 30.28,
+      "phase": "open"
+    },
+    {
+      "t": 31.24,
+      "phase": "withdraw"
+    },
+    {
+      "t": 34.34,
+      "phase": "finished"
+    }
+  ],
+  "backend": "MuJoCo native",
+  "gait": "Unitree RL Gym G1 recurrent policy",
+  "loaded_foot_landings": [
+    11,
+    11
+  ],
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 69,
+    "source_exit_s": 13.860000000001298,
+    "max_center_rise_before_exit_mm": 26.80984699439337,
+    "source_min_edge_clearance_mm": 0.060373725769946596,
+    "target_cross_samples": 104,
+    "target_entry_s": 28.619999999995017,
+    "target_min_edge_clearance_mm": 13.767057122692883,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 38.92619755608384,
+        "right": 80.49312459759767,
+        "lip": 0.060373725769946596,
+        "roof": 55.88601752989752
+      },
+      "target": {
+        "left": 81.91495885510403,
+        "right": 23.933259209435676,
+        "lip": 13.767057122692883,
+        "roof": 34.61513466576949
+      }
+    },
+    "panel_contacts_before_release": [],
+    "panel_contacts_after_release": [
+      "target_divider1",
+      "target_roof"
+    ],
+    "release": {
+      "sim_s": 30.279999999994097,
+      "fully_inside": true,
+      "front_depth_mm": -0.951393184821514
+    },
+    "cleared_both_openings": true
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 239,
+    "camera_frames": 246,
+    "lateral_pose_p95_m": 0.015170194119416775
+  }
+}

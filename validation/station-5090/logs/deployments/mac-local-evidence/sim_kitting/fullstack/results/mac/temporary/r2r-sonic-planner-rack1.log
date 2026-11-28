@@ -1,0 +1,26 @@
+0.0 walk_to_source [-0.25  -0.28   0.793] 0
+3.98 walk_to_source [-0.211 -0.037  0.771] 9
+6.06 reach_pre [-0.201  0.105  0.777] 14
+7.52 enter [-0.208  0.076  0.774] 17
+7.98 enter [-0.197  0.099  0.767] 18
+10.52 reach [0.149 0.197 0.785] 25
+11.98 reach [0.096 0.176 0.785] 29
+12.18 close [0.103 0.177 0.785] 29
+13.44 lift [0.084 0.158 0.785] 32
+14.44 extract [0.086 0.178 0.785] 34
+15.98 extract [0.063 0.158 0.784] 37
+17.74 carry [-0.173  0.152  0.784] 41
+19.98 carry [-0.395  0.308  0.775] 46
+23.98 carry [-0.413  0.775  0.768] 55
+27.98 carry [-0.27   1.244  0.753] 64
+31.98 carry [-0.238  1.677  0.756] 72
+35.98 carry [-0.25   2.083  0.777] 82
+36.58 preinsert [-0.245  2.133  0.768] 83
+38.24 insert [-0.292  2.127  0.77 ] 87
+39.98 insert [-0.204  2.116  0.78 ] 91
+41.9 lower [1.000e-03 2.248e+00 7.850e-01] 95
+42.9 open [0.179 2.248 0.781] 97
+43.86 withdraw [0.132 2.25  0.783] 99
+43.98 withdraw [0.135 2.251 0.784] 100
+46.94 finished [-0.     2.234  0.769] 106
+{"success": true, "clean_success": true, "requested_transport_m": 2.02, "robot_fixture_contacts": [["right_hand_middle_0_link", "source_shelf"], ["right_hand_middle_1_link", "source_shelf"], ["right_wrist_yaw_link", "source_shelf"], ["right_wrist_yaw_link", "target_roof"], ["torso_link", "source_roof"], ["torso_link", "target_cap"], ["torso_link", "target_roof"], ["torso_link", "target_tier_1"]], "status": "complete", "final_phase": "finished", "t": 46.94, "part": "air_duct", "part_xyz_m": [0.37879013962093794, 2.0049859754657433, 0.9199855661471764], "error_m": 0.024051829203320732, "part_rest_speed_m_s": 1.8028657914327814e-14, "final_pads_released": true, "target_shelf_contact": true, "part_dropped": false, "minimum_pelvis_m": 0.7431298533137494, "foot_landings": [19, 17], "max_part_lift_m": 0.0750727025816248, "max_loaded_y_distance_m": 1.9989870942094792, "carry_observations_with_pad": 942, "carry_observations": 942, "source_slot": 1, "target_slot": 1, "seed": 0, "events": [{"t": 6.04, "phase": "reach_pre"}, {"t": 7.5, "phase": "enter"}, {"t": 10.5, "phase": "reach"}, {"t": 12.16, "phase": "close"}, {"t": 13.42, "phase": "lift"}, {"t": 14.42, "phase": "extract"}, {"t": 17.72, "phase": "carry"}, {"t": 36.56, "phase": "preinsert"}, {"t": 38.22, "phase": "insert"}, {"t": 41.88, "phase": "lower"}, {"t": 42.88, "phase": "open"}, {"t": 43.84, "phase": "withdraw"}, {"t": 46.94, "phase": "finished"}], "backend": "MuJoCo native", "gait": "NVIDIA GEAR-SONIC live planner, encoder and decoder", "loaded_foot_landings": [10, 9], "passage": {"source_initially_inside": true, "source_access": "front", "tote_front_wall_samples": 0, "minimum_above_tote_front_mm": null, "source_cross_samples": 61, "source_exit_s": 16.420000000001778, "max_center_rise_before_exit_mm": 43.40395568801203, "source_min_edge_clearance_mm": 19.51135579900798, "target_cross_samples": 89, "target_entry_s": 41.640000000004925, "target_min_edge_clearance_mm": 28.758219667135986, "minimum_edge_mm_per_side": {"source": {"left": 73.34026736205398, "right": 90.1952904989178, "lip": 19.51135579900798, "roof": 28.171147495615003}, "target": {"left": 89.29428761612046, "right": 89.49487492626984, "lip": 28.758219667135986, "roof": 33.75888090313217}}, "panel_contacts_before_release": [], "panel_contacts_after_release": [], "release": {"sim_s": 42.88000000000644, "fully_inside": true, "front_depth_mm": 71.53045947586433}, "cleared_both_openings": true}, "navigation": "simulator pose reference", "sonic_weight_revision": "6733128a3d8a523b1418b06bca3cdf61c8b0987f", "planner_calls": 106, "model_updates": 2348, "peak_requested_speed_m_s": 0.4386342439892262}

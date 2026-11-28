@@ -1,0 +1,171 @@
+0.0 walk_to_source [-0.25  -0.28   0.793] [0 0] set()
+0.5 walk_to_source [-0.228 -0.291  0.772] [1 2] set()
+1.0 walk_to_source [-0.221 -0.243  0.778] [2 2] set()
+1.5 walk_to_source [-0.215 -0.182  0.779] [2 3] set()
+2.0 walk_to_source [-0.205 -0.093  0.768] [3 4] set()
+2.5 walk_to_source [-0.202 -0.002  0.781] [4 4] set()
+3.0 walk_to_source [-0.196  0.047  0.775] [4 5] set()
+3.5 reach_pre [-0.197  0.105  0.777] [5 5] set()
+4.0 reach_pre [-0.198  0.124  0.778] [5 6] set()
+4.5 reach_pre [-0.192  0.129  0.773] [6 7] set()
+5.0 enter [-0.189  0.167  0.779] [7 7] set()
+5.5 enter [-0.179  0.15   0.779] [7 8] set()
+6.0 enter [-0.148  0.161  0.768] [8 9] set()
+6.5 enter [-0.098  0.177  0.776] [9 9] set()
+7.0 enter [-0.042  0.151  0.774] [ 9 10] set()
+7.5 enter [-0.008  0.174  0.774] [10 10] set()
+8.0 reach [0.019 0.168 0.777] [10 11] set()
+/tmp/r2r_stance_exp.py:38: RuntimeWarning: divide by zero encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+/tmp/r2r_stance_exp.py:38: RuntimeWarning: overflow encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+/tmp/r2r_stance_exp.py:38: RuntimeWarning: invalid value encountered in matmul
+  drive=M@qdd+d.qfrc_bias-d.qfrc_passive
+S [ 0.011 -0.011] [171.7 168.9] 26.485156095076828
+8.5 reach [0.007 0.234 0.764] [11 11] {'middle'}
+9.0 reach [0.042 0.398 0.769] [11 11] set()
+S [0.001 0.166] [234.3 226.3] 100.1428700011646
+{
+  "success": false,
+  "clean_success": false,
+  "requested_transport_m": 2.02,
+  "robot_fixture_contacts": [
+    [
+      "right_hand_middle_1_link",
+      "source_guide2"
+    ],
+    [
+      "right_hand_middle_1_link",
+      "source_lip"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "source_lip"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "source_shelf"
+    ],
+    [
+      "right_hand_thumb_2_link",
+      "source_tote_skirt"
+    ]
+  ],
+  "peak_single_contact_forces": [
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "source_guide2",
+      "phase": "reach",
+      "t": 9.42,
+      "force_n": 529.2516426111725
+    },
+    {
+      "body": "right_hand_middle_1_link",
+      "fixture": "source_lip",
+      "phase": "reach",
+      "t": 9.4,
+      "force_n": 106.92210173216519
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "source_lip",
+      "phase": "reach",
+      "t": 9.42,
+      "force_n": 392.96044942769333
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "source_shelf",
+      "phase": "reach",
+      "t": 9.42,
+      "force_n": 132.75729595624318
+    },
+    {
+      "body": "right_hand_thumb_2_link",
+      "fixture": "source_tote_skirt",
+      "phase": "reach",
+      "t": 9.42,
+      "force_n": 132.7572959562405
+    }
+  ],
+  "status": "failed",
+  "final_phase": "fall",
+  "t": 9.48,
+  "part": "air_duct",
+  "part_xyz_m": [
+    0.3283214948302651,
+    0.07584803639210386,
+    0.9059286096393082
+  ],
+  "error_m": 1.9444609508336521,
+  "part_rest_speed_m_s": 0.012624662297632752,
+  "final_pads_released": true,
+  "target_shelf_contact": false,
+  "part_dropped": false,
+  "minimum_pelvis_m": 0.5058359314644831,
+  "foot_landings": [
+    12,
+    12
+  ],
+  "max_part_lift_m": 0.0016770350137722545,
+  "max_loaded_y_distance_m": 0.0,
+  "carry_observations_with_pad": 0,
+  "carry_observations": 0,
+  "source_slot": 1,
+  "target_slot": 1,
+  "seed": 0,
+  "events": [
+    {
+      "t": 3.38,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 4.84,
+      "phase": "enter"
+    },
+    {
+      "t": 7.84,
+      "phase": "reach"
+    },
+    {
+      "t": 9.48,
+      "phase": "fall"
+    }
+  ],
+  "backend": "function",
+  "gait": "Unitree RL Gym G1 recurrent policy",
+  "loaded_foot_landings": null,
+  "passage": {
+    "source_initially_inside": true,
+    "source_access": "front",
+    "tote_front_wall_samples": 0,
+    "minimum_above_tote_front_mm": null,
+    "source_cross_samples": 14,
+    "source_exit_s": null,
+    "max_center_rise_before_exit_mm": 1.6770350137722545,
+    "source_min_edge_clearance_mm": 11.874174972595464,
+    "target_cross_samples": 0,
+    "target_entry_s": null,
+    "target_min_edge_clearance_mm": null,
+    "minimum_edge_mm_per_side": {
+      "source": {
+        "left": 115.02793778841597,
+        "right": 39.18643938564262,
+        "lip": 14.919165336991892,
+        "roof": 11.874174972595464
+      }
+    },
+    "panel_contacts_before_release": [
+      "source_roof"
+    ],
+    "panel_contacts_after_release": [],
+    "release": null,
+    "cleared_both_openings": false
+  },
+  "navigation": {
+    "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+    "optical_fixes": 67,
+    "camera_frames": 68,
+    "lateral_pose_p95_m": 0.02336507057474107
+  }
+}

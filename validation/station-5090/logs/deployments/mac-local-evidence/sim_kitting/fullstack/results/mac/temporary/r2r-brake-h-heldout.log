@@ -1,0 +1,21 @@
+0.0 localize
+0.3 walk_to_source
+2.68 reach_pre
+4.14 enter
+7.16 reach
+8.82 close
+10.08 lift
+11.08 extract
+14.38 inspect_load
+14.42 carry
+33.9 orient_payload
+36.86 preinsert
+38.52 insert
+42.18 lower
+43.18 open
+44.14 withdraw
+47.24 verify_placement
+48.26 finished
+{"phase": "finished", "t": 48.28000000001304, "head_fixes": 406, "carry_s": 19.48, "peak_xy_speed_m_s": 0.7533886133897972, "peak_yaw_rate": 2.133831742487685, "max_lateral_x_error_m": 0.2560352556986969, "sonic_updates": 253, "closest_dock_m": 0.04090723725518766}
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

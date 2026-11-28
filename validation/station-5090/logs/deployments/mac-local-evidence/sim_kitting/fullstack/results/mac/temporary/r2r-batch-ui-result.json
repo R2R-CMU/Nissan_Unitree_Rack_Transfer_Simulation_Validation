@@ -1,0 +1,21 @@
+{
+  "engine": "warp",
+  "gait": "sonic",
+  "seed": 1,
+  "live_telemetry": true,
+  "paused_and_resumed": true,
+  "observed_carry": true,
+  "order": {
+    "mode": "batch",
+    "count": 3,
+    "gait": "sonic",
+    "part": "back_door_finisher",
+    "seed": 1,
+    "source": 6,
+    "target": 1,
+    "backend": "warp"
+  },
+  "status": "running",
+  "final_phase": "carry",
+  "page_errors": []
+}

@@ -1,0 +1,12 @@
+WARN `--no-project` was provided, but no project was found
+13 flange-dock 0.02 walk_to_source
+13 flange-dock 3.34 reach_pre
+13 flange-dock 4.8 enter
+13 flange-dock 7.8 reach
+13 flange-dock 8.0 tick
+13 flange-dock 9.46 close
+13 flange-dock 10.72 lift
+13 flange-dock 11.72 extract
+13 flange-dock 14.72 holding_for_operator
+13 flange-dock 14.84 dropped
+RESULT 13 flange-dock False failed dropped 14.84
