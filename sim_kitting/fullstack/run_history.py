@@ -26,6 +26,7 @@ FILES = {
     'worker.log':'Worker log', 'worker-error.log':'Worker error log', 'render.log':'Rendering log',
     'onboard-score.json':'Nissan measurements', 'summary.json':'Run summary',
     'watch-state.json':'Station status', 'progress.json':'Last controller update',
+    'observer-poses.jsonl':'Observed motion during the run', 'capture-recovery.json':'Recovered camera record',
     'trajectory.npz':'Physics trajectory', 'robot-bus.npz':'Robot sensor and command trace',
     'sensor-replay.json':'Sensor replay check', 'work-order.json':'Robot work order',
 }

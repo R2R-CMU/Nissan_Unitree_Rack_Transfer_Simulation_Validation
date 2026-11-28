@@ -88,6 +88,7 @@ async function loadDetails(isNew){
  if(!chosen)return;const sequence=++detailVersion,id=chosen;
  if(isNew){el('record').hidden=true;message('detail-message','Loading run…');}
  try{const data=await json('/api/whole-body/history/'+encodeURIComponent(id));if(sequence!==detailVersion||id!==chosen)return;
+  if(!isNew&&details&&JSON.stringify(details)===JSON.stringify(data))return;
   details=data;renderDetails(data);
  }catch{if(sequence===detailVersion&&id===chosen){el('record').hidden=true;message('detail-message','This run could not be loaded. Select another run or retry.');}}
 }
@@ -119,4 +120,5 @@ el('share').onclick=async()=>{
 window.addEventListener('popstate',()=>{const p=new URLSearchParams(location.search);query=p.get('q')||'';origin=p.get('origin')==='all'?'all':'team';markOrigin();el('query').value=query;page=1;list();if(p.get('run'))selectRun(p.get('run'),false);else showList(false);});
 document.body.dataset.detail=String(Boolean(chosen));
 markOrigin();list();if(chosen)selectRun(chosen,false);
-setInterval(()=>{if(document.hidden)return;list();if(chosen&&(!details||['running','queued','starting','rendering'].includes(details.run.status)))loadDetails(false);},15000);
+// The scorer can finish before the recordings and final event log are ready.
+setInterval(()=>{if(document.hidden)return;list();if(chosen)loadDetails(false);},15000);

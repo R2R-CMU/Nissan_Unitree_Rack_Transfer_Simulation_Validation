@@ -84,18 +84,19 @@ def sync(repo):
                 raise ValueError(f'Reconcile collaborator and workspace changes in {key}')
         changed.append(key)
     # A missing source can be a transient collection gap. Preserve its archived evidence.
-    for key in changed:
-        target=repo/key
-        target.parent.mkdir(parents=True,exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as staged:
-            tmp=Path(staged.name)
-        try:
-            shutil.copy2(files[key],tmp)
-            if digest(tmp)!=snapshot[key]:
+    # Running experiments append to their traces during collection. Validate
+    # the whole set before changing any file in the publication checkout.
+    with tempfile.TemporaryDirectory(dir=repo/'.git') as staging:
+        for key in changed:
+            staged=Path(staging)/key
+            staged.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(files[key],staged)
+            if digest(staged)!=snapshot[key]:
                 raise RuntimeError(f'{key} changed during collection. Retry the snapshot.')
-            tmp.replace(target)
-        finally:
-            tmp.unlink(missing_ok=True)
+        for key in changed:
+            target=repo/key
+            target.parent.mkdir(parents=True,exist_ok=True)
+            (Path(staging)/key).replace(target)
     for evidence,msg in [(False,'Publish G1 rack-transfer simulator, control stack and operator console'),
                          (True,'Archive local validation runs and experimental evidence')]:
         paths=[k for k in changed if ('/results/' in k or '/media/' in k or Path(k).suffix in ('.log','.jsonl') or Path(k).name=='MUJOCO_LOG.TXT')==evidence]
