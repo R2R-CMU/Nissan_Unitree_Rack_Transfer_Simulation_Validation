@@ -637,8 +637,8 @@ def publish(snapshot,workers,stage_only=False):
     if not all(verified(r,remote.get(r["name"]),env) for r in rows):raise RuntimeError("Asset verification failed")
     if draft:
         run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}",
-             "-f","target_commitish="+commit,"-f",f"body={doc['paths']:,} indexed source paths. Manifest and checksums: https://github.com/{REPOSITORY}/tree/{commit}/validation/station-5090/{snapshot}","--silent"],env=env)
-        run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}","-F","draft=false","-f","make_latest=false","--silent"],env=env)
+             "-f","tag_name="+snapshot,"-f","target_commitish="+commit,"-F","draft=false","-f","make_latest=false",
+             "-f",f"body={doc['paths']:,} indexed source paths. Manifest and checksums: https://github.com/{REPOSITORY}/tree/{commit}/validation/station-5090/{snapshot}","--silent"],env=env)
     for delay in (0,1,2,4,8,15):
         if delay:time.sleep(delay)
         if release_info(snapshot,env)==(identifier,False):break
