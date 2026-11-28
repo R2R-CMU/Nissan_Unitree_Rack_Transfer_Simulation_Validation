@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172131">
+<title>Robot Line Assistant · G1 simulation</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Robot Line Assistant</div>
+  <nav class="roles" aria-label="View">
+    <a class="btn small" href="/whole-body">Whole-body cell</a>
+    <a class="btn small" href="/history">History</a>
+    <button id="tab-operator" type="button" data-role="operator">Operator</button>
+    <button id="tab-manager" type="button" data-role="manager">Manager</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="chip" id="chip-robot"><i class="dot"></i><span>Connecting</span></div>
+  <button id="estop" class="estop" type="button" disabled>E-STOP</button>
+</header>
+
+<main id="app" class="view-operator">
+  <section class="opwin" aria-label="Operator window">
+    <div id="banner" class="banner s-idle">
+      <i class="lamp" aria-hidden="true"></i>
+      <div class="b-main">
+        <div id="b-state" class="b-state" aria-live="polite">CONNECTING</div>
+        <div id="b-text" class="b-text">Opening the local G1 simulation.</div>
+      </div>
+      <div class="b-side"><div id="b-count" class="b-count">—</div><div id="b-eta" class="b-eta">Simulated time</div></div>
+      <div class="bar" aria-hidden="true"><div id="b-fill" class="fill"></div></div>
+    </div>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="attention" class="attention" role="alert" hidden>
+      <div class="a-head">Operator handoff</div><div class="a-body"><div>
+        <div id="a-title" class="a-title"></div>
+        <p class="a-sub">Review the latest events. Reset this move to restore its starting layout, then press START.</p>
+      </div><button id="a-retry" class="btn" type="button">Reset this trial</button></div>
+    </section>
+    <div class="op-grid">
+      <div class="col">
+        <section class="card video-card">
+          <div class="c-head"><h2 id="workcell-title">G1 workcell</h2><span id="view-tag" class="tag" hidden>Position schematic</span><label id="camera-picker">View <select id="camera-select"><option id="factory-camera" value="factory_view">Factory aisle</option><option value="overview">Workcell</option><option value="rack_view">Source rack</option><option value="loading_view">Assembly fixture</option><option value="hand_view">Robot hand</option></select></label></div>
+          <div class="cam-row">
+            <div class="frame" id="frame">
+              <img id="camera" alt="Current camera view of the simulated G1 between the source and assembly racks" hidden>
+              <canvas id="telemetry" width="640" height="360" role="img" aria-label="Top view of measured simulated object positions" hidden></canvas>
+              <span class="sample" id="frame-label">SIMULATION</span>
+              <div class="paused" id="paused" hidden><b id="paused-title"></b></div>
+            </div>
+            <div class="ctl" aria-label="Robot controls">
+              <button id="b-start" class="big go" type="button" disabled>START</button>
+              <button id="b-pause" class="big pause" type="button" disabled>PAUSE</button>
+              <button id="b-resume" class="big resume" type="button" disabled>RESUME</button>
+              <button id="b-stop" class="big stop" type="button" disabled>STOP</button>
+            </div>
+          </div>
+          <p id="camera-note" class="c-note"></p><a id="walk-replay" href="/media/walking-carry.mp4" target="_blank" rel="noopener" class="benchmark-link" hidden>Watch walking-assisted carry ↗</a>
+          <div class="state-line"><span>Controller <b>Code as policy</b></span><label id="workcell-label">Station <select id="workcell"><option value="industrial">Front-access cart</option><option value="open_tote">Top-loading tote</option><option value="bench">Open bench</option></select></label><label id="carry-label">Aisle carry <select id="transport"><option value="supported">Supported base</option><option value="walking">Walking-assisted</option></select></label><label id="grip-label">Grip <select id="grip"><option value="commissioned">Commissioned</option><option value="taught">Video-derived</option></select></label><span>Playback <b id="speed">—</b></span><button id="reset" type="button" class="btn small" disabled>Reset trial</button></div>
+        </section>
+        <section class="card">
+          <div class="c-head"><h2 id="rack-title">Rack and fixture</h2><span class="tag">Current kit</span></div>
+          <div id="rack" class="rack" aria-live="off"></div>
+          <ul class="legend" aria-label="Legend"><li><i class="sw full"></i>Part observed</li><li><i class="sw pick"></i>Requested slot</li><li><i class="sw empty"></i>Other slot</li></ul>
+        </section>
+        <section class="card">
+          <div class="c-head"><h2>Recent events</h2></div>
+          <ol id="recent" class="log"></ol>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card">
+          <div class="c-head"><h2>Kit order</h2><button id="clear" type="button" class="btn small" disabled>Clear queue</button></div>
+          <ul id="order" class="order"></ul>
+          <p id="provenance" class="c-note" hidden></p>
+          <p class="c-note">START runs the moves in order. Each part stays in its fixture slot.</p>
+          <form id="add-form" class="add">
+            <div class="form-grid">
+              <label class="wide">Part<select id="part" required></select></label>
+              <label>Source slot<select id="source"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label>
+              <label>Fixture slot<select id="target"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label>
+              <label>Trial seed<input id="seed" type="number" min="0" max="4294967295" step="1" required value="1"></label>
+              <label>Test condition<select id="fault"><option value="">Nominal</option></select></label>
+            </div>
+            <div class="form-actions"><button id="add" class="btn primary" type="submit" disabled>Add move</button>
+              <label for="import" class="btn file-label">Import job</label><input type="file" id="import" class="sr-only" accept="application/json,.json"><button id="example" type="button" class="btn" hidden>Load three-part example</button></div>
+          </form>
+        </section>
+        <section class="card" id="kpi-card">
+          <div class="c-head"><h2>Simulation results</h2><span id="attempt-count" class="tag">0 evaluated</span></div>
+          <div id="metrics" class="metrics" aria-live="off"></div>
+          <p class="c-note">Local totals use the robot’s placement check and include injected faults. Held-out tests also measure rack clearance.</p>
+          <div id="benchmark-summary" class="benchmark-summary" hidden><h3>Held-out tests · commissioned grip</h3><div id="bench-values"></div></div>
+          <a id="benchmark" class="benchmark-link" href="/api/benchmark" target="_blank" rel="noopener" hidden>Open held-out evaluation results ↗</a>
+        </section>
+      </div>
+    </div>
+  </section>
+  <aside class="calendar" aria-label="Manager daily log">
+    <section class="card">
+      <div class="c-head"><h2>Daily log</h2><input type="date" id="day" aria-label="Log date"></div>
+      <div id="day-stats" class="stats"></div><ol id="day-log" class="log"></ol>
+      <p class="c-note">Local console history. The newest 250 events are shown.</p>
+    </section>
+    <section class="card">
+      <div class="c-head"><h2>Parts catalog</h2><button id="open-part" class="btn small" type="button">Add part</button></div>
+      <ul id="catalog" class="catalog-list"></ul>
+    </section>
+    <section class="card"><div class="c-head"><h2>Recent trials</h2></div><ul id="history" class="order"></ul></section>
+  </aside>
+</main>
+<dialog id="part-dialog" aria-labelledby="part-title">
+  <form id="part-form">
+    <div class="c-head"><h2 id="part-title">Add a simulated part</h2><button type="button" class="btn small" id="cancel-part">Cancel</button></div>
+    <p id="part-limits" class="c-note"></p>
+    <div class="form-grid">
+      <label class="wide">Part name<input id="new-label" maxlength="48" required placeholder="Spacer block"></label>
+      <label class="wide">Part ID<input id="new-id" maxlength="48" required pattern="[a-z][a-z0-9_]+" placeholder="spacer_block"></label>
+      <label>Base shape<select id="new-profile" required><option value="sill_trim">Sill trim</option><option value="air_duct">Air duct</option><option value="a_pillar_trim">A-pillar trim</option></select></label>
+      <label>Part color<input id="new-color" type="color" value="#b833a3"></label>
+      <label>Length (mm)<input id="new-length" type="number" step="any" required></label>
+      <label>Width (mm)<input id="new-width" type="number" step="any" required></label>
+      <label>Height (mm)<input id="new-height" type="number" step="any" required></label>
+      <label>Mass (g)<input id="new-mass" type="number" step="any" required></label>
+    </div>
+    <p id="part-error" class="notice error" role="alert" hidden></p>
+    <div class="form-actions"><button class="btn primary" type="submit">Save part</button></div>
+  </form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

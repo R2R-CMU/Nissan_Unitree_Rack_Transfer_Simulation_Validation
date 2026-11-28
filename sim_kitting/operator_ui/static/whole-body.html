@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12382d"><title>Operator station · Reel to Real</title>
+<link rel="stylesheet" href="/whole-body.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><span class="brandmark" aria-hidden="true">R</span><span>Reel to Real</span></div>
+  <nav class="workspace-nav" aria-label="Workspace"><a href="#operator" id="operator-tab">Operator</a><a href="#developer" id="developer-tab">Developer</a><a href="/onboard">Onboard trials</a><a href="/history">History</a></nav>
+  <div id="station-access" title="Everyone on the team sees and controls the same simulated G1"></div>
+</header>
+<main>
+  <div class="intro"><div><p class="eyebrow">G1 &nbsp;/&nbsp; Simulator-assisted control</p><h1 id="page-title">Fill the assembly rack</h1></div><span id="status" role="status">Connecting</span></div>
+  <div class="station-tools" aria-label="Station tools">
+    <button type="button" id="open-recordings" data-dialog="recordings-dialog">Recordings</button>
+    <button type="button" data-dialog="inventory-dialog">Rack inventory</button>
+    <button type="button" data-dialog="log-dialog">Run log</button>
+    <button type="button" id="result-trigger" data-dialog="result-dialog" hidden>Order result</button>
+  </div>
+  <div id="operator-pane" class="workspace">
+    <section class="monitor" aria-label="Robot camera and task progress">
+      <div class="camera-tools"><label for="operator-view">Workcell camera</label><select id="operator-view" aria-label="Operator camera view"></select></div>
+      <div class="lens"><img id="picture" src="/media/rack-order.jpg" alt="G1 and both factory racks"><span class="caption" id="feed">Station preview</span></div>
+      <div class="work-progress"><div class="step-line"><strong id="stage" aria-live="polite">Ready for a work order</strong><time id="clock">0.00 s</time></div>
+        <p id="unit-progress" hidden></p><div class="step-track" aria-label="Transfer steps"><div>Pick up</div><div>Carry</div><div>Place</div></div></div>
+    </section>
+    <div class="side-slot" id="order-slot">
+      <section class="rail order" id="order-panel">
+        <h2>Work order</h2><form id="form">
+          <label for="quantity">Parts to move</label><select id="quantity">
+            <option value="1" selected>1 part</option>
+            <option value="3">3 parts · one of each · trial</option>
+            <option value="9">9 parts · three of each · trial</option>
+            <option value="15">15 parts · full shipment · trial</option>
+          </select>
+          <div id="single-options"><label for="part">Part</label><select id="part"><option value="lh_upper_b_pillar">Left upper B-pillar trim</option><option value="upper_hatch_finisher">Upper hatch finisher</option><option value="back_door_finisher">Back-door finisher assembly</option><option value="back-door-prototype">Back-door finisher · prototype tooling</option></select>
+            <div class="pair"><div><label for="source-cell">Supplier cell</label><select id="source-cell"></select></div><div><label for="target-cell">Assembly cell</label><select id="target-cell"></select></div></div>
+          </div>
+          <details class="written-order"><summary>Type an order</summary><label for="order-text">Written order</label><div class="written-input"><input id="order-text" maxlength="160" placeholder="Move S8 to D8"><button type="button" id="read-order">Use order</button></div></details>
+          <p id="order-description"></p>
+          <button id="start" class="start" type="submit" disabled>Start rack order</button>
+        </form>
+        <div class="controls"><button id="pause" disabled>Pause</button><button id="cancel" disabled>Cancel trial</button></div>
+        <p id="notice" role="alert"></p>
+      </section>
+    </div>
+    <button type="button" class="mobile-panel" data-side="order">Work order <span aria-hidden="true">↗</span></button>
+  </div>
+
+  <section id="developer-pane" class="workspace" hidden>
+    <section class="monitor sensor" aria-label="Developer camera and measured progress">
+      <div class="camera-tools"><label for="developer-view">Diagnostic camera</label><select id="developer-view" aria-label="Developer camera view"></select></div>
+      <div class="lens"><img id="eye" src="/media/rack-order.jpg" alt="Developer camera"><span class="caption" id="eye-wait">Station preview</span></div>
+      <div class="work-progress"><div class="step-line"><div><small id="phase-label">Current phase</small><strong id="dev-phase">Waiting for an order</strong></div><time id="dev-time">0.00 s</time></div></div>
+    </section>
+    <div class="side-slot" id="diagnostics-slot"><section class="rail diagnostics" id="diagnostics-panel">
+      <label for="diag-section" class="rail-title">Diagnostics</label><select id="diag-section">
+        <option value="map-section">Cell map and navigation</option><option value="modules-section">Controllers</option><option value="kpi-section">Nissan KPIs</option><option value="coverage-section">Rack coverage</option><option value="contact-section">Contact and motion</option><option value="settings-section">Transfer settings</option><option value="validation-section">Validation</option>
+      </select>
+      <section id="map-section" class="diagnostic-detail"><h3>Cell map</h3><canvas id="map" width="570" height="230" role="img" aria-label="Surveyed workcell, estimated robot position and remaining route"></canvas><div class="maplegend"><span>● Robot</span><span>┄ Route</span><span>▧ Rack</span><span class="chosen-slot">Selected slot</span></div><div class="devstats" id="nav-stats"></div><div class="devstats" id="base-stats"></div></section>
+      <section id="modules-section" class="diagnostic-detail" hidden><h3 id="modules-heading">Controllers</h3><div id="modules"></div></section>
+      <section id="kpi-section" class="diagnostic-detail" hidden>
+        <label for="kpi-cohort">Simulation trials</label>
+        <select id="kpi-cohort"><option value="crossed_poses">Three parts · varied starts</option><option value="crossed_poses/lh_upper_b_pillar">Varied starts · B-pillar</option><option value="crossed_poses/upper_hatch_finisher">Varied starts · hatch</option><option value="crossed_poses/back_door_finisher">Varied starts · back door</option><option value="pillar">B-pillar · six stock positions</option><option value="mixed">Continuous three-part order</option><option value="door_demo">Back-door prototype · S07 to D07</option><option value="shelves">Fifteen independent rack lanes</option></select>
+        <p class="kpi-caption" id="kpi-count"></p>
+        <dl id="kpi-values"></dl>
+        <p class="kpi-caption">Nissan has specified what to measure. Numeric acceptance targets are pending.</p>
+        <a class="film" href="/api/whole-body/nissan-kpis" target="_blank" rel="noopener">Trial data and definitions ↗</a>
+      </section>
+      <section id="coverage-section" class="diagnostic-detail" hidden>
+        <h3>Supplier rack</h3><p class="kpi-caption">Select a cell to see where the part went.</p>
+        <div id="coverage-cells" class="coverage-cells" aria-label="Supplier cells, seen from the aisle"></div>
+        <p id="coverage-result" role="status"></p><p id="coverage-total" class="kpi-caption"></p>
+      </section>
+      <section id="contact-section" class="diagnostic-detail" hidden><h3>Contact and motion</h3><div class="devstats" id="force-stats"></div></section>
+      <section id="settings-section" class="diagnostic-detail" hidden><h3 id="settings-heading">Next transfer settings</h3>
+        <label for="backend">Physics engine</label><select id="backend"></select><label for="gait">Locomotion controller</label><select id="gait"></select>
+        <label for="solver-capacity">Physics memory</label><select id="solver-capacity"><option value="full">Standard allocation</option><option value="compact-15">15-cell workcell · experimental</option></select>
+        <label for="seed">Starting pose seed</label><input form="form" id="seed" type="number" value="0" min="0" max="4294967295" step="1" required>
+      </section>
+      <section id="validation-section" class="diagnostic-detail" hidden><h3>Validation</h3><p id="trials">Evaluation results are being prepared.</p><a id="measurements" class="film" hidden target="_blank" rel="noopener">Open this run’s measurements ↗</a><a class="bench" href="/bench#operator">Bench experiments ↗</a></section>
+    </section></div>
+    <button type="button" class="mobile-panel" data-side="diagnostics">Diagnostics <span aria-hidden="true">↗</span></button>
+  </section>
+</main>
+
+<dialog id="side-dialog" aria-label="Station panel"><div class="dialog-top"><button class="dismiss" type="button" aria-label="Close panel">Close</button></div><div id="mobile-content"></div></dialog>
+<dialog id="inventory-dialog" aria-labelledby="inventory-heading"><div class="dialog-top"><h2 id="inventory-heading">Rack inventory</h2><button type="button" class="dismiss">Close</button></div><section class="rack-stock"><p id="stock-status">Starting layout</p><div class="stock-pair"><div><h3>Supplier rack · aisle view</h3><div class="cells" id="supply-stock"></div></div><div><h3>Sequencing dolly · aisle view</h3><div class="cells" id="dest-stock"></div></div></div></section></dialog>
+<dialog id="log-dialog" aria-labelledby="log-heading"><div class="dialog-top"><h2 id="log-heading">Run log</h2><button type="button" class="dismiss">Close</button></div><a href="/history" id="archived-run">View team run history</a><ol id="events"><li>Waiting for a work order.</li></ol></dialog>
+<dialog id="result-dialog" aria-labelledby="outcome-title"><div class="dialog-top"><span>Work order</span><button type="button" class="dismiss">Close</button></div><section id="outcome" hidden><h2 id="outcome-title">Transfer result</h2><small id="last-order"></small><p id="outcome-text"></p><a hidden class="film" id="runfilm" href="#recordings-section">Watch this run ↗</a><small id="filmpending"></small></section></dialog>
+<dialog id="recordings-dialog" aria-labelledby="recordings-heading"><section id="recordings-section"><div class="dialog-top"><div><h2 id="recordings-heading">Recordings</h2><p id="replay-description"></p><a class="film" href="/media/engineering-review.mp4" target="_blank" rel="noopener">Watch the short engineering review ↗</a></div><button type="button" class="dismiss">Close</button></div><details id="recording-player"><summary>Watch a run</summary>
+  <div class="playback-options"><label>Recording<select id="recording-choice" aria-label="Recorded run"></select></label><label>Camera view<select id="recording-view" aria-label="Recorded camera view"></select></label></div>
+  <video id="recorded-video" controls playsinline preload="none" poster="/media/rack-order.jpg" aria-label="Recorded physics run"></video><p id="recorded-status" aria-live="polite"></p>
+</details></section></dialog>
+<script src="/whole-body.js"></script></body></html>

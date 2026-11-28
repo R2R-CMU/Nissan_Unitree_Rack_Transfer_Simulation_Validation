@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382d"><title>Run history · Reel to Real</title>
+  <link rel="stylesheet" href="/history.css"><script defer src="/history.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/whole-body#operator"><b aria-hidden="true">R</b><span>Reel to Real</span></a>
+  <nav aria-label="Workspace"><a href="/whole-body#operator">Operator</a><a href="/whole-body#developer">Developer</a><a href="/onboard">Onboard trials</a><a href="/history" aria-current="page">History</a></nav>
+</header>
+<main>
+  <div class="heading"><h1>Run history</h1><span id="total" role="status">Loading team runs…</span></div>
+  <div class="workspace">
+    <section id="library" aria-label="Team runs">
+      <div class="origin" aria-label="Runs to show"><button type="button" id="team-orders" aria-pressed="true">Team orders</button><button type="button" id="all-runs" aria-pressed="false">All runs</button></div>
+      <label for="query">Find a run</label><input id="query" type="search" autocomplete="off" placeholder="Order, cell, seed or run ID">
+      <p id="list-message" role="status" hidden></p>
+      <ul id="runs" aria-label="Matching runs"></ul>
+      <div class="pages"><button type="button" id="previous" disabled>Previous</button><span id="page-count"></span><button type="button" id="next" disabled>Next</button></div>
+    </section>
+    <section id="details" aria-label="Selected run">
+      <button type="button" id="back" class="quiet mobile-only">← All runs</button>
+      <p id="detail-message" role="status">Select a run to see its log and recordings.</p>
+      <div id="record" hidden>
+        <div class="record-heading"><div><span id="station"></span><h2 id="label"></h2></div><span id="state" class="status"></span></div>
+        <p id="summary"></p>
+        <div class="links"><button type="button" id="share" class="quiet">Copy run link</button><a id="open-run" hidden>Open station view ↗</a><span id="copy-status" aria-live="polite"></span></div>
+        <div class="tabs" aria-label="Run details">
+          <button type="button" id="logs-tab" aria-pressed="true">Run log</button><button type="button" id="films-tab" aria-pressed="false">Recordings</button><button type="button" id="files-tab" aria-pressed="false">Files</button>
+        </div>
+        <section id="logs" aria-labelledby="logs-tab"><p id="log-empty" hidden>No log entries were saved for this run.</p><ol id="events"></ol></section>
+        <section id="films" aria-labelledby="films-tab" hidden><p id="video-empty" hidden>A recording is not available for this run.</p><div id="video-content" hidden><label for="angle">Camera</label><select id="angle"></select><video id="video" controls playsinline preload="metadata" aria-label="Run recording"></video></div></section>
+        <section id="files" aria-labelledby="files-tab" hidden><p id="files-empty" hidden>No files were saved for this run.</p><ul id="file-links"></ul></section>
+      </div>
+    </section>
+  </div>
+</main>
+</body></html>

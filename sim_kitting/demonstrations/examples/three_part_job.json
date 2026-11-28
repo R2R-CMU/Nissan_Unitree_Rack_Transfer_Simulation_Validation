@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "moves": [
+    {
+      "part_type": "air_duct",
+      "source_slot": 1,
+      "target_slot": 2
+    },
+    {
+      "part_type": "a_pillar_trim",
+      "source_slot": 0,
+      "target_slot": 1
+    },
+    {
+      "part_type": "sill_trim",
+      "source_slot": 2,
+      "target_slot": 0
+    }
+  ],
+  "provenance": {
+    "source_kind": "synthetic_fixture",
+    "method": "fixed-camera color marker and calibrated rack zones",
+    "calibration_sha256": "4ffee429727bb834c07daea19a6d0cbc3f458c2bf3c3f02d5b0fed3d7190e233",
+    "episodes": 3,
+    "clips": [
+      {
+        "file": "air_duct.mp4",
+        "sha256": "bc282b7933692ffab3c156a0aed80c731b8d5de8bfdfb7e9f6ab8548d20a150b",
+        "frames": 76,
+        "fps": 20.0,
+        "duration_s": 3.8,
+        "visible_frames": 71,
+        "frames_between_slots": 24
+      },
+      {
+        "file": "a_pillar_trim.mp4",
+        "sha256": "a7a7da14ed4a221086ec952f609dea7fec82fbfdd7bf39d3d0ae67e8b9be2e75",
+        "frames": 76,
+        "fps": 20.0,
+        "duration_s": 3.8,
+        "visible_frames": 71,
+        "frames_between_slots": 24
+      },
+      {
+        "file": "sill_trim.mp4",
+        "sha256": "5d5e268e72284a98d18d606ffb064c1f5eb0275df444daa1aacf5edeb65ba05d",
+        "frames": 76,
+        "fps": 20.0,
+        "duration_s": 3.8,
+        "visible_frames": 71,
+        "frames_between_slots": 24
+      }
+    ]
+  }
+}

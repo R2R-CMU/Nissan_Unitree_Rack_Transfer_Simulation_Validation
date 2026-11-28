@@ -1,0 +1,24 @@
+{
+  "method": "human_digit_curl_v1",
+  "source_sha256": "508a4fc94747741f35fd12780e6d5e6e7f78a233e2bf379202515cb9bff32585",
+  "grasp_window_s": [
+    1.0,
+    3.5
+  ],
+  "right_hand_frames": 48,
+  "human_bend_radians": {
+    "thumb": 0.5097151784221704,
+    "index": 1.1588166575778331,
+    "middle": 1.289717293716306
+  },
+  "closure_scale": {
+    "thumb": 0.904726,
+    "index": 1.034547,
+    "middle": 1.060727
+  },
+  "part_training_episodes": {
+    "human_video": 1,
+    "teleoperation": 0
+  },
+  "scope": "Relative digit flexion only. The existing code policy controls the arm, confirms contact and chooses the rack slot."
+}

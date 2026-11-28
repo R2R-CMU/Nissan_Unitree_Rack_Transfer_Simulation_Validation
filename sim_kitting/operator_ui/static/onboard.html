@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382d"><title>Onboard sensor trials · Reel to Real</title>
+  <link rel="stylesheet" href="/onboard.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/whole-body#operator"><b aria-hidden="true">R</b> Reel to Real</a>
+  <nav aria-label="Station"><a href="/whole-body#operator">Assisted station</a><a href="/onboard" aria-current="page">Onboard trials</a><a href="/history">History</a></nav>
+</header>
+<main>
+  <div class="heading"><div><small>G1 &nbsp;/&nbsp; Factory simulation</small><h1>Onboard sensor trials</h1></div><span class="station" role="status" id="station-status">Connecting</span></div>
+  <nav class="mobile-switch" aria-label="Display"><button id="show-camera" type="button" aria-pressed="false">Camera</button><button id="show-results" type="button" aria-pressed="true">Results &amp; orders</button></nav>
+  <div class="layout">
+    <section class="player" aria-label="Recorded onboard trial">
+      <div class="player-tools"><label>Experiment<select id="study-choice"></select></label><label>Work order<select id="run-choice"></select></label></div>
+      <div class="screen">
+        <video id="movie" controls playsinline preload="metadata" aria-label="Recorded simulation"></video>
+        <img id="live-head" alt="Most recent G1 head camera exposure provided to the policy" hidden>
+        <div id="no-film"><strong>Waiting for a scored run</strong><span>Seven camera views appear when its recording is ready.</span></div>
+      </div>
+      <div class="playback"><div><strong id="play-title">Run recording</strong><p id="play-detail">No trial selected.</p></div><label class="view-label">Camera<select id="angle" disabled></select></label></div>
+    </section>
+    <section class="rail">
+      <div class="tabs" role="tablist" aria-label="Onboard station"><button type="button" id="measure-tab" role="tab" aria-controls="measure" aria-selected="true">Results</button><button type="button" id="command-tab" role="tab" aria-controls="command" aria-selected="false">New order</button><button type="button" id="debug-tab" role="tab" aria-controls="debug" aria-selected="false">Developer</button></div>
+      <div id="measure" role="tabpanel">
+        <label for="scope">Show results for</label><select id="scope"><option value="run">Selected run</option><option value="group">Matching sensor trials</option></select>
+        <div class="run-summary"><strong id="outcome">Waiting for results</strong><span id="sensing">—</span></div>
+        <dl id="measures"></dl>
+        <p class="note" id="denominator"></p>
+        <div class="actions"><button type="button" id="open-orders" disabled>Inspect parts</button><button type="button" id="compare" disabled>Compare sensors</button></div>
+        <div class="result-links"><a href="#" id="raw" target="_blank" rel="noopener" hidden>Trial measurements ↗</a><button id="repeat-setup" class="text-action" type="button" hidden>Repeat this setup</button></div>
+        <details class="test-conditions"><summary>Test fixtures, compute and training</summary><dl class="small-screen-measures" id="more-measures"></dl><p id="fixture-note"></p><p>Training counts cover episodes used to update a model. We count controller development and test runs separately.</p><a id="archive-selected" href="/history" hidden>Open this run in history</a></details>
+      </div>
+      <form id="command" role="tabpanel" hidden>
+        <div id="recipe-choice" hidden><strong id="recipe-label"></strong><button type="button" class="text-action" id="clear-recipe">Use default</button></div>
+        <label for="config">Vision</label><select id="config"><option value="head-rgb">Head RGB</option><option value="head-rgbd">Head RGB + depth</option><option value="head-wrist-rgbd">Head and wrist RGB-D</option></select>
+        <label for="order">Work order</label><select id="order"><option value="">Fill all 15 cells in one order</option></select>
+        <label for="seed">Starting pose seed</label><div class="pose-select"><input id="seed" type="number" min="0" max="4294967295" step="1" required><button type="button" id="new-pose">New pose</button></div>
+        <button id="submit" class="primary" disabled>Start on the 5090</button>
+        <p id="request-status" role="status">Connecting to the station.</p>
+      </form>
+      <section id="debug" role="tabpanel" hidden><strong id="debug-title">Controller details</strong><dl id="debug-rows"></dl><button id="debug-timeline" type="button">Open run timeline</button></section>
+    </section>
+  </div>
+</main>
+<dialog id="inspection"><div class="dialog-heading"><div><h2 id="dialog-title">Part results</h2><p id="dialog-info"></p></div><div class="dialog-actions"><button type="button" id="timeline-switch" hidden>Run timeline</button><button type="button" id="close">Close</button></div></div><div class="table-wrap"><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div></dialog>
+<script src="/onboard.js"></script>
+</body></html>
