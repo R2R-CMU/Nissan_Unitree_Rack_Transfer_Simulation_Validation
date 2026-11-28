@@ -1,0 +1,144 @@
+{
+  "source": "inspection-d-2625981690-head-wrist-rgbd-s05",
+  "backend": "MuJoCo Warp",
+  "hardware": "head and wrist RGB-D, no physical waist change",
+  "start": 46.664337158203125,
+  "end": 49.665550231933594,
+  "decision": "placement_unverified_by_camera",
+  "measured_success": false,
+  "final_position_mm": 71.5914564063133,
+  "final_angle_deg": 87.25319128256692,
+  "timeline": [
+    {
+      "t": 46.664337,
+      "samples": 0,
+      "pair_count": 1
+    },
+    {
+      "t": 46.784386,
+      "samples": 0,
+      "pair_count": 2
+    },
+    {
+      "t": 46.904434,
+      "samples": 0,
+      "pair_count": 2
+    },
+    {
+      "t": 47.024483,
+      "samples": 0,
+      "pair_count": 2
+    },
+    {
+      "t": 47.144531,
+      "samples": 0,
+      "pair_count": 2
+    },
+    {
+      "t": 47.26458,
+      "samples": 0,
+      "pair_count": 3
+    },
+    {
+      "t": 47.384628,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 47.504677,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 47.624725,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 47.744774,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 47.864822,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 47.984871,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.104919,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.224968,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.345016,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.465065,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.585114,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.705162,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.825211,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 48.945259,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.065308,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.185356,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.305405,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.425453,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.545502,
+      "samples": 0,
+      "pair_count": 4
+    },
+    {
+      "t": 49.66555,
+      "samples": 0,
+      "pair_count": 4
+    }
+  ],
+  "policy_score_inputs": 0
+}

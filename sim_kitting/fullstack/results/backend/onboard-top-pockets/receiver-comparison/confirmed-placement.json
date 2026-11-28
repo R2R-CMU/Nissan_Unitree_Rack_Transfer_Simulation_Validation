@@ -1,0 +1,55 @@
+{
+  "fps": 25,
+  "physics_frames": 252,
+  "final_still_frames": 25,
+  "playback_duration_s": 11.08,
+  "segments": [
+    {
+      "frames": 272,
+      "fps": 25,
+      "duration_s": 10.88,
+      "start": 30.0,
+      "end": 40.84,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "device": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      },
+      "trajectory_sha256": "db9a8eadf2aa79b9824543fce97ab10f34b2b9f67ed730d161299dc66638d6ac",
+      "scene_sha256": "3dce7767495d231549ac7c34dde4948f07b62293ac373f0c434a365ae5fefbe1",
+      "output_sha256": "610889441096c9169f327ae404e8ac8d7f35bbe7f398d06dadbab6f92e2596ea"
+    },
+    {
+      "frames": 252,
+      "fps": 25,
+      "duration_s": 10.08,
+      "start": 30.0,
+      "end": 40.062,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "device": {
+        "host": "ishitas-workstation",
+        "type": "EGL",
+        "vendor": "NVIDIA Corporation",
+        "version": "4.3.0 NVIDIA 590.48.01",
+        "enabled_devices": [
+          {
+            "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+          }
+        ]
+      },
+      "trajectory_sha256": "0975f549e1fe95f5c298fc7aed5141b42cbaa50267410cb9b6af2f88612ea173",
+      "scene_sha256": "843faac0e8e1efe4f6c7e8d6db752db44bf39a633a59cdc11770511c3dc86f44",
+      "output_sha256": "1c22b1d4106df57ce6bf11d6d09f32e46fbcbb64de3b9ec0c46e4b2ffdb307d5"
+    }
+  ],
+  "scope": "Original full run versus modified workcell resumed from the same pre-insertion state. Both images show rendered physical poses at matching simulation times; no fresh source pickup is claimed.",
+  "independent_score": "../checkpoints/integrated-placement-1.json",
+  "sha256": "45c6b3bacb483c14bfec801434655576116366567ec97d5cbc8c04d93a8fa8a4"
+}
