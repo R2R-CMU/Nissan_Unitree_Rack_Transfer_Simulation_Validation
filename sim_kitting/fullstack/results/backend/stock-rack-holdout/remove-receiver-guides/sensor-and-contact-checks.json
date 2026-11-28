@@ -1,0 +1,75 @@
+{
+  "stock-no-rails-av-64420181-head-rgbd-s03": {
+    "replayed_motor_ticks": 2074,
+    "sensor_exposures": 364,
+    "max_command_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "full_head_video_seconds": 41.48,
+    "video_url": "http://100.122.29.80:8770/api/whole-body/video/onboard-stock-no-rails-av-64420181-head-rgbd-s03/policy-head",
+    "original": {
+      "nearest_part_to_intended_position_mm": 43.2,
+      "at_s": 37.421,
+      "phase": "lower",
+      "part_touches_assigned_pocket": 35.92,
+      "part_on_floor": 38.161
+    },
+    "no_guides": {
+      "nearest_part_to_intended_position_mm": 48.8,
+      "at_s": 34.219,
+      "phase": "lower",
+      "part_touches_assigned_pocket": 34.259,
+      "part_on_floor": 34.88
+    }
+  },
+  "stock-no-rails-av-2946971498-head-rgbd-s02": {
+    "replayed_motor_ticks": 4346,
+    "sensor_exposures": 667,
+    "max_command_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "full_head_video_seconds": 86.88,
+    "video_url": "http://100.122.29.80:8770/api/whole-body/video/onboard-stock-no-rails-av-2946971498-head-rgbd-s02/policy-head",
+    "original": {
+      "nearest_part_to_intended_position_mm": 94.1,
+      "at_s": 40.462,
+      "phase": "insert",
+      "part_touches_assigned_pocket": 38.881
+    },
+    "no_guides": {
+      "nearest_part_to_intended_position_mm": 268.9,
+      "at_s": 38.741,
+      "phase": "insert",
+      "part_on_floor": 44.383
+    }
+  },
+  "stock-no-rails-av-2105861093-head-rgbd-s04": {
+    "replayed_motor_ticks": 1442,
+    "sensor_exposures": 236,
+    "max_command_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "full_head_video_seconds": 28.8,
+    "video_url": "http://100.122.29.80:8770/api/whole-body/video/onboard-stock-no-rails-av-2105861093-head-rgbd-s04/policy-head",
+    "original": {
+      "nearest_part_to_intended_position_mm": 223.7,
+      "at_s": 34.84,
+      "phase": "insert",
+      "part_on_floor": 36.92
+    },
+    "no_guides": {
+      "nearest_part_to_intended_position_mm": 1937.4,
+      "at_s": 26.459,
+      "phase": "close"
+    }
+  }
+}

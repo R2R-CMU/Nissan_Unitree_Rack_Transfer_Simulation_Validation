@@ -1,0 +1,111 @@
+{
+  "lowered_trial_scene": "lower-target-ar-2946971498-head-rgbd-s02",
+  "scope": "Static contacts at each specified installed pose. No grasp or robot trajectory is used.",
+  "slots": [
+    {
+      "destination": 1,
+      "part": "back_door_finisher",
+      "shelf_height_m": 1.101,
+      "original_guide_overlap_mm": 2.6466,
+      "lowered_guide_overlap_mm": 2.6466
+    },
+    {
+      "destination": 2,
+      "part": "lh_upper_b_pillar",
+      "shelf_height_m": 1.101,
+      "original_guide_overlap_mm": 3.3303,
+      "lowered_guide_overlap_mm": 3.3303
+    },
+    {
+      "destination": 3,
+      "part": "upper_hatch_finisher",
+      "shelf_height_m": 1.101,
+      "original_guide_overlap_mm": 30.7,
+      "lowered_guide_overlap_mm": 30.7
+    },
+    {
+      "destination": 4,
+      "part": "back_door_finisher",
+      "shelf_height_m": 1.101,
+      "original_guide_overlap_mm": 2.6466,
+      "lowered_guide_overlap_mm": 2.6466
+    },
+    {
+      "destination": 5,
+      "part": "back_door_finisher",
+      "shelf_height_m": 1.101,
+      "original_guide_overlap_mm": 2.6466,
+      "lowered_guide_overlap_mm": 2.6466
+    },
+    {
+      "destination": 6,
+      "part": "lh_upper_b_pillar",
+      "shelf_height_m": 0.793,
+      "original_guide_overlap_mm": 3.3303,
+      "lowered_guide_overlap_mm": 3.3303
+    },
+    {
+      "destination": 7,
+      "part": "back_door_finisher",
+      "shelf_height_m": 0.793,
+      "original_guide_overlap_mm": 2.6466,
+      "lowered_guide_overlap_mm": 2.6466
+    },
+    {
+      "destination": 8,
+      "part": "lh_upper_b_pillar",
+      "shelf_height_m": 0.793,
+      "original_guide_overlap_mm": 3.3303,
+      "lowered_guide_overlap_mm": 3.3303
+    },
+    {
+      "destination": 9,
+      "part": "upper_hatch_finisher",
+      "shelf_height_m": 0.793,
+      "original_guide_overlap_mm": 0.0,
+      "lowered_guide_overlap_mm": 0.0
+    },
+    {
+      "destination": 10,
+      "part": "upper_hatch_finisher",
+      "shelf_height_m": 0.793,
+      "original_guide_overlap_mm": 30.7,
+      "lowered_guide_overlap_mm": 30.7
+    },
+    {
+      "destination": 11,
+      "part": "lh_upper_b_pillar",
+      "shelf_height_m": 0.485,
+      "original_guide_overlap_mm": 3.3303,
+      "lowered_guide_overlap_mm": 3.3303
+    },
+    {
+      "destination": 12,
+      "part": "upper_hatch_finisher",
+      "shelf_height_m": 0.485,
+      "original_guide_overlap_mm": 30.7,
+      "lowered_guide_overlap_mm": 30.7
+    },
+    {
+      "destination": 13,
+      "part": "back_door_finisher",
+      "shelf_height_m": 0.485,
+      "original_guide_overlap_mm": 2.6466,
+      "lowered_guide_overlap_mm": 2.6466
+    },
+    {
+      "destination": 14,
+      "part": "lh_upper_b_pillar",
+      "shelf_height_m": 0.485,
+      "original_guide_overlap_mm": 3.3303,
+      "lowered_guide_overlap_mm": 3.3303
+    },
+    {
+      "destination": 15,
+      "part": "upper_hatch_finisher",
+      "shelf_height_m": 0.485,
+      "original_guide_overlap_mm": 30.7,
+      "lowered_guide_overlap_mm": 30.7
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "Simulation on the unchanged stock AM cart, single S02 to D02 B-pillar work orders, G1 head RGB-D plus joint encoders and IMU",
+  "candidate": "stock-bpillar-aq2",
+  "reference": "stock-pilot-am-2946971498-head-rgbd-s02",
+  "test_order": ["exact incoming-state baseline at 34.019226s (shared reference)", "exact incoming-state corrected candidate", "full source seed 2946971498", "full source previously unseen seed 170171903"],
+  "baseline_program": "onboard-frozen-stock-pilot-am",
+  "preflight": "A stored head-camera and motor-bus replay must reproduce all upstream motor commands through 34.03s and provide height measurements in the preinsert phase before the physical queue opens.",
+  "prior_filtered_handoff": {"cohort":"stock-bpillar-aq", "full_seeds":[2946971498,170171902], "scope":"First isolated wiring test missed raw depth: the original delivery programme applies an RGB-only filter before verify. Saved separately, no AQ placement claim."},
+  "controls": "Original simulation, stock receiver, payload models, fixtures, serial labels, locomotion and right hand. No additional camera. Physical scoring runs after trial. The only physics lane is background slot 0; team operators have priority.",
+  "restored_only": "Solver warmstart cache is not archived. Both branches use the same free-body state, joint speeds and controls with the earlier original sensor inputs."
+}

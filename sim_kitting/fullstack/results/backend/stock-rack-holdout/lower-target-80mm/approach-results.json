@@ -1,0 +1,37 @@
+{
+  "stock-pilot-am-2946971498-head-rgbd-s02": {
+    "nearest_part_to_intended_position_mm": 94.1,
+    "at_s": 40.462,
+    "phase": "insert",
+    "part_touches_assigned_pocket": 38.881
+  },
+  "lower-target-ar-2946971498-head-rgbd-s02": {
+    "nearest_part_to_intended_position_mm": 418.0,
+    "at_s": 41.582,
+    "phase": "carry",
+    "part_on_floor": 42.143
+  },
+  "stock-pilot-am-64420181-head-rgbd-s03": {
+    "nearest_part_to_intended_position_mm": 43.2,
+    "at_s": 37.421,
+    "phase": "lower",
+    "part_touches_assigned_pocket": 35.92,
+    "part_on_floor": 38.161
+  },
+  "lower-target-ar-64420181-head-rgbd-s03": {
+    "nearest_part_to_intended_position_mm": 631.4,
+    "at_s": 20.399,
+    "phase": "carry"
+  },
+  "stock-pilot-am-2105861093-head-rgbd-s04": {
+    "nearest_part_to_intended_position_mm": 223.7,
+    "at_s": 34.84,
+    "phase": "insert",
+    "part_on_floor": 36.92
+  },
+  "lower-target-ar-2105861093-head-rgbd-s04": {
+    "nearest_part_to_intended_position_mm": 1979.6,
+    "at_s": 13.38,
+    "phase": "close"
+  }
+}

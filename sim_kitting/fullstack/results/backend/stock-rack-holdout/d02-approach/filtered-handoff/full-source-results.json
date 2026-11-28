@@ -1,0 +1,164 @@
+[
+  {
+    "run": "stock-bpillar-aq-2946971498-head-rgbd-s02",
+    "head": "http://100.122.29.80:8770/onboard?trial=stock-bpillar-aq-2946971498-head-rgbd-s02&camera=policy-head",
+    "stock_cart_shapes_matched": 140,
+    "score": {
+      "source": 2,
+      "destination": 2,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 19.099,
+      "stop": "load_observation_missing",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.007233690919978058,
+          -0.001439886540010392
+        ],
+        "yaw_deg": -7.921559865518605,
+        "xyz_m": [
+          0.36723369091997804,
+          -0.31143988654001037,
+          1.115
+        ]
+      },
+      "position_error_mm": 2527.91,
+      "angular_error_deg": 135.14,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.0674,
+      "unsupported_descent_m": 0.3018
+    },
+    "seconds": 19.099,
+    "camera_count": {
+      "head": 158
+    },
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "devices": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.528,
+        "p95": 14.34,
+        "samples": 956
+      }
+    },
+    "motion_events": [],
+    "approach_readings": [],
+    "all_blender_angles": true,
+    "exact_motor_replay": {
+      "passed": true,
+      "ticks": 956,
+      "checked_exposures": 158,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 19.099346160888672,
+      "robot_bus_sha256": "082b6d40773534a94934a04c150bb3470be3ad8ea5889c6d5f8985f19f54c530",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  {
+    "run": "stock-bpillar-aq-170171902-head-rgbd-s02",
+    "head": "http://100.122.29.80:8770/onboard?trial=stock-bpillar-aq-170171902-head-rgbd-s02&camera=policy-head",
+    "stock_cart_shapes_matched": 140,
+    "score": {
+      "source": 2,
+      "destination": 2,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 35.44,
+      "stop": "stock_pillar_entry_pose_unconfirmed",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.0019059346922625058,
+          0.008715453193190961
+        ],
+        "yaw_deg": -6.8691796148975435,
+        "xyz_m": [
+          0.3619059346922625,
+          -0.30128454680680905,
+          1.115
+        ]
+      },
+      "position_error_mm": 544.87,
+      "angular_error_deg": 18.86,
+      "rest_speed_m_s": 0.26132,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "robot_requested_help": true,
+      "lift_m": 0.261,
+      "unsupported_descent_m": 0.0
+    },
+    "seconds": 35.44,
+    "camera_count": {
+      "head": 264
+    },
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "devices": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 2.732,
+        "p95": 17.348,
+        "samples": 1773
+      }
+    },
+    "motion_events": [],
+    "approach_readings": [],
+    "all_blender_angles": true,
+    "exact_motor_replay": {
+      "passed": true,
+      "ticks": 1773,
+      "checked_exposures": 264,
+      "max_command_delta": 0.0,
+      "terminal_phase": "stock_pillar_entry_pose_unconfirmed",
+      "seconds": 35.43980026245117,
+      "robot_bus_sha256": "54c7018d486a79256f71c8250ffa2939f423658064b41ed70d34b1cc93917176",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  }
+]

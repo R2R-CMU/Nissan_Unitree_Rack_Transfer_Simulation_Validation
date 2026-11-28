@@ -1,0 +1,13 @@
+{
+  "cohort": "stock-no-rails-av",
+  "reference_cohort": "stock-pilot-am",
+  "fixture": "Original 1.181 m top shelf. At the single requested upper destination pocket only, remove the two internal dunnage guide strips. Keep every other XML component and all sensing, control and scoring identical.",
+  "profile": "head-rgbd",
+  "background_lock": 1,
+  "orders": [
+    {"source": 3, "destination": 3, "seed": 64420181},
+    {"source": 2, "destination": 2, "seed": 2946971498},
+    {"source": 4, "destination": 5, "seed": 2105861093}
+  ],
+  "outcomes": "Publish all three full-source orders. Count unaided placements, drops, and intervention. Check actual entry/contact and closest approach. Compare completion times only for matched unaided successes."
+}

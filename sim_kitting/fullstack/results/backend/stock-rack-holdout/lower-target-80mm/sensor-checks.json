@@ -1,0 +1,41 @@
+{
+  "lower-target-ar-2946971498-head-rgbd-s02": {
+    "sensor_exposures": 364,
+    "controller_ticks": 2286,
+    "max_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "head_movie_s": 45.72,
+    "head_movie_sha256": "a19da572bdb1eb9aeadd81b8f76bbdc760fca846387f2218de6b0ca16289feec",
+    "head_movie": "http://100.122.29.80:8770/api/whole-body/video/onboard-lower-target-ar-2946971498-head-rgbd-s02/policy-head"
+  },
+  "lower-target-ar-64420181-head-rgbd-s03": {
+    "sensor_exposures": 173,
+    "controller_ticks": 1153,
+    "max_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "head_movie_s": 23.04,
+    "head_movie_sha256": "104d7846c6cde90d47bcfb0a8f67fb98d231aec8a22902a2341b28d6bebf0c2d",
+    "head_movie": "http://100.122.29.80:8770/api/whole-body/video/onboard-lower-target-ar-64420181-head-rgbd-s03/policy-head"
+  },
+  "lower-target-ar-2105861093-head-rgbd-s04": {
+    "sensor_exposures": 193,
+    "controller_ticks": 1256,
+    "max_delta": 0.0,
+    "blank_camera": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "head_movie_s": 25.08,
+    "head_movie_sha256": "bafb011fc01e3c94ff17f48ab02ef3f2a4982cc38da08846ff1aed9634cbce3d",
+    "head_movie": "http://100.122.29.80:8770/api/whole-body/video/onboard-lower-target-ar-2105861093-head-rgbd-s04/policy-head"
+  }
+}

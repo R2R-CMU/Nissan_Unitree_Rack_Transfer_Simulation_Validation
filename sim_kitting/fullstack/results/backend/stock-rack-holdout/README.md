@@ -6,6 +6,8 @@ The controller uses the centered upper-hatch pinch and bounded withdrawal. The t
 
 The full sweep completed with 0/15 unaided placements, 8/15 drops and 15/15 requests for help. All eight views of every trial were verified through the team station. [Nissan KPI scorecard](full-rack.md) · [Results on the 5090](http://100.122.29.80:8770/onboard?scope=group&trial=stock-pilot-am-551592113-head-rgbd-s13)
 
+Moving the destination shelves down by 80 mm and removing the long internal guides were tested separately. The fixture tests also compared a plain shelf with a pair of short support blocks under each trim part. [Shelf height, guide strips and support blocks](receiver-design.md)
+
 ## Which rack is in the test
 
 The generated workcell matches all 140 named source and destination cell geometries in the archived inspection-D pilot scene. A previous run labeled “original D03” matched that slot but still used shorter hatch guides in D09. The successful 40.72-second trial also changed D03. This experiment restores both slots. [Geometry comparison](fixture-comparison.json)

@@ -1,0 +1,172 @@
+{
+  "run": "stock-no-rails-av-2946971498-head-rgbd-s02",
+  "phase_times": {
+    "walk_to_source": 0.32,
+    "reach_pre": 3.86,
+    "enter": 5.32,
+    "reach": 8.32,
+    "close": 9.98,
+    "lift": 11.24,
+    "extract": 12.26,
+    "inspect_load": 15.58,
+    "carry": 16.3,
+    "orient_payload": 29.599,
+    "preinsert": 32.559,
+    "insert": 34.219
+  },
+  "physical_samples": [
+    {
+      "time": 32.539,
+      "phase": "orient_payload",
+      "inward_side_height_error_mm": [
+        -333.1,
+        -112.6,
+        -259.6
+      ],
+      "angle_error_deg": 8.2,
+      "contact": [
+        "finger:index",
+        "finger:middle",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 34.199,
+      "phase": "preinsert",
+      "inward_side_height_error_mm": [
+        -382.5,
+        -172.0,
+        -15.6
+      ],
+      "angle_error_deg": 54.8,
+      "contact": [
+        "finger:index",
+        "finger:middle",
+        "finger:thumb"
+      ]
+    }
+  ],
+  "part_contact_windows": [
+    [
+      "finger:thumb",
+      16.32,
+      42.042
+    ],
+    [
+      "finger:middle",
+      16.32,
+      42.062
+    ],
+    [
+      "finger:index",
+      16.32,
+      43.743
+    ],
+    [
+      "right_wrist",
+      17.839,
+      17.879
+    ],
+    [
+      "right_wrist",
+      18.279,
+      18.299
+    ],
+    [
+      "right_wrist",
+      18.339,
+      18.559
+    ],
+    [
+      "right_wrist",
+      39.601,
+      39.601
+    ],
+    [
+      "right_wrist",
+      39.641,
+      39.722
+    ],
+    [
+      "right_wrist",
+      39.762,
+      39.902
+    ],
+    [
+      "right_wrist",
+      39.942,
+      39.942
+    ],
+    [
+      "right_wrist",
+      39.982,
+      39.982
+    ],
+    [
+      "right_wrist",
+      40.022,
+      40.022
+    ],
+    [
+      "right_wrist",
+      40.742,
+      41.662
+    ],
+    [
+      "right_wrist",
+      41.702,
+      41.702
+    ],
+    [
+      "right_wrist",
+      42.042,
+      42.042
+    ],
+    [
+      "finger:thumb",
+      42.102,
+      42.403
+    ],
+    [
+      "finger:middle",
+      42.102,
+      43.723
+    ],
+    [
+      "finger:thumb",
+      42.443,
+      43.763
+    ],
+    [
+      "floor",
+      44.383,
+      44.403
+    ],
+    [
+      "floor",
+      44.724,
+      44.744
+    ],
+    [
+      "floor",
+      44.844,
+      44.864
+    ],
+    [
+      "floor",
+      44.904,
+      44.944
+    ],
+    [
+      "floor",
+      44.984,
+      45.224
+    ],
+    [
+      "floor",
+      45.264,
+      86.899
+    ]
+  ],
+  "sample_period_ms": 20
+}

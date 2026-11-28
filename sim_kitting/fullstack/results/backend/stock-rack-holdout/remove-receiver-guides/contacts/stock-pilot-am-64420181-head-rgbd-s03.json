@@ -1,0 +1,236 @@
+{
+  "run": "stock-pilot-am-64420181-head-rgbd-s03",
+  "phase_times": {
+    "walk_to_source": 0.32,
+    "reach_pre": 3.54,
+    "enter": 5.0,
+    "reach": 8.0,
+    "close": 9.66,
+    "lift": 10.92,
+    "extract": 11.94,
+    "inspect_load": 17.299,
+    "carry": 17.939,
+    "orient_payload": 28.399,
+    "preinsert": 31.358,
+    "insert": 33.019,
+    "lower": 36.68,
+    "open": 37.681,
+    "withdraw": 38.641,
+    "finished": 41.742
+  },
+  "physical_samples": [
+    {
+      "time": 31.338,
+      "phase": "orient_payload",
+      "inward_side_height_error_mm": [
+        -408.8,
+        52.9,
+        -164.6
+      ],
+      "angle_error_deg": 7.9,
+      "contact": [
+        "finger:index",
+        "finger:middle",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 32.999,
+      "phase": "preinsert",
+      "inward_side_height_error_mm": [
+        -292.6,
+        7.7,
+        77.4
+      ],
+      "angle_error_deg": 2.5,
+      "contact": [
+        "finger:index",
+        "finger:middle",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 36.66,
+      "phase": "insert",
+      "inward_side_height_error_mm": [
+        -14.5,
+        12.9,
+        74.7
+      ],
+      "angle_error_deg": 39.3,
+      "contact": [
+        "finger:middle",
+        "finger:thumb",
+        "target_cell03_dunnage1"
+      ]
+    },
+    {
+      "time": 37.661,
+      "phase": "lower",
+      "inward_side_height_error_mm": [
+        -134.3,
+        36.3,
+        -22.9
+      ],
+      "angle_error_deg": 112.1,
+      "contact": []
+    },
+    {
+      "time": 37.761,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -219.3,
+        10.2,
+        -112.4
+      ],
+      "angle_error_deg": 85.3,
+      "contact": []
+    },
+    {
+      "time": 37.921,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -369.0,
+        -14.2,
+        -385.7
+      ],
+      "angle_error_deg": 48.3,
+      "contact": []
+    },
+    {
+      "time": 38.121,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -547.1,
+        -57.1,
+        -1055.2
+      ],
+      "angle_error_deg": 65.7,
+      "contact": []
+    },
+    {
+      "time": 38.321,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -575.7,
+        -76.9,
+        -1153.7
+      ],
+      "angle_error_deg": 90.0,
+      "contact": [
+        "floor"
+      ]
+    },
+    {
+      "time": 38.621,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -575.7,
+        -77.4,
+        -1153.0
+      ],
+      "angle_error_deg": 90.5,
+      "contact": [
+        "floor"
+      ]
+    }
+  ],
+  "part_contact_windows": [
+    [
+      "finger:index",
+      17.939,
+      35.18
+    ],
+    [
+      "finger:thumb",
+      17.939,
+      37.0
+    ],
+    [
+      "finger:middle",
+      17.939,
+      37.461
+    ],
+    [
+      "finger:index",
+      35.22,
+      35.32
+    ],
+    [
+      "finger:index",
+      35.36,
+      35.38
+    ],
+    [
+      "target_cell03_dunnage1",
+      35.92,
+      36.0
+    ],
+    [
+      "target_cell03_dunnage0",
+      36.0,
+      36.02
+    ],
+    [
+      "target_cell03_dunnage0",
+      36.06,
+      36.06
+    ],
+    [
+      "target_cell03_dunnage1",
+      36.06,
+      36.66
+    ],
+    [
+      "target_cell03_dunnage0",
+      36.1,
+      36.36
+    ],
+    [
+      "finger:index",
+      36.36,
+      36.52
+    ],
+    [
+      "target_cell03_dunnage1",
+      36.88,
+      37.381
+    ],
+    [
+      "finger:index",
+      36.9,
+      37.341
+    ],
+    [
+      "target_cell03_dunnage1",
+      37.421,
+      37.421
+    ],
+    [
+      "target_cell03_shelf",
+      37.421,
+      37.541
+    ],
+    [
+      "finger:middle",
+      37.501,
+      37.501
+    ],
+    [
+      "finger:middle",
+      37.601,
+      37.621
+    ],
+    [
+      "right_wrist",
+      37.601,
+      37.621
+    ],
+    [
+      "floor",
+      38.161,
+      43.983
+    ]
+  ],
+  "sample_period_ms": 20
+}

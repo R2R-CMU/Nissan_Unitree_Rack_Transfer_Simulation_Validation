@@ -1,0 +1,2401 @@
+{
+  "engine": "native MuJoCo 4.0.1 on R2R-5090 CPU",
+  "scope": "stationary receiver only",
+  "counts_by_family": {
+    "back_door_finisher": {
+      "original": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 178,
+        "final_pose_tolerance": 40,
+        "settled_and_in_tolerance": 39,
+        "floor_touched": 13,
+        "max_final_error_mm": 1268.59,
+        "max_final_angle_deg": 178.83
+      },
+      "short": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 113,
+        "final_pose_tolerance": 39,
+        "settled_and_in_tolerance": 36,
+        "floor_touched": 12,
+        "max_final_error_mm": 1453.37,
+        "max_final_angle_deg": 174.22
+      },
+      "absent": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 132,
+        "final_pose_tolerance": 41,
+        "settled_and_in_tolerance": 41,
+        "floor_touched": 30,
+        "max_final_error_mm": 1481.92,
+        "max_final_angle_deg": 176.01
+      },
+      "family_support": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 205,
+        "final_pose_tolerance": 205,
+        "settled_and_in_tolerance": 205,
+        "floor_touched": 0,
+        "max_final_error_mm": 18.17,
+        "max_final_angle_deg": 8.23
+      }
+    },
+    "lh_upper_b_pillar": {
+      "original": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 179,
+        "final_pose_tolerance": 190,
+        "settled_and_in_tolerance": 172,
+        "floor_touched": 4,
+        "max_final_error_mm": 1325.99,
+        "max_final_angle_deg": 167.73
+      },
+      "short": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 186,
+        "final_pose_tolerance": 190,
+        "settled_and_in_tolerance": 171,
+        "floor_touched": 0,
+        "max_final_error_mm": 63.86,
+        "max_final_angle_deg": 57.48
+      },
+      "absent": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 181,
+        "final_pose_tolerance": 189,
+        "settled_and_in_tolerance": 181,
+        "floor_touched": 5,
+        "max_final_error_mm": 1294.57,
+        "max_final_angle_deg": 178.2
+      },
+      "family_support": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 205,
+        "final_pose_tolerance": 205,
+        "settled_and_in_tolerance": 205,
+        "floor_touched": 0,
+        "max_final_error_mm": 18.3,
+        "max_final_angle_deg": 8.46
+      }
+    },
+    "upper_hatch_finisher": {
+      "original": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 155,
+        "final_pose_tolerance": 0,
+        "settled_and_in_tolerance": 0,
+        "floor_touched": 16,
+        "max_final_error_mm": 1241.07,
+        "max_final_angle_deg": 179.83
+      },
+      "short": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 202,
+        "final_pose_tolerance": 205,
+        "settled_and_in_tolerance": 202,
+        "floor_touched": 0,
+        "max_final_error_mm": 34.02,
+        "max_final_angle_deg": 12.77
+      },
+      "absent": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 205,
+        "final_pose_tolerance": 205,
+        "settled_and_in_tolerance": 205,
+        "floor_touched": 0,
+        "max_final_error_mm": 18.3,
+        "max_final_angle_deg": 8.21
+      },
+      "family_support": {
+        "scheduled": 205,
+        "released": 205,
+        "stable_intended_support": 205,
+        "final_pose_tolerance": 205,
+        "settled_and_in_tolerance": 205,
+        "floor_touched": 0,
+        "max_final_error_mm": 18.3,
+        "max_final_angle_deg": 8.21
+      }
+    }
+  },
+  "nominal_collision_free_pockets": {
+    "original": 1,
+    "short": 10,
+    "absent": 15,
+    "family_support": 15
+  },
+  "by_pocket": [
+    {
+      "pocket": "D01",
+      "family": "back_door_finisher",
+      "scene": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        73.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 34,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1268.59,
+            "max_final_angle_deg": 173.51
+          },
+          "nominal_overlap_mm": 2.64656,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 14,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 113.74,
+            "max_final_angle_deg": 168.71
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 20,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1453.37,
+            "max_final_angle_deg": 174.22
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.33,
+            "angle_deg": 35.64,
+            "tilt_deg": 0.19,
+            "speed_m_s": 0.00636,
+            "angular_rad_s": 0.14137,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": false,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 17,
+            "stable_intended_support": 9,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 313.66,
+            "max_final_angle_deg": 174.22
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 22,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 10,
+            "max_final_error_mm": 1481.92,
+            "max_final_angle_deg": 173.08
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.44,
+            "angle_deg": 35.72,
+            "tilt_deg": 0.34,
+            "speed_m_s": 0.00395,
+            "angular_rad_s": 0.05521,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 26,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 5,
+            "max_final_error_mm": 1445.11,
+            "max_final_angle_deg": 174.2
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D02",
+      "family": "lh_upper_b_pillar",
+      "scene": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        75.2
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 34,
+            "floor_touched": 1,
+            "max_final_error_mm": 1325.99,
+            "max_final_angle_deg": 167.73
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 14,
+            "settled_and_in_tolerance": 12,
+            "floor_touched": 0,
+            "max_final_error_mm": 28.98,
+            "max_final_angle_deg": 17.3
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 33.89,
+            "max_final_angle_deg": 31.5
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 15,
+            "floor_touched": 0,
+            "max_final_error_mm": 30.52,
+            "max_final_angle_deg": 12.44
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 37,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 3,
+            "max_final_error_mm": 1294.57,
+            "max_final_angle_deg": 178.2
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 20.79,
+            "angle_deg": 7.83,
+            "tilt_deg": 0.63,
+            "speed_m_s": 6e-05,
+            "angular_rad_s": 0.00049,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 37,
+            "final_pose_tolerance": 40,
+            "settled_and_in_tolerance": 37,
+            "floor_touched": 0,
+            "max_final_error_mm": 643.58,
+            "max_final_angle_deg": 34.81
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D03",
+      "family": "upper_hatch_finisher",
+      "scene": "stock-pilot-am-64420181-head-rgbd-s03",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        62.1,
+        67.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 30,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 5,
+            "max_final_error_mm": 1241.07,
+            "max_final_angle_deg": 153.16
+          },
+          "nominal_overlap_mm": 30.7,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 0,
+            "stable_intended_support": 0,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": null,
+            "max_final_angle_deg": null
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 21.69,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 20.45,
+            "max_final_angle_deg": 7.86
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D04",
+      "family": "back_door_finisher",
+      "scene": "stock-pilot-am-551592113-head-rgbd-s13",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        73.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 34,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1257.61,
+            "max_final_angle_deg": 178.83
+          },
+          "nominal_overlap_mm": 2.64656,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 14,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 113.74,
+            "max_final_angle_deg": 168.71
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 20,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1453.37,
+            "max_final_angle_deg": 174.22
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.33,
+            "angle_deg": 35.64,
+            "tilt_deg": 0.19,
+            "speed_m_s": 0.00636,
+            "angular_rad_s": 0.14137,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": false,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 17,
+            "stable_intended_support": 9,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 300.01,
+            "max_final_angle_deg": 174.22
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 22,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 10,
+            "max_final_error_mm": 1481.92,
+            "max_final_angle_deg": 173.08
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.44,
+            "angle_deg": 35.72,
+            "tilt_deg": 0.34,
+            "speed_m_s": 0.00395,
+            "angular_rad_s": 0.05521,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 26,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 5,
+            "max_final_error_mm": 1445.11,
+            "max_final_angle_deg": 174.2
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D05",
+      "family": "back_door_finisher",
+      "scene": "stock-pilot-am-2105861093-head-rgbd-s04",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        73.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 34,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1268.59,
+            "max_final_angle_deg": 173.51
+          },
+          "nominal_overlap_mm": 2.64656,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 14,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 113.74,
+            "max_final_angle_deg": 168.71
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 20,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1453.37,
+            "max_final_angle_deg": 174.22
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.33,
+            "angle_deg": 35.64,
+            "tilt_deg": 0.19,
+            "speed_m_s": 0.00636,
+            "angular_rad_s": 0.14137,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": false,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 17,
+            "stable_intended_support": 9,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 313.66,
+            "max_final_angle_deg": 174.22
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 22,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 10,
+            "max_final_error_mm": 1481.92,
+            "max_final_angle_deg": 176.01
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.44,
+            "angle_deg": 35.72,
+            "tilt_deg": 0.34,
+            "speed_m_s": 0.00395,
+            "angular_rad_s": 0.05521,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 26,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 4,
+            "max_final_error_mm": 1445.11,
+            "max_final_angle_deg": 176.01
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D06",
+      "family": "lh_upper_b_pillar",
+      "scene": "stock-pilot-am-1521369334-head-rgbd-s05",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        75.2
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 34,
+            "floor_touched": 1,
+            "max_final_error_mm": 1015.13,
+            "max_final_angle_deg": 156.19
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 14,
+            "settled_and_in_tolerance": 12,
+            "floor_touched": 0,
+            "max_final_error_mm": 28.98,
+            "max_final_angle_deg": 17.3
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 33.89,
+            "max_final_angle_deg": 31.5
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 15,
+            "floor_touched": 0,
+            "max_final_error_mm": 30.52,
+            "max_final_angle_deg": 12.44
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 37,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 2,
+            "max_final_error_mm": 967.65,
+            "max_final_angle_deg": 175.16
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 20.79,
+            "angle_deg": 7.83,
+            "tilt_deg": 0.63,
+            "speed_m_s": 6e-05,
+            "angular_rad_s": 0.00049,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 37,
+            "final_pose_tolerance": 40,
+            "settled_and_in_tolerance": 37,
+            "floor_touched": 0,
+            "max_final_error_mm": 270.51,
+            "max_final_angle_deg": 145.87
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D07",
+      "family": "back_door_finisher",
+      "scene": "stock-pilot-am-1753544247-head-rgbd-s07",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        73.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 39,
+            "final_pose_tolerance": 40,
+            "settled_and_in_tolerance": 39,
+            "floor_touched": 1,
+            "max_final_error_mm": 1044.15,
+            "max_final_angle_deg": 173.94
+          },
+          "nominal_overlap_mm": 2.64656,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 14,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 14,
+            "settled_and_in_tolerance": 13,
+            "floor_touched": 0,
+            "max_final_error_mm": 20.13,
+            "max_final_angle_deg": 9.37
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 39,
+            "settled_and_in_tolerance": 36,
+            "floor_touched": 0,
+            "max_final_error_mm": 41.81,
+            "max_final_angle_deg": 36.35
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 17,
+            "stable_intended_support": 17,
+            "final_pose_tolerance": 17,
+            "settled_and_in_tolerance": 17,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.39,
+            "max_final_angle_deg": 8.12
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D08",
+      "family": "lh_upper_b_pillar",
+      "scene": "stock-pilot-am-2768965914-head-rgbd-s08",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        75.2
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 39,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 36,
+            "floor_touched": 0,
+            "max_final_error_mm": 54.37,
+            "max_final_angle_deg": 37.42
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 15,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.14,
+            "max_final_angle_deg": 9.32
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 34,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 31,
+            "floor_touched": 0,
+            "max_final_error_mm": 63.86,
+            "max_final_angle_deg": 57.48
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 14,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 14,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.12,
+            "max_final_angle_deg": 6.65
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D09",
+      "family": "upper_hatch_finisher",
+      "scene": "stock-pilot-am-2671284695-head-rgbd-s09",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        104.1,
+        109.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 27,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 6,
+            "max_final_error_mm": 1034.28,
+            "max_final_angle_deg": 175.5
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 0,
+            "stable_intended_support": 0,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": null,
+            "max_final_angle_deg": null
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 38,
+            "floor_touched": 0,
+            "max_final_error_mm": 34.02,
+            "max_final_angle_deg": 12.77
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 27,
+            "stable_intended_support": 27,
+            "final_pose_tolerance": 27,
+            "settled_and_in_tolerance": 27,
+            "floor_touched": 0,
+            "max_final_error_mm": 21.41,
+            "max_final_angle_deg": 7.86
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.27,
+            "max_final_angle_deg": 8.21
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.27,
+            "max_final_angle_deg": 8.21
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D10",
+      "family": "upper_hatch_finisher",
+      "scene": "stock-pilot-am-788665695-head-rgbd-s06",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        62.1,
+        67.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 30,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 5,
+            "max_final_error_mm": 967.39,
+            "max_final_angle_deg": 160.81
+          },
+          "nominal_overlap_mm": 30.7,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 0,
+            "stable_intended_support": 0,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": null,
+            "max_final_angle_deg": null
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 21.69,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 20.45,
+            "max_final_angle_deg": 7.86
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D11",
+      "family": "lh_upper_b_pillar",
+      "scene": "stock-pilot-am-1712983280-head-rgbd-s11",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        75.2
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 34,
+            "floor_touched": 1,
+            "max_final_error_mm": 759.41,
+            "max_final_angle_deg": 90.18
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 14,
+            "settled_and_in_tolerance": 12,
+            "floor_touched": 0,
+            "max_final_error_mm": 28.98,
+            "max_final_angle_deg": 17.3
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 33.89,
+            "max_final_angle_deg": 31.5
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 15,
+            "floor_touched": 0,
+            "max_final_error_mm": 30.52,
+            "max_final_angle_deg": 12.44
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 37,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 74.83,
+            "max_final_angle_deg": 55.85
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 20.79,
+            "angle_deg": 7.83,
+            "tilt_deg": 0.63,
+            "speed_m_s": 6e-05,
+            "angular_rad_s": 0.00049,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 37,
+            "final_pose_tolerance": 40,
+            "settled_and_in_tolerance": 37,
+            "floor_touched": 0,
+            "max_final_error_mm": 66.06,
+            "max_final_angle_deg": 48.17
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D12",
+      "family": "upper_hatch_finisher",
+      "scene": "stock-pilot-am-4103478220-head-rgbd-s12",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        62.1,
+        67.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 33,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 125.86,
+            "max_final_angle_deg": 179.83
+          },
+          "nominal_overlap_mm": 30.7,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 0,
+            "stable_intended_support": 0,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": null,
+            "max_final_angle_deg": null
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 21.69,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 20.45,
+            "max_final_angle_deg": 7.86
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D13",
+      "family": "back_door_finisher",
+      "scene": "stock-pilot-am-2625681282-head-rgbd-s10",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        73.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 37,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 80.56,
+            "max_final_angle_deg": 176.43
+          },
+          "nominal_overlap_mm": 2.64656,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 14,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 78.88,
+            "max_final_angle_deg": 54.7
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 107.4,
+            "max_final_angle_deg": 172.09
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.33,
+            "angle_deg": 35.64,
+            "tilt_deg": 0.19,
+            "speed_m_s": 0.00636,
+            "angular_rad_s": 0.14137,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": false,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 17,
+            "stable_intended_support": 6,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 82.14,
+            "max_final_angle_deg": 58.32
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 25,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 81.32,
+            "max_final_angle_deg": 76.33
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 52.44,
+            "angle_deg": 35.72,
+            "tilt_deg": 0.34,
+            "speed_m_s": 0.00395,
+            "angular_rad_s": 0.05521,
+            "rest": true,
+            "pose_tolerance": false,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": false
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 23,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 81.47,
+            "max_final_angle_deg": 57.66
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.17,
+            "max_final_angle_deg": 8.23
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.15,
+            "angle_deg": 1.08,
+            "tilt_deg": 0.01,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 1e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 17.89,
+            "max_final_angle_deg": 8.34
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D14",
+      "family": "lh_upper_b_pillar",
+      "scene": "stock-pilot-am-2853246167-head-rgbd-s14",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        10.9,
+        75.2
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 34,
+            "floor_touched": 1,
+            "max_final_error_mm": 721.6,
+            "max_final_angle_deg": 48.64
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 13,
+            "final_pose_tolerance": 14,
+            "settled_and_in_tolerance": 12,
+            "floor_touched": 0,
+            "max_final_error_mm": 28.98,
+            "max_final_angle_deg": 17.3
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 38,
+            "final_pose_tolerance": 38,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 33.89,
+            "max_final_angle_deg": 31.5
+          },
+          "nominal_overlap_mm": 3.33027,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 15,
+            "stable_intended_support": 15,
+            "final_pose_tolerance": 15,
+            "settled_and_in_tolerance": 15,
+            "floor_touched": 0,
+            "max_final_error_mm": 30.52,
+            "max_final_angle_deg": 12.44
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 37,
+            "settled_and_in_tolerance": 35,
+            "floor_touched": 0,
+            "max_final_error_mm": 74.88,
+            "max_final_angle_deg": 55.85
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 20.79,
+            "angle_deg": 7.83,
+            "tilt_deg": 0.63,
+            "speed_m_s": 6e-05,
+            "angular_rad_s": 0.00049,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 37,
+            "final_pose_tolerance": 40,
+            "settled_and_in_tolerance": 37,
+            "floor_touched": 0,
+            "max_final_error_mm": 66.06,
+            "max_final_angle_deg": 48.17
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.46
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "saddle0",
+              "saddle1",
+              "shelf"
+            ],
+            "position_mm": 3.0,
+            "angle_deg": 1.14,
+            "tilt_deg": 0.0,
+            "speed_m_s": 1e-05,
+            "angular_rad_s": 2e-05,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.67,
+            "max_final_angle_deg": 8.36
+          }
+        }
+      }
+    },
+    {
+      "pocket": "D15",
+      "family": "upper_hatch_finisher",
+      "scene": "stock-pilot-am-4051748672-head-rgbd-s15",
+      "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+      "common_height_range_mm": [
+        62.1,
+        67.7
+      ],
+      "variants": {
+        "original": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 35,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": 114.38,
+            "max_final_angle_deg": 171.35
+          },
+          "nominal_overlap_mm": 30.7,
+          "nominal_gentle": null,
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 0,
+            "stable_intended_support": 0,
+            "final_pose_tolerance": 0,
+            "settled_and_in_tolerance": 0,
+            "floor_touched": 0,
+            "max_final_error_mm": null,
+            "max_final_angle_deg": null
+          }
+        },
+        "short": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 21.69,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 20.45,
+            "max_final_angle_deg": 7.86
+          }
+        },
+        "absent": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        },
+        "family_support": {
+          "matched": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.3,
+            "max_final_angle_deg": 8.07
+          },
+          "nominal_overlap_mm": 0.0,
+          "nominal_gentle": {
+            "support": [
+              "shelf"
+            ],
+            "position_mm": 0.04,
+            "angle_deg": 0.02,
+            "tilt_deg": 0.02,
+            "speed_m_s": 0.0,
+            "angular_rad_s": 0.0,
+            "rest": true,
+            "pose_tolerance": true,
+            "floor": false,
+            "floor_any": false,
+            "stable_supported": true,
+            "pass_pose_and_support": true
+          },
+          "direct_10_35mm": {
+            "scheduled": 41,
+            "released": 41,
+            "stable_intended_support": 41,
+            "final_pose_tolerance": 41,
+            "settled_and_in_tolerance": 41,
+            "floor_touched": 0,
+            "max_final_error_mm": 18.29,
+            "max_final_angle_deg": 7.97
+          }
+        }
+      }
+    }
+  ]
+}

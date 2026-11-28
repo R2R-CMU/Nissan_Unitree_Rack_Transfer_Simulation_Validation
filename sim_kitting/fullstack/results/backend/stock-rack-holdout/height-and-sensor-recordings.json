@@ -1,0 +1,92 @@
+[
+  {
+    "run": "lower-target-ar-2105861093-head-rgbd-s04",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 25.099,
+    "recording_seconds": 25.08
+  },
+  {
+    "run": "lower-target-ar-64420181-head-rgbd-s03",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 23.039,
+    "recording_seconds": 23.04
+  },
+  {
+    "run": "lower-target-ar-2946971498-head-rgbd-s02",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 45.704,
+    "recording_seconds": 45.72
+  },
+  {
+    "run": "stock-head-color-ap1-64420181-head-rgb-s03",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 43.043,
+    "recording_seconds": 43.04
+  },
+  {
+    "run": "stock-head-color-ap1-2946971498-head-rgb-s02",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 27.219,
+    "recording_seconds": 27.2
+  },
+  {
+    "run": "stock-head-color-ap1-2105861093-head-rgb-s04",
+    "views": [
+      "policy-head",
+      "wide",
+      "robot",
+      "head",
+      "grip",
+      "source",
+      "destination",
+      "eye"
+    ],
+    "sim_seconds": 24.979,
+    "recording_seconds": 24.96
+  }
+]

@@ -1,0 +1,245 @@
+{
+  "run": "stock-no-rails-av-64420181-head-rgbd-s03",
+  "phase_times": {
+    "walk_to_source": 0.32,
+    "reach_pre": 3.56,
+    "enter": 5.02,
+    "reach": 8.02,
+    "close": 9.68,
+    "lift": 10.94,
+    "extract": 11.96,
+    "inspect_load": 16.46,
+    "carry": 17.259,
+    "orient_payload": 25.219,
+    "preinsert": 28.179,
+    "insert": 29.839,
+    "lower": 33.499,
+    "open": 34.499,
+    "withdraw": 35.46,
+    "finished": 38.561
+  },
+  "physical_samples": [
+    {
+      "time": 28.159,
+      "phase": "orient_payload",
+      "inward_side_height_error_mm": [
+        -341.2,
+        185.6,
+        -126.4
+      ],
+      "angle_error_deg": 5.6,
+      "contact": [
+        "finger:index",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 29.819,
+      "phase": "preinsert",
+      "inward_side_height_error_mm": [
+        -292.9,
+        -3.5,
+        80.1
+      ],
+      "angle_error_deg": 3.1,
+      "contact": [
+        "finger:index",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 33.479,
+      "phase": "insert",
+      "inward_side_height_error_mm": [
+        -22.0,
+        -12.8,
+        79.3
+      ],
+      "angle_error_deg": 2.4,
+      "contact": [
+        "finger:index",
+        "finger:thumb"
+      ]
+    },
+    {
+      "time": 34.479,
+      "phase": "lower",
+      "inward_side_height_error_mm": [
+        -80.8,
+        -31.3,
+        -44.1
+      ],
+      "angle_error_deg": 108.2,
+      "contact": []
+    },
+    {
+      "time": 34.579,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -125.9,
+        -40.1,
+        -187.2
+      ],
+      "angle_error_deg": 161.2,
+      "contact": []
+    },
+    {
+      "time": 34.74,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -224.5,
+        -57.3,
+        -656.8
+      ],
+      "angle_error_deg": 103.8,
+      "contact": []
+    },
+    {
+      "time": 34.94,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -421.9,
+        -206.1,
+        -1130.4
+      ],
+      "angle_error_deg": 169.0,
+      "contact": [
+        "floor"
+      ]
+    },
+    {
+      "time": 35.14,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -385.3,
+        -287.9,
+        -1162.8
+      ],
+      "angle_error_deg": 167.7,
+      "contact": [
+        "floor"
+      ]
+    },
+    {
+      "time": 35.44,
+      "phase": "open",
+      "inward_side_height_error_mm": [
+        -386.2,
+        -299.2,
+        -1181.0
+      ],
+      "angle_error_deg": 168.0,
+      "contact": [
+        "floor"
+      ]
+    }
+  ],
+  "part_contact_windows": [
+    [
+      "finger:middle",
+      17.259,
+      17.279
+    ],
+    [
+      "finger:thumb",
+      17.259,
+      17.299
+    ],
+    [
+      "finger:index",
+      17.259,
+      20.079
+    ],
+    [
+      "finger:middle",
+      17.339,
+      17.459
+    ],
+    [
+      "finger:thumb",
+      17.339,
+      34.239
+    ],
+    [
+      "finger:middle",
+      17.519,
+      20.119
+    ],
+    [
+      "finger:index",
+      20.139,
+      21.299
+    ],
+    [
+      "finger:middle",
+      20.159,
+      20.299
+    ],
+    [
+      "finger:middle",
+      20.479,
+      20.719
+    ],
+    [
+      "finger:middle",
+      20.839,
+      21.079
+    ],
+    [
+      "finger:middle",
+      21.139,
+      21.179
+    ],
+    [
+      "finger:middle",
+      21.339,
+      26.599
+    ],
+    [
+      "finger:index",
+      21.339,
+      34.259
+    ],
+    [
+      "finger:middle",
+      26.879,
+      26.879
+    ],
+    [
+      "target_cell03_shelf",
+      34.259,
+      34.259
+    ],
+    [
+      "finger:index",
+      34.299,
+      34.299
+    ],
+    [
+      "target_cell03_shelf",
+      34.299,
+      34.379
+    ],
+    [
+      "target_woven_apron",
+      34.76,
+      34.76
+    ],
+    [
+      "floor",
+      34.88,
+      34.9
+    ],
+    [
+      "floor",
+      34.94,
+      34.96
+    ],
+    [
+      "floor",
+      35.0,
+      41.462
+    ]
+  ],
+  "sample_period_ms": 20
+}

@@ -1,0 +1,299 @@
+{
+  "terminal": 3,
+  "planned": 3,
+  "pairs": [
+    {
+      "original": {
+        "run": "stock-pilot-am-64420181-head-rgbd-s03",
+        "family": "upper_hatch_finisher",
+        "destination": 3,
+        "source": 3,
+        "seed": 64420181,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": true,
+        "stop": "imu_tilt_limit",
+        "sim_seconds": 43.983,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "inspect_load",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "insert",
+          "lower",
+          "open",
+          "withdraw",
+          "finished"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 1291.09,
+        "cycle_if_unaided_s": null
+      },
+      "no_guides": {
+        "run": "stock-no-rails-av-64420181-head-rgbd-s03",
+        "family": "upper_hatch_finisher",
+        "destination": 3,
+        "source": 3,
+        "seed": 64420181,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": true,
+        "stop": "placement_unverified_by_camera",
+        "sim_seconds": 41.462,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "inspect_load",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "insert",
+          "lower",
+          "open",
+          "withdraw",
+          "finished"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 1278.08,
+        "cycle_if_unaided_s": null
+      },
+      "initial_poses_identical": true,
+      "geometry": {
+        "removed": [
+          {
+            "name": "target_cell03_dunnage0",
+            "type": "box",
+            "pos": "0.467 -0.064 1.213",
+            "euler": "0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          },
+          {
+            "name": "target_cell03_dunnage1",
+            "type": "box",
+            "pos": "0.467 -0.014 1.213",
+            "euler": "-0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          }
+        ],
+        "same_remaining_xml_sha256": "413a27e3ecbf52b0abf5333b264a54e27da880438dd99a95624992a7d77d3d8b"
+      }
+    },
+    {
+      "original": {
+        "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+        "family": "lh_upper_b_pillar",
+        "destination": 2,
+        "source": 2,
+        "seed": 2946971498,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": false,
+        "stop": "head_localization_lost",
+        "sim_seconds": 66.15,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "inspect_load",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "insert",
+          "hold_for_localization"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 6620.53,
+        "cycle_if_unaided_s": null
+      },
+      "no_guides": {
+        "run": "stock-no-rails-av-2946971498-head-rgbd-s02",
+        "family": "lh_upper_b_pillar",
+        "destination": 2,
+        "source": 2,
+        "seed": 2946971498,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": true,
+        "stop": "imu_tilt_limit",
+        "sim_seconds": 86.899,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "inspect_load",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "insert"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 5056.63,
+        "cycle_if_unaided_s": null
+      },
+      "initial_poses_identical": true,
+      "geometry": {
+        "removed": [
+          {
+            "name": "target_cell02_dunnage0",
+            "type": "box",
+            "pos": "0.467 -0.289 1.213",
+            "euler": "0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          },
+          {
+            "name": "target_cell02_dunnage1",
+            "type": "box",
+            "pos": "0.467 -0.239 1.213",
+            "euler": "-0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          }
+        ],
+        "same_remaining_xml_sha256": "d06a0c538069defaf6d285b71d49fe48ea2afe8c8626ae77a12abf887abd8e0d"
+      }
+    },
+    {
+      "original": {
+        "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+        "family": "back_door_finisher",
+        "destination": 5,
+        "source": 4,
+        "seed": 2105861093,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": true,
+        "stop": "head_localization_lost",
+        "sim_seconds": 51.946,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift",
+          "extract",
+          "inspect_load",
+          "carry",
+          "orient_payload",
+          "preinsert",
+          "insert",
+          "hold_for_localization"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 1225.42,
+        "cycle_if_unaided_s": null
+      },
+      "no_guides": {
+        "run": "stock-no-rails-av-2105861093-head-rgbd-s04",
+        "family": "back_door_finisher",
+        "destination": 5,
+        "source": 4,
+        "seed": 2105861093,
+        "unaided": false,
+        "accepted": false,
+        "help": true,
+        "drop": false,
+        "stop": "lift_unverified_by_camera",
+        "sim_seconds": 28.819,
+        "phases": [
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "retry_open",
+          "retry_backout",
+          "walk_to_source",
+          "reach_pre",
+          "enter",
+          "reach",
+          "close",
+          "lift"
+        ],
+        "confirmed_in_pocket": false,
+        "position_error_mm": 1964.35,
+        "cycle_if_unaided_s": null
+      },
+      "initial_poses_identical": true,
+      "geometry": {
+        "removed": [
+          {
+            "name": "target_cell05_dunnage0",
+            "type": "box",
+            "pos": "0.467 0.386 1.213",
+            "euler": "0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          },
+          {
+            "name": "target_cell05_dunnage1",
+            "type": "box",
+            "pos": "0.467 0.436 1.213",
+            "euler": "-0.37 0 0",
+            "size": "0.072 0.0035 0.032",
+            "rgba": ".28 .27 .25 1",
+            "contype": "8",
+            "conaffinity": "23",
+            "friction": ".45 .008 .001",
+            "solref": ".014 1",
+            "group": "0"
+          }
+        ],
+        "same_remaining_xml_sha256": "605ed68ad7aeee6ee9a48f7f668c656f298c610d6d9a4e15ae5139e11d2812b8"
+      }
+    }
+  ]
+}

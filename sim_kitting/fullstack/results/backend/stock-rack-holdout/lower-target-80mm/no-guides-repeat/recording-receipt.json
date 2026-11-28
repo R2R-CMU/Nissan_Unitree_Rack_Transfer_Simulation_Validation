@@ -1,0 +1,36 @@
+{
+  "scope": "Independent restored diagnostic outside the station work-order and KPI archive.",
+  "source_script_sha256": "ff8b86e923a4b2ad911566d4a8b85c5ae4aba9065112036b25957f1111e059a4",
+  "checkpoint_state_sha256": "b56af78a03e25b5b224034a06d76c106905a4a2724779d49f54e5b2e7040c078",
+  "prefix_identical_ticks": 1420,
+  "prefix_max_motor_difference": 0.0,
+  "duration_sim_s": 16.725032806396484,
+  "duration_video_s": 16.72,
+  "frames_per_camera": 418,
+  "original_head_exposures": 191,
+  "physics_trajectory_sha256": "1cffb22b1d11b2c3893d9954b1c5014c48eee55b33380e6cf74ab6546afe5e4b",
+  "motor_bus_sha256": "3c6174b249c1fa4400246895128a2012e87f62b0fbe5fe2e6f0844ec55bbe421",
+  "scene_sha256": "d233522cbbd8f2561a8b98db29f3bce3a430300a479443900a36830431389588",
+  "policy_head_sha256": "19e9f8246baa57699a58187915d2735277d54c9aee35aff1862d8ab62452d96a",
+  "blender_views_sha256": {
+    "wide": "de2b811a1fb20fc9fadc9a433d5f11f7beeb4a865d804181d607e098449b8ce2",
+    "robot": "2dfc375557acefe28e5d036bfa791d4c785c9906cda31102062c3027d8818a32",
+    "source": "90a3ba9ce5b7afe1f771187d600fcd2f4f104efcafdf7d7553cf9e0ea0a61ef3",
+    "destination": "f51636e961b30124d19fc46b81f2eeafa469d5fc842e6e4c1f9976c054f83522",
+    "eye": "60b91c2dd92a2e35ba209241aa53ba3fceb990d0c35ade0d12e383214c1fa03b",
+    "head": "db4a521f1c75a7e5f27ea91066b49f3f991ba1470de247839cf6ff855891d4ca",
+    "grip": "5a8a24655a0e6b6074a09bf4f2fa95409a9bd6d4856e641d2e03d3eaf1aa9876"
+  },
+  "two_view_recording_sha256": "144e42f3a0ba50440d740e5e24b61b271200e01bf73b9e8714ac55cf82f71a2d",
+  "outcome": "Hatch dropped during release",
+  "terminal_pose": {
+    "t": 45.104,
+    "phase": "placement_unverified_by_camera",
+    "distance_mm": 1304.41,
+    "angle_deg": 72.56,
+    "opposed": false,
+    "floor": true,
+    "in_contact_with_slot": false
+  },
+  "floor_contact": true
+}
