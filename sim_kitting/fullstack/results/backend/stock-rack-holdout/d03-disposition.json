@@ -1,0 +1,56 @@
+{
+  "finding": "Original D03 receiver intersects the bare modeled hatch at the intended installation pose. Regrasping alone cannot clear this overlap. The 45 mm shallower support is a diagnostic outside the intended installation position. Compare actual Nissan part and rack dimensions before any hardware decision.",
+  "nominal": {
+    "source-footing-an-1059548187-head-rgbd-s03": {
+      "height_above_nominal_mm_at_first_0_5mm_interference": [
+        62.0,
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_dunnage1",
+          "penetration_mm": 1.1
+        }
+      ],
+      "part_only_contact_at_nominal": [
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_dunnage1",
+          "penetration_mm": 30.7
+        },
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_shelf",
+          "penetration_mm": 0.0
+        }
+      ],
+      "supporting_contacts_at_nominal": 4,
+      "projected_support_margin_mm": 24.23
+    },
+    "hatch-withdraw-aj-1059548187-head-rgbd-s03": {
+      "height_above_nominal_mm_at_first_0_5mm_interference": null,
+      "part_only_contact_at_nominal": [
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_shelf",
+          "penetration_mm": 0.0
+        },
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_shelf_shoulder0",
+          "penetration_mm": 0.0
+        },
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_shelf_shoulder1",
+          "penetration_mm": 0.0
+        }
+      ],
+      "supporting_contacts_at_nominal": 12,
+      "projected_support_margin_mm": 24.23
+    }
+  },
+  "shallow_original_diagnostic_mm": {
+    "installation_depth_error": 45,
+    "COM_footprint_margin": 6.47
+  },
+  "source": "d03-installation.json"
+}

@@ -438,6 +438,76 @@
           },
           "largest_wrist_error_mm": 0.07,
           "largest_wrist_error_deg": 0.01
+        },
+        "raise_8mm_then_-35.0_-5.0_10.0": {
+          "first_half_mm_workpiece": {
+            "stage": "lower",
+            "fraction": 0.403,
+            "drop_mm": 22.68,
+            "wrist_error_mm": 3.744,
+            "wrist_error_deg": 2.909,
+            "pairs": [
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                1.07
+              ]
+            ]
+          },
+          "first_half_mm_robot": null,
+          "first_2mm_robot": null,
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.35
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 22.712,
+          "largest_wrist_error_deg": 5.912
+        },
+        "raise_8mm_then_-45.0_0.0_0.0": {
+          "first_half_mm_workpiece": null,
+          "first_half_mm_robot": null,
+          "first_2mm_robot": null,
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 0.011,
+          "largest_wrist_error_deg": 0.003
         }
       },
       "actual_terminal": {
@@ -477,6 +547,27 @@
         "error_deg": 3.07,
         "measurement": "encoder propagation from last image",
         "last_image_s": 28.299
+      },
+      "last_lowering_exposure": {
+        "exposure_s": 37.461,
+        "seen_survey_ids": [
+          338,
+          339
+        ],
+        "seen_held_part_serial": false,
+        "palm_relative_to_seat": {
+          "dx_mm": -28.1,
+          "dy_mm": 34.0,
+          "dz_mm": 54.4
+        },
+        "estimated_held_part_relative_to_seat": {
+          "dx_mm": -26.9,
+          "dy_mm": 1.0,
+          "dz_mm": 56.2,
+          "angle_deg": 14.16
+        },
+        "change_since_reference_finger_rad": 0.194,
+        "method": "Surveyed rack tags measured from fresh head depth plus wrist/finger encoder kinematics and stored grip estimate; the held part serial was occluded on these exposures."
       }
     },
     {
@@ -1353,6 +1444,27 @@
         "error_deg": 5.62,
         "measurement": "encoder propagation from last image",
         "last_image_s": 23.799
+      },
+      "last_lowering_exposure": {
+        "exposure_s": 32.999,
+        "seen_survey_ids": [
+          338,
+          339
+        ],
+        "seen_held_part_serial": false,
+        "palm_relative_to_seat": {
+          "dx_mm": -36.7,
+          "dy_mm": 44.5,
+          "dz_mm": 49.9
+        },
+        "estimated_held_part_relative_to_seat": {
+          "dx_mm": -25.9,
+          "dy_mm": 10.2,
+          "dz_mm": 53.5,
+          "angle_deg": 7.34
+        },
+        "change_since_reference_finger_rad": 0.192,
+        "method": "Surveyed rack tags measured from fresh head depth plus wrist/finger encoder kinematics and stored grip estimate; the held part serial was occluded on these exposures."
       }
     },
     {
@@ -1586,6 +1698,26 @@
         "error_deg": 8.72,
         "measurement": "encoder propagation from last image",
         "last_image_s": 25.279
+      },
+      "last_lowering_exposure": {
+        "exposure_s": 34.519,
+        "seen_survey_ids": [
+          338
+        ],
+        "seen_held_part_serial": false,
+        "palm_relative_to_seat": {
+          "dx_mm": -11.0,
+          "dy_mm": 40.7,
+          "dz_mm": 6.3
+        },
+        "estimated_held_part_relative_to_seat": {
+          "dx_mm": -3.1,
+          "dy_mm": 8.6,
+          "dz_mm": 9.0,
+          "angle_deg": 1.28
+        },
+        "change_since_reference_finger_rad": 0.032,
+        "method": "Surveyed rack tags measured from fresh head depth plus wrist/finger encoder kinematics and stored grip estimate; the held part serial was occluded on these exposures."
       }
     }
   ]

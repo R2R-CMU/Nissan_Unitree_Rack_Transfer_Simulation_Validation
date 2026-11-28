@@ -4,6 +4,8 @@ The G1 starts from the aisle for each of 15 single-part orders. Each source cell
 
 The controller uses the centered upper-hatch pinch and bounded withdrawal. The task program runs on the workstation CPU. The RTX 5090 runs MuJoCo Warp and produces the camera frames. The robot can see the printed part labels and surveyed rack markers. Nissan rack dimensions and friction are unmeasured.
 
+The full sweep completed with 0/15 unaided placements, 8/15 drops and 15/15 requests for help. All eight views of every trial were verified through the team station. [Nissan KPI scorecard](full-rack.md) · [Results on the 5090](http://100.122.29.80:8770/onboard?scope=group&trial=stock-pilot-am-551592113-head-rgbd-s13)
+
 ## Which rack is in the test
 
 The generated workcell matches all 140 named source and destination cell geometries in the archived inspection-D pilot scene. A previous run labeled “original D03” matched that slot but still used shorter hatch guides in D09. The successful 40.72-second trial also changed D03. This experiment restores both slots. [Geometry comparison](fixture-comparison.json)
@@ -21,3 +23,10 @@ At opening, the two camera views show different things. The external hand camera
 In the last five images before the D03 drop, the rack markers and arm joint readings placed the palm at least 52 mm above the intended seat. Combining those readings with the last measured part-to-hand offset predicted the part was 57 mm too high at opening. The independent scorer measured 67 mm. In the earlier successful transfer on the modified D03 fixture, the same estimate fell to about 9 mm before opening. This gives the controller a way to reject an obviously high release with its existing sensors. A low estimate alone cannot confirm that the rack supports the part.
 
 The independent S04 → D05 back-door trial exposed a different failure. The fingers were still commanded closed when the part slipped, 283 mm from its seat. Thumb and middle-finger encoder errors both fell from about 0.08 rad to less than 0.006 rad in 80 ms as those fingers finished closing. The part then hit the lower frame. [Sensor images and contact measurements](s04-drop.json) · [Watch the slip](http://100.122.29.80:8770/history?run=stock-pilot-am-2105861093-head-rgbd-s04&camera=grip&time=36.16)
+
+
+## Can the hatch fit at the specified D03 pose?
+
+The modeled hatch and its original rack slot collide even with the robot hand removed. With the hatch aligned to the specified shelf pose, its modeled grasp feature intersects a guide by 30.7 mm. On a straight descent at that alignment, interference is already visible 62 mm above the seat. The shortened guide in the alternate fixture clears the same feature. A shallower position with some support would miss the specified pose. The physical Nissan trim and rack still need to be measured together to determine which model dimensions should change. [See the two guide profiles](d03-guide-section.png) · [Scene geometry and support measurements](d03-installation.json)
+
+In a separate MuJoCo Warp diagnostic, two trials resumed from the identical robot, part and motor state just before lowering. The original program opened the hand, and the hatch fell. The experimental release check held the hatch and requested help. Both trials remained incomplete. The two fresh full-route trials of the new check also required help before reaching the release decision. [Matched tests and recordings](../onboard-top-pockets/source-footing/RESULTS.md)

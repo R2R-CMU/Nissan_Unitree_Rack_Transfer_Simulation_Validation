@@ -6,6 +6,8 @@ A separate [15-cell holdout on the original simulated racks](../stock-rack-holdo
 
 [Five fresh starts on the untouched top row](../stock-rack-holdout/top-row.md) completed 0/5 placements unaided, with 3 drops and 5 requests for help. Each of D01 through D05 had a distinct starting pose.
 
+The hatch grasp feature in the proxy model intersects the original simulated D03 guide by 30.7 mm at its intended pose, even with the robot hand removed. A release check prevented a drop in a matched restart just before lowering. Both new full-source trials stopped earlier and needed help. [Measured interference](../stock-rack-holdout/d03-installation.json) · [Matched physical comparison](../onboard-top-pockets/source-footing/RESULTS.md)
+
 ## The B-pillar drop a teammate saw
 
 [Operator recording, right hand at the pocket](http://100.122.29.80:8770/api/whole-body/video/303cba33da6f414a8476417ba30c8396/grip#t=31.9) · [Complete run and all views](http://100.122.29.80:8770/history?run=303cba33da6f414a8476417ba30c8396)

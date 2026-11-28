@@ -1,0 +1,837 @@
+[
+  {
+    "run": "source-footing-an-1059548187-head-rgbd-s03",
+    "scope": "Isolated part geometries at ideal installation orientation, original and alternate shelf. Penetration is geometric and not a force. For contact footprint, a positive COM margin is inside the polygon of upward (normal z above 0.8) D03 contact points. No simulation steps.",
+    "cases": [
+      {
+        "x_inward_mm": 0,
+        "y_lateral_mm": 0,
+        "yaw_deg": 0,
+        "first_half_mm_overlap_during_lowering": [
+          62.0,
+          {
+            "part": "part_03_grasp_face",
+            "fixture": "target_cell03_dunnage1",
+            "penetration_mm": 1.1
+          }
+        ],
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 1.1
+              }
+            ],
+            "supporting_contact_points": 2,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 13.1
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": -10.16
+          },
+          "40": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 23.1
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": -10.16
+          },
+          "30": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              }
+            ],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              }
+            ],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              }
+            ],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              }
+            ],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.5
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 1.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 30.7
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 2.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 24.23
+          }
+        }
+      },
+      {
+        "x_inward_mm": -35,
+        "y_lateral_mm": -5,
+        "yaw_deg": 10,
+        "first_half_mm_overlap_during_lowering": null,
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "40": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "30": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              }
+            ],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.5
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 1.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 2.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_dunnage1",
+                "penetration_mm": 0.36
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 19.14
+          }
+        }
+      },
+      {
+        "x_inward_mm": -45,
+        "y_lateral_mm": 0,
+        "yaw_deg": 0,
+        "first_half_mm_overlap_during_lowering": null,
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "40": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "30": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.5
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 1.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 2.0
+              }
+            ],
+            "supporting_contact_points": 4,
+            "gravity_projection_margin_mm": 6.47
+          }
+        }
+      }
+    ]
+  },
+  {
+    "run": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+    "scope": "Isolated part geometries at ideal installation orientation, original and alternate shelf. Penetration is geometric and not a force. For contact footprint, a positive COM margin is inside the polygon of upward (normal z above 0.8) D03 contact points. No simulation steps.",
+    "cases": [
+      {
+        "x_inward_mm": 0,
+        "y_lateral_mm": 0,
+        "yaw_deg": 0,
+        "first_half_mm_overlap_during_lowering": null,
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "40": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "30": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 12,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.25
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.25
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 12,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 0.5
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.5
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.5
+              }
+            ],
+            "supporting_contact_points": 12,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 1.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 1.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 1.0
+              }
+            ],
+            "supporting_contact_points": 12,
+            "gravity_projection_margin_mm": 24.23
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf",
+                "penetration_mm": 2.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 2.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 2.0
+              }
+            ],
+            "supporting_contact_points": 12,
+            "gravity_projection_margin_mm": 24.23
+          }
+        }
+      },
+      {
+        "x_inward_mm": -35,
+        "y_lateral_mm": -5,
+        "yaw_deg": 10,
+        "first_half_mm_overlap_during_lowering": null,
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "40": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "30": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.25
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.5
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.5
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 1.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 1.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 19.14
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 2.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 2.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 19.14
+          }
+        }
+      },
+      {
+        "x_inward_mm": -45,
+        "y_lateral_mm": 0,
+        "yaw_deg": 0,
+        "first_half_mm_overlap_during_lowering": null,
+        "vertical_offsets": {
+          "68": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "62": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "50": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "40": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "30": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "20": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "10": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "2": {
+            "contacts": [],
+            "supporting_contact_points": 0,
+            "gravity_projection_margin_mm": null
+          },
+          "0": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-0.25": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.25
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.25
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-0.5": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 0.5
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 0.5
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-1": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 1.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 1.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 6.47
+          },
+          "-2": {
+            "contacts": [
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder0",
+                "penetration_mm": 2.0
+              },
+              {
+                "part": "part_03_grasp_face",
+                "fixture": "target_cell03_shelf_shoulder1",
+                "penetration_mm": 2.0
+              }
+            ],
+            "supporting_contact_points": 8,
+            "gravity_projection_margin_mm": 6.47
+          }
+        }
+      }
+    ]
+  }
+]

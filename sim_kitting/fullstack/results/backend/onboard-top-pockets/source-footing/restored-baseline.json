@@ -1,0 +1,145 @@
+{
+  "restart_file": "r2r-resumed-source-footing-an",
+  "recovered_from_saved_free_body_states": true,
+  "started_at_s": 36.56025314331055,
+  "matched_controller_prefix": 1829,
+  "initial_state_sha256": {
+    "qpos": "3ed48e98f8050da2f5dccabaeee6444e748e49eef92c7e5799efcd0a2ab9e16f",
+    "qvel": "d17d0b258aca721a892e123e3f4f434fa72efbe90e716229869480b32b4b334a",
+    "ctrl": "3ce449d73537537bc515c22de2073fa4e8fa3f4035ddbf81795ecd4edd5e415f"
+  },
+  "archived_trajectory_sha256": "32d98af6f9aaeb8c5409f1df69faf9b00e7b6177299a34972a952032b54d724d",
+  "restored_trajectory_sha256": "b1cb591b110fd31c55a4acb1968c346b7f1a261982e5edf0d436137e165f1272",
+  "raw_states": 422,
+  "first_issued_open": {
+    "t": 37.581,
+    "phase": "open",
+    "signed_xyz_from_goal_mm": [
+      -5.32,
+      -27.35,
+      67.42
+    ],
+    "angle_deg": 14.33,
+    "right_hand_digits": [
+      "middle",
+      "thumb"
+    ],
+    "floor": false,
+    "shelf_contacts": []
+  },
+  "first_floor": {
+    "t": 38.681,
+    "phase": "withdraw",
+    "signed_xyz_from_goal_mm": [
+      17.78,
+      -241.27,
+      -1114.72
+    ],
+    "angle_deg": 178.89,
+    "right_hand_digits": [],
+    "floor": true,
+    "shelf_contacts": []
+  },
+  "first_state": {
+    "t": 36.58,
+    "phase": "lower",
+    "signed_xyz_from_goal_mm": [
+      -0.83,
+      9.94,
+      84.35
+    ],
+    "angle_deg": 2.51,
+    "right_hand_digits": [
+      "middle",
+      "thumb"
+    ],
+    "floor": false,
+    "shelf_contacts": []
+  },
+  "last_state": {
+    "t": 45.004,
+    "phase": "placement_unverified_by_camera",
+    "signed_xyz_from_goal_mm": [
+      134.43,
+      -314.27,
+      -1153.65
+    ],
+    "angle_deg": 155.1,
+    "right_hand_digits": [],
+    "floor": true,
+    "shelf_contacts": []
+  },
+  "phase_entries": [
+    {
+      "t": 36.58,
+      "phase": "lower",
+      "signed_xyz_from_goal_mm": [
+        -0.83,
+        9.94,
+        84.35
+      ],
+      "angle_deg": 2.51,
+      "right_hand_digits": [
+        "middle",
+        "thumb"
+      ],
+      "floor": false,
+      "shelf_contacts": []
+    },
+    {
+      "t": 37.581,
+      "phase": "open",
+      "signed_xyz_from_goal_mm": [
+        -5.32,
+        -27.35,
+        67.42
+      ],
+      "angle_deg": 14.33,
+      "right_hand_digits": [
+        "middle",
+        "thumb"
+      ],
+      "floor": false,
+      "shelf_contacts": []
+    },
+    {
+      "t": 38.541,
+      "phase": "withdraw",
+      "signed_xyz_from_goal_mm": [
+        4.67,
+        -156.56,
+        -649.85
+      ],
+      "angle_deg": 74.35,
+      "right_hand_digits": [],
+      "floor": false,
+      "shelf_contacts": []
+    },
+    {
+      "t": 41.642,
+      "phase": "verify_placement",
+      "signed_xyz_from_goal_mm": [
+        134.43,
+        -314.27,
+        -1153.65
+      ],
+      "angle_deg": 155.1,
+      "right_hand_digits": [],
+      "floor": true,
+      "shelf_contacts": []
+    },
+    {
+      "t": 45.004,
+      "phase": "placement_unverified_by_camera",
+      "signed_xyz_from_goal_mm": [
+        134.43,
+        -314.27,
+        -1153.65
+      ],
+      "angle_deg": 155.1,
+      "right_hand_digits": [],
+      "floor": true,
+      "shelf_contacts": []
+    }
+  ]
+}

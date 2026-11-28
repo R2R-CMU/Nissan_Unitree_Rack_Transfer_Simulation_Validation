@@ -89,20 +89,35 @@ def study(folder):
         data.qpos[addr+3:addr+7]=quat;fk()
         return error,angular,contacts()
 
+    plans={
+        'down':(np.zeros(3),np.zeros(3),0.),
+        'center_then_down':(np.r_[delta[:2],0.],np.zeros(3),0.),
+        'align_then_down':(np.r_[delta[:2],0.],turn,0.),
+    }
+    for x,y,yaw in [(-35.,-5.,10.),(-45.,0.,0.)]:
+        if folder.name.startswith('source-footing-an-1059548187'):
+            from sim_kitting.fullstack.compact_cell import YAW
+            from sim_kitting.fullstack.physics import rz
+            offset=rz(YAW['target'])@np.array([x/1000,y/1000,0.])
+            orientation=rz(np.deg2rad(yaw))@goal_R
+            plans[f'raise_8mm_then_{x}_{y}_{yaw}']=(np.r_[delta[:2],0.]+offset,rotation_vector(orientation@start_R.T),.008)
     paths={}
-    for method in ['down','center_then_down','align_then_down']:
+    for method,(planar,angular,rise) in plans.items():
         data.qpos[:]=original;fk()
-        planar=np.r_[delta[:2],0.] if method!='down' else np.zeros(3)
-        angular=turn if method=='align_then_down' else np.zeros(3)
         rows=[]
-        for stage in ('adjust','lower'):
+        for stage in ('raise','adjust','lower'):
+            if stage=='raise' and rise==0:continue
             if stage=='adjust' and method=='down':continue
             n=max(2,int(np.ceil(max(np.linalg.norm(planar),.14*np.linalg.norm(angular))/.001))) if stage=='adjust' else max(2,int(np.ceil(abs(delta[2])/.001)))
+            if stage=='lower':n=max(2,int(np.ceil(abs(delta[2]-rise)/.001)))
+            if stage=='raise':n=max(2,int(np.ceil(rise/.001)))
             for step in range(1,n+1):
                 fraction=step/n
-                xyz=start+planar*(fraction if stage=='adjust' else 1.)
-                if stage=='lower':xyz[2]+=delta[2]*fraction
-                R=rotation_matrix(angular*(fraction if stage=='adjust' else 1.))
+                direction_fraction={'raise':0.,'adjust':fraction,'lower':1.}[stage]
+                xyz=start+planar*direction_fraction
+                xyz[2]+=rise*(fraction if stage=='raise' else 1.)
+                if stage=='lower':xyz[2]+=(delta[2]-rise)*fraction
+                R=rotation_matrix(angular*direction_fraction)
                 err,ang,overlap=probe(xyz,R)
                 rows.append(dict(stage=stage,fraction=round(fraction,3),drop_mm=round(float((start[2]-xyz[2])*1000),2),
                                  wrist_error_mm=round(err,3),wrist_error_deg=round(ang,3),overlap=overlap))

@@ -19,7 +19,7 @@ def inspect(id):
  cal=mujoco.MjModel.from_xml_path(str(f/'robot-calibration.xml'));assert cal.nq==cal.nu+7;d=mujoco.MjData(cal);qadr=cal.jnt_qposadr[cal.actuator_trnid[:,0]]
  rack={k:v for k,v in surveyed_tag_corners().items() if 190<=k<=209 or 330<=k<=344}
  labels={405+i:_face_corners(face) for i,face in enumerate(_faces('lh_upper_b_pillar'))}
- det=PrintedPartReader().detector;rows=[]
+ det=PrintedPartReader().detector;rows=[];anchor=None;anchor_clock=None
  for i,t in enumerate(bus['time']):
   ph=str(bus['phase'][i]);stamp=bus['head'][i]
   if stamp<0 or ph not in ['carry','orient_payload','preinsert','insert','lower','open','withdraw','hold_for_localization','verify_placement']:continue
@@ -40,6 +40,15 @@ def inspect(id):
   if pp is not None:
    R,c=pp
    row['palm_minus_expected_grasp_mm']=(1000*(R.T@(palm_opt-c)-np.array([.023,-.008,0.]))).round(2).tolist()
+   palm_pose=d.site('grasp_center').xmat.reshape(3,3)
+   anchor=(palm_pose.T@(hd.xpos+opt@pp[1]-palm), palm_pose.T@opt@pp[0])
+   anchor_clock=float(t)
+  if rr is not None and anchor is not None:
+   palm_pose=d.site('grasp_center').xmat.reshape(3,3)
+   est=hd.xpos+opt@(rr[1]); estimated_object=palm+palm_pose@anchor[0]
+   row['predicted_part_in_rack_m']=local('target',rr[0].T@(opt.T@(estimated_object-hd.xpos)-rr[1])).round(4).tolist()
+   row['predicted_world_rotation']=(rr[0].T@opt.T@palm_pose@anchor[1]).round(5).tolist()
+   row['anchor_t']=round(anchor_clock,3)
   if rr is not None and pp is not None:
    row['part_in_rack_m']=local('target',rr[0].T@(pp[1]-rr[1])).round(4).tolist()
  # Separate comparator reads external physics state only after all optical rows have been produced.
