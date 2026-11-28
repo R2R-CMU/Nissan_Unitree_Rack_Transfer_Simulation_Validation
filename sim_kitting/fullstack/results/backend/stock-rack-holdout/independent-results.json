@@ -1,0 +1,54 @@
+{
+  "planned": 15,
+  "terminal": 2,
+  "cases": [
+    {
+      "source": 13,
+      "destination": 4,
+      "part": "back_door_finisher",
+      "run": "stock-pilot-am-551592113-head-rgbd-s13",
+      "seed": 551592113,
+      "attempted": true,
+      "placed_unaided": false,
+      "dropped": false,
+      "needed_help": true,
+      "stop": "no_pinch",
+      "sim_seconds": 24.639,
+      "cycle_seconds": null,
+      "wall_seconds": 31.65,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "compute": "Intel(R) Core(TM) i9-14900K",
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "playback": "/onboard?trial=stock-pilot-am-551592113-head-rgbd-s13&camera=policy-head",
+      "stock_fixtures_match": true
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "part": "back_door_finisher",
+      "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+      "seed": 2105861093,
+      "attempted": true,
+      "placed_unaided": false,
+      "dropped": true,
+      "needed_help": true,
+      "stop": "head_localization_lost",
+      "sim_seconds": 51.946,
+      "cycle_seconds": null,
+      "wall_seconds": 82.019,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "compute": "Intel(R) Core(TM) i9-14900K",
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "playback": "/onboard?trial=stock-pilot-am-2105861093-head-rgbd-s04&camera=policy-head",
+      "stock_fixtures_match": true
+    }
+  ]
+}

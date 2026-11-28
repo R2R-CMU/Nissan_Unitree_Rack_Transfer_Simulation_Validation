@@ -1,0 +1,105 @@
+[
+  {
+    "run": "insertion-e-4044164444-head-rgbd-s04",
+    "source": 4,
+    "destination": 5,
+    "family": "back_door_finisher",
+    "robot_bus_sha256": "5cf47ffa3904eeda76a397211b9da103b0b8780badd685dfed81d9bd2680e7e1",
+    "first_attempt_time": 12.76,
+    "process_seconds": 36.08,
+    "stop": "load_observation_missing",
+    "physical_drop": true,
+    "physical_place": false,
+    "requested_help": true,
+    "reach_and_close_exposures": 42,
+    "preclose_readable": 0,
+    "preclose_metric": 0,
+    "valid_post_retry_fits": 64,
+    "retarget_decision": {
+      "t": 14.719663,
+      "phase": "retry_backout",
+      "displacement_mm": 72.02,
+      "rotation_change_deg": 54.88,
+      "absolute_tilt_deg": 0.44,
+      "delta_xyz_mm": [
+        48.44,
+        53.29,
+        0.14
+      ],
+      "tag_ids": [
+        415
+      ],
+      "fixed_tags": [
+        303,
+        308,
+        309
+      ]
+    },
+    "evaluation": {
+      "position_error_mm": 0.63,
+      "orientation_error_deg": 0.47
+    },
+    "score_path_seconds_before_original_end": 21.36
+  },
+  {
+    "run": "insertion-e-789469416-head-rgbd-s13",
+    "source": 13,
+    "destination": 4,
+    "family": "back_door_finisher",
+    "robot_bus_sha256": "2fc7a7013cf53d801e6322ba346a43fae7e3103b8945911c83103dc1eff1fee6",
+    "first_attempt_time": 10.5,
+    "process_seconds": 20.539,
+    "stop": "source_observation_missing",
+    "physical_drop": false,
+    "physical_place": false,
+    "requested_help": true,
+    "reach_and_close_exposures": 22,
+    "preclose_readable": 0,
+    "preclose_metric": 0,
+    "valid_post_retry_fits": 0,
+    "retarget_decision": null,
+    "evaluation": null,
+    "score_path_seconds_before_original_end": null
+  },
+  {
+    "run": "receiver-l-2073922251-head-rgbd-s04",
+    "source": 4,
+    "destination": 5,
+    "family": "back_door_finisher",
+    "robot_bus_sha256": "c2e11b431839c4ef8c8fcb6ece4565e25d7213001a52673187b1b2b6f32ca129",
+    "first_attempt_time": 17.459,
+    "process_seconds": 26.139,
+    "stop": "source_observation_missing",
+    "physical_drop": true,
+    "physical_place": false,
+    "requested_help": true,
+    "reach_and_close_exposures": 21,
+    "preclose_readable": 0,
+    "preclose_metric": 0,
+    "valid_post_retry_fits": 44,
+    "retarget_decision": {
+      "t": 22.21912,
+      "phase": "walk_to_source",
+      "displacement_mm": 65.45,
+      "rotation_change_deg": 90.46,
+      "absolute_tilt_deg": 21.34,
+      "delta_xyz_mm": [
+        54.78,
+        35.62,
+        3.79
+      ],
+      "tag_ids": [
+        417
+      ],
+      "fixed_tags": [
+        309,
+        314
+      ]
+    },
+    "evaluation": {
+      "position_error_mm": 6.89,
+      "orientation_error_deg": 0.73
+    },
+    "score_path_seconds_before_original_end": 3.92
+  }
+]

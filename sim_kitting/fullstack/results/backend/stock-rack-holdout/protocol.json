@@ -1,0 +1,78 @@
+{
+  "cohort": "stock-pilot-am",
+  "seed_block": 62491137,
+  "mode": "independent full-source attempts, untouched pilot rack",
+  "profile": "head-rgbd",
+  "trials": [
+    {
+      "source": 13,
+      "seed": 551592113
+    },
+    {
+      "source": 4,
+      "seed": 2105861093
+    },
+    {
+      "source": 2,
+      "seed": 2946971498
+    },
+    {
+      "source": 3,
+      "seed": 64420181
+    },
+    {
+      "source": 1,
+      "seed": 3142304106
+    },
+    {
+      "source": 5,
+      "seed": 1521369334
+    },
+    {
+      "source": 6,
+      "seed": 788665695
+    },
+    {
+      "source": 7,
+      "seed": 1753544247
+    },
+    {
+      "source": 8,
+      "seed": 2768965914
+    },
+    {
+      "source": 9,
+      "seed": 2671284695
+    },
+    {
+      "source": 10,
+      "seed": 2625681282
+    },
+    {
+      "source": 11,
+      "seed": 1712983280
+    },
+    {
+      "source": 12,
+      "seed": 4103478220
+    },
+    {
+      "source": 14,
+      "seed": 2853246167
+    },
+    {
+      "source": 15,
+      "seed": 4051748672
+    }
+  ],
+  "hardware": "RTX 5090 physics, CPU controller",
+  "evidence": "sensor-only runtime, independent physical scoring",
+  "reference": "inspection-d-1059548187-head-rgbd-s03",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true
+  }
+}

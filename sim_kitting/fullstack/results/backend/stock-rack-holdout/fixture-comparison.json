@@ -1,0 +1,32 @@
+{
+  "reference": "inspection-d-1059548187-head-rgbd-s03",
+  "scope": "Local collision-primitive attributes for all named rack cells in the generated source and destination MJCF scenes. No claim about Nissan rack geometry.",
+  "comparisons": {
+    "hatch-original-ak-1059548187-head-rgbd-s03": {
+      "cell_geometries": 140,
+      "hash": "14818847a217c424329c4c5d4c0897651e69e397be08fa50a3a36fde7cab79a1",
+      "different_names": [
+        "target_cell09_dunnage0",
+        "target_cell09_dunnage1"
+      ]
+    },
+    "hatch-withdraw-aj-1059548187-head-rgbd-s03": {
+      "cell_geometries": 142,
+      "hash": "deca89b75a1162fb23ed59c1dac4ab1f23ff25f98a03fc837d98bb4407f2131e",
+      "different_names": [
+        "target_cell03_dunnage0",
+        "target_cell03_dunnage1",
+        "target_cell03_shelf",
+        "target_cell03_shelf_shoulder0",
+        "target_cell03_shelf_shoulder1",
+        "target_cell09_dunnage0",
+        "target_cell09_dunnage1"
+      ]
+    },
+    "stock-pilot-am-551592113-head-rgbd-s13": {
+      "cell_geometries": 140,
+      "hash": "79d5417cd81f67a8b2c3a2e5e7abb24cc34d51a4057c297168138f4b3b5248e5",
+      "different_names": []
+    }
+  }
+}
