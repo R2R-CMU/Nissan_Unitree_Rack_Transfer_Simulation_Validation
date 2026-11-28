@@ -1,4 +1,5 @@
 """Isolate the matched D02 and D05 support-block comparison from the full original rack."""
+
 import os
 import shutil
 import tempfile
@@ -11,13 +12,17 @@ if clone.exists():
     raise SystemExit(f"Frozen study already present at {clone}")
 with tempfile.TemporaryDirectory(dir=root) as temporary:
     staging = Path(temporary) / "source"
-    shutil.copytree(base, staging, symlinks=True,
-                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "backend"))
+    shutil.copytree(
+        base,
+        staging,
+        symlinks=True,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "backend"),
+    )
     source = staging / "sim_kitting/fullstack/compact_job.py"
     text = source.read_text()
     entry = "        return scene(self.stock,seed,arm_body_contact,recipe=self.pocket_part_types)"
     assert text.count(entry) == 1
-    replacement = '''        import copy
+    replacement = """        import copy
         import xml.etree.ElementTree as ET
         xml = scene(self.stock,seed,arm_body_contact,recipe=self.pocket_part_types)
         root = ET.fromstring(xml)
@@ -43,7 +48,7 @@ with tempfile.TemporaryDirectory(dir=root) as temporary:
                 block.set("name", name)
                 block.set("pos", " ".join(f"{v:.10f}" for v in pos(block)+offset))
                 cart.append(block)
-        return ET.tostring(root,encoding="unicode")'''
+        return ET.tostring(root,encoding="unicode")"""
     source.write_text(text.replace(entry, replacement))
     (source.parent / "results/onboard-audit.json").unlink()
     os.rename(staging, clone)
