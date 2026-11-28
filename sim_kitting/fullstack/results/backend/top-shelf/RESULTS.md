@@ -12,6 +12,8 @@ At 31.998 s, before the first divider contact, the simulated wrist camera and jo
 
 ## Full transfers from the source rack
 
+At the recorded station snapshot, 132 scored source-to-destination attempts with onboard sensing requested a top-row pocket. One part seated physically and required confirmation. None completed unaided. The 132 include repeated development starts across controller versions. They document the team's test history rather than estimate a single controller's success probability. [Run-by-run count](station-totals.json)
+
 | Controller and test | Requests | Unaided placements | Drops | What happened |
 |---|---:|---:|---:|---|
 | Original receiver comparison, D01–D05 | 10 | 0 | 7 | Three reached insertion. One commanded release. |
@@ -26,7 +28,7 @@ In a separate D02 test we restarted the same physical simulation just before ins
 
 Adding a release check that required a fresh head-camera part pose stopped the D02 hand from opening in another test from the same starting point. The head camera never got a usable view of the held part during insertion. The part slipped while the commanded grip was closed. [Head-camera branch](warp-part-servo.json)
 
-On the exact S02 → D03 B-pillar route, a closer stance seated the part in 39.60 s in one full native MuJoCo development run. The right index finger pushed on the adjacent divider with a peak force of 170.3 N. The knee and shoulder also hit the rack. The stance failed on another start. This simulator-assisted run counts as a contact failure for the demonstration. [Matched baseline](../upper-b-pillar-s02-d03/native/3-baseline/summary.json) · [Closer stance](../upper-b-pillar-s02-d03/native/3-dock/summary.json) · [Full recording, both views](http://100.122.29.80:8770/media/top-b-pillar-development.mp4)
+On the exact S02 → D03 B-pillar route, a closer stance seated the part in 39.60 s in one full native MuJoCo development run. The right index finger pushed on the adjacent divider with a peak force of 170.3 N. The knee and shoulder also hit the rack. The same start on the RTX 5090 Warp backend lost the grasp and dropped the part at 30.865 s, before seating. Two additional native starts also lost the grasp. This simulator-assisted run counts as a contact failure for the demonstration. [Matched baseline](../upper-b-pillar-s02-d03/native/3-baseline/summary.json) · [Closer stance](../upper-b-pillar-s02-d03/native/3-dock/summary.json) · [Same setup in Warp](../upper-b-pillar-s02-d03/warp-pairs/3-dock/summary.json) · [Full recording, both views](http://100.122.29.80:8770/media/top-b-pillar-development.mp4)
 
 On a D02 placement that was already physically correct, a wrist-camera check verified the part after withdrawal. On D03, a separate experiment shortened the guides and added thumb clearance for the hatch. That change produced a correctly seated hatch from a saved approach. Neither experiment establishes rack-to-rack reliability on the original fixture. [D02 camera checks](../onboard-top-pockets/wrist-paired/) · [D03 modified fixture and independent score](../onboard-top-pockets/checkpoints/notched-receiver-score.json)
 

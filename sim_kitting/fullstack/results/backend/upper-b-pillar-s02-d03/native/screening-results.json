@@ -1,0 +1,1912 @@
+[
+  {
+    "seed": 0,
+    "recipe": "dock",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 31.9,
+    "drop": true,
+    "error_mm": 1291.96,
+    "orientation_deg": 81.98762652785898,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "e13323a09a2f277fc271aef0750ecb6712a8f3d3382353d85a179e1da9daed0a",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 15950,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        10866,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "dock-185",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 31.66,
+    "drop": true,
+    "error_mm": 1091.69,
+    "orientation_deg": 68.65460234321094,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "0f097c58f13a259d46aaab5cd0d8e92e64d274de11411d65d443ce6e77934dec",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 15830,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        10827,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "dock-velocity-small",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 31.9,
+    "drop": true,
+    "error_mm": 1291.96,
+    "orientation_deg": 81.98762652785898,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "e13323a09a2f277fc271aef0750ecb6712a8f3d3382353d85a179e1da9daed0a",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 15950,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        10866,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "flange-dock",
+    "score_status": "operator_required",
+    "accepted": false,
+    "stop": "load_lost",
+    "sim_seconds": 16.4,
+    "drop": false,
+    "error_mm": 2352.38,
+    "orientation_deg": 169.16918381975609,
+    "peak_force_N": 52.340906695331626,
+    "robot_fixture_pairs": 5,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_cell02_roof",
+        "phase": "extract",
+        "t": 12.5,
+        "force_n": 0.0
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.5,
+        "force_n": 20.90423162761695
+      },
+      {
+        "body": "right_hand_middle_1_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.18,
+        "force_n": 4.25095431262092
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_divider-1",
+        "phase": "extract",
+        "t": 12.4,
+        "force_n": 52.340906695331626
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.5,
+        "force_n": 33.48704004140677
+      }
+    ],
+    "trajectory_sha256": "2ff1cfe7e3ea11d1f55fdfca6913b5e3fb35d526bbb0ba6429ce8fb4eeb2e41d",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 8200,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        2970,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "mouth-vision",
+    "score_status": "operator_required",
+    "accepted": false,
+    "stop": "upper_pocket_alignment_not_verified",
+    "sim_seconds": 48.46,
+    "drop": false,
+    "error_mm": 263.65,
+    "orientation_deg": 58.7292461657296,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "2eb5b1873d2ac71bcbba0af24a937ca3e73c4e5a3066ce3900da4698ca3d7794",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 24230,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        19447,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "recipe": "reobserve",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 31.88,
+    "drop": true,
+    "error_mm": 1241.6,
+    "orientation_deg": 116.65296674237507,
+    "peak_force_N": 18.029735149712355,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.029735149712355
+      }
+    ],
+    "trajectory_sha256": "b3483d5d2c88d4207cb475ed74fea43bf698c27b78df47c47a94bced5176252a",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 15940,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        10831,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "dock-185",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.78,
+    "drop": true,
+    "error_mm": 1206.93,
+    "orientation_deg": 129.08722620994524,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "808ea59345e94d8ce2cc5f37d6527a34617698041223b2a2b65efecd33ce87e2",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19390,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14380,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "dock-velocity-small",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.78,
+    "drop": true,
+    "error_mm": 1220.28,
+    "orientation_deg": 133.95847617869316,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "d4bfef7545ede633b337881c910d78f5adf3176f0d6cc2eed5bf6720d68104ac",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19390,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14378,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "dock-vision",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.78,
+    "drop": true,
+    "error_mm": 1220.28,
+    "orientation_deg": 133.95847617869316,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "d4bfef7545ede633b337881c910d78f5adf3176f0d6cc2eed5bf6720d68104ac",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19390,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14378,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "flange-dock",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 14.84,
+    "drop": true,
+    "error_mm": 2572.87,
+    "orientation_deg": 97.74825662095712,
+    "peak_force_N": 270.8157819473864,
+    "robot_fixture_pairs": 7,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_cell02_divider-1",
+        "phase": "extract",
+        "t": 12.74,
+        "force_n": 0.0
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 183.16147008613675
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "source_cell02_roof",
+        "phase": "extract",
+        "t": 12.74,
+        "force_n": 105.82726513292005
+      },
+      {
+        "body": "right_hand_middle_1_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.18,
+        "force_n": 4.339412393193519
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "source_woven_apron",
+        "phase": "extract",
+        "t": 12.94,
+        "force_n": 132.6834756674007
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_divider-1",
+        "phase": "extract",
+        "t": 12.74,
+        "force_n": 270.8157819473864
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.48,
+        "force_n": 6.480911722347897
+      }
+    ],
+    "trajectory_sha256": "2c769b8dea022a0c94580020ce90e6f6cdfbb6e58ea985e3581629dd959cc2a8",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 7420,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        2655,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 13,
+    "recipe": "mouth-vision",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 38.86,
+    "drop": true,
+    "error_mm": 1138.9,
+    "orientation_deg": 167.99391632998865,
+    "peak_force_N": 18.039442548396426,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.039442548396426
+      }
+    ],
+    "trajectory_sha256": "c2655bf8cc2460100a6b70284abc406a659e9beb23d82c33d6811c7ef58ee31e",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19430,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        14426,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "baseline",
+    "score_status": "operator_required",
+    "accepted": false,
+    "stop": "finished",
+    "sim_seconds": 39.38,
+    "drop": false,
+    "error_mm": 23.08,
+    "orientation_deg": 35.599795232976255,
+    "peak_force_N": 167.37866339395347,
+    "robot_fixture_pairs": 9,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.12,
+        "force_n": 116.05897143946929
+      },
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.14,
+        "force_n": 167.37866339395347
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "lower",
+        "t": 35.26,
+        "force_n": 24.639163353952604
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 37.04,
+        "force_n": 47.57953764386133
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.96,
+        "force_n": 39.951580644670244
+      },
+      {
+        "body": "right_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.02,
+        "force_n": 147.87531794991583
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.96,
+        "force_n": 69.82553584195713
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      },
+      {
+        "body": "torso_link",
+        "fixture": "target_cell04_shelf",
+        "phase": "withdraw",
+        "t": 37.02,
+        "force_n": 161.53729857452606
+      }
+    ],
+    "trajectory_sha256": "f8a2d0cb4363dc71b4d811d1435225b96601c749eaabcba9608001d93d109290",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19690,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13376,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "center-18",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 14.71,
+    "orientation_deg": 3.021563893656107,
+    "peak_force_N": 305.0600917612135,
+    "robot_fixture_pairs": 10,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.74,
+        "force_n": 192.2634160067804
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.02,
+        "force_n": 41.989957717523566
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell03_saddle0",
+        "phase": "withdraw",
+        "t": 38.46,
+        "force_n": 24.476175317324458
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.98,
+        "force_n": 83.5500868187809
+      },
+      {
+        "body": "right_hand_middle_1_link",
+        "fixture": "target_cell08_dunnage1",
+        "phase": "withdraw",
+        "t": 38.38,
+        "force_n": 228.57208546588376
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "open",
+        "t": 36.5,
+        "force_n": 70.60095477620538
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_shelf",
+        "phase": "withdraw",
+        "t": 36.98,
+        "force_n": 47.486608573825436
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.84,
+        "force_n": 88.14439277552596
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "fixture": "target_cell08_divider-1",
+        "phase": "open",
+        "t": 36.46,
+        "force_n": 305.0600917612135
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "7571d490ec5b728d32a8d9c15a2a5a1987c2e54325ec9f527acfb39fbc33095c",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13262,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "center-32",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 16.38,
+    "orientation_deg": 2.1514198548902153,
+    "peak_force_N": 318.3954055633896,
+    "robot_fixture_pairs": 6,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.88,
+        "force_n": 182.81722649446883
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 41.063066926162314
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.82,
+        "force_n": 51.136075194816826
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.72,
+        "force_n": 83.36921365140385
+      },
+      {
+        "body": "right_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.66,
+        "force_n": 318.3954055633896
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "dfad0241823698b66745807b308b48b3aec873ec77f03de0e755626af580cd4b",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13295,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 23.02,
+    "orientation_deg": 11.870065598204839,
+    "peak_force_N": 170.32420756006493,
+    "robot_fixture_pairs": 7,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.6,
+        "force_n": 44.87772598855998
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 44.14909889297229
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.76,
+        "force_n": 170.32420756006493
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.72,
+        "force_n": 52.029337149242174
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.8,
+        "force_n": 160.71492472614793
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "fixture": "target_cell08_divider-1",
+        "phase": "open",
+        "t": 36.42,
+        "force_n": 125.98258331944541
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "50f38f8074f6ef870e82b5df570d3ec21b6fe72a201008bdaabc813bd155e2bb",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13239,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock-185",
+    "score_status": "operator_required",
+    "accepted": false,
+    "stop": "finished",
+    "sim_seconds": 39.52,
+    "drop": false,
+    "error_mm": 79.58,
+    "orientation_deg": 137.15431766060811,
+    "peak_force_N": 645.1145734522196,
+    "robot_fixture_pairs": 9,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.3,
+        "force_n": 121.02492522815082
+      },
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.26,
+        "force_n": 274.0883299501677
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "lower",
+        "t": 35.24,
+        "force_n": 23.034423656294162
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.02,
+        "force_n": 43.52939206010698
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.8,
+        "force_n": 38.404652710509815
+      },
+      {
+        "body": "right_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.18,
+        "force_n": 129.72984262345537
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.1,
+        "force_n": 153.77123280081895
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "fixture": "target_cell02_shelf",
+        "phase": "withdraw",
+        "t": 37.28,
+        "force_n": 645.1145734522196
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "795e9f31379b161b6181992606c322d1083a684fee9d74ced85e1d96713d0ad7",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19760,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        12870,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock-brake",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 23.02,
+    "orientation_deg": 11.870065598204839,
+    "peak_force_N": 170.32420756006493,
+    "robot_fixture_pairs": 7,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.6,
+        "force_n": 44.87772598855998
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 44.14909889297229
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.76,
+        "force_n": 170.32420756006493
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.72,
+        "force_n": 52.029337149242174
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.8,
+        "force_n": 160.71492472614793
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "fixture": "target_cell08_divider-1",
+        "phase": "open",
+        "t": 36.42,
+        "force_n": 125.98258331944541
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "c54462d56bc0c2bb318f8c84e0907e93ba16c1d157b6fb0ccc76a9731576b4d8",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13239,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock-brake-small",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 23.02,
+    "orientation_deg": 11.870065598204839,
+    "peak_force_N": 170.32420756006493,
+    "robot_fixture_pairs": 7,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.6,
+        "force_n": 44.87772598855998
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 44.14909889297229
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.76,
+        "force_n": 170.32420756006493
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.72,
+        "force_n": 52.029337149242174
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 36.8,
+        "force_n": 160.71492472614793
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "fixture": "target_cell08_divider-1",
+        "phase": "open",
+        "t": 36.42,
+        "force_n": 125.98258331944541
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "354c8a0d9c6a426b03c939e96ced7bcfc8d5d429dc9cbf6a828616b581ac48ca",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13239,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock-velocity",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 14.72,
+    "orientation_deg": 2.5619855638156017,
+    "peak_force_N": 180.86367420817356,
+    "robot_fixture_pairs": 7,
+    "peak_single_contact_forces": [
+      {
+        "body": "left_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.4,
+        "force_n": 134.53272798764354
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "lower",
+        "t": 35.22,
+        "force_n": 18.892141707479208
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 31.708758070628054
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 37.2,
+        "force_n": 33.581437827191635
+      },
+      {
+        "body": "right_hip_yaw_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.32,
+        "force_n": 180.86367420817356
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.72,
+        "force_n": 21.326914851690937
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "e56e076095d0f8abe38fa19d595ea08fdfbf5f8755da64ae1b5f1d0f5d62fb27",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13314,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "dock-velocity-small",
+    "score_status": "complete",
+    "accepted": true,
+    "stop": "finished",
+    "sim_seconds": 39.6,
+    "drop": false,
+    "error_mm": 17.55,
+    "orientation_deg": 2.464234312846839,
+    "peak_force_N": 105.07425552814709,
+    "robot_fixture_pairs": 6,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "open",
+        "t": 36.0,
+        "force_n": 38.83091072628733
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "target_cell04_divider-1",
+        "phase": "withdraw",
+        "t": 36.94,
+        "force_n": 70.06758034922755
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_saddle1",
+        "phase": "withdraw",
+        "t": 36.88,
+        "force_n": 76.75353321482733
+      },
+      {
+        "body": "right_hand_thumb_2_link",
+        "fixture": "target_cell03_shelf",
+        "phase": "withdraw",
+        "t": 36.94,
+        "force_n": 11.341492059614762
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "target_woven_apron",
+        "phase": "withdraw",
+        "t": 37.04,
+        "force_n": 105.07425552814709
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "79cbf876368631019e8b0b373d373b8522cb38264184675d2ee51e6627047e26",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 19800,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        13244,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "flange-dock",
+    "score_status": "operator_required",
+    "accepted": false,
+    "stop": "localization_lost",
+    "sim_seconds": 24.22,
+    "drop": false,
+    "error_mm": 1849.34,
+    "orientation_deg": 73.28649679144014,
+    "peak_force_N": 466.01454117690565,
+    "robot_fixture_pairs": 10,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_cell02_roof",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 94.24950905585213
+      },
+      {
+        "body": "right_hand_index_0_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 224.38497777124866
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "source_cell02_roof",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 0.0
+      },
+      {
+        "body": "right_hand_index_1_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 58.01725359427483
+      },
+      {
+        "body": "right_hand_middle_0_link",
+        "fixture": "source_cell02_divider-1",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 126.62681340343877
+      },
+      {
+        "body": "right_hand_middle_0_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.14,
+        "force_n": 5.365841791672042
+      },
+      {
+        "body": "right_hand_middle_1_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 5.061612054997663
+      },
+      {
+        "body": "right_knee_link",
+        "fixture": "source_woven_apron",
+        "phase": "extract",
+        "t": 13.02,
+        "force_n": 60.092796112406155
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_divider-1",
+        "phase": "extract",
+        "t": 12.68,
+        "force_n": 466.01454117690565
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_crossmember_0_1",
+        "phase": "extract",
+        "t": 12.48,
+        "force_n": 13.72169023223219
+      }
+    ],
+    "trajectory_sha256": "1055da5bbd78609fe1f3c77c8b35df04a8426694d45edd92bd0e03f216493a6e",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 12110,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        7598,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "recipe": "mouth-vision",
+    "score_status": "failed",
+    "accepted": false,
+    "stop": "dropped",
+    "sim_seconds": 35.54,
+    "drop": true,
+    "error_mm": 1175.58,
+    "orientation_deg": 82.24097983728993,
+    "peak_force_N": 18.654340509859736,
+    "robot_fixture_pairs": 1,
+    "peak_single_contact_forces": [
+      {
+        "body": "right_wrist_yaw_link",
+        "fixture": "source_cell02_shelf",
+        "phase": "reach",
+        "t": 9.2,
+        "force_n": 18.654340509859736
+      }
+    ],
+    "trajectory_sha256": "270936dd05afaa38771973ab7cf5c278cff2374d6f22a88dcec48cb40590a0d2",
+    "nonrequested_stock_max_mm": 2.9182384212871244,
+    "hand_contacts_by_unit": {
+      "samples": 17770,
+      "sample_rate_hz": 500,
+      "left_by_unit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_by_unit": [
+        0,
+        12741,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+]

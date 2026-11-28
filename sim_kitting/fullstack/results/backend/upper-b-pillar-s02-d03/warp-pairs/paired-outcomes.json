@@ -198,6 +198,103 @@
     "trajectory_sha256": "5a28b307c856c532ced31152d2b4e41876b1b679fced663c09482ab241741e11"
   },
   {
+    "seed": 0,
+    "variant": "mouth-vision",
+    "final_phase": "dropped",
+    "status": "failed",
+    "success": false,
+    "sim_seconds": 30.985,
+    "is_seated": false,
+    "drop": true,
+    "operator": "load_lost",
+    "final_error_m": 1.624218609432815,
+    "target_wall_forces": [],
+    "phases": [
+      {
+        "t": 3.36,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.82,
+        "phase": "enter"
+      },
+      {
+        "t": 7.82,
+        "phase": "reach"
+      },
+      {
+        "t": 9.48,
+        "phase": "close"
+      },
+      {
+        "t": 10.74,
+        "phase": "lift"
+      },
+      {
+        "t": 11.74,
+        "phase": "extract"
+      },
+      {
+        "t": 15.039,
+        "phase": "carry"
+      },
+      {
+        "t": 26.684,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 29.645,
+        "phase": "preinsert"
+      },
+      {
+        "t": 30.705,
+        "event": "operator_requested",
+        "reason": "load_lost"
+      },
+      {
+        "t": 30.705,
+        "phase": "holding_for_operator"
+      },
+      {
+        "t": 30.985,
+        "phase": "dropped"
+      }
+    ],
+    "physical_passage": {
+      "source_initially_inside": true,
+      "source_access": "front",
+      "tote_front_wall_samples": 0,
+      "minimum_above_tote_front_mm": null,
+      "source_cross_samples": 64,
+      "source_exit_s": 13.799365043640137,
+      "max_center_rise_before_exit_mm": 78.68362426757814,
+      "source_min_edge_clearance_mm": 22.572451722978613,
+      "target_cross_samples": 0,
+      "target_entry_s": null,
+      "target_min_edge_clearance_mm": null,
+      "minimum_edge_mm_per_side": {
+        "source": {
+          "left": 39.03298408147038,
+          "right": 80.22045073907549,
+          "lip": 32.9883297757394,
+          "roof": 22.572451722978613
+        }
+      },
+      "panel_contacts_before_release": [],
+      "panel_contacts_after_release": [],
+      "release": null,
+      "cleared_both_openings": false
+    },
+    "vision_exposures": 9,
+    "part_pose_fits": 1,
+    "alignment_frames_passing": 0,
+    "trajectory_sha256": "1b8251a101f070f62bfab0bbcfc81dfcfb8f7f7427e0dac2cf1720d7e4a6e519",
+    "angle_range_deg": [
+      26.15,
+      26.15
+    ]
+  },
+  {
     "seed": 13,
     "variant": "clearance",
     "final_phase": "finished",
@@ -320,5 +417,95 @@
     "part_pose_fits": 0,
     "alignment_frames_passing": 0,
     "trajectory_sha256": "6b84eade63fef9fe410217874aff0f9a3f5bb12999b494c636d48c97b3d8a7ff"
+  },
+  {
+    "seed": 3,
+    "variant": "dock",
+    "final_phase": "dropped",
+    "status": "failed",
+    "success": false,
+    "sim_seconds": 30.865,
+    "is_seated": false,
+    "drop": true,
+    "operator": null,
+    "final_error_m": 1.3189010995021118,
+    "target_wall_forces": [],
+    "phases": [
+      {
+        "t": 3.36,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.82,
+        "phase": "enter"
+      },
+      {
+        "t": 7.82,
+        "phase": "reach"
+      },
+      {
+        "t": 9.48,
+        "phase": "close"
+      },
+      {
+        "t": 10.74,
+        "phase": "lift"
+      },
+      {
+        "t": 11.74,
+        "phase": "extract"
+      },
+      {
+        "t": 15.039,
+        "phase": "carry"
+      },
+      {
+        "t": 25.703,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 28.664,
+        "phase": "preinsert"
+      },
+      {
+        "t": 30.325,
+        "phase": "insert"
+      },
+      {
+        "t": 30.865,
+        "phase": "dropped"
+      }
+    ],
+    "physical_passage": {
+      "source_initially_inside": true,
+      "source_access": "front",
+      "tote_front_wall_samples": 0,
+      "minimum_above_tote_front_mm": null,
+      "source_cross_samples": 67,
+      "source_exit_s": 13.819363594055176,
+      "max_center_rise_before_exit_mm": 54.013738632202156,
+      "source_min_edge_clearance_mm": 19.697321263825618,
+      "target_cross_samples": 0,
+      "target_entry_s": null,
+      "target_min_edge_clearance_mm": null,
+      "minimum_edge_mm_per_side": {
+        "source": {
+          "left": 34.20482833037914,
+          "right": 119.8814504243105,
+          "lip": 19.697321263825618,
+          "roof": 36.937500726025306
+        }
+      },
+      "panel_contacts_before_release": [
+        "target_cell12_divider-1"
+      ],
+      "panel_contacts_after_release": [],
+      "release": null,
+      "cleared_both_openings": false
+    },
+    "vision_exposures": 0,
+    "part_pose_fits": 0,
+    "alignment_frames_passing": 0,
+    "trajectory_sha256": "a6b3b8d0c3fbcc23473965fba36fc617621dab9971feaeea2a47a580500ebd12"
   }
 ]

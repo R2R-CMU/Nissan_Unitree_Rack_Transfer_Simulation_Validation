@@ -1,0 +1,10 @@
+[0:v]crop=800:450:0:0[wide];[1:v]crop=800:450:0:0[hand];[wide][hand]hstack=inputs=2,pad=1600:604:0:54:color=0x11212b,
+drawbox=x=799:y=54:w=2:h=450:color=0xffffff:t=fill,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:fontsize=23:fontcolor=white:x=22:y=12:text='S02 to D03   /   LH upper B-pillar',
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:fontsize=19:fontcolor=0xced9e0:x=540:y=15:text='Development run   |   Simulator-assisted control   |   Native MuJoCo physics   |   Blender replay',
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:fontsize=17:fontcolor=white:box=1:boxcolor=black@0.68:boxborderw=7:x=18:y=74:text='Both racks',
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:fontsize=17:fontcolor=white:box=1:boxcolor=black@0.68:boxborderw=7:x=818:y=74:text='Right hand',
+drawbox=x=0:y=504:w=1600:h=100:color=0x3b2424:t=fill,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:fontsize=24:fontcolor=0xffbbad:x=22:y=518:text='BLOCKED BY RACK CONTACT',
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:fontsize=19:fontcolor=white:x=22:y=563:text='Part seated in D03 in 39.60 s. Right index against adjacent divider peaked at 170 N. Seven robot-to-fixture contact pairs.',
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:fontsize=18:fontcolor=0xc8d4dc:x=1415:y=521:text='Seed 3  /  1x'
