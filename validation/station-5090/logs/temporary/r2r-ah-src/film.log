@@ -8,3 +8,9 @@ Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_device
 1251/3000 frames per camera
 1501/3000 frames per camera
 1751/3000 frames per camera
+2001/3000 frames per camera
+2251/3000 frames per camera
+2501/3000 frames per camera
+2751/3000 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 120.0, "frames_per_view": 3000, "wall_seconds": 259.71, "terminal": "sensor_execution_timeout"}
+Verified rack-servo-ah-4187464910-head-wrist-rgbd-s02 3000 frames/view

@@ -1,0 +1,21 @@
+WARN `--no-project` was provided, but no project was found
+3 dock-velocity-small 0.02 walk_to_source
+3 dock-velocity-small 3.34 reach_pre
+3 dock-velocity-small 4.8 enter
+3 dock-velocity-small 7.8 reach
+3 dock-velocity-small 8.0 tick
+3 dock-velocity-small 9.46 close
+3 dock-velocity-small 10.72 lift
+3 dock-velocity-small 11.72 extract
+3 dock-velocity-small 15.02 carry
+3 dock-velocity-small 16.0 tick
+3 dock-velocity-small 24.0 tick
+3 dock-velocity-small 26.28 orient_payload
+3 dock-velocity-small 29.24 preinsert
+3 dock-velocity-small 30.9 insert
+3 dock-velocity-small 32.0 tick
+3 dock-velocity-small 34.56 lower
+3 dock-velocity-small 35.56 open
+3 dock-velocity-small 36.52 withdraw
+3 dock-velocity-small 39.6 finished
+RESULT 3 dock-velocity-small True complete finished 39.6

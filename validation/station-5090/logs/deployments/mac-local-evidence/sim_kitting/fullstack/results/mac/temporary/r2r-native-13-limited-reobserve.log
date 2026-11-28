@@ -1,0 +1,19 @@
+WARN `--no-project` was provided, but no project was found
+13 limited-reobserve 0.02 walk_to_source
+13 limited-reobserve 3.34 reach_pre
+13 limited-reobserve 4.8 enter
+13 limited-reobserve 7.8 reach
+13 limited-reobserve 8.0 tick
+13 limited-reobserve 9.46 close
+13 limited-reobserve 10.72 lift
+13 limited-reobserve 11.72 extract
+13 limited-reobserve 15.02 carry
+13 limited-reobserve 16.0 tick
+13 limited-reobserve 24.0 tick
+13 limited-reobserve 32.0 tick
+13 limited-reobserve 35.26 orient_payload
+13 limited-reobserve 38.72 holding_for_operator
+13 limited-reobserve 38.86 dropped
+RESULT 13 limited-reobserve False failed dropped 38.86
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

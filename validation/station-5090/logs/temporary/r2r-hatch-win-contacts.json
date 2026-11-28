@@ -1,0 +1,198 @@
+{
+  "run": "hatch-withdraw-aj-1059548187-head-rgbd-s03",
+  "rate_hz": 50,
+  "scope": "Scorer-only contacts at stored 50 Hz generalized coordinates. Penetration is a distance, not a motor or contact force. Passive settling of the other stock is compared after 2 seconds.",
+  "contacts": {
+    "in_own_source": {
+      "first_s": 0.02,
+      "last_s": 14.24,
+      "states": 590,
+      "materials": [
+        [
+          "part_03_bow_segment_0",
+          "source_cell03_divider-1"
+        ],
+        [
+          "part_03_bow_segment_0",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_1",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_2",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_3",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_4",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_grasp_face",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_neck",
+          "source_cell03_shelf"
+        ]
+      ],
+      "phases": [
+        "close",
+        "enter",
+        "extract",
+        "lift",
+        "localize",
+        "reach",
+        "reach_pre",
+        "walk_to_source"
+      ],
+      "max_penetration_mm": 3.19
+    },
+    "ordered_part_touched_other_fixture": {
+      "first_s": 10.38,
+      "last_s": 10.44,
+      "states": 4,
+      "materials": [
+        [
+          "part_03_bow_segment_4",
+          "source_cell04_divider-1"
+        ]
+      ],
+      "phases": [
+        "close"
+      ],
+      "max_penetration_mm": 0.61
+    },
+    "robot_touched_source": {
+      "first_s": 13.28,
+      "last_s": 14.32,
+      "states": 22,
+      "materials": [
+        [
+          "right_hand_index_0_link",
+          "source_cell03_roof"
+        ],
+        [
+          "right_hand_index_0_link",
+          "source_crossmember_0_1"
+        ],
+        [
+          "right_hand_index_1_link",
+          "source_cell03_roof"
+        ]
+      ],
+      "phases": [
+        "extract"
+      ],
+      "max_penetration_mm": 2.26
+    },
+    "robot_touched_destination": {
+      "first_s": 33.639,
+      "last_s": 34.519,
+      "states": 21,
+      "materials": [
+        [
+          "right_hand_index_1_link",
+          "target_cell04_divider-1"
+        ],
+        [
+          "right_hand_thumb_2_link",
+          "target_cell03_shelf_shoulder1"
+        ]
+      ],
+      "phases": [
+        "lower"
+      ],
+      "max_penetration_mm": 1.97
+    },
+    "in_own_destination": {
+      "first_s": 34.72,
+      "last_s": 40.722,
+      "states": 300,
+      "materials": [
+        [
+          "part_03_grasp_face",
+          "target_cell03_shelf"
+        ],
+        [
+          "part_03_grasp_face",
+          "target_cell03_shelf_shoulder0"
+        ],
+        [
+          "part_03_grasp_face",
+          "target_cell03_shelf_shoulder1"
+        ]
+      ],
+      "phases": [
+        "finished",
+        "open",
+        "verify_placement",
+        "withdraw"
+      ],
+      "max_penetration_mm": 0.51
+    }
+  },
+  "other_stock_after_2s": {
+    "part_01": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_02": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_04": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_05": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_06": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_07": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_08": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_09": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_10": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_11": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_12": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_13": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_14": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_15": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    }
+  }
+}

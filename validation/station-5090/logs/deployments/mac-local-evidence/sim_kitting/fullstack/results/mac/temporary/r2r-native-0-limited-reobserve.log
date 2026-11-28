@@ -1,0 +1,32 @@
+WARN `--no-project` was provided, but no project was found
+0 limited-reobserve 0.02 walk_to_source
+0 limited-reobserve 3.34 reach_pre
+0 limited-reobserve 4.8 enter
+0 limited-reobserve 7.8 reach
+0 limited-reobserve 8.0 tick
+0 limited-reobserve 9.46 close
+0 limited-reobserve 10.72 lift
+0 limited-reobserve 11.72 extract
+0 limited-reobserve 15.02 carry
+0 limited-reobserve 16.0 tick
+0 limited-reobserve 23.54 orient_payload
+0 limited-reobserve 24.0 tick
+0 limited-reobserve 29.46 preinsert
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:39: RuntimeWarning: divide by zero encountered in matmul
+  points = vertices @ data.geom_xmat[geom].reshape(3,3).T + (data.geom_xpos[geom] - wrist)
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:39: RuntimeWarning: overflow encountered in matmul
+  points = vertices @ data.geom_xmat[geom].reshape(3,3).T + (data.geom_xpos[geom] - wrist)
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:39: RuntimeWarning: invalid value encountered in matmul
+  points = vertices @ data.geom_xmat[geom].reshape(3,3).T + (data.geom_xpos[geom] - wrist)
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:40: RuntimeWarning: divide by zero encountered in matmul
+  future = points @ rotation.T + desired
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:40: RuntimeWarning: overflow encountered in matmul
+  future = points @ rotation.T + desired
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/fullstack/pocket_clearance.py:40: RuntimeWarning: invalid value encountered in matmul
+  future = points @ rotation.T + desired
+0 limited-reobserve 32.0 tick
+0 limited-reobserve 32.02 holding_for_operator
+0 limited-reobserve 32.26 dropped
+RESULT 0 limited-reobserve False failed dropped 32.26
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+

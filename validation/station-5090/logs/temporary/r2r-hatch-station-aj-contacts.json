@@ -1,0 +1,169 @@
+{
+  "run": "station-be922d7575fa497e840b6dee69e994dc",
+  "rate_hz": 50,
+  "scope": "Scorer-only contacts at stored 50 Hz generalized coordinates. Penetration is a distance, not a motor or contact force. Passive settling of the other stock is compared after 2 seconds.",
+  "contacts": {
+    "in_own_source": {
+      "first_s": 0.02,
+      "last_s": 14.64,
+      "states": 589,
+      "materials": [
+        [
+          "part_03_bow_segment_0",
+          "source_cell03_divider-1"
+        ],
+        [
+          "part_03_bow_segment_0",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_1",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_2",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_3",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_bow_segment_4",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_grasp_face",
+          "source_cell03_shelf"
+        ],
+        [
+          "part_03_neck",
+          "source_cell03_shelf"
+        ]
+      ],
+      "phases": [
+        "close",
+        "enter",
+        "extract",
+        "lift",
+        "localize",
+        "reach",
+        "reach_pre",
+        "walk_to_source"
+      ],
+      "max_penetration_mm": 8.72
+    },
+    "ordered_part_touched_other_fixture": {
+      "first_s": 10.3,
+      "last_s": 20.699,
+      "states": 24,
+      "materials": [
+        [
+          "part_03_bow_segment_0",
+          "source_cell09_shelf"
+        ],
+        [
+          "part_03_bow_segment_2",
+          "source_cell10_shelf"
+        ],
+        [
+          "part_03_bow_segment_4",
+          "source_cell04_divider-1"
+        ],
+        [
+          "part_03_bow_segment_4",
+          "source_crossmember_0_1"
+        ]
+      ],
+      "phases": [
+        "carry",
+        "close",
+        "inspect_load",
+        "lift"
+      ],
+      "max_penetration_mm": 7.61
+    },
+    "robot_touched_source": {
+      "first_s": 13.3,
+      "last_s": 21.939,
+      "states": 32,
+      "materials": [
+        [
+          "right_hand_index_0_link",
+          "source_crossmember_0_1"
+        ],
+        [
+          "right_shoulder_yaw_link",
+          "source_cell02_shelf"
+        ],
+        [
+          "right_wrist_yaw_link",
+          "source_crossmember_0_1"
+        ]
+      ],
+      "phases": [
+        "carry",
+        "extract"
+      ],
+      "max_penetration_mm": 1.27
+    }
+  },
+  "other_stock_after_2s": {
+    "part_01": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_02": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_04": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_05": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_06": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_07": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_08": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_09": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_10": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_11": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_12": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_13": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_14": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    },
+    "part_15": {
+      "max_displacement_mm": 0.0,
+      "max_attitude_change_deg": 0.0
+    }
+  }
+}

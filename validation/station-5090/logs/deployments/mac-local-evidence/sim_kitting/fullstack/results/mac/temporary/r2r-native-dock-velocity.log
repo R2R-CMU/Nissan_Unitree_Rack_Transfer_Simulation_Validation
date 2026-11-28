@@ -1,0 +1,21 @@
+WARN `--no-project` was provided, but no project was found
+3 dock-velocity 0.02 walk_to_source
+3 dock-velocity 3.34 reach_pre
+3 dock-velocity 4.8 enter
+3 dock-velocity 7.8 reach
+3 dock-velocity 8.0 tick
+3 dock-velocity 9.46 close
+3 dock-velocity 10.72 lift
+3 dock-velocity 11.72 extract
+3 dock-velocity 15.02 carry
+3 dock-velocity 16.0 tick
+3 dock-velocity 24.0 tick
+3 dock-velocity 26.28 orient_payload
+3 dock-velocity 29.24 preinsert
+3 dock-velocity 30.9 insert
+3 dock-velocity 32.0 tick
+3 dock-velocity 34.56 lower
+3 dock-velocity 35.56 open
+3 dock-velocity 36.52 withdraw
+3 dock-velocity 39.6 finished
+RESULT 3 dock-velocity True complete finished 39.6

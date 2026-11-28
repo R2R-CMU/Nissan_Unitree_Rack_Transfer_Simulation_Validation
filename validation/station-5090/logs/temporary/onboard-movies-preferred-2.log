@@ -590,3 +590,224 @@ Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_device
 Verified exposure-c-83017-head-rgb-s10 328 frames/view
 Exporting exposure-c-83017-head-rgb-s08
 Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/624 frames per camera
+251/624 frames per camera
+501/624 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 24.96, "frames_per_view": 624, "wall_seconds": 60.69, "terminal": "orientation_unobserved"}
+Verified exposure-c-83017-head-rgb-s08 624 frames/view
+Exporting exposure-c-83017-head-rgb-s07
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/324 frames per camera
+251/324 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 12.96, "frames_per_view": 324, "wall_seconds": 30.88, "terminal": "lift_unverified_by_camera"}
+Verified exposure-c-83017-head-rgb-s07 324 frames/view
+Exporting rack-b-96431-head-rgbd-s14
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/270 frames per camera
+251/270 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 10.8, "frames_per_view": 270, "wall_seconds": 33.22, "terminal": "no_pinch"}
+Verified rack-b-96431-head-rgbd-s14 270 frames/view
+Exporting rack-b-96431-head-rgbd-s13
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/291 frames per camera
+251/291 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.64, "frames_per_view": 291, "wall_seconds": 31.71, "terminal": "no_pinch"}
+Verified rack-b-96431-head-rgbd-s13 291 frames/view
+Exporting exposure-c-83017-head-rgb-s04
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/116 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.64, "frames_per_view": 116, "wall_seconds": 14.21, "terminal": "source_observation_missing"}
+Verified exposure-c-83017-head-rgb-s04 116 frames/view
+Exporting exposure-c-83017-head-rgb-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/116 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.64, "frames_per_view": 116, "wall_seconds": 14.73, "terminal": "source_observation_missing"}
+Verified exposure-c-83017-head-rgb-s03 116 frames/view
+Exporting exposure-c-83017-head-rgb-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/113 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.52, "frames_per_view": 113, "wall_seconds": 15.74, "terminal": "source_observation_missing"}
+Verified exposure-c-83017-head-rgb-s02 113 frames/view
+Exporting exposure-c-83017-head-rgb-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/139 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 5.56, "frames_per_view": 139, "wall_seconds": 18.49, "terminal": "source_observation_missing"}
+Verified exposure-c-83017-head-rgb-s01 139 frames/view
+Exporting rack-servo-ah-84907552-head-wrist-rgbd-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1199 frames per camera
+251/1199 frames per camera
+501/1199 frames per camera
+751/1199 frames per camera
+1001/1199 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 47.96, "frames_per_view": 1199, "wall_seconds": 117.21, "terminal": "robot_moved_away_during_insertion"}
+Verified rack-servo-ah-84907552-head-wrist-rgbd-s02 1199 frames/view
+Exporting exposure-c-83017-head-rgbd-s14
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/664 frames per camera
+251/664 frames per camera
+501/664 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 26.56, "frames_per_view": 664, "wall_seconds": 72.81, "terminal": "load_observation_missing"}
+Verified exposure-c-83017-head-rgbd-s14 664 frames/view
+Exporting hatch-pinch-ai-3031396671-head-rgbd-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1184 frames per camera
+251/1184 frames per camera
+501/1184 frames per camera
+751/1184 frames per camera
+1001/1184 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 47.36, "frames_per_view": 1184, "wall_seconds": 110.22, "terminal": "imu_tilt_limit"}
+Verified hatch-pinch-ai-3031396671-head-rgbd-s03 1184 frames/view
+Exporting exposure-c-83017-head-rgbd-s12
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/286 frames per camera
+251/286 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.44, "frames_per_view": 286, "wall_seconds": 33.21, "terminal": "no_pinch"}
+Verified exposure-c-83017-head-rgbd-s12 286 frames/view
+Exporting hatch-original-ak-1059548187-head-rgbd-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/459 frames per camera
+251/459 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 18.36, "frames_per_view": 459, "wall_seconds": 55.49, "terminal": "source_withdrawal_incomplete"}
+Verified hatch-original-ak-1059548187-head-rgbd-s03 459 frames/view
+Exporting rack-b-96431-head-rgbd-s04
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/104 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.16, "frames_per_view": 104, "wall_seconds": 22.82, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-rgbd-s04 104 frames/view
+Exporting rack-b-96431-head-rgbd-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/104 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.16, "frames_per_view": 104, "wall_seconds": 17.92, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-rgbd-s03 104 frames/view
+Exporting exposure-c-83017-head-rgbd-s10
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/627 frames per camera
+251/627 frames per camera
+501/627 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 25.08, "frames_per_view": 627, "wall_seconds": 65.08, "terminal": "camera_timeout_load_observation_missing"}
+Verified exposure-c-83017-head-rgbd-s10 627 frames/view
+Exporting rack-b-96431-head-rgbd-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/109 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.36, "frames_per_view": 109, "wall_seconds": 17.22, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-rgbd-s01 109 frames/view
+Exporting rack-b-96431-head-rgb-s06
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/318 frames per camera
+251/318 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 12.72, "frames_per_view": 318, "wall_seconds": 32.11, "terminal": "lift_unverified_by_camera"}
+Verified rack-b-96431-head-rgb-s06 318 frames/view
+Exporting rack-b-96431-head-rgb-s05
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/106 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.24, "frames_per_view": 106, "wall_seconds": 17.55, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-rgb-s05 106 frames/view
+Exporting exposure-c-83017-head-rgbd-s08
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/797 frames per camera
+251/797 frames per camera
+501/797 frames per camera
+751/797 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 31.88, "frames_per_view": 797, "wall_seconds": 157.39, "terminal": "orientation_unobserved"}
+Verified exposure-c-83017-head-rgbd-s08 797 frames/view
+Exporting rack-b-96431-head-rgb-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/105 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.2, "frames_per_view": 105, "wall_seconds": 19.18, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-rgb-s01 105 frames/view
+Exporting rack-b-83017-head-rgbd-s13
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/289 frames per camera
+251/289 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.56, "frames_per_view": 289, "wall_seconds": 40.71, "terminal": "no_pinch"}
+Verified rack-b-83017-head-rgbd-s13 289 frames/view
+Exporting rack-b-83017-head-rgbd-s12
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/287 frames per camera
+251/287 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.48, "frames_per_view": 287, "wall_seconds": 30.98, "terminal": "no_pinch"}
+Verified rack-b-83017-head-rgbd-s12 287 frames/view
+Exporting exposure-c-83017-head-rgbd-s06
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/351 frames per camera
+251/351 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 14.04, "frames_per_view": 351, "wall_seconds": 28.33, "terminal": "lift_unverified_by_camera"}
+Verified exposure-c-83017-head-rgbd-s06 351 frames/view
+Exporting rack-b-83017-head-rgbd-s10
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/533 frames per camera
+251/533 frames per camera
+501/533 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 21.32, "frames_per_view": 533, "wall_seconds": 43.7, "terminal": "load_observation_missing"}
+Verified rack-b-83017-head-rgbd-s10 533 frames/view
+Exporting rack-b-83017-head-rgbd-s09
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/725 frames per camera
+251/725 frames per camera
+501/725 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 29.0, "frames_per_view": 725, "wall_seconds": 62.74, "terminal": "orientation_unobserved"}
+Verified rack-b-83017-head-rgbd-s09 725 frames/view
+Exporting rack-b-83017-head-rgb-s09
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/654 frames per camera
+251/654 frames per camera
+501/654 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 26.16, "frames_per_view": 654, "wall_seconds": 55.13, "terminal": "orientation_unobserved"}
+Verified rack-b-83017-head-rgb-s09 654 frames/view
+Exporting rack-b-83017-head-wrist-rgbd-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/115 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.6, "frames_per_view": 115, "wall_seconds": 12.57, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-wrist-rgbd-s03 115 frames/view
+Exporting rack-b-83017-head-wrist-rgbd-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/113 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.52, "frames_per_view": 113, "wall_seconds": 13.3, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-wrist-rgbd-s02 113 frames/view
+Exporting rack-b-83017-head-rgb-s07
+Verified rack-b-83017-head-rgb-s07 322 frames/view
+Exporting rack-b-83017-head-wrist-rgbd-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/138 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 5.52, "frames_per_view": 138, "wall_seconds": 13.61, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-wrist-rgbd-s01 138 frames/view
+Exporting rack-b-83017-head-rgb-s06
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/349 frames per camera
+251/349 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 13.96, "frames_per_view": 349, "wall_seconds": 25.1, "terminal": "lift_unverified_by_camera"}
+Verified rack-b-83017-head-rgb-s06 349 frames/view
+Exporting rack-b-83017-head-rgbd-s04
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/115 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.6, "frames_per_view": 115, "wall_seconds": 11.89, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-rgbd-s04 115 frames/view
+Exporting rack-b-83017-head-rgb-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/115 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 4.6, "frames_per_view": 115, "wall_seconds": 11.18, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-rgb-s03 115 frames/view
+Exporting rack-b-83017-head-rgbd-s01
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/139 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 5.56, "frames_per_view": 139, "wall_seconds": 13.66, "terminal": "source_observation_missing"}
+Verified rack-b-83017-head-rgbd-s01 139 frames/view
+Exporting baseline-a-83017-head-rgbd-s15
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/99 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 3.96, "frames_per_view": 99, "wall_seconds": 10.46, "terminal": "source_observation_missing"}
+Verified baseline-a-83017-head-rgbd-s15 99 frames/view
+Exporting baseline-a-83017-head-wrist-rgbd-s14
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/99 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 3.96, "frames_per_view": 99, "wall_seconds": 10.82, "terminal": "source_observation_missing"}
+Verified baseline-a-83017-head-wrist-rgbd-s14 99 frames/view
+Exporting baseline-a-83017-head-rgb-s14
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/99 frames per camera
+{"views": ["wide", "robot", "source", "destination", "grip"], "seconds": 3.96, "frames_per_view": 99, "wall_seconds": 11.09, "terminal": "source_observation_missing"}
+Verified baseline-a-83017-head-rgb-s14 99 frames/view
+Exporting baseline-a-83017-head-rgbd-s13
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/99 frames per camera

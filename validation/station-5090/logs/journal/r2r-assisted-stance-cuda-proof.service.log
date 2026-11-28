@@ -80,3 +80,8 @@
 2026-11-28T17:07:55.608041-05:00 flock[1507129]: 3 dock 15.059 carry
 2026-11-28T17:08:37.990433-05:00 flock[1507129]: 3 dock 25.723 orient_payload
 2026-11-28T17:08:49.032014-05:00 flock[1507129]: 3 dock 28.684 preinsert
+2026-11-28T17:08:55.238314-05:00 flock[1507129]: 3 dock 30.005 elapsed
+2026-11-28T17:08:56.704110-05:00 flock[1507129]: 3 dock 30.345 insert
+2026-11-28T17:08:58.703673-05:00 flock[1507129]: 3 dock 30.865 dropped
+2026-11-28T17:08:58.981242-05:00 flock[1507129]: RESULT 3 dock False failed dropped 30.865
+2026-11-28T17:09:00.875654-05:00 systemd[2045]: r2r-assisted-stance-cuda-proof.service: Consumed 3min 18.334s CPU time.

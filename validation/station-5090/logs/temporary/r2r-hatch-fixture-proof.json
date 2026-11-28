@@ -1,0 +1,34 @@
+{
+  "runs": {
+    "original_archive": "receiver-l-1059548187-head-rgb-s03",
+    "new_on_unmodified_receiver": "hatch-original-ak-1059548187-head-rgbd-s03",
+    "new_on_modified_receiver": "hatch-withdraw-aj-1059548187-head-rgbd-s03"
+  },
+  "original_and_tested_source_identical": true,
+  "original_and_AK_destination_identical": true,
+  "only_changed_AJ_shapes": [
+    "target_cell03_dunnage0",
+    "target_cell03_dunnage1",
+    "target_cell03_shelf",
+    "target_cell03_shelf_shoulder0",
+    "target_cell03_shelf_shoulder1"
+  ],
+  "source_shapes": 70,
+  "destination_shapes": 104,
+  "identical_runtime_modules": {
+    "onboard_hatch_source.py": "3e581037d0e1c161aa53756cc27ebe6a3001fffcf17da92262c8b3a5253e172a",
+    "onboard_hatch_withdrawal.py": "1358f946876872c24e01ecce381da59155b2dc0c507bed64242cfb90d22c380c",
+    "onboard_top_empty.py": "1ba3040ed2dcd1773368249e946db7864ed56c274a39b455be2c8c5f55061988",
+    "onboard_look_stance.py": "405ee3a856b032ab63a0648f959f1b1bc468c970acb7e9e7881e67d834923997",
+    "onboard_recovery.py": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b",
+    "physics.py": "1ef2192b9dad7a01a9d8502cdcdd0443c8e3f4b46a53a40cb728f1eb89318bd2",
+    "onboard_labels.py": "9e9b81ecbbbebd56b66e1275afe5dfd771fb2503e149842188426bbf5ee0eef4",
+    "onboard_state.py": "6f53414e4e26886ac83c1066a2d517d86249ed624f95765db71b493fb1e8e5ea",
+    "sonic_transfer.py": "17bc0a9d66a902683adf5719d6bd2560667db594b09df0bbdff3cfeea6e4903b"
+  },
+  "scene_hashes": {
+    "original_archive": "3dce7767495d231549ac7c34dde4948f07b62293ac373f0c434a365ae5fefbe1",
+    "new_on_unmodified_receiver": "b19e2f1228fbc7bc55ccecab6fd3189dc7e5ca9ec76d279579a8b99e305bf62e",
+    "new_on_modified_receiver": "99742e7c5c6c190c29288f7a7e3fd3b7fffb1dfc8f0fbfba565fbfce0a7ccb12"
+  }
+}
