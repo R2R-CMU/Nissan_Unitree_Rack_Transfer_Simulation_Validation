@@ -1,5 +1,6 @@
 """Publish the simulator source and local evidence from an isolated Git checkout."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -56,6 +57,12 @@ def sync(repo):
     repo=repo.resolve()
     if not (repo/'.git').is_dir() or read_git(repo,'branch','--show-current')!='main':
         raise ValueError('Use the dedicated validation repository checkout on main')
+    with (repo/'.git/workspace-publication.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        publish(repo)
+
+
+def publish(repo):
     verify_account(repo)
     if read_git(repo,'status','--porcelain'):
         raise RuntimeError('The publication checkout contains uncommitted work')
