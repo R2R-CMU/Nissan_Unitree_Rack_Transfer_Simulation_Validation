@@ -26,7 +26,7 @@
     <section class="rail">
       <div class="tabs" role="tablist" aria-label="Onboard station"><button type="button" id="measure-tab" role="tab" aria-controls="measure" aria-selected="true">Results</button><button type="button" id="command-tab" role="tab" aria-controls="command" aria-selected="false">New order</button><button type="button" id="debug-tab" role="tab" aria-controls="debug" aria-selected="false">Developer</button></div>
       <div id="measure" role="tabpanel">
-        <label for="scope">Show results for</label><select id="scope"><option value="run">Selected run</option><option value="group">Matching sensor trials</option></select>
+        <label for="scope">Show results for</label><select id="scope"><option value="run">Selected run</option><option value="group">Matching sensor trials</option><option value="top">Top rack · same test setup</option></select>
         <div class="run-summary"><strong id="outcome">Waiting for results</strong><span id="sensing">—</span></div>
         <dl id="measures"></dl>
         <p class="note" id="denominator"></p>
@@ -42,7 +42,11 @@
         <button id="submit" class="primary" disabled>Start on the 5090</button>
         <p id="request-status" role="status">Connecting to the station.</p>
       </form>
-      <section id="debug" role="tabpanel" hidden><strong id="debug-title">Controller details</strong><dl id="debug-rows"></dl><button id="debug-timeline" type="button">Open run timeline</button></section>
+      <section id="debug" role="tabpanel" hidden><strong id="debug-title">Controller details</strong><dl id="debug-rows"></dl><button id="debug-timeline" type="button">Open run timeline</button>
+        <details class="test-conditions"><summary>Top-rack placement tests</summary>
+          <p><a href="/media/top-b-pillar-development.mp4" target="_blank" rel="noopener">B-pillar · full transfer</a><br>Simulator-assisted run. The part seated, but the hand hit the divider.</p>
+          <p><a href="/media/top-hatch-placement.mp4" target="_blank" rel="noopener">Hatch finisher · placement only</a><br>The G1 resumes with the part in hand. Compare the original pocket with one that gives the thumb more room.</p>
+        </details></section>
     </section>
   </div>
 </main>

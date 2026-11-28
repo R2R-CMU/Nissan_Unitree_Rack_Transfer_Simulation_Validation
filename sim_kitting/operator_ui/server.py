@@ -50,6 +50,10 @@ LABELS["ribbed_cover"] = "Ribbed cover"
 PART_LIMITS = {"length_mm": [24, 56], "width_mm": [70, 180], "height_mm": [64, 112], "mass_g": [25, 2000]}
 BENCHMARK = Path(__file__).resolve().parents[1] / "evaluation" / "results" / "summary.json"
 WALK_REPLAY = Path(__file__).resolve().parents[1] / "media" / "walking-carry.mp4"
+TOP_RACK_REPLAYS = {
+    "/media/top-b-pillar-development.mp4": "upper-b-pillar-s02-d03/native/S02-D03-development-contact-blocked.mp4",
+    "/media/top-hatch-placement.mp4": "onboard-top-pockets/receiver-comparison/confirmed-placement.mp4",
+}
 SAMPLE = Path(__file__).resolve().parents[1] / "demonstrations" / "examples" / "three_part_job.json"
 TAUGHT_GRASP = SAMPLE.parent / "taught_grasp.json"
 TERMINAL = {"completed", "failed", "needs_operator", "stopped", "estopped"}
@@ -1048,6 +1052,8 @@ class Handler(BaseHTTPRequestHandler):
         replay = WALK_REPLAY.with_name("fullstack-replay"+Path(path).suffix)
         if m:=MOVIE_ROUTE.fullmatch(path):
             replay=movie_path(WALK_REPLAY.parent,self.server.whole_body.directory,m[1],m[2])
+        elif path in TOP_RACK_REPLAYS:
+            replay=WALK_REPLAY.parent.parent/"fullstack/results/backend"/TOP_RACK_REPLAYS[path]
         elif m:=POSTER_ROUTE.fullmatch(path):
             replay=curated_poster(m[1])
         elif re.fullmatch(r"/media/rack-view-(wide|robot|source|destination|head|grip)\.jpg",path):
@@ -1094,7 +1100,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):pass
 
     def is_media(self,path):
-        return bool(MOVIE_ROUTE.fullmatch(path) or POSTER_ROUTE.fullmatch(path) or re.fullmatch(r"/(?:api/whole-body/film/[0-9a-f]{32}|media/rack-view-(?:wide|robot|source|destination|head|grip)\.jpg)",path) or path in ("/media/hand-proof.mp4","/media/grip-proof.jpg","/media/engineering-review.mp4","/media/rack-order.mp4","/media/rack-order.jpg","/media/whole-body.mp4","/media/whole-body.jpg","/media/walking-carry.mp4"))
+        return bool(path in TOP_RACK_REPLAYS or MOVIE_ROUTE.fullmatch(path) or POSTER_ROUTE.fullmatch(path) or re.fullmatch(r"/(?:api/whole-body/film/[0-9a-f]{32}|media/rack-view-(?:wide|robot|source|destination|head|grip)\.jpg)",path) or path in ("/media/hand-proof.mp4","/media/grip-proof.jpg","/media/engineering-review.mp4","/media/rack-order.mp4","/media/rack-order.jpg","/media/whole-body.mp4","/media/whole-body.jpg","/media/walking-carry.mp4"))
 
     def do_HEAD(self):
         path=urlsplit(self.path).path

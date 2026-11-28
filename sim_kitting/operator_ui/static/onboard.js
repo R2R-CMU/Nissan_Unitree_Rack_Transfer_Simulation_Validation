@@ -8,7 +8,7 @@ const params=new URLSearchParams(location.search);
 let preferred=params.get('trial'),openComparison=params.get('compare')==='1',study=null;
 let repeatRecipe=null;
 let initialSeek=params.has('time')?Number(params.get('time')):null;
-if(params.get('scope')==='group')$('scope').value='group';
+if(['group','top'].includes(params.get('scope')))$('scope').value=params.get('scope');
 let mediaVersion=0, resumeTime=0, resumePlaying=false, followStation=!preferred, statusLoading=false;
 let liveAngle='live',observerKey='',observerSeq=-1,observerBusy=false,observerUrl='',lastObserverFrame=0,observerAbort=null;
 const stationLive=()=>Boolean(data.station?.slug&&['queued','running','rendering'].includes(data.station.status));
@@ -48,6 +48,23 @@ function poseOffset(p){
  return p.offset_xy_m.map(v=>number(v*1000,1)).join(' / ')+' mm · '+number(p.yaw_deg,1)+'° yaw';
 }
 function matching(r){return data.runs.filter(v=>v.profile===r.profile&&sameStudy(v,r));}
+function topRow(runs){
+ const filtered=[];
+ for(const run of runs){
+  const orders=run.by_order.filter(o=>Number.isInteger(o.destination)&&o.destination>=1&&o.destination<=5);
+  if(!orders.length)continue;
+  filtered.push({...run,fullOrders:run.by_order,by_order:orders,requested:orders.length,attempted:orders.filter(o=>o.attempted).length,
+   accepted:orders.filter(o=>o.accepted).length,drops:orders.filter(o=>o.drop).length,
+   operator_interventions:orders.filter(o=>o.operator_intervention).length});
+ }
+ return filtered;
+}
+function scopeRuns(run){
+ const scope=$('scope').value;
+ if(scope==='run')return [run];
+ const runs=matching(run);
+ return scope==='top'?topRow(runs):runs;
+}
 function mode(r){return r.kind==='shipment'?'Full rack':cell(r.by_order?.[0]?.source,'S');}
 function placedUnaided(order){return order.accepted===true&&order.operator_intervention===false;}
 function groups(runs){
@@ -63,7 +80,7 @@ function groups(runs){
  return {attempts,accepted,unaided:autonomous.length,shipments:shipments.length,complete,planned:sum(runs,'requested'),drops:sum(runs,'drops'), interventions:sum(runs,'operator_interventions'),duration:median(durations),sim,wall,training,devices,physics};
 }
 function displayMeasurements(){
- const group=selected?($('scope').value==='group'?matching(selected):[selected]):[];
+ const group=selected?scopeRuns(selected):[];
  $('measures').replaceChildren();$('more-measures').replaceChildren();$('open-orders').disabled=!group.length;$('compare').disabled=!group.length;
  $('raw').hidden=!selected;$('scope').disabled=!selected;
  $('repeat-setup').hidden=!selected?.repeat_recipe;
@@ -73,26 +90,32 @@ function displayMeasurements(){
  $('fixture-note').textContent=selected?(selected.fixture_note||'Fixture details were not recorded for this run.')+
   (raised?' This workcell uses a grasp feature and raised colored markers.':''):'';
  if(!selected){$('outcome').textContent='Waiting for scored trials';$('sensing').textContent='';$('denominator').textContent='';return;}
- const s=groups(group);const scope=$('scope').value==='group';
- $('outcome').textContent=s.unaided+' of '+s.planned+' parts placed without help';
+ const top=$('scope').value==='top';
+ if(!group.length){
+  $('outcome').textContent='No top-rack orders in this test setup';
+  $('sensing').textContent=data.profiles[selected.profile];
+  $('denominator').textContent='Select another experiment or a different results view.';return;
+ }
+ const s=groups(group);const scope=$('scope').value!=='run';
+ $('outcome').textContent=s.unaided+' of '+s.planned+(top?' top-rack':'')+(s.planned===1?' part':' parts')+' placed without help';
  const robotInputs=selected.sensors?.proprioception?.length?' + joint encoders and IMU':'';
  $('sensing').textContent=data.profiles[selected.profile]+robotInputs+' · '+(scope?group.length+' runs':'seed '+selected.seed)+' · '+(selected.kind==='shipment'?'continuous order':'independent start');
  const inputs=[s.training('human_video'),s.training('teleoperation'),s.training('simulation')];
  const rows=[['Physically seated',s.accepted+' of '+s.planned+' requested'],['Parts dropped',percent(s.drops,s.attempts)],['Operator needed',percent(s.interventions,s.attempts)],
  ['Cycle time',s.duration===null?'No unaided placements':number(s.duration,2)+' s median · unaided'],
  ['Training episodes',inputs.every(num)?inputs[0]+' video · '+inputs[1]+' teleop · '+inputs[2]+' sim':'Unmeasured'],
- ['Policy inference',s.devices],['Physics GPU',s.physics],['Run speed',num(s.wall)&&s.wall>0?number(s.sim/s.wall,2)+'× real time · '+number(s.sim)+' s sim / '+number(s.wall)+' s wall':'Unmeasured']];
+ ['Policy inference',s.devices],['Physics GPU',s.physics],[top?'Run speed (whole runs)':'Run speed',num(s.wall)&&s.wall>0?number(s.sim/s.wall,2)+'× real time · '+number(s.sim)+' s sim / '+number(s.wall)+' s wall':'Unmeasured']];
  const inference=group.length===1&&selected.hardware?.policy_update_ms;
  if(inference&&num(inference.p95))rows.splice(rows.length-1,0,['Policy update',number(inference.median,1)+' ms median · '+number(inference.p95,1)+' ms p95']);
  for(const [k,v] of rows){
   const title=node('dt',k),value=node('dd',v);
   if(k==='Parts dropped')title.title=value.title=dropDefinition;
-  if(['Physics GPU','Policy update','Run speed'].includes(k)){
+  if(['Physics GPU','Policy update','Run speed','Run speed (whole runs)'].includes(k)){
    $('more-measures').append(title.cloneNode(true),value.cloneNode(true));title.className=value.className='extra-measure';
   }
   $('measures').append(title,value);
  }
- $('denominator').textContent=(s.shipments?s.complete+' of '+s.shipments+' full shipments completed without help. ':'')+s.attempts+' attempted · '+(s.planned-s.attempts)+' unattempted.';
+ $('denominator').textContent=(!top&&s.shipments?s.complete+' of '+s.shipments+' full shipments completed without help. ':'')+s.attempts+' attempted · '+(s.planned-s.attempts)+' unattempted.';
  $('denominator').textContent+=' '+(group.every(r=>r.provenance?.audit_passed)?'Policy input audit verified.':'Policy input audit pending.');
  $('raw').href='/api/whole-body/onboard/'+selected.slug+'/score';
 }
@@ -283,10 +306,10 @@ function appendCells(fields){const tr=document.createElement('tr');tr.append(...
 function inspect(){
  if(!selected)return;
  $('timeline-switch').hidden=false;$('timeline-switch').textContent='Run timeline';
- const rows=$('scope').value==='group'?matching(selected):[selected];
- $('dialog-title').textContent='Part results';
+ const rows=scopeRuns(selected);
+ $('dialog-title').textContent=($('scope').value==='top'?'Top-rack part results':'Part results');
  $('dialog-info').textContent=data.profiles[selected.profile]+' · '+cohort(selected)+' · '+rows.length+' run'+(rows.length===1?'':'s')+'. '+dropDefinition;
- headings(['Seed','Route','Part','Outcome','Cycle','Robot start (x/y/yaw)','Part start (x/y/yaw)','Stop']);
+ headings(['Seed','Route','Part','Outcome','Elapsed','Robot start (x/y/yaw)','Part start (x/y/yaw)','Stop']);
  for(const r of rows){for(const o of r.by_order){const outcome=!o.attempted?'Unattempted':placedUnaided(o)?'Placed unaided':o.accepted?'Placed · needs confirmation':o.drop?'Dropped':'Needs help';appendCells([r.seed,cell(o.source,'S')+' → '+cell(o.destination,'D'),families[o.family]||human(o.family),outcome,num(o.cycle_seconds)?number(o.cycle_seconds,2)+' s':'—',poseOffset(r.initial_pose?.robot)||'—',poseOffset(o.initial_pose)||'—',human(o.stop)||'—']);}}
  if(!$('inspection').open)$('inspection').showModal();
 }
@@ -327,11 +350,13 @@ function compare(){
  if(!selected)return;
  $('timeline-switch').hidden=true;
  const design=comparisonDesign(selected);
- const same=data.runs.filter(r=>r.kind===selected.kind&&r.revision===selected.revision&&design.cohorts.includes(cohort(r)));
+ const candidates=data.runs.filter(r=>r.kind===selected.kind&&r.revision===selected.revision&&design.cohorts.includes(cohort(r)));
+ const top=$('scope').value==='top';
+ const same=top?topRow(candidates):candidates;
  const tested=new Set(same.map(r=>r.profile));
  const profiles=design.profiles||Object.keys(data.profiles).filter(p=>tested.has(p));
  $('dialog-title').textContent='Sensor comparison';
- const description=design.title+' · '+(selected.kind==='shipment'?'continuous 15-part orders':'independent cell trials')+'. ';
+ const description=design.title+(top?' · D01–D05':'')+' · '+(selected.kind==='shipment'?'continuous 15-part orders':'independent cell trials')+'. ';
  const names=profiles.map(p=>data.profiles[p]).join(' / ');
  if(tested.size<2||profiles.length<2){
   headings(['Vision','Scored runs']);
@@ -341,7 +366,7 @@ function compare(){
  }
  const inputs=new Map();
  for(const r of same){
-  const route=r.by_order.map(row=>row.source+'-'+row.destination).join('/');
+  const route=(r.fullOrders||r.by_order).map(row=>row.source+'-'+row.destination).join('/');
   const key=r.seed+'/'+route;
   if(!inputs.has(key))inputs.set(key,{});
   const trials=inputs.get(key);(trials[r.profile]??=[]).push(r);
@@ -366,12 +391,12 @@ function compare(){
  const shared=sharedCycles[profiles[0]].length;
  const all=profiles.length===2?'both setups':'all '+profiles.length+' setups';
  $('dialog-info').textContent=description+names+'. '+matched+' matched '+(matched===1?'start':'starts')+' per setup. '+(shared?shared+' '+(shared===1?'transfer succeeded':'transfers succeeded')+' without help in '+all+'. Paired cycles compare those same starts.':matched?'No transfers succeeded unaided in '+all+'. A speed ranking needs a shared success.':'The tested setups do not yet share a scored start.');
- headings(['Vision','Seeds','Placed unaided','Physically seated','Drops / attempted','Help / attempted','Median unaided cycle','Paired median cycle',...(selected.kind==='shipment'?['Complete shipments']:[])]);
+ headings(['Vision','Seeds','Placed unaided','Physically seated','Drops / attempted','Help / attempted','Median unaided cycle','Paired median cycle',...(!top&&selected.kind==='shipment'?['Complete shipments']:[])]);
  for(const key of profiles){
   const label=data.profiles[key];
   const rows=groupsByProfile[key];
-  if(!rows.length){appendCells([label,'—',same.some(r=>r.profile===key)?'No common starts':'Not tested','—','—','—','—','—',...(selected.kind==='shipment'?['—']:[])]);continue;}
-  const s=groups(rows);appendCells([label,[...new Set(rows.map(r=>r.seed))].sort((a,b)=>a-b).join(', '),s.unaided+' / '+s.planned,s.accepted+' / '+s.planned,percent(s.drops,s.attempts),percent(s.interventions,s.attempts),s.duration===null?'No unaided placements':number(s.duration,2)+' s',shared?number(median(sharedCycles[key]),2)+' s':'—',...(s.shipments?[s.complete+' / '+s.shipments]:[])]);
+  if(!rows.length){appendCells([label,'—',same.some(r=>r.profile===key)?'No common starts':'Not tested','—','—','—','—','—',...(!top&&selected.kind==='shipment'?['—']:[])]);continue;}
+  const s=groups(rows);appendCells([label,[...new Set(rows.map(r=>r.seed))].sort((a,b)=>a-b).join(', '),s.unaided+' / '+s.planned,s.accepted+' / '+s.planned,percent(s.drops,s.attempts),percent(s.interventions,s.attempts),s.duration===null?'No unaided placements':number(s.duration,2)+' s',shared?number(median(sharedCycles[key]),2)+' s':'—',...(!top&&s.shipments?[s.complete+' / '+s.shipments]:[])]);
  }
  $('inspection').showModal();
 }

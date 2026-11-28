@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Snapshot and publish the team's 5090 validation evidence without interrupting the station.
 
-Run on R2R-5090. Commands: collect SNAPSHOT, publish SNAPSHOT, restore MANIFEST PATH DEST.
-Only publish talks to GitHub. It verifies the named account and remote repository.
+Run "sync --workers 4" on R2R-5090 to publish incremental snapshots.
+Use "locate MANIFEST PATH" to find a release asset, then
+"restore MANIFEST PATH ASSET_DIRECTORY DESTINATION" to verify and unpack one file.
+Publication commands check the GitHub account and target repository.
 """
 from __future__ import annotations
 
@@ -41,7 +43,9 @@ IMAGE = {".png",".jpg",".jpeg",".webp"}
 SIGNALS = {".npy",".npz"}
 DB = {".db",".sqlite",".sqlite3"}
 SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models","__MACOSX","dist"}
-TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:notch|rails)-d03-[0-9]+\.json$)")
+TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:integrated|notch|rails)-d03-[0-9]+(?:\.json)?$)")
+EXPERIMENT_DIR = re.compile(r"history-station|top-view|repeat-latest|release-read|physical-warp|^r2r-(?:ab-src|ah-src|top-stance-test|d03-clip|assisted-upper-experiment-v[0-9]+)$|^top-(?:integrated|notch|rails)-d03-[0-9]+$")
+EXPERIMENT_MARKERS = {"onboard-score.json","paired-outcomes.json","full-source.log","run-comparison.json","trajectory.npz","robot-bus.npz"}
 CODE_DIR = {"fullstack","operator_ui","physics","locomotion","commissioning","evaluation","release","demonstrations"}
 SECRET = re.compile(rb"(?i)(?:gh[pousr]_[a-z0-9_]{24,}|github_pat_[a-z0-9_]{30,}|AKIA[0-9A-Z]{16}|(?:sk-(?:proj-|ant-)?)[a-z0-9_\-]{24,}|xox[baprs]-[a-z0-9-]{18,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|(?:authorization|proxy-authorization)\s*[=:]\s*['\"]?(?:bearer|basic)\s+[a-z0-9._~+/=-]{12,}|https?://[^\s/@:]+:[^\s/@]+@)")
 ASSIGN = re.compile(rb"""(?ix)(["']?(?:password|client_secret|access_token|refresh_token|api_key|aws_secret_access_key|private_key|gh_token|github_token)["']?\s*[:=]\s*["'])([^"'\s]{12,})(["'])""")
@@ -213,7 +217,8 @@ def candidates():
         try:owner=p.stat().st_uid
         except FileNotFoundError:continue
         if owner!=os.getuid():continue
-        if p.is_dir() and not re.search("history-station|top-view|repeat-latest|release-read|physical-warp",p.name):continue
+        if p.is_dir() and not EXPERIMENT_DIR.search(p.name):
+            if not any((p/name).is_file() for name in EXPERIMENT_MARKERS):continue
         for f in paths_under(p) if p.is_dir() else [p]:
             if not f.is_file():continue
             rel=f.relative_to("/tmp");kind=category(f,rel.parts)
@@ -637,9 +642,12 @@ def publish(snapshot,workers,stage_only=False):
     if not all(verified(r,remote.get(r["name"]),env) for r in rows):raise RuntimeError("Asset verification failed")
     if draft:
         run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}",
-             "-f","target_commitish="+commit,"-f",f"body={doc['paths']:,} indexed source paths. Manifest and checksums: https://github.com/{REPOSITORY}/tree/{commit}/validation/station-5090/{snapshot}","--silent"],env=env)
-        run(["gh","api","--method","PATCH",f"repos/{REPOSITORY}/releases/{identifier}","-F","draft=false","-f","make_latest=false","--silent"],env=env)
-    if release_info(snapshot,env)!=(identifier,False):raise RuntimeError("Release publication could not be verified")
+             "-f","tag_name="+snapshot,"-f","target_commitish="+commit,"-F","draft=false","-f","make_latest=false",
+             "-f",f"body={doc['paths']:,} indexed source paths. Manifest and checksums: https://github.com/{REPOSITORY}/tree/{commit}/validation/station-5090/{snapshot}","--silent"],env=env)
+    for delay in (0,1,2,4,8,15):
+        if delay:time.sleep(delay)
+        if release_info(snapshot,env)==(identifier,False):break
+    else:raise RuntimeError("Release publication could not be verified")
     save(root/"published.json",{"snapshot":snapshot,"commit":commit,"release_id":identifier,
                                "manifest_sha256":doc["manifest_sha256"],"verified_assets":len(rows)})
     print("Verified published",snapshot,len(rows),"assets at commit",commit,flush=True)
@@ -703,7 +711,7 @@ def main():
     if args.action=="sync":return sync(args.workers)
     if args.action=="locate":
         row=manifest_rows(args.manifest.parent)[args.logical]
-        print(json.dumps(row,indent=2));return
+        print(json.dumps({**row,"download_url":f"https://github.com/{REPOSITORY}/releases/download/{row['release']}/{row['asset']}"},indent=2));return
     if args.action=="restore":return restore(args.manifest,args.logical,args.asset_directory,args.destination)
     if not re.fullmatch(r"station-5090-[a-z0-9][a-z0-9.-]{1,75}",args.snapshot):parser.error("Use an immutable station-5090-... snapshot name")
     if args.action=="collect":collect(args.snapshot)
