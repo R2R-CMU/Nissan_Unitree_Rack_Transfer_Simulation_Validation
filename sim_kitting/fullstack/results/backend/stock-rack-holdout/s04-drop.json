@@ -1,0 +1,253 @@
+{
+  "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+  "scorer_scope": "Archived contact geometry with negative separation; no force estimate. Time bounds are sampled at 20 ms. Optical fits use only recorded head RGB-D; inferred poses between exposures are not camera observations.",
+  "provenance": {
+    "trajectory.npz": "48b8524b69790ecb4a0868843eb3c28b04e611aec0dc3407c11e2c308706e5a6",
+    "work-order.json": "f9a1b840be6e74797aabceb003b36dd25b29fefd39daad9f57ce06a996aa454c",
+    "sensors/exposures.json": "04fb2764d49e7089a88f7413fd98700c370da5b537981ce9d2f0a687b9630701"
+  },
+  "findings": {
+    "controller": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 4.68,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 6.14,
+        "phase": "enter"
+      },
+      {
+        "t": 9.14,
+        "phase": "reach"
+      },
+      {
+        "t": 10.8,
+        "phase": "close"
+      },
+      {
+        "t": 12.06,
+        "phase": "lift"
+      },
+      {
+        "t": 13.08,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 13.08,
+        "phase": "extract"
+      },
+      {
+        "t": 16.4,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 16.979,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 16.979,
+        "phase": "carry"
+      },
+      {
+        "t": 26.459,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 29.419,
+        "event": "measured_placement_orientation",
+        "error_deg": 7.2,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 26.459
+      },
+      {
+        "t": 29.419,
+        "phase": "preinsert"
+      },
+      {
+        "t": 31.078,
+        "phase": "insert"
+      },
+      {
+        "t": 50.946,
+        "phase": "hold_for_localization"
+      }
+    ],
+    "geometry_vs_hand": {
+      "opposed_fingers": [
+        [
+          11.18,
+          36.42
+        ]
+      ],
+      "hand": [
+        [
+          8.74,
+          8.76
+        ],
+        [
+          8.8,
+          8.84
+        ],
+        [
+          10.24,
+          10.32
+        ],
+        [
+          10.6,
+          10.9
+        ],
+        [
+          10.98,
+          11.06
+        ],
+        [
+          11.16,
+          36.42
+        ],
+        [
+          36.46,
+          36.46
+        ],
+        [
+          36.5,
+          36.5
+        ]
+      ],
+      "thumb": [
+        [
+          11.16,
+          36.42
+        ]
+      ],
+      "part:target_crossmember_0_0": [
+        [
+          36.88,
+          36.88
+        ]
+      ],
+      "part:floor": [
+        [
+          36.92,
+          36.96
+        ],
+        [
+          37.06,
+          51.946
+        ]
+      ]
+    },
+    "destination_cell_contacts": [],
+    "robot_on_fixture": [],
+    "hand_on_other_robot_links": [],
+    "head_frames": 402,
+    "last_image_with_depth_fit": {
+      "t": 25.939,
+      "file": "head-00192.png",
+      "part_ids": [
+        418
+      ],
+      "pose_fit": true,
+      "rack_ids": [
+        339,
+        344
+      ]
+    },
+    "target_slot_label_334_seen_after_insert": 0,
+    "any_source04_label_after_insert": 0,
+    "head_frames_during_insert_before_physical_loss": 44,
+    "near_loss_pose_checks": [
+      {
+        "t": 31.078,
+        "phase": "insert",
+        "z_m": 1.2169,
+        "wrist_distance_mm": 158.7,
+        "distance_to_d05_mm": 417.5
+      },
+      {
+        "t": 36.42,
+        "phase": "insert",
+        "z_m": 1.2876,
+        "wrist_distance_mm": 177.0,
+        "distance_to_d05_mm": 301.0
+      },
+      {
+        "t": 36.5,
+        "phase": "insert",
+        "z_m": 1.2388,
+        "wrist_distance_mm": 181.0,
+        "distance_to_d05_mm": 282.8
+      },
+      {
+        "t": 36.6,
+        "phase": "insert",
+        "z_m": 1.0914,
+        "wrist_distance_mm": 259.1,
+        "distance_to_d05_mm": 312.9
+      },
+      {
+        "t": 36.88,
+        "phase": "insert",
+        "z_m": 0.1576,
+        "wrist_distance_mm": 1209.5,
+        "distance_to_d05_mm": 1116.0
+      },
+      {
+        "t": 36.92,
+        "phase": "insert",
+        "z_m": -0.0003,
+        "wrist_distance_mm": 1376.1,
+        "distance_to_d05_mm": 1266.4
+      }
+    ],
+    "onboard_finger_tracking_errors_during_hold": {
+      "26.459": {
+        "thumb_flexion_rad": 0.0772,
+        "middle_base_rad": 0.0808
+      },
+      "31.078": {
+        "thumb_flexion_rad": 0.0866,
+        "middle_base_rad": 0.0713
+      },
+      "35.0": {
+        "thumb_flexion_rad": 0.0979,
+        "middle_base_rad": 0.0593
+      },
+      "36.16": {
+        "thumb_flexion_rad": 0.0836,
+        "middle_base_rad": 0.0693
+      },
+      "36.3": {
+        "thumb_flexion_rad": 0.0764,
+        "middle_base_rad": 0.0803
+      },
+      "36.42": {
+        "thumb_flexion_rad": 0.0793,
+        "middle_base_rad": 0.0828
+      },
+      "36.5": {
+        "thumb_flexion_rad": 0.0016,
+        "middle_base_rad": 0.0056
+      },
+      "36.6": {
+        "thumb_flexion_rad": 0.0067,
+        "middle_base_rad": 0.0109
+      },
+      "36.92": {
+        "thumb_flexion_rad": 0.0058,
+        "middle_base_rad": 0.0091
+      },
+      "37.201": {
+        "thumb_flexion_rad": 0.0057,
+        "middle_base_rad": 0.0082
+      }
+    }
+  },
+  "links": {
+    "head": "http://100.122.29.80:8770/history?run=stock-pilot-am-2105861093-head-rgbd-s04&camera=policy-head&time=25.94",
+    "hand": "http://100.122.29.80:8770/history?run=stock-pilot-am-2105861093-head-rgbd-s04&camera=grip&time=36.16"
+  }
+}
