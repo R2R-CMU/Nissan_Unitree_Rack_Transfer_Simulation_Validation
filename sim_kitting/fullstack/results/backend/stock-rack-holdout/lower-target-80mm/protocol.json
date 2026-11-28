@@ -1,0 +1,8 @@
+{
+  "cohort":"lower-target-ar","reference_cohort":"stock-pilot-am",
+  "date":"2026-11-28","scope":"Destination shelves, guides, pocket tags and associated upper frame lowered by 0.080 m. Original shelf spacing, box shapes, part profiles, G1, source cart, controller, physical contact scoring and SONIC navigation retained.",
+  "profile":"head-rgbd","background_lock":1,
+  "orders":[{"source":2,"destination":2,"seed":2946971498},{"source":3,"destination":3,"seed":64420181},{"source":4,"destination":5,"seed":2105861093}],
+  "conditional_regression":{"source":14,"destination":14,"seed":2853246167,"trigger":"Run if any top-row part is placed unaided, reaches physical receiver support when its matched control did not, or advances to a later destination phase than its matched control."},
+  "outcomes":"Report every run, including failures; cycle speed comparison only on paired successes. One predeclared start per order is exploratory. Original 1.181/0.873/0.565 m → 1.101/0.793/0.485 m shelf top surfaces."
+}

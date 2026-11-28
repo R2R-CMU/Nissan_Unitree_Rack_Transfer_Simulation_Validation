@@ -1,0 +1,96 @@
+{
+  "planned_sources": [
+    4,
+    2,
+    3
+  ],
+  "pairs": [
+    {
+      "seed": 2105861093,
+      "source": 4,
+      "replayed_color_updates": 1250,
+      "head-rgbd": {
+        "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+        "part": "back_door_finisher",
+        "destination": 5,
+        "placed_unaided": 0,
+        "dropped": true,
+        "needed_help": true,
+        "stop": "head_localization_lost",
+        "sim_seconds": 51.946,
+        "lift_m": 0.1972,
+        "cycle_seconds": null
+      },
+      "head-rgb": {
+        "run": "stock-head-color-ap1-2105861093-head-rgb-s04",
+        "part": "back_door_finisher",
+        "destination": 5,
+        "placed_unaided": 0,
+        "dropped": false,
+        "needed_help": true,
+        "stop": "head_localization_lost",
+        "sim_seconds": 24.979,
+        "lift_m": 0.0131,
+        "cycle_seconds": null
+      }
+    },
+    {
+      "seed": 2946971498,
+      "source": 2,
+      "replayed_color_updates": 1362,
+      "head-rgbd": {
+        "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+        "part": "lh_upper_b_pillar",
+        "destination": 2,
+        "placed_unaided": 0,
+        "dropped": false,
+        "needed_help": true,
+        "stop": "head_localization_lost",
+        "sim_seconds": 66.15,
+        "lift_m": 0.2288,
+        "cycle_seconds": null
+      },
+      "head-rgb": {
+        "run": "stock-head-color-ap1-2946971498-head-rgb-s02",
+        "part": "lh_upper_b_pillar",
+        "destination": 2,
+        "placed_unaided": 0,
+        "dropped": false,
+        "needed_help": true,
+        "stop": "head_localization_lost",
+        "sim_seconds": 27.219,
+        "lift_m": 0.0571,
+        "cycle_seconds": null
+      }
+    },
+    {
+      "seed": 64420181,
+      "source": 3,
+      "replayed_color_updates": 2153,
+      "head-rgbd": {
+        "run": "stock-pilot-am-64420181-head-rgbd-s03",
+        "part": "upper_hatch_finisher",
+        "destination": 3,
+        "placed_unaided": 0,
+        "dropped": true,
+        "needed_help": true,
+        "stop": "imu_tilt_limit",
+        "sim_seconds": 43.983,
+        "lift_m": 0.2134,
+        "cycle_seconds": null
+      },
+      "head-rgb": {
+        "run": "stock-head-color-ap1-64420181-head-rgb-s03",
+        "part": "upper_hatch_finisher",
+        "destination": 3,
+        "placed_unaided": 0,
+        "dropped": true,
+        "needed_help": true,
+        "stop": "placement_unverified_by_camera",
+        "sim_seconds": 43.043,
+        "lift_m": 0.1777,
+        "cycle_seconds": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,632 @@
+[
+  {
+    "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+    "start": 35.69990539550781,
+    "rows": [
+      {
+        "t": 35.0,
+        "anchor_age_s": 3.502,
+        "estimated_clearance_mm": 58.1,
+        "actual_clearance_mm": 57.4,
+        "observed_angle_deg": 2.01,
+        "actual_angle_deg": 19.32,
+        "orientation_error_deg": 19.23
+      },
+      {
+        "t": 35.12,
+        "anchor_age_s": 3.622,
+        "estimated_clearance_mm": 36.6,
+        "actual_clearance_mm": 36.6,
+        "observed_angle_deg": 10.98,
+        "actual_angle_deg": 18.17,
+        "orientation_error_deg": 21.48
+      },
+      {
+        "t": 35.24,
+        "anchor_age_s": 3.742,
+        "estimated_clearance_mm": 36.1,
+        "actual_clearance_mm": 37.1,
+        "observed_angle_deg": 15.28,
+        "actual_angle_deg": 16.28,
+        "orientation_error_deg": 22.33
+      },
+      {
+        "t": 35.36,
+        "anchor_age_s": 3.862,
+        "estimated_clearance_mm": 66.7,
+        "actual_clearance_mm": 67.9,
+        "observed_angle_deg": 18.25,
+        "actual_angle_deg": 12.37,
+        "orientation_error_deg": 20.8
+      },
+      {
+        "t": 35.48,
+        "anchor_age_s": 3.982,
+        "estimated_clearance_mm": 54.4,
+        "actual_clearance_mm": 55.7,
+        "observed_angle_deg": 13.65,
+        "actual_angle_deg": 15.71,
+        "orientation_error_deg": 22.28
+      },
+      {
+        "t": 35.6,
+        "anchor_age_s": 4.102,
+        "estimated_clearance_mm": 38.3,
+        "actual_clearance_mm": 41.4,
+        "observed_angle_deg": 12.82,
+        "actual_angle_deg": 16.37,
+        "orientation_error_deg": 22.5
+      },
+      {
+        "t": 35.72,
+        "anchor_age_s": 4.222,
+        "estimated_clearance_mm": 7.1,
+        "actual_clearance_mm": 10.2,
+        "observed_angle_deg": 12.28,
+        "actual_angle_deg": 19.94,
+        "orientation_error_deg": 22.32
+      },
+      {
+        "t": 35.84,
+        "anchor_age_s": 4.342,
+        "estimated_clearance_mm": 4.4,
+        "actual_clearance_mm": 7.8,
+        "observed_angle_deg": 12.1,
+        "actual_angle_deg": 21.78,
+        "orientation_error_deg": 22.46
+      },
+      {
+        "t": 35.96,
+        "anchor_age_s": 4.462,
+        "estimated_clearance_mm": 15.1,
+        "actual_clearance_mm": 19.3,
+        "observed_angle_deg": 11.18,
+        "actual_angle_deg": 21.54,
+        "orientation_error_deg": 22.62
+      },
+      {
+        "t": 36.08,
+        "anchor_age_s": 4.582,
+        "estimated_clearance_mm": 32.2,
+        "actual_clearance_mm": 37.8,
+        "observed_angle_deg": 11.88,
+        "actual_angle_deg": 17.59,
+        "orientation_error_deg": 22.53
+      },
+      {
+        "t": 36.2,
+        "anchor_age_s": 4.702,
+        "estimated_clearance_mm": 45.6,
+        "actual_clearance_mm": 53.0,
+        "observed_angle_deg": 17.33,
+        "actual_angle_deg": 12.93,
+        "orientation_error_deg": 22.64
+      },
+      {
+        "t": 36.32,
+        "anchor_age_s": 4.822,
+        "estimated_clearance_mm": 37.1,
+        "actual_clearance_mm": 45.5,
+        "observed_angle_deg": 17.9,
+        "actual_angle_deg": 14.1,
+        "orientation_error_deg": 22.83
+      },
+      {
+        "t": 36.44,
+        "anchor_age_s": 4.942,
+        "estimated_clearance_mm": 7.8,
+        "actual_clearance_mm": 16.4,
+        "observed_angle_deg": 12.98,
+        "actual_angle_deg": 16.77,
+        "orientation_error_deg": 22.9
+      },
+      {
+        "t": 36.56,
+        "anchor_age_s": 5.062,
+        "estimated_clearance_mm": -4.4,
+        "actual_clearance_mm": 4.4,
+        "observed_angle_deg": 13.87,
+        "actual_angle_deg": 21.5,
+        "orientation_error_deg": 24.25
+      },
+      {
+        "t": 36.68,
+        "anchor_age_s": 5.182,
+        "estimated_clearance_mm": 10.6,
+        "actual_clearance_mm": 20.7,
+        "observed_angle_deg": 13.1,
+        "actual_angle_deg": 19.81,
+        "orientation_error_deg": 24.35
+      },
+      {
+        "t": 36.8,
+        "anchor_age_s": 5.302,
+        "estimated_clearance_mm": 18.8,
+        "actual_clearance_mm": 29.9,
+        "observed_angle_deg": 13.48,
+        "actual_angle_deg": 18.79,
+        "orientation_error_deg": 24.78
+      },
+      {
+        "t": 36.92,
+        "anchor_age_s": 5.422,
+        "estimated_clearance_mm": 30.0,
+        "actual_clearance_mm": 41.8,
+        "observed_angle_deg": 20.59,
+        "actual_angle_deg": 16.4,
+        "orientation_error_deg": 25.0
+      },
+      {
+        "t": 37.04,
+        "anchor_age_s": 5.542,
+        "estimated_clearance_mm": 46.0,
+        "actual_clearance_mm": 58.1,
+        "observed_angle_deg": 19.22,
+        "actual_angle_deg": 16.98,
+        "orientation_error_deg": 24.62
+      },
+      {
+        "t": 37.16,
+        "anchor_age_s": 5.662,
+        "estimated_clearance_mm": 37.2,
+        "actual_clearance_mm": 49.2,
+        "observed_angle_deg": 16.41,
+        "actual_angle_deg": 15.9,
+        "orientation_error_deg": 24.26
+      },
+      {
+        "t": 37.281,
+        "anchor_age_s": 5.783,
+        "estimated_clearance_mm": 6.9,
+        "actual_clearance_mm": 18.4,
+        "observed_angle_deg": 13.55,
+        "actual_angle_deg": 14.36,
+        "orientation_error_deg": 23.85
+      },
+      {
+        "t": 37.401,
+        "anchor_age_s": 5.903,
+        "estimated_clearance_mm": 5.3,
+        "actual_clearance_mm": 16.4,
+        "observed_angle_deg": 12.4,
+        "actual_angle_deg": 18.09,
+        "orientation_error_deg": 23.83
+      },
+      {
+        "t": 37.521,
+        "anchor_age_s": 6.023,
+        "estimated_clearance_mm": 20.0,
+        "actual_clearance_mm": 31.6,
+        "observed_angle_deg": 11.13,
+        "actual_angle_deg": 18.38,
+        "orientation_error_deg": 23.89
+      },
+      {
+        "t": 37.641,
+        "anchor_age_s": 6.143,
+        "estimated_clearance_mm": 32.4,
+        "actual_clearance_mm": 44.0,
+        "observed_angle_deg": 10.43,
+        "actual_angle_deg": 19.43,
+        "orientation_error_deg": 23.67
+      }
+    ]
+  },
+  {
+    "run": "receiver-l-4187464910-head-rgbd-s02",
+    "start": 37.62068176269531,
+    "rows": [
+      {
+        "t": 36.92,
+        "anchor_age_s": 5.902,
+        "estimated_clearance_mm": 15.6,
+        "actual_clearance_mm": 14.0,
+        "observed_angle_deg": 23.9,
+        "actual_angle_deg": 31.61,
+        "orientation_error_deg": 13.34
+      },
+      {
+        "t": 37.04,
+        "anchor_age_s": 6.022,
+        "estimated_clearance_mm": 11.0,
+        "actual_clearance_mm": 8.6,
+        "observed_angle_deg": 29.69,
+        "actual_angle_deg": 38.22,
+        "orientation_error_deg": 13.57
+      },
+      {
+        "t": 37.16,
+        "anchor_age_s": 6.142,
+        "estimated_clearance_mm": -4.1,
+        "actual_clearance_mm": -5.8,
+        "observed_angle_deg": 36.82,
+        "actual_angle_deg": 44.15,
+        "orientation_error_deg": 13.61
+      },
+      {
+        "t": 37.281,
+        "anchor_age_s": 6.263,
+        "estimated_clearance_mm": -31.4,
+        "actual_clearance_mm": -33.8,
+        "observed_angle_deg": 45.63,
+        "actual_angle_deg": 51.23,
+        "orientation_error_deg": 13.97
+      },
+      {
+        "t": 37.401,
+        "anchor_age_s": 6.383,
+        "estimated_clearance_mm": -15.0,
+        "actual_clearance_mm": -18.7,
+        "observed_angle_deg": 45.28,
+        "actual_angle_deg": 50.95,
+        "orientation_error_deg": 14.39
+      },
+      {
+        "t": 37.521,
+        "anchor_age_s": 6.503,
+        "estimated_clearance_mm": -7.1,
+        "actual_clearance_mm": -10.9,
+        "observed_angle_deg": 44.77,
+        "actual_angle_deg": 50.82,
+        "orientation_error_deg": 14.77
+      },
+      {
+        "t": 37.641,
+        "anchor_age_s": 6.623,
+        "estimated_clearance_mm": -2.6,
+        "actual_clearance_mm": -6.0,
+        "observed_angle_deg": 41.11,
+        "actual_angle_deg": 47.16,
+        "orientation_error_deg": 14.52
+      },
+      {
+        "t": 37.761,
+        "anchor_age_s": 6.743,
+        "estimated_clearance_mm": 19.1,
+        "actual_clearance_mm": 15.3,
+        "observed_angle_deg": 37.98,
+        "actual_angle_deg": 45.18,
+        "orientation_error_deg": 14.74
+      },
+      {
+        "t": 37.881,
+        "anchor_age_s": 6.863,
+        "estimated_clearance_mm": 14.5,
+        "actual_clearance_mm": 10.6,
+        "observed_angle_deg": 38.75,
+        "actual_angle_deg": 46.88,
+        "orientation_error_deg": 14.41
+      },
+      {
+        "t": 38.001,
+        "anchor_age_s": 6.983,
+        "estimated_clearance_mm": -19.8,
+        "actual_clearance_mm": -23.5,
+        "observed_angle_deg": 44.84,
+        "actual_angle_deg": 50.97,
+        "orientation_error_deg": 14.25
+      },
+      {
+        "t": 38.121,
+        "anchor_age_s": 7.103,
+        "estimated_clearance_mm": -20.8,
+        "actual_clearance_mm": -25.0,
+        "observed_angle_deg": 49.67,
+        "actual_angle_deg": 55.62,
+        "orientation_error_deg": 14.55
+      },
+      {
+        "t": 38.241,
+        "anchor_age_s": 7.223,
+        "estimated_clearance_mm": -24.3,
+        "actual_clearance_mm": -28.5,
+        "observed_angle_deg": 46.77,
+        "actual_angle_deg": 51.96,
+        "orientation_error_deg": 14.68
+      },
+      {
+        "t": 38.361,
+        "anchor_age_s": 7.343,
+        "estimated_clearance_mm": -4.7,
+        "actual_clearance_mm": -8.1,
+        "observed_angle_deg": 43.55,
+        "actual_angle_deg": 49.15,
+        "orientation_error_deg": 14.93
+      },
+      {
+        "t": 38.481,
+        "anchor_age_s": 7.463,
+        "estimated_clearance_mm": 15.4,
+        "actual_clearance_mm": 10.3,
+        "observed_angle_deg": 37.43,
+        "actual_angle_deg": 44.93,
+        "orientation_error_deg": 14.59
+      },
+      {
+        "t": 38.601,
+        "anchor_age_s": 7.583,
+        "estimated_clearance_mm": 19.8,
+        "actual_clearance_mm": 16.0,
+        "observed_angle_deg": 32.34,
+        "actual_angle_deg": 39.4,
+        "orientation_error_deg": 14.12
+      },
+      {
+        "t": 38.721,
+        "anchor_age_s": 7.703,
+        "estimated_clearance_mm": -0.6,
+        "actual_clearance_mm": -5.4,
+        "observed_angle_deg": 33.8,
+        "actual_angle_deg": 40.55,
+        "orientation_error_deg": 13.92
+      },
+      {
+        "t": 38.841,
+        "anchor_age_s": 7.823,
+        "estimated_clearance_mm": -29.7,
+        "actual_clearance_mm": -34.1,
+        "observed_angle_deg": 45.96,
+        "actual_angle_deg": 50.12,
+        "orientation_error_deg": 14.08
+      },
+      {
+        "t": 38.961,
+        "anchor_age_s": 7.943,
+        "estimated_clearance_mm": -23.6,
+        "actual_clearance_mm": -27.9,
+        "observed_angle_deg": 50.89,
+        "actual_angle_deg": 54.66,
+        "orientation_error_deg": 14.6
+      },
+      {
+        "t": 39.081,
+        "anchor_age_s": 8.063,
+        "estimated_clearance_mm": 4.3,
+        "actual_clearance_mm": 0.3,
+        "observed_angle_deg": 44.31,
+        "actual_angle_deg": 49.31,
+        "orientation_error_deg": 14.78
+      },
+      {
+        "t": 39.201,
+        "anchor_age_s": 8.183,
+        "estimated_clearance_mm": -13.6,
+        "actual_clearance_mm": -18.2,
+        "observed_angle_deg": 42.69,
+        "actual_angle_deg": 46.85,
+        "orientation_error_deg": 14.25
+      },
+      {
+        "t": 39.321,
+        "anchor_age_s": 8.303,
+        "estimated_clearance_mm": 13.0,
+        "actual_clearance_mm": 9.1,
+        "observed_angle_deg": 37.16,
+        "actual_angle_deg": 42.23,
+        "orientation_error_deg": 14.76
+      },
+      {
+        "t": 39.441,
+        "anchor_age_s": 8.423,
+        "estimated_clearance_mm": 13.8,
+        "actual_clearance_mm": 8.8,
+        "observed_angle_deg": 34.61,
+        "actual_angle_deg": 39.84,
+        "orientation_error_deg": 14.58
+      },
+      {
+        "t": 39.561,
+        "anchor_age_s": 8.543,
+        "estimated_clearance_mm": -10.2,
+        "actual_clearance_mm": -14.6,
+        "observed_angle_deg": 38.27,
+        "actual_angle_deg": 43.36,
+        "orientation_error_deg": 14.5
+      }
+    ]
+  },
+  {
+    "run": "insertion-e-4187464910-head-rgbd-s02",
+    "start": 31.95841407775879,
+    "rows": [
+      {
+        "t": 31.258,
+        "anchor_age_s": 7.939,
+        "estimated_clearance_mm": 12.7,
+        "actual_clearance_mm": 11.5,
+        "observed_angle_deg": 19.87,
+        "actual_angle_deg": 31.29,
+        "orientation_error_deg": 24.07
+      },
+      {
+        "t": 31.398,
+        "anchor_age_s": 8.079,
+        "estimated_clearance_mm": 16.1,
+        "actual_clearance_mm": 14.6,
+        "observed_angle_deg": 26.91,
+        "actual_angle_deg": 37.92,
+        "orientation_error_deg": 23.52
+      },
+      {
+        "t": 31.538,
+        "anchor_age_s": 8.219,
+        "estimated_clearance_mm": 1.8,
+        "actual_clearance_mm": -0.6,
+        "observed_angle_deg": 30.65,
+        "actual_angle_deg": 42.72,
+        "orientation_error_deg": 22.34
+      },
+      {
+        "t": 31.678,
+        "anchor_age_s": 8.359,
+        "estimated_clearance_mm": -27.1,
+        "actual_clearance_mm": -30.6,
+        "observed_angle_deg": 40.8,
+        "actual_angle_deg": 51.31,
+        "orientation_error_deg": 22.97
+      },
+      {
+        "t": 31.818,
+        "anchor_age_s": 8.499,
+        "estimated_clearance_mm": -7.9,
+        "actual_clearance_mm": -12.3,
+        "observed_angle_deg": 42.27,
+        "actual_angle_deg": 52.37,
+        "orientation_error_deg": 23.12
+      },
+      {
+        "t": 31.958,
+        "anchor_age_s": 8.639,
+        "estimated_clearance_mm": -8.9,
+        "actual_clearance_mm": -13.3,
+        "observed_angle_deg": 38.62,
+        "actual_angle_deg": 50.36,
+        "orientation_error_deg": 23.4
+      },
+      {
+        "t": 32.078,
+        "anchor_age_s": 8.759,
+        "estimated_clearance_mm": 7.0,
+        "actual_clearance_mm": 2.2,
+        "observed_angle_deg": 36.25,
+        "actual_angle_deg": 47.74,
+        "orientation_error_deg": 23.91
+      },
+      {
+        "t": 32.198,
+        "anchor_age_s": 8.879,
+        "estimated_clearance_mm": 24.0,
+        "actual_clearance_mm": 20.5,
+        "observed_angle_deg": 33.72,
+        "actual_angle_deg": 44.95,
+        "orientation_error_deg": 23.69
+      },
+      {
+        "t": 32.319,
+        "anchor_age_s": 9.0,
+        "estimated_clearance_mm": 9.6,
+        "actual_clearance_mm": 6.1,
+        "observed_angle_deg": 36.12,
+        "actual_angle_deg": 47.83,
+        "orientation_error_deg": 23.47
+      },
+      {
+        "t": 32.439,
+        "anchor_age_s": 9.12,
+        "estimated_clearance_mm": -24.0,
+        "actual_clearance_mm": -29.0,
+        "observed_angle_deg": 42.32,
+        "actual_angle_deg": 54.06,
+        "orientation_error_deg": 23.67
+      },
+      {
+        "t": 32.559,
+        "anchor_age_s": 9.24,
+        "estimated_clearance_mm": -24.1,
+        "actual_clearance_mm": -30.1,
+        "observed_angle_deg": 45.35,
+        "actual_angle_deg": 57.28,
+        "orientation_error_deg": 23.5
+      },
+      {
+        "t": 32.679,
+        "anchor_age_s": 9.36,
+        "estimated_clearance_mm": -9.2,
+        "actual_clearance_mm": -15.5,
+        "observed_angle_deg": 41.73,
+        "actual_angle_deg": 55.56,
+        "orientation_error_deg": 24.25
+      },
+      {
+        "t": 32.799,
+        "anchor_age_s": 9.48,
+        "estimated_clearance_mm": -7.4,
+        "actual_clearance_mm": -13.5,
+        "observed_angle_deg": 36.97,
+        "actual_angle_deg": 52.1,
+        "orientation_error_deg": 24.29
+      },
+      {
+        "t": 32.919,
+        "anchor_age_s": 9.6,
+        "estimated_clearance_mm": 20.4,
+        "actual_clearance_mm": 14.0,
+        "observed_angle_deg": 31.95,
+        "actual_angle_deg": 47.2,
+        "orientation_error_deg": 24.3
+      },
+      {
+        "t": 33.039,
+        "anchor_age_s": 9.72,
+        "estimated_clearance_mm": 16.3,
+        "actual_clearance_mm": 9.5,
+        "observed_angle_deg": 31.5,
+        "actual_angle_deg": 47.8,
+        "orientation_error_deg": 24.88
+      },
+      {
+        "t": 33.159,
+        "anchor_age_s": 9.84,
+        "estimated_clearance_mm": -9.4,
+        "actual_clearance_mm": -16.6,
+        "observed_angle_deg": 32.21,
+        "actual_angle_deg": 49.49,
+        "orientation_error_deg": 25.05
+      },
+      {
+        "t": 33.279,
+        "anchor_age_s": 9.96,
+        "estimated_clearance_mm": -31.8,
+        "actual_clearance_mm": -39.0,
+        "observed_angle_deg": 42.43,
+        "actual_angle_deg": 57.59,
+        "orientation_error_deg": 25.6
+      },
+      {
+        "t": 33.399,
+        "anchor_age_s": 10.08,
+        "estimated_clearance_mm": -20.3,
+        "actual_clearance_mm": -28.0,
+        "observed_angle_deg": 45.8,
+        "actual_angle_deg": 62.39,
+        "orientation_error_deg": 27.02
+      },
+      {
+        "t": 33.519,
+        "anchor_age_s": 10.2,
+        "estimated_clearance_mm": -2.4,
+        "actual_clearance_mm": -9.7,
+        "observed_angle_deg": 42.46,
+        "actual_angle_deg": 59.45,
+        "orientation_error_deg": 27.49
+      },
+      {
+        "t": 33.639,
+        "anchor_age_s": 10.32,
+        "estimated_clearance_mm": 0.4,
+        "actual_clearance_mm": -7.3,
+        "observed_angle_deg": 33.2,
+        "actual_angle_deg": 50.93,
+        "orientation_error_deg": 26.53
+      },
+      {
+        "t": 33.759,
+        "anchor_age_s": 10.44,
+        "estimated_clearance_mm": 18.0,
+        "actual_clearance_mm": 9.9,
+        "observed_angle_deg": 27.68,
+        "actual_angle_deg": 45.57,
+        "orientation_error_deg": 26.75
+      },
+      {
+        "t": 33.879,
+        "anchor_age_s": 10.56,
+        "estimated_clearance_mm": 11.7,
+        "actual_clearance_mm": 3.3,
+        "observed_angle_deg": 26.71,
+        "actual_angle_deg": 45.21,
+        "orientation_error_deg": 26.96
+      }
+    ]
+  }
+]

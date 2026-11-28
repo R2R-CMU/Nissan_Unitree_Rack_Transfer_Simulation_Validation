@@ -1,0 +1,75 @@
+{
+  "method": "Score recorded physics at 50 Hz. Part origin within 250 mm horizontally of its intended seated position, with simultaneous thumb and at least one opposing finger in geometric contact. Height is relative to the intended part origin. This does not test clearance or full insertion.",
+  "rows": [
+    {
+      "source": 1,
+      "destination": 1,
+      "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "samples": 0,
+      "highest": null,
+      "nearest_in_plan": null
+    },
+    {
+      "source": 2,
+      "destination": 2,
+      "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "samples": 804,
+      "highest": {
+        "t": 42.603,
+        "horizontal_mm": 221.5,
+        "height_above_seat_mm": 107.0,
+        "phase": "insert"
+      },
+      "nearest_in_plan": {
+        "t": 40.442,
+        "horizontal_mm": 83.2,
+        "height_above_seat_mm": 44.0,
+        "phase": "insert"
+      }
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "run": "stock-pilot-am-64420181-head-rgbd-s03",
+      "samples": 141,
+      "highest": {
+        "t": 36.82,
+        "horizontal_mm": 36.2,
+        "height_above_seat_mm": 81.3,
+        "phase": "lower"
+      },
+      "nearest_in_plan": {
+        "t": 36.32,
+        "horizontal_mm": 15.5,
+        "height_above_seat_mm": 77.6,
+        "phase": "insert"
+      }
+    },
+    {
+      "source": 13,
+      "destination": 4,
+      "run": "stock-pilot-am-551592113-head-rgbd-s13",
+      "samples": 0,
+      "highest": null,
+      "nearest_in_plan": null
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+      "samples": 57,
+      "highest": {
+        "t": 34.639,
+        "horizontal_mm": 230.4,
+        "height_above_seat_mm": 40.4,
+        "phase": "insert"
+      },
+      "nearest_in_plan": {
+        "t": 34.84,
+        "horizontal_mm": 223.7,
+        "height_above_seat_mm": 4.2,
+        "phase": "insert"
+      }
+    }
+  ]
+}

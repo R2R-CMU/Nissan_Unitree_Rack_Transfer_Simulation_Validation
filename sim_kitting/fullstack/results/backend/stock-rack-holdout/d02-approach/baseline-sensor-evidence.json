@@ -1,0 +1,140 @@
+{
+  "input": "Image-registered stationary receiver markers + G1 joint encoders and saved control outputs. Independent physical trace used only to score realized motion. Stock D02.",
+  "windows": [
+    {
+      "start_s": 40.5,
+      "end_s": 41.0,
+      "positive_commands": 25,
+      "command_count": 25,
+      "median_forward_command_mps": 0.2332,
+      "realized_pelvis_speed_mps": -0.0364
+    },
+    {
+      "start_s": 41.0,
+      "end_s": 42.68,
+      "positive_commands": 84,
+      "command_count": 84,
+      "median_forward_command_mps": 0.2909,
+      "realized_pelvis_speed_mps": -0.0374
+    },
+    {
+      "start_s": 55.0,
+      "end_s": 60.7,
+      "positive_commands": 285,
+      "command_count": 285,
+      "median_forward_command_mps": 0.3016,
+      "realized_pelvis_speed_mps": -0.1515
+    }
+  ],
+  "command_replay": {
+    "passed": true,
+    "ticks": 3308,
+    "checked_exposures": 519,
+    "max_command_delta": 0.0,
+    "terminal_phase": "head_localization_lost",
+    "seconds": 66.15016174316406,
+    "robot_bus_sha256": "2cc8852f2ae376dc6d5f6b824f2b712065b1bae67e5e22ef5f627f7e9c119f7a",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "watchdog": [
+    {
+      "slug": "insertion-e-4187464910-head-rgbd-s02",
+      "insert": 31.958,
+      "end_insert": 120.001,
+      "stop": "sensor_execution_timeout",
+      "accepted": false,
+      "decision": {
+        "t": 39.521,
+        "rack_tags": [
+          337,
+          338,
+          342,
+          343,
+          344
+        ],
+        "retreat_mm": 82.9,
+        "elapsed_since_insert": 7.563,
+        "seconds_prior_to_stop_or_transition": 80.48
+      },
+      "head_exposures": 668,
+      "range_fits": 631,
+      "max_retreat_mm": 495.26,
+      "frames_showing_requested_serial": 0
+    },
+    {
+      "slug": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "insert": 33.499,
+      "end_insert": 37.16,
+      "stop": "placement_unverified_by_camera",
+      "accepted": true,
+      "decision": null,
+      "head_exposures": 31,
+      "range_fits": 31,
+      "max_retreat_mm": 3.13,
+      "frames_showing_requested_serial": 0
+    },
+    {
+      "slug": "receiver-l-4187464910-head-rgbd-s02",
+      "insert": 37.621,
+      "end_insert": 104.829,
+      "stop": "head_localization_lost",
+      "accepted": false,
+      "decision": {
+        "t": 44.964,
+        "rack_tags": [
+          336,
+          337,
+          338,
+          341,
+          342,
+          343,
+          344
+        ],
+        "retreat_mm": 111.48,
+        "elapsed_since_insert": 7.343,
+        "seconds_prior_to_stop_or_transition": 59.865
+      },
+      "head_exposures": 512,
+      "range_fits": 444,
+      "max_retreat_mm": 2446.67,
+      "frames_showing_requested_serial": 0
+    },
+    {
+      "slug": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "insert": 35.7,
+      "end_insert": 65.131,
+      "stop": "head_localization_lost",
+      "accepted": false,
+      "decision": {
+        "t": 42.683,
+        "rack_tags": [
+          336,
+          337,
+          338,
+          341,
+          342,
+          343
+        ],
+        "retreat_mm": 115.84,
+        "elapsed_since_insert": 6.983,
+        "seconds_prior_to_stop_or_transition": 22.448
+      },
+      "head_exposures": 244,
+      "range_fits": 217,
+      "max_retreat_mm": 1728.59,
+      "frames_showing_requested_serial": 0
+    }
+  ]
+}
