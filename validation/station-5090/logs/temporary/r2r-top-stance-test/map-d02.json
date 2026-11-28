@@ -1,0 +1,79 @@
+{
+  "scope": "Robot-only joint model with original navigation footprint. These are endpoint fits, not collision or gait tests.",
+  "t": 33.23891067504883,
+  "max_forward_mm": 119.0,
+  "solutions": [
+    {
+      "seed": "command",
+      "error_mm": 23.32,
+      "angle_deg": 3.62,
+      "base_xy_m": [
+        0.0627,
+        -0.0461
+      ],
+      "map_clear": true,
+      "waist_deg": [
+        20.0,
+        -8.0,
+        11.42
+      ],
+      "arm_deg": [
+        0.54,
+        -128.89,
+        -80.39,
+        40.74,
+        19.26,
+        1.42,
+        92.39
+      ]
+    },
+    {
+      "seed": "measured",
+      "error_mm": 23.32,
+      "angle_deg": 3.62,
+      "base_xy_m": [
+        0.0627,
+        -0.0461
+      ],
+      "map_clear": true,
+      "waist_deg": [
+        20.0,
+        -8.0,
+        11.42
+      ],
+      "arm_deg": [
+        0.54,
+        -128.89,
+        -80.39,
+        40.74,
+        19.26,
+        1.42,
+        92.39
+      ]
+    },
+    {
+      "seed": "midrange",
+      "error_mm": 0.43,
+      "angle_deg": 0.06,
+      "base_xy_m": [
+        0.0504,
+        -0.0547
+      ],
+      "map_clear": true,
+      "waist_deg": [
+        5.82,
+        -6.48,
+        10.55
+      ],
+      "arm_deg": [
+        -166.49,
+        -50.16,
+        149.89,
+        81.47,
+        88.27,
+        -20.58,
+        92.39
+      ]
+    }
+  ]
+}

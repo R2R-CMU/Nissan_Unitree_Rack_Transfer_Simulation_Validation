@@ -521,3 +521,21 @@ Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_device
 1501/3000 frames per camera
 1751/3000 frames per camera
 2001/3000 frames per camera
+2251/3000 frames per camera
+2501/3000 frames per camera
+2751/3000 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 120.0, "frames_per_view": 3000, "wall_seconds": 253.21, "terminal": "sensor_execution_timeout"}
+Verified rack-b-96431-head-wrist-rgbd-s10 3000 frames/view
+Exporting exposure-c-83017-head-wrist-rgbd-s13
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/294 frames per camera
+251/294 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 11.76, "frames_per_view": 294, "wall_seconds": 36.1, "terminal": "no_pinch"}
+Verified exposure-c-83017-head-wrist-rgbd-s13 294 frames/view
+Exporting rack-b-96431-head-wrist-rgbd-s02
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/104 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 4.16, "frames_per_view": 104, "wall_seconds": 19.1, "terminal": "source_observation_missing"}
+Verified rack-b-96431-head-wrist-rgbd-s02 104 frames/view
+Exporting exposure-c-83017-head-wrist-rgbd-s10
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}

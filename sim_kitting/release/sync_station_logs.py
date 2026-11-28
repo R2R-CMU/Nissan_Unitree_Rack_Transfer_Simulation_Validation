@@ -41,7 +41,9 @@ IMAGE = {".png",".jpg",".jpeg",".webp"}
 SIGNALS = {".npy",".npz"}
 DB = {".db",".sqlite",".sqlite3"}
 SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models","__MACOSX","dist"}
-TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:notch|rails)-d03-[0-9]+\.json$)")
+TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:integrated|notch|rails)-d03-[0-9]+(?:\.json)?$)")
+EXPERIMENT_DIR = re.compile(r"history-station|top-view|repeat-latest|release-read|physical-warp|^r2r-(?:ab-src|ah-src|top-stance-test|d03-clip|assisted-upper-experiment-v[0-9]+)$|^top-(?:integrated|notch|rails)-d03-[0-9]+$")
+EXPERIMENT_MARKERS = {"onboard-score.json","paired-outcomes.json","full-source.log","run-comparison.json","trajectory.npz","robot-bus.npz"}
 CODE_DIR = {"fullstack","operator_ui","physics","locomotion","commissioning","evaluation","release","demonstrations"}
 SECRET = re.compile(rb"(?i)(?:gh[pousr]_[a-z0-9_]{24,}|github_pat_[a-z0-9_]{30,}|AKIA[0-9A-Z]{16}|(?:sk-(?:proj-|ant-)?)[a-z0-9_\-]{24,}|xox[baprs]-[a-z0-9-]{18,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|(?:authorization|proxy-authorization)\s*[=:]\s*['\"]?(?:bearer|basic)\s+[a-z0-9._~+/=-]{12,}|https?://[^\s/@:]+:[^\s/@]+@)")
 ASSIGN = re.compile(rb"""(?ix)(["']?(?:password|client_secret|access_token|refresh_token|api_key|aws_secret_access_key|private_key|gh_token|github_token)["']?\s*[:=]\s*["'])([^"'\s]{12,})(["'])""")
@@ -213,7 +215,8 @@ def candidates():
         try:owner=p.stat().st_uid
         except FileNotFoundError:continue
         if owner!=os.getuid():continue
-        if p.is_dir() and not re.search("history-station|top-view|repeat-latest|release-read|physical-warp",p.name):continue
+        if p.is_dir() and not EXPERIMENT_DIR.search(p.name):
+            if not any((p/name).is_file() for name in EXPERIMENT_MARKERS):continue
         for f in paths_under(p) if p.is_dir() else [p]:
             if not f.is_file():continue
             rel=f.relative_to("/tmp");kind=category(f,rel.parts)
