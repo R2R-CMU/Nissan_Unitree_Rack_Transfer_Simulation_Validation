@@ -39,4 +39,10 @@ The 15 robot and part starting poses are the original block 911290101. S01, S03 
 - No new human-video, teleoperation or simulation training episodes. CPU control and vision ran on the i9-14900K. The RTX 5090 ran MuJoCo Warp physics and rendered the simulated cameras. Jetson inference was not benchmarked.
 - Replay of 8,711 original head exposures plus the encoder/IMU bus reproduced 54,755 motor commands with zero difference. The 240 recordings include the final state. The unrestricted decoder saw no part serial IDs in any of the 4,224 candidate head exposures. No markerless or mixed-part identification claim follows from these painted parts.
 
+## What changed on the same starting poses
+
+D08 completed in 37.761 s with printed part tags and 40.002 s without them, 2.241 s slower on this start. The fresh D08 seeds in the separate diagnostic are excluded here.
+
+The 49-tag layout added recorded drops on D02, D04, D05, D09, D12 and avoided them on D10, D11, D15. Both layouts required help on these orders. Across all 15 starts, the candidate logged 209 part-pose estimates from painted features alone and 22 from painted features plus depth. A single paired block cannot establish industrial reliability or the optimum number of tags.
+
 [Matched D08 frames](../D08-paired-views.jpg) · [Predeclared cases](protocol.json) · [Per-order KPIs](results.json) · [Trajectory and code checks](physics-checks.json) · [94-tag controls](../../nov29-all-cell-tag-comparison/README.md)
