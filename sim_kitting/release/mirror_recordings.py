@@ -25,6 +25,10 @@ UI_PROOFS = re.compile(r'r2r-(?:operator-2h|4ms-[0-9]+|factory-whole-final-ui|co
 EXPORT_PROOFS = re.compile(r'r2r-(?:walking-ui-(?:media|final[0-9]+)|final-walking-[0-9]+-media|release-default-record-[0-9]+-media|industrial-replay[0-9]+-media|hatch-presentation)')
 PORTABLE = re.compile(r'r2r-(?:final|portable)\.[A-Za-z0-9]+')
 EXPORT_FILM = re.compile(r'(?:walking-carry|operator|film-(?:eye|grip|wide|source|destination|robot|head))\.(?:mp4|webm|mov)',re.I)
+NISSAN_EXPORT = re.compile(
+    r'(?:nissan|reel[- _]to[- _]real|g1).*?(?:simulat|rack[- _]transfer|whole[- _]rack)'
+    r'|(?:simulat|rack[- _]transfer).*?(?:nissan|reel[- _]to[- _]real|g1)', re.I
+)
 
 
 def videos(root):
@@ -42,13 +46,21 @@ def videos(root):
 
 
 def project_areas(root):
-    for sub in ('fullstack/results','media','demonstrations/examples','physics/verification','demonstrations/results','evaluation/results'):
+    for sub in ('fullstack/results','media','demonstrations/examples','physics/verification',
+                'physics/results','locomotion/results','commissioning/results','demonstrations/results','evaluation/results'):
         yield from videos(root/sub)
 
 
 def discover(project=PROJECT,state=STATE,tmp_roots=None):
     for p in project_areas(project/'sim_kitting'):
         yield 'workspace/'+p.relative_to(project).as_posix(),p
+    # The on-board UI writes directly to this hidden workspace directory.
+    for p in videos(project/'.operator-runs'):
+        yield 'workspace/'+p.relative_to(project).as_posix(),p
+    for area in ('deliverables','output'):
+        for p in videos(project/area):
+            if NISSAN_EXPORT.search(p.relative_to(project/area).as_posix()):
+                yield 'workspace/'+p.relative_to(project).as_posix(),p
     for p in videos(state):
         yield 'station-state/'+p.relative_to(state).as_posix(),p
     roots=tmp_roots if tmp_roots is not None else [Path('/private/tmp'),Path(tempfile.gettempdir())]

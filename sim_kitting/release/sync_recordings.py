@@ -1,12 +1,11 @@
 """Archive original simulation movies on GitHub and index each trial and view.
 
-On the Mac run mirror_recordings.py first. Run this module on the 5090 after
-the mirror completes. A previous interrupted upload resumes before a new scan.
+Run this module on the Mac to mirror its recordings and publish both hosts.
+On the 5090 the same command collects station files and all previously mirrored Mac films. A previous interrupted upload resumes before a new scan.
 """
 from __future__ import annotations
 
 import argparse
-import collections
 import concurrent.futures
 import contextlib
 import csv
@@ -14,12 +13,14 @@ import datetime as dt
 import fcntl
 import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import struct
+import sys
 import subprocess
 import tempfile
 import time
@@ -73,7 +74,6 @@ def save_rows(path, rows):
         name=Path(temp.name)
     try:
         with name.open("wb") as raw, gzip.GzipFile(fileobj=raw,filename="",mode="wb",mtime=0) as gz:
-            import io
             with io.TextIOWrapper(gz,encoding="utf-8",newline="") as stream:
                 writer=csv.DictWriter(stream,fieldnames=FIELDS)
                 writer.writeheader()
@@ -93,17 +93,23 @@ def read_rows(path):
     return rows
 
 
-def candidates():
-    for logical,path in station_sources():
+def candidates(discovery_gaps):
+    for logical,path in station_sources(gaps=discovery_gaps):
         yield "5090",logical,path,None,None
-    manifest=MIRROR/"mac.jsonl"
-    if manifest.is_file():
+    # Historical manifests retain earlier versions when a movie was re-encoded at the same path.
+    seen=set()
+    manifests=sorted((MIRROR/"manifests").glob("*.jsonl"))
+    if (MIRROR/"mac.jsonl").is_file():manifests.append(MIRROR/"mac.jsonl")
+    for manifest in manifests:
         with manifest.open() as stream:
             for line in stream:
                 row=json.loads(line)
                 sha=row["sha256"]
                 if not re.fullmatch("[0-9a-f]{64}",sha):
                     raise ValueError("Invalid mirror fingerprint")
+                key=(row["path"],sha)
+                if key in seen:continue
+                seen.add(key)
                 yield "Mac",row["path"],MIRROR/"objects"/sha,sha,float(row["mtime"])
 
 
@@ -149,7 +155,8 @@ def collect(root, tag, prior):
     read_bytes=0
     index_path=CACHE/"source-hashes.json"
     hash_cache=json.loads(index_path.read_text()) if index_path.is_file() else {}
-    for host,logical,path,expected,mtime in candidates():
+    discovery_gaps=[]
+    for host,logical,path,expected,mtime in candidates(discovery_gaps):
         try:
             before=signature(path)
             if time.time_ns()-before[3]<10_000_000_000:
@@ -184,6 +191,7 @@ def collect(root, tag, prior):
             old.add(version)
         except FileNotFoundError:
             deferred.append([host,logical,"source disappeared during capture"])
+    deferred.extend(["5090",gap["path"],gap["reason"]] for gap in discovery_gaps)
     gh.save(index_path,hash_cache)
     gh.save(CACHE/"deferred.json",deferred)
     print(f"Discovery: {len(additions)} new file versions, {len(files)} new videos, {read_bytes:,} bytes, {len(deferred)} deferred",flush=True)
@@ -218,6 +226,7 @@ def collect(root, tag, prior):
     shutil.copyfile(root/"additions.csv.gz",assets/"recording-index.csv.gz")
     entries.append(assets/"recording-index.csv.gz")
     metadata=[dict(name=p.name,bytes=p.stat().st_size,sha256=gh.file_hash(p)) for p in entries]
+    gh.save(root/"deferred.json",deferred)
     gh.save(root/"snapshot.json",dict(tag=tag,assets=metadata,new_paths=len(additions),new_objects=len(files),
                                       video_bytes=read_bytes,deferred=len(deferred)))
     return True
@@ -260,7 +269,12 @@ def publish_index(root,doc,env):
     rows.sort(key=lambda r:(r["host"],r["path"],r["mtime"],r["sha256"]))
     save_rows(dest/"catalog.csv.gz",rows)
     write_index(dest,rows)
-    shutil.copyfile(CACHE/"deferred.json",dest/"deferred.json")
+    deferred=root/"deferred.json"
+    if not deferred.is_file():deferred=CACHE/"deferred.json"  # First archive format
+    shutil.copyfile(deferred,dest/"deferred.json")
+    if doc["deferred"]:
+        (dest/"snapshots").mkdir(exist_ok=True)
+        shutil.copyfile(deferred,dest/"snapshots"/(doc["tag"]+"-deferred.json"))
     gh.save(dest/"snapshots"/(doc["tag"]+".json"),doc)
     git(["add","--",str(CATALOG)],env)
     if git(["diff","--cached","--name-only"],env):
@@ -309,4 +323,14 @@ def sync(workers):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers",type=int,choices=range(1,9),default=4)
-    sync(parser.parse_args().workers)
+    workers=parser.parse_args().workers
+    if sys.platform=="darwin":
+        helpers=Path(__file__).resolve().parent
+        gh.run([sys.executable,helpers/"mirror_recordings.py","--workers",str(workers)])
+        target=".local/share/r2r-recording-tools"
+        gh.run(["ssh","-o","BatchMode=yes","R2R-5090","mkdir -p "+target])
+        filenames=("sync_recordings.py","sync_station_logs.py","recording_sources.py","recording_index.py")
+        gh.run(["rsync","-a",*[helpers/n for n in filenames],"R2R-5090:"+target+"/"])
+        gh.run(["ssh","-o","BatchMode=yes","R2R-5090",f"cd {target} && nice -n 12 ionice -c2 -n7 python3 -u sync_recordings.py --workers {workers}"])
+    else:
+        sync(workers)

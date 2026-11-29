@@ -19,6 +19,16 @@ CAMERAS = {
     "policy-wrist": "Right wrist · controller input",
     "head": "G1 head · replay",
     "eye": "Docking view · replay",
+    "overview": "Overview",
+    "follow": "Follow camera",
+    "hand": "Hand view",
+    "wrist": "Wrist view",
+    "operator": "Operator view",
+    "overhead": "Overhead",
+    "front": "Front view",
+    "side": "Side view",
+    "top": "Top view",
+    "edited": "Edited recording",
 }
 PAGE_SIZE = 100
 
@@ -114,14 +124,20 @@ def write_index(folder: Path, rows: list):
                         path=r["path"], bytes=r["bytes"], sha256=r["sha256"], tag=r["tag"], asset=r["asset"],
                         member=r["member"], download_url=download(r)) for r in files]
         page(f"trials/{key}.json", [json.dumps(details, ensure_ascii=False, indent=2, allow_nan=False)])
-        count = (len(files) + PAGE_SIZE - 1) // PAGE_SIZE
+        # Multiple deployment folders can contain precisely the same movie.
+        # Keep all source paths in JSON, with one download per camera and digest.
+        unique = {}
+        for r in files:
+            unique.setdefault((r["camera"], r["sha256"]), r)
+        movies = list(unique.values())
+        count = (len(movies) + PAGE_SIZE - 1) // PAGE_SIZE
         for index in range(count):
             lines = [f"# {label(trial) or 'Unnamed trial'}", "",
                      f"[Catalog](../../README.md) · [{month}](../months/{month}.md) · [Exact paths and checksums]({key}.json)",
                      "", f"Host **{label(host)}** · Last file update **{date} UTC**", "",
                      "Choose a camera, download its ZIP and open the listed member.", "",
                      "| Camera | File updated (UTC) | File size | Download | Member inside ZIP |", "|---|---|---:|---|---|"]
-            for r in files[index*PAGE_SIZE:(index+1)*PAGE_SIZE]:
+            for r in movies[index*PAGE_SIZE:(index+1)*PAGE_SIZE]:
                 camera = label(CAMERAS.get(r["camera"], r["camera"])) or "Unspecified camera"
                 member = escape(str(r["member"]), quote=False).replace("|", "&#124;").replace("\n","&#10;").replace("\r","&#13;")
                 size = f"{int(r['bytes']):,} B"

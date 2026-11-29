@@ -8,6 +8,8 @@ For a complete B-pillar transfer, switch between **Controller head camera** and 
 
 For the all-cell sensor comparison, the upper-hatch transfer and the limits of each result, see the [onboard camera trial results](fullstack/results/onboard/README.md).
 
+On the original rack, the G1 seated 2 of 30 parts unaided across two sets of starting poses. Both were B-pillar trims. The second set includes all 15 cells and eight camera views per run. [Read the scorecard and watch the trials](fullstack/results/backend/stock-rack-holdout/nov29-full-rack/README.md).
+
 Find past trials by date and camera in the [GitHub recording catalog](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/recordings/validation/recordings). Each entry identifies the original video inside its download. The [validation archive](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/validation-logs/validation/station-5090) holds the corresponding station logs and scores.
 
 ## Earlier simulator-assisted whole-body trials
