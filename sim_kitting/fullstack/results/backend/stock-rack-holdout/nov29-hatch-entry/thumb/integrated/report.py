@@ -111,7 +111,13 @@ matched = load(here/'matched-input.json')
 assert matched['first_difference']['phase_before'] == 'lower' and matched['first_difference']['source'] == 9
 contacts = load(here/'physical-grasp.json')
 assert 'lower' not in arms[1]['second_order_phases'] and 'inspect_seated_hatch' not in arms[1]['second_order_phases']
-pair = dict(seed=p['seed'], control=arms[0], candidate=arms[1], physics=physics[0], tag_count=len(tags[0]),
+obs = load(here/'lift-observations.json')
+lift = obs['s09_lift_checks']
+assert not obs['support_checks']['checks'] and not obs['postsettle_checks']
+assert obs['replay'] == arms[1]['replay']
+pair = dict(s09_lift_replay=dict(checks=len(lift), usable_in_hand_poses=sum(x['has_pose'] for x in lift),
+                bilateral_encoder_confirmations=sum(x.get('bilateral_when_consulted') is True for x in lift)),
+            seed=p['seed'], control=arms[0], candidate=arms[1], physics=physics[0], tag_count=len(tags[0]),
             same_sensor_input=matched, first_fresh_motor_difference_s=first, s09_candidate_grasp=contacts)
 (here/'results.json').write_text(json.dumps(pair,indent=2)+'\n')
 lines = ['# Full shipment with a check for shelf support', '',
@@ -123,9 +129,9 @@ for name,arm in zip(('Thumb controller','With shelf check and head inspection'),
     lines.append(f"| {name} | {arm['placed']} / {arm['attempted']} / 15 | {arm['drops']} / {arm['attempted']} | {arm['help']} / {arm['attempted']} | {x['cycle_seconds']:.2f} s | {y['cycle_seconds']:.2f} s | {arm['elapsed_s']:.2f} s |")
 s09=arms[1]['rows'][1]
 q=arms[1]['hardware']['policy_update_ms']
-lines += ['',f"The hatch rose {1000*s09['lift_m']:.1f} mm in the new run. The thumb and an opposing finger touched it for {contacts['close']['opposed_on_target']}/{contacts['close']['frames']} controller ticks during closure and {contacts['lift']['opposed_on_target']}/{contacts['lift']['frames']} during lift. Its largest unsupported descent was {1000*s09['unsupported_descent_m']:.1f} mm. The head-camera lift check requested help after 20 exposures. The original controller carried the hatch to the middle row and dropped it during release.",
+lines += ['',f"The hatch rose {1000*s09['lift_m']:.1f} mm in the new run. The thumb and an opposing finger touched it for {contacts['close']['opposed_on_target']}/{contacts['close']['frames']} controller ticks during closure and {contacts['lift']['opposed_on_target']}/{contacts['lift']['frames']} during lift. Its largest unsupported descent was {1000*s09['unsupported_descent_m']:.1f} mm. Across {len(lift)} lift checks and 20 head exposures, the camera returned {sum(x['has_pose'] for x in lift)} in-hand poses and the encoder grip check confirmed opposing loads {sum(x.get('bilateral_when_consulted') is True for x in lift)} times. The original controller carried the hatch to the middle row and dropped it during release.",
           '',f"Both shipments started with the same robot and 15 part poses, velocities and motor controls. Their fresh motor commands first differed at {first:.3f} s. When the new controller received the original run's exact sensor input, its first {matched['identical_prefix_ticks']:,} decisions matched. It first chose to hold rather than open at {matched['first_difference']['seconds']:.3f} s. The matched full shipments do not establish a change in drop rate or cycle time.",
           '',f"Both runs used the original 94-tag racks, the G1 head camera, encoders and IMU. MuJoCo Warp ran on the RTX 5090, with inference on the i9-14900K. The candidate median/p95 policy update took {q['median']:.3f}/{q['p95']:.3f} ms. Training episodes were zero for human video, teleoperation and simulation. Jetson inference remains untested.",
           '',f"All {sum(a['replay_ticks'] for a in arms):,} combined motor decisions reproduced exactly from the recorded robot sensors. All 16 camera streams passed a near-end decode and duration check. The new run operated at {arms[1]['real_time_factor']:.3f} times real time for physics and control.",
-          '', '[Open both shipments and choose a camera](http://100.122.29.80:8770/onboard?test=hatch-seat#rack-tests) · [Every order, camera and sensor check](results.json) · [The isolated D09 inspection](../release/inspection/routed/README.md) · [Predeclared test](protocol.json)']
+          '', '[Open both shipments and choose a camera](http://100.122.29.80:8770/onboard?test=hatch-seat#rack-tests) · [Every order and camera](results.json) · [Recorded lift checks](lift-observations.json) · [The isolated D09 inspection](../release/inspection/routed/README.md) · [Predeclared test](protocol.json)']
 (here/'README.md').write_text('\n'.join(lines)+'\n')

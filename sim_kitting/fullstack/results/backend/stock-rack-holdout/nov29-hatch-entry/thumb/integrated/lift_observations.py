@@ -25,6 +25,7 @@ def capture(policy, grip):
     def observed_pose():
         acquired = inspect()
         if call is not None:
+            call['image_time'] = None if policy.part_exposure is None else float(policy.part_exposure)
             call['has_pose'] = acquired is not None
             if acquired is not None and policy.initial_object is not None:
                 call['estimated_lift_mm'] = float((acquired[0][2]-policy.initial_object[2])*1000)

@@ -1,0 +1,359 @@
+{
+  "replay": {
+    "passed": true,
+    "ticks": 3066,
+    "checked_exposures": 508,
+    "max_command_delta": 0.0,
+    "terminal_phase": "lift_unverified_by_camera",
+    "seconds": 61.31025695800781,
+    "robot_bus_sha256": "230d05039ba7c12f1275094c19dea95a6002f980f03c1462d2e79e875b668053",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "s09_lift_checks": [
+    {
+      "t": 60.50993347167969,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.52994155883789,
+      "initial_reference": true,
+      "image_time": 60.529942,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.549949645996094,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.5699577331543,
+      "initial_reference": true,
+      "image_time": 60.569958,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.5899658203125,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.6099739074707,
+      "initial_reference": true,
+      "image_time": 60.609974,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.629981994628906,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.64999008178711,
+      "initial_reference": true,
+      "image_time": 60.64999,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.66999816894531,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.690006256103516,
+      "initial_reference": true,
+      "image_time": 60.690006,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.71001434326172,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.73002243041992,
+      "initial_reference": true,
+      "image_time": 60.730022,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.750030517578125,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.77003860473633,
+      "initial_reference": true,
+      "image_time": 60.770039,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.79004669189453,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.810054779052734,
+      "initial_reference": true,
+      "image_time": 60.810055,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.83006286621094,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.85007095336914,
+      "initial_reference": true,
+      "image_time": 60.850071,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.870079040527344,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.89008712768555,
+      "initial_reference": true,
+      "image_time": 60.890087,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.91009521484375,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.93010330200195,
+      "initial_reference": true,
+      "image_time": 60.930103,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.950111389160156,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.97011947631836,
+      "initial_reference": true,
+      "image_time": 60.970119,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 60.99012756347656,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.010135650634766,
+      "initial_reference": true,
+      "image_time": 61.010136,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.03014373779297,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.05015182495117,
+      "initial_reference": true,
+      "image_time": 61.050152,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.070159912109375,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.09016799926758,
+      "initial_reference": true,
+      "image_time": 61.090168,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.11017608642578,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.130184173583984,
+      "initial_reference": true,
+      "image_time": 61.130184,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.15019226074219,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.17020034790039,
+      "initial_reference": true,
+      "image_time": 61.1702,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.190208435058594,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.2102165222168,
+      "initial_reference": true,
+      "image_time": 61.210217,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.230224609375,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.2502326965332,
+      "initial_reference": true,
+      "image_time": 61.250233,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.270240783691406,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.29024887084961,
+      "initial_reference": true,
+      "image_time": 61.290249,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    },
+    {
+      "t": 61.31025695800781,
+      "initial_reference": true,
+      "image_time": null,
+      "has_pose": false,
+      "bilateral_when_consulted": false,
+      "passed": false
+    }
+  ],
+  "support_checks": {
+    "observations": [],
+    "checks": []
+  },
+  "postsettle_checks": []
+}
