@@ -1,0 +1,23 @@
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/944 frames per camera
+251/944 frames per camera
+501/944 frames per camera
+751/944 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 37.76, "frames_per_view": 944, "wall_seconds": 66.59, "terminal": "released_part_seen_in_requested_pocket"}
+Verified 7 Blender angles and the original head stream stock-tags94-ba-2081721030-head-rgbd-s08
+1/658 frames per camera
+251/658 frames per camera
+501/658 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 26.32, "frames_per_view": 658, "wall_seconds": 43.21, "terminal": "no_pinch"}
+Verified 7 Blender angles and the original head stream stock-tags94-ba-3964273196-head-rgbd-s14
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/928 frames per camera
+251/928 frames per camera
+501/928 frames per camera
+751/928 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 37.12, "frames_per_view": 928, "wall_seconds": 68.38, "terminal": "released_part_seen_in_requested_pocket"}
+Verified 7 Blender angles and the original head stream stock-tags136-ba-2081721030-head-rgbd-s08
+1/495 frames per camera
+251/495 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 19.8, "frames_per_view": 495, "wall_seconds": 33.18, "terminal": "head_localization_lost"}
+Verified 7 Blender angles and the original head stream stock-tags136-ba-3964273196-head-rgbd-s14

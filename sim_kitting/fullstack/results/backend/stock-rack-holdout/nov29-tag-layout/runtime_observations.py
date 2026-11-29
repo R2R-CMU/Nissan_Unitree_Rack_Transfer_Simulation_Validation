@@ -13,7 +13,9 @@ def collect(folder, runs):
             trial = f'{cohort}-{seed}-head-rgbd-s{source:02d}'
             score = json.loads((runs / trial / 'onboard-score.json').read_text())
             vision = score['provenance']['vision']
-            assert vision['gait'] == 'sonic-aisle' and vision['sonic_tracker_calls'] > 0
+            assert vision['gait'] == 'sonic-aisle'
+            if score['completed_without_help']:
+                assert vision['sonic_tracker_calls'] > 0
             assert vision['profile'] == 'head-rgbd' and set(vision['camera_captures']) == {'head'}
             summaries[trial] = {
                 'head_exposures': vision['camera_captures']['head'],

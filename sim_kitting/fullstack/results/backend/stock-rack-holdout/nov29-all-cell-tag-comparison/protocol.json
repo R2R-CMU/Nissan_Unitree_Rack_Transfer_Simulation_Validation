@@ -1,0 +1,89 @@
+{
+  "seed_block": 911290101,
+  "profile": "head-rgbd",
+  "baseline": "stock-pilot-am",
+  "cohort": "stock-tags94-ba",
+  "scope": "Compare the complete existing Nov 29 baseline with the corresponding 94-tag runs. S08 and S14 already observed because their original controls had succeeded. Remaining thirteen fixed pairs declared before collecting them. One trial per case and layout; prior blocks and repeat controls excluded.",
+  "only_treatment": "Remove 30 side-facing serial stickers and 12 pocket shoulder stickers. Retain the original rack, parts, camera, controller and sensor calibration for each matched start.",
+  "orders": [
+    {
+      "source": 1,
+      "destination": 1,
+      "seed": 351510092
+    },
+    {
+      "source": 2,
+      "destination": 2,
+      "seed": 3039155846
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "seed": 4195496235
+    },
+    {
+      "source": 13,
+      "destination": 4,
+      "seed": 4086911384
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "seed": 2528961609
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "seed": 745151753
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "seed": 2338871477
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 2081721030
+    },
+    {
+      "source": 9,
+      "destination": 9,
+      "seed": 2427138255
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "seed": 4097399136
+    },
+    {
+      "source": 11,
+      "destination": 11,
+      "seed": 2692072022
+    },
+    {
+      "source": 12,
+      "destination": 12,
+      "seed": 1455550702
+    },
+    {
+      "source": 10,
+      "destination": 13,
+      "seed": 2826597556
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196
+    },
+    {
+      "source": 15,
+      "destination": 15,
+      "seed": 748496053
+    }
+  ],
+  "prior_reduced_sources": [
+    8,
+    14
+  ]
+}

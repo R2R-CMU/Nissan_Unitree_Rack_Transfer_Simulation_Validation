@@ -1,0 +1,34 @@
+{
+  "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+  "views": {
+    "trace_sha256": "7474608013aeccdd1b86feea853ecc5d8250e4423a813fdcef178af3a1d6b077",
+    "scene_sha256": "06f8f423ba27a1d6210c80149b68d0c02bc4365931f91859abc8d280f7248bea",
+    "sha256": {
+      "wide": "7b1c670f24d56769ece67c06fa0a0b00b4eef15520bca5725e5c767d6a21187c",
+      "robot": "665ce4273bf73d38646b258460d7356c6fd5bf39ad9ce498132e0dcfb89efcea",
+      "source": "8df6b98f65ac55e2b23ca86cb8d0bf986b0a32eea8c562496e09c6bc28be746a",
+      "destination": "c9def279381785319d9d9e38f236cf23ba18f940cb5451dbc72684487a97a1ce",
+      "eye": "3903af866971b33d4cbf8ae0e26da68095340ae0f288b17307cfcd4e8ecbe4fd",
+      "head": "6332fe016dcc8deb5b2d79ac97b8063f48a21dd3c4298a758f84bf7c3600ad9c",
+      "grip": "e7d48d5c16d2e077dbcb447703cfcdf83b4b4c60b5e89e978559f5723a732c0e"
+    },
+    "fps": 25,
+    "last_sim_s": 26.338821411132812,
+    "encoded_s": 26.32,
+    "frames": 658,
+    "finite_marker_planes": true,
+    "workpiece_tag_textures": true,
+    "controller_confirmation_counter": true
+  },
+  "policy_head": {
+    "camera": "G1 head RGB inputs",
+    "trajectory_sha256": "7474608013aeccdd1b86feea853ecc5d8250e4423a813fdcef178af3a1d6b077",
+    "sha256": "b0ede68c8f679a776f4500a8ce24adbc5125f9a0562b1c1b05c847f5b3537fd8",
+    "duration_s": 26.32,
+    "frames": 658,
+    "fps": 25,
+    "unique_head_exposures": 195,
+    "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+  },
+  "all_views_http_range": 206
+}
