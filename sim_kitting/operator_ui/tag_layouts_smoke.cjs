@@ -1,0 +1,62 @@
+/* Read-only check of the team's published tag layout comparison. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+async function main() {
+  const base = process.argv[2] || 'http://127.0.0.1:8770';
+  const study = path.join(__dirname, '../fullstack/results/backend/stock-rack-holdout/nov29-all-cell-tag-comparison');
+  const {pairs} = JSON.parse(fs.readFileSync(path.join(study, 'results.json')));
+  const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || undefined});
+  try {
+    for (const [width,height] of [[390,844], [1024,600], [1366,768]]) {
+      const page = await browser.newPage({viewport:{width,height}});
+      const errors = [];
+      page.on('pageerror', err => errors.push(err.message));
+      await page.goto(base+'/onboard');
+      await page.getByRole('link', {name:'Compare tag layouts'}).click();
+      await page.locator('#tag-layouts[open]').waitFor();
+      assert.ok((await page.locator('#tag-progress').textContent()).includes(pairs.length+' of 15'));
+      assert.equal(await page.locator('#tag-orders tr').count(), 15);
+      assert.equal(await page.locator('#tag-orders a').count(), 15+pairs.length);
+      assert.equal(await page.getByText('Awaiting verification', {exact:true}).count(), 15-pairs.length);
+      const metrics = page.locator('#tag-metrics tr');
+      for (const [i,field] of ['success','drop','help'].entries()) {
+        for (const [column,arm] of ['baseline','reduced'].entries()) {
+          const count = pairs.filter(p => p[arm][field]).length;
+          const expected = pairs.length ? count+' / '+pairs.length+' ('+Math.round(100*count/pairs.length)+'%)' : 'Pending';
+          assert.equal(await metrics.nth(i).locator('td').nth(column).textContent(),expected);
+        }
+      }
+      assert.equal(await page.locator('#tag-camera option').count(),8);
+      await page.selectOption('#tag-camera','destination');
+      assert.ok((await page.locator('#tag-orders a').evaluateAll(as => as.map(a => a.href)))
+        .every(href => new URL(href).searchParams.get('camera') === 'destination'));
+      assert.ok(await page.evaluate(() => {
+        const root=document.documentElement, content=document.querySelector('.tag-content');
+        return root.scrollWidth===innerWidth && root.scrollHeight===innerHeight && content.scrollWidth===content.clientWidth;
+      }));
+      if (pairs.length && width===390) {
+        const row=page.locator('#tag-orders tr').nth(pairs[0].destination-1);
+        const url = await row.locator('a').last().getAttribute('href');
+        assert.equal(new URL(url,base).searchParams.get('run'),pairs[0].reduced.run);
+        const clip = await browser.newPage();
+        await clip.goto(new URL(url,base).href);
+        await clip.waitForFunction(() => document.querySelector('#video')?.readyState>=1);
+        const video = await clip.locator('#video').evaluate(v => ({src:v.currentSrc,duration:v.duration}));
+        assert.ok(video.src.endsWith('/destination') && Math.abs(video.duration-pairs[0].reduced.seconds)<0.1);
+        await clip.close();
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#tag-layouts').open && location.hash!=='#tag-layouts');
+      await page.locator('#command-tab').click();
+      assert.equal(await page.locator('#config').inputValue(),'head-rgb');
+      assert.equal(await page.locator('#order').inputValue(),'');
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log(width+' × '+height+' passed, '+pairs.length+' verified pairs and eight camera choices.');
+    }
+  } finally { await browser.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode=1; });

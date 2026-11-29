@@ -581,3 +581,133 @@ async function pollStation(){
  setTimeout(pollStation,watching?100:1200);
 }
 refresh();setInterval(refresh,10000);pollStation();
+
+// This study compares the same orders under two physical marker layouts.
+(() => {
+ const dialog = $('tag-layouts');
+ if (!dialog) return;
+ let rows = [], matched = [], bothPlaced = [];
+ const arms = ['baseline', 'reduced'];
+ function readRows(payload) {
+  rows = payload.rows || [];
+  matched = rows.filter(row => row.reduced);
+  bothPlaced = matched.filter(row => arms.every(arm => row[arm].success));
+ }
+ readRows(JSON.parse($('tag-layout-data').textContent));
+ const camera = $('tag-camera');
+ const stops = {
+  no_pinch: 'Couldn’t secure the part', imu_tilt_limit: 'Tilt limit reached',
+  head_localization_lost: 'Lost sight of rack markers', load_observation_missing: 'Lost sight of the load',
+  orientation_unobserved: 'Couldn’t verify part orientation', placement_unverified_by_camera: 'Couldn’t confirm placement',
+  head_localization_unavailable: 'Couldn’t locate the rack', placed: 'Placed without help'
+ };
+ for (const [id,label] of Object.entries({'policy-head':'Head camera · policy input',grip:'Right hand',wide:'Both racks',
+   source:'Source rack',destination:'Destination rack',robot:'Follow the G1',head:'Head camera · replay',eye:'Docking view'})) {
+  camera.add(option(id,label));
+ }
+ function tableRow(label,values) {
+  const row = document.createElement('tr'), header = node('th',label);
+  header.scope = 'row';
+  row.append(header, ...values.map(value => node('td',value)));
+  return row;
+ }
+ function rate(arm, field) {
+  return matched.length ? percent(matched.filter(row => row[arm][field]).length, matched.length) : 'Pending';
+ }
+ function sharedCycle(arm) {
+  if (!bothPlaced.length) return 'No shared successes';
+  return number(median(bothPlaced.map(row => row[arm].cycle_s)),2)+' s';
+ }
+ function describe(arm) {
+  const orders = matched.map(row => row[arm]);
+  if (!orders.length) return 'Awaiting a verified pair.';
+  const perOrder = order => ['human_video','teleoperation','simulation'].map(k => order.training_episodes[k]).join(' / ');
+  const episodes = [...new Set(orders.map(perOrder))].join(', ');
+  const devices = [...new Set(orders.map(o => o.hardware.inference_device))].join(', ');
+  const physics = [...new Set(orders.map(o => o.hardware.physics_device))].join(', ');
+  const times = orders.map(o => o.hardware.policy_update_ms?.p95).filter(num);
+  const timing = times.length ? ' The 95th percentile for a policy update was '+number(Math.min(...times),1)+'–'+number(Math.max(...times),1)+' ms across runs.' : '';
+  const edge = orders.every(o => o.hardware.jetson_orin_benchmarked === false) ? ' Jetson Orin remains untested.' : '';
+  return 'Each run used '+episodes+' training episodes (human video / teleoperation / simulation). '+
+   'The policy ran on '+devices.replaceAll('(R)','').replaceAll('(TM)','')+' and physics ran on '+physics+'.'+timing+edge;
+ }
+ function resultCell(result,layout,route) {
+  const cell = document.createElement('td');
+  if (!result) {
+   cell.append(node('small','Awaiting verification'));
+   return cell;
+  }
+  const title = result.success ? 'Placed without help' : result.drop ? 'Dropped part' : result.help ? 'Needed help' : 'Stopped';
+  const heading = node('strong',title);
+  heading.className = result.success ? 'tag-placed' : 'tag-help';
+  cell.append(heading);
+  const elapsed = result.success ? number(result.cycle_s,2)+' s cycle' : 'Stopped at '+number(result.seconds,2)+' s';
+  const why = result.success ? '' : (stops[result.stop] || human(result.stop))+' · ';
+  cell.append(node('small',why+elapsed));
+  const link = node('a','Watch run');
+  link.href = '/history?'+new URLSearchParams({run:result.run,camera:camera.value});
+  link.setAttribute('aria-label','Watch '+route+' with '+layout+' tags, '+camera.selectedOptions[0].text);
+  cell.append(link);
+  return cell;
+ }
+ function fillOrders() {
+  $('tag-orders').replaceChildren(...rows.map(order => {
+   const tableRow = document.createElement('tr'), header = document.createElement('th');
+   const route = cell(order.source,'S')+' → '+cell(order.destination,'D');
+   header.scope = 'row';
+   header.append(node('strong',route),node('small',families[order.part] || human(order.part)));
+   tableRow.append(header,resultCell(order.baseline,136,route),resultCell(order.reduced,94,route));
+   return tableRow;
+  }));
+ }
+ function show() {
+  const complete = matched.length === 15;
+  $('tag-progress').textContent = (complete ? 'Complete' : 'Incomplete')+' · '+matched.length+' of 15 matched orders verified';
+  $('tag-scope').textContent = 'The totals below count only orders verified on both layouts. '+
+   'S08 and S14 were chosen after they succeeded with 136 tags. The other 13 orders were fixed before testing with 94 tags.';
+  $('tag-metrics').replaceChildren(...[
+   ['Placed without help',arms.map(arm => rate(arm,'success'))],
+   ['Dropped parts',arms.map(arm => rate(arm,'drop'))],
+   ['Needed an operator',arms.map(arm => rate(arm,'help'))],
+   ['Median cycle · '+bothPlaced.length+' shared '+(bothPlaced.length===1?'success':'successes'),arms.map(sharedCycle)]
+  ].map(([label,values]) => tableRow(label,values)));
+  $('tag-compute-body').replaceChildren(...arms.map((arm,i) => {
+   const p = document.createElement('p');
+   p.append(node('strong',(i ? '94' : '136')+' tags. '),document.createTextNode(describe(arm)));
+   return p;
+  }));
+  fillOrders();
+  if (!dialog.open) dialog.showModal();
+ }
+ function syncHash() {
+  if(location.hash === '#tag-layouts') show();
+  else if(dialog.open) dialog.close();
+ }
+ $('close-tag-layouts').onclick = () => dialog.close();
+ dialog.addEventListener('close',() => {
+  if(location.hash === '#tag-layouts') {
+   const url = new URL(location.href);
+   url.hash = '';
+   history.replaceState(null,'',url);
+  }
+  $('open-tag-layouts').focus({preventScroll:true});
+ });
+ camera.onchange = fillOrders;
+ window.addEventListener('hashchange',syncHash);
+ let refreshing = false;
+ setInterval(async () => {
+  if (!dialog.open || document.hidden || matched.length === 15 || refreshing) return;
+  refreshing = true;
+  try {
+   const response = await fetch('/onboard', {cache:'no-store'});
+   if (!response.ok) return;
+   const page = new DOMParser().parseFromString(await response.text(),'text/html');
+   const snapshot = JSON.parse(page.getElementById('tag-layout-data').textContent);
+   if (snapshot.rows.filter(row => row.reduced).length > matched.length) {
+    readRows(snapshot);
+    if (dialog.open) show();
+   }
+  } catch {} finally { refreshing = false; }
+ }, 60000);
+ syncHash();
+})();
