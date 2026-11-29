@@ -1,0 +1,389 @@
+{
+  "D01": {
+    "run": "stock-noparttag-bb-351510092-head-rgbd-s01",
+    "source": 1,
+    "destination": 1,
+    "seed": 351510092,
+    "baseline_trajectory": "1bf7eb16b03269814dc71c571142d99792af9697f9c2cb011d74b5c142b4c38c",
+    "trajectory_sha256": "d17bfb0762c018a0e4fc36d3ca70ee29e0cd723431189581974055dd5a70b15d",
+    "bus_sha256": "e1ea4aacd82c8c59b23b160709ca981c6d797c4763ff29f0dac99f4c79a832e9",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 215
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D02": {
+    "run": "stock-noparttag-bb-3039155846-head-rgbd-s02",
+    "source": 2,
+    "destination": 2,
+    "seed": 3039155846,
+    "baseline_trajectory": "e072d68fe4b70ee841aae1b1671fdf4d7d29c2da13ae209a7122a1ed893f5770",
+    "trajectory_sha256": "aee17145bd773b596c07dac5828097139e1c9e4e030a5c3af4c073e8642e5f52",
+    "bus_sha256": "82b6a924c345c9f86804c12846daa43850e453fbd38d5c682b6c5313c720c43c",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 684
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 76.684,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D03": {
+    "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+    "source": 3,
+    "destination": 3,
+    "seed": 4195496235,
+    "baseline_trajectory": "856aeecd41a31079b55e3f173f793c7462230005f3857e18908068e65a658541",
+    "trajectory_sha256": "e75aca7ac029c68e515c86c0539d00bcd865f74fe5023cac0e4338f36bfbf853",
+    "bus_sha256": "2d137bec52ed1663ca96ec1d71d33a0d6a5bc8eac06d1e48047951db0b22106d",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 153
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 12.9,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D08": {
+    "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+    "source": 8,
+    "destination": 8,
+    "seed": 2081721030,
+    "baseline_trajectory": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+    "trajectory_sha256": "2b52b7b340d55eb29494c646668462ad440dc409323582006bd39e5a8bc2c39b",
+    "bus_sha256": "b94c2d7427320911bf8f6786cda86b0e74e70d2f106bca296b7fd4f7561a171a",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 312
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D04": {
+    "run": "stock-noparttag-bb-4086911384-head-rgbd-s13",
+    "source": 13,
+    "destination": 4,
+    "seed": 4086911384,
+    "baseline_trajectory": "02d9b388447842ff5fb89a92025fcf6899c34fafabee372e26b62413d0313b1a",
+    "trajectory_sha256": "c37f33cf67533a5e1d6298db006b11fc0def37d5919da0fa1e0a46b6b753f8c1",
+    "bus_sha256": "55a52b35193640be1b3a0fbe6c52639d292b42c5359944aecaa54bf70438b797",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 255
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 27.399,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D05": {
+    "run": "stock-noparttag-bb-2528961609-head-rgbd-s04",
+    "source": 4,
+    "destination": 5,
+    "seed": 2528961609,
+    "baseline_trajectory": "7e2189121bb88c1b794e0b2fae99aa7b55705f7d3e69b2616bc3afcc630c6819",
+    "trajectory_sha256": "99a911d80276a7e47eaae1be4801a05e9a6626a55954912a1946d04b35ae6bd0",
+    "bus_sha256": "9bef2f9f0d5f6fbdb5e776683422c2bf6ed2d918aa0ddbee91ab95f3e56b22d3",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 401
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 33.139,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D06": {
+    "run": "stock-noparttag-bb-745151753-head-rgbd-s05",
+    "source": 5,
+    "destination": 6,
+    "seed": 745151753,
+    "baseline_trajectory": "4605660b6b48d846cea71968918d84f26794868d3db3ed4ccc0d78629470dd0f",
+    "trajectory_sha256": "5fd7b431e0ac0672f638febfb3d0a503bf894737208bdc9ead339390d8e3a3ae",
+    "bus_sha256": "4600009dbbe9a569b305248f383d22614629600d3160f23684a6cef90f8f4b2f",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 360
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D07": {
+    "run": "stock-noparttag-bb-2338871477-head-rgbd-s07",
+    "source": 7,
+    "destination": 7,
+    "seed": 2338871477,
+    "baseline_trajectory": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+    "trajectory_sha256": "43af9ed71483dfe5aa27e6fa461a04b9929c7c4891e38f4d7e91e0b4d1ba4664",
+    "bus_sha256": "6d74435edcc5b0d1e006c9fcf89cb8a5ba1e3c2ce0ba37a5d1945aac753de1fb",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 303
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D09": {
+    "run": "stock-noparttag-bb-2427138255-head-rgbd-s09",
+    "source": 9,
+    "destination": 9,
+    "seed": 2427138255,
+    "baseline_trajectory": "79c385add49ebbedef97ceaaecf2da3586d812530262e940483bef46aedcd496",
+    "trajectory_sha256": "81eef800e875b9b510a153821e75266ecbbef83ba4d047858cd924f1aeef7bc8",
+    "bus_sha256": "14f9b88e882fa95ceeaa5c8cf9bfc1e206172bb53581e4b227b3aa6589c3f0c7",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 271
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 29.739,
+      "phase": "open",
+      "first_free_phase": "open",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D11": {
+    "run": "stock-noparttag-bb-2692072022-head-rgbd-s11",
+    "source": 11,
+    "destination": 11,
+    "seed": 2692072022,
+    "baseline_trajectory": "4242f3102d06ea21d6ef6c09a95822b11c50f8fd0ce168bcf1a394b06d486ca1",
+    "trajectory_sha256": "9b676a301206755a6999b7942ee72165d89a09aea4b950a89130a15f3c65e784",
+    "bus_sha256": "da57c8d7e20d58eccf6787de7269d002b630b6a7a8f7199109da697f30395402",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 157
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D10": {
+    "run": "stock-noparttag-bb-4097399136-head-rgbd-s06",
+    "source": 6,
+    "destination": 10,
+    "seed": 4097399136,
+    "baseline_trajectory": "a00055e5bee1aea12b36d8313eef4f891f11123d7a6acc7939176c0dabee278b",
+    "trajectory_sha256": "0515adb01e68825c61ca2acfd1506f28e761502cc9556676b9db493c1dc5fc56",
+    "bus_sha256": "8cbac7c9ac3fb85c5540a07c2fdf334eb5ea667218cca2d8197c7a5812866380",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 286
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D12": {
+    "run": "stock-noparttag-bb-1455550702-head-rgbd-s12",
+    "source": 12,
+    "destination": 12,
+    "seed": 1455550702,
+    "baseline_trajectory": "5885422dacc475f4f6fbf8b2d01d3f2ee481c637d5084ee9a14281e7803437e0",
+    "trajectory_sha256": "9c78cf946172cfc77ce1771db6c0b37fe246c94e9684f133d47bffd63f04be65",
+    "bus_sha256": "d0d34b43d19e0dd87e76166721b7191bd204dd803b228d4912297fe1d90e59dd",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 160
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 12.5,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D14": {
+    "run": "stock-noparttag-bb-3964273196-head-rgbd-s14",
+    "source": 14,
+    "destination": 14,
+    "seed": 3964273196,
+    "baseline_trajectory": "7474608013aeccdd1b86feea853ecc5d8250e4423a813fdcef178af3a1d6b077",
+    "trajectory_sha256": "876c8c1ae0ca7e1307333e5791ac5de452612ad02f8d39aa51d7a7048a02cac9",
+    "bus_sha256": "1705797523c0a2c570b8ac8787f13fee1c59934ce5d3ad7ffc92fd9faaa4a8cf",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 159
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  },
+  "D13": {
+    "run": "stock-noparttag-bb-2826597556-head-rgbd-s10",
+    "source": 10,
+    "destination": 13,
+    "seed": 2826597556,
+    "baseline_trajectory": "6ce7e00849157dcd73491b388c7b59f78088a70039e72143d390e58817eefb1d",
+    "trajectory_sha256": "2de48857ec200a291107d5a2f702d98e8d909b705be168e275ee09e3a1c435f4",
+    "bus_sha256": "188697a07d6e8de0c7c13ad234d0affed1812945ca33489c9d41ef6d896310ae",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 296
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": {
+      "time_s": 28.939,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    }
+  },
+  "D15": {
+    "run": "stock-noparttag-bb-748496053-head-rgbd-s15",
+    "source": 15,
+    "destination": 15,
+    "seed": 748496053,
+    "baseline_trajectory": "7361bff948da248820391011b3d55358a9c6b66486704d7d5e327b1f0c122159",
+    "trajectory_sha256": "f39e71851f61f2e1cd13c1bf4b9c67b26a5b5593bb3296853dbece1579b4189e",
+    "bus_sha256": "4200aa225167e4a06b88290a844f55282f9625da6226f512cc2f9b7d1b81af2b",
+    "motor_delta": 0.0,
+    "capture_counts": {
+      "head": 212
+    },
+    "source_change": "onboard_labels.py",
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "physics_resets": 0,
+    "drop_evidence": null
+  }
+}

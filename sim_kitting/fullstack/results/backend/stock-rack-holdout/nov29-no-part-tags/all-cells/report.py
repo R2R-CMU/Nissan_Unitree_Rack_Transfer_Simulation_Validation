@@ -86,6 +86,18 @@ def collect():
         assert all(all(x==0 for x in a['training_episodes'].values()) and '14900K' in a['hardware']['inference_device'] and '5090' in a['hardware']['physics_device'] for a in arms)
         lines+=['- No new human-video, teleoperation or simulation training episodes. CPU control and vision ran on the i9-14900K. The RTX 5090 ran MuJoCo Warp physics and rendered the simulated cameras. Jetson inference was not benchmarked.',
             f"- Replay of {sum(a['head_exposures'] for a in arms):,} original head exposures plus the encoder/IMU bus reproduced {sum(a['replay_ticks'] for a in arms):,} motor commands with zero difference. The {n*16} recordings include the final state. The unrestricted decoder saw no part serial IDs in any of the {sum(p['reduced']['head_exposures'] for p in rows):,} candidate head exposures. No markerless or mixed-part identification claim follows from these painted parts.",'']
+    if n==15:
+        matched=[p for p in rows if p['baseline']['success'] and p['reduced']['success']]
+        gained=[p['destination'] for p in rows if p['reduced']['drop'] and not p['baseline']['drop']]
+        avoided=[p['destination'] for p in rows if p['baseline']['drop'] and not p['reduced']['drop']]
+        names=lambda cells:', '.join(f'D{i:02d}' for i in cells)
+        lines+=['## What changed on the same starting poses','']
+        for p in matched:
+            b,c=p['baseline'],p['reduced'];diff=c['cycle_s']-b['cycle_s']
+            lines.append(f"D{p['destination']:02d} completed in {b['cycle_s']:.3f} s with printed part tags and {c['cycle_s']:.3f} s without them, {abs(diff):.3f} s {'slower' if diff>0 else 'faster'} on this start. The fresh D08 seeds in the separate diagnostic are excluded here.")
+        repairs=sum(x['reduced']['fixes'].get('head_coloured marks',0) for x in rows)
+        depth=sum(x['reduced']['fixes'].get('head_coloured marks + depth',0) for x in rows)
+        lines+=['',f"The 49-tag layout added recorded drops on {names(gained)} and avoided them on {names(avoided)}. Both layouts required help on these orders. Across all 15 starts, the candidate logged {repairs} part-pose estimates from painted features alone and {depth} from painted features plus depth. A single paired block cannot establish industrial reliability or the optimum number of tags.",'']
     lines.append('[Matched D08 frames](../D08-paired-views.jpg) · [Predeclared cases](protocol.json) · [Per-order KPIs](results.json) · [Trajectory and code checks](physics-checks.json) · [94-tag controls](../../nov29-all-cell-tag-comparison/README.md)')
     write(study/'README.md','\n'.join(lines)+'\n')
     helper=Path.home()/'.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/tag_layout_scorecard.py'
