@@ -1,0 +1,6027 @@
+{
+  "source": "stock-tags94-ba-2338871477-head-rgbd-s07",
+  "checkpoint_time_s": 24.818931579589844,
+  "source_trajectory_sha256": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+  "initial_sha256": "dd931792b184d1132f09f106b3928cf1c75866e5b03d9f4a67163259a2aca26a",
+  "matching_motor_ticks": 1242,
+  "max_prefix_delta": 0.0,
+  "scope": "24 s continuation or terminal decision; both branches restore without solver warm-start; excluded from cohort KPI",
+  "trace": [
+    {
+      "t": 24.839,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.28
+    },
+    {
+      "t": 24.859,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.27
+    },
+    {
+      "t": 24.879,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.24
+    },
+    {
+      "t": 24.899,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.24
+    },
+    {
+      "t": 24.919,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.27
+    },
+    {
+      "t": 24.939,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.3
+    },
+    {
+      "t": 24.959,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.32
+    },
+    {
+      "t": 24.979,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.34
+    },
+    {
+      "t": 24.999,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.35
+    },
+    {
+      "t": 25.019,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.36
+    },
+    {
+      "t": 25.039,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.37
+    },
+    {
+      "t": 25.059,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.39
+    },
+    {
+      "t": 25.079,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.41
+    },
+    {
+      "t": 25.099,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.42
+    },
+    {
+      "t": 25.119,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.42
+    },
+    {
+      "t": 25.139,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.43
+    },
+    {
+      "t": 25.159,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.44
+    },
+    {
+      "t": 25.179,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.44
+    },
+    {
+      "t": 25.199,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.45
+    },
+    {
+      "t": 25.219,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.51
+    },
+    {
+      "t": 25.239,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.56
+    },
+    {
+      "t": 25.259,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 25.279,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.299,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.319,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.339,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.359,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.59
+    },
+    {
+      "t": 25.379,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.62
+    },
+    {
+      "t": 25.399,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.64
+    },
+    {
+      "t": 25.419,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.66
+    },
+    {
+      "t": 25.439,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.67
+    },
+    {
+      "t": 25.459,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.69
+    },
+    {
+      "t": 25.479,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.7
+    },
+    {
+      "t": 25.499,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.71
+    },
+    {
+      "t": 25.519,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 25.539,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 25.559,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 25.579,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 25.599,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 25.619,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.639,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.79
+    },
+    {
+      "t": 25.659,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 25.679,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 25.699,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 25.719,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 25.739,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 25.759,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.779,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.799,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.819,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.839,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.859,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.879,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.76
+    },
+    {
+      "t": 25.899,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.76
+    },
+    {
+      "t": 25.919,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.76
+    },
+    {
+      "t": 25.939,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 25.959,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 25.979,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 25.999,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 26.019,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.039,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.79
+    },
+    {
+      "t": 26.059,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.79
+    },
+    {
+      "t": 26.079,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.099,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.71
+    },
+    {
+      "t": 26.119,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.67
+    },
+    {
+      "t": 26.139,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.67
+    },
+    {
+      "t": 26.159,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.67
+    },
+    {
+      "t": 26.179,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.7
+    },
+    {
+      "t": 26.199,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.71
+    },
+    {
+      "t": 26.219,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.239,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.259,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 26.279,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 26.299,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 26.319,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.339,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.359,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 26.379,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.399,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.419,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.439,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.459,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.7
+    },
+    {
+      "t": 26.479,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.69
+    },
+    {
+      "t": 26.499,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 26.519,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.539,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.559,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.75
+    },
+    {
+      "t": 26.579,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 26.599,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.71
+    },
+    {
+      "t": 26.619,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.69
+    },
+    {
+      "t": 26.639,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.68
+    },
+    {
+      "t": 26.659,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.66
+    },
+    {
+      "t": 26.679,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.65
+    },
+    {
+      "t": 26.699,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.64
+    },
+    {
+      "t": 26.719,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.62
+    },
+    {
+      "t": 26.739,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.61
+    },
+    {
+      "t": 26.759,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.59
+    },
+    {
+      "t": 26.779,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 26.799,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.55
+    },
+    {
+      "t": 26.819,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 26.839,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.6
+    },
+    {
+      "t": 26.859,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.59
+    },
+    {
+      "t": 26.879,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.53
+    },
+    {
+      "t": 26.899,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.5
+    },
+    {
+      "t": 26.919,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.45
+    },
+    {
+      "t": 26.939,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.45
+    },
+    {
+      "t": 26.959,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.43
+    },
+    {
+      "t": 26.979,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.45
+    },
+    {
+      "t": 26.999,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.44
+    },
+    {
+      "t": 27.019,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.46
+    },
+    {
+      "t": 27.039,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.42
+    },
+    {
+      "t": 27.059,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.41
+    },
+    {
+      "t": 27.079,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.39
+    },
+    {
+      "t": 27.099,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.38
+    },
+    {
+      "t": 27.119,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.36
+    },
+    {
+      "t": 27.139,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.35
+    },
+    {
+      "t": 27.159,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.33
+    },
+    {
+      "t": 27.179,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.33
+    },
+    {
+      "t": 27.199,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.3
+    },
+    {
+      "t": 27.219,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.29
+    },
+    {
+      "t": 27.239,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.28
+    },
+    {
+      "t": 27.259,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.24
+    },
+    {
+      "t": 27.279,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.22
+    },
+    {
+      "t": 27.299,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.21
+    },
+    {
+      "t": 27.319,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.21
+    },
+    {
+      "t": 27.339,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.2
+    },
+    {
+      "t": 27.359,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.17
+    },
+    {
+      "t": 27.379,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.14
+    },
+    {
+      "t": 27.399,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.11
+    },
+    {
+      "t": 27.419,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.08
+    },
+    {
+      "t": 27.439,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.06
+    },
+    {
+      "t": 27.459,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.04
+    },
+    {
+      "t": 27.479,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.01
+    },
+    {
+      "t": 27.499,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.99
+    },
+    {
+      "t": 27.519,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.97
+    },
+    {
+      "t": 27.539,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.95
+    },
+    {
+      "t": 27.559,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 27.579,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.9
+    },
+    {
+      "t": 27.599,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.88
+    },
+    {
+      "t": 27.619,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.9
+    },
+    {
+      "t": 27.639,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.92
+    },
+    {
+      "t": 27.659,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 27.679,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.89
+    },
+    {
+      "t": 27.699,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.85
+    },
+    {
+      "t": 27.719,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.8
+    },
+    {
+      "t": 27.739,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.78
+    },
+    {
+      "t": 27.759,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.76
+    },
+    {
+      "t": 27.779,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.76
+    },
+    {
+      "t": 27.799,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.75
+    },
+    {
+      "t": 27.819,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.75
+    },
+    {
+      "t": 27.839,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.75
+    },
+    {
+      "t": 27.859,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.74
+    },
+    {
+      "t": 27.879,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.73
+    },
+    {
+      "t": 27.899,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.72
+    },
+    {
+      "t": 27.919,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.71
+    },
+    {
+      "t": 27.939,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.69
+    },
+    {
+      "t": 27.959,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.68
+    },
+    {
+      "t": 27.979,
+      "phase": "orient_payload",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.67
+    },
+    {
+      "t": 27.999,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.65
+    },
+    {
+      "t": 28.019,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.64
+    },
+    {
+      "t": 28.039,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.65
+    },
+    {
+      "t": 28.059,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.63
+    },
+    {
+      "t": 28.079,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.53
+    },
+    {
+      "t": 28.099,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.51
+    },
+    {
+      "t": 28.119,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.49
+    },
+    {
+      "t": 28.139,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.51
+    },
+    {
+      "t": 28.159,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.45
+    },
+    {
+      "t": 28.179,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.39
+    },
+    {
+      "t": 28.199,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.33
+    },
+    {
+      "t": 28.219,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.3
+    },
+    {
+      "t": 28.239,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.27
+    },
+    {
+      "t": 28.259,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.25
+    },
+    {
+      "t": 28.279,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.23
+    },
+    {
+      "t": 28.299,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.19
+    },
+    {
+      "t": 28.319,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.16
+    },
+    {
+      "t": 28.339,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.12
+    },
+    {
+      "t": 28.359,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.07
+    },
+    {
+      "t": 28.379,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.99
+    },
+    {
+      "t": 28.399,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.87
+    },
+    {
+      "t": 28.419,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.68
+    },
+    {
+      "t": 28.439,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.53
+    },
+    {
+      "t": 28.459,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.19
+    },
+    {
+      "t": 28.479,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.56
+    },
+    {
+      "t": 28.499,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.08
+    },
+    {
+      "t": 28.519,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.2
+    },
+    {
+      "t": 28.539,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.25
+    },
+    {
+      "t": 28.559,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.27
+    },
+    {
+      "t": 28.579,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.27
+    },
+    {
+      "t": 28.599,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.32
+    },
+    {
+      "t": 28.619,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.34
+    },
+    {
+      "t": 28.639,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.37
+    },
+    {
+      "t": 28.659,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.34
+    },
+    {
+      "t": 28.679,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.3
+    },
+    {
+      "t": 28.699,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.25
+    },
+    {
+      "t": 28.719,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.2
+    },
+    {
+      "t": 28.739,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.15
+    },
+    {
+      "t": 28.759,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.17
+    },
+    {
+      "t": 28.779,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.21
+    },
+    {
+      "t": 28.799,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.27
+    },
+    {
+      "t": 28.819,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.35
+    },
+    {
+      "t": 28.839,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.36
+    },
+    {
+      "t": 28.859,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.43
+    },
+    {
+      "t": 28.879,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.35
+    },
+    {
+      "t": 28.899,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.32
+    },
+    {
+      "t": 28.919,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.31
+    },
+    {
+      "t": 28.939,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.37
+    },
+    {
+      "t": 28.959,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.38
+    },
+    {
+      "t": 28.979,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.42
+    },
+    {
+      "t": 28.999,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.43
+    },
+    {
+      "t": 29.019,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.45
+    },
+    {
+      "t": 29.039,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.49
+    },
+    {
+      "t": 29.059,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.52
+    },
+    {
+      "t": 29.079,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.55
+    },
+    {
+      "t": 29.099,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.56
+    },
+    {
+      "t": 29.119,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.58
+    },
+    {
+      "t": 29.139,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.59
+    },
+    {
+      "t": 29.159,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.59
+    },
+    {
+      "t": 29.179,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.58
+    },
+    {
+      "t": 29.199,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.56
+    },
+    {
+      "t": 29.219,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.56
+    },
+    {
+      "t": 29.239,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.65
+    },
+    {
+      "t": 29.259,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.77
+    },
+    {
+      "t": 29.279,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.81
+    },
+    {
+      "t": 29.299,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.86
+    },
+    {
+      "t": 29.319,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.85
+    },
+    {
+      "t": 29.339,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.87
+    },
+    {
+      "t": 29.359,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.88
+    },
+    {
+      "t": 29.379,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.92
+    },
+    {
+      "t": 29.399,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.92
+    },
+    {
+      "t": 29.419,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.98
+    },
+    {
+      "t": 29.439,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.04
+    },
+    {
+      "t": 29.459,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.07
+    },
+    {
+      "t": 29.479,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.09
+    },
+    {
+      "t": 29.499,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.11
+    },
+    {
+      "t": 29.519,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.15
+    },
+    {
+      "t": 29.539,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.21
+    },
+    {
+      "t": 29.559,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.27
+    },
+    {
+      "t": 29.579,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.34
+    },
+    {
+      "t": 29.599,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.48
+    },
+    {
+      "t": 29.619,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.68
+    },
+    {
+      "t": 29.639,
+      "phase": "preinsert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.79
+    },
+    {
+      "t": 29.659,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.78
+    },
+    {
+      "t": 29.679,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.77
+    },
+    {
+      "t": 29.699,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.9
+    },
+    {
+      "t": 29.719,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.85
+    },
+    {
+      "t": 29.739,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.8
+    },
+    {
+      "t": 29.759,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.79
+    },
+    {
+      "t": 29.779,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.82
+    },
+    {
+      "t": 29.799,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.85
+    },
+    {
+      "t": 29.819,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.9
+    },
+    {
+      "t": 29.839,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.9
+    },
+    {
+      "t": 29.859,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.91
+    },
+    {
+      "t": 29.879,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.93
+    },
+    {
+      "t": 29.899,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.94
+    },
+    {
+      "t": 29.919,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.96
+    },
+    {
+      "t": 29.939,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.96
+    },
+    {
+      "t": 29.959,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.97
+    },
+    {
+      "t": 29.979,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.98
+    },
+    {
+      "t": 29.999,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.0
+    },
+    {
+      "t": 30.019,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.02
+    },
+    {
+      "t": 30.039,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.06
+    },
+    {
+      "t": 30.059,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.2
+    },
+    {
+      "t": 30.079,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.27
+    },
+    {
+      "t": 30.099,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.3
+    },
+    {
+      "t": 30.119,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.3
+    },
+    {
+      "t": 30.139,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.33
+    },
+    {
+      "t": 30.159,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.34
+    },
+    {
+      "t": 30.179,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.37
+    },
+    {
+      "t": 30.199,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.39
+    },
+    {
+      "t": 30.219,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.41
+    },
+    {
+      "t": 30.239,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.44
+    },
+    {
+      "t": 30.259,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.44
+    },
+    {
+      "t": 30.279,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.44
+    },
+    {
+      "t": 30.299,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.47
+    },
+    {
+      "t": 30.319,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.51
+    },
+    {
+      "t": 30.339,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.55
+    },
+    {
+      "t": 30.359,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.6
+    },
+    {
+      "t": 30.379,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.65
+    },
+    {
+      "t": 30.399,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.71
+    },
+    {
+      "t": 30.419,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.78
+    },
+    {
+      "t": 30.439,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.85
+    },
+    {
+      "t": 30.459,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.87
+    },
+    {
+      "t": 30.479,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.87
+    },
+    {
+      "t": 30.499,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.88
+    },
+    {
+      "t": 30.519,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.91
+    },
+    {
+      "t": 30.539,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 30.559,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 30.579,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 30.599,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 30.619,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.95
+    },
+    {
+      "t": 30.639,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.98
+    },
+    {
+      "t": 30.659,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.01
+    },
+    {
+      "t": 30.679,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.04
+    },
+    {
+      "t": 30.699,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.06
+    },
+    {
+      "t": 30.719,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.08
+    },
+    {
+      "t": 30.739,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.1
+    },
+    {
+      "t": 30.759,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.11
+    },
+    {
+      "t": 30.778,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.12
+    },
+    {
+      "t": 30.798,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.17
+    },
+    {
+      "t": 30.818,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.19
+    },
+    {
+      "t": 30.838,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.23
+    },
+    {
+      "t": 30.858,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.36
+    },
+    {
+      "t": 30.878,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.44
+    },
+    {
+      "t": 30.898,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.49
+    },
+    {
+      "t": 30.918,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.49
+    },
+    {
+      "t": 30.938,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.48
+    },
+    {
+      "t": 30.958,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.51
+    },
+    {
+      "t": 30.978,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.55
+    },
+    {
+      "t": 30.998,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 31.018,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 31.038,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 31.058,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.6
+    },
+    {
+      "t": 31.078,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.61
+    },
+    {
+      "t": 31.098,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.65
+    },
+    {
+      "t": 31.118,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.68
+    },
+    {
+      "t": 31.138,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.72
+    },
+    {
+      "t": 31.158,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 31.178,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.79
+    },
+    {
+      "t": 31.198,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.82
+    },
+    {
+      "t": 31.218,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.86
+    },
+    {
+      "t": 31.238,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.94
+    },
+    {
+      "t": 31.258,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.95
+    },
+    {
+      "t": 31.278,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.96
+    },
+    {
+      "t": 31.298,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.99
+    },
+    {
+      "t": 31.318,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.04
+    },
+    {
+      "t": 31.338,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.05
+    },
+    {
+      "t": 31.358,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.05
+    },
+    {
+      "t": 31.378,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.04
+    },
+    {
+      "t": 31.398,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.04
+    },
+    {
+      "t": 31.418,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.06
+    },
+    {
+      "t": 31.438,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.1
+    },
+    {
+      "t": 31.458,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.13
+    },
+    {
+      "t": 31.478,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.17
+    },
+    {
+      "t": 31.498,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.19
+    },
+    {
+      "t": 31.518,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.21
+    },
+    {
+      "t": 31.538,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.23
+    },
+    {
+      "t": 31.558,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.24
+    },
+    {
+      "t": 31.578,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.26
+    },
+    {
+      "t": 31.598,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.28
+    },
+    {
+      "t": 31.618,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.27
+    },
+    {
+      "t": 31.638,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.34
+    },
+    {
+      "t": 31.658,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.47
+    },
+    {
+      "t": 31.678,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.54
+    },
+    {
+      "t": 31.698,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.57
+    },
+    {
+      "t": 31.718,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.57
+    },
+    {
+      "t": 31.738,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.58
+    },
+    {
+      "t": 31.758,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.6
+    },
+    {
+      "t": 31.778,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.63
+    },
+    {
+      "t": 31.798,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.65
+    },
+    {
+      "t": 31.818,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.66
+    },
+    {
+      "t": 31.838,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.68
+    },
+    {
+      "t": 31.858,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.7
+    },
+    {
+      "t": 31.878,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.73
+    },
+    {
+      "t": 31.898,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.75
+    },
+    {
+      "t": 31.918,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.77
+    },
+    {
+      "t": 31.938,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.82
+    },
+    {
+      "t": 31.958,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.87
+    },
+    {
+      "t": 31.978,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.9
+    },
+    {
+      "t": 31.998,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.94
+    },
+    {
+      "t": 32.018,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.97
+    },
+    {
+      "t": 32.038,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.05
+    },
+    {
+      "t": 32.058,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.08
+    },
+    {
+      "t": 32.078,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.1
+    },
+    {
+      "t": 32.098,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.12
+    },
+    {
+      "t": 32.118,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.18
+    },
+    {
+      "t": 32.138,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.19
+    },
+    {
+      "t": 32.158,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.2
+    },
+    {
+      "t": 32.178,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.21
+    },
+    {
+      "t": 32.198,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.2
+    },
+    {
+      "t": 32.218,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.2
+    },
+    {
+      "t": 32.239,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.24
+    },
+    {
+      "t": 32.259,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.27
+    },
+    {
+      "t": 32.279,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.31
+    },
+    {
+      "t": 32.299,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.44
+    },
+    {
+      "t": 32.319,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.51
+    },
+    {
+      "t": 32.339,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.56
+    },
+    {
+      "t": 32.359,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.61
+    },
+    {
+      "t": 32.379,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.63
+    },
+    {
+      "t": 32.399,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.69
+    },
+    {
+      "t": 32.419,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.58
+    },
+    {
+      "t": 32.439,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.66
+    },
+    {
+      "t": 32.459,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.83
+    },
+    {
+      "t": 32.479,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.96
+    },
+    {
+      "t": 32.499,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.9
+    },
+    {
+      "t": 32.519,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.74
+    },
+    {
+      "t": 32.539,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.64
+    },
+    {
+      "t": 32.559,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.57
+    },
+    {
+      "t": 32.579,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.56
+    },
+    {
+      "t": 32.599,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.58
+    },
+    {
+      "t": 32.619,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.6
+    },
+    {
+      "t": 32.639,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.63
+    },
+    {
+      "t": 32.659,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.64
+    },
+    {
+      "t": 32.679,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.67
+    },
+    {
+      "t": 32.699,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.7
+    },
+    {
+      "t": 32.719,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.72
+    },
+    {
+      "t": 32.739,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.74
+    },
+    {
+      "t": 32.759,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.77
+    },
+    {
+      "t": 32.779,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.81
+    },
+    {
+      "t": 32.799,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.85
+    },
+    {
+      "t": 32.819,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.93
+    },
+    {
+      "t": 32.839,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.97
+    },
+    {
+      "t": 32.859,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.97
+    },
+    {
+      "t": 32.879,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.98
+    },
+    {
+      "t": 32.899,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.05
+    },
+    {
+      "t": 32.919,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.11
+    },
+    {
+      "t": 32.939,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.14
+    },
+    {
+      "t": 32.959,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.14
+    },
+    {
+      "t": 32.979,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.14
+    },
+    {
+      "t": 32.999,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.14
+    },
+    {
+      "t": 33.019,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.16
+    },
+    {
+      "t": 33.039,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.18
+    },
+    {
+      "t": 33.059,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.22
+    },
+    {
+      "t": 33.079,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.24
+    },
+    {
+      "t": 33.099,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.18
+    },
+    {
+      "t": 33.119,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.19
+    },
+    {
+      "t": 33.139,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.28
+    },
+    {
+      "t": 33.159,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.33
+    },
+    {
+      "t": 33.179,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.34
+    },
+    {
+      "t": 33.199,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.28
+    },
+    {
+      "t": 33.219,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.13
+    },
+    {
+      "t": 33.239,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.98
+    },
+    {
+      "t": 33.259,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.09
+    },
+    {
+      "t": 33.279,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.3
+    },
+    {
+      "t": 33.299,
+      "phase": "insert",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.43
+    },
+    {
+      "t": 33.319,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.46
+    },
+    {
+      "t": 33.339,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.47
+    },
+    {
+      "t": 33.359,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.45
+    },
+    {
+      "t": 33.379,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.49
+    },
+    {
+      "t": 33.399,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.54
+    },
+    {
+      "t": 33.419,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.58
+    },
+    {
+      "t": 33.439,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.6
+    },
+    {
+      "t": 33.459,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.61
+    },
+    {
+      "t": 33.479,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.64
+    },
+    {
+      "t": 33.499,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.69
+    },
+    {
+      "t": 33.519,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.75
+    },
+    {
+      "t": 33.539,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.83
+    },
+    {
+      "t": 33.559,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.93
+    },
+    {
+      "t": 33.579,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.07
+    },
+    {
+      "t": 33.599,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.23
+    },
+    {
+      "t": 33.619,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.37
+    },
+    {
+      "t": 33.639,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.46
+    },
+    {
+      "t": 33.659,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.43
+    },
+    {
+      "t": 33.679,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.41
+    },
+    {
+      "t": 33.699,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.4
+    },
+    {
+      "t": 33.719,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.68
+    },
+    {
+      "t": 33.739,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.09
+    },
+    {
+      "t": 33.759,
+      "phase": "lower",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.36
+    },
+    {
+      "t": 33.779,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.73
+    },
+    {
+      "t": 33.799,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.24
+    },
+    {
+      "t": 33.819,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.42
+    },
+    {
+      "t": 33.839,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.76
+    },
+    {
+      "t": 33.859,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.12
+    },
+    {
+      "t": 33.879,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.44
+    },
+    {
+      "t": 33.899,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.91
+    },
+    {
+      "t": 33.919,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.4
+    },
+    {
+      "t": 33.939,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.99
+    },
+    {
+      "t": 33.959,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.59
+    },
+    {
+      "t": 33.979,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.23
+    },
+    {
+      "t": 33.999,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.9
+    },
+    {
+      "t": 34.019,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.58
+    },
+    {
+      "t": 34.039,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.0
+    },
+    {
+      "t": 34.059,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.51
+    },
+    {
+      "t": 34.079,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.53
+    },
+    {
+      "t": 34.099,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.72
+    },
+    {
+      "t": 34.119,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.18
+    },
+    {
+      "t": 34.139,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.63
+    },
+    {
+      "t": 34.159,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.07
+    },
+    {
+      "t": 34.179,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.45
+    },
+    {
+      "t": 34.199,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.81
+    },
+    {
+      "t": 34.219,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.29
+    },
+    {
+      "t": 34.239,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.81
+    },
+    {
+      "t": 34.259,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.17
+    },
+    {
+      "t": 34.279,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.54
+    },
+    {
+      "t": 34.299,
+      "phase": "lower",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.93
+    },
+    {
+      "t": 34.319,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.29
+    },
+    {
+      "t": 34.339,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.43
+    },
+    {
+      "t": 34.359,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.68
+    },
+    {
+      "t": 34.379,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 34.399,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.27
+    },
+    {
+      "t": 34.419,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.0
+    },
+    {
+      "t": 34.439,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.82
+    },
+    {
+      "t": 34.459,
+      "phase": "open",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.9
+    },
+    {
+      "t": 34.479,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.57
+    },
+    {
+      "t": 34.499,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.92
+    },
+    {
+      "t": 34.519,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.57
+    },
+    {
+      "t": 34.539,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.56
+    },
+    {
+      "t": 34.559,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.39
+    },
+    {
+      "t": 34.579,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.13
+    },
+    {
+      "t": 34.599,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.55
+    },
+    {
+      "t": 34.619,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 27.65
+    },
+    {
+      "t": 34.639,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 26.68
+    },
+    {
+      "t": 34.659,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 25.69
+    },
+    {
+      "t": 34.679,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 24.94
+    },
+    {
+      "t": 34.7,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 24.75
+    },
+    {
+      "t": 34.72,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 24.62
+    },
+    {
+      "t": 34.74,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 24.69
+    },
+    {
+      "t": 34.76,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 25.0
+    },
+    {
+      "t": 34.78,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 25.43
+    },
+    {
+      "t": 34.8,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 26.0
+    },
+    {
+      "t": 34.82,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 26.35
+    },
+    {
+      "t": 34.84,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 27.05
+    },
+    {
+      "t": 34.86,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 27.69
+    },
+    {
+      "t": 34.88,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.41
+    },
+    {
+      "t": 34.9,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.65
+    },
+    {
+      "t": 34.92,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.58
+    },
+    {
+      "t": 34.94,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.76
+    },
+    {
+      "t": 34.96,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.8
+    },
+    {
+      "t": 34.98,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.26
+    },
+    {
+      "t": 35.0,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.07
+    },
+    {
+      "t": 35.02,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.9
+    },
+    {
+      "t": 35.04,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.88
+    },
+    {
+      "t": 35.06,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.23
+    },
+    {
+      "t": 35.08,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.28
+    },
+    {
+      "t": 35.1,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.95
+    },
+    {
+      "t": 35.12,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.57
+    },
+    {
+      "t": 35.14,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.05
+    },
+    {
+      "t": 35.16,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.38
+    },
+    {
+      "t": 35.18,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.08
+    },
+    {
+      "t": 35.2,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.39
+    },
+    {
+      "t": 35.22,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.17
+    },
+    {
+      "t": 35.24,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 39.08
+    },
+    {
+      "t": 35.26,
+      "phase": "open",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.84
+    },
+    {
+      "t": 35.28,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 37.92
+    },
+    {
+      "t": 35.3,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.2
+    },
+    {
+      "t": 35.32,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.55
+    },
+    {
+      "t": 35.34,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 35.02
+    },
+    {
+      "t": 35.36,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.43
+    },
+    {
+      "t": 35.38,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 33.72
+    },
+    {
+      "t": 35.4,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 32.84
+    },
+    {
+      "t": 35.42,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.61
+    },
+    {
+      "t": 35.44,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 30.45
+    },
+    {
+      "t": 35.46,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.39
+    },
+    {
+      "t": 35.48,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.31
+    },
+    {
+      "t": 35.5,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 27.27
+    },
+    {
+      "t": 35.52,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 26.37
+    },
+    {
+      "t": 35.54,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 25.85
+    },
+    {
+      "t": 35.56,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 25.71
+    },
+    {
+      "t": 35.58,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 26.19
+    },
+    {
+      "t": 35.6,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.04
+    },
+    {
+      "t": 35.62,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 28.7
+    },
+    {
+      "t": 35.64,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 29.79
+    },
+    {
+      "t": 35.66,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 31.82
+    },
+    {
+      "t": 35.68,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.92
+    },
+    {
+      "t": 35.7,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 36.88
+    },
+    {
+      "t": 35.72,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 38.98
+    },
+    {
+      "t": 35.74,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 40.5
+    },
+    {
+      "t": 35.76,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 42.08
+    },
+    {
+      "t": 35.78,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 43.95
+    },
+    {
+      "t": 35.8,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 46.01
+    },
+    {
+      "t": 35.82,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 48.12
+    },
+    {
+      "t": 35.84,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 50.46
+    },
+    {
+      "t": 35.86,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 53.04
+    },
+    {
+      "t": 35.88,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 55.95
+    },
+    {
+      "t": 35.9,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 59.14
+    },
+    {
+      "t": 35.92,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 62.12
+    },
+    {
+      "t": 35.94,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 64.91
+    },
+    {
+      "t": 35.96,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 67.7
+    },
+    {
+      "t": 35.98,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 70.53
+    },
+    {
+      "t": 36.0,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 73.6
+    },
+    {
+      "t": 36.02,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 76.93
+    },
+    {
+      "t": 36.04,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 80.88
+    },
+    {
+      "t": 36.06,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 84.45
+    },
+    {
+      "t": 36.08,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 86.38
+    },
+    {
+      "t": 36.1,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 87.15
+    },
+    {
+      "t": 36.12,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 87.36
+    },
+    {
+      "t": 36.14,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 88.81
+    },
+    {
+      "t": 36.16,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 91.0
+    },
+    {
+      "t": 36.18,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 93.06
+    },
+    {
+      "t": 36.2,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 95.2
+    },
+    {
+      "t": 36.22,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 97.47
+    },
+    {
+      "t": 36.24,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 100.02
+    },
+    {
+      "t": 36.26,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 103.31
+    },
+    {
+      "t": 36.28,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 106.93
+    },
+    {
+      "t": 36.3,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 110.9
+    },
+    {
+      "t": 36.32,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 115.47
+    },
+    {
+      "t": 36.34,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 120.89
+    },
+    {
+      "t": 36.36,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 127.48
+    },
+    {
+      "t": 36.38,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 136.7
+    },
+    {
+      "t": 36.4,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 148.58
+    },
+    {
+      "t": 36.42,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 160.36
+    },
+    {
+      "t": 36.44,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 169.42
+    },
+    {
+      "t": 36.46,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 177.53
+    },
+    {
+      "t": 36.48,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 184.71
+    },
+    {
+      "t": 36.5,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 193.05
+    },
+    {
+      "t": 36.52,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 199.28
+    },
+    {
+      "t": 36.54,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 198.32
+    },
+    {
+      "t": 36.56,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 188.3
+    },
+    {
+      "t": 36.58,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 171.83
+    },
+    {
+      "t": 36.6,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 160.48
+    },
+    {
+      "t": 36.62,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 158.09
+    },
+    {
+      "t": 36.64,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 163.36
+    },
+    {
+      "t": 36.66,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 173.55
+    },
+    {
+      "t": 36.68,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 187.59
+    },
+    {
+      "t": 36.7,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 205.34
+    },
+    {
+      "t": 36.72,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 225.96
+    },
+    {
+      "t": 36.74,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 242.09
+    },
+    {
+      "t": 36.76,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 249.74
+    },
+    {
+      "t": 36.78,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 252.24
+    },
+    {
+      "t": 36.8,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 252.17
+    },
+    {
+      "t": 36.82,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 250.71
+    },
+    {
+      "t": 36.84,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 250.65
+    },
+    {
+      "t": 36.86,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 248.17
+    },
+    {
+      "t": 36.88,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 243.39
+    },
+    {
+      "t": 36.9,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 237.49
+    },
+    {
+      "t": 36.92,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 232.76
+    },
+    {
+      "t": 36.94,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 229.7
+    },
+    {
+      "t": 36.96,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 228.47
+    },
+    {
+      "t": 36.98,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 228.85
+    },
+    {
+      "t": 37.0,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 230.28
+    },
+    {
+      "t": 37.02,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 231.99
+    },
+    {
+      "t": 37.04,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 234.16
+    },
+    {
+      "t": 37.06,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 236.74
+    },
+    {
+      "t": 37.08,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 239.95
+    },
+    {
+      "t": 37.1,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 243.85
+    },
+    {
+      "t": 37.12,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 248.57
+    },
+    {
+      "t": 37.14,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 253.9
+    },
+    {
+      "t": 37.16,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 259.98
+    },
+    {
+      "t": 37.181,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 266.77
+    },
+    {
+      "t": 37.201,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 274.27
+    },
+    {
+      "t": 37.221,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 281.49
+    },
+    {
+      "t": 37.241,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 287.17
+    },
+    {
+      "t": 37.261,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 292.25
+    },
+    {
+      "t": 37.281,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 297.25
+    },
+    {
+      "t": 37.301,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 301.78
+    },
+    {
+      "t": 37.321,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 304.59
+    },
+    {
+      "t": 37.341,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 307.88
+    },
+    {
+      "t": 37.361,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 309.99
+    },
+    {
+      "t": 37.381,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 312.63
+    },
+    {
+      "t": 37.401,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 314.77
+    },
+    {
+      "t": 37.421,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 317.69
+    },
+    {
+      "t": 37.441,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 320.21
+    },
+    {
+      "t": 37.461,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 323.38
+    },
+    {
+      "t": 37.481,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 328.12
+    },
+    {
+      "t": 37.501,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 332.61
+    },
+    {
+      "t": 37.521,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.7
+    },
+    {
+      "t": 37.541,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 337.43
+    },
+    {
+      "t": 37.561,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 338.03
+    },
+    {
+      "t": 37.581,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 337.32
+    },
+    {
+      "t": 37.601,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.74
+    },
+    {
+      "t": 37.621,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 334.94
+    },
+    {
+      "t": 37.641,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 334.64
+    },
+    {
+      "t": 37.661,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 332.4
+    },
+    {
+      "t": 37.681,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 327.72
+    },
+    {
+      "t": 37.701,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 321.64
+    },
+    {
+      "t": 37.721,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 315.72
+    },
+    {
+      "t": 37.741,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 310.95
+    },
+    {
+      "t": 37.761,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 307.5
+    },
+    {
+      "t": 37.781,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 305.09
+    },
+    {
+      "t": 37.801,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 303.38
+    },
+    {
+      "t": 37.821,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 302.12
+    },
+    {
+      "t": 37.841,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 301.28
+    },
+    {
+      "t": 37.861,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.64
+    },
+    {
+      "t": 37.881,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.31
+    },
+    {
+      "t": 37.901,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.22
+    },
+    {
+      "t": 37.921,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.44
+    },
+    {
+      "t": 37.941,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 301.12
+    },
+    {
+      "t": 37.961,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 301.99
+    },
+    {
+      "t": 37.981,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 303.24
+    },
+    {
+      "t": 38.001,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 304.84
+    },
+    {
+      "t": 38.021,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 306.21
+    },
+    {
+      "t": 38.041,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 305.85
+    },
+    {
+      "t": 38.061,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 304.12
+    },
+    {
+      "t": 38.081,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 302.03
+    },
+    {
+      "t": 38.101,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.4
+    },
+    {
+      "t": 38.121,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 298.64
+    },
+    {
+      "t": 38.141,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 297.7
+    },
+    {
+      "t": 38.161,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 297.27
+    },
+    {
+      "t": 38.181,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 297.66
+    },
+    {
+      "t": 38.201,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 298.2
+    },
+    {
+      "t": 38.221,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 298.98
+    },
+    {
+      "t": 38.241,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 299.65
+    },
+    {
+      "t": 38.261,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 300.51
+    },
+    {
+      "t": 38.281,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 301.29
+    },
+    {
+      "t": 38.301,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 302.05
+    },
+    {
+      "t": 38.321,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 302.85
+    },
+    {
+      "t": 38.341,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 304.08
+    },
+    {
+      "t": 38.361,
+      "phase": "withdraw",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 305.52
+    },
+    {
+      "t": 38.381,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 306.95
+    },
+    {
+      "t": 38.401,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 308.26
+    },
+    {
+      "t": 38.421,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 310.57
+    },
+    {
+      "t": 38.441,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 313.82
+    },
+    {
+      "t": 38.461,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 316.96
+    },
+    {
+      "t": 38.481,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 319.89
+    },
+    {
+      "t": 38.501,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 322.49
+    },
+    {
+      "t": 38.521,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 324.69
+    },
+    {
+      "t": 38.541,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 326.49
+    },
+    {
+      "t": 38.561,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 327.88
+    },
+    {
+      "t": 38.581,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 328.88
+    },
+    {
+      "t": 38.601,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.52
+    },
+    {
+      "t": 38.621,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.84
+    },
+    {
+      "t": 38.641,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.88
+    },
+    {
+      "t": 38.661,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.7
+    },
+    {
+      "t": 38.681,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.35
+    },
+    {
+      "t": 38.701,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 328.89
+    },
+    {
+      "t": 38.721,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 328.37
+    },
+    {
+      "t": 38.741,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 327.84
+    },
+    {
+      "t": 38.761,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 327.3
+    },
+    {
+      "t": 38.781,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 326.66
+    },
+    {
+      "t": 38.801,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 325.76
+    },
+    {
+      "t": 38.821,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 325.53
+    },
+    {
+      "t": 38.841,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 326.55
+    },
+    {
+      "t": 38.861,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 327.54
+    },
+    {
+      "t": 38.881,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 328.63
+    },
+    {
+      "t": 38.901,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 329.59
+    },
+    {
+      "t": 38.921,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 330.63
+    },
+    {
+      "t": 38.941,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 331.49
+    },
+    {
+      "t": 38.961,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 332.29
+    },
+    {
+      "t": 38.981,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 332.93
+    },
+    {
+      "t": 39.001,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 333.47
+    },
+    {
+      "t": 39.021,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 333.9
+    },
+    {
+      "t": 39.041,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 334.26
+    },
+    {
+      "t": 39.061,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 334.55
+    },
+    {
+      "t": 39.081,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 334.82
+    },
+    {
+      "t": 39.101,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.05
+    },
+    {
+      "t": 39.121,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.29
+    },
+    {
+      "t": 39.141,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.51
+    },
+    {
+      "t": 39.161,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.76
+    },
+    {
+      "t": 39.181,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 335.98
+    },
+    {
+      "t": 39.201,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 336.21
+    },
+    {
+      "t": 39.221,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 336.43
+    },
+    {
+      "t": 39.241,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 337.21
+    },
+    {
+      "t": 39.261,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 338.2
+    },
+    {
+      "t": 39.281,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 339.26
+    },
+    {
+      "t": 39.301,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.28
+    },
+    {
+      "t": 39.321,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 341.12
+    },
+    {
+      "t": 39.341,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 341.78
+    },
+    {
+      "t": 39.361,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.2
+    },
+    {
+      "t": 39.381,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.42
+    },
+    {
+      "t": 39.401,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.44
+    },
+    {
+      "t": 39.421,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.31
+    },
+    {
+      "t": 39.441,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.06
+    },
+    {
+      "t": 39.461,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 341.74
+    },
+    {
+      "t": 39.481,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 341.41
+    },
+    {
+      "t": 39.501,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 341.1
+    },
+    {
+      "t": 39.521,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.84
+    },
+    {
+      "t": 39.541,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.66
+    },
+    {
+      "t": 39.561,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.52
+    },
+    {
+      "t": 39.581,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.28
+    },
+    {
+      "t": 39.601,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 339.94
+    },
+    {
+      "t": 39.621,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 340.65
+    },
+    {
+      "t": 39.641,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 342.0
+    },
+    {
+      "t": 39.662,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 343.19
+    },
+    {
+      "t": 39.682,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 344.31
+    },
+    {
+      "t": 39.702,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 345.33
+    },
+    {
+      "t": 39.722,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 346.25
+    },
+    {
+      "t": 39.742,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.01
+    },
+    {
+      "t": 39.762,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.61
+    },
+    {
+      "t": 39.782,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.05
+    },
+    {
+      "t": 39.802,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.34
+    },
+    {
+      "t": 39.822,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.5
+    },
+    {
+      "t": 39.842,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.55
+    },
+    {
+      "t": 39.862,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.54
+    },
+    {
+      "t": 39.882,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.46
+    },
+    {
+      "t": 39.902,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.32
+    },
+    {
+      "t": 39.922,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.13
+    },
+    {
+      "t": 39.942,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.9
+    },
+    {
+      "t": 39.962,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.64
+    },
+    {
+      "t": 39.982,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.35
+    },
+    {
+      "t": 40.002,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.02
+    },
+    {
+      "t": 40.022,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 346.97
+    },
+    {
+      "t": 40.042,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.61
+    },
+    {
+      "t": 40.062,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 347.99
+    },
+    {
+      "t": 40.082,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 348.72
+    },
+    {
+      "t": 40.102,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 349.49
+    },
+    {
+      "t": 40.122,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 350.26
+    },
+    {
+      "t": 40.142,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 350.89
+    },
+    {
+      "t": 40.162,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 351.38
+    },
+    {
+      "t": 40.182,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 351.73
+    },
+    {
+      "t": 40.202,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 351.94
+    },
+    {
+      "t": 40.222,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.09
+    },
+    {
+      "t": 40.242,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.19
+    },
+    {
+      "t": 40.262,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.29
+    },
+    {
+      "t": 40.282,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.41
+    },
+    {
+      "t": 40.302,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.59
+    },
+    {
+      "t": 40.322,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 352.87
+    },
+    {
+      "t": 40.342,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 353.26
+    },
+    {
+      "t": 40.362,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 353.73
+    },
+    {
+      "t": 40.382,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 354.15
+    },
+    {
+      "t": 40.402,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 354.39
+    },
+    {
+      "t": 40.422,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 355.29
+    },
+    {
+      "t": 40.442,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 357.09
+    },
+    {
+      "t": 40.462,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 358.72
+    },
+    {
+      "t": 40.482,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 360.28
+    },
+    {
+      "t": 40.502,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 361.61
+    },
+    {
+      "t": 40.522,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 362.84
+    },
+    {
+      "t": 40.542,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 363.82
+    },
+    {
+      "t": 40.562,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 364.62
+    },
+    {
+      "t": 40.582,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.19
+    },
+    {
+      "t": 40.602,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.56
+    },
+    {
+      "t": 40.622,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.77
+    },
+    {
+      "t": 40.642,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.82
+    },
+    {
+      "t": 40.662,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.75
+    },
+    {
+      "t": 40.682,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.58
+    },
+    {
+      "t": 40.702,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.33
+    },
+    {
+      "t": 40.722,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.0
+    },
+    {
+      "t": 40.742,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 364.6
+    },
+    {
+      "t": 40.762,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 364.14
+    },
+    {
+      "t": 40.782,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 363.6
+    },
+    {
+      "t": 40.802,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 362.99
+    },
+    {
+      "t": 40.822,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 362.63
+    },
+    {
+      "t": 40.842,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 362.97
+    },
+    {
+      "t": 40.862,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 363.07
+    },
+    {
+      "t": 40.882,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 363.58
+    },
+    {
+      "t": 40.902,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 364.21
+    },
+    {
+      "t": 40.922,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 364.89
+    },
+    {
+      "t": 40.942,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.49
+    },
+    {
+      "t": 40.962,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 365.99
+    },
+    {
+      "t": 40.982,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 366.41
+    },
+    {
+      "t": 41.002,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 366.74
+    },
+    {
+      "t": 41.022,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 367.04
+    },
+    {
+      "t": 41.042,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 367.33
+    },
+    {
+      "t": 41.062,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 367.67
+    },
+    {
+      "t": 41.082,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 368.07
+    },
+    {
+      "t": 41.102,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 368.58
+    },
+    {
+      "t": 41.122,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 369.22
+    },
+    {
+      "t": 41.142,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 369.99
+    },
+    {
+      "t": 41.162,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 370.87
+    },
+    {
+      "t": 41.182,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 371.73
+    },
+    {
+      "t": 41.202,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 372.4
+    },
+    {
+      "t": 41.222,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 373.71
+    },
+    {
+      "t": 41.242,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 375.88
+    },
+    {
+      "t": 41.262,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 377.79
+    },
+    {
+      "t": 41.282,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 379.58
+    },
+    {
+      "t": 41.302,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 381.08
+    },
+    {
+      "t": 41.322,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 382.43
+    },
+    {
+      "t": 41.342,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 383.5
+    },
+    {
+      "t": 41.362,
+      "phase": "verify_placement",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 384.36
+    },
+    {
+      "t": 41.382,
+      "phase": "placement_unverified_by_camera",
+      "opposed": false,
+      "floor_touch": false,
+      "flange_to_palm_mm": 384.95
+    }
+  ],
+  "head_images": [
+    {
+      "t": 24.959,
+      "file": "checkpoint-door-triangle-depth-bi-head/24.959.jpg",
+      "raw_rgb_sha256": "95223028c46bce4a72df2366a676fc54fdcfedc0c987827b606debffd730eb11"
+    },
+    {
+      "t": 25.459,
+      "file": "checkpoint-door-triangle-depth-bi-head/25.459.jpg",
+      "raw_rgb_sha256": "6f5eb2dd894c98fe9014cd2af1e0d47b991b0f7a039126df3edb6345cd0c25ab"
+    },
+    {
+      "t": 26.019,
+      "file": "checkpoint-door-triangle-depth-bi-head/26.019.jpg",
+      "raw_rgb_sha256": "a4c47312489a6b9098179b2f2c2e84ea2edbaf096e528489d5c3939201442238"
+    },
+    {
+      "t": 26.579,
+      "file": "checkpoint-door-triangle-depth-bi-head/26.579.jpg",
+      "raw_rgb_sha256": "523c23ab5d527120a62f2053aa7782f86e536b245ea97f0e773c94c5a5f1d087"
+    },
+    {
+      "t": 27.139,
+      "file": "checkpoint-door-triangle-depth-bi-head/27.139.jpg",
+      "raw_rgb_sha256": "c13238d67f4d682c262a412610177b636a01f8419815ea7944077afb5ad58f0d"
+    },
+    {
+      "t": 27.699,
+      "file": "checkpoint-door-triangle-depth-bi-head/27.699.jpg",
+      "raw_rgb_sha256": "b9bde5805409186ceeaf81f4707b6ff50bf7aca861f2a86bac312576d56c1c06"
+    },
+    {
+      "t": 28.259,
+      "file": "checkpoint-door-triangle-depth-bi-head/28.259.jpg",
+      "raw_rgb_sha256": "8151450803d44a6f6ab083b948040b8d09bd08875ce795588db9d7d8643aff8e"
+    },
+    {
+      "t": 28.819,
+      "file": "checkpoint-door-triangle-depth-bi-head/28.819.jpg",
+      "raw_rgb_sha256": "ef313f484911b53354cfed0de3221dfcaf1310ff4c568ed09b0c465e8a6c5429"
+    },
+    {
+      "t": 29.379,
+      "file": "checkpoint-door-triangle-depth-bi-head/29.379.jpg",
+      "raw_rgb_sha256": "5d6393db1990520a474a15031cd5cdb7af7492f23f5d043fcc1888567fa36352"
+    },
+    {
+      "t": 29.939,
+      "file": "checkpoint-door-triangle-depth-bi-head/29.939.jpg",
+      "raw_rgb_sha256": "53d7d013eb4f59441d2279160b5ee94270e618e3f3dcfd5dab923f5bce597923"
+    },
+    {
+      "t": 30.499,
+      "file": "checkpoint-door-triangle-depth-bi-head/30.499.jpg",
+      "raw_rgb_sha256": "5bcdd1938f5bc11b85004ac79e82466fc3d7adc7049bdf02ac872bfb89656578"
+    },
+    {
+      "t": 31.058,
+      "file": "checkpoint-door-triangle-depth-bi-head/31.058.jpg",
+      "raw_rgb_sha256": "d4b1203854e2ed04e36395d3de775bcb422fccb306ff909ca404d054d2973818"
+    },
+    {
+      "t": 31.618,
+      "file": "checkpoint-door-triangle-depth-bi-head/31.618.jpg",
+      "raw_rgb_sha256": "b88d19c260b458c52174b40a85e65d5cff41a2693ae71c66ee5684f609b80d08"
+    },
+    {
+      "t": 32.158,
+      "file": "checkpoint-door-triangle-depth-bi-head/32.158.jpg",
+      "raw_rgb_sha256": "217793f23e2793eed0a3e1edf1430376fd2dcde2de8c8ce79f2f9037c31fe701"
+    },
+    {
+      "t": 32.639,
+      "file": "checkpoint-door-triangle-depth-bi-head/32.639.jpg",
+      "raw_rgb_sha256": "6e32216dfd90d904c3853dbd15ae915ee9ce286a7b8bd2d0b94dcd64f32489f5"
+    },
+    {
+      "t": 33.119,
+      "file": "checkpoint-door-triangle-depth-bi-head/33.119.jpg",
+      "raw_rgb_sha256": "aaea4e07a7b9bbe8cbef5c3f586a7f7a07c4e0ecada91090227be20fdd6c7c86"
+    },
+    {
+      "t": 33.599,
+      "file": "checkpoint-door-triangle-depth-bi-head/33.599.jpg",
+      "raw_rgb_sha256": "72bfb94b4974b2359749c3c0411057cbfd24156a08c5eaca843488feedb1b48b"
+    },
+    {
+      "t": 34.079,
+      "file": "checkpoint-door-triangle-depth-bi-head/34.079.jpg",
+      "raw_rgb_sha256": "b82152c68d411452ada78fa38075686ef675f7d34b846f4a88663aa5e6a6cfe7"
+    },
+    {
+      "t": 34.559,
+      "file": "checkpoint-door-triangle-depth-bi-head/34.559.jpg",
+      "raw_rgb_sha256": "46132a07cebb0922c78471bfda67bfb254d826e2db142da60bfc57aafc971e68"
+    },
+    {
+      "t": 35.04,
+      "file": "checkpoint-door-triangle-depth-bi-head/35.040.jpg",
+      "raw_rgb_sha256": "90c01cec10e8a1caf5f4d7ec4f2b6a29f64e5656d5c21e331336afed3bc4be7b"
+    },
+    {
+      "t": 35.52,
+      "file": "checkpoint-door-triangle-depth-bi-head/35.520.jpg",
+      "raw_rgb_sha256": "70e93ad606a885ff0e3c3d046d10609069893716e2d8d592d0f35efc2edacbc7"
+    },
+    {
+      "t": 36.0,
+      "file": "checkpoint-door-triangle-depth-bi-head/36.000.jpg",
+      "raw_rgb_sha256": "126e1cc2351732209b8eaf6ded6fc8bdb1483025a0318e9a052302288c16de8b"
+    },
+    {
+      "t": 36.48,
+      "file": "checkpoint-door-triangle-depth-bi-head/36.480.jpg",
+      "raw_rgb_sha256": "06cd8e47bbc95d0c620f099fd0bdb6caea57938b6444096d0fb8a079f5451330"
+    },
+    {
+      "t": 36.96,
+      "file": "checkpoint-door-triangle-depth-bi-head/36.960.jpg",
+      "raw_rgb_sha256": "391eaf89ed09a68da0c0d67e7631cc30af7de58af4beef500aae026ac6ff6eaf"
+    },
+    {
+      "t": 37.441,
+      "file": "checkpoint-door-triangle-depth-bi-head/37.441.jpg",
+      "raw_rgb_sha256": "a53d86bc7968a977b9828c52e9502378e26f811c021fdb68c4900439b765d890"
+    },
+    {
+      "t": 37.921,
+      "file": "checkpoint-door-triangle-depth-bi-head/37.921.jpg",
+      "raw_rgb_sha256": "718f50a2557ca1764dfed8136550a1d17bfda88de499713251f32cf55a637a50"
+    },
+    {
+      "t": 38.401,
+      "file": "checkpoint-door-triangle-depth-bi-head/38.401.jpg",
+      "raw_rgb_sha256": "44ba0363daba6d3618e25cc4b4dfa551f8a80e886904272264ef14440f0d8483"
+    },
+    {
+      "t": 38.881,
+      "file": "checkpoint-door-triangle-depth-bi-head/38.881.jpg",
+      "raw_rgb_sha256": "15055e651ad2cf32a48b2f60c6b0df532d55ae20d29df06dce9006051f159b02"
+    },
+    {
+      "t": 39.361,
+      "file": "checkpoint-door-triangle-depth-bi-head/39.361.jpg",
+      "raw_rgb_sha256": "d64f3e994479ee123ebff72f720494ba615138a9f8554b7ff34dc84846f8d474"
+    },
+    {
+      "t": 39.842,
+      "file": "checkpoint-door-triangle-depth-bi-head/39.842.jpg",
+      "raw_rgb_sha256": "e5c7b7d37288a6a2ceebcdadf34bcc2a64e933defe0f8449dacd07915773cc2e"
+    },
+    {
+      "t": 40.322,
+      "file": "checkpoint-door-triangle-depth-bi-head/40.322.jpg",
+      "raw_rgb_sha256": "8877cb63625a32f5bce6c847e9c40c85b52f326d0773a9e4101a12311a7bae86"
+    },
+    {
+      "t": 40.802,
+      "file": "checkpoint-door-triangle-depth-bi-head/40.802.jpg",
+      "raw_rgb_sha256": "d4ed8d4a80dec3cb8d189e20e6c3d1a9beb5b7cdecb030f71881c09333d77ff2"
+    },
+    {
+      "t": 41.282,
+      "file": "checkpoint-door-triangle-depth-bi-head/41.282.jpg",
+      "raw_rgb_sha256": "4456b8c96605436bd3823ffd9f4b3fe5c0617d44cbe4014552710117a377f32d"
+    }
+  ],
+  "events": [
+    {
+      "t": 25.039,
+      "event": "two_head_views_of_painted_flange",
+      "fit_residual_mm": 0.12,
+      "anchor_distance_mm": 34.5
+    },
+    {
+      "t": 25.039,
+      "phase": "orient_payload"
+    },
+    {
+      "t": 27.999,
+      "event": "measured_placement_orientation",
+      "error_deg": 4.22,
+      "measurement": "encoder propagation from last image",
+      "last_image_s": 25.039
+    },
+    {
+      "t": 27.999,
+      "phase": "preinsert"
+    },
+    {
+      "t": 29.659,
+      "phase": "insert"
+    },
+    {
+      "t": 33.319,
+      "phase": "lower"
+    },
+    {
+      "t": 34.319,
+      "phase": "open"
+    },
+    {
+      "t": 35.28,
+      "phase": "withdraw"
+    },
+    {
+      "t": 38.381,
+      "phase": "finished"
+    }
+  ],
+  "terminal": "placement_unverified_by_camera",
+  "status": "operator_required",
+  "elapsed_s": 16.563,
+  "last": {
+    "t": 41.382,
+    "phase": "placement_unverified_by_camera",
+    "opposed": false,
+    "floor_touch": false,
+    "flange_to_palm_mm": 384.95
+  }
+}

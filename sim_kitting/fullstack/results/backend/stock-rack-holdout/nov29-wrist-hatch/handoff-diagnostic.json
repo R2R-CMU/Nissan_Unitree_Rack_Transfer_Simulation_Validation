@@ -1,0 +1,894 @@
+{
+  "run": "stock-hatchhandoff-bd-4195496235-head-wrist-rgbd-s03",
+  "paired_control": "stock-hatchwrist-bc-4195496235-head-wrist-rgbd-s03",
+  "stop": "load_observation_missing",
+  "scores": [
+    {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 21.039,
+      "stop": "load_observation_missing",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 2074.35,
+      "angular_error_deg": 104.74,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.0784,
+      "unsupported_descent_m": 0.0545
+    }
+  ],
+  "simulation_seconds": 21.039,
+  "training": {
+    "human_video": 0,
+    "teleoperation": 0,
+    "simulation": 0
+  },
+  "hardware": {
+    "physics_device": "NVIDIA GeForce RTX 5090",
+    "inference_device": "Intel(R) Core(TM) i9-14900K",
+    "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+    "jetson_orin_benchmarked": false,
+    "policy_update_ms": {
+      "median": 1.73,
+      "p95": 19.931,
+      "samples": 1053
+    }
+  },
+  "optics": {
+    "source_withdrawal": [
+      [
+        11.4,
+        "start",
+        0.357
+      ],
+      [
+        12.2,
+        "wrist_slip_grip",
+        11.06
+      ],
+      [
+        14.3,
+        "cleared_lip",
+        0.337
+      ],
+      [
+        17.399,
+        "withdrawn",
+        0.267
+      ]
+    ],
+    "source_centered_faces": [
+      [
+        0.96,
+        "source_face"
+      ],
+      [
+        1.08,
+        "source_face"
+      ],
+      [
+        1.36,
+        "source_face"
+      ],
+      [
+        1.5,
+        "source_face"
+      ],
+      [
+        1.64,
+        "source_face"
+      ],
+      [
+        1.78,
+        "source_face"
+      ],
+      [
+        1.92,
+        "source_face"
+      ],
+      [
+        2.06,
+        "source_face"
+      ],
+      [
+        2.2,
+        "source_face"
+      ],
+      [
+        2.34,
+        "source_face"
+      ],
+      [
+        2.48,
+        "source_face"
+      ],
+      [
+        2.62,
+        "source_face"
+      ],
+      [
+        2.76,
+        "source_face"
+      ],
+      [
+        2.9,
+        "source_face"
+      ],
+      [
+        2.98,
+        "source_face"
+      ],
+      [
+        3.12,
+        "source_face"
+      ],
+      [
+        4.56,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.68,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.8,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.92,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.04,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.16,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.28,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.4,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.52,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.64,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.76,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.88,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.0,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.12,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.24,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.36,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.48,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.6,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.72,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.84,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.96,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.08,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.2,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.32,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.44,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.56,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.68,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.8,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.92,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.04,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.18,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.32,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.46,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.6,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.74,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.88,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        9.02,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        10.0,
+        "wrist_grasp_reference",
+        "close"
+      ],
+      [
+        10.0,
+        "wrist_load_offset_mm",
+        "close",
+        0.0
+      ],
+      [
+        10.14,
+        "wrist_load_offset_mm",
+        "close",
+        1.62
+      ],
+      [
+        10.28,
+        "wrist_load_offset_mm",
+        "close",
+        2.52
+      ],
+      [
+        10.42,
+        "wrist_load_offset_mm",
+        "lift",
+        2.77
+      ],
+      [
+        10.56,
+        "wrist_load_offset_mm",
+        "lift",
+        3.88
+      ],
+      [
+        10.7,
+        "wrist_load_offset_mm",
+        "lift",
+        4.6
+      ],
+      [
+        10.84,
+        "wrist_load_offset_mm",
+        "lift",
+        4.01
+      ],
+      [
+        10.98,
+        "wrist_load_offset_mm",
+        "lift",
+        4.36
+      ],
+      [
+        11.12,
+        "wrist_load_offset_mm",
+        "lift",
+        5.23
+      ],
+      [
+        11.26,
+        "wrist_load_offset_mm",
+        "lift",
+        4.85
+      ],
+      [
+        11.36,
+        "wrist_load_offset_mm",
+        "lift",
+        5.13
+      ],
+      [
+        11.5,
+        "wrist_load_offset_mm",
+        "extract",
+        4.62
+      ],
+      [
+        11.64,
+        "wrist_load_offset_mm",
+        "extract",
+        4.52
+      ],
+      [
+        11.78,
+        "wrist_load_offset_mm",
+        "extract",
+        6.46
+      ],
+      [
+        11.92,
+        "wrist_load_offset_mm",
+        "extract",
+        6.81
+      ],
+      [
+        12.06,
+        "wrist_load_offset_mm",
+        "extract",
+        6.44
+      ],
+      [
+        12.2,
+        "wrist_load_offset_mm",
+        "extract",
+        11.06
+      ],
+      [
+        12.34,
+        "wrist_load_offset_mm",
+        "extract",
+        38.56
+      ],
+      [
+        14.86,
+        "wrist_load_offset_mm",
+        "extract",
+        54.86
+      ],
+      [
+        17.419,
+        "bounded_handoff",
+        "inspect_load",
+        1.383
+      ],
+      [
+        17.839,
+        "bounded_handoff",
+        "inspect_load",
+        1.44
+      ],
+      [
+        18.259,
+        "bounded_handoff",
+        "inspect_load",
+        0.659
+      ],
+      [
+        18.679,
+        "bounded_handoff",
+        "inspect_load",
+        0.475
+      ],
+      [
+        19.099,
+        "bounded_handoff",
+        "inspect_load",
+        0.181
+      ],
+      [
+        19.519,
+        "bounded_handoff",
+        "inspect_load",
+        0.05
+      ],
+      [
+        19.939,
+        "bounded_handoff",
+        "inspect_load",
+        0.08
+      ],
+      [
+        20.359,
+        "bounded_handoff",
+        "inspect_load",
+        0.071
+      ],
+      [
+        20.779,
+        "bounded_handoff",
+        "inspect_load",
+        0.181
+      ]
+    ],
+    "original_d03_receiver": true,
+    "top_receiver_recess": false,
+    "top_look_fixes": [],
+    "profile": "head-wrist-rgbd",
+    "camera_captures": {
+      "head": 173,
+      "wrist": 159
+    },
+    "hatch_flange_clearance": false,
+    "experimental_inspection": true,
+    "physical_serial_labels": true,
+    "part_fixes": {
+      "head_part": 1,
+      "head_printed serial": 1
+    },
+    "head_tag_fixes": 159,
+    "last_tag_ids": [
+      109,
+      108,
+      110,
+      307,
+      312,
+      470,
+      460,
+      465
+    ],
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 2.98,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.44,
+        "phase": "enter"
+      },
+      {
+        "t": 7.44,
+        "phase": "reach"
+      },
+      {
+        "t": 9.1,
+        "phase": "close"
+      },
+      {
+        "t": 10.36,
+        "phase": "lift"
+      },
+      {
+        "t": 11.38,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.38,
+        "phase": "extract"
+      },
+      {
+        "t": 17.399,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 21.039,
+        "event": "load_observation_missing",
+        "observation_wait_s": 0.82,
+        "distinct_exposures": 21
+      }
+    ],
+    "gait": "sonic-aisle",
+    "sonic_tracker_calls": 0,
+    "proprioception": [
+      "joint encoder position and velocity",
+      "pelvis gyroscope",
+      "pelvis accelerometer"
+    ],
+    "motor_effort": "calibrated robot-only model plus encoder PD",
+    "robot_fk_bodies": 45,
+    "physical_bodies": 68
+  },
+  "replay": {
+    "passed": true,
+    "ticks": 1053,
+    "checked_exposures": 332,
+    "max_command_delta": 0.0,
+    "terminal_phase": "load_observation_missing",
+    "seconds": 21.03920555114746,
+    "robot_bus_sha256": "40f882aa15a617ad6fa35b6a50710274c415de253289cec607354aa5c31a6ed3",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "speed_comparison": {
+    "control": {
+      "time_s": 15.759587287902832,
+      "motor": "right_wrist_roll_joint",
+      "largest_command_change_rad": 2.2297558650453695,
+      "window_s": [
+        15.739588737487793,
+        15.879578590393066
+      ]
+    },
+    "candidate": null
+  },
+  "first_changed_command": {
+    "t": 17.41946792602539,
+    "phase": "inspect_load",
+    "motor": "right_shoulder_yaw_joint",
+    "delta": 1.3809703749595823
+  },
+  "changed_ticks": 182,
+  "contacts": {
+    "intervals": {
+      "source_cart": [
+        [
+          0.02,
+          8.74
+        ],
+        [
+          8.78,
+          9.32
+        ],
+        [
+          9.38,
+          9.6
+        ],
+        [
+          9.68,
+          10.3
+        ],
+        [
+          11.58,
+          11.66
+        ],
+        [
+          12.06,
+          12.06
+        ],
+        [
+          12.1,
+          13.1
+        ],
+        [
+          13.26,
+          13.38
+        ],
+        [
+          13.56,
+          14.84
+        ],
+        [
+          14.98,
+          21.039
+        ]
+      ],
+      "source_cell03_shelf": [
+        [
+          0.02,
+          8.74
+        ],
+        [
+          8.78,
+          9.32
+        ],
+        [
+          9.38,
+          9.6
+        ],
+        [
+          9.68,
+          10.3
+        ],
+        [
+          13.56,
+          14.84
+        ],
+        [
+          14.98,
+          21.039
+        ]
+      ],
+      "middle": [
+        [
+          8.38,
+          8.46
+        ],
+        [
+          8.6,
+          8.78
+        ],
+        [
+          8.82,
+          8.82
+        ],
+        [
+          8.92,
+          8.92
+        ],
+        [
+          8.98,
+          9.3
+        ],
+        [
+          9.36,
+          9.36
+        ],
+        [
+          9.4,
+          9.4
+        ],
+        [
+          9.5,
+          12.12
+        ],
+        [
+          14.84,
+          14.86
+        ]
+      ],
+      "right_hand": [
+        [
+          8.38,
+          8.46
+        ],
+        [
+          8.6,
+          8.78
+        ],
+        [
+          8.82,
+          8.82
+        ],
+        [
+          8.92,
+          8.92
+        ],
+        [
+          8.98,
+          9.3
+        ],
+        [
+          9.36,
+          9.36
+        ],
+        [
+          9.4,
+          13.36
+        ],
+        [
+          13.46,
+          13.46
+        ],
+        [
+          14.84,
+          14.86
+        ]
+      ],
+      "thumb": [
+        [
+          9.42,
+          13.36
+        ],
+        [
+          13.46,
+          13.46
+        ]
+      ],
+      "opposed_fingers": [
+        [
+          9.5,
+          12.18
+        ],
+        [
+          12.44,
+          12.52
+        ],
+        [
+          12.58,
+          12.6
+        ],
+        [
+          12.64,
+          13.36
+        ]
+      ],
+      "index": [
+        [
+          9.54,
+          12.18
+        ],
+        [
+          12.44,
+          12.52
+        ],
+        [
+          12.58,
+          12.6
+        ],
+        [
+          12.64,
+          13.36
+        ]
+      ],
+      "source_cell03_divider-1": [
+        [
+          11.58,
+          11.66
+        ],
+        [
+          12.06,
+          12.06
+        ],
+        [
+          12.1,
+          13.1
+        ],
+        [
+          13.26,
+          13.38
+        ]
+      ]
+    },
+    "phase_contact_sample_counts": {
+      "localize": {
+        "source_cart": 15,
+        "source_cell03_shelf": 15
+      },
+      "walk_to_source": {
+        "source_cart": 133,
+        "source_cell03_shelf": 133
+      },
+      "reach_pre": {
+        "source_cart": 73,
+        "source_cell03_shelf": 73
+      },
+      "enter": {
+        "source_cart": 150,
+        "source_cell03_shelf": 150
+      },
+      "reach": {
+        "source_cart": 82,
+        "source_cell03_shelf": 82,
+        "middle": 23,
+        "right_hand": 23
+      },
+      "close": {
+        "middle": 56,
+        "right_hand": 60,
+        "source_cart": 56,
+        "source_cell03_shelf": 56,
+        "thumb": 47,
+        "opposed_fingers": 43,
+        "index": 41
+      },
+      "lift": {
+        "thumb": 51,
+        "opposed_fingers": 51,
+        "middle": 51,
+        "right_hand": 51,
+        "index": 51
+      },
+      "extract": {
+        "thumb": 101,
+        "opposed_fingers": 85,
+        "middle": 40,
+        "right_hand": 103,
+        "index": 85,
+        "source_cart": 250,
+        "source_cell03_divider-1": 64,
+        "source_cell03_shelf": 186
+      },
+      "inspect_load": {
+        "source_cart": 182,
+        "source_cell03_shelf": 182
+      },
+      "load_observation_missing": {
+        "source_cart": 1,
+        "source_cell03_shelf": 1
+      }
+    }
+  }
+}

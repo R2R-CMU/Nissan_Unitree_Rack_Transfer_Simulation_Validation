@@ -1,0 +1,26 @@
+--- stock/physics.py
++++ candidate/physics.py
+@@ -430,6 +430,9 @@
+             self.cmd=np.clip(self.cmd+self.velocity_integral,[-.30,-.32,-.32],[.30,.32,.32])
+         if d.time<.75: self.cmd[:]=0
+         if hasattr(self,'flange_servo'):self.flange_servo.update(self)
++        approach_height = .048
++        if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5:
++            approach_height = .015
+         if phase=='walk_to_source':
+             hand=self._carried_pose()
+             if docked and self.stage_age>2:
+@@ -448,11 +451,11 @@
+                 self.status='aisle_ready'
+                 self._goto('aisle_ready')
+         elif phase=='reach_pre':
+-            hand=self._move_hand(self.pick+[-.215,0,.048],1.15)
++            hand=self._move_hand(self.pick+[-.215,0,approach_height],1.15)
+             if self.stage_age>1.45 or self._arm_arrived_early(hand,1.15): self._goto('enter')
+         elif phase=='enter':
+             travel=np.clip(self.pose_estimate[0]+.20,0,.215)
+-            hand=self.pick+[-.215+travel,0,.048]
++            hand=self.pick+[-.215+travel,0,approach_height]
+             if self.stage_age>3 and travel>.175: self._goto('reach')
+         elif phase=='reach':
+             hand=self._move_hand(self.pick,1.2)

@@ -1,0 +1,9 @@
+{
+  "baseline": "stock-tags94-ba",
+  "candidate": "stock-hatch-approach-bh",
+  "seeds": [4196986951, 3420235617],
+  "parent": "../nov29-persistent-orders/protocol.json",
+  "basis": "During source entry for the second part in the first tagged shipment, offline physics found right wrist housing contact with the shelf above S09 in 756 of 1095 sampled approach frames counting all robot contacts (741 frames specifically for wrist-yaw to the overhead shelf). The recorded order waited through its 120 s timeout.",
+  "change": "When approaching upper hatch trim in a source pocket with a shelf above it, lower the right-hand approach waypoint from 48 mm above the estimated pickup location to 15 mm above it. Change only reach_pre and enter. Retain the original final grasp, feet, fingers, controller, rack, sensors and failure thresholds.",
+  "endpoints": "Compare each tagged full-shipment candidate with its matched baseline. Check whether the first B-pillar remains seated, whether the second part clears source entry, the fraction of entry frames with wrist and rack contact, and how the whole shipment ends. Use the same scorer, exact sensor replay, camera verification and true inventory persistence. The first seed motivated the change. The second seed was fixed before either second-start outcome was read."
+}

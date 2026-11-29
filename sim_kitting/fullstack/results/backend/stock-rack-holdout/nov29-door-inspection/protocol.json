@@ -1,0 +1,14 @@
+{
+  "candidate": "door-head-inspect-bf",
+  "control": "stock-tags94-ba",
+  "profile": "head-rgbd",
+  "cases": [
+    {"source": 4, "destination": 5, "seed": 2528961609},
+    {"source": 7, "destination": 7, "seed": 2338871477}
+  ],
+  "selection": "Chosen because the stopping phase in the published reference was load_observation_missing upon arrival at the receiver. The original randomized start and 94-marker stock fixture are fixed. These are failure-selected diagnostic pairs.",
+  "intervention": "Once per order, only for a back-door trim with a closed hand reporting opposing finger undertravel and no visual fix at the destination, re-present the closed hand toward the calibrated head camera, then turn the wrist by up to 16 degrees. Require a new head image of the part near the hand before proceeding. Bound the movement and stop within three seconds if sight is not recovered.",
+  "primary": "Physically supported, released, correctly placed orders without operator intervention.",
+  "secondary": "Recovery actually invoked, new head fix, physical opposed hand contacts, first floor contact, reaching insertion, final pose error, elapsed simulated time and operator intervention.",
+  "exclusions": "No wrist camera, simulator object pose, part IDs read from physics, contact sensing, fixtures, adjusted starting positions or learned policy changes. Geometric and contact scoring is offline."
+}

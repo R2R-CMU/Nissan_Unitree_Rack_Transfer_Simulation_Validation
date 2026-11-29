@@ -1,0 +1,51 @@
+    def _begin_door_inspection(self):
+        self.door_inspected = True
+        self._goto('inspect_carried_door')
+        eye = self.data.cam('g1_head_rgb')
+        palm = self.data.site('grasp_center')
+        pelvis = self.data.body('pelvis')
+        base_rotation = pelvis.xmat.reshape(3, 3)
+        camera_rotation = eye.xmat.reshape(3, 3)
+        sensor_hand = camera_rotation.T @ (palm.xpos - eye.xpos)
+        # Hold depth and move the hand toward the middle of the calibrated image.
+        # Right of center leaves room for the long end of the trim.
+        center = np.array([-.12 * sensor_hand[2], -.02 * sensor_hand[2], sensor_hand[2]])
+        change = base_rotation.T @ camera_rotation @ (center - sensor_hand)
+        change = np.clip(change, [-.015, -.115, -.065], [.065, .115, .065])
+        self.door_goal_body = base_rotation.T @ (palm.xpos - pelvis.xpos) + change
+        self.door_wrist_body = base_rotation.T @ palm.xmat.reshape(3, 3)
+        self.events.append(dict(t=round(self.clock, 3), event='present_trim_to_head',
+                                hand_shift_m=change.round(4).tolist()))
+
+    def _inspect_carried_door(self):
+        self.cmd = self.nav.command('target', self.target_slot, goal_offset_x=-.295)
+        if self.nav.lost:
+            self._goto('hold_for_localization')
+            self._leg(np.zeros(3))
+            return
+        self._read_navigation_pose()
+        self._leg(self.cmd)
+        pelvis = self.data.body('pelvis')
+        base_rotation = pelvis.xmat.reshape(3, 3)
+        local_goal = self._in_map(pelvis.xpos + base_rotation @ self.door_goal_body)
+        self.target_hand = self._move_hand(local_goal, 1.2)
+        # After centering, turn the part slightly to uncover a different face.
+        tilt = np.deg2rad(16.) * smooth(np.clip((self.stage_age - 1.20) / 1.10, 0., 1.))
+        c, s = np.cos(tilt), np.sin(tilt)
+        turn = np.array([[1., 0., 0.], [0., c, -s], [0., s, c]])
+        wrist = base_rotation @ self.door_wrist_body @ turn
+        self.targetq[self.arm_a] = self._ik(self._in_native(self.target_hand), wrist,
+                                             self.targetq[self.arm_a])
+        self.targetq[self.fing_a] = self.hand_shut
+        if 'head' in self.camera_frames and self._bilateral():
+            pose = self._inspect_held()
+            if pose is not None and np.linalg.norm(pose[0] - self.data.site_xpos[self.tool_id]) < .105:
+                self.events.append(dict(t=round(self.clock, 3), event='recovered_trim_at_destination',
+                                        head_image_s=self.camera_frames['head'].timestamp))
+                self._placement_from_observation(pose)
+                self.turn_attempts = 0
+                self._goto('orient_payload')
+                return
+        if self.stage_age >= 3.0:
+            self._fail('carried_door_unseen_after_inspection')
+

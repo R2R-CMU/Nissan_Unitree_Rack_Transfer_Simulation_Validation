@@ -1,0 +1,110 @@
+{
+  "stock-pilot-am": {
+    "settings": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "range": [
+      184,
+      192
+    ],
+    "wrapper": [
+      "    def update(self,sample,frames):",
+      "        p=self.p",
+      "        if p.phase!='verify_placement':",
+      "            # The existing pick/drive program consumes RGB. Read registered depth",
+      "            # from this same camera only when inspecting the released hatch.",
+      "            from dataclasses import replace",
+      "            frames={name:replace(frame,depth=None) if name=='head' and frame.depth is not None else frame",
+      "                    for name,frame in frames.items()}",
+      "        out=self.original_update(sample,frames)"
+    ],
+    "top_empty_sha256": "1ba3040ed2dcd1773368249e946db7864ed56c274a39b455be2c8c5f55061988",
+    "recovery_sha256": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b"
+  },
+  "stock-tags94-ba": {
+    "settings": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "range": [
+      184,
+      192
+    ],
+    "wrapper": [
+      "    def update(self,sample,frames):",
+      "        p=self.p",
+      "        if p.phase!='verify_placement':",
+      "            # The existing pick/drive program consumes RGB. Read registered depth",
+      "            # from this same camera only when inspecting the released hatch.",
+      "            from dataclasses import replace",
+      "            frames={name:replace(frame,depth=None) if name=='head' and frame.depth is not None else frame",
+      "                    for name,frame in frames.items()}",
+      "        out=self.original_update(sample,frames)"
+    ],
+    "top_empty_sha256": "21f245d0e595026a5beb99879fecc6c6872fc1628843274fea0e054bc0ac4eed",
+    "recovery_sha256": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b"
+  },
+  "stock-noparttag-bb": {
+    "settings": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "range": [
+      184,
+      192
+    ],
+    "wrapper": [
+      "    def update(self,sample,frames):",
+      "        p=self.p",
+      "        if p.phase!='verify_placement':",
+      "            # The existing pick/drive program consumes RGB. Read registered depth",
+      "            # from this same camera only when inspecting the released hatch.",
+      "            from dataclasses import replace",
+      "            frames={name:replace(frame,depth=None) if name=='head' and frame.depth is not None else frame",
+      "                    for name,frame in frames.items()}",
+      "        out=self.original_update(sample,frames)"
+    ],
+    "top_empty_sha256": "21f245d0e595026a5beb99879fecc6c6872fc1628843274fea0e054bc0ac4eed",
+    "recovery_sha256": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b"
+  },
+  "door-triangle-depth-bi": {
+    "settings": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "range": [
+      184,
+      196
+    ],
+    "wrapper": [
+      "    def update(self,sample,frames):",
+      "        p=self.p",
+      "        # The stock task uses RGB except when it verifies a released part.",
+      "        # Preserve the current registered head RGB-D exposure for the separate",
+      "        # carried-flange measurement. Stale frames and other cameras cannot enter it.",
+      "        p.door_sync_frame = frames.get('head') if p.phase == 'carry' else None",
+      "        if p.phase!='verify_placement':",
+      "            # The existing pick/drive program consumes RGB. Read registered depth",
+      "            # from this same camera only when inspecting the released hatch.",
+      "            from dataclasses import replace",
+      "            frames={name:replace(frame,depth=None) if name=='head' and frame.depth is not None else frame",
+      "                    for name,frame in frames.items()}",
+      "        out=self.original_update(sample,frames)"
+    ],
+    "top_empty_sha256": "cc8601939b60dcaa3bbc43c7e2cb5c14ea774f85d6aab91d2c654b7aac8eabc6",
+    "recovery_sha256": "a46bff7fbaa3c3f78d17e6ffe10499dd0252674818f252095138e407b0a03a85"
+  }
+}

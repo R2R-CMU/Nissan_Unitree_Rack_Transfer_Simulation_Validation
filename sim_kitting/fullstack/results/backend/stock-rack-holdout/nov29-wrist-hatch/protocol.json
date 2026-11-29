@@ -1,0 +1,17 @@
+{
+  "control": "stock-tags94-ba",
+  "candidate": "stock-hatchwrist-bc",
+  "control_tree": "onboard-frozen-stock-tags94-ba",
+  "candidate_tree": "onboard-frozen-stock-hatchwrist-bc",
+  "profile": "head-wrist-rgbd",
+  "source": 3,
+  "seeds": [
+    4195496235,
+    4103520263
+  ],
+  "fresh_seed_rule": "Nissan G1, 94-label wrist fallback, held-out S03 fixed before candidate execution, November 29",
+  "selection": "Previously failed full-source S03 work order used for diagnosis plus one independently predeclared fresh start from SHA256, first four bytes big-endian. Both controllers, both head and wrist RGB-D sensors, same mounted G1, 94-tag original system geometry, identical paired seeded starting poses. No retries or extra runs within each arm.",
+  "treatment": "Use wrist images if the head cannot see the requested hatch or rack. Fit retained serial geometry from calibrated registered depth, aim the pregrasp at the measured pickup boss, bound withdrawal by visible rack pose, and slow/stiffen the grip if the load slips relative to the wrist. Check all failures and score only physical results.",
+  "outcomes": "Full-source unaided placement, drop, intervention, successful cycle time, training counts, compute; record optical fixes, lift, finger/part contact and source/placement failure mode. Verify motor replay, all camera recordings, matched control and candidate geometry. No production changes.",
+  "slot": 0
+}

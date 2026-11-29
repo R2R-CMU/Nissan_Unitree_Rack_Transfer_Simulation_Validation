@@ -1,0 +1,12 @@
+{
+  "question": "How far does the G1 get through a real 15-part order when parts and robot stay in the same simulated world between transfers?",
+  "seeds": [4196986951, 3420235617],
+  "seed_rule": "First four bytes of SHA-256 of 'Reel to Real stock shipment November 29 2026 draw N' in UTF-8, big endian, N=1 then N=2. Both shipment seeds fixed before simulation.",
+  "layouts": {"94": "stock-tags94-ba", "49": "stock-noparttag-bb"},
+  "order_of_layouts": [[94,49],[49,94]],
+  "source_order": [8,9,7,5,6,4,11,12,10,2,3,1,14,15,13],
+  "destinations": [8,9,7,6,10,5,11,12,13,2,3,1,14,15,4],
+  "inputs": "One G1 head RGB-D camera, joint encoders and IMU. Both layouts retain the same 49 fixed AprilTag 36h11 landmarks and painted features. The 94-tag layout adds 45 printed part tags.",
+  "run_rule": "Use the unchanged factory shipment sequence. Carry inventory, physical and controller state into each next transfer. Stop where the controller stops. No operator rescue, skipped cases or artificial restart.",
+  "endpoints": "Report completed whole orders, how many parts were actually attempted, unaided placements, drops, interventions and unattempted parts. Compare transfer time only for matched successful placements. Record elapsed failure time and the physical end state of earlier placements."
+}

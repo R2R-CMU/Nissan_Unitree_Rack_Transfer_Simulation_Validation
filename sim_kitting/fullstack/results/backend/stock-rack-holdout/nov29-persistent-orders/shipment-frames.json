@@ -1,0 +1,139 @@
+{
+  "run": "stock-tags94-ba-4196986951-head-rgbd-shipment",
+  "trajectory_sha256": "f49381862fa7102b1e0f04a2eca63b34af51bbfe6784700f31cf8536309b35ed",
+  "scene_sha256": "06f8f423ba27a1d6210c80149b68d0c02bc4365931f91859abc8d280f7248bea",
+  "first_work_order_score": {
+    "source": 8,
+    "destination": 8,
+    "family": "lh_upper_b_pillar",
+    "accepted": true,
+    "drop": false,
+    "stop": "placed",
+    "cycle_seconds": 34.84,
+    "position_error_mm": 3.57,
+    "angular_error_deg": 4.06,
+    "in_assigned_pocket": true,
+    "physically_released": true
+  },
+  "second_work_order_score": {
+    "source": 9,
+    "destination": 9,
+    "family": "upper_hatch_finisher",
+    "accepted": false,
+    "drop": false,
+    "stop": "sensor_execution_timeout",
+    "cycle_seconds": 120.02,
+    "position_error_mm": 1927.51,
+    "angular_error_deg": 90.63,
+    "in_assigned_pocket": false,
+    "physically_released": true
+  },
+  "first_controller_confirmation_s": 34.83955764770508,
+  "full_score_file": "onboard-score.json",
+  "physical_contacts_source": "second-contacts.json",
+  "rows": [
+    {
+      "video_time_s": 35.2,
+      "frame_index_zero_based_25_fps": 880,
+      "physical_trace_index": 1760,
+      "physical_trace_time_s": 35.199703216552734,
+      "phase": "return_to_aisle",
+      "phase_order_zero_based": 0,
+      "recorded_sensor_exposure": {
+        "camera": "head",
+        "t": 35.199703,
+        "name": "g1_head_rgb",
+        "fovy": 42.0,
+        "rgb": "head-00262.png",
+        "depth": "head-00262-depth.npy.npz",
+        "rgb_sha256": "dc7e1bbaa4e173c3b7d0d6c81ddedd7bba5d7294e8a2e131c5a037d959f76eb6",
+        "depth_sha256": "0c622df91140b9bbc0eaaf668b8e3e3dc227935ff821acd6c48e826f0434f1ac"
+      },
+      "panels": [
+        {
+          "view": "policy-head",
+          "role": "controller head RGB exposure",
+          "file": "policy-head.mp4",
+          "sha256": "388ea8080c28284d4cd2f6233dea7ede84c752f1498b7a852e00da00fbe17f10",
+          "decoded_png": "policy-head-35.2.png",
+          "decoded_png_sha256": "bb7d88548aa371d95d52697f56ffd31887b48d1b1e468ddefc636fd61223c104",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=policy-head",
+          "mean_absolute_channel_error_vs_original_0_to_255": 1.5853501157407408
+        },
+        {
+          "view": "grip",
+          "role": "Blender observer, never supplied to controller",
+          "file": "recordings-final/film-grip.mp4",
+          "sha256": "a2189a36a80045b37bce1474d9b7f23dbc1d1e34b6e6145be14c8a594ee67976",
+          "decoded_png": "grip-35.2.png",
+          "decoded_png_sha256": "f54b60646fde403eb57ec32eb00ceee0187126d294873ffb9b437739ce7034cf",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=grip"
+        },
+        {
+          "view": "destination",
+          "role": "Blender observer, never supplied to controller",
+          "file": "recordings-final/film-destination.mp4",
+          "sha256": "8caeab68a8158b330b83b04bad2f816d9aa70d1670e143806948dbc32a0766af",
+          "decoded_png": "destination-35.2.png",
+          "decoded_png_sha256": "4fafa7be269f99757136d0bdf3dc43d7738fe83964b44deed9fbeed6b5cfcc5a",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=destination"
+        }
+      ]
+    },
+    {
+      "video_time_s": 65,
+      "frame_index_zero_based_25_fps": 1625,
+      "physical_trace_index": 3249,
+      "physical_trace_time_s": 64.99079895019531,
+      "phase": "enter",
+      "phase_order_zero_based": 1,
+      "recorded_sensor_exposure": {
+        "camera": "head",
+        "t": 64.910843,
+        "name": "g1_head_rgb",
+        "fovy": 42.0,
+        "rgb": "head-00509.png",
+        "depth": "head-00509-depth.npy.npz",
+        "rgb_sha256": "0f221086a894c25962780e4636685cdf0c34d604e1396803f31a7afdba16d722",
+        "depth_sha256": "2a32ca2d36f8eca79e52dce156823e57dcc67f6af4c5bf9448243a8eeab8b82f"
+      },
+      "panels": [
+        {
+          "view": "policy-head",
+          "role": "controller head RGB exposure",
+          "file": "policy-head.mp4",
+          "sha256": "388ea8080c28284d4cd2f6233dea7ede84c752f1498b7a852e00da00fbe17f10",
+          "decoded_png": "policy-head-65.png",
+          "decoded_png_sha256": "fb224a6397056c13888a9dfa2568f65439d6afa00d3f76ed33f24dddc246de01",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=policy-head",
+          "mean_absolute_channel_error_vs_original_0_to_255": 1.3128660300925925
+        },
+        {
+          "view": "grip",
+          "role": "Blender observer, never supplied to controller",
+          "file": "recordings-final/film-grip.mp4",
+          "sha256": "a2189a36a80045b37bce1474d9b7f23dbc1d1e34b6e6145be14c8a594ee67976",
+          "decoded_png": "grip-65.png",
+          "decoded_png_sha256": "db805bbe02d4ea66c1ad5cba36024616ffd5a407a3e9bf82ecb3454c7e91c82e",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=grip"
+        },
+        {
+          "view": "source",
+          "role": "Blender observer, never supplied to controller",
+          "file": "recordings-final/film-source.mp4",
+          "sha256": "22ab3725c6c4e0c70f1acd77570ae5cc4f03efdb215fc3245ae5ad66b5e43bd1",
+          "decoded_png": "source-65.png",
+          "decoded_png_sha256": "9d2be1c512982ff42d51a8a0c106d11ea3986ff6d3fc2f35c72357b807022912",
+          "station_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-4196986951-head-rgbd-shipment&camera=source"
+        }
+      ]
+    }
+  ],
+  "image_processing": "Frames decoded by zero-based video frame index. Only isotropic scaling and neutral letterboxing were applied to the picture. Recorded Blender observer frames contain their original footer.",
+  "jpeg_sha256": "3305322cca0b2578cdb5aa538c89c122b7afdf5404a699dde433f26daba5441b",
+  "panel_order_left_to_right": [
+    "G1 head RGB camera (controller input)",
+    "hand close-up (observer)",
+    "rack overview (observer)"
+  ]
+}

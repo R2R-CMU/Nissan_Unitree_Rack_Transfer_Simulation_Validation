@@ -1,0 +1,35 @@
+{
+  "run": "stock-hatch-approach-bh-4196986951-head-rgbd-shipment",
+  "sampling": "Every fifth motor tick during enter on the second order",
+  "frames": 1097,
+  "contact_frames": 484,
+  "wrist_to_overhead_shelf_by_dominant_normal_axis": {
+    "front/back": 101
+  },
+  "contacts": [
+    {
+      "robot_link": "right_hand_middle_1_link",
+      "foreign_geom": "source_cell09_shelf",
+      "frames": 465
+    },
+    {
+      "robot_link": "right_wrist_pitch_link",
+      "foreign_geom": "source_cell04_shelf",
+      "frames": 101
+    },
+    {
+      "robot_link": "right_hand_index_1_link",
+      "foreign_geom": "source_cell09_shelf",
+      "frames": 44
+    },
+    {
+      "robot_link": "right_hand_index_1_link",
+      "foreign_geom": "source_cell09_divider-1",
+      "frames": 2
+    }
+  ],
+  "start_s": 47.044490814208984,
+  "end_s": 156.60044860839844,
+  "root_x_first": -0.2285664677619934,
+  "root_x_last": -0.06974485516548157
+}

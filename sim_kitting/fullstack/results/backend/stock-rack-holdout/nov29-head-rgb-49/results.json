@@ -1,0 +1,636 @@
+{
+  "planned": 4,
+  "scored_pairs": 4,
+  "pairs": [
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 4219627971,
+      "family": "lh_upper_b_pillar",
+      "rgbd": {
+        "run": "stock-noparttag-bb-4219627971-head-rgbd-s08",
+        "profile": "head-rgbd",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "released_part_seen_in_requested_pocket",
+        "elapsed_s": 39.461,
+        "cycle_s": 39.461,
+        "active_wall_s": 52.278,
+        "real_time_factor": 0.755,
+        "physics_wall_s": 42.814,
+        "policy_wall_s": 5.846,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.217,
+            "p95": 8.382,
+            "samples": 1974
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 25,
+          "head_coloured marks": 25
+        },
+        "head_rgb_frames": 299,
+        "head_depth_frames": 299,
+        "head_depth_files": 299,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 1974,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "4a734c781294c4625c7c9e5b23ee101e8c15ba8e0a64d4d2ee139e3ad775ea40",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 17.16,
+        "recorded_pose_deg": 1.49,
+        "physically_released": true,
+        "in_assigned_pocket": true,
+        "from_zero_to_s": [
+          0.0,
+          39.4614
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.74,
+          "enter": 5.2,
+          "reach": 8.2,
+          "close": 9.86,
+          "lift": 11.12,
+          "extract": 12.14,
+          "inspect_load": 15.46,
+          "carry": 15.48,
+          "orient_payload": 26.099,
+          "preinsert": 29.059,
+          "insert": 30.719,
+          "lower": 34.379,
+          "open": 35.38,
+          "withdraw": 36.34,
+          "verify_placement": 39.441,
+          "finished": 39.461
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-4219627971-head-rgbd-s08&camera=policy-head"
+      },
+      "rgb": {
+        "run": "stock-noparttag-bb-4219627971-head-rgb-s08",
+        "profile": "head-rgb",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "released_part_seen_in_requested_pocket",
+        "elapsed_s": 34.86,
+        "cycle_s": 34.86,
+        "active_wall_s": 43.6,
+        "real_time_factor": 0.8,
+        "physics_wall_s": 36.366,
+        "policy_wall_s": 5.453,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.071,
+            "p95": 8.767,
+            "samples": 1744
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 27,
+          "head_coloured marks": 27
+        },
+        "head_rgb_frames": 260,
+        "head_depth_frames": 0,
+        "head_depth_files": 0,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 1744,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "430959509b1f333c8ed784bec4c052b1521c10580182854d0604ef4407492ae7",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 18.02,
+        "recorded_pose_deg": 3.5,
+        "physically_released": true,
+        "in_assigned_pocket": true,
+        "from_zero_to_s": [
+          0.0,
+          34.8596
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.74,
+          "enter": 5.2,
+          "reach": 8.2,
+          "close": 9.86,
+          "lift": 11.12,
+          "extract": 12.14,
+          "inspect_load": 15.46,
+          "carry": 15.48,
+          "orient_payload": 21.479,
+          "preinsert": 24.439,
+          "insert": 26.099,
+          "lower": 29.759,
+          "open": 30.778,
+          "withdraw": 31.738,
+          "verify_placement": 34.84,
+          "finished": 34.86
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-4219627971-head-rgb-s08&camera=policy-head"
+      },
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "printed_fixed_tags": 49,
+      "printed_part_tags": 0,
+      "initial_state_sha256": "df0bdd1666c00f40ef1accfe709b7c8f5d6c9d116e771ad13161c0d0673f4030",
+      "frozen_code_signature_sha256": "da1f55f0d4ccbe60d80491be6432adbea1d9864b41daae2214fa06a9e525f243"
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 589420883,
+      "family": "lh_upper_b_pillar",
+      "rgbd": {
+        "run": "stock-noparttag-bb-589420883-head-rgbd-s08",
+        "profile": "head-rgbd",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "released_part_seen_in_requested_pocket",
+        "elapsed_s": 40.122,
+        "cycle_s": 40.122,
+        "active_wall_s": 68.234,
+        "real_time_factor": 0.588,
+        "physics_wall_s": 55.712,
+        "policy_wall_s": 6.503,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.457,
+            "p95": 8.799,
+            "samples": 2007
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 26,
+          "head_coloured marks": 26
+        },
+        "head_rgb_frames": 401,
+        "head_depth_frames": 401,
+        "head_depth_files": 401,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 2007,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "b146a5b97c72e1aca98ad5d668a094de52901c03d6634c9ebb19dc29d29f7fad",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 16.78,
+        "recorded_pose_deg": 1.64,
+        "physically_released": true,
+        "in_assigned_pocket": true,
+        "from_zero_to_s": [
+          0.0,
+          40.1217
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.16,
+          "enter": 4.62,
+          "reach": 7.62,
+          "close": 9.28,
+          "lift": 10.54,
+          "extract": 11.56,
+          "inspect_load": 14.88,
+          "carry": 14.9,
+          "orient_payload": 26.759,
+          "preinsert": 29.719,
+          "insert": 31.378,
+          "lower": 35.04,
+          "open": 36.04,
+          "withdraw": 37.0,
+          "verify_placement": 40.102,
+          "finished": 40.122
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-589420883-head-rgbd-s08&camera=policy-head"
+      },
+      "rgb": {
+        "run": "stock-noparttag-bb-589420883-head-rgb-s08",
+        "profile": "head-rgb",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "released_part_seen_in_requested_pocket",
+        "elapsed_s": 40.382,
+        "cycle_s": 40.382,
+        "active_wall_s": 56.92,
+        "real_time_factor": 0.709,
+        "physics_wall_s": 46.899,
+        "policy_wall_s": 7.451,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.449,
+            "p95": 8.925,
+            "samples": 2020
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 27,
+          "head_coloured marks": 27
+        },
+        "head_rgb_frames": 308,
+        "head_depth_frames": 0,
+        "head_depth_files": 0,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 2020,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "115ba46d78ee9bc8da90f1e1d530bf2c912846ac5b7b692f6e4bf9562f8ddbb5",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 2.85,
+        "recorded_pose_deg": 2.68,
+        "physically_released": true,
+        "in_assigned_pocket": true,
+        "from_zero_to_s": [
+          0.0,
+          40.3818
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.16,
+          "enter": 4.62,
+          "reach": 7.62,
+          "close": 9.28,
+          "lift": 10.54,
+          "extract": 11.56,
+          "inspect_load": 14.88,
+          "carry": 14.9,
+          "orient_payload": 26.939,
+          "preinsert": 29.899,
+          "insert": 31.558,
+          "lower": 35.22,
+          "open": 36.22,
+          "withdraw": 37.181,
+          "verify_placement": 40.282,
+          "finished": 40.382
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-589420883-head-rgb-s08&camera=policy-head"
+      },
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "printed_fixed_tags": 49,
+      "printed_part_tags": 0,
+      "initial_state_sha256": "c72a5f7dc9531f02c2d1f825b95bead139a30b48103e716d32d002a1885d0ff8",
+      "frozen_code_signature_sha256": "da1f55f0d4ccbe60d80491be6432adbea1d9864b41daae2214fa06a9e525f243"
+    },
+    {
+      "source": 1,
+      "destination": 1,
+      "seed": 351510092,
+      "family": "back_door_finisher",
+      "rgbd": {
+        "run": "stock-noparttag-bb-351510092-head-rgbd-s01",
+        "profile": "head-rgbd",
+        "success": false,
+        "drop": false,
+        "help": true,
+        "stop": "no_pinch",
+        "elapsed_s": 24.779,
+        "cycle_s": 24.779,
+        "active_wall_s": 38.977,
+        "real_time_factor": 0.636,
+        "physics_wall_s": 29.502,
+        "policy_wall_s": 6.131,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.568,
+            "p95": 13.765,
+            "samples": 1240
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 2,
+          "head_coloured marks": 2
+        },
+        "head_rgb_frames": 215,
+        "head_depth_frames": 215,
+        "head_depth_files": 215,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 1240,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "e1ea4aacd82c8c59b23b160709ca981c6d797c4763ff29f0dac99f4c79a832e9",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 2633.06,
+        "recorded_pose_deg": 114.67,
+        "physically_released": false,
+        "in_assigned_pocket": false,
+        "from_zero_to_s": [
+          0.0,
+          24.7789
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 2.94,
+          "enter": 4.4,
+          "reach": 7.4,
+          "close": 9.06,
+          "retry_open": 10.32,
+          "retry_backout": 11.54,
+          "no_pinch": 24.779
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-351510092-head-rgbd-s01&camera=policy-head"
+      },
+      "rgb": {
+        "run": "stock-noparttag-bb-351510092-head-rgb-s01",
+        "profile": "head-rgb",
+        "success": false,
+        "drop": false,
+        "help": true,
+        "stop": "lift_unverified_by_camera",
+        "elapsed_s": 12.24,
+        "cycle_s": 12.24,
+        "active_wall_s": 16.935,
+        "real_time_factor": 0.723,
+        "physics_wall_s": 13.896,
+        "policy_wall_s": 2.179,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.467,
+            "p95": 9.248,
+            "samples": 613
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 1,
+          "head_coloured marks": 1
+        },
+        "head_rgb_frames": 110,
+        "head_depth_frames": 0,
+        "head_depth_files": 0,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 613,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "37dbc5f13aefe2a24249d11901b681bc9088ffafb66b8a9d6ce2e66595b257b0",
+        "drop_evidence": null,
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 2684.04,
+        "recorded_pose_deg": 111.56,
+        "physically_released": false,
+        "in_assigned_pocket": false,
+        "from_zero_to_s": [
+          0.0,
+          12.2398
+        ],
+        "control_period_median_ms": 20.0,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.02,
+          "enter": 4.48,
+          "reach": 7.48,
+          "close": 9.14,
+          "lift": 10.4,
+          "lift_unverified_by_camera": 12.24
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-351510092-head-rgb-s01&camera=policy-head"
+      },
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "printed_fixed_tags": 49,
+      "printed_part_tags": 0,
+      "initial_state_sha256": "c274492154880926640fe6d56ff9b77cf4957afcd0a090f0922b05843495158c",
+      "frozen_code_signature_sha256": "da1f55f0d4ccbe60d80491be6432adbea1d9864b41daae2214fa06a9e525f243"
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "seed": 4195496235,
+      "family": "upper_hatch_finisher",
+      "rgbd": {
+        "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+        "profile": "head-rgbd",
+        "success": false,
+        "drop": true,
+        "help": true,
+        "stop": "load_observation_missing",
+        "elapsed_s": 18.379,
+        "cycle_s": 18.379,
+        "active_wall_s": 28.745,
+        "real_time_factor": 0.639,
+        "physics_wall_s": 20.127,
+        "policy_wall_s": 6.26,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 3.764,
+            "p95": 20.961,
+            "samples": 920
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 1,
+          "head_coloured marks": 1
+        },
+        "head_rgb_frames": 153,
+        "head_depth_frames": 153,
+        "head_depth_files": 153,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 920,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "2d137bec52ed1663ca96ec1d71d33a0d6a5bc8eac06d1e48047951db0b22106d",
+        "drop_evidence": {
+          "time_s": 12.9,
+          "phase": "extract",
+          "first_free_phase": "extract",
+          "right_hand_had_contact": true,
+          "criterion": "30 mm unsupported descent"
+        },
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 2187.98,
+        "recorded_pose_deg": 104.11,
+        "physically_released": true,
+        "in_assigned_pocket": false,
+        "from_zero_to_s": [
+          0.0,
+          18.3794
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.02,
+          "enter": 4.48,
+          "reach": 7.48,
+          "close": 9.14,
+          "lift": 10.4,
+          "extract": 11.42,
+          "inspect_load": 14.74,
+          "load_observation_missing": 18.379
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-4195496235-head-rgbd-s03&camera=policy-head"
+      },
+      "rgb": {
+        "run": "stock-noparttag-bb-4195496235-head-rgb-s03",
+        "profile": "head-rgb",
+        "success": false,
+        "drop": true,
+        "help": true,
+        "stop": "load_observation_missing",
+        "elapsed_s": 18.339,
+        "cycle_s": 18.339,
+        "active_wall_s": 26.072,
+        "real_time_factor": 0.703,
+        "physics_wall_s": 19.265,
+        "policy_wall_s": 5.701,
+        "training": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 3.58,
+            "p95": 22.756,
+            "samples": 918
+          }
+        },
+        "sensor_fixes": {
+          "head_part": 1,
+          "head_coloured marks": 1
+        },
+        "head_rgb_frames": 153,
+        "head_depth_frames": 0,
+        "head_depth_files": 0,
+        "wrist_frames": 0,
+        "motor_replay_ticks": 918,
+        "replay_max_command_delta": 0.0,
+        "robot_bus_sha256": "c8b463c8a69339749862c22d9b865631c34095b8714c482f5bfee497a8534f6c",
+        "drop_evidence": {
+          "time_s": 12.22,
+          "phase": "extract",
+          "first_free_phase": "extract",
+          "right_hand_had_contact": true,
+          "criterion": "30 mm unsupported descent"
+        },
+        "verified_camera_views": 8,
+        "recorded_pose_mm": 2369.61,
+        "recorded_pose_deg": 91.2,
+        "physically_released": true,
+        "in_assigned_pocket": false,
+        "from_zero_to_s": [
+          0.0,
+          18.3394
+        ],
+        "control_period_median_ms": 19.999,
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 2.98,
+          "enter": 4.44,
+          "reach": 7.44,
+          "close": 9.1,
+          "lift": 10.36,
+          "extract": 11.38,
+          "inspect_load": 14.7,
+          "load_observation_missing": 18.339
+        },
+        "recording_url": "/history?run=stock-noparttag-bb-4195496235-head-rgb-s03&camera=policy-head"
+      },
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "printed_fixed_tags": 49,
+      "printed_part_tags": 0,
+      "initial_state_sha256": "724a9f6b3fc2d3a3e63af7d76f247878c92cc6ed2746d6516e93b9d74ab65a4d",
+      "frozen_code_signature_sha256": "da1f55f0d4ccbe60d80491be6432adbea1d9864b41daae2214fa06a9e525f243"
+    }
+  ],
+  "fully_verified_pairs": 4
+}

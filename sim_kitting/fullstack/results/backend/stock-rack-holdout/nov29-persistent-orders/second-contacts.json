@@ -1,0 +1,32 @@
+{
+  "run": "stock-tags94-ba-4196986951-head-rgbd-shipment",
+  "sampling": "Every fifth motor tick during enter on the second order",
+  "frames": 1095,
+  "contact_frames": 756,
+  "contacts": [
+    {
+      "robot_link": "right_wrist_yaw_link",
+      "foreign_geom": "source_cell04_shelf",
+      "frames": 741
+    },
+    {
+      "robot_link": "right_wrist_pitch_link",
+      "foreign_geom": "source_cell04_shelf",
+      "frames": 15
+    },
+    {
+      "robot_link": "right_hand_index_1_link",
+      "foreign_geom": "source_cell09_divider-1",
+      "frames": 5
+    },
+    {
+      "robot_link": "right_hand_middle_1_link",
+      "foreign_geom": "source_cell09_shelf",
+      "frames": 3
+    }
+  ],
+  "start_s": 47.86482238769531,
+  "end_s": 157.22010803222656,
+  "root_x_first": -0.2227773368358612,
+  "root_x_last": -0.06346861273050308
+}

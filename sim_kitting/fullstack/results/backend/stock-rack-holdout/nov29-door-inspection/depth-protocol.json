@@ -1,0 +1,10 @@
+{
+  "candidate": "door-triangle-depth-bi",
+  "control": "stock-tags94-ba",
+  "cases": [{"source":4,"destination":5,"seed":2528961609},{"source":7,"destination":7,"seed":2338871477}],
+  "predeclared": "Both original diagnostic poses from protocol.json, fixed before the depth-capable candidate runs. No fresh draws or rescoring.",
+  "origin": "The frozen 94-tag controller discards registered head depth in every phase except verify_placement. The current capture retains the authentic raw head depth. Only a new, two-exposure, stationary door-flange fit can read it while carrying and docked at the target.",
+  "conditions": "Back-door trim, task is in carry, navigation is docked at assembly cart, opposed measured finger undertravel, prior optical check failed, fresh head RGB-D exposure matches the policy clock. The fit requires three distinct and noncollinear colors, valid registered ranges, known 3D spacing/face orientation, an origin within 80 mm of the hand, and two consecutive agreeing poses.",
+  "primary": "Unaided correctly supported and released placement.",
+  "secondary": "Camera acquisition, opposed contacts, first floor/destination contact, intervention, elapsed time, eight verified recordings and independent sensor-only reproduction. The same D07 retained-load checkpoint is a separate diagnostic and does not count as a full run."
+}

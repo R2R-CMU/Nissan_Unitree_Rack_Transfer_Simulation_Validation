@@ -1,0 +1,59 @@
+{
+  "verified_motor_ticks": 867,
+  "checked_rgbd": {
+    "head": 131,
+    "wrist": 118
+  },
+  "first_change": {
+    "time_s": 4.379980564117432,
+    "joint": "right_wrist_roll_joint",
+    "delta_rad": 0.06164758528815817,
+    "phase": "enter"
+  },
+  "changed_motor_ticks_by_phase": {
+    "enter": 149,
+    "reach": 83,
+    "close": 63,
+    "lift": 33,
+    "extract": 260,
+    "source_withdrawal_view_lost": 1
+  },
+  "first_change_by_phase": {
+    "enter": {
+      "time_s": 4.379980564117432,
+      "joint": "right_wrist_roll_joint",
+      "delta_rad": 0.06164758528815817,
+      "phase": "enter"
+    },
+    "reach": {
+      "time_s": 7.360119819641113,
+      "joint": "right_elbow_joint",
+      "delta_rad": 0.026459602997645937,
+      "phase": "reach"
+    },
+    "close": {
+      "time_s": 9.020075798034668,
+      "joint": "right_wrist_pitch_joint",
+      "delta_rad": 0.11656065711328378,
+      "phase": "close"
+    },
+    "lift": {
+      "time_s": 10.279984474182129,
+      "joint": "right_wrist_pitch_joint",
+      "delta_rad": 2.750764605741196e-05,
+      "phase": "lift"
+    },
+    "extract": {
+      "time_s": 12.119851112365723,
+      "joint": "right_hand_thumb_2_joint",
+      "delta_rad": 0.06300521745264587,
+      "phase": "extract"
+    },
+    "source_withdrawal_view_lost": {
+      "time_s": 17.319475173950195,
+      "joint": "right_shoulder_pitch_joint",
+      "delta_rad": 2.5686922534650076,
+      "phase": "source_withdrawal_view_lost"
+    }
+  }
+}

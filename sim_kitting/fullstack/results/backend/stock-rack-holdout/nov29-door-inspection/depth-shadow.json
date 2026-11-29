@@ -1,0 +1,33 @@
+{
+  "stock-tags94-ba-2338871477-head-rgbd-s07": {
+    "original_all_prior_commands_matched": true,
+    "first_fix": {
+      "t": 25.039,
+      "event": "two_head_views_of_painted_flange",
+      "fit_residual_mm": 0.12,
+      "anchor_distance_mm": 34.5
+    }
+  },
+  "stock-tags94-ba-2528961609-head-rgbd-s04": {
+    "passed": true,
+    "ticks": 2506,
+    "checked_exposures": 480,
+    "max_command_delta": 0.0,
+    "terminal_phase": "load_observation_missing",
+    "seconds": 50.10572814941406,
+    "robot_bus_sha256": "33448559dbebe23f6456cc686315042bd9400989ffe5bdf96e04e35fa7fa7e37",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  }
+}

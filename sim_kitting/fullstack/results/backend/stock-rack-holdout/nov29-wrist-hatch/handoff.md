@@ -1,0 +1,9 @@
+# What happened at the handoff to carrying?
+
+On the earlier S03 wrist-guided trial, the controller requested a 127.8° wrist roll change in one 20 ms update. Within 40 ms the G1 lost its opposing finger contact. We tested one transfer with a right-arm command limiter during load inspection and carry. Both runs used the same two cameras, mounted robot, 94-tag fixture and identical seed.
+
+On the recorded inputs from the run that reached carry, the limit reduced the wrist roll command step at 15.76 s to 0.09°. The limit changed an arm command first at 15.66 s in `inspect_load`. This is a comparison on the same sensor data. It measures a change in command, without demonstrating what would happen to the part.
+
+In the separate full-physics run, the source grasp failed before the carry transition. Opposing finger contact ended at 13.36 s and all hand contact at 14.86 s. The highest lift was 78.4 mm. The G1 subsequently stopped at 21.039 s when its cameras failed to confirm the load. The scorer counted one dropped part and one intervention. No successful cycle time is available. The run used zero training episodes, CPU control and the RTX 5090 for simulation. Both real sensor streams and seven observer views cover the full trial. [Wrist sensor](http://100.122.29.80:8770/history?run=stock-hatchhandoff-bd-4195496235-head-wrist-rgbd-s03&camera=policy-wrist) · [Head sensor](http://100.122.29.80:8770/history?run=stock-hatchhandoff-bd-4195496235-head-wrist-rgbd-s03&camera=policy-head) · [Opposing fingers](http://100.122.29.80:8770/history?run=stock-hatchhandoff-bd-4195496235-head-wrist-rgbd-s03&camera=grip)
+
+The motor step warrants fixing, but the effect on physical retention at this transition remains unverified. [Ground-truth contact scoring and sensor-only replay](handoff-diagnostic.json) · [Fixed-trace command comparison](retained-trace-carry-limiter.json) · [Test protocol](handoff-protocol.json)

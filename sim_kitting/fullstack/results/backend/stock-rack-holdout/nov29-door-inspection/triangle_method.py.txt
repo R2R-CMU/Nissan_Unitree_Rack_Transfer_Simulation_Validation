@@ -1,0 +1,91 @@
+    def _painted_door_pose(self):
+        """Measure pose from the known spacing and colors of three flange marks."""
+        from itertools import combinations, product
+
+        import cv2
+        from .onboard_part import HUES
+        from .physics_flange import dots
+
+        frame = self.camera_frames['head']
+        if frame.depth is None:
+            return None
+        palm = self.data.site('grasp_center')
+        eye = self.data.cam('g1_head_rgb')
+        camera_axes = eye.xmat.reshape(3, 3)
+        palm_axes = palm.xmat.reshape(3, 3)
+        hand = camera_axes.T @ (palm.xpos - eye.xpos)
+        if -hand[2] < .15:
+            return None
+        intrinsics = frame.intrinsics()
+        focal = intrinsics[[0, 1], [0, 1]]
+        optical_center = intrinsics[:2, 2]
+        projection = optical_center + focal * hand[:2] * [1., -1.] / -hand[2]
+        radius = focal * .15 / max(.12, -hand[2] - .12)
+        height, width = frame.rgb.shape[:2]
+        lo = np.maximum([0, 0], np.floor(projection - radius).astype(int))
+        hi = np.minimum([width, height], np.ceil(projection + radius).astype(int))
+        if np.any(hi <= lo):
+            return None
+        x0, y0 = lo
+        x1, y1 = hi
+        hsv = cv2.cvtColor(frame.rgb[y0:y1, x0:x1], cv2.COLOR_RGB2HSV)
+        h8, s8, v8 = cv2.split(hsv)
+        measured = []
+        for hue in HUES[:4]:
+            diff = np.abs(h8.astype(np.int16) - hue)
+            mask = ((np.minimum(diff, 180-diff) <= 10) & (s8 > 55) & (v8 > 30)).astype('uint8')
+            _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+            candidates = []
+            for index, (x, y, w, h, area) in enumerate(stats[1:], 1):
+                if area < 5 or max(w, h) > 32:
+                    continue
+                yy, xx = np.where(labels[y:y+h, x:x+w] == index)
+                yy, xx = yy+y+y0, xx+x+x0
+                z = frame.depth[yy, xx]
+                valid = np.isfinite(z)
+                if valid.sum() < 5:
+                    continue
+                z = z[valid]
+                pixels = np.column_stack((xx[valid], yy[valid]))
+                cloud = np.column_stack(((pixels-optical_center)/focal*z[:, None], z)) * [1., -1., -1.]
+                point = np.median(cloud, axis=0)
+                # The calibrated points are the centers of the painted 3 mm bosses.
+                point += .0022 * point / np.linalg.norm(point)
+                if np.linalg.norm(point - hand) <= .14:
+                    candidates.append(point)
+            measured.append(candidates)
+        nominal = dots(self.part_type)
+        solutions = []
+        for ids in combinations(range(4), 3):
+            ref = nominal[list(ids)]
+            for observed in product(*(measured[i] for i in ids)):
+                points = np.asarray(observed)
+                u, _, vt = np.linalg.svd((ref-ref.mean(0)).T @ (points-points.mean(0)))
+                rotation = vt.T @ np.diag([1., 1., np.linalg.det(vt.T@u.T)]) @ u.T
+                center = points.mean(0) - rotation @ ref.mean(0)
+                residual = float(np.linalg.norm(ref @ rotation.T + center - points, axis=1).max())
+                if (residual <= .0015 and np.linalg.norm(center-hand) <= .080 and
+                        rotation[:, 0] @ center > 0):
+                    solutions.append((residual, center, rotation))
+        if not solutions:
+            return None
+        residual, center, rotation = min(solutions, key=lambda x:x[0])
+        if any(np.linalg.norm(q-center) > .012 or np.trace(rotation.T@r) < 2.95 for _, q, r in solutions):
+            return None
+        world_center = eye.xpos + camera_axes @ center
+        world_rotation = camera_axes @ rotation
+        anchor = (palm_axes.T@(world_center-palm.xpos), palm_axes.T@world_rotation)
+        previous = getattr(self, 'door_triangle_last', None)
+        self.door_triangle_last = (frame.timestamp, *anchor)
+        if previous is None or not .035 <= frame.timestamp-previous[0] <= .30:
+            return None
+        if np.linalg.norm(previous[1]-anchor[0]) > .008 or np.trace(previous[2].T@anchor[1]) < 2.97:
+            return None
+        self.pose_anchor = anchor
+        self.last_loaded_image = self.clock
+        self.finger_reference = self.data.qpos[self.qadr[self.fing_a]].copy()
+        self.turn_used_encoders = False
+        self.events.append(dict(t=round(self.clock,3),event='two_head_views_of_painted_flange',
+                                fit_residual_mm=round(residual*1000,3),anchor_distance_mm=round(np.linalg.norm(anchor[0])*1000,1)))
+        return world_center, world_rotation
+

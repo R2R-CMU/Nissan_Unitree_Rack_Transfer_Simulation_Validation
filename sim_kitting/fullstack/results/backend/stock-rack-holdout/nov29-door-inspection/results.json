@@ -1,0 +1,1822 @@
+[
+  {
+    "source": 4,
+    "destination": 5,
+    "seed": 2528961609,
+    "first_physics_difference_s": 0.04000000283122063,
+    "control": {
+      "run": "stock-tags94-ba-2528961609-head-rgbd-s04",
+      "stop": "load_observation_missing",
+      "elapsed_s": 50.106,
+      "order": {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 50.106,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.006020498760045508,
+            -0.002997543387106805
+          ],
+          "yaw_deg": 9.539014972788827,
+          "xyz_m": [
+            0.3660204987600455,
+            0.3070024566128932,
+            1.116
+          ]
+        },
+        "position_error_mm": 1937.02,
+        "angular_error_deg": 113.5,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0883,
+        "unsupported_descent_m": 0.0083
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 3.657,
+          "p95": 15.779,
+          "samples": 2506
+        }
+      },
+      "new_training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "sensor_replay": {
+        "passed": true,
+        "ticks": 2506,
+        "checked_exposures": 480,
+        "max_command_delta": 0.0,
+        "terminal_phase": "load_observation_missing",
+        "seconds": 50.10572814941406,
+        "robot_bus_sha256": "33448559dbebe23f6456cc686315042bd9400989ffe5bdf96e04e35fa7fa7e37",
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        },
+        "replay_inputs": [
+          "robot calibration",
+          "work order",
+          "joint encoders",
+          "gyro",
+          "accelerometer",
+          "timestamped camera frames"
+        ]
+      },
+      "observer": {
+        "by_phase": {
+          "localize": {
+            "first": {
+              "t": 0.0,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 539.1,
+              "travel_from_source_mm": 0.0,
+              "distance_to_goal_mm": 1991.6,
+              "other_geoms": []
+            },
+            "last": {
+              "t": 0.3,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 535.0,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "walk_to_source": {
+            "first": {
+              "t": 0.32,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 537.2,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 19.019,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 361.8,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "reach_pre": {
+            "first": {
+              "t": 3.26,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 331.2,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 20.479,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 202.1,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "enter": {
+            "first": {
+              "t": 4.72,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 215.1,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 23.499,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 67.3,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "reach": {
+            "first": {
+              "t": 9.54,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 97.0,
+              "travel_from_source_mm": 37.2,
+              "distance_to_goal_mm": 1975.0,
+              "other_geoms": [
+                "pad_middle"
+              ]
+            },
+            "last": {
+              "t": 25.159,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 42.6,
+              "travel_from_source_mm": 96.3,
+              "distance_to_goal_mm": 1941.9,
+              "other_geoms": [
+                "pad_middle",
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "close": {
+            "first": {
+              "t": 11.2,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 33.2,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 26.419,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 27.6,
+              "travel_from_source_mm": 108.5,
+              "distance_to_goal_mm": 1938.1,
+              "other_geoms": [
+                "",
+                "pad_thumb",
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "retry_open": {
+            "first": {
+              "t": 12.46,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 94.0,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 13.66,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 88.1,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "retry_backout": {
+            "first": {
+              "t": 13.68,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 88.1,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 16.48,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 266.6,
+              "travel_from_source_mm": 86.8,
+              "distance_to_goal_mm": 1949.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "lift": {
+            "first": {
+              "t": 26.439,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 27.6,
+              "travel_from_source_mm": 107.5,
+              "distance_to_goal_mm": 1939.2,
+              "other_geoms": [
+                "",
+                "pad_thumb",
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 27.439,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 25.2,
+              "travel_from_source_mm": 94.7,
+              "distance_to_goal_mm": 1969.0,
+              "other_geoms": [
+                "",
+                "pad_thumb"
+              ]
+            }
+          },
+          "extract": {
+            "first": {
+              "t": 27.459,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 25.2,
+              "travel_from_source_mm": 94.4,
+              "distance_to_goal_mm": 1969.4,
+              "other_geoms": [
+                "",
+                "pad_thumb"
+              ]
+            },
+            "last": {
+              "t": 30.759,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 14.3,
+              "travel_from_source_mm": 123.6,
+              "distance_to_goal_mm": 1876.5,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle",
+                "source_cell04_roof",
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "inspect_load": {
+            "first": {
+              "t": 30.778,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 14.3,
+              "travel_from_source_mm": 123.6,
+              "distance_to_goal_mm": 1877.1,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle",
+                "source_cell04_roof",
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 30.778,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 14.3,
+              "travel_from_source_mm": 123.6,
+              "distance_to_goal_mm": 1877.1,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle",
+                "source_cell04_roof",
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "carry": {
+            "first": {
+              "t": 30.798,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 14.8,
+              "travel_from_source_mm": 123.5,
+              "distance_to_goal_mm": 1877.6,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle",
+                "source_cell04_roof",
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 50.086,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 1571.8,
+              "travel_from_source_mm": 62.0,
+              "distance_to_goal_mm": 1937.0,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "load_observation_missing": {
+            "first": {
+              "t": 50.106,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 1572.6,
+              "travel_from_source_mm": 62.0,
+              "distance_to_goal_mm": 1937.0,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 50.106,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 1572.6,
+              "travel_from_source_mm": 62.0,
+              "distance_to_goal_mm": 1937.0,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          }
+        },
+        "last": {
+          "t": 50.106,
+          "finger_contacts": [],
+          "opposed": false,
+          "part_center_to_palm_mm": 1572.6,
+          "travel_from_source_mm": 62.0,
+          "distance_to_goal_mm": 1937.0,
+          "other_geoms": [
+            "source_cell04_shelf"
+          ]
+        },
+        "carry_opposed_samples": 4,
+        "carry_samples": 965,
+        "first_destination_contact_s": null,
+        "first_floor_contact_s": null
+      },
+      "sensor_captures": {
+        "head": 480
+      },
+      "controller_events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.26,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.72,
+          "phase": "enter"
+        },
+        {
+          "t": 9.54,
+          "phase": "reach"
+        },
+        {
+          "t": 11.2,
+          "phase": "close"
+        },
+        {
+          "t": 12.46,
+          "event": "retry_grasp"
+        },
+        {
+          "t": 12.46,
+          "phase": "retry_open"
+        },
+        {
+          "t": 13.68,
+          "phase": "retry_backout"
+        },
+        {
+          "t": 16.5,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 19.039,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 20.499,
+          "phase": "enter"
+        },
+        {
+          "t": 23.519,
+          "phase": "reach"
+        },
+        {
+          "t": 25.179,
+          "phase": "close"
+        },
+        {
+          "t": 26.439,
+          "phase": "lift"
+        },
+        {
+          "t": 27.459,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 27.459,
+          "phase": "extract"
+        },
+        {
+          "t": 30.778,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 30.798,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 30.798,
+          "phase": "carry"
+        },
+        {
+          "t": 50.106,
+          "event": "load_observation_missing",
+          "observation_wait_s": 5.282,
+          "distinct_exposures": 16
+        }
+      ],
+      "seen_part": {
+        "head_part": 3,
+        "head_printed serial": 3
+      },
+      "source_hash": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b",
+      "trajectory": "7e2189121bb88c1b794e0b2fae99aa7b55705f7d3e69b2616bc3afcc630c6819",
+      "scene_hash": "5b2a01b6c0ed573ef475e523ae0a0cbc212c50ddc2f2948b4a3d474049b745ce",
+      "view_receipt": "stock-tags94-ba-2528961609-head-rgbd-s04-views.json",
+      "link": "http://100.122.29.80:8770/history?run=stock-tags94-ba-2528961609-head-rgbd-s04&camera=grip"
+    },
+    "candidate": {
+      "run": "door-head-inspect-bf-2528961609-head-rgbd-s04",
+      "stop": "no_pinch",
+      "elapsed_s": 30.339,
+      "order": {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 30.339,
+        "stop": "no_pinch",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.006020498760045508,
+            -0.002997543387106805
+          ],
+          "yaw_deg": 9.539014972788827,
+          "xyz_m": [
+            0.3660204987600455,
+            0.3070024566128932,
+            1.116
+          ]
+        },
+        "position_error_mm": 1949.36,
+        "angular_error_deg": 122.37,
+        "rest_speed_m_s": 0.00915,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0123,
+        "unsupported_descent_m": 0.0027
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 3.71,
+          "p95": 9.915,
+          "samples": 1518
+        }
+      },
+      "new_training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "sensor_replay": {
+        "passed": true,
+        "ticks": 1518,
+        "checked_exposures": 228,
+        "max_command_delta": 0.0,
+        "terminal_phase": "no_pinch",
+        "seconds": 30.338531494140625,
+        "robot_bus_sha256": "dbd532219db2b98306e5d6bc12d2b6789b5496b0ce2c82365dccdc610d759a74",
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        },
+        "replay_inputs": [
+          "robot calibration",
+          "work order",
+          "joint encoders",
+          "gyro",
+          "accelerometer",
+          "timestamped camera frames"
+        ]
+      },
+      "observer": {
+        "by_phase": {
+          "localize": {
+            "first": {
+              "t": 0.0,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 539.1,
+              "travel_from_source_mm": 0.0,
+              "distance_to_goal_mm": 1991.6,
+              "other_geoms": []
+            },
+            "last": {
+              "t": 0.3,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 535.0,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "walk_to_source": {
+            "first": {
+              "t": 0.32,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 537.2,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 22.919,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 308.5,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "reach_pre": {
+            "first": {
+              "t": 3.24,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 339.9,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 24.379,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 230.5,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "enter": {
+            "first": {
+              "t": 4.7,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 220.0,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 27.399,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 76.5,
+              "travel_from_source_mm": 28.7,
+              "distance_to_goal_mm": 2008.2,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "reach": {
+            "first": {
+              "t": 10.14,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 103.1,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 1991.7,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 29.059,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 54.0,
+              "travel_from_source_mm": 24.7,
+              "distance_to_goal_mm": 1997.6,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "close": {
+            "first": {
+              "t": 11.8,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 118.2,
+              "travel_from_source_mm": 3.2,
+              "distance_to_goal_mm": 1993.4,
+              "other_geoms": [
+                "",
+                "pad_middle",
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 30.319,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 67.1,
+              "travel_from_source_mm": 48.4,
+              "distance_to_goal_mm": 1949.4,
+              "other_geoms": [
+                "",
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "retry_open": {
+            "first": {
+              "t": 13.06,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 506.1,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 14.26,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 235.2,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "retry_backout": {
+            "first": {
+              "t": 14.28,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 228.9,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 17.079,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 196.0,
+              "travel_from_source_mm": 21.6,
+              "distance_to_goal_mm": 2008.5,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          },
+          "no_pinch": {
+            "first": {
+              "t": 30.339,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 68.1,
+              "travel_from_source_mm": 48.5,
+              "distance_to_goal_mm": 1949.4,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            },
+            "last": {
+              "t": 30.339,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 68.1,
+              "travel_from_source_mm": 48.5,
+              "distance_to_goal_mm": 1949.4,
+              "other_geoms": [
+                "source_cell04_shelf"
+              ]
+            }
+          }
+        },
+        "last": {
+          "t": 30.339,
+          "finger_contacts": [],
+          "opposed": false,
+          "part_center_to_palm_mm": 68.1,
+          "travel_from_source_mm": 48.5,
+          "distance_to_goal_mm": 1949.4,
+          "other_geoms": [
+            "source_cell04_shelf"
+          ]
+        },
+        "carry_opposed_samples": 0,
+        "carry_samples": 0,
+        "first_destination_contact_s": null,
+        "first_floor_contact_s": null
+      },
+      "sensor_captures": {
+        "head": 228
+      },
+      "controller_events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.24,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.7,
+          "phase": "enter"
+        },
+        {
+          "t": 10.14,
+          "phase": "reach"
+        },
+        {
+          "t": 11.8,
+          "phase": "close"
+        },
+        {
+          "t": 13.06,
+          "event": "retry_grasp"
+        },
+        {
+          "t": 13.06,
+          "phase": "retry_open"
+        },
+        {
+          "t": 14.28,
+          "phase": "retry_backout"
+        },
+        {
+          "t": 17.099,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 22.939,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 24.399,
+          "phase": "enter"
+        },
+        {
+          "t": 27.419,
+          "phase": "reach"
+        },
+        {
+          "t": 29.079,
+          "phase": "close"
+        }
+      ],
+      "seen_part": {
+        "head_part": 2,
+        "head_printed serial": 2
+      },
+      "source_hash": "b43555f52a012bd86da07592579a390869f379864bccb61175c6da352b5d5ec8",
+      "trajectory": "006ad0d2179cedc4716fa6a9d8c83cde74484019123af9031fce5377a9c564ec",
+      "scene_hash": "5b2a01b6c0ed573ef475e523ae0a0cbc212c50ddc2f2948b4a3d474049b745ce",
+      "view_receipt": "door-head-inspect-bf-2528961609-head-rgbd-s04-views.json",
+      "link": "http://100.122.29.80:8770/history?run=door-head-inspect-bf-2528961609-head-rgbd-s04&camera=grip"
+    }
+  },
+  {
+    "source": 7,
+    "destination": 7,
+    "seed": 2338871477,
+    "first_physics_difference_s": 0.06000000610947609,
+    "control": {
+      "run": "stock-tags94-ba-2338871477-head-rgbd-s07",
+      "stop": "load_observation_missing",
+      "elapsed_s": 25.799,
+      "order": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 25.799,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0020911260998194344,
+            0.0032971718040774797
+          ],
+          "yaw_deg": -9.09101154028388,
+          "xyz_m": [
+            0.3620911260998194,
+            -0.30670282819592254,
+            0.922
+          ]
+        },
+        "position_error_mm": 356.22,
+        "angular_error_deg": 89.05,
+        "rest_speed_m_s": 0.05908,
+        "in_assigned_pocket": false,
+        "physically_released": false,
+        "robot_requested_help": true,
+        "lift_m": 0.0753,
+        "unsupported_descent_m": 0.0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.468,
+          "p95": 8.644,
+          "samples": 1291
+        }
+      },
+      "new_training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "sensor_replay": {
+        "passed": true,
+        "ticks": 1291,
+        "checked_exposures": 207,
+        "max_command_delta": 0.0,
+        "terminal_phase": "load_observation_missing",
+        "seconds": 25.798860549926758,
+        "robot_bus_sha256": "4fac6e251a1865d5ab7b09db7a03784000ca5efbb03915870007c5daa708a78e",
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        },
+        "replay_inputs": [
+          "robot calibration",
+          "work order",
+          "joint encoders",
+          "gyro",
+          "accelerometer",
+          "timestamped camera frames"
+        ]
+      },
+      "observer": {
+        "by_phase": {
+          "localize": {
+            "first": {
+              "t": 0.0,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 604.3,
+              "travel_from_source_mm": 0.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": []
+            },
+            "last": {
+              "t": 0.3,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 593.9,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "walk_to_source": {
+            "first": {
+              "t": 0.32,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 595.7,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 3.26,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 303.7,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "reach_pre": {
+            "first": {
+              "t": 3.28,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 304.0,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 4.72,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 194.7,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "enter": {
+            "first": {
+              "t": 4.74,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 195.7,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 7.72,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 46.8,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "reach": {
+            "first": {
+              "t": 7.74,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 48.6,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 9.38,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 28.4,
+              "travel_from_source_mm": 5.5,
+              "distance_to_goal_mm": 2377.1,
+              "other_geoms": [
+                "",
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "close": {
+            "first": {
+              "t": 9.4,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 28.4,
+              "travel_from_source_mm": 5.7,
+              "distance_to_goal_mm": 2377.0,
+              "other_geoms": [
+                "",
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 10.64,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 32.8,
+              "travel_from_source_mm": 7.9,
+              "distance_to_goal_mm": 2374.6,
+              "other_geoms": [
+                "",
+                "pad_thumb",
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "lift": {
+            "first": {
+              "t": 10.66,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 32.9,
+              "travel_from_source_mm": 7.8,
+              "distance_to_goal_mm": 2374.9,
+              "other_geoms": [
+                "",
+                "pad_thumb",
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 11.66,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 20.9,
+              "travel_from_source_mm": 28.0,
+              "distance_to_goal_mm": 2384.6,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle",
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "extract": {
+            "first": {
+              "t": 11.68,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 20.9,
+              "travel_from_source_mm": 27.4,
+              "distance_to_goal_mm": 2383.8,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle"
+              ]
+            },
+            "last": {
+              "t": 14.98,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 24.6,
+              "travel_from_source_mm": 274.4,
+              "distance_to_goal_mm": 2363.6,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle"
+              ]
+            }
+          },
+          "inspect_load": {
+            "first": {
+              "t": 15.0,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 24.6,
+              "travel_from_source_mm": 273.8,
+              "distance_to_goal_mm": 2362.2,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle"
+              ]
+            },
+            "last": {
+              "t": 15.0,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 24.6,
+              "travel_from_source_mm": 273.8,
+              "distance_to_goal_mm": 2362.2,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle"
+              ]
+            }
+          },
+          "carry": {
+            "first": {
+              "t": 15.02,
+              "finger_contacts": [
+                "index",
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 24.6,
+              "travel_from_source_mm": 274.1,
+              "distance_to_goal_mm": 2361.1,
+              "other_geoms": [
+                "",
+                "pad_index",
+                "pad_middle"
+              ]
+            },
+            "last": {
+              "t": 25.779,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 34.9,
+              "travel_from_source_mm": 2046.2,
+              "distance_to_goal_mm": 356.4,
+              "other_geoms": [
+                "",
+                "pad_middle"
+              ]
+            }
+          },
+          "load_observation_missing": {
+            "first": {
+              "t": 25.799,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 34.9,
+              "travel_from_source_mm": 2046.1,
+              "distance_to_goal_mm": 356.2,
+              "other_geoms": [
+                "",
+                "pad_middle"
+              ]
+            },
+            "last": {
+              "t": 25.799,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 34.9,
+              "travel_from_source_mm": 2046.1,
+              "distance_to_goal_mm": 356.2,
+              "other_geoms": [
+                "",
+                "pad_middle"
+              ]
+            }
+          }
+        },
+        "last": {
+          "t": 25.799,
+          "finger_contacts": [
+            "middle",
+            "thumb"
+          ],
+          "opposed": true,
+          "part_center_to_palm_mm": 34.9,
+          "travel_from_source_mm": 2046.1,
+          "distance_to_goal_mm": 356.2,
+          "other_geoms": [
+            "",
+            "pad_middle"
+          ]
+        },
+        "carry_opposed_samples": 539,
+        "carry_samples": 539,
+        "first_destination_contact_s": null,
+        "first_floor_contact_s": null
+      },
+      "sensor_captures": {
+        "head": 207
+      },
+      "controller_events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.28,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.74,
+          "phase": "enter"
+        },
+        {
+          "t": 7.74,
+          "phase": "reach"
+        },
+        {
+          "t": 9.4,
+          "phase": "close"
+        },
+        {
+          "t": 10.66,
+          "phase": "lift"
+        },
+        {
+          "t": 11.68,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.68,
+          "phase": "extract"
+        },
+        {
+          "t": 15.0,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.02,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.02,
+          "phase": "carry"
+        },
+        {
+          "t": 25.799,
+          "event": "load_observation_missing",
+          "observation_wait_s": 0.82,
+          "distinct_exposures": 14
+        }
+      ],
+      "seen_part": {
+        "head_part": 2,
+        "head_printed serial": 1,
+        "head_coloured marks": 1
+      },
+      "source_hash": "2cce2ba6eda37e020fb6e3261400c461960e5ce2ae928f6adff91a09bbe0407b",
+      "trajectory": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+      "scene_hash": "5b2a01b6c0ed573ef475e523ae0a0cbc212c50ddc2f2948b4a3d474049b745ce",
+      "view_receipt": "stock-tags94-ba-2338871477-head-rgbd-s07-views.json",
+      "link": "http://100.122.29.80:8770/history?run=stock-tags94-ba-2338871477-head-rgbd-s07&camera=grip"
+    },
+    "candidate": {
+      "run": "door-head-inspect-bf-2338871477-head-rgbd-s07",
+      "stop": "no_pinch",
+      "elapsed_s": 30.798,
+      "order": {
+        "source": 7,
+        "destination": 7,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 30.798,
+        "stop": "no_pinch",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0020911260998194344,
+            0.0032971718040774797
+          ],
+          "yaw_deg": -9.09101154028388,
+          "xyz_m": [
+            0.3620911260998194,
+            -0.30670282819592254,
+            0.922
+          ]
+        },
+        "position_error_mm": 2384.03,
+        "angular_error_deg": 123.08,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0069,
+        "unsupported_descent_m": 0.0025
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.566,
+          "p95": 9.755,
+          "samples": 1541
+        }
+      },
+      "new_training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "sensor_replay": {
+        "passed": true,
+        "ticks": 1541,
+        "checked_exposures": 238,
+        "max_command_delta": 0.0,
+        "terminal_phase": "no_pinch",
+        "seconds": 30.798498153686523,
+        "robot_bus_sha256": "69392833f27cdd83359f6901f800e9a4baccfc5a9b165e0dd818349736d36912",
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        },
+        "replay_inputs": [
+          "robot calibration",
+          "work order",
+          "joint encoders",
+          "gyro",
+          "accelerometer",
+          "timestamped camera frames"
+        ]
+      },
+      "observer": {
+        "by_phase": {
+          "localize": {
+            "first": {
+              "t": 0.0,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 604.3,
+              "travel_from_source_mm": 0.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": []
+            },
+            "last": {
+              "t": 0.3,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 593.9,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "walk_to_source": {
+            "first": {
+              "t": 0.32,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 595.7,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 17.239,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 293.9,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "reach_pre": {
+            "first": {
+              "t": 3.26,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 304.2,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 18.699,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 201.2,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "enter": {
+            "first": {
+              "t": 4.72,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 191.2,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 27.859,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 344.6,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "reach": {
+            "first": {
+              "t": 7.72,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 45.5,
+              "travel_from_source_mm": 2.0,
+              "distance_to_goal_mm": 2380.7,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 29.519,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 434.8,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "close": {
+            "first": {
+              "t": 9.38,
+              "finger_contacts": [
+                "middle"
+              ],
+              "opposed": false,
+              "part_center_to_palm_mm": 31.1,
+              "travel_from_source_mm": 5.3,
+              "distance_to_goal_mm": 2376.7,
+              "other_geoms": [
+                "",
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 30.778,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 425.0,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "retry_open": {
+            "first": {
+              "t": 10.64,
+              "finger_contacts": [
+                "middle",
+                "thumb"
+              ],
+              "opposed": true,
+              "part_center_to_palm_mm": 29.7,
+              "travel_from_source_mm": 8.1,
+              "distance_to_goal_mm": 2375.1,
+              "other_geoms": [
+                "",
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 11.84,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 48.3,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "retry_backout": {
+            "first": {
+              "t": 11.86,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 48.0,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 14.66,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 212.8,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          },
+          "no_pinch": {
+            "first": {
+              "t": 30.798,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 424.4,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            },
+            "last": {
+              "t": 30.798,
+              "finger_contacts": [],
+              "opposed": false,
+              "part_center_to_palm_mm": 424.4,
+              "travel_from_source_mm": 20.9,
+              "distance_to_goal_mm": 2384.0,
+              "other_geoms": [
+                "source_cell07_shelf"
+              ]
+            }
+          }
+        },
+        "last": {
+          "t": 30.798,
+          "finger_contacts": [],
+          "opposed": false,
+          "part_center_to_palm_mm": 424.4,
+          "travel_from_source_mm": 20.9,
+          "distance_to_goal_mm": 2384.0,
+          "other_geoms": [
+            "source_cell07_shelf"
+          ]
+        },
+        "carry_opposed_samples": 0,
+        "carry_samples": 0,
+        "first_destination_contact_s": null,
+        "first_floor_contact_s": null
+      },
+      "sensor_captures": {
+        "head": 238
+      },
+      "controller_events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.26,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.72,
+          "phase": "enter"
+        },
+        {
+          "t": 7.72,
+          "phase": "reach"
+        },
+        {
+          "t": 9.38,
+          "phase": "close"
+        },
+        {
+          "t": 10.64,
+          "event": "retry_grasp"
+        },
+        {
+          "t": 10.64,
+          "phase": "retry_open"
+        },
+        {
+          "t": 11.86,
+          "phase": "retry_backout"
+        },
+        {
+          "t": 14.68,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 17.259,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 18.719,
+          "phase": "enter"
+        },
+        {
+          "t": 27.879,
+          "phase": "reach"
+        },
+        {
+          "t": 29.539,
+          "phase": "close"
+        }
+      ],
+      "seen_part": {
+        "head_part": 60,
+        "head_printed serial": 59,
+        "head_coloured marks": 1
+      },
+      "source_hash": "b43555f52a012bd86da07592579a390869f379864bccb61175c6da352b5d5ec8",
+      "trajectory": "ee5928c421f2b994c5041edc1b7f78637e92152902f3b2d212a2f76d90539c40",
+      "scene_hash": "5b2a01b6c0ed573ef475e523ae0a0cbc212c50ddc2f2948b4a3d474049b745ce",
+      "view_receipt": "door-head-inspect-bf-2338871477-head-rgbd-s07-views.json",
+      "link": "http://100.122.29.80:8770/history?run=door-head-inspect-bf-2338871477-head-rgbd-s07&camera=grip"
+    }
+  }
+]

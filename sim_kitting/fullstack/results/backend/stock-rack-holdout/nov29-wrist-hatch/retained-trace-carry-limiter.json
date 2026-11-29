@@ -1,0 +1,124 @@
+{
+  "scope": "Counterfactual on fixed positive-grasp trajectory. Logged source motor commands reproduced exactly with the previous revision; this measurement establishes command limiting only.",
+  "run": "stock-hatchwrist-bc-4195496235-head-wrist-rgbd-s03",
+  "first": {
+    "time_s": 15.659594535827637,
+    "logged_phase": "inspect_load",
+    "limited_phase": "inspect_load",
+    "delta_rad": 0.4295718063985732
+  },
+  "rows": [
+    {
+      "t": 15.639595985412598,
+      "logged_phase": "inspect_load",
+      "limited_phase": "inspect_load",
+      "original_wrist_roll_step_rad": -0.0012069395738838473,
+      "limited_wrist_roll_step_rad": -0.0012069395738838473,
+      "max_limited_arm_step": 0.10139159268181897
+    },
+    {
+      "t": 15.659594535827637,
+      "logged_phase": "inspect_load",
+      "limited_phase": "inspect_load",
+      "original_wrist_roll_step_rad": 0.00031400168543616047,
+      "limited_wrist_roll_step_rad": 0.00031400168543616047,
+      "max_limited_arm_step": 0.004212363114910078
+    },
+    {
+      "t": 15.679593086242676,
+      "logged_phase": "inspect_load",
+      "limited_phase": "inspect_load",
+      "original_wrist_roll_step_rad": -0.0014499748403407065,
+      "limited_wrist_roll_step_rad": -0.0014499748403407065,
+      "max_limited_arm_step": 0.010619239300100114
+    },
+    {
+      "t": 15.699591636657715,
+      "logged_phase": "inspect_load",
+      "limited_phase": "inspect_load",
+      "original_wrist_roll_step_rad": 0.0038719179023511963,
+      "limited_wrist_roll_step_rad": 0.0038719179023511963,
+      "max_limited_arm_step": 0.013305658654986008
+    },
+    {
+      "t": 15.719590187072754,
+      "logged_phase": "inspect_load",
+      "limited_phase": "inspect_load",
+      "original_wrist_roll_step_rad": -0.001062884092929428,
+      "limited_wrist_roll_step_rad": -0.001062884092929428,
+      "max_limited_arm_step": 0.013602168792456792
+    },
+    {
+      "t": 15.739588737487793,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -0.00010789125261179144,
+      "limited_wrist_roll_step_rad": -0.00010789125261179144,
+      "max_limited_arm_step": 0.014017914269265797
+    },
+    {
+      "t": 15.759587287902832,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -2.2297558650453695,
+      "limited_wrist_roll_step_rad": -0.0015224689581478934,
+      "max_limited_arm_step": 0.015834627898478892
+    },
+    {
+      "t": 15.779585838317871,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": 0.033447338496740586,
+      "limited_wrist_roll_step_rad": 0.0127508345209435,
+      "max_limited_arm_step": 0.03877162910817722
+    },
+    {
+      "t": 15.79958438873291,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -0.01145714013172508,
+      "limited_wrist_roll_step_rad": -0.021016879139864608,
+      "max_limited_arm_step": 0.045677399225230175
+    },
+    {
+      "t": 15.81958293914795,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -0.015534373242233807,
+      "limited_wrist_roll_step_rad": -0.03154068184234027,
+      "max_limited_arm_step": 0.04809177019800148
+    },
+    {
+      "t": 15.839581489562988,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": 0.007438038472246056,
+      "limited_wrist_roll_step_rad": 0.005610219429998731,
+      "max_limited_arm_step": 0.07957451515441183
+    },
+    {
+      "t": 15.859580039978027,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": 0.043446816479466716,
+      "limited_wrist_roll_step_rad": -0.014773496258913221,
+      "max_limited_arm_step": 0.03327674194009522
+    },
+    {
+      "t": 15.879578590393066,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -0.004441593859882714,
+      "limited_wrist_roll_step_rad": -0.017255476282579396,
+      "max_limited_arm_step": 0.05328259545131031
+    },
+    {
+      "t": 15.899577140808105,
+      "logged_phase": "carry",
+      "limited_phase": "carry",
+      "original_wrist_roll_step_rad": -0.0069869718818366955,
+      "limited_wrist_roll_step_rad": -0.014508604146118875,
+      "max_limited_arm_step": 0.03040185467146217
+    }
+  ]
+}

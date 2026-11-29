@@ -1,0 +1,50 @@
+{
+  "trial": "stock-hatchwrist-bc-4103520263-head-wrist-rgbd-s03",
+  "source": {
+    "policy-head": {
+      "camera": "G1 head RGB inputs",
+      "trajectory_sha256": "b50bdafc4bfce6bd100950b799289391a179500dd1ce4bad668b7886ec1d71b2",
+      "sha256": "df48f194af38c6f64de5a1fe375a8275418428a05e0f41cb748bdb52f1730326",
+      "duration_s": 16.16,
+      "frames": 404,
+      "fps": 25,
+      "unique_head_exposures": 122,
+      "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+    },
+    "policy-wrist": {
+      "camera": "wrist",
+      "frames": 404,
+      "fps": 25,
+      "duration_s": 16.16,
+      "trajectory_sha256": "b50bdafc4bfce6bd100950b799289391a179500dd1ce4bad668b7886ec1d71b2",
+      "source_index_sha256": "13576b1d43ea395b2021fb24381e9e9852afee5eb2a1dfee34e948f6af1a1100",
+      "sha256": "34b3dc3f809ab41e5cbe15eaa4da787bc50102850bb7d650e39dc80688b440e1",
+      "unique_wrist_exposures": 93,
+      "frames_before_first_input": 9,
+      "first_exposure_s": 0.36,
+      "last_exposure_s": 15.119634,
+      "method": "Most recent original wrist RGB exposure at each simulation time. Each source PNG was checked against the recorded input hash."
+    }
+  },
+  "observer": {
+    "trace_sha256": "b50bdafc4bfce6bd100950b799289391a179500dd1ce4bad668b7886ec1d71b2",
+    "scene_sha256": "a11f42fe213c7a7dcb52031acc6da9cc61c7d73ebff363e00c2532e4b3f26eb5",
+    "sha256": {
+      "wide": "8240cf6a6e45d2da36f72c0d68d7b521c4bb75045c5096390a665fb2d9fdd63c",
+      "robot": "7157dc334b0e4fc0a4811b35b94aba2025342c2deae177f02e49f11920507d6a",
+      "source": "5c40f0ca84236545b108881c978360a66c1203f6d7ec0e5f39c0368d60429de9",
+      "destination": "4701584b74a1cde7af7505215851b260d7c8515550ce27e7494c75e254a9ee37",
+      "eye": "f178fca940ef141d56185da073ab7ced55fa74daa13c597e99a435f4529732bc",
+      "head": "7ea066e5d58cc8304df04a60550998780da768c9876f78d574da7a6c483eebfe",
+      "grip": "6eba7bbbe191f222d458d9e5c3c01069975b626ae256271b9eaf26bbc9dd7434"
+    },
+    "fps": 25,
+    "last_sim_s": 16.17955780029297,
+    "encoded_s": 16.16,
+    "frames": 404,
+    "finite_marker_planes": true,
+    "workpiece_tag_textures": true,
+    "controller_confirmation_counter": true
+  },
+  "range_status": 206
+}

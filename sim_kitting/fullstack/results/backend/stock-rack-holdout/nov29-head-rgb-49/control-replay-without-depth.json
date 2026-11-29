@@ -1,0 +1,46 @@
+[
+  {
+    "run": "stock-noparttag-bb-4219627971-head-rgbd-s08",
+    "total": 1974,
+    "matching_decisions_and_motor_updates": 1974,
+    "head_rgb_images": 299,
+    "depth_images_loaded": 0,
+    "depth_images_passed_to_policy": 0,
+    "max_matching_prefix_delta": 0.0,
+    "first_difference": null,
+    "final_phase": "finished"
+  },
+  {
+    "run": "stock-noparttag-bb-589420883-head-rgbd-s08",
+    "total": 2007,
+    "matching_decisions_and_motor_updates": 2007,
+    "head_rgb_images": 401,
+    "depth_images_loaded": 0,
+    "depth_images_passed_to_policy": 0,
+    "max_matching_prefix_delta": 0.0,
+    "first_difference": null,
+    "final_phase": "finished"
+  },
+  {
+    "run": "stock-noparttag-bb-351510092-head-rgbd-s01",
+    "total": 1240,
+    "matching_decisions_and_motor_updates": 1240,
+    "head_rgb_images": 215,
+    "depth_images_loaded": 0,
+    "depth_images_passed_to_policy": 0,
+    "max_matching_prefix_delta": 0.0,
+    "first_difference": null,
+    "final_phase": "no_pinch"
+  },
+  {
+    "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+    "total": 920,
+    "matching_decisions_and_motor_updates": 920,
+    "head_rgb_images": 153,
+    "depth_images_loaded": 0,
+    "depth_images_passed_to_policy": 0,
+    "max_matching_prefix_delta": 0.0,
+    "first_difference": null,
+    "final_phase": "load_observation_missing"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "control": "stock-hatchwrist-bc",
+  "candidate": "stock-hatchhandoff-bd",
+  "control_tree": "onboard-frozen-stock-hatchwrist-bc",
+  "candidate_tree": "onboard-frozen-stock-hatchhandoff-bd",
+  "profile": "head-wrist-rgbd",
+  "source": 3,
+  "seeds": [4195496235],
+  "selection": "One exploratory full-source replication on the known failure to test the mechanism. The first wrist-guided controller requested a 2.23 rad right-wrist rotation in one 0.020 s update at 15.76 s and last opposed contact was 15.80 s. No tuning on the second predeclared start. Do not pool this post-hoc diagnostic with the earlier paired study.",
+  "change": "Bound joint command speed and acceleration as the arm changes from withdrawal to grasp inspection and carrying. Cap each arm joint at 1.0 rad/s and 6.0 rad/s²; preserve finger, sensor, SONIC gait, navigation, contact geometry and scoring. Stop the guard when existing targets settle. Continue enforcing the velocity guard across carry while needed. Preserve all failure records."
+}

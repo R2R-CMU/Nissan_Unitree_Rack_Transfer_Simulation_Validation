@@ -1,0 +1,15 @@
+{
+  "question": "Can one G1 head color camera do the same rack-to-rack work when its range channel is disabled?",
+  "cohort": "stock-noparttag-bb",
+  "original_profile": "head-rgbd",
+  "candidate_profile": "head-rgb",
+  "only_treatment": "The existing frozen head-rgb driver skips depth rendering and supplies no depth pixels. Robot code, gain settings, SONIC gait, original rack and all 49 fixed tags stay identical. All workpieces retain painted features and have zero serial tags.",
+  "comparison": "Four full-source matched starts. The two D08 starts were previously tested on the 49-tag fixture. The D01 and D03 controls use the known door and hatch orders. Report each case; no reliability inference across the whole rack.",
+  "cases": [
+    {"source": 8, "destination": 8, "seed": 4219627971, "family": "lh_upper_b_pillar"},
+    {"source": 8, "destination": 8, "seed": 589420883, "family": "lh_upper_b_pillar"},
+    {"source": 1, "destination": 1, "seed": 351510092, "family": "back_door_finisher"},
+    {"source": 3, "destination": 3, "seed": 4195496235, "family": "upper_hatch_finisher"}
+  ],
+  "acceptance": "Unaided placement, physical drops, intervention, successful cycle time, elapsed time to stop, inference hardware and update delay, video/teleoperation/simulation training counts. Verify identical rig/start and sensor-only motor replay, verify RGB-only exposure inventory, and verify all eight camera movies through the terminal frame."
+}

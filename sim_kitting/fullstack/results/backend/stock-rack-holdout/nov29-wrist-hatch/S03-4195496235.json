@@ -1,0 +1,1716 @@
+[
+  {
+    "run": "stock-tags94-ba-4195496235-head-wrist-rgbd-s03",
+    "seed": 4195496235,
+    "condition": "control",
+    "profile": "head-wrist-rgbd",
+    "init_pose_sha256": "b8287d5de1819f713f1c125bec26c0bd7675cd50ed1f4c9b861faa5e0d881502",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "scores": {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 17.319,
+      "stop": "source_withdrawal_view_lost",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 2199.25,
+      "angular_error_deg": 90.01,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.078,
+      "unsupported_descent_m": 0.0119
+    },
+    "completed": 0,
+    "stop": "source_withdrawal_view_lost",
+    "drops": 0,
+    "interventions": 1,
+    "sim_seconds": 17.319,
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.566,
+        "p95": 13.144,
+        "samples": 867
+      }
+    },
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "sensors": {
+      "head": 131,
+      "wrist": 118
+    },
+    "readings": {
+      "source_face": 16,
+      "start": 1
+    },
+    "generic_part_fixes": {
+      "head_part": 1,
+      "head_printed serial": 1
+    },
+    "matched_replay": {
+      "passed": true,
+      "ticks": 867,
+      "checked_exposures": 249,
+      "max_command_delta": 0.0,
+      "terminal_phase": "source_withdrawal_view_lost",
+      "seconds": 17.319475173950195,
+      "robot_bus_sha256": "b4b9f78192fc771c1f18ce2200c06051673256018e12c60b4e353a3cdeb1b046",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "source_receipt": [
+      [
+        0.96,
+        "source_face"
+      ],
+      [
+        1.08,
+        "source_face"
+      ],
+      [
+        1.36,
+        "source_face"
+      ],
+      [
+        1.5,
+        "source_face"
+      ],
+      [
+        1.64,
+        "source_face"
+      ],
+      [
+        1.78,
+        "source_face"
+      ],
+      [
+        1.92,
+        "source_face"
+      ],
+      [
+        2.06,
+        "source_face"
+      ],
+      [
+        2.2,
+        "source_face"
+      ],
+      [
+        2.34,
+        "source_face"
+      ],
+      [
+        2.48,
+        "source_face"
+      ],
+      [
+        2.62,
+        "source_face"
+      ],
+      [
+        2.76,
+        "source_face"
+      ],
+      [
+        2.9,
+        "source_face"
+      ],
+      [
+        3.04,
+        "source_face"
+      ],
+      [
+        8.96,
+        "source_face"
+      ]
+    ],
+    "withdrawal_receipt": [
+      [
+        11.32,
+        "start",
+        0.358
+      ]
+    ],
+    "motions": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 2.9,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.36,
+        "phase": "enter"
+      },
+      {
+        "t": 7.36,
+        "phase": "reach"
+      },
+      {
+        "t": 9.02,
+        "phase": "close"
+      },
+      {
+        "t": 10.28,
+        "phase": "lift"
+      },
+      {
+        "t": 11.3,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.3,
+        "phase": "extract"
+      }
+    ],
+    "scorer_contacts": {
+      "intervals": {
+        "source_cart": [
+          [
+            0.02,
+            8.68
+          ],
+          [
+            8.72,
+            8.78
+          ],
+          [
+            8.82,
+            9.44
+          ],
+          [
+            9.48,
+            9.48
+          ],
+          [
+            9.54,
+            9.62
+          ],
+          [
+            9.68,
+            10.26
+          ],
+          [
+            10.92,
+            10.96
+          ],
+          [
+            11.02,
+            11.02
+          ],
+          [
+            11.06,
+            11.06
+          ],
+          [
+            11.56,
+            12.24
+          ],
+          [
+            12.98,
+            13.04
+          ],
+          [
+            13.82,
+            14.18
+          ],
+          [
+            14.22,
+            14.22
+          ],
+          [
+            14.28,
+            14.32
+          ],
+          [
+            14.36,
+            17.319
+          ]
+        ],
+        "source_cell03_shelf": [
+          [
+            0.02,
+            8.68
+          ],
+          [
+            8.72,
+            8.78
+          ],
+          [
+            8.82,
+            9.44
+          ],
+          [
+            9.48,
+            9.48
+          ],
+          [
+            9.54,
+            9.62
+          ],
+          [
+            9.68,
+            10.26
+          ],
+          [
+            13.82,
+            14.18
+          ],
+          [
+            14.22,
+            14.22
+          ],
+          [
+            14.3,
+            14.3
+          ],
+          [
+            14.36,
+            17.319
+          ]
+        ],
+        "middle": [
+          [
+            8.04,
+            8.06
+          ],
+          [
+            8.3,
+            8.46
+          ],
+          [
+            8.54,
+            8.72
+          ],
+          [
+            8.76,
+            8.76
+          ],
+          [
+            8.94,
+            8.96
+          ],
+          [
+            9.0,
+            9.22
+          ],
+          [
+            9.42,
+            10.96
+          ],
+          [
+            11.0,
+            11.58
+          ],
+          [
+            11.64,
+            11.7
+          ],
+          [
+            11.74,
+            11.98
+          ],
+          [
+            12.26,
+            12.86
+          ],
+          [
+            12.9,
+            12.96
+          ],
+          [
+            13.02,
+            14.1
+          ],
+          [
+            14.14,
+            14.14
+          ],
+          [
+            15.08,
+            15.28
+          ],
+          [
+            15.32,
+            15.34
+          ]
+        ],
+        "right_hand": [
+          [
+            8.04,
+            8.06
+          ],
+          [
+            8.3,
+            8.46
+          ],
+          [
+            8.54,
+            8.72
+          ],
+          [
+            8.76,
+            8.76
+          ],
+          [
+            8.94,
+            8.96
+          ],
+          [
+            9.0,
+            9.22
+          ],
+          [
+            9.4,
+            14.22
+          ],
+          [
+            14.3,
+            14.32
+          ],
+          [
+            14.46,
+            14.64
+          ],
+          [
+            14.76,
+            14.8
+          ],
+          [
+            14.84,
+            14.86
+          ],
+          [
+            15.02,
+            15.02
+          ],
+          [
+            15.08,
+            15.28
+          ],
+          [
+            15.32,
+            15.34
+          ],
+          [
+            15.42,
+            15.64
+          ]
+        ],
+        "thumb": [
+          [
+            9.4,
+            9.46
+          ],
+          [
+            9.5,
+            13.82
+          ],
+          [
+            14.12,
+            14.22
+          ],
+          [
+            14.3,
+            14.32
+          ],
+          [
+            14.46,
+            14.64
+          ],
+          [
+            14.76,
+            14.8
+          ],
+          [
+            14.84,
+            14.86
+          ],
+          [
+            15.02,
+            15.02
+          ],
+          [
+            15.2,
+            15.28
+          ],
+          [
+            15.42,
+            15.64
+          ]
+        ],
+        "opposed_fingers": [
+          [
+            9.42,
+            9.46
+          ],
+          [
+            9.5,
+            11.98
+          ],
+          [
+            12.12,
+            12.12
+          ],
+          [
+            12.16,
+            13.82
+          ],
+          [
+            14.12,
+            14.14
+          ],
+          [
+            15.2,
+            15.28
+          ]
+        ],
+        "index": [
+          [
+            9.48,
+            11.9
+          ],
+          [
+            12.12,
+            12.12
+          ],
+          [
+            12.16,
+            13.82
+          ],
+          [
+            14.12,
+            14.12
+          ]
+        ],
+        "source_cell03_divider-1": [
+          [
+            10.92,
+            10.96
+          ],
+          [
+            11.02,
+            11.02
+          ],
+          [
+            11.06,
+            11.06
+          ],
+          [
+            11.56,
+            12.24
+          ],
+          [
+            12.98,
+            13.04
+          ],
+          [
+            14.28,
+            14.32
+          ],
+          [
+            14.36,
+            14.44
+          ],
+          [
+            14.5,
+            14.74
+          ],
+          [
+            14.8,
+            14.92
+          ],
+          [
+            14.96,
+            15.04
+          ],
+          [
+            15.48,
+            15.62
+          ]
+        ]
+      },
+      "phase_contact_sample_counts": {
+        "localize": {
+          "source_cart": 15,
+          "source_cell03_shelf": 15
+        },
+        "walk_to_source": {
+          "source_cart": 129,
+          "source_cell03_shelf": 129
+        },
+        "reach_pre": {
+          "source_cart": 73,
+          "source_cell03_shelf": 73
+        },
+        "enter": {
+          "source_cart": 150,
+          "source_cell03_shelf": 150
+        },
+        "reach": {
+          "source_cart": 81,
+          "source_cell03_shelf": 81,
+          "middle": 25,
+          "right_hand": 25
+        },
+        "close": {
+          "middle": 54,
+          "source_cart": 58,
+          "right_hand": 55,
+          "source_cell03_shelf": 58,
+          "thumb": 43,
+          "opposed_fingers": 42,
+          "index": 40
+        },
+        "lift": {
+          "middle": 50,
+          "right_hand": 51,
+          "index": 51,
+          "thumb": 51,
+          "opposed_fingers": 51,
+          "source_cart": 5,
+          "source_cell03_divider-1": 5
+        },
+        "extract": {
+          "middle": 136,
+          "right_hand": 190,
+          "index": 117,
+          "thumb": 168,
+          "opposed_fingers": 127,
+          "source_cart": 210,
+          "source_cell03_divider-1": 80,
+          "source_cell03_shelf": 169
+        },
+        "source_withdrawal_view_lost": {
+          "source_cart": 1,
+          "source_cell03_shelf": 1
+        }
+      }
+    }
+  },
+  {
+    "run": "stock-hatchwrist-bc-4195496235-head-wrist-rgbd-s03",
+    "seed": 4195496235,
+    "condition": "candidate",
+    "profile": "head-wrist-rgbd",
+    "init_pose_sha256": "b8287d5de1819f713f1c125bec26c0bd7675cd50ed1f4c9b861faa5e0d881502",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "scores": {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 37.12,
+      "stop": "head_localization_lost",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 2448.52,
+      "angular_error_deg": 160.0,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.2316,
+      "unsupported_descent_m": 0.7135
+    },
+    "completed": 0,
+    "stop": "head_localization_lost",
+    "drops": 1,
+    "interventions": 1,
+    "sim_seconds": 37.12,
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 8.351,
+        "p95": 19.496,
+        "samples": 1857
+      }
+    },
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "sensors": {
+      "head": 278,
+      "wrist": 256
+    },
+    "readings": {
+      "source_face": 17,
+      "wrist_centered_pickup": 35,
+      "wrist_grasp_reference": 1,
+      "wrist_load_offset_mm": 41,
+      "wrist_rack_fix": 1,
+      "start": 1,
+      "wrist_slip_grip": 1,
+      "cleared_lip": 1,
+      "withdrawn": 1
+    },
+    "generic_part_fixes": {
+      "head_part": 1,
+      "head_printed serial": 1,
+      "wrist_part": 1,
+      "wrist_printed serial": 1
+    },
+    "matched_replay": {
+      "passed": true,
+      "ticks": 1857,
+      "checked_exposures": 534,
+      "max_command_delta": 0.0,
+      "terminal_phase": "head_localization_lost",
+      "seconds": 37.120479583740234,
+      "robot_bus_sha256": "85c5fa21ecd2fb1aa123e39a51613f2e3708ff93fa821deed5fe6157a4ffcd26",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "source_receipt": [
+      [
+        0.96,
+        "source_face"
+      ],
+      [
+        1.08,
+        "source_face"
+      ],
+      [
+        1.36,
+        "source_face"
+      ],
+      [
+        1.5,
+        "source_face"
+      ],
+      [
+        1.64,
+        "source_face"
+      ],
+      [
+        1.78,
+        "source_face"
+      ],
+      [
+        1.92,
+        "source_face"
+      ],
+      [
+        2.06,
+        "source_face"
+      ],
+      [
+        2.2,
+        "source_face"
+      ],
+      [
+        2.34,
+        "source_face"
+      ],
+      [
+        2.48,
+        "source_face"
+      ],
+      [
+        2.62,
+        "source_face"
+      ],
+      [
+        2.76,
+        "source_face"
+      ],
+      [
+        2.9,
+        "source_face"
+      ],
+      [
+        3.02,
+        "source_face"
+      ],
+      [
+        3.16,
+        "source_face"
+      ],
+      [
+        4.6,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.72,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.84,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        4.96,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.08,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.2,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.32,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.44,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.56,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.68,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.8,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        5.92,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.04,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.16,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.28,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.4,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.52,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.64,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.76,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        6.88,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.0,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.12,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.24,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.36,
+        "wrist_centered_pickup",
+        "enter"
+      ],
+      [
+        7.48,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.6,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.72,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.84,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        7.96,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.1,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.24,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.38,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.52,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.66,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.8,
+        "wrist_centered_pickup",
+        "reach"
+      ],
+      [
+        8.94,
+        "source_face"
+      ],
+      [
+        10.06,
+        "wrist_grasp_reference",
+        "close"
+      ],
+      [
+        10.06,
+        "wrist_load_offset_mm",
+        "close",
+        0.0
+      ],
+      [
+        10.2,
+        "wrist_load_offset_mm",
+        "close",
+        0.56
+      ],
+      [
+        10.34,
+        "wrist_load_offset_mm",
+        "close",
+        1.1
+      ],
+      [
+        10.48,
+        "wrist_load_offset_mm",
+        "lift",
+        2.71
+      ],
+      [
+        10.62,
+        "wrist_load_offset_mm",
+        "lift",
+        2.77
+      ],
+      [
+        10.76,
+        "wrist_load_offset_mm",
+        "lift",
+        3.54
+      ],
+      [
+        10.9,
+        "wrist_load_offset_mm",
+        "lift",
+        3.85
+      ],
+      [
+        11.04,
+        "wrist_load_offset_mm",
+        "lift",
+        3.79
+      ],
+      [
+        11.18,
+        "wrist_load_offset_mm",
+        "lift",
+        3.64
+      ],
+      [
+        11.32,
+        "wrist_load_offset_mm",
+        "lift",
+        4.46
+      ],
+      [
+        11.4,
+        "wrist_load_offset_mm",
+        "lift",
+        4.42
+      ],
+      [
+        11.54,
+        "wrist_load_offset_mm",
+        "extract",
+        4.67
+      ],
+      [
+        11.68,
+        "wrist_load_offset_mm",
+        "extract",
+        4.8
+      ],
+      [
+        11.82,
+        "wrist_load_offset_mm",
+        "extract",
+        4.58
+      ],
+      [
+        11.96,
+        "wrist_load_offset_mm",
+        "extract",
+        4.63
+      ],
+      [
+        12.1,
+        "wrist_load_offset_mm",
+        "extract",
+        4.42
+      ],
+      [
+        12.24,
+        "wrist_load_offset_mm",
+        "extract",
+        4.62
+      ],
+      [
+        12.38,
+        "wrist_load_offset_mm",
+        "extract",
+        4.81
+      ],
+      [
+        12.52,
+        "wrist_load_offset_mm",
+        "extract",
+        5.81
+      ],
+      [
+        12.66,
+        "wrist_load_offset_mm",
+        "extract",
+        5.83
+      ],
+      [
+        12.8,
+        "wrist_load_offset_mm",
+        "extract",
+        10.45
+      ],
+      [
+        12.94,
+        "wrist_load_offset_mm",
+        "extract",
+        11.06
+      ],
+      [
+        13.08,
+        "wrist_load_offset_mm",
+        "extract",
+        17.12
+      ],
+      [
+        13.22,
+        "wrist_load_offset_mm",
+        "extract",
+        10.54
+      ],
+      [
+        13.36,
+        "wrist_load_offset_mm",
+        "extract",
+        14.17
+      ],
+      [
+        13.5,
+        "wrist_rack_fix",
+        "extract"
+      ],
+      [
+        13.5,
+        "wrist_load_offset_mm",
+        "extract",
+        10.99
+      ],
+      [
+        13.64,
+        "wrist_load_offset_mm",
+        "extract",
+        9.46
+      ],
+      [
+        13.78,
+        "wrist_load_offset_mm",
+        "extract",
+        9.59
+      ],
+      [
+        13.92,
+        "wrist_load_offset_mm",
+        "extract",
+        7.57
+      ],
+      [
+        14.06,
+        "wrist_load_offset_mm",
+        "extract",
+        7.64
+      ],
+      [
+        14.2,
+        "wrist_load_offset_mm",
+        "extract",
+        7.97
+      ],
+      [
+        14.34,
+        "wrist_load_offset_mm",
+        "extract",
+        8.37
+      ],
+      [
+        14.48,
+        "wrist_load_offset_mm",
+        "extract",
+        7.94
+      ],
+      [
+        14.62,
+        "wrist_load_offset_mm",
+        "extract",
+        8.08
+      ],
+      [
+        14.76,
+        "wrist_load_offset_mm",
+        "extract",
+        8.31
+      ],
+      [
+        14.9,
+        "wrist_load_offset_mm",
+        "extract",
+        8.74
+      ],
+      [
+        15.04,
+        "wrist_load_offset_mm",
+        "extract",
+        9.48
+      ],
+      [
+        15.18,
+        "wrist_load_offset_mm",
+        "extract",
+        8.85
+      ],
+      [
+        15.32,
+        "wrist_load_offset_mm",
+        "extract",
+        8.74
+      ],
+      [
+        15.46,
+        "wrist_load_offset_mm",
+        "extract",
+        8.24
+      ],
+      [
+        15.6,
+        "wrist_load_offset_mm",
+        "extract",
+        7.66
+      ]
+    ],
+    "withdrawal_receipt": [
+      [
+        11.44,
+        "start",
+        0.352
+      ],
+      [
+        12.8,
+        "wrist_slip_grip",
+        10.45
+      ],
+      [
+        15.14,
+        "cleared_lip",
+        0.188
+      ],
+      [
+        15.64,
+        "withdrawn",
+        0.277
+      ]
+    ],
+    "motions": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.02,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.48,
+        "phase": "enter"
+      },
+      {
+        "t": 7.48,
+        "phase": "reach"
+      },
+      {
+        "t": 9.14,
+        "phase": "close"
+      },
+      {
+        "t": 10.4,
+        "phase": "lift"
+      },
+      {
+        "t": 11.42,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.42,
+        "phase": "extract"
+      },
+      {
+        "t": 15.64,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 15.74,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 15.74,
+        "phase": "carry"
+      },
+      {
+        "t": 36.12,
+        "phase": "hold_for_localization"
+      }
+    ],
+    "scorer_contacts": {
+      "intervals": {
+        "source_cart": [
+          [
+            0.02,
+            8.82
+          ],
+          [
+            8.86,
+            9.32
+          ],
+          [
+            9.4,
+            10.3
+          ],
+          [
+            12.46,
+            12.5
+          ],
+          [
+            12.84,
+            12.9
+          ],
+          [
+            12.94,
+            12.94
+          ],
+          [
+            13.0,
+            13.18
+          ],
+          [
+            13.22,
+            13.24
+          ],
+          [
+            13.28,
+            13.3
+          ],
+          [
+            13.9,
+            13.92
+          ],
+          [
+            14.1,
+            14.1
+          ],
+          [
+            15.9,
+            15.92
+          ]
+        ],
+        "source_cell03_shelf": [
+          [
+            0.02,
+            8.82
+          ],
+          [
+            8.86,
+            9.32
+          ],
+          [
+            9.4,
+            10.3
+          ],
+          [
+            14.1,
+            14.1
+          ],
+          [
+            15.9,
+            15.9
+          ]
+        ],
+        "middle": [
+          [
+            8.4,
+            8.48
+          ],
+          [
+            8.62,
+            8.74
+          ],
+          [
+            8.78,
+            8.78
+          ],
+          [
+            8.82,
+            8.84
+          ],
+          [
+            8.88,
+            8.92
+          ],
+          [
+            8.98,
+            9.34
+          ],
+          [
+            9.38,
+            9.5
+          ],
+          [
+            9.58,
+            12.84
+          ],
+          [
+            12.88,
+            12.92
+          ],
+          [
+            12.96,
+            15.78
+          ],
+          [
+            15.82,
+            15.84
+          ]
+        ],
+        "right_hand": [
+          [
+            8.4,
+            8.48
+          ],
+          [
+            8.62,
+            8.74
+          ],
+          [
+            8.78,
+            8.78
+          ],
+          [
+            8.82,
+            8.84
+          ],
+          [
+            8.88,
+            8.92
+          ],
+          [
+            8.98,
+            9.34
+          ],
+          [
+            9.38,
+            15.84
+          ]
+        ],
+        "thumb": [
+          [
+            9.46,
+            15.66
+          ],
+          [
+            15.7,
+            15.76
+          ],
+          [
+            15.8,
+            15.8
+          ]
+        ],
+        "opposed_fingers": [
+          [
+            9.46,
+            9.5
+          ],
+          [
+            9.58,
+            15.66
+          ],
+          [
+            15.7,
+            15.76
+          ],
+          [
+            15.8,
+            15.8
+          ]
+        ],
+        "index": [
+          [
+            9.58,
+            13.02
+          ],
+          [
+            13.06,
+            15.84
+          ]
+        ],
+        "source_cell03_divider-1": [
+          [
+            12.46,
+            12.5
+          ],
+          [
+            12.84,
+            12.9
+          ],
+          [
+            12.94,
+            12.94
+          ],
+          [
+            13.0,
+            13.18
+          ],
+          [
+            13.22,
+            13.24
+          ],
+          [
+            13.28,
+            13.3
+          ]
+        ],
+        "source_crossmember_0_1": [
+          [
+            13.06,
+            13.08
+          ],
+          [
+            13.9,
+            13.92
+          ]
+        ],
+        "source_cell08_shelf": [
+          [
+            15.92,
+            15.92
+          ]
+        ],
+        "floor": [
+          [
+            16.18,
+            16.22
+          ],
+          [
+            16.26,
+            37.12
+          ]
+        ]
+      },
+      "phase_contact_sample_counts": {
+        "localize": {
+          "source_cart": 15,
+          "source_cell03_shelf": 15
+        },
+        "walk_to_source": {
+          "source_cart": 135,
+          "source_cell03_shelf": 135
+        },
+        "reach_pre": {
+          "source_cart": 73,
+          "source_cell03_shelf": 73
+        },
+        "enter": {
+          "source_cart": 150,
+          "source_cell03_shelf": 150
+        },
+        "reach": {
+          "source_cart": 82,
+          "source_cell03_shelf": 82,
+          "middle": 26,
+          "right_hand": 26
+        },
+        "close": {
+          "middle": 59,
+          "source_cart": 56,
+          "right_hand": 62,
+          "source_cell03_shelf": 56,
+          "thumb": 47,
+          "opposed_fingers": 44,
+          "index": 41
+        },
+        "lift": {
+          "middle": 51,
+          "right_hand": 51,
+          "index": 51,
+          "thumb": 51,
+          "opposed_fingers": 51
+        },
+        "extract": {
+          "middle": 209,
+          "right_hand": 211,
+          "index": 210,
+          "thumb": 211,
+          "opposed_fingers": 211,
+          "source_cart": 25,
+          "source_cell03_divider-1": 22,
+          "source_crossmember_0_1": 4,
+          "source_cell03_shelf": 1
+        },
+        "inspect_load": {
+          "middle": 5,
+          "right_hand": 5,
+          "index": 5,
+          "thumb": 4,
+          "opposed_fingers": 4
+        },
+        "carry": {
+          "middle": 5,
+          "right_hand": 6,
+          "index": 6,
+          "thumb": 3,
+          "opposed_fingers": 3,
+          "source_cart": 2,
+          "source_cell03_shelf": 1,
+          "source_cell08_shelf": 1,
+          "floor": 996
+        },
+        "hold_for_localization": {
+          "floor": 50
+        },
+        "head_localization_lost": {
+          "floor": 1
+        }
+      }
+    },
+    "wrist_fallback_replay": {
+      "verified_motor_ticks": 1857,
+      "checked_rgbd": {
+        "head": 278,
+        "wrist": 256
+      },
+      "first_change": {
+        "time_s": 4.5999908447265625,
+        "joint": "right_elbow_joint",
+        "delta_rad": 0.035612026659524953,
+        "phase": "enter"
+      },
+      "changed_motor_ticks_by_phase": {
+        "enter": 144,
+        "reach": 83,
+        "close": 63,
+        "lift": 26,
+        "extract": 142,
+        "inspect_load": 5,
+        "carry": 1019,
+        "hold_for_localization": 50,
+        "head_localization_lost": 1
+      },
+      "first_change_by_phase": {
+        "enter": {
+          "time_s": 4.5999908447265625,
+          "joint": "right_elbow_joint",
+          "delta_rad": 0.035612026659524953,
+          "phase": "enter"
+        },
+        "reach": {
+          "time_s": 7.480125427246094,
+          "joint": "right_wrist_yaw_joint",
+          "delta_rad": 0.024364303930686892,
+          "phase": "reach"
+        },
+        "close": {
+          "time_s": 9.140067100524902,
+          "joint": "right_wrist_pitch_joint",
+          "delta_rad": 0.01815477909194907,
+          "phase": "close"
+        },
+        "lift": {
+          "time_s": 10.399975776672363,
+          "joint": "right_wrist_pitch_joint",
+          "delta_rad": 0.020507903284730178,
+          "phase": "lift"
+        },
+        "extract": {
+          "time_s": 12.79980182647705,
+          "joint": "right_hand_thumb_2_joint",
+          "delta_rad": 0.06300521745264587,
+          "phase": "extract"
+        },
+        "inspect_load": {
+          "time_s": 15.639595985412598,
+          "joint": "right_shoulder_pitch_joint",
+          "delta_rad": 2.9355733153787593,
+          "phase": "inspect_load"
+        },
+        "carry": {
+          "time_s": 15.739588737487793,
+          "joint": "right_wrist_yaw_joint",
+          "delta_rad": 3.22486,
+          "phase": "carry"
+        },
+        "hold_for_localization": {
+          "time_s": 36.12007522583008,
+          "joint": "right_shoulder_pitch_joint",
+          "delta_rad": 3.9945611921190007,
+          "phase": "hold_for_localization"
+        },
+        "head_localization_lost": {
+          "time_s": 37.120479583740234,
+          "joint": "right_shoulder_pitch_joint",
+          "delta_rad": 3.9945611921190007,
+          "phase": "head_localization_lost"
+        }
+      }
+    }
+  }
+]
