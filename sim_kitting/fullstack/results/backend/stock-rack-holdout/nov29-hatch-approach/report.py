@@ -148,18 +148,18 @@ def watch(row,camera):
 def sampled(row):
     total=row['entry']['frames']
     if total==0:return 'Did not enter'
-    count=row['wrist_yaw_to_overhead_frames']
+    count=row['entry']['wrist_to_overhead_shelf_by_dominant_normal_axis'].get('front/back',0)
     return f'{count}/{total} ({100*count/total:.1f}%)'
 
 lines=['# A lower wrist approach to the hatch trim','',
        'S09 sits below another shelf. During the first original shipment, the right wrist repeatedly met the upright front edge of that shelf. We lowered the open-hand approach from 48 mm to 15 mm above the estimated pickup point and ran the two predeclared 15-part shipments. The final grasp height, rack, gait and sensors were identical.','',
-       '| Start | Approach | Parts attempted / 15 | Placed unaided | Drops | Help | Simulated time | Right wrist touching overhead shelf during S09 entry | Playback |',
+       '| Start | Approach | Parts attempted / 15 | Placed unaided | Drops | Help | Simulated time | Right wrist touching the front shelf edge during S09 entry | Playback |',
        '|---|---|---:|---:|---:|---:|---:|---|---|']
 for pair in pairs:
     for arm,label in [('control','48 mm'),('lowered','15 mm')]:
         row=pair[arm]
         lines.append(f"| {pair['seed']} | {label} | {row['attempted']}/15 | {row['placed']} | {row['drops']} | {row['help']} | {row['elapsed_s']:.2f} s | {sampled(row)} | [Head]({watch(row,'policy-head')}) · [Right hand]({watch(row,'grip')}) |")
-lines+=['','The contact column counts the wrist-yaw housing against the shelf above S09 on every fifth motor tick during entry. An order that stops before S09 cannot measure that clearance.','','## Order outcomes','']
+lines+=['','The contact column counts any right-wrist link touching the upright face of the shelf above S09 on every fifth motor tick during entry. An order that stops before S09 cannot measure that clearance.','','## Order outcomes','']
 for pair in pairs:
     for arm,label in [('control','48 mm'),('lowered','15 mm')]:
         row=pair[arm]

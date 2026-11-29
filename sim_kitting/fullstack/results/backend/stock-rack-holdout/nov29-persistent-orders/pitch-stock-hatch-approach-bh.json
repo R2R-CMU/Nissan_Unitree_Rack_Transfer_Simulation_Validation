@@ -1,0 +1,976 @@
+{
+  "run": "stock-hatch-approach-bh-4196986951-head-rgbd-shipment",
+  "angles": [
+    {
+      "pitch_offset_degrees": -30,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 91.221101161926,
+          "blocked_at_root_x": [
+            -0.0733,
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 89.1869631336616,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 95.67356920509944,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 103.89346485136682,
+          "blocked_at_root_x": [
+            -0.073,
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 94.39799567455636,
+          "blocked_at_root_x": [
+            -0.087,
+            -0.0786,
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 90.71360526915825,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 89.06669755709984,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": -25,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 76.28441682363498,
+          "blocked_at_root_x": [
+            -0.0733,
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 74.58335170549448,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 80.00783085583826,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 86.8817880624454,
+          "blocked_at_root_x": [
+            -0.073,
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 78.94112171010669,
+          "blocked_at_root_x": [
+            -0.087,
+            -0.0786,
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 75.86001909408495,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 74.48277860064128,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": -20,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 61.20252076219749,
+          "blocked_at_root_x": [
+            -0.0733,
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 59.837766628315265,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 64.18979305319539,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 69.70472685190903,
+          "blocked_at_root_x": [
+            -0.073,
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 63.33397883376178,
+          "blocked_at_root_x": [
+            -0.0786,
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 60.86202906106457,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 59.75707744179216,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": -15,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 46.004122223965105,
+          "blocked_at_root_x": [
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 44.97827696140262,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 48.24956633116627,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 52.394978732052365,
+          "blocked_at_root_x": [
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 47.606276129038655,
+          "blocked_at_root_x": [
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 45.74818469655458,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 44.917625289662176,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": -10,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 30.718152224376244,
+          "blocked_at_root_x": [
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 30.033168587896046,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 32.217493817299854,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 34.98549379224342,
+          "blocked_at_root_x": [
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 31.78795217194015,
+          "blocked_at_root_x": [
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 30.547256062318137,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 29.99266988484242,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": -5,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 15.373708476122554,
+          "blocked_at_root_x": [
+            -0.0733,
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 15.030890371008498,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 16.124093472829436,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 17.509411976555427,
+          "blocked_at_root_x": [
+            -0.073,
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 15.909118041173349,
+          "blocked_at_root_x": [
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 15.288178989974401,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 15.010621728225061,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": 0,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 0.0,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": 5,
+      "clear_samples": 0,
+      "tested_samples": 7,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 15.37370847612249,
+          "blocked_at_root_x": [
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 15.030890371008638,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 70.0,
+          "shift_of_grasp_center_mm": 16.12409347282953,
+          "blocked_at_root_x": [
+            -0.059,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 75.0,
+          "shift_of_grasp_center_mm": 17.50941197655525,
+          "blocked_at_root_x": [
+            -0.073,
+            -0.0664,
+            -0.0597,
+            -0.0531,
+            -0.0465,
+            -0.0399,
+            -0.0332,
+            -0.0266,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 15.909118041173436,
+          "blocked_at_root_x": [
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 15.288178989974385,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 90.0,
+          "shift_of_grasp_center_mm": 15.01062172822508,
+          "blocked_at_root_x": [
+            -0.0591,
+            -0.0542,
+            -0.0493,
+            -0.0444,
+            -0.0395,
+            -0.0346,
+            -0.0298,
+            -0.0249,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": 10,
+      "clear_samples": 0,
+      "tested_samples": 4,
+      "samples": [
+        {
+          "seconds": 60.0,
+          "shift_of_grasp_center_mm": 30.718152224376198,
+          "blocked_at_root_x": [
+            -0.0733,
+            -0.0666,
+            -0.06,
+            -0.0533,
+            -0.0467,
+            -0.04,
+            -0.0333,
+            -0.0267,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 65.0,
+          "shift_of_grasp_center_mm": 30.033168587896213,
+          "blocked_at_root_x": [
+            -0.061,
+            -0.0559,
+            -0.0507,
+            -0.0456,
+            -0.0405,
+            -0.0354,
+            -0.0302,
+            -0.0251,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 80.0,
+          "shift_of_grasp_center_mm": 31.78795217194045,
+          "blocked_at_root_x": [
+            -0.0703,
+            -0.0619,
+            -0.0535,
+            -0.0451,
+            -0.0368,
+            -0.0284,
+            -0.02
+          ]
+        },
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 30.547256062318112,
+          "blocked_at_root_x": [
+            -0.0747,
+            -0.0679,
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": 15,
+      "clear_samples": 0,
+      "tested_samples": 1,
+      "samples": [
+        {
+          "seconds": 85.0,
+          "shift_of_grasp_center_mm": 45.74818469655459,
+          "blocked_at_root_x": [
+            -0.0611,
+            -0.0542,
+            -0.0474,
+            -0.0405,
+            -0.0337,
+            -0.0268,
+            -0.02
+          ]
+        }
+      ]
+    },
+    {
+      "pitch_offset_degrees": 20,
+      "clear_samples": 0,
+      "tested_samples": 0,
+      "samples": []
+    },
+    {
+      "pitch_offset_degrees": 25,
+      "clear_samples": 0,
+      "tested_samples": 0,
+      "samples": []
+    },
+    {
+      "pitch_offset_degrees": 30,
+      "clear_samples": 0,
+      "tested_samples": 0,
+      "samples": []
+    }
+  ],
+  "note": "Fixed recorded shoulder, elbow, hand, stock and base attitude. Counterfactual wrist pitch imposed before horizontal base translation to x=-20 mm. A sample passes only when every one of nine poses clears both the rack and all parts. This offline kinematic check cannot establish a feasible motion or a successful grasp."
+}

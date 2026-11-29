@@ -1,0 +1,48 @@
+{
+  "stock-tags94-ba-2338871477-head-rgbd-s07": {
+    "matching_replay": true,
+    "events": [
+      {
+        "t": 15.02,
+        "source": 7,
+        "observed_rear_edge_clearance_mm": 7.27,
+        "observed_origin_mm": [
+          91.3,
+          -301.9,
+          940.44
+        ],
+        "threshold_travel_mm": 287.12,
+        "scored_rear_edge_clearance_mm": 9.43,
+        "scored_origin_mm": [
+          88.99,
+          -301.09,
+          944.17
+        ]
+      }
+    ],
+    "mouth_x_m": 0.273
+  },
+  "stock-tags94-ba-2528961609-head-rgbd-s04": {
+    "matching_replay": true,
+    "events": [
+      {
+        "t": 30.798,
+        "source": 4,
+        "observed_rear_edge_clearance_mm": -176.92,
+        "observed_origin_mm": [
+          283.28,
+          311.65,
+          1096.98
+        ],
+        "threshold_travel_mm": 156.98,
+        "scored_rear_edge_clearance_mm": -164.9,
+        "scored_origin_mm": [
+          273.48,
+          388.4,
+          1107.43
+        ]
+      }
+    ],
+    "mouth_x_m": 0.273
+  }
+}

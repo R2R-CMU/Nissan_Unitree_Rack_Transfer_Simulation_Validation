@@ -3,6 +3,9 @@
   "sampling": "Every fifth motor tick during enter on the second order",
   "frames": 1095,
   "contact_frames": 756,
+  "wrist_to_overhead_shelf_by_dominant_normal_axis": {
+    "front/back": 752
+  },
   "contacts": [
     {
       "robot_link": "right_wrist_yaw_link",

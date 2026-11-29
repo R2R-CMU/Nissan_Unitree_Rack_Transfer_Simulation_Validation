@@ -1,0 +1,62 @@
+{
+  "run": "stock-noparttag-bb-3420235617-head-rgbd-shipment",
+  "trajectory_sha256": "567eb3516f378836400cb97da2532660514ed9dabc6791b0b25073e48908cf08",
+  "views": {
+    "wide": {
+      "sha256": "e7153ac16bda8c1a62f12127203ab20d7dacb1b1032b45a164d81a9c48805faa",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "robot": {
+      "sha256": "fd7ed810b50c424115b4f853d3dcdf8cfdd4f5d604efed38e7b4688789e1ff2c",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "source": {
+      "sha256": "70974528b65250943fd94baf78c428e37b4bd4a9166582f11d36da6c487b1005",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "destination": {
+      "sha256": "c7550301d84c054f5e0fe5383d15bc637daa5cb9764fbfb0cb6639a5d585a0b0",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "eye": {
+      "sha256": "5d590e3e57d3a174bbbb1adbbdb0a6a188046720e616d48d8888e90739c70925",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "head": {
+      "sha256": "d93fbf3ca6df9eb4fe3ac14f3f843cdfd32c678c6aa4d1e45ea4506ce7cf536f",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "grip": {
+      "sha256": "6a80b702e04ec2c0ea7fdbe62de4402f9e8cdf71c81f988be1f574c2ae80f737",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "policy-head": {
+      "sha256": "47a19362204e2d3925d31fd5588e29470845ba074876afe77773e185494adc83",
+      "duration_s": 24.12,
+      "frames": 603,
+      "http": 206,
+      "near_end_frame_decoded": true
+    }
+  }
+}

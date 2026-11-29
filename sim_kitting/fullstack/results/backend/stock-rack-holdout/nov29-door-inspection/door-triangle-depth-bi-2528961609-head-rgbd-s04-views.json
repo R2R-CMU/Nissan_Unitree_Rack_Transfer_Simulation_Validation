@@ -1,0 +1,62 @@
+{
+  "run": "door-triangle-depth-bi-2528961609-head-rgbd-s04",
+  "trajectory_sha256": "b4890f705dcac8efeed1b66052a20b2974715240a24c871c7d1fec88170c385a",
+  "views": {
+    "wide": {
+      "sha256": "2ce356a5cc907c002e2784eaed2ddeb748b157a5bfa5a0140c682aeff6244bd1",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "robot": {
+      "sha256": "b5ecab13b69d0220c7ac7262aba3bd8f6a102906a5fb7309152ec48e55cd36d9",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "source": {
+      "sha256": "7b641f2b1c6f1b2052a6ea41e827ccce262b12e47f7d793a8104cc53301af74b",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "destination": {
+      "sha256": "73c9d77f5c74b1885d96e5a4d4ff411d303de536d4bbc1a2e9044fc49d0d2e4f",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "eye": {
+      "sha256": "e5ae933158d96a51095bb1355ecace4dfd68bcc3782a3345d546e6df3d343ad7",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "head": {
+      "sha256": "f5b5efc7be4ef1f2c5778e36cb26fdcf5cbc7fe8190b019b47b6d156c55a8777",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "grip": {
+      "sha256": "f736b654d80758750cbe610c063cd83883a87d2f677cc724d6f7b16edde545fd",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "policy-head": {
+      "sha256": "f02a6ab00fe0793695b7c795827f7197917199eddbe7c78b1d20c74c4262e059",
+      "duration_s": 43.68,
+      "frames": 1092,
+      "http": 206,
+      "near_end_frame_decoded": true
+    }
+  }
+}
