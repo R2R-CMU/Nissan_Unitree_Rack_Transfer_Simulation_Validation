@@ -81,7 +81,7 @@ def measure(folder):
     if sparse:assert not (removed&set(id_counts)),sorted(removed&set(id_counts))
     score=json.loads((folder/'onboard-score.json').read_text());replay=json.loads((folder/'sensor-replay.json').read_text())
     assert replay['passed'] and replay['max_command_delta']==0 and score['provenance']['audit_passed']
-    assert score['provenance']['vision']['gait']=='sonic-aisle' or score['provenance']['vision']['gait']
+    assert score['provenance']['vision']['gait']=='sonic-aisle'
     row=score['by_order'][0]
     return dict(run=folder.name,slots=[row['source'],row['destination']],family=row['family'],seed=score['seed'],
         printed_counts=dict(collections.Counter(map(category,ids))),printed_ids=sorted(ids),runtime_survey_ids=sorted(survey),
