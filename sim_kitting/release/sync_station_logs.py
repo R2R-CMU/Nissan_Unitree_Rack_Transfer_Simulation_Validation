@@ -40,9 +40,12 @@ CHECKOUT = Path.home()/".local/share/r2r-validation-publication"
 STATE = Path.home()/".local/state/r2r-kitting"
 CHUNK = 128 * 1024**2
 GZIP_LOG_LIMIT = 64 * 1024**2
-GZIP_LOG_SUFFIXES = (".json.gz", ".jsonl.gz")
+GZIP_LOG_SUFFIXES = tuple(ext + ".gz" for ext in (
+    ".log", ".out", ".err", ".json", ".jsonl", ".ndjson", ".txt", ".csv", ".tsv",
+))
 TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".cjs",".html",".css",".sh",".command",".py",".service",".sha256",".patch"}
 IMAGE = {".png",".jpg",".jpeg",".webp"}
+CHECKPOINT_EVIDENCE = IMAGE | {".log", ".out", ".err", ".txt", ".csv", ".tsv", ".ndjson", ".py"}
 SIGNALS = {".npy",".npz"}
 DB = {".db",".sqlite",".sqlite3"}
 SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models",".sonic-models","__MACOSX","dist"}
@@ -205,7 +208,8 @@ def category(p,rel,tree=True):
     if suffix not in TEXT|IMAGE|SIGNALS:return None
     if any(k in name for k in ("credential","passwd","password","private-key",".env",".pem")):return None
     if name in {"walk_weights.npz","weights.npz"} or any(k in name for k in ("model_weights","safetensors")):return None
-    if "checkpoint" in name and name != "receiver_checkpoint.py":
+    if "checkpoint" in name and suffix not in CHECKPOINT_EVIDENCE:
+        # Restored simulator runs produce ordinary logs, scorer scripts and stills.
         if suffix not in {".json", ".jsonl"} or any(k in name for k in ("model", "weights")):
             return None
     if tree and "sim_kitting" in rel:
