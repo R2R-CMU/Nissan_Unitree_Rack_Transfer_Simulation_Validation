@@ -1,0 +1,824 @@
+[
+  {
+    "run": "stock-pilot-am-1753544247-head-rgbd-s07",
+    "eligible": true,
+    "phase": "insert",
+    "signal_s": 35.14,
+    "accepted": false,
+    "drop": true,
+    "open_s": 36.56,
+    "posted_stop": "placement_unverified_by_camera",
+    "nominal_residual_rad": [
+      0.0036,
+      0.0067,
+      0.0003,
+      0.003,
+      0.001,
+      0.0066,
+      0.0013
+    ],
+    "scorer_window": [
+      {
+        "t": 34.98,
+        "digits": [],
+        "floor": false,
+        "z": 1.2641
+      },
+      {
+        "t": 35.0,
+        "digits": [],
+        "floor": false,
+        "z": 1.2608
+      },
+      {
+        "t": 35.02,
+        "digits": [],
+        "floor": false,
+        "z": 1.25
+      },
+      {
+        "t": 35.04,
+        "digits": [],
+        "floor": false,
+        "z": 1.2339
+      },
+      {
+        "t": 35.06,
+        "digits": [],
+        "floor": false,
+        "z": 1.2139
+      },
+      {
+        "t": 35.08,
+        "digits": [],
+        "floor": false,
+        "z": 1.1907
+      },
+      {
+        "t": 35.1,
+        "digits": [],
+        "floor": false,
+        "z": 1.1652
+      },
+      {
+        "t": 35.12,
+        "digits": [],
+        "floor": false,
+        "z": 1.1456
+      },
+      {
+        "t": 35.14,
+        "digits": [],
+        "floor": false,
+        "z": 1.1271
+      },
+      {
+        "t": 35.16,
+        "digits": [],
+        "floor": false,
+        "z": 1.1051
+      },
+      {
+        "t": 35.18,
+        "digits": [],
+        "floor": false,
+        "z": 1.08
+      },
+      {
+        "t": 35.2,
+        "digits": [],
+        "floor": false,
+        "z": 1.0564
+      },
+      {
+        "t": 35.22,
+        "digits": [],
+        "floor": false,
+        "z": 1.0483
+      },
+      {
+        "t": 35.24,
+        "digits": [],
+        "floor": false,
+        "z": 1.0391
+      },
+      {
+        "t": 35.26,
+        "digits": [],
+        "floor": false,
+        "z": 1.0264
+      },
+      {
+        "t": 35.28,
+        "digits": [],
+        "floor": false,
+        "z": 1.0102
+      },
+      {
+        "t": 35.3,
+        "digits": [],
+        "floor": false,
+        "z": 0.9903
+      },
+      {
+        "t": 35.32,
+        "digits": [],
+        "floor": false,
+        "z": 0.9669
+      },
+      {
+        "t": 35.34,
+        "digits": [],
+        "floor": false,
+        "z": 0.9398
+      },
+      {
+        "t": 35.36,
+        "digits": [],
+        "floor": false,
+        "z": 0.9091
+      },
+      {
+        "t": 35.38,
+        "digits": [],
+        "floor": false,
+        "z": 0.8836
+      },
+      {
+        "t": 35.4,
+        "digits": [],
+        "floor": false,
+        "z": 0.8737
+      },
+      {
+        "t": 35.42,
+        "digits": [],
+        "floor": false,
+        "z": 0.8613
+      },
+      {
+        "t": 35.44,
+        "digits": [],
+        "floor": false,
+        "z": 0.8454
+      },
+      {
+        "t": 35.46,
+        "digits": [],
+        "floor": false,
+        "z": 0.8246
+      },
+      {
+        "t": 35.48,
+        "digits": [],
+        "floor": false,
+        "z": 0.7979
+      },
+      {
+        "t": 35.5,
+        "digits": [],
+        "floor": false,
+        "z": 0.7642
+      },
+      {
+        "t": 35.52,
+        "digits": [],
+        "floor": false,
+        "z": 0.7226
+      },
+      {
+        "t": 35.54,
+        "digits": [],
+        "floor": false,
+        "z": 0.6923
+      },
+      {
+        "t": 35.56,
+        "digits": [],
+        "floor": false,
+        "z": 0.6629
+      },
+      {
+        "t": 35.58,
+        "digits": [],
+        "floor": false,
+        "z": 0.626
+      },
+      {
+        "t": 35.6,
+        "digits": [],
+        "floor": false,
+        "z": 0.5824
+      },
+      {
+        "t": 35.62,
+        "digits": [],
+        "floor": false,
+        "z": 0.5504
+      },
+      {
+        "t": 35.64,
+        "digits": [],
+        "floor": false,
+        "z": 0.5261
+      },
+      {
+        "t": 35.66,
+        "digits": [],
+        "floor": false,
+        "z": 0.504
+      },
+      {
+        "t": 35.68,
+        "digits": [],
+        "floor": false,
+        "z": 0.479
+      },
+      {
+        "t": 35.7,
+        "digits": [],
+        "floor": false,
+        "z": 0.467
+      },
+      {
+        "t": 35.72,
+        "digits": [],
+        "floor": false,
+        "z": 0.4528
+      }
+    ]
+  },
+  {
+    "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+    "eligible": true,
+    "phase": "insert",
+    "signal_s": 36.52,
+    "accepted": false,
+    "drop": true,
+    "open_s": null,
+    "posted_stop": "head_localization_lost",
+    "nominal_residual_rad": [
+      0.0024,
+      0.0019,
+      0.0006,
+      0.0038,
+      0.0003,
+      0.0026,
+      0.0008
+    ],
+    "scorer_window": [
+      {
+        "t": 36.36,
+        "digits": [
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.3008
+      },
+      {
+        "t": 36.38,
+        "digits": [
+          "index",
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.2947
+      },
+      {
+        "t": 36.4,
+        "digits": [
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.2945
+      },
+      {
+        "t": 36.42,
+        "digits": [
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.2876
+      },
+      {
+        "t": 36.44,
+        "digits": [],
+        "floor": false,
+        "z": 1.2827
+      },
+      {
+        "t": 36.46,
+        "digits": [
+          "index"
+        ],
+        "floor": false,
+        "z": 1.2716
+      },
+      {
+        "t": 36.48,
+        "digits": [],
+        "floor": false,
+        "z": 1.2567
+      },
+      {
+        "t": 36.5,
+        "digits": [
+          "index"
+        ],
+        "floor": false,
+        "z": 1.2388
+      },
+      {
+        "t": 36.52,
+        "digits": [],
+        "floor": false,
+        "z": 1.2172
+      },
+      {
+        "t": 36.54,
+        "digits": [],
+        "floor": false,
+        "z": 1.1916
+      },
+      {
+        "t": 36.56,
+        "digits": [],
+        "floor": false,
+        "z": 1.1621
+      },
+      {
+        "t": 36.58,
+        "digits": [],
+        "floor": false,
+        "z": 1.1287
+      },
+      {
+        "t": 36.6,
+        "digits": [],
+        "floor": false,
+        "z": 1.0914
+      },
+      {
+        "t": 36.62,
+        "digits": [],
+        "floor": false,
+        "z": 1.0501
+      },
+      {
+        "t": 36.64,
+        "digits": [],
+        "floor": false,
+        "z": 1.005
+      },
+      {
+        "t": 36.66,
+        "digits": [],
+        "floor": false,
+        "z": 0.9559
+      },
+      {
+        "t": 36.68,
+        "digits": [],
+        "floor": false,
+        "z": 0.9028
+      },
+      {
+        "t": 36.7,
+        "digits": [],
+        "floor": false,
+        "z": 0.8459
+      },
+      {
+        "t": 36.72,
+        "digits": [],
+        "floor": false,
+        "z": 0.785
+      },
+      {
+        "t": 36.74,
+        "digits": [],
+        "floor": false,
+        "z": 0.7203
+      },
+      {
+        "t": 36.76,
+        "digits": [],
+        "floor": false,
+        "z": 0.6516
+      },
+      {
+        "t": 36.78,
+        "digits": [],
+        "floor": false,
+        "z": 0.5789
+      },
+      {
+        "t": 36.8,
+        "digits": [],
+        "floor": false,
+        "z": 0.5024
+      },
+      {
+        "t": 36.82,
+        "digits": [],
+        "floor": false,
+        "z": 0.4219
+      },
+      {
+        "t": 36.84,
+        "digits": [],
+        "floor": false,
+        "z": 0.3375
+      },
+      {
+        "t": 36.86,
+        "digits": [],
+        "floor": false,
+        "z": 0.2492
+      },
+      {
+        "t": 36.88,
+        "digits": [],
+        "floor": false,
+        "z": 0.1576
+      },
+      {
+        "t": 36.9,
+        "digits": [],
+        "floor": false,
+        "z": 0.07
+      },
+      {
+        "t": 36.92,
+        "digits": [],
+        "floor": true,
+        "z": -0.0003
+      },
+      {
+        "t": 36.94,
+        "digits": [],
+        "floor": true,
+        "z": 0.0108
+      },
+      {
+        "t": 36.96,
+        "digits": [],
+        "floor": true,
+        "z": 0.0238
+      },
+      {
+        "t": 36.98,
+        "digits": [],
+        "floor": false,
+        "z": 0.0331
+      },
+      {
+        "t": 37.0,
+        "digits": [],
+        "floor": false,
+        "z": 0.0387
+      },
+      {
+        "t": 37.02,
+        "digits": [],
+        "floor": false,
+        "z": 0.0407
+      },
+      {
+        "t": 37.04,
+        "digits": [],
+        "floor": false,
+        "z": 0.039
+      },
+      {
+        "t": 37.06,
+        "digits": [],
+        "floor": true,
+        "z": 0.0335
+      },
+      {
+        "t": 37.08,
+        "digits": [],
+        "floor": true,
+        "z": 0.0336
+      },
+      {
+        "t": 37.1,
+        "digits": [],
+        "floor": true,
+        "z": 0.0348
+      }
+    ]
+  },
+  {
+    "run": "stock-pilot-am-2625681282-head-rgbd-s10",
+    "eligible": true,
+    "phase": null,
+    "signal_s": null,
+    "accepted": false,
+    "drop": false,
+    "open_s": 31.338,
+    "posted_stop": "placement_unverified_by_camera"
+  },
+  {
+    "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+    "eligible": false
+  },
+  {
+    "run": "stock-pilot-am-551592113-head-rgbd-s13",
+    "eligible": false
+  },
+  {
+    "run": "door-m-confirm-1700569-head-rgbd-s07",
+    "eligible": true,
+    "phase": null,
+    "signal_s": null,
+    "accepted": true,
+    "drop": false,
+    "open_s": 32.959,
+    "posted_stop": "released_part_seen_in_requested_pocket"
+  },
+  {
+    "run": "door-m-blind-1339369626-head-rgbd-s07",
+    "eligible": true,
+    "phase": null,
+    "signal_s": null,
+    "accepted": true,
+    "drop": false,
+    "open_s": 32.379,
+    "posted_stop": "released_part_seen_in_requested_pocket"
+  },
+  {
+    "run": "insertion-e-2073922251-head-rgbd-s04",
+    "eligible": true,
+    "phase": "insert",
+    "signal_s": 50.106,
+    "accepted": false,
+    "drop": true,
+    "open_s": null,
+    "posted_stop": "head_localization_lost",
+    "nominal_residual_rad": [
+      0.0011,
+      0.0036,
+      0.0001,
+      0.0015,
+      0.0001,
+      0.0011,
+      0.0024
+    ],
+    "scorer_window": [
+      {
+        "t": 49.946,
+        "digits": [
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.1476
+      },
+      {
+        "t": 49.966,
+        "digits": [
+          "index",
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.1382
+      },
+      {
+        "t": 49.986,
+        "digits": [
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.1366
+      },
+      {
+        "t": 50.006,
+        "digits": [
+          "index",
+          "middle",
+          "thumb"
+        ],
+        "floor": false,
+        "z": 1.1281
+      },
+      {
+        "t": 50.026,
+        "digits": [
+          "middle"
+        ],
+        "floor": false,
+        "z": 1.1293
+      },
+      {
+        "t": 50.046,
+        "digits": [],
+        "floor": false,
+        "z": 1.1197
+      },
+      {
+        "t": 50.066,
+        "digits": [],
+        "floor": false,
+        "z": 1.1122
+      },
+      {
+        "t": 50.086,
+        "digits": [],
+        "floor": false,
+        "z": 1.1047
+      },
+      {
+        "t": 50.106,
+        "digits": [],
+        "floor": false,
+        "z": 1.0933
+      },
+      {
+        "t": 50.126,
+        "digits": [],
+        "floor": false,
+        "z": 1.0778
+      },
+      {
+        "t": 50.146,
+        "digits": [],
+        "floor": false,
+        "z": 1.0584
+      },
+      {
+        "t": 50.166,
+        "digits": [],
+        "floor": false,
+        "z": 1.0351
+      },
+      {
+        "t": 50.186,
+        "digits": [],
+        "floor": false,
+        "z": 1.0078
+      },
+      {
+        "t": 50.206,
+        "digits": [],
+        "floor": false,
+        "z": 0.9765
+      },
+      {
+        "t": 50.226,
+        "digits": [],
+        "floor": false,
+        "z": 0.9413
+      },
+      {
+        "t": 50.246,
+        "digits": [],
+        "floor": false,
+        "z": 0.9022
+      },
+      {
+        "t": 50.266,
+        "digits": [],
+        "floor": false,
+        "z": 0.8591
+      },
+      {
+        "t": 50.286,
+        "digits": [],
+        "floor": false,
+        "z": 0.8122
+      },
+      {
+        "t": 50.306,
+        "digits": [],
+        "floor": false,
+        "z": 0.7613
+      },
+      {
+        "t": 50.326,
+        "digits": [],
+        "floor": false,
+        "z": 0.7064
+      },
+      {
+        "t": 50.346,
+        "digits": [],
+        "floor": false,
+        "z": 0.6477
+      },
+      {
+        "t": 50.366,
+        "digits": [],
+        "floor": false,
+        "z": 0.5851
+      },
+      {
+        "t": 50.386,
+        "digits": [],
+        "floor": false,
+        "z": 0.5186
+      },
+      {
+        "t": 50.406,
+        "digits": [],
+        "floor": false,
+        "z": 0.4482
+      },
+      {
+        "t": 50.426,
+        "digits": [],
+        "floor": false,
+        "z": 0.3739
+      },
+      {
+        "t": 50.446,
+        "digits": [],
+        "floor": false,
+        "z": 0.3097
+      },
+      {
+        "t": 50.466,
+        "digits": [],
+        "floor": false,
+        "z": 0.2701
+      },
+      {
+        "t": 50.486,
+        "digits": [],
+        "floor": false,
+        "z": 0.2265
+      },
+      {
+        "t": 50.506,
+        "digits": [],
+        "floor": false,
+        "z": 0.176
+      },
+      {
+        "t": 50.526,
+        "digits": [],
+        "floor": true,
+        "z": 0.134
+      },
+      {
+        "t": 50.546,
+        "digits": [],
+        "floor": true,
+        "z": 0.1301
+      },
+      {
+        "t": 50.566,
+        "digits": [],
+        "floor": false,
+        "z": 0.1221
+      },
+      {
+        "t": 50.586,
+        "digits": [],
+        "floor": false,
+        "z": 0.1093
+      },
+      {
+        "t": 50.606,
+        "digits": [],
+        "floor": false,
+        "z": 0.092
+      },
+      {
+        "t": 50.626,
+        "digits": [],
+        "floor": false,
+        "z": 0.0702
+      },
+      {
+        "t": 50.646,
+        "digits": [],
+        "floor": true,
+        "z": 0.044
+      },
+      {
+        "t": 50.666,
+        "digits": [],
+        "floor": true,
+        "z": 0.0429
+      },
+      {
+        "t": 50.686,
+        "digits": [],
+        "floor": true,
+        "z": 0.0461
+      }
+    ]
+  },
+  {
+    "run": "receiver-l-2073922251-head-rgbd-s04",
+    "eligible": false
+  }
+]

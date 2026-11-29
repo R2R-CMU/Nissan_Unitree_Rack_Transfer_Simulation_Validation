@@ -1,0 +1,91 @@
+{
+  "run": "source-footing-an-1059548187-head-rgbd-s03",
+  "total": 915,
+  "part_clear": 64,
+  "closed_hand_and_part_clear": 21,
+  "closest_part_clear": [
+    [
+      -30,
+      5,
+      -10.0
+    ],
+    [
+      -30,
+      10,
+      -10.0
+    ],
+    [
+      -30,
+      15,
+      -10.0
+    ],
+    [
+      -35,
+      0,
+      0.0
+    ],
+    [
+      -35,
+      -5,
+      0.0
+    ],
+    [
+      -35,
+      5,
+      0.0
+    ],
+    [
+      -35,
+      0,
+      -10.0
+    ],
+    [
+      -35,
+      -10,
+      0.0
+    ]
+  ],
+  "closest_hand_and_part_clear": [
+    [
+      -35,
+      -5,
+      10.0
+    ],
+    [
+      -40,
+      0,
+      10.0
+    ],
+    [
+      -40,
+      -5,
+      10.0
+    ],
+    [
+      -40,
+      -10,
+      10.0
+    ],
+    [
+      -40,
+      -15,
+      10.0
+    ],
+    [
+      -45,
+      0,
+      0.0
+    ],
+    [
+      -45,
+      -5,
+      0.0
+    ],
+    [
+      -45,
+      5,
+      0.0
+    ]
+  ],
+  "scope": "Rigid probe: test part and recorded closed right hand at exact seating height, across 0\u201368 mm descent in 4 mm steps. 5 mm horizontal grid, yaw -10/0/+10\u00b0, inside 50 mm radial horizontal error. Report candidates without geometric overlap deeper than 0.5 mm into D02/D03/D04 receiver solids or crossmembers/rails. [x inward mm,y lateral mm,yaw degrees]. A clear probe does not establish IK, support after release or dynamics."
+}

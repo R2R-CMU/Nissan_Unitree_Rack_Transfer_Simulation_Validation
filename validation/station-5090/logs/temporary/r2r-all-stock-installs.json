@@ -1,0 +1,851 @@
+{
+  "original_rack_reference": "inspection-d-1059548187-head-rgbd-s03",
+  "matched_independent_scenes": 15,
+  "identical_rack_solids": 140,
+  "rack_shape_hash": "3f5ae123019dab7b2e160e135f65850f4d4f716b0c00e8811c56b9d8386aeed9",
+  "scope": "Exact nominal installation pose from target_point and placement_rotation in original independent inspection-D geometry. Compare static intersections to a 0.5 mm reporting threshold (raw values retained). A 0.25 mm downward probe finds support surfaces. Gravity margin is the signed in-plane distance of the center of mass to the polygon of near-vertical supporting contacts. No robot motion, contact forces, placement, release or production geometry validated.",
+  "assignments": [
+    {
+      "source": 1,
+      "destination": 1,
+      "family": "back_door_finisher",
+      "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_01_return_1",
+            "fixture": "target_cell01_dunnage1",
+            "penetration_mm": 2.6466
+          },
+          {
+            "part": "part_01_bridge_corner_1",
+            "fixture": "target_cell01_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      },
+      "peak_nominal_overlap_mm": 2.6466,
+      "interfering_pairs": [
+        {
+          "part": "part_01_return_1",
+          "fixture": "target_cell01_dunnage1",
+          "penetration_mm": 2.6466
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_01_return_1",
+            "fixture": "target_cell01_dunnage1",
+            "penetration_mm": 2.737
+          },
+          {
+            "part": "part_01_bridge_corner_1",
+            "fixture": "target_cell01_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "source": 2,
+      "destination": 2,
+      "family": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_02_clip_1",
+            "fixture": "target_cell02_dunnage1",
+            "penetration_mm": 3.3303
+          },
+          {
+            "part": "part_02_end_web",
+            "fixture": "target_cell02_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      },
+      "peak_nominal_overlap_mm": 3.3303,
+      "interfering_pairs": [
+        {
+          "part": "part_02_clip_1",
+          "fixture": "target_cell02_dunnage1",
+          "penetration_mm": 3.3303
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_02_clip_1",
+            "fixture": "target_cell02_dunnage1",
+            "penetration_mm": 3.4207
+          },
+          {
+            "part": "part_02_end_web",
+            "fixture": "target_cell02_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      }
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "run": "stock-pilot-am-64420181-head-rgbd-s03",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_03_grasp_face",
+            "fixture": "target_cell03_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_03_grasp_face",
+            "fixture": "target_cell03_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      },
+      "peak_nominal_overlap_mm": 30.7,
+      "interfering_pairs": [
+        {
+          "part": "part_03_grasp_face",
+          "fixture": "target_cell03_dunnage1",
+          "penetration_mm": 30.7
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_03_grasp_face",
+            "fixture": "target_cell03_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_03_grasp_face",
+            "fixture": "target_cell03_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      }
+    },
+    {
+      "source": 13,
+      "destination": 4,
+      "family": "back_door_finisher",
+      "run": "stock-pilot-am-551592113-head-rgbd-s13",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_13_return_1",
+            "fixture": "target_cell04_dunnage1",
+            "penetration_mm": 2.6466
+          },
+          {
+            "part": "part_13_bridge_corner_1",
+            "fixture": "target_cell04_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      },
+      "peak_nominal_overlap_mm": 2.6466,
+      "interfering_pairs": [
+        {
+          "part": "part_13_return_1",
+          "fixture": "target_cell04_dunnage1",
+          "penetration_mm": 2.6466
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_13_return_1",
+            "fixture": "target_cell04_dunnage1",
+            "penetration_mm": 2.737
+          },
+          {
+            "part": "part_13_bridge_corner_1",
+            "fixture": "target_cell04_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "family": "back_door_finisher",
+      "run": "stock-pilot-am-2105861093-head-rgbd-s04",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_04_return_1",
+            "fixture": "target_cell05_dunnage1",
+            "penetration_mm": 2.6466
+          },
+          {
+            "part": "part_04_bridge_corner_1",
+            "fixture": "target_cell05_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      },
+      "peak_nominal_overlap_mm": 2.6466,
+      "interfering_pairs": [
+        {
+          "part": "part_04_return_1",
+          "fixture": "target_cell05_dunnage1",
+          "penetration_mm": 2.6466
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_04_return_1",
+            "fixture": "target_cell05_dunnage1",
+            "penetration_mm": 2.737
+          },
+          {
+            "part": "part_04_bridge_corner_1",
+            "fixture": "target_cell05_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "family": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-1521369334-head-rgbd-s05",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_05_clip_1",
+            "fixture": "target_cell06_dunnage1",
+            "penetration_mm": 3.3303
+          },
+          {
+            "part": "part_05_end_web",
+            "fixture": "target_cell06_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      },
+      "peak_nominal_overlap_mm": 3.3303,
+      "interfering_pairs": [
+        {
+          "part": "part_05_clip_1",
+          "fixture": "target_cell06_dunnage1",
+          "penetration_mm": 3.3303
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_05_clip_1",
+            "fixture": "target_cell06_dunnage1",
+            "penetration_mm": 3.4207
+          },
+          {
+            "part": "part_05_end_web",
+            "fixture": "target_cell06_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      }
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "family": "back_door_finisher",
+      "run": "stock-pilot-am-1753544247-head-rgbd-s07",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": true,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_07_return_1",
+            "fixture": "target_cell07_dunnage1",
+            "penetration_mm": 2.6466
+          },
+          {
+            "part": "part_07_bridge_corner_1",
+            "fixture": "target_cell07_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      },
+      "peak_nominal_overlap_mm": 2.6466,
+      "interfering_pairs": [
+        {
+          "part": "part_07_return_1",
+          "fixture": "target_cell07_dunnage1",
+          "penetration_mm": 2.6466
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_07_return_1",
+            "fixture": "target_cell07_dunnage1",
+            "penetration_mm": 2.737
+          },
+          {
+            "part": "part_07_bridge_corner_1",
+            "fixture": "target_cell07_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-2768965914-head-rgbd-s08",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": true,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_08_clip_1",
+            "fixture": "target_cell08_dunnage1",
+            "penetration_mm": 3.3303
+          },
+          {
+            "part": "part_08_end_web",
+            "fixture": "target_cell08_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      },
+      "peak_nominal_overlap_mm": 3.3303,
+      "interfering_pairs": [
+        {
+          "part": "part_08_clip_1",
+          "fixture": "target_cell08_dunnage1",
+          "penetration_mm": 3.3303
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_08_clip_1",
+            "fixture": "target_cell08_dunnage1",
+            "penetration_mm": 3.4207
+          },
+          {
+            "part": "part_08_end_web",
+            "fixture": "target_cell08_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      }
+    },
+    {
+      "source": 9,
+      "destination": 9,
+      "family": "upper_hatch_finisher",
+      "run": "stock-pilot-am-2671284695-head-rgbd-s09",
+      "guide_center_above_shelf_mm": 74.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_09_grasp_face",
+            "fixture": "target_cell09_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      },
+      "peak_nominal_overlap_mm": 0.0,
+      "interfering_pairs": [],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_09_grasp_face",
+            "fixture": "target_cell09_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      }
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "family": "upper_hatch_finisher",
+      "run": "stock-pilot-am-788665695-head-rgbd-s06",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_06_grasp_face",
+            "fixture": "target_cell10_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_06_grasp_face",
+            "fixture": "target_cell10_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      },
+      "peak_nominal_overlap_mm": 30.7,
+      "interfering_pairs": [
+        {
+          "part": "part_06_grasp_face",
+          "fixture": "target_cell10_dunnage1",
+          "penetration_mm": 30.7
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_06_grasp_face",
+            "fixture": "target_cell10_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_06_grasp_face",
+            "fixture": "target_cell10_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      }
+    },
+    {
+      "source": 11,
+      "destination": 11,
+      "family": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-1712983280-head-rgbd-s11",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_11_clip_1",
+            "fixture": "target_cell11_dunnage1",
+            "penetration_mm": 3.3303
+          },
+          {
+            "part": "part_11_end_web",
+            "fixture": "target_cell11_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      },
+      "peak_nominal_overlap_mm": 3.3303,
+      "interfering_pairs": [
+        {
+          "part": "part_11_clip_1",
+          "fixture": "target_cell11_dunnage1",
+          "penetration_mm": 3.3303
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_11_clip_1",
+            "fixture": "target_cell11_dunnage1",
+            "penetration_mm": 3.4207
+          },
+          {
+            "part": "part_11_end_web",
+            "fixture": "target_cell11_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      }
+    },
+    {
+      "source": 12,
+      "destination": 12,
+      "family": "upper_hatch_finisher",
+      "run": "stock-pilot-am-4103478220-head-rgbd-s12",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_12_grasp_face",
+            "fixture": "target_cell12_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_12_grasp_face",
+            "fixture": "target_cell12_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      },
+      "peak_nominal_overlap_mm": 30.7,
+      "interfering_pairs": [
+        {
+          "part": "part_12_grasp_face",
+          "fixture": "target_cell12_dunnage1",
+          "penetration_mm": 30.7
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_12_grasp_face",
+            "fixture": "target_cell12_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_12_grasp_face",
+            "fixture": "target_cell12_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      }
+    },
+    {
+      "source": 10,
+      "destination": 13,
+      "family": "back_door_finisher",
+      "run": "stock-pilot-am-2625681282-head-rgbd-s10",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_10_return_1",
+            "fixture": "target_cell13_dunnage1",
+            "penetration_mm": 2.6466
+          },
+          {
+            "part": "part_10_bridge_corner_1",
+            "fixture": "target_cell13_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      },
+      "peak_nominal_overlap_mm": 2.6466,
+      "interfering_pairs": [
+        {
+          "part": "part_10_return_1",
+          "fixture": "target_cell13_dunnage1",
+          "penetration_mm": 2.6466
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_10_return_1",
+            "fixture": "target_cell13_dunnage1",
+            "penetration_mm": 2.737
+          },
+          {
+            "part": "part_10_bridge_corner_1",
+            "fixture": "target_cell13_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "family": "lh_upper_b_pillar",
+      "run": "stock-pilot-am-2853246167-head-rgbd-s14",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_14_clip_1",
+            "fixture": "target_cell14_dunnage1",
+            "penetration_mm": 3.3303
+          },
+          {
+            "part": "part_14_end_web",
+            "fixture": "target_cell14_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      },
+      "peak_nominal_overlap_mm": 3.3303,
+      "interfering_pairs": [
+        {
+          "part": "part_14_clip_1",
+          "fixture": "target_cell14_dunnage1",
+          "penetration_mm": 3.3303
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_14_clip_1",
+            "fixture": "target_cell14_dunnage1",
+            "penetration_mm": 3.4207
+          },
+          {
+            "part": "part_14_end_web",
+            "fixture": "target_cell14_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -96.84
+      }
+    },
+    {
+      "source": 15,
+      "destination": 15,
+      "family": "upper_hatch_finisher",
+      "run": "stock-pilot-am-4051748672-head-rgbd-s15",
+      "guide_center_above_shelf_mm": 32.0,
+      "separate_saddle_present": false,
+      "original_nominal": {
+        "pairs": [
+          {
+            "part": "part_15_grasp_face",
+            "fixture": "target_cell15_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_15_grasp_face",
+            "fixture": "target_cell15_shelf",
+            "penetration_mm": 0.0
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      },
+      "peak_nominal_overlap_mm": 30.7,
+      "interfering_pairs": [
+        {
+          "part": "part_15_grasp_face",
+          "fixture": "target_cell15_dunnage1",
+          "penetration_mm": 30.7
+        }
+      ],
+      "support_probe_minus_0_25mm": {
+        "pairs": [
+          {
+            "part": "part_15_grasp_face",
+            "fixture": "target_cell15_dunnage1",
+            "penetration_mm": 30.7
+          },
+          {
+            "part": "part_15_grasp_face",
+            "fixture": "target_cell15_shelf",
+            "penetration_mm": 0.25
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": 24.23
+      }
+    }
+  ],
+  "all_parts_at_nominal_simultaneously_interpenetrating_pairs": [],
+  "physically_seated_original_rack_controls": [
+    {
+      "run": "inspection-d-1020416611-head-rgbd-s08",
+      "source": 8,
+      "destination": 8,
+      "physically_seated": true,
+      "needs_help": false,
+      "position_error_mm": 8.25,
+      "angular_error_deg": 4.14,
+      "final_contacts": {
+        "pairs": [
+          {
+            "part": "part_08_clip_1",
+            "fixture": "target_cell08_dunnage1",
+            "penetration_mm": 0.0537
+          },
+          {
+            "part": "part_08_end_web",
+            "fixture": "target_cell08_dunnage0",
+            "penetration_mm": 0.0446
+          },
+          {
+            "part": "part_08_grasp_face",
+            "fixture": "target_cell08_saddle0",
+            "penetration_mm": 0.0272
+          },
+          {
+            "part": "part_08_grasp_face",
+            "fixture": "target_cell08_saddle1",
+            "penetration_mm": 0.0136
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -49.62
+      }
+    },
+    {
+      "run": "inspection-d-1020416611-head-wrist-rgbd-s08",
+      "source": 8,
+      "destination": 8,
+      "physically_seated": true,
+      "needs_help": false,
+      "position_error_mm": 4.22,
+      "angular_error_deg": 3.16,
+      "final_contacts": {
+        "pairs": [
+          {
+            "part": "part_08_clip_1",
+            "fixture": "target_cell08_dunnage1",
+            "penetration_mm": 0.028
+          },
+          {
+            "part": "part_08_grasp_face",
+            "fixture": "target_cell08_saddle0",
+            "penetration_mm": 0.0238
+          },
+          {
+            "part": "part_08_end_web",
+            "fixture": "target_cell08_dunnage0",
+            "penetration_mm": 0.0208
+          },
+          {
+            "part": "part_08_grasp_face",
+            "fixture": "target_cell08_saddle1",
+            "penetration_mm": 0.0139
+          }
+        ],
+        "upward_support_points": 4,
+        "projected_COM_margin_mm": -55.82
+      }
+    },
+    {
+      "run": "inspection-d-4187464910-head-wrist-rgbd-s02",
+      "source": 2,
+      "destination": 2,
+      "physically_seated": true,
+      "needs_help": true,
+      "position_error_mm": 21.45,
+      "angular_error_deg": 9.83,
+      "final_contacts": {
+        "pairs": [
+          {
+            "part": "part_02_grasp_face",
+            "fixture": "target_cell02_shelf",
+            "penetration_mm": 0.0639
+          },
+          {
+            "part": "part_02_clip_1",
+            "fixture": "target_cell02_dunnage1",
+            "penetration_mm": 0.0248
+          },
+          {
+            "part": "part_02_right_edge",
+            "fixture": "target_cell02_dunnage0",
+            "penetration_mm": 0.0157
+          }
+        ],
+        "upward_support_points": 1,
+        "projected_COM_margin_mm": null
+      }
+    },
+    {
+      "run": "insertion-e-2625981690-head-rgb-s05",
+      "source": 5,
+      "destination": 6,
+      "physically_seated": true,
+      "needs_help": true,
+      "position_error_mm": 30.14,
+      "angular_error_deg": 9.2,
+      "final_contacts": {
+        "pairs": [
+          {
+            "part": "part_05_right_edge",
+            "fixture": "target_cell06_shelf",
+            "penetration_mm": 0.1439
+          },
+          {
+            "part": "part_05_clip_1",
+            "fixture": "target_cell06_dunnage1",
+            "penetration_mm": 0.0359
+          },
+          {
+            "part": "part_05_end_web",
+            "fixture": "target_cell06_dunnage0",
+            "penetration_mm": 0.0162
+          },
+          {
+            "part": "part_05_grasp_face",
+            "fixture": "target_cell06_shelf",
+            "penetration_mm": 0.0065
+          }
+        ],
+        "upward_support_points": 2,
+        "projected_COM_margin_mm": null
+      }
+    }
+  ]
+}

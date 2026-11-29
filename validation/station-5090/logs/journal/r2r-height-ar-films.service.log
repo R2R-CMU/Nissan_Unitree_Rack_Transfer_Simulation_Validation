@@ -1,0 +1,32 @@
+2026-11-28T18:35:58.462064-05:00 systemd[2045]: Started r2r-height-ar-films.service - /home/r2r/.local/share/r2r-blender-4.5/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort lower-target-ar --expected 3 --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python --reuse-scene.
+2026-11-28T18:35:58.525645-05:00 python[1658048]: usage: onboard_movies.py [-h] [--cohort COHORT] [--exclude [EXCLUDE ...]]
+2026-11-28T18:35:58.525645-05:00 python[1658048]:                          [--expected EXPECTED]
+2026-11-28T18:35:58.525645-05:00 python[1658048]:                          [--idle-exit-seconds IDLE_EXIT_SECONDS] --blender
+2026-11-28T18:35:58.525645-05:00 python[1658048]:                          BLENDER
+2026-11-28T18:35:58.525645-05:00 python[1658048]:                          root
+2026-11-28T18:35:58.526092-05:00 python[1658048]: onboard_movies.py: error: unrecognized arguments: --reuse-scene
+2026-11-28T18:35:58.535286-05:00 systemd[2045]: r2r-height-ar-films.service: Main process exited, code=exited, status=2/INVALIDARGUMENT
+2026-11-28T18:35:58.535442-05:00 systemd[2045]: r2r-height-ar-films.service: Failed with result 'exit-code'.
+2026-11-28T18:36:24.055296-05:00 systemd[2045]: Started r2r-height-ar-films.service - /home/r2r/.local/share/r2r-blender-4.5/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort lower-target-ar --expected 3 --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python --reuse-scene.
+2026-11-28T18:38:16.689123-05:00 python[1659038]: Exporting lower-target-ar-2946971498-head-rgbd-s02
+2026-11-28T18:38:20.029099-05:00 python[1659038]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T18:38:27.882716-05:00 python[1659038]: 1/1143 frames per camera
+2026-11-28T18:38:59.167223-05:00 python[1659038]: 251/1143 frames per camera
+2026-11-28T18:39:26.271189-05:00 python[1659038]: 501/1143 frames per camera
+2026-11-28T18:39:51.811136-05:00 python[1659038]: 751/1143 frames per camera
+2026-11-28T18:40:12.185211-05:00 python[1659038]: 1001/1143 frames per camera
+2026-11-28T18:40:23.544674-05:00 python[1659038]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 45.72, "frames_per_view": 1143, "wall_seconds": 126.14, "terminal": "load_observation_missing"}
+2026-11-28T18:40:23.596863-05:00 python[1659038]: Verified lower-target-ar-2946971498-head-rgbd-s02 1143 frames/view
+2026-11-28T18:40:23.619056-05:00 python[1659038]: Exporting lower-target-ar-2105861093-head-rgbd-s04
+2026-11-28T18:40:24.107802-05:00 python[1659038]: 1/627 frames per camera
+2026-11-28T18:40:40.527222-05:00 python[1659038]: 251/627 frames per camera
+2026-11-28T18:40:55.574714-05:00 python[1659038]: 501/627 frames per camera
+2026-11-28T18:41:04.313605-05:00 python[1659038]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 25.08, "frames_per_view": 627, "wall_seconds": 40.69, "terminal": "head_localization_lost"}
+2026-11-28T18:41:04.340952-05:00 python[1659038]: Verified lower-target-ar-2105861093-head-rgbd-s04 627 frames/view
+2026-11-28T18:41:04.354632-05:00 python[1659038]: Exporting lower-target-ar-64420181-head-rgbd-s03
+2026-11-28T18:41:04.768653-05:00 python[1659038]: 1/576 frames per camera
+2026-11-28T18:41:20.389953-05:00 python[1659038]: 251/576 frames per camera
+2026-11-28T18:41:36.010183-05:00 python[1659038]: 501/576 frames per camera
+2026-11-28T18:41:41.918088-05:00 python[1659038]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 23.04, "frames_per_view": 576, "wall_seconds": 37.56, "terminal": "head_localization_lost"}
+2026-11-28T18:41:41.945410-05:00 python[1659038]: Verified lower-target-ar-64420181-head-rgbd-s03 576 frames/view
+2026-11-28T18:41:42.315956-05:00 systemd[2045]: r2r-height-ar-films.service: Consumed 8min 26.353s CPU time.
