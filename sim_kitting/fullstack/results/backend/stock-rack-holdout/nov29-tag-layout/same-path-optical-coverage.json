@@ -1,0 +1,147 @@
+{
+  "description": "Post-run counting of printed IDs decoded from identical original RGB images. No change of camera pose. No extra physical orders or inference from masked images.",
+  "total": {
+    "frames": 1057,
+    "fixed_1_full": 1035,
+    "fixed_1_retained": 1022,
+    "requested_serial_full": 288,
+    "requested_serial_retained": 284,
+    "fixed_2_full": 998,
+    "fixed_2_retained": 951,
+    "fixed_2_lost": 47,
+    "fixed_1_lost": 13,
+    "requested_serial_lost": 4
+  },
+  "runs": [
+    {
+      "source": 1,
+      "trial": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "counts": {
+        "frames": 165,
+        "fixed_1_full": 163,
+        "fixed_1_retained": 161,
+        "requested_serial_full": 40,
+        "requested_serial_retained": 39,
+        "fixed_2_full": 153,
+        "fixed_2_retained": 139,
+        "fixed_2_lost": 14,
+        "fixed_1_lost": 2,
+        "requested_serial_lost": 1
+      },
+      "first_lost_examples": {
+        "fixed_2": {
+          "time_s": 2.899977,
+          "rgb": "head-00022.png",
+          "visible_ids": [
+            306,
+            310,
+            311
+          ],
+          "retained_ids": [
+            310
+          ]
+        },
+        "fixed_1": {
+          "time_s": 13.739734,
+          "rgb": "head-00105.png",
+          "visible_ids": [
+            301,
+            306
+          ],
+          "retained_ids": []
+        },
+        "requested_serial": {
+          "time_s": 14.999642,
+          "rgb": "head-00114.png",
+          "visible_ids": [
+            403
+          ],
+          "retained_ids": []
+        }
+      }
+    },
+    {
+      "source": 2,
+      "trial": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "counts": {
+        "frames": 519,
+        "fixed_1_full": 501,
+        "fixed_1_retained": 490,
+        "fixed_2_full": 492,
+        "fixed_2_retained": 460,
+        "requested_serial_full": 135,
+        "requested_serial_lost": 2,
+        "requested_serial_retained": 133,
+        "fixed_2_lost": 32,
+        "fixed_1_lost": 11
+      },
+      "first_lost_examples": {
+        "requested_serial": {
+          "time_s": 0.840001,
+          "rgb": "head-00007.png",
+          "visible_ids": [
+            407
+          ],
+          "retained_ids": []
+        },
+        "fixed_2": {
+          "time_s": 9.24006,
+          "rgb": "head-00072.png",
+          "visible_ids": [
+            301,
+            306,
+            307
+          ],
+          "retained_ids": [
+            307
+          ]
+        },
+        "fixed_1": {
+          "time_s": 10.079999,
+          "rgb": "head-00078.png",
+          "visible_ids": [
+            301,
+            306
+          ],
+          "retained_ids": []
+        }
+      }
+    },
+    {
+      "source": 3,
+      "trial": "stock-pilot-am-64420181-head-rgbd-s03",
+      "counts": {
+        "frames": 373,
+        "fixed_1_full": 371,
+        "fixed_1_retained": 371,
+        "fixed_2_full": 353,
+        "fixed_2_retained": 352,
+        "requested_serial_full": 113,
+        "requested_serial_lost": 1,
+        "requested_serial_retained": 112,
+        "fixed_2_lost": 1
+      },
+      "first_lost_examples": {
+        "requested_serial": {
+          "time_s": 1.219998,
+          "rgb": "head-00010.png",
+          "visible_ids": [
+            412
+          ],
+          "retained_ids": []
+        },
+        "fixed_2": {
+          "time_s": 42.402615,
+          "rgb": "head-00333.png",
+          "visible_ids": [
+            194,
+            341
+          ],
+          "retained_ids": [
+            194
+          ]
+        }
+      }
+    }
+  ]
+}

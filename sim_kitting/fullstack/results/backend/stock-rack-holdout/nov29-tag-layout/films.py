@@ -1,5 +1,5 @@
 """Export the six matched full-source recordings via the shared station's production Blender pipeline."""
-import fcntl,json,time
+import fcntl,json,time,sys
 from hashlib import sha256
 from pathlib import Path
 from urllib.request import Request,urlopen
@@ -7,10 +7,14 @@ from sim_kitting.fullstack.onboard_portal import read,render
 from sim_kitting.fullstack.onboard_movies import verify,verified
 project=Path.home()/'.local/share/reel-to-real'
 root=project/'latency-g7xzu7oS/sim_kitting/fullstack/results/onboard'
-lease=Path.home()/'.cache/reel-to-real/onboard-gpu/0'
+secondary='--secondary' in sys.argv
+lease=Path.home()/'.cache/reel-to-real/onboard-gpu'/('1' if secondary else '0')
 study=Path(__file__).resolve().parent
 cfg=json.loads((study/'protocol.json').read_text())
 runs=[root/f'{cohort}-{seed}-head-rgbd-s{src:02d}' for cohort in (cfg['new_reduced'],cfg['new_controls']) for src,seed,_ in cfg['starting_sources']]
+if secondary:
+    extra=json.loads((study/'secondary-protocol.json').read_text())
+    runs=[root/f'{cohort}-{seed}-head-rgbd-s{src:02d}' for cohort in (extra['cohort'],extra['additional_baseline_repeats']) for src,seed in extra['pairs']]
 cache={}
 blender=str(Path.home()/'.local/share/r2r-blender-4.5/bin/python')
 while not all((f/'onboard-score.json').is_file() for f in runs):time.sleep(3)

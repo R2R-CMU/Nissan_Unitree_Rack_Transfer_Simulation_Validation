@@ -6,9 +6,11 @@ The controller uses the centered upper-hatch pinch and bounded withdrawal. The t
 
 The full sweep completed with 0/15 unaided placements, 8/15 drops and 15/15 requests for help. All eight views of every trial were verified through the team station. [Nissan KPI scorecard](full-rack.md) · [Results on the 5090](http://100.122.29.80:8770/onboard?scope=group&trial=stock-pilot-am-551592113-head-rgbd-s13)
 
+On a second set of 15 starting poses, the same software seated two B-pillar trims unaided. Across both sets it seated 2/30, dropped 15/30 and requested help on 28/30. The top row remains 0/10. [Second scorecard, per-cell results and all 120 camera views](nov29-full-rack/README.md)
+
 Moving the destination shelves down by 80 mm and removing the long internal guides were tested separately. The fixture tests also compared a plain shelf with a pair of short support blocks under each trim part. [Shelf height, guide strips and support blocks](receiver-design.md)
 
-Four additional full-source orders on the original top row brought this controller's top-row total to 0/9 unaided, 4/9 dropped and 9/9 requiring help. The back-door finisher slipped at pickup, the hatch lost visual confirmation during its turn, and the B-pillar reached its shelf but stayed in the hand. [New starts and recordings](nov29-upper-starts/README.md)
+Before the second sweep finished, four additional full-source orders on the original top row brought the interim top-row total to 0/9 unaided, 4/9 dropped and 9/9 requiring help. The back-door finisher slipped at pickup, the hatch lost visual confirmation during its turn, and the B-pillar reached its shelf but stayed in the hand. [New starts and recordings](nov29-upper-starts/README.md)
 
 ## Which rack is in the test
 

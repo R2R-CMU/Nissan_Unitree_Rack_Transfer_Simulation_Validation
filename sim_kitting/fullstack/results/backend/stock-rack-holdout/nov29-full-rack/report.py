@@ -22,6 +22,9 @@ text=[f"# Second 15-cell holdout on the original rack\n",
 groups={**{v:[r for r in rows if r['part']==k] for k,v in families.items()},**{name:[r for r in rows if (r['destination']-1)//5==i] for i,name in enumerate(('Top row','Middle row','Bottom row'))}}
 for name,g in groups.items():
     text.append(f"| {name} | {len(g)} | {sum(r['success'] for r in g)} | {sum(r['drop'] for r in g)} | {sum(r['help'] for r in g)} |")
+tops=sorted((r for r in rows if r['destination']<=5),key=lambda x:x['destination'])
+old_tops=[r for r in old if r['destination']<=5]
+text += [f"\nAcross the two top-row blocks the robot completed {sum(r['success'] for r in tops)+sum(r['placed_unaided'] for r in old_tops)}/10 without help. There were {sum(r['drop'] for r in tops)+sum(r['dropped'] for r in old_tops)} drops and {sum(r['help'] for r in tops)+sum(r['needed_help'] for r in old_tops)} requests for help. The two successful lower placements used different starting poses and destination heights. Their durations do not establish a speed advantage on matched successes."]
 text += ['\n## Each route\n','Elapsed time ends when the robot stops. A successful cycle time requires an unaided placement. The recording opens near the physical drop or the last approach. Each run has eight views.\n',
         '| Source → destination | Part | What happened | Dropped | Elapsed | Recording |','| --- | --- | --- | --- | ---: | --- |']
 labels={'load_observation_missing':'Lost sight of the load','head_localization_lost':'Lost rack localization','no_pinch':'Could not secure the part','orientation_unobserved':'Could not verify part orientation','imu_tilt_limit':'Stopped at the tilt limit','placement_unverified_by_camera':'Could not verify placement','target_unobserved':'Lost sight of the target','placed':'Placed','invalid_release':'Could not verify release','source_part_unobserved':'Could not see the source part','source_part_not_visible':'Could not see the source part','rotary_recovery_limit':'Reached the wrist-turn limit'}
@@ -38,6 +41,7 @@ for r in rows:
     elif r['success']:cam='grip'
     text.append(f"| S{r['source']:02d} → D{r['destination']:02d} | {families[r['part']]} | {status} | {'Yes' if r['drop'] else 'No'} | {r['stop_seconds']:.2f} s | [View trial]({r['station']}&camera={cam}&time={max(0,when):.1f}) |")
 cycles=result['successful_cycles_s'];stats=[r['hardware']['policy_update_ms']['p95'] for r in rows]
+text+=['\n## A supported part can still be misaligned\n','On D06 the hand opened when the B-pillar touched one guide, 35.7 mm from the target and 19.2° off its required orientation. The part settled 16.0 mm from the target, supported by both guides and the shelf, but its angular error grew to 27.1°. The robot asked for help. [Measured release sequence](D06-seating.json)\n','![Two frames from the recorded D06 release](D06-release.jpg)\n']
 text+=['\n## Nissan measures and verification\n',f"- The robot dropped {result['drops']}/15 parts ({result['drops']/15:.1%}). An operator was needed on {result['help']}/15 orders ({result['help']/15:.1%}). Every requested part counts, including early pickup failures.",
       ('- Successful cycle times were '+', '.join(f"{t:.2f} s" for t in cycles)+'.') if cycles else '- No order completed unaided, so there is no successful cycle time.',
       f"- Each trial used zero new human videos, teleoperation demonstrations or simulated training episodes. The robot ran the frozen control program and a pretrained SONIC locomotion model.",
