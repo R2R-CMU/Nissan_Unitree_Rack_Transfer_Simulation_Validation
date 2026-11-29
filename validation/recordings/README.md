@@ -2,7 +2,7 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**711 trials · 6,444 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**712 trials · 6,447 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
@@ -25,4 +25,4 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 711 | 6,444 |
+| [2026-11](browse/months/2026-11.md) | 712 | 6,447 |
