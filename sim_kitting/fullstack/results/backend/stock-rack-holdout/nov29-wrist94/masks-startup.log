@@ -1,0 +1,9 @@
+Running stock-tags94-ba-2081721030-head-wrist-rgbd-s08
+{"run_id": "stock-tags94-ba-2081721030-head-wrist-rgbd-s08", "profile": "head-wrist-rgbd", "attempted": 1, "accepted": 1, "drops": 0, "stop": "released_part_seen_in_requested_pocket", "sim_seconds": 35.52}
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/run_masks.py", line 14, in <module>
+    subprocess.run([str(base/'venv/bin/python'),str(study/'mask_wrist.py'),str(trial),str(study/(name+'-masked.json'))],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-tags94-ba/venv/bin/python', '/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/mask_wrist.py', '/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-tags94-ba/sim_kitting/fullstack/results/onboard/stock-tags94-ba-3964273196-head-wrist-rgbd-s14', '/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/stock-tags94-ba-3964273196-head-wrist-rgbd-s14-masked.json']' died with <Signals.SIGTERM: 15>.
+{"passed": true, "ticks": 1777, "checked_exposures": 466, "max_command_delta": 0.0, "terminal_phase": "finished", "seconds": 35.519832611083984, "robot_bus_sha256": "d7faf8a39d575aa138fef8c7d4f79e94d47233467b6e34e60069ed5d54b92397", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}

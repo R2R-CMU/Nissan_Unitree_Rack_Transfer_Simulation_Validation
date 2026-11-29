@@ -1,0 +1,135 @@
+[
+  {
+    "run": "stock-pilot-am-351510092-head-rgbd-s01",
+    "trigger_or_terminal": {
+      "t": 14.86,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 1.3038,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-tags94-ba-351510092-head-rgbd-s01",
+    "trigger_or_terminal": {
+      "t": 12.9,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 1.114,
+      "support": [
+        "source_cell01_shelf"
+      ]
+    }
+  },
+  {
+    "run": "stock-tags94-ba-4195496235-head-rgbd-s03",
+    "trigger_or_terminal": {
+      "t": 15.78,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 0.696,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-pilot-am-2528961609-head-rgbd-s04",
+    "trigger_or_terminal": {
+      "t": 36.72,
+      "phase": "insert",
+      "right_digits": [],
+      "part_height_m": 0.6464,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-tags94-ba-2528961609-head-rgbd-s04",
+    "trigger_or_terminal": {
+      "t": 31.438,
+      "phase": "carry",
+      "right_digits": [],
+      "part_height_m": 1.1176,
+      "support": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ]
+    }
+  },
+  {
+    "run": "stock-pilot-am-2692072022-head-rgbd-s11",
+    "trigger_or_terminal": {
+      "t": 13.86,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 0.337,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-tags94-ba-2692072022-head-rgbd-s11",
+    "trigger_or_terminal": {
+      "t": 18.339,
+      "phase": "carry",
+      "right_digits": [],
+      "part_height_m": 0.2182,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-pilot-am-1455550702-head-rgbd-s12",
+    "trigger_or_terminal": {
+      "t": 14.1,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 0.726,
+      "support": [
+        "source_cell12_shelf"
+      ]
+    }
+  },
+  {
+    "run": "stock-pilot-am-2826597556-head-rgbd-s10",
+    "trigger_or_terminal": {
+      "t": 30.539,
+      "phase": "lower",
+      "right_digits": [],
+      "part_height_m": 0.5868,
+      "support": [
+        "target_cell13_dunnage1",
+        "target_cell13_shelf",
+        "target_woven_apron"
+      ]
+    }
+  },
+  {
+    "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+    "trigger_or_terminal": {
+      "t": 28.559,
+      "phase": "insert",
+      "right_digits": [],
+      "part_height_m": 0.3358,
+      "support": []
+    }
+  },
+  {
+    "run": "stock-pilot-am-748496053-head-rgbd-s15",
+    "trigger_or_terminal": {
+      "t": 14.2,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 0.691,
+      "support": [
+        "source_cell15_shelf"
+      ]
+    }
+  },
+  {
+    "run": "stock-tags94-ba-748496053-head-rgbd-s15",
+    "trigger_or_terminal": {
+      "t": 14.08,
+      "phase": "extract",
+      "right_digits": [],
+      "part_height_m": 0.1876,
+      "support": []
+    }
+  }
+]

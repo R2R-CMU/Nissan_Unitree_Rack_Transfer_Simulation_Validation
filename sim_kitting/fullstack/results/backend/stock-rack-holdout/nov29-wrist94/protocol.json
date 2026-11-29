@@ -1,0 +1,9 @@
+{
+  "cohort": "stock-tags94-ba",
+  "arms": ["head-rgbd", "head-wrist-rgbd"],
+  "selection": "Three selected challenge orders. Middle-row S08 completed previously; bottom-row S14 failed to establish a pinch; top-row S03 represents hatch trim. Descriptive, paired diagnostic, with no estimate of production reliability. Each arm runs once from the identical seeded start. Reuse every completed arm.",
+  "orders": [[14, 3964273196], [8, 2081721030], [3, 4195496235]],
+  "invariants": "Original unmodified stock rack, 94 stickers, same simulator XML and timing, robot, physics solver, camera mounts, calibration, logging and controller software for both arms. Intentionally activate wrist RGB and registered depth only in the dual-camera profile. Observe actual exposure timing and sensor use separately from physical outcomes.",
+  "scores": "Count all attempts, drops, requests for assistance, duration to outcome, cycle time only for unaided successes, training episodes by type, inference device and measured timings. Record scored lift, release and final seating plus source and destination, and head/wrist part pose fixes from runtime. Replay the saved head, wrist, encoders and IMU packets with no ground truth, verify complete recordings, and quantify whether dropping only wrist data at matched recorded states changes motor outputs.",
+  "slot": 0
+}

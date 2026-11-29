@@ -1,0 +1,1202 @@
+[
+  {
+    "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+    "trigger_or_terminal": {
+      "t": 120.001,
+      "phase": "sensor_execution_timeout",
+      "right_digits": [],
+      "part_height_m": 0.0291,
+      "support": [
+        "floor",
+        "target_crossmember_0_0"
+      ]
+    },
+    "first_floor_s": 28.638654708862305,
+    "last_opposed_s": 28.07869529724121,
+    "first_drop": {
+      "time_s": 28.199,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "cohort": "stock-tags94-ba",
+    "initial_pose": {
+      "robot": {
+        "xyz_m": [
+          -0.24749257718573292,
+          0.3145449147891088,
+          0.793
+        ],
+        "offset_xy_m": [
+          0.0025074228142670726,
+          -0.025455085210891182
+        ],
+        "yaw_deg": -6.323186116903852
+      },
+      "parts": {
+        "part_01": {
+          "offset_xy_m": [
+            -0.006696005090930052,
+            0.00973675504462945
+          ],
+          "yaw_deg": 6.670933942413843,
+          "xyz_m": [
+            0.35330399490906994,
+            -0.6102632449553705,
+            1.116
+          ]
+        },
+        "part_02": {
+          "offset_xy_m": [
+            -0.006586003227269462,
+            0.0047091663197446065
+          ],
+          "yaw_deg": -3.7863052341550834,
+          "xyz_m": [
+            0.3534139967727305,
+            -0.3052908336802554,
+            1.115
+          ]
+        },
+        "part_03": {
+          "offset_xy_m": [
+            0.0030722087040066758,
+            0.003954495038913708
+          ],
+          "yaw_deg": 7.587738836742133,
+          "xyz_m": [
+            0.36307220870400664,
+            0.003954495038913708,
+            1.116
+          ]
+        },
+        "part_04": {
+          "offset_xy_m": [
+            -0.006011633982142854,
+            -0.008430613756692401
+          ],
+          "yaw_deg": 11.86029681008064,
+          "xyz_m": [
+            0.35398836601785716,
+            0.3015693862433076,
+            1.116
+          ]
+        },
+        "part_05": {
+          "offset_xy_m": [
+            -0.004481373409054774,
+            -0.0060780331100794005
+          ],
+          "yaw_deg": 11.920568559727492,
+          "xyz_m": [
+            0.3555186265909452,
+            0.6139219668899206,
+            1.115
+          ]
+        },
+        "part_06": {
+          "offset_xy_m": [
+            -0.0010808968917052674,
+            0.004780785203849659
+          ],
+          "yaw_deg": 5.834854889773229,
+          "xyz_m": [
+            0.3589191031082947,
+            -0.6152192147961504,
+            0.922
+          ]
+        },
+        "part_07": {
+          "offset_xy_m": [
+            -0.001384097539817393,
+            0.006262133261873401
+          ],
+          "yaw_deg": -4.075457795813365,
+          "xyz_m": [
+            0.3586159024601826,
+            -0.3037378667381266,
+            0.922
+          ]
+        },
+        "part_08": {
+          "offset_xy_m": [
+            -0.0010087163376745019,
+            0.007887086675370497
+          ],
+          "yaw_deg": 1.3559742309034668,
+          "xyz_m": [
+            0.35899128366232547,
+            0.007887086675370497,
+            0.921
+          ]
+        },
+        "part_09": {
+          "offset_xy_m": [
+            -0.002155236827405439,
+            0.004942432382293738
+          ],
+          "yaw_deg": 1.8383775637148787,
+          "xyz_m": [
+            0.35784476317259456,
+            0.31494243238229375,
+            0.922
+          ]
+        },
+        "part_10": {
+          "offset_xy_m": [
+            0.0065668780566010086,
+            0.0007909174238276001
+          ],
+          "yaw_deg": 0.48121668773767823,
+          "xyz_m": [
+            0.366566878056601,
+            0.6207909174238276,
+            0.922
+          ]
+        },
+        "part_11": {
+          "offset_xy_m": [
+            -2.2029164465862602e-05,
+            0.01046265556218667
+          ],
+          "yaw_deg": 5.182214645997757,
+          "xyz_m": [
+            0.3599779708355341,
+            -0.6095373444378134,
+            0.727
+          ]
+        },
+        "part_12": {
+          "offset_xy_m": [
+            -0.005375018889016918,
+            0.006233659635956828
+          ],
+          "yaw_deg": -8.359947125591193,
+          "xyz_m": [
+            0.35462498111098306,
+            -0.30376634036404315,
+            0.728
+          ]
+        },
+        "part_13": {
+          "offset_xy_m": [
+            0.005157898166371012,
+            -0.006864104860336674
+          ],
+          "yaw_deg": -11.382219135159689,
+          "xyz_m": [
+            0.365157898166371,
+            -0.006864104860336674,
+            0.728
+          ]
+        },
+        "part_14": {
+          "offset_xy_m": [
+            0.00014815277093400796,
+            0.002504863587521689
+          ],
+          "yaw_deg": 4.205177275151488,
+          "xyz_m": [
+            0.360148152770934,
+            0.31250486358752166,
+            0.727
+          ]
+        },
+        "part_15": {
+          "offset_xy_m": [
+            0.002128736913452252,
+            0.006620852596803749
+          ],
+          "yaw_deg": -11.714877513849016,
+          "xyz_m": [
+            0.36212873691345226,
+            0.6266208525968038,
+            0.728
+          ]
+        }
+      }
+    },
+    "profile": "head-rgbd",
+    "sim_seconds": 120.001,
+    "stop": "sensor_execution_timeout",
+    "by_order": [
+      {
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 120.001,
+        "stop": "sensor_execution_timeout",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0065668780566010086,
+            0.0007909174238276001
+          ],
+          "yaw_deg": 0.48121668773767823,
+          "xyz_m": [
+            0.366566878056601,
+            0.6207909174238276,
+            0.922
+          ]
+        },
+        "position_error_mm": 690.16,
+        "angular_error_deg": 68.39,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.1038,
+        "unsupported_descent_m": 0.7757
+      }
+    ],
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 8.609,
+        "p95": 14.506,
+        "samples": 6002
+      }
+    },
+    "events": [],
+    "camera_captures": {
+      "head": 904
+    },
+    "vision_audit": true,
+    "replay": {
+      "passed": true,
+      "ticks": 6002,
+      "checked_exposures": 904,
+      "max_command_delta": 0.0,
+      "terminal_phase": "sensor_execution_timeout",
+      "seconds": 120.00056457519531,
+      "robot_bus_sha256": "7d3f74a3d5a94b4ea5c749addadf71749b52f83163fc77baa0842bfdb225c628",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  {
+    "run": "grip-loss-bf-2826597556-head-rgbd-s10",
+    "trigger_or_terminal": {
+      "t": 38.441,
+      "phase": "placement_unverified_by_camera",
+      "right_digits": [],
+      "part_height_m": 0.0505,
+      "support": [
+        "floor"
+      ]
+    },
+    "first_floor_s": 32.838748931884766,
+    "last_opposed_s": 31.418453216552734,
+    "first_drop": {
+      "time_s": 32.579,
+      "phase": "withdraw",
+      "first_free_phase": "withdraw",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "cohort": "grip-loss-bf",
+    "initial_pose": {
+      "robot": {
+        "xyz_m": [
+          -0.24749257718573292,
+          0.3145449147891088,
+          0.793
+        ],
+        "offset_xy_m": [
+          0.0025074228142670726,
+          -0.025455085210891182
+        ],
+        "yaw_deg": -6.323186116903852
+      },
+      "parts": {
+        "part_01": {
+          "offset_xy_m": [
+            -0.006696005090930052,
+            0.00973675504462945
+          ],
+          "yaw_deg": 6.670933942413843,
+          "xyz_m": [
+            0.35330399490906994,
+            -0.6102632449553705,
+            1.116
+          ]
+        },
+        "part_02": {
+          "offset_xy_m": [
+            -0.006586003227269462,
+            0.0047091663197446065
+          ],
+          "yaw_deg": -3.7863052341550834,
+          "xyz_m": [
+            0.3534139967727305,
+            -0.3052908336802554,
+            1.115
+          ]
+        },
+        "part_03": {
+          "offset_xy_m": [
+            0.0030722087040066758,
+            0.003954495038913708
+          ],
+          "yaw_deg": 7.587738836742133,
+          "xyz_m": [
+            0.36307220870400664,
+            0.003954495038913708,
+            1.116
+          ]
+        },
+        "part_04": {
+          "offset_xy_m": [
+            -0.006011633982142854,
+            -0.008430613756692401
+          ],
+          "yaw_deg": 11.86029681008064,
+          "xyz_m": [
+            0.35398836601785716,
+            0.3015693862433076,
+            1.116
+          ]
+        },
+        "part_05": {
+          "offset_xy_m": [
+            -0.004481373409054774,
+            -0.0060780331100794005
+          ],
+          "yaw_deg": 11.920568559727492,
+          "xyz_m": [
+            0.3555186265909452,
+            0.6139219668899206,
+            1.115
+          ]
+        },
+        "part_06": {
+          "offset_xy_m": [
+            -0.0010808968917052674,
+            0.004780785203849659
+          ],
+          "yaw_deg": 5.834854889773229,
+          "xyz_m": [
+            0.3589191031082947,
+            -0.6152192147961504,
+            0.922
+          ]
+        },
+        "part_07": {
+          "offset_xy_m": [
+            -0.001384097539817393,
+            0.006262133261873401
+          ],
+          "yaw_deg": -4.075457795813365,
+          "xyz_m": [
+            0.3586159024601826,
+            -0.3037378667381266,
+            0.922
+          ]
+        },
+        "part_08": {
+          "offset_xy_m": [
+            -0.0010087163376745019,
+            0.007887086675370497
+          ],
+          "yaw_deg": 1.3559742309034668,
+          "xyz_m": [
+            0.35899128366232547,
+            0.007887086675370497,
+            0.921
+          ]
+        },
+        "part_09": {
+          "offset_xy_m": [
+            -0.002155236827405439,
+            0.004942432382293738
+          ],
+          "yaw_deg": 1.8383775637148787,
+          "xyz_m": [
+            0.35784476317259456,
+            0.31494243238229375,
+            0.922
+          ]
+        },
+        "part_10": {
+          "offset_xy_m": [
+            0.0065668780566010086,
+            0.0007909174238276001
+          ],
+          "yaw_deg": 0.48121668773767823,
+          "xyz_m": [
+            0.366566878056601,
+            0.6207909174238276,
+            0.922
+          ]
+        },
+        "part_11": {
+          "offset_xy_m": [
+            -2.2029164465862602e-05,
+            0.01046265556218667
+          ],
+          "yaw_deg": 5.182214645997757,
+          "xyz_m": [
+            0.3599779708355341,
+            -0.6095373444378134,
+            0.727
+          ]
+        },
+        "part_12": {
+          "offset_xy_m": [
+            -0.005375018889016918,
+            0.006233659635956828
+          ],
+          "yaw_deg": -8.359947125591193,
+          "xyz_m": [
+            0.35462498111098306,
+            -0.30376634036404315,
+            0.728
+          ]
+        },
+        "part_13": {
+          "offset_xy_m": [
+            0.005157898166371012,
+            -0.006864104860336674
+          ],
+          "yaw_deg": -11.382219135159689,
+          "xyz_m": [
+            0.365157898166371,
+            -0.006864104860336674,
+            0.728
+          ]
+        },
+        "part_14": {
+          "offset_xy_m": [
+            0.00014815277093400796,
+            0.002504863587521689
+          ],
+          "yaw_deg": 4.205177275151488,
+          "xyz_m": [
+            0.360148152770934,
+            0.31250486358752166,
+            0.727
+          ]
+        },
+        "part_15": {
+          "offset_xy_m": [
+            0.002128736913452252,
+            0.006620852596803749
+          ],
+          "yaw_deg": -11.714877513849016,
+          "xyz_m": [
+            0.36212873691345226,
+            0.6266208525968038,
+            0.728
+          ]
+        }
+      }
+    },
+    "profile": "head-rgbd",
+    "sim_seconds": 38.441,
+    "stop": "placement_unverified_by_camera",
+    "by_order": [
+      {
+        "source": 10,
+        "destination": 13,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 38.441,
+        "stop": "placement_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0065668780566010086,
+            0.0007909174238276001
+          ],
+          "yaw_deg": 0.48121668773767823,
+          "xyz_m": [
+            0.366566878056601,
+            0.6207909174238276,
+            0.922
+          ]
+        },
+        "position_error_mm": 802.09,
+        "angular_error_deg": 148.14,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0839,
+        "unsupported_descent_m": 0.3464
+      }
+    ],
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.426,
+        "p95": 9.563,
+        "samples": 1923
+      }
+    },
+    "events": [],
+    "camera_captures": {
+      "head": 290
+    },
+    "vision_audit": true,
+    "replay": {
+      "passed": true,
+      "ticks": 1923,
+      "checked_exposures": 290,
+      "max_command_delta": 0.0,
+      "terminal_phase": "placement_unverified_by_camera",
+      "seconds": 38.44101333618164,
+      "robot_bus_sha256": "ce3d587b33c9ad7cc9dedfb3dca81684df7f052582a6d854b5ac4dfd1968675e",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "matching_prefix_motor_commands": 1,
+    "first_different_command_s": 0.02
+  },
+  {
+    "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+    "trigger_or_terminal": {
+      "t": 37.761,
+      "phase": "finished",
+      "right_digits": [],
+      "part_height_m": 0.9258,
+      "support": [
+        "target_cell08_dunnage0",
+        "target_cell08_dunnage1",
+        "target_cell08_saddle0"
+      ]
+    },
+    "first_floor_s": null,
+    "last_opposed_s": 33.93919372558594,
+    "first_drop": null,
+    "cohort": "stock-tags94-ba",
+    "initial_pose": {
+      "robot": {
+        "xyz_m": [
+          -0.22066510893037727,
+          -0.2465496457608555,
+          0.793
+        ],
+        "offset_xy_m": [
+          0.02933489106962272,
+          0.033450354239144525
+        ],
+        "yaw_deg": 9.47388671464989
+      },
+      "parts": {
+        "part_01": {
+          "offset_xy_m": [
+            -0.004371291827270582,
+            -0.010496592043172395
+          ],
+          "yaw_deg": -4.204087964139634,
+          "xyz_m": [
+            0.3556287081727294,
+            -0.6304965920431724,
+            1.116
+          ]
+        },
+        "part_02": {
+          "offset_xy_m": [
+            -0.007280999786755843,
+            -0.006776842446871311
+          ],
+          "yaw_deg": 9.917209504760706,
+          "xyz_m": [
+            0.35271900021324415,
+            -0.3167768424468713,
+            1.115
+          ]
+        },
+        "part_03": {
+          "offset_xy_m": [
+            0.0014737044795277397,
+            -0.006329254923113898
+          ],
+          "yaw_deg": 1.759830204586418,
+          "xyz_m": [
+            0.3614737044795277,
+            -0.006329254923113898,
+            1.116
+          ]
+        },
+        "part_04": {
+          "offset_xy_m": [
+            -0.005629104449117502,
+            0.004880337208418739
+          ],
+          "yaw_deg": -8.351194859535362,
+          "xyz_m": [
+            0.35437089555088247,
+            0.31488033720841874,
+            1.116
+          ]
+        },
+        "part_05": {
+          "offset_xy_m": [
+            -0.007599969835730125,
+            0.010042898390689618
+          ],
+          "yaw_deg": -11.168518976684766,
+          "xyz_m": [
+            0.35240003016426985,
+            0.6300428983906896,
+            1.115
+          ]
+        },
+        "part_06": {
+          "offset_xy_m": [
+            -0.005371889506454848,
+            -0.0061579188273148434
+          ],
+          "yaw_deg": -2.908732610241689,
+          "xyz_m": [
+            0.35462811049354515,
+            -0.6261579188273149,
+            0.922
+          ]
+        },
+        "part_07": {
+          "offset_xy_m": [
+            -0.004726813254125048,
+            0.009876474005459341
+          ],
+          "yaw_deg": 9.23296808800984,
+          "xyz_m": [
+            0.35527318674587494,
+            -0.3001235259945407,
+            0.922
+          ]
+        },
+        "part_08": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "part_09": {
+          "offset_xy_m": [
+            -0.007895849450437366,
+            0.00848185236166897
+          ],
+          "yaw_deg": 10.026916381538733,
+          "xyz_m": [
+            0.3521041505495626,
+            0.318481852361669,
+            0.922
+          ]
+        },
+        "part_10": {
+          "offset_xy_m": [
+            0.0008943464338919786,
+            0.008800313495773003
+          ],
+          "yaw_deg": 1.8755951776060087,
+          "xyz_m": [
+            0.36089434643389195,
+            0.628800313495773,
+            0.922
+          ]
+        },
+        "part_11": {
+          "offset_xy_m": [
+            0.002581489156659374,
+            -0.004980553705431503
+          ],
+          "yaw_deg": 1.8079953640911839,
+          "xyz_m": [
+            0.3625814891566594,
+            -0.6249805537054315,
+            0.727
+          ]
+        },
+        "part_12": {
+          "offset_xy_m": [
+            -0.00688775383636674,
+            0.006741241591100067
+          ],
+          "yaw_deg": -4.469834129870798,
+          "xyz_m": [
+            0.35311224616363324,
+            -0.30325875840889993,
+            0.728
+          ]
+        },
+        "part_13": {
+          "offset_xy_m": [
+            0.006189256206238728,
+            -0.0002730631916985256
+          ],
+          "yaw_deg": -3.3920294291185797,
+          "xyz_m": [
+            0.3661892562062387,
+            -0.0002730631916985256,
+            0.728
+          ]
+        },
+        "part_14": {
+          "offset_xy_m": [
+            -0.004082595135073833,
+            -0.006307995458619484
+          ],
+          "yaw_deg": -9.926913853331683,
+          "xyz_m": [
+            0.3559174048649262,
+            0.3036920045413805,
+            0.727
+          ]
+        },
+        "part_15": {
+          "offset_xy_m": [
+            -0.002196233984953889,
+            -0.004111092389622595
+          ],
+          "yaw_deg": -10.748272364473312,
+          "xyz_m": [
+            0.3578037660150461,
+            0.6158889076103774,
+            0.728
+          ]
+        }
+      }
+    },
+    "profile": "head-rgbd",
+    "sim_seconds": 37.761,
+    "stop": "released_part_seen_in_requested_pocket",
+    "by_order": [
+      {
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 37.761,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "position_error_mm": 8.9,
+        "angular_error_deg": 3.1,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.1028,
+        "unsupported_descent_m": 0.0
+      }
+    ],
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.508,
+        "p95": 9.084,
+        "samples": 1889
+      }
+    },
+    "events": [],
+    "camera_captures": {
+      "head": 284
+    },
+    "vision_audit": true,
+    "replay": {
+      "passed": true,
+      "ticks": 1889,
+      "checked_exposures": 284,
+      "max_command_delta": 0.0,
+      "terminal_phase": "finished",
+      "seconds": 37.760738372802734,
+      "robot_bus_sha256": "5583744b744d161e8d5dee0523a61d421f9f444546baf497ed03d2655595474a",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  {
+    "run": "grip-loss-bf-2081721030-head-rgbd-s08",
+    "trigger_or_terminal": {
+      "t": 23.259,
+      "phase": "grip_load_lost",
+      "right_digits": [],
+      "part_height_m": 0.615,
+      "support": [
+        "",
+        "target_upright_0_1",
+        "target_woven_apron"
+      ]
+    },
+    "first_floor_s": null,
+    "last_opposed_s": 22.719083786010742,
+    "first_drop": {
+      "time_s": 22.859,
+      "phase": "carry",
+      "first_free_phase": "carry",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "cohort": "grip-loss-bf",
+    "initial_pose": {
+      "robot": {
+        "xyz_m": [
+          -0.22066510893037727,
+          -0.2465496457608555,
+          0.793
+        ],
+        "offset_xy_m": [
+          0.02933489106962272,
+          0.033450354239144525
+        ],
+        "yaw_deg": 9.47388671464989
+      },
+      "parts": {
+        "part_01": {
+          "offset_xy_m": [
+            -0.004371291827270582,
+            -0.010496592043172395
+          ],
+          "yaw_deg": -4.204087964139634,
+          "xyz_m": [
+            0.3556287081727294,
+            -0.6304965920431724,
+            1.116
+          ]
+        },
+        "part_02": {
+          "offset_xy_m": [
+            -0.007280999786755843,
+            -0.006776842446871311
+          ],
+          "yaw_deg": 9.917209504760706,
+          "xyz_m": [
+            0.35271900021324415,
+            -0.3167768424468713,
+            1.115
+          ]
+        },
+        "part_03": {
+          "offset_xy_m": [
+            0.0014737044795277397,
+            -0.006329254923113898
+          ],
+          "yaw_deg": 1.759830204586418,
+          "xyz_m": [
+            0.3614737044795277,
+            -0.006329254923113898,
+            1.116
+          ]
+        },
+        "part_04": {
+          "offset_xy_m": [
+            -0.005629104449117502,
+            0.004880337208418739
+          ],
+          "yaw_deg": -8.351194859535362,
+          "xyz_m": [
+            0.35437089555088247,
+            0.31488033720841874,
+            1.116
+          ]
+        },
+        "part_05": {
+          "offset_xy_m": [
+            -0.007599969835730125,
+            0.010042898390689618
+          ],
+          "yaw_deg": -11.168518976684766,
+          "xyz_m": [
+            0.35240003016426985,
+            0.6300428983906896,
+            1.115
+          ]
+        },
+        "part_06": {
+          "offset_xy_m": [
+            -0.005371889506454848,
+            -0.0061579188273148434
+          ],
+          "yaw_deg": -2.908732610241689,
+          "xyz_m": [
+            0.35462811049354515,
+            -0.6261579188273149,
+            0.922
+          ]
+        },
+        "part_07": {
+          "offset_xy_m": [
+            -0.004726813254125048,
+            0.009876474005459341
+          ],
+          "yaw_deg": 9.23296808800984,
+          "xyz_m": [
+            0.35527318674587494,
+            -0.3001235259945407,
+            0.922
+          ]
+        },
+        "part_08": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "part_09": {
+          "offset_xy_m": [
+            -0.007895849450437366,
+            0.00848185236166897
+          ],
+          "yaw_deg": 10.026916381538733,
+          "xyz_m": [
+            0.3521041505495626,
+            0.318481852361669,
+            0.922
+          ]
+        },
+        "part_10": {
+          "offset_xy_m": [
+            0.0008943464338919786,
+            0.008800313495773003
+          ],
+          "yaw_deg": 1.8755951776060087,
+          "xyz_m": [
+            0.36089434643389195,
+            0.628800313495773,
+            0.922
+          ]
+        },
+        "part_11": {
+          "offset_xy_m": [
+            0.002581489156659374,
+            -0.004980553705431503
+          ],
+          "yaw_deg": 1.8079953640911839,
+          "xyz_m": [
+            0.3625814891566594,
+            -0.6249805537054315,
+            0.727
+          ]
+        },
+        "part_12": {
+          "offset_xy_m": [
+            -0.00688775383636674,
+            0.006741241591100067
+          ],
+          "yaw_deg": -4.469834129870798,
+          "xyz_m": [
+            0.35311224616363324,
+            -0.30325875840889993,
+            0.728
+          ]
+        },
+        "part_13": {
+          "offset_xy_m": [
+            0.006189256206238728,
+            -0.0002730631916985256
+          ],
+          "yaw_deg": -3.3920294291185797,
+          "xyz_m": [
+            0.3661892562062387,
+            -0.0002730631916985256,
+            0.728
+          ]
+        },
+        "part_14": {
+          "offset_xy_m": [
+            -0.004082595135073833,
+            -0.006307995458619484
+          ],
+          "yaw_deg": -9.926913853331683,
+          "xyz_m": [
+            0.3559174048649262,
+            0.3036920045413805,
+            0.727
+          ]
+        },
+        "part_15": {
+          "offset_xy_m": [
+            -0.002196233984953889,
+            -0.004111092389622595
+          ],
+          "yaw_deg": -10.748272364473312,
+          "xyz_m": [
+            0.3578037660150461,
+            0.6158889076103774,
+            0.728
+          ]
+        }
+      }
+    },
+    "profile": "head-rgbd",
+    "sim_seconds": 23.259,
+    "stop": "grip_load_lost",
+    "by_order": [
+      {
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 23.259,
+        "stop": "grip_load_lost",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "position_error_mm": 514.59,
+        "angular_error_deg": 178.68,
+        "rest_speed_m_s": 0.2091,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0946,
+        "unsupported_descent_m": 0.239
+      }
+    ],
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.439,
+        "p95": 9.12,
+        "samples": 1164
+      }
+    },
+    "events": [
+      {
+        "t": 23.259,
+        "event": "closed_hand_unloaded",
+        "phase": "carry",
+        "thumb_undertravel_rad": 0.0018,
+        "finger_undertravel_rad": 0.0001,
+        "continuous_unloaded_s": 0.42
+      }
+    ],
+    "camera_captures": {
+      "head": 173
+    },
+    "vision_audit": true,
+    "replay": {
+      "passed": true,
+      "ticks": 1164,
+      "checked_exposures": 173,
+      "max_command_delta": 0.0,
+      "terminal_phase": "grip_load_lost",
+      "seconds": 23.259044647216797,
+      "robot_bus_sha256": "ad88f1e6c9fa7ea70cc8ecb8d016ea8c185a5d820d63996135d2077ce383c835",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "matching_prefix_motor_commands": 3,
+    "first_different_command_s": 0.06
+  }
+]

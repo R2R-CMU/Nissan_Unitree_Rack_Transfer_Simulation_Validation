@@ -1,0 +1,105 @@
+{
+  "stock-tags94-ba-3964273196-head-wrist-rgbd-s14": {
+    "requested_ids": [
+      465,
+      466,
+      469
+    ],
+    "decoded_frame_count": 85,
+    "camera_frames": 220,
+    "decoded_by_phase": {
+      "walk_to_source": 21,
+      "reach_pre": 1,
+      "enter": 17,
+      "reach": 12,
+      "close": 9,
+      "lift": 8,
+      "extract": 17
+    },
+    "all_wrist_frames_by_phase": {
+      "walk_to_source": 21,
+      "reach_pre": 1,
+      "enter": 25,
+      "reach": 12,
+      "close": 9,
+      "lift": 8,
+      "extract": 23,
+      "carry": 49,
+      "orient_payload": 22,
+      "withdraw": 25,
+      "verify_placement": 25
+    },
+    "identified_labels": {
+      "465": 41,
+      "466": 56
+    }
+  },
+  "stock-tags94-ba-2081721030-head-wrist-rgbd-s08": {
+    "requested_ids": [
+      435,
+      436,
+      439
+    ],
+    "decoded_frame_count": 179,
+    "camera_frames": 200,
+    "decoded_by_phase": {
+      "walk_to_source": 21,
+      "reach_pre": 1,
+      "enter": 19,
+      "reach": 12,
+      "close": 9,
+      "lift": 8,
+      "extract": 23,
+      "carry": 46,
+      "orient_payload": 22,
+      "withdraw": 18
+    },
+    "all_wrist_frames_by_phase": {
+      "walk_to_source": 21,
+      "reach_pre": 1,
+      "enter": 25,
+      "reach": 12,
+      "close": 9,
+      "lift": 8,
+      "extract": 23,
+      "carry": 46,
+      "orient_payload": 22,
+      "withdraw": 25,
+      "verify_placement": 7,
+      "finished": 1
+    },
+    "identified_labels": {
+      "435": 73,
+      "436": 137
+    }
+  },
+  "stock-tags94-ba-4195496235-head-wrist-rgbd-s03": {
+    "requested_ids": [
+      410,
+      411,
+      414
+    ],
+    "decoded_frame_count": 61,
+    "camera_frames": 118,
+    "decoded_by_phase": {
+      "enter": 25,
+      "reach": 13,
+      "close": 9,
+      "lift": 8,
+      "extract": 6
+    },
+    "all_wrist_frames_by_phase": {
+      "walk_to_source": 19,
+      "reach_pre": 1,
+      "enter": 25,
+      "reach": 13,
+      "close": 9,
+      "lift": 8,
+      "extract": 43
+    },
+    "identified_labels": {
+      "410": 36,
+      "411": 44
+    }
+  }
+}

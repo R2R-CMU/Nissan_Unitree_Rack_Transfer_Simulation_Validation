@@ -1,0 +1,21 @@
+{
+  "scope": "Two prospective full-source orders at S08 to D08 on independent robot and part starting poses, each run on the frozen 94-tag and 49-tag environments. D08 was selected after both conditions had seated a B-pillar on the earlier seed. This is a cell-specific replication. No pooling with the diagnostic when estimating reliability.",
+  "selection": "R2R batch 2026-11-29 D08 label-transfer holdout",
+  "seed_rule": "First four bytes of SHA256 of the UTF8 label, a space and case number 1 or 2, interpreted as an unsigned big-endian integer.",
+  "cases": [
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 4219627971
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 589420883
+    }
+  ],
+  "execution_order": [
+    "94 then 49",
+    "49 then 94"
+  ]
+}

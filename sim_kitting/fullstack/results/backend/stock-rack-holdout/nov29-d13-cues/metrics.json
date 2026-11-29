@@ -1,0 +1,3017 @@
+{
+  "stock-pilot-am-2826597556-head-rgbd-s10": {
+    "run": "stock-pilot-am-2826597556-head-rgbd-s10",
+    "scored_event": {
+      "time_s": 30.159,
+      "phase": "lower",
+      "first_free_phase": "lower",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "source": 10,
+    "dest": 13,
+    "stop": "placement_unverified_by_camera",
+    "bus_sha256": "09fb99c72ff9ad9b0ca721260d4bdbf4b4f0255012b9c308b602422485af4b16",
+    "calibration_sha256": "b5f7876c8e52e8d89fe63999542c439d4d48b0bc93a7d30206df858415e1124c",
+    "exposure_manifest_sha256": "bbeaf4bfed500fd45c0190c97af58496cf835dbb4b2a636815f13d709a96ee39",
+    "trajectory_sha256": "9264a4ff1dc7c909e60bb6b7e85bea8869a5e9d58687f92632b7bba3a72be994",
+    "phases": {
+      "carry": {
+        "start": 15.18,
+        "end": 21.239,
+        "frames": 45,
+        "with_serial": 42,
+        "pinch_in_frame": 45,
+        "target_serial_times": [
+          15.32,
+          15.46,
+          15.6,
+          15.74,
+          15.88,
+          16.02,
+          16.16,
+          16.3,
+          16.44,
+          16.58,
+          16.72,
+          16.86,
+          16.999,
+          17.139,
+          17.279,
+          17.419,
+          17.559,
+          17.699,
+          17.839,
+          18.119,
+          18.259,
+          18.399,
+          18.539,
+          18.679,
+          18.819,
+          18.959,
+          19.099,
+          19.239,
+          19.379,
+          19.519,
+          19.659,
+          19.799,
+          19.939,
+          20.079,
+          20.219,
+          20.359,
+          20.639,
+          20.779,
+          20.919,
+          21.059,
+          21.199,
+          21.239
+        ],
+        "pinch_uv_at_start": [
+          522.1,
+          183.9
+        ]
+      },
+      "close": {
+        "start": 9.64,
+        "end": 10.76,
+        "frames": 9,
+        "with_serial": 3,
+        "pinch_in_frame": 9,
+        "target_serial_times": [
+          9.64,
+          9.78,
+          10.06
+        ],
+        "pinch_uv_at_start": [
+          575.1,
+          195.5
+        ]
+      },
+      "enter": {
+        "start": 4.96,
+        "end": 7.84,
+        "frames": 25,
+        "with_serial": 24,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          4.96,
+          5.08,
+          5.2,
+          5.32,
+          5.44,
+          5.56,
+          5.68,
+          5.8,
+          5.92,
+          6.04,
+          6.16,
+          6.28,
+          6.4,
+          6.52,
+          6.64,
+          6.76,
+          6.88,
+          7.0,
+          7.12,
+          7.24,
+          7.36,
+          7.48,
+          7.6,
+          7.72
+        ],
+        "pinch_uv_at_start": [
+          588.2,
+          152.7
+        ]
+      },
+      "extract": {
+        "start": 11.96,
+        "end": 15.04,
+        "frames": 23,
+        "with_serial": 15,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          12.8,
+          12.94,
+          13.08,
+          13.22,
+          13.36,
+          13.5,
+          13.64,
+          13.78,
+          13.92,
+          14.06,
+          14.2,
+          14.34,
+          14.48,
+          14.76,
+          14.9
+        ],
+        "pinch_uv_at_start": [
+          547.5,
+          168.9
+        ]
+      },
+      "insert": {
+        "start": 25.899,
+        "end": 29.539,
+        "frames": 27,
+        "with_serial": 0,
+        "pinch_in_frame": 27,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          505.0,
+          290.2
+        ]
+      },
+      "lift": {
+        "start": 10.9,
+        "end": 11.82,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          469.7,
+          179.0
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 3,
+        "pinch_in_frame": 3,
+        "target_serial_times": [
+          0.0,
+          0.12,
+          0.24
+        ],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "lower": {
+        "start": 29.679,
+        "end": 30.519,
+        "frames": 7,
+        "with_serial": 0,
+        "pinch_in_frame": 7,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          578.3,
+          283.7
+        ]
+      },
+      "open": {
+        "start": 30.659,
+        "end": 31.498,
+        "frames": 7,
+        "with_serial": 0,
+        "pinch_in_frame": 7,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          573.9,
+          264.9
+        ]
+      },
+      "orient_payload": {
+        "start": 21.279,
+        "end": 24.219,
+        "frames": 22,
+        "with_serial": 6,
+        "pinch_in_frame": 14,
+        "target_serial_times": [
+          21.419,
+          21.699,
+          21.839,
+          21.979,
+          22.119,
+          22.679
+        ],
+        "pinch_uv_at_start": [
+          568.7,
+          233.6
+        ]
+      },
+      "preinsert": {
+        "start": 24.359,
+        "end": 25.759,
+        "frames": 11,
+        "with_serial": 0,
+        "pinch_in_frame": 10,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          669.3,
+          228.8
+        ]
+      },
+      "reach": {
+        "start": 7.96,
+        "end": 9.5,
+        "frames": 12,
+        "with_serial": 4,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          8.8,
+          8.94,
+          9.08,
+          9.22
+        ],
+        "pinch_uv_at_start": [
+          558.4,
+          132.9
+        ]
+      },
+      "reach_pre": {
+        "start": 3.44,
+        "end": 4.84,
+        "frames": 12,
+        "with_serial": 12,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          3.44,
+          3.58,
+          3.72,
+          3.86,
+          4.0,
+          4.12,
+          4.24,
+          4.36,
+          4.48,
+          4.6,
+          4.72,
+          4.84
+        ],
+        "pinch_uv_at_start": [
+          586.1,
+          239.9
+        ]
+      },
+      "verify_placement": {
+        "start": 34.679,
+        "end": 37.561,
+        "frames": 25,
+        "with_serial": 7,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          34.8,
+          34.92,
+          35.04,
+          35.4,
+          35.76,
+          36.6,
+          37.08
+        ],
+        "pinch_uv_at_start": [
+          486.6,
+          332.4
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.32,
+        "frames": 23,
+        "with_serial": 17,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          1.08,
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04,
+          3.18,
+          3.32
+        ],
+        "pinch_uv_at_start": [
+          590.0,
+          236.9
+        ]
+      },
+      "withdraw": {
+        "start": 31.638,
+        "end": 34.559,
+        "frames": 25,
+        "with_serial": 9,
+        "pinch_in_frame": 6,
+        "target_serial_times": [
+          33.599,
+          33.719,
+          33.839,
+          33.959,
+          34.079,
+          34.199,
+          34.319,
+          34.439,
+          34.559
+        ],
+        "pinch_uv_at_start": [
+          490.9,
+          341.0
+        ]
+      }
+    },
+    "physical_contact_window": [
+      24.899,
+      37.640689849853516
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          24.919,
+          30.059
+        ],
+        [
+          30.319,
+          30.319
+        ]
+      ],
+      "destination_fixture": [
+        [
+          28.099,
+          28.819
+        ],
+        [
+          29.179,
+          29.179
+        ],
+        [
+          29.219,
+          29.219
+        ],
+        [
+          29.259,
+          29.499
+        ],
+        [
+          29.699,
+          29.699
+        ],
+        [
+          29.739,
+          29.739
+        ],
+        [
+          29.779,
+          29.779
+        ],
+        [
+          29.819,
+          29.819
+        ],
+        [
+          29.859,
+          30.079
+        ],
+        [
+          30.179,
+          30.239
+        ],
+        [
+          30.299,
+          30.319
+        ],
+        [
+          30.419,
+          30.579
+        ],
+        [
+          30.619,
+          30.659
+        ],
+        [
+          30.699,
+          30.798
+        ],
+        [
+          30.838,
+          30.958
+        ],
+        [
+          30.998,
+          30.998
+        ],
+        [
+          31.038,
+          31.538
+        ],
+        [
+          31.578,
+          31.618
+        ],
+        [
+          31.658,
+          31.798
+        ],
+        [
+          31.838,
+          31.958
+        ],
+        [
+          31.998,
+          32.098
+        ],
+        [
+          32.158,
+          32.379
+        ],
+        [
+          32.419,
+          37.641
+        ]
+      ],
+      "floor": []
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [
+        [
+          30.099,
+          30.559
+        ]
+      ],
+      "open": [
+        [
+          30.579,
+          30.938
+        ],
+        [
+          30.998,
+          31.518
+        ]
+      ],
+      "withdraw": [
+        [
+          31.538,
+          31.858
+        ],
+        [
+          32.118,
+          34.619
+        ]
+      ],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {
+      "before": {
+        "window_s": [
+          29.359,
+          29.999
+        ],
+        "thumb_pd_norm": [
+          0.355,
+          0.439,
+          0.903
+        ],
+        "opposing_pd_norm": [
+          0.056,
+          0.355,
+          0.405
+        ]
+      },
+      "after": {
+        "window_s": [
+          30.239,
+          30.959
+        ],
+        "thumb_pd_norm": [
+          0.016,
+          0.031,
+          0.111
+        ],
+        "opposing_pd_norm": [
+          0.013,
+          0.057,
+          0.149
+        ]
+      }
+    }
+  },
+  "stock-pilot-am-745151753-head-rgbd-s05": {
+    "run": "stock-pilot-am-745151753-head-rgbd-s05",
+    "scored_event": null,
+    "source": 5,
+    "dest": 6,
+    "stop": "placement_unverified_by_camera",
+    "bus_sha256": "95285ccef24a800d43048193a6b49cea4f07f070c04db9c8cd89166e2a281523",
+    "calibration_sha256": "b5f7876c8e52e8d89fe63999542c439d4d48b0bc93a7d30206df858415e1124c",
+    "exposure_manifest_sha256": "d5596c7fe41c322a469ed748dea618f6a48d1b99fd04d74ed4e3c51b4bab0f3b",
+    "trajectory_sha256": "3e8126cabbe9b07a111202f85a1739fa1af71ea477adb03a3c7b87ae166d3d7a",
+    "phases": {
+      "carry": {
+        "start": 16.12,
+        "end": 25.639,
+        "frames": 69,
+        "with_serial": 69,
+        "pinch_in_frame": 68,
+        "target_serial_times": [
+          16.12,
+          16.26,
+          16.4,
+          16.54,
+          16.68,
+          16.82,
+          16.96,
+          17.099,
+          17.239,
+          17.379,
+          17.519,
+          17.659,
+          17.799,
+          17.939,
+          18.079,
+          18.219,
+          18.359,
+          18.499,
+          18.639,
+          18.779,
+          18.919,
+          19.059,
+          19.199,
+          19.339,
+          19.479,
+          19.619,
+          19.759,
+          19.899,
+          20.039,
+          20.179,
+          20.319,
+          20.459,
+          20.599,
+          20.739,
+          20.879,
+          21.019,
+          21.159,
+          21.299,
+          21.439,
+          21.579,
+          21.719,
+          21.859,
+          21.999,
+          22.139,
+          22.279,
+          22.419,
+          22.559,
+          22.699,
+          22.839,
+          22.979,
+          23.119,
+          23.259,
+          23.399,
+          23.539,
+          23.679,
+          23.819,
+          23.959,
+          24.099,
+          24.239,
+          24.379,
+          24.519,
+          24.659,
+          24.799,
+          24.939,
+          25.079,
+          25.219,
+          25.359,
+          25.499,
+          25.639
+        ],
+        "pinch_uv_at_start": [
+          653.9,
+          41.0
+        ]
+      },
+      "close": {
+        "start": 10.14,
+        "end": 11.26,
+        "frames": 9,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          639.3,
+          -49.7
+        ]
+      },
+      "enter": {
+        "start": 5.52,
+        "end": 8.32,
+        "frames": 24,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          628.3,
+          -162.5
+        ]
+      },
+      "extract": {
+        "start": 12.48,
+        "end": 15.56,
+        "frames": 23,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          748.3,
+          -78.6
+        ]
+      },
+      "insert": {
+        "start": 30.319,
+        "end": 33.919,
+        "frames": 29,
+        "with_serial": 0,
+        "pinch_in_frame": 27,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          525.1,
+          54.0
+        ]
+      },
+      "inspect_load": {
+        "start": 15.7,
+        "end": 15.98,
+        "frames": 3,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          630.1,
+          -88.0
+        ]
+      },
+      "lift": {
+        "start": 11.4,
+        "end": 12.34,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          783.6,
+          43.0
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 0,
+        "pinch_in_frame": 3,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "lower": {
+        "start": 34.039,
+        "end": 34.88,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          626.5,
+          69.6
+        ]
+      },
+      "open": {
+        "start": 35.0,
+        "end": 35.84,
+        "frames": 8,
+        "with_serial": 1,
+        "pinch_in_frame": 8,
+        "target_serial_times": [
+          35.36
+        ],
+        "pinch_uv_at_start": [
+          544.3,
+          139.3
+        ]
+      },
+      "orient_payload": {
+        "start": 25.699,
+        "end": 28.639,
+        "frames": 22,
+        "with_serial": 5,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          25.699,
+          25.839,
+          25.979,
+          26.119,
+          26.259
+        ],
+        "pinch_uv_at_start": [
+          570.1,
+          249.1
+        ]
+      },
+      "preinsert": {
+        "start": 28.779,
+        "end": 30.179,
+        "frames": 11,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          724.9,
+          271.0
+        ]
+      },
+      "reach": {
+        "start": 8.46,
+        "end": 10.0,
+        "frames": 12,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          695.9,
+          -172.1
+        ]
+      },
+      "reach_pre": {
+        "start": 3.96,
+        "end": 5.4,
+        "frames": 13,
+        "with_serial": 3,
+        "pinch_in_frame": 6,
+        "target_serial_times": [
+          3.96,
+          4.08,
+          4.2
+        ],
+        "pinch_uv_at_start": [
+          532.6,
+          255.2
+        ]
+      },
+      "verify_placement": {
+        "start": 39.081,
+        "end": 41.962,
+        "frames": 25,
+        "with_serial": 20,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          39.081,
+          39.201,
+          39.441,
+          39.561,
+          39.682,
+          39.802,
+          39.922,
+          40.042,
+          40.162,
+          40.282,
+          40.402,
+          40.522,
+          40.642,
+          40.882,
+          41.122,
+          41.242,
+          41.362,
+          41.482,
+          41.722,
+          41.842
+        ],
+        "pinch_uv_at_start": [
+          599.1,
+          130.6
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.88,
+        "frames": 27,
+        "with_serial": 20,
+        "pinch_in_frame": 27,
+        "target_serial_times": [
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04,
+          3.18,
+          3.32,
+          3.46,
+          3.6,
+          3.74,
+          3.88
+        ],
+        "pinch_uv_at_start": [
+          589.3,
+          236.7
+        ]
+      },
+      "withdraw": {
+        "start": 35.96,
+        "end": 38.961,
+        "frames": 26,
+        "with_serial": 13,
+        "pinch_in_frame": 10,
+        "target_serial_times": [
+          37.521,
+          37.641,
+          37.761,
+          37.881,
+          38.001,
+          38.121,
+          38.241,
+          38.361,
+          38.481,
+          38.601,
+          38.721,
+          38.841,
+          38.961
+        ],
+        "pinch_uv_at_start": [
+          584.9,
+          180.1
+        ]
+      }
+    },
+    "physical_contact_window": [
+      29.319,
+      42.0424690246582
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          29.339,
+          35.3
+        ]
+      ],
+      "destination_fixture": [
+        [
+          34.059,
+          34.119
+        ],
+        [
+          34.259,
+          34.379
+        ],
+        [
+          34.419,
+          35.0
+        ],
+        [
+          35.04,
+          35.04
+        ],
+        [
+          35.08,
+          35.1
+        ],
+        [
+          35.32,
+          35.32
+        ],
+        [
+          35.4,
+          35.4
+        ],
+        [
+          35.44,
+          42.042
+        ]
+      ],
+      "floor": []
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [],
+      "open": [
+        [
+          35.4,
+          35.92
+        ]
+      ],
+      "withdraw": [
+        [
+          35.94,
+          39.021
+        ]
+      ],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {
+      "before": {
+        "window_s": [
+          34.2,
+          34.84
+        ],
+        "thumb_pd_norm": [
+          2.395,
+          2.495,
+          2.637
+        ],
+        "opposing_pd_norm": [
+          1.609,
+          1.763,
+          2.089
+        ]
+      },
+      "after": {
+        "window_s": [
+          35.08,
+          35.8
+        ],
+        "thumb_pd_norm": [
+          0.013,
+          0.115,
+          1.507
+        ],
+        "opposing_pd_norm": [
+          0.064,
+          0.164,
+          1.171
+        ]
+      }
+    }
+  },
+  "stock-tags94-ba-2081721030-head-rgbd-s08": {
+    "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+    "scored_event": null,
+    "source": 8,
+    "dest": 8,
+    "stop": "placed",
+    "bus_sha256": "5583744b744d161e8d5dee0523a61d421f9f444546baf497ed03d2655595474a",
+    "calibration_sha256": "6645d085455935ee47ddeecc51da4aec5e95c0a0e968a614e95d17eb88a190e4",
+    "exposure_manifest_sha256": "e822dcde1d0ff478d7123bea69fe35f945b9a55bd4fd91d76351a73b7d8e27ea",
+    "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+    "phases": {
+      "carry": {
+        "start": 14.92,
+        "end": 24.299,
+        "frames": 68,
+        "with_serial": 68,
+        "pinch_in_frame": 68,
+        "target_serial_times": [
+          14.92,
+          15.06,
+          15.2,
+          15.34,
+          15.48,
+          15.62,
+          15.76,
+          15.9,
+          16.04,
+          16.18,
+          16.32,
+          16.46,
+          16.6,
+          16.74,
+          16.88,
+          17.019,
+          17.159,
+          17.299,
+          17.439,
+          17.579,
+          17.719,
+          17.859,
+          17.999,
+          18.139,
+          18.279,
+          18.419,
+          18.559,
+          18.699,
+          18.839,
+          18.979,
+          19.119,
+          19.259,
+          19.399,
+          19.539,
+          19.679,
+          19.819,
+          19.959,
+          20.099,
+          20.239,
+          20.379,
+          20.519,
+          20.659,
+          20.799,
+          20.939,
+          21.079,
+          21.219,
+          21.359,
+          21.499,
+          21.639,
+          21.779,
+          21.919,
+          22.059,
+          22.199,
+          22.339,
+          22.479,
+          22.619,
+          22.759,
+          22.899,
+          23.039,
+          23.179,
+          23.319,
+          23.459,
+          23.599,
+          23.739,
+          23.879,
+          24.019,
+          24.159,
+          24.299
+        ],
+        "pinch_uv_at_start": [
+          504.4,
+          185.5
+        ]
+      },
+      "close": {
+        "start": 9.38,
+        "end": 10.5,
+        "frames": 9,
+        "with_serial": 3,
+        "pinch_in_frame": 9,
+        "target_serial_times": [
+          9.38,
+          10.08,
+          10.36
+        ],
+        "pinch_uv_at_start": [
+          517.4,
+          180.1
+        ]
+      },
+      "enter": {
+        "start": 4.74,
+        "end": 7.62,
+        "frames": 25,
+        "with_serial": 25,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          4.74,
+          4.86,
+          4.98,
+          5.1,
+          5.22,
+          5.34,
+          5.46,
+          5.58,
+          5.7,
+          5.82,
+          5.94,
+          6.06,
+          6.18,
+          6.3,
+          6.42,
+          6.54,
+          6.66,
+          6.78,
+          6.9,
+          7.02,
+          7.14,
+          7.26,
+          7.38,
+          7.5,
+          7.62
+        ],
+        "pinch_uv_at_start": [
+          519.0,
+          129.0
+        ]
+      },
+      "extract": {
+        "start": 11.7,
+        "end": 14.78,
+        "frames": 23,
+        "with_serial": 15,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          12.54,
+          12.68,
+          12.82,
+          12.96,
+          13.24,
+          13.38,
+          13.52,
+          13.8,
+          13.94,
+          14.08,
+          14.22,
+          14.36,
+          14.5,
+          14.64,
+          14.78
+        ],
+        "pinch_uv_at_start": [
+          457.3,
+          180.1
+        ]
+      },
+      "insert": {
+        "start": 29.019,
+        "end": 32.559,
+        "frames": 27,
+        "with_serial": 24,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          29.159,
+          29.299,
+          29.439,
+          29.579,
+          29.719,
+          29.859,
+          29.999,
+          30.139,
+          30.279,
+          30.419,
+          30.699,
+          30.838,
+          30.978,
+          31.118,
+          31.258,
+          31.398,
+          31.538,
+          31.678,
+          31.818,
+          31.958,
+          32.078,
+          32.319,
+          32.439,
+          32.559
+        ],
+        "pinch_uv_at_start": [
+          685.4,
+          159.9
+        ]
+      },
+      "lift": {
+        "start": 10.64,
+        "end": 11.56,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          505.0,
+          195.1
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 3,
+        "pinch_in_frame": 3,
+        "target_serial_times": [
+          0.0,
+          0.12,
+          0.24
+        ],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "lower": {
+        "start": 32.679,
+        "end": 33.639,
+        "frames": 9,
+        "with_serial": 8,
+        "pinch_in_frame": 4,
+        "target_serial_times": [
+          32.679,
+          32.799,
+          33.039,
+          33.159,
+          33.279,
+          33.399,
+          33.519,
+          33.639
+        ],
+        "pinch_uv_at_start": [
+          642.8,
+          107.6
+        ]
+      },
+      "open": {
+        "start": 33.759,
+        "end": 34.599,
+        "frames": 8,
+        "with_serial": 6,
+        "pinch_in_frame": 8,
+        "target_serial_times": [
+          33.759,
+          33.879,
+          33.999,
+          34.119,
+          34.479,
+          34.599
+        ],
+        "pinch_uv_at_start": [
+          623.4,
+          198.1
+        ]
+      },
+      "orient_payload": {
+        "start": 24.399,
+        "end": 27.339,
+        "frames": 22,
+        "with_serial": 15,
+        "pinch_in_frame": 13,
+        "target_serial_times": [
+          24.399,
+          24.539,
+          24.679,
+          24.819,
+          24.959,
+          25.099,
+          25.239,
+          25.379,
+          25.519,
+          25.659,
+          25.799,
+          25.939,
+          26.079,
+          26.219,
+          26.359
+        ],
+        "pinch_uv_at_start": [
+          568.9,
+          259.2
+        ]
+      },
+      "preinsert": {
+        "start": 27.479,
+        "end": 28.879,
+        "frames": 11,
+        "with_serial": 7,
+        "pinch_in_frame": 2,
+        "target_serial_times": [
+          27.619,
+          27.759,
+          27.899,
+          28.459,
+          28.599,
+          28.739,
+          28.879
+        ],
+        "pinch_uv_at_start": [
+          708.1,
+          271.5
+        ]
+      },
+      "reach": {
+        "start": 7.74,
+        "end": 9.24,
+        "frames": 12,
+        "with_serial": 10,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          7.98,
+          8.12,
+          8.26,
+          8.4,
+          8.54,
+          8.68,
+          8.82,
+          8.96,
+          9.1,
+          9.24
+        ],
+        "pinch_uv_at_start": [
+          536.7,
+          124.7
+        ]
+      },
+      "reach_pre": {
+        "start": 3.18,
+        "end": 4.62,
+        "frames": 12,
+        "with_serial": 12,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          3.18,
+          3.32,
+          3.46,
+          3.6,
+          3.74,
+          3.88,
+          4.02,
+          4.14,
+          4.26,
+          4.38,
+          4.5,
+          4.62
+        ],
+        "pinch_uv_at_start": [
+          585.9,
+          236.2
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.04,
+        "frames": 21,
+        "with_serial": 21,
+        "pinch_in_frame": 21,
+        "target_serial_times": [
+          0.36,
+          0.48,
+          0.6,
+          0.72,
+          0.84,
+          0.96,
+          1.08,
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04
+        ],
+        "pinch_uv_at_start": [
+          582.4,
+          239.4
+        ]
+      },
+      "withdraw": {
+        "start": 34.72,
+        "end": 37.721,
+        "frames": 26,
+        "with_serial": 23,
+        "pinch_in_frame": 6,
+        "target_serial_times": [
+          34.72,
+          34.84,
+          34.96,
+          35.2,
+          35.32,
+          35.44,
+          35.56,
+          35.92,
+          36.04,
+          36.16,
+          36.28,
+          36.4,
+          36.52,
+          36.64,
+          36.76,
+          36.88,
+          37.0,
+          37.12,
+          37.241,
+          37.361,
+          37.481,
+          37.601,
+          37.721
+        ],
+        "pinch_uv_at_start": [
+          604.3,
+          211.8
+        ]
+      }
+    },
+    "physical_contact_window": [
+      28.019,
+      37.760738372802734
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          28.039,
+          34.139
+        ]
+      ],
+      "destination_fixture": [
+        [
+          32.979,
+          32.999
+        ],
+        [
+          33.079,
+          33.279
+        ],
+        [
+          33.319,
+          33.319
+        ],
+        [
+          33.359,
+          33.639
+        ],
+        [
+          33.679,
+          33.679
+        ],
+        [
+          33.819,
+          37.761
+        ]
+      ],
+      "floor": []
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [],
+      "open": [
+        [
+          34.199,
+          34.619
+        ]
+      ],
+      "withdraw": [
+        [
+          34.639,
+          36.0
+        ],
+        [
+          36.2,
+          37.721
+        ]
+      ],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {
+      "before": {
+        "window_s": [
+          32.959,
+          33.599
+        ],
+        "thumb_pd_norm": [
+          4.535,
+          4.735,
+          4.908
+        ],
+        "opposing_pd_norm": [
+          0.821,
+          0.98,
+          1.248
+        ]
+      },
+      "after": {
+        "window_s": [
+          33.839,
+          34.559
+        ],
+        "thumb_pd_norm": [
+          0.015,
+          0.101,
+          2.406
+        ],
+        "opposing_pd_norm": [
+          0.047,
+          0.13,
+          0.744
+        ]
+      }
+    }
+  },
+  "stock-tags94-ba-2826597556-head-rgbd-s10": {
+    "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+    "scored_event": {
+      "time_s": 28.199,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "source": 10,
+    "dest": 13,
+    "stop": "sensor_execution_timeout",
+    "bus_sha256": "7d3f74a3d5a94b4ea5c749addadf71749b52f83163fc77baa0842bfdb225c628",
+    "calibration_sha256": "6645d085455935ee47ddeecc51da4aec5e95c0a0e968a614e95d17eb88a190e4",
+    "exposure_manifest_sha256": "77e599e50b16f2a341010ff78ef182b2222e8d5cd4fb8b63275bb8559b2be779",
+    "trajectory_sha256": "6ce7e00849157dcd73491b388c7b59f78088a70039e72143d390e58817eefb1d",
+    "phases": {
+      "carry": {
+        "start": 15.14,
+        "end": 21.279,
+        "frames": 45,
+        "with_serial": 44,
+        "pinch_in_frame": 45,
+        "target_serial_times": [
+          15.28,
+          15.42,
+          15.56,
+          15.7,
+          15.84,
+          15.98,
+          16.12,
+          16.26,
+          16.4,
+          16.54,
+          16.68,
+          16.82,
+          16.96,
+          17.099,
+          17.239,
+          17.379,
+          17.519,
+          17.659,
+          17.799,
+          17.939,
+          18.079,
+          18.219,
+          18.359,
+          18.499,
+          18.639,
+          18.779,
+          18.919,
+          19.059,
+          19.199,
+          19.339,
+          19.479,
+          19.619,
+          19.759,
+          19.899,
+          20.039,
+          20.179,
+          20.319,
+          20.459,
+          20.599,
+          20.739,
+          20.879,
+          21.019,
+          21.159,
+          21.279
+        ],
+        "pinch_uv_at_start": [
+          481.0,
+          184.3
+        ]
+      },
+      "close": {
+        "start": 9.58,
+        "end": 10.7,
+        "frames": 9,
+        "with_serial": 0,
+        "pinch_in_frame": 9,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          597.5,
+          190.5
+        ]
+      },
+      "enter": {
+        "start": 4.92,
+        "end": 7.8,
+        "frames": 25,
+        "with_serial": 24,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          4.92,
+          5.04,
+          5.16,
+          5.28,
+          5.4,
+          5.52,
+          5.64,
+          5.76,
+          5.88,
+          6.0,
+          6.12,
+          6.24,
+          6.36,
+          6.48,
+          6.6,
+          6.72,
+          6.84,
+          6.96,
+          7.08,
+          7.2,
+          7.32,
+          7.44,
+          7.56,
+          7.68
+        ],
+        "pinch_uv_at_start": [
+          581.6,
+          148.2
+        ]
+      },
+      "extract": {
+        "start": 11.92,
+        "end": 15.0,
+        "frames": 23,
+        "with_serial": 15,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          12.9,
+          13.18,
+          13.32,
+          13.46,
+          13.6,
+          13.74,
+          13.88,
+          14.02,
+          14.16,
+          14.3,
+          14.44,
+          14.58,
+          14.72,
+          14.86,
+          15.0
+        ],
+        "pinch_uv_at_start": [
+          531.9,
+          142.1
+        ]
+      },
+      "insert": {
+        "start": 25.939,
+        "end": 119.981,
+        "frames": 711,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          798.3,
+          340.2
+        ]
+      },
+      "lift": {
+        "start": 10.84,
+        "end": 11.78,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          540.1,
+          162.0
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 3,
+        "pinch_in_frame": 3,
+        "target_serial_times": [
+          0.0,
+          0.12,
+          0.24
+        ],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "orient_payload": {
+        "start": 21.319,
+        "end": 24.259,
+        "frames": 22,
+        "with_serial": 14,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          21.319,
+          21.459,
+          21.599,
+          21.739,
+          21.879,
+          22.019,
+          22.159,
+          22.299,
+          22.439,
+          22.579,
+          22.719,
+          22.859,
+          22.999,
+          23.139
+        ],
+        "pinch_uv_at_start": [
+          567.6,
+          232.5
+        ]
+      },
+      "preinsert": {
+        "start": 24.399,
+        "end": 25.799,
+        "frames": 11,
+        "with_serial": 2,
+        "pinch_in_frame": 4,
+        "target_serial_times": [
+          24.539,
+          24.679
+        ],
+        "pinch_uv_at_start": [
+          670.5,
+          222.4
+        ]
+      },
+      "reach": {
+        "start": 7.92,
+        "end": 9.44,
+        "frames": 12,
+        "with_serial": 5,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          8.74,
+          8.88,
+          9.02,
+          9.16,
+          9.3
+        ],
+        "pinch_uv_at_start": [
+          555.6,
+          128.8
+        ]
+      },
+      "reach_pre": {
+        "start": 3.4,
+        "end": 4.8,
+        "frames": 12,
+        "with_serial": 12,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          3.4,
+          3.54,
+          3.68,
+          3.82,
+          3.96,
+          4.08,
+          4.2,
+          4.32,
+          4.44,
+          4.56,
+          4.68,
+          4.8
+        ],
+        "pinch_uv_at_start": [
+          586.4,
+          239.9
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.32,
+        "frames": 23,
+        "with_serial": 17,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          1.08,
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04,
+          3.18,
+          3.32
+        ],
+        "pinch_uv_at_start": [
+          590.0,
+          237.0
+        ]
+      }
+    },
+    "physical_contact_window": [
+      24.939,
+      34
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          24.959,
+          28.099
+        ]
+      ],
+      "destination_fixture": [],
+      "floor": [
+        [
+          28.639,
+          28.699
+        ],
+        [
+          28.739,
+          33.999
+        ]
+      ]
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [
+        [
+          28.259,
+          29.239
+        ],
+        [
+          29.359,
+          38.081
+        ],
+        [
+          38.121,
+          40.602
+        ],
+        [
+          40.642,
+          42.203
+        ],
+        [
+          42.243,
+          45.284
+        ],
+        [
+          45.324,
+          47.645
+        ],
+        [
+          47.885,
+          50.886
+        ],
+        [
+          51.206,
+          51.726
+        ],
+        [
+          51.806,
+          52.387
+        ],
+        [
+          52.907,
+          61.37
+        ],
+        [
+          61.41,
+          64.851
+        ],
+        [
+          64.931,
+          66.83
+        ],
+        [
+          66.87,
+          91.736
+        ],
+        [
+          91.796,
+          95.034
+        ],
+        [
+          95.074,
+          95.774
+        ],
+        [
+          95.994,
+          107.807
+        ],
+        [
+          107.847,
+          119.981
+        ]
+      ],
+      "lower": [],
+      "open": [],
+      "withdraw": [],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {
+      "before": {
+        "window_s": [
+          27.399,
+          28.039
+        ],
+        "thumb_pd_norm": [
+          0.278,
+          0.372,
+          0.469
+        ],
+        "opposing_pd_norm": [
+          0.346,
+          0.434,
+          0.512
+        ]
+      },
+      "after": {
+        "window_s": [
+          28.279,
+          28.999
+        ],
+        "thumb_pd_norm": [
+          0.034,
+          0.064,
+          0.085
+        ],
+        "opposing_pd_norm": [
+          0.043,
+          0.108,
+          0.16
+        ]
+      }
+    }
+  },
+  "stock-tags94-ba-3039155846-head-rgbd-s02": {
+    "run": "stock-tags94-ba-3039155846-head-rgbd-s02",
+    "scored_event": null,
+    "source": 2,
+    "dest": 2,
+    "stop": "head_localization_lost",
+    "bus_sha256": "52ddcf0ca72ee250222db0516fa30027d8b1b348b13cbfc63c56dfb9db7c8f6e",
+    "calibration_sha256": "6645d085455935ee47ddeecc51da4aec5e95c0a0e968a614e95d17eb88a190e4",
+    "exposure_manifest_sha256": "919ee3f34cde0b3eae2b2f1abaca4b5fa6ee9bae193c8ac62e9a38d041377821",
+    "trajectory_sha256": "e072d68fe4b70ee841aae1b1671fdf4d7d29c2da13ae209a7122a1ed893f5770",
+    "phases": {
+      "carry": {
+        "start": 15.34,
+        "end": 25.419,
+        "frames": 73,
+        "with_serial": 72,
+        "pinch_in_frame": 73,
+        "target_serial_times": [
+          15.48,
+          15.62,
+          15.76,
+          15.9,
+          16.04,
+          16.18,
+          16.32,
+          16.46,
+          16.6,
+          16.74,
+          16.88,
+          17.019,
+          17.159,
+          17.299,
+          17.439,
+          17.579,
+          17.719,
+          17.859,
+          17.999,
+          18.139,
+          18.279,
+          18.419,
+          18.559,
+          18.699,
+          18.839,
+          18.979,
+          19.119,
+          19.259,
+          19.399,
+          19.539,
+          19.679,
+          19.819,
+          19.959,
+          20.099,
+          20.239,
+          20.379,
+          20.519,
+          20.659,
+          20.799,
+          20.939,
+          21.079,
+          21.219,
+          21.359,
+          21.499,
+          21.639,
+          21.779,
+          21.919,
+          22.059,
+          22.199,
+          22.339,
+          22.479,
+          22.619,
+          22.759,
+          22.899,
+          23.039,
+          23.179,
+          23.319,
+          23.459,
+          23.599,
+          23.739,
+          23.879,
+          24.019,
+          24.159,
+          24.299,
+          24.439,
+          24.579,
+          24.719,
+          24.859,
+          24.999,
+          25.139,
+          25.279,
+          25.419
+        ],
+        "pinch_uv_at_start": [
+          589.6,
+          75.7
+        ]
+      },
+      "close": {
+        "start": 9.24,
+        "end": 10.36,
+        "frames": 9,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          689.3,
+          -38.7
+        ]
+      },
+      "enter": {
+        "start": 4.5,
+        "end": 7.38,
+        "frames": 25,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          598.8,
+          -187.0
+        ]
+      },
+      "extract": {
+        "start": 11.56,
+        "end": 14.64,
+        "frames": 23,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          734.4,
+          -70.6
+        ]
+      },
+      "hold_for_localization": {
+        "start": 59.189,
+        "end": 60.03,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          609.5,
+          -243.2
+        ]
+      },
+      "insert": {
+        "start": 30.119,
+        "end": 59.069,
+        "frames": 240,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          1411.3,
+          -975.4
+        ]
+      },
+      "inspect_load": {
+        "start": 14.78,
+        "end": 15.2,
+        "frames": 4,
+        "with_serial": 0,
+        "pinch_in_frame": 1,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          682.8,
+          -66.4
+        ]
+      },
+      "lift": {
+        "start": 10.5,
+        "end": 11.42,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          763.2,
+          27.0
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 0,
+        "pinch_in_frame": 3,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "orient_payload": {
+        "start": 25.499,
+        "end": 28.439,
+        "frames": 22,
+        "with_serial": 3,
+        "pinch_in_frame": 6,
+        "target_serial_times": [
+          25.499,
+          25.639,
+          25.779
+        ],
+        "pinch_uv_at_start": [
+          563.6,
+          256.0
+        ]
+      },
+      "preinsert": {
+        "start": 28.579,
+        "end": 29.979,
+        "frames": 11,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          697.0,
+          269.3
+        ]
+      },
+      "reach": {
+        "start": 7.5,
+        "end": 9.1,
+        "frames": 13,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          794.5,
+          -124.2
+        ]
+      },
+      "reach_pre": {
+        "start": 3.04,
+        "end": 4.38,
+        "frames": 11,
+        "with_serial": 3,
+        "pinch_in_frame": 5,
+        "target_serial_times": [
+          3.04,
+          3.18,
+          3.32
+        ],
+        "pinch_uv_at_start": [
+          533.7,
+          255.6
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 2.9,
+        "frames": 20,
+        "with_serial": 15,
+        "pinch_in_frame": 20,
+        "target_serial_times": [
+          0.96,
+          1.08,
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9
+        ],
+        "pinch_uv_at_start": [
+          579.8,
+          240.2
+        ]
+      }
+    },
+    "physical_contact_window": [
+      29.119,
+      43.119
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          29.139,
+          43.103
+        ]
+      ],
+      "destination_fixture": [
+        [
+          34.099,
+          34.099
+        ],
+        [
+          34.139,
+          34.139
+        ],
+        [
+          34.179,
+          34.179
+        ],
+        [
+          34.92,
+          34.92
+        ],
+        [
+          36.54,
+          36.54
+        ],
+        [
+          38.141,
+          38.141
+        ]
+      ],
+      "floor": []
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [],
+      "open": [],
+      "withdraw": [],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {}
+  },
+  "stock-tags94-ba-4097399136-head-rgbd-s06": {
+    "run": "stock-tags94-ba-4097399136-head-rgbd-s06",
+    "scored_event": {
+      "time_s": 40.442,
+      "phase": "open",
+      "first_free_phase": "open",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "source": 6,
+    "dest": 10,
+    "stop": "placement_unverified_by_camera",
+    "bus_sha256": "ab1d371c84305166c5d5eb403d04cefa3ee13149ac9e8ae9e1abf0791c0aa9af",
+    "calibration_sha256": "6645d085455935ee47ddeecc51da4aec5e95c0a0e968a614e95d17eb88a190e4",
+    "exposure_manifest_sha256": "d1b9e7f3f7141e6462c26859f059f7106c0d6d6dd7354b678922c56eee01a81d",
+    "trajectory_sha256": "a00055e5bee1aea12b36d8313eef4f891f11123d7a6acc7939176c0dabee278b",
+    "phases": {
+      "carry": {
+        "start": 14.96,
+        "end": 30.838,
+        "frames": 126,
+        "with_serial": 12,
+        "pinch_in_frame": 124,
+        "target_serial_times": [
+          14.96,
+          15.1,
+          15.24,
+          15.38,
+          15.52,
+          15.66,
+          15.8,
+          15.94,
+          16.08,
+          16.22,
+          16.36,
+          17.059
+        ],
+        "pinch_uv_at_start": [
+          521.0,
+          204.4
+        ]
+      },
+      "close": {
+        "start": 9.4,
+        "end": 10.52,
+        "frames": 9,
+        "with_serial": 8,
+        "pinch_in_frame": 9,
+        "target_serial_times": [
+          9.4,
+          9.54,
+          9.68,
+          9.82,
+          9.96,
+          10.24,
+          10.38,
+          10.52
+        ],
+        "pinch_uv_at_start": [
+          435.6,
+          201.4
+        ]
+      },
+      "enter": {
+        "start": 4.76,
+        "end": 7.64,
+        "frames": 25,
+        "with_serial": 22,
+        "pinch_in_frame": 25,
+        "target_serial_times": [
+          4.76,
+          4.88,
+          5.0,
+          5.12,
+          5.24,
+          5.36,
+          5.48,
+          5.6,
+          5.72,
+          5.84,
+          5.96,
+          6.08,
+          6.2,
+          6.32,
+          6.44,
+          6.56,
+          6.68,
+          6.8,
+          6.92,
+          7.04,
+          7.16,
+          7.28
+        ],
+        "pinch_uv_at_start": [
+          533.2,
+          137.3
+        ]
+      },
+      "extract": {
+        "start": 11.74,
+        "end": 14.82,
+        "frames": 23,
+        "with_serial": 18,
+        "pinch_in_frame": 23,
+        "target_serial_times": [
+          12.44,
+          12.58,
+          12.72,
+          12.86,
+          13.0,
+          13.14,
+          13.28,
+          13.42,
+          13.56,
+          13.7,
+          13.84,
+          13.98,
+          14.12,
+          14.26,
+          14.4,
+          14.54,
+          14.68,
+          14.82
+        ],
+        "pinch_uv_at_start": [
+          384.5,
+          173.1
+        ]
+      },
+      "insert": {
+        "start": 35.52,
+        "end": 39.121,
+        "frames": 31,
+        "with_serial": 1,
+        "pinch_in_frame": 31,
+        "target_serial_times": [
+          35.76
+        ],
+        "pinch_uv_at_start": [
+          555.2,
+          153.7
+        ]
+      },
+      "lift": {
+        "start": 10.66,
+        "end": 11.6,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          313.2,
+          206.5
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 3,
+        "pinch_in_frame": 3,
+        "target_serial_times": [
+          0.0,
+          0.12,
+          0.24
+        ],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "lower": {
+        "start": 39.241,
+        "end": 40.082,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          548.0,
+          75.9
+        ]
+      },
+      "open": {
+        "start": 40.202,
+        "end": 41.042,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 8,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          555.7,
+          61.2
+        ]
+      },
+      "orient_payload": {
+        "start": 30.878,
+        "end": 33.799,
+        "frames": 24,
+        "with_serial": 0,
+        "pinch_in_frame": 4,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          571.3,
+          232.8
+        ]
+      },
+      "preinsert": {
+        "start": 33.839,
+        "end": 35.4,
+        "frames": 14,
+        "with_serial": 1,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          34.319
+        ],
+        "pinch_uv_at_start": [
+          674.3,
+          221.1
+        ]
+      },
+      "reach": {
+        "start": 7.76,
+        "end": 9.26,
+        "frames": 12,
+        "with_serial": 9,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          8.14,
+          8.28,
+          8.42,
+          8.56,
+          8.7,
+          8.84,
+          8.98,
+          9.12,
+          9.26
+        ],
+        "pinch_uv_at_start": [
+          540.0,
+          131.1
+        ]
+      },
+      "reach_pre": {
+        "start": 3.22,
+        "end": 4.64,
+        "frames": 12,
+        "with_serial": 12,
+        "pinch_in_frame": 12,
+        "target_serial_times": [
+          3.22,
+          3.36,
+          3.5,
+          3.64,
+          3.78,
+          3.92,
+          4.04,
+          4.16,
+          4.28,
+          4.4,
+          4.52,
+          4.64
+        ],
+        "pinch_uv_at_start": [
+          584.2,
+          237.4
+        ]
+      },
+      "verify_placement": {
+        "start": 44.283,
+        "end": 47.165,
+        "frames": 25,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          661.0,
+          203.8
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.18,
+        "frames": 22,
+        "with_serial": 22,
+        "pinch_in_frame": 22,
+        "target_serial_times": [
+          0.36,
+          0.48,
+          0.6,
+          0.72,
+          0.84,
+          0.96,
+          1.08,
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04,
+          3.18
+        ],
+        "pinch_uv_at_start": [
+          581.6,
+          239.5
+        ]
+      },
+      "withdraw": {
+        "start": 41.162,
+        "end": 44.163,
+        "frames": 26,
+        "with_serial": 4,
+        "pinch_in_frame": 18,
+        "target_serial_times": [
+          43.083,
+          43.923,
+          44.043,
+          44.163
+        ],
+        "pinch_uv_at_start": [
+          371.3,
+          155.4
+        ]
+      }
+    },
+    "physical_contact_window": [
+      34.52,
+      47.22456359863281
+    ],
+    "physical_contacts": {
+      "right_hand": [
+        [
+          34.539,
+          40.302
+        ],
+        [
+          40.342,
+          40.342
+        ]
+      ],
+      "destination_fixture": [
+        [
+          38.061,
+          38.301
+        ],
+        [
+          40.442,
+          47.225
+        ]
+      ],
+      "floor": []
+    },
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [],
+      "open": [],
+      "withdraw": [
+        [
+          42.783,
+          44.203
+        ]
+      ],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {
+      "before": {
+        "window_s": [
+          39.642,
+          40.282
+        ],
+        "thumb_pd_norm": [
+          0.537,
+          0.585,
+          0.614
+        ],
+        "opposing_pd_norm": [
+          0.51,
+          0.573,
+          0.625
+        ]
+      },
+      "after": {
+        "window_s": [
+          40.522,
+          41.242
+        ],
+        "thumb_pd_norm": [
+          0.177,
+          0.52,
+          2.037
+        ],
+        "opposing_pd_norm": [
+          0.059,
+          0.523,
+          0.999
+        ]
+      }
+    }
+  },
+  "stock-tags94-ba-745151753-head-rgbd-s05": {
+    "run": "stock-tags94-ba-745151753-head-rgbd-s05",
+    "scored_event": null,
+    "source": 5,
+    "dest": 6,
+    "stop": "orientation_unobserved",
+    "bus_sha256": "77f71e710a45bb99d632f90eb7e2df4811f4693cd5bf9bdd8a45203357159ccb",
+    "calibration_sha256": "6645d085455935ee47ddeecc51da4aec5e95c0a0e968a614e95d17eb88a190e4",
+    "exposure_manifest_sha256": "59dedc40da70cde33c4d8518f47a091a4f972f7ac542f666e4a1f24fa383037c",
+    "trajectory_sha256": "4605660b6b48d846cea71968918d84f26794868d3db3ed4ccc0d78629470dd0f",
+    "phases": {
+      "carry": {
+        "start": 16.28,
+        "end": 28.039,
+        "frames": 85,
+        "with_serial": 84,
+        "pinch_in_frame": 85,
+        "target_serial_times": [
+          16.42,
+          16.56,
+          16.7,
+          16.84,
+          16.979,
+          17.119,
+          17.259,
+          17.399,
+          17.539,
+          17.679,
+          17.819,
+          17.959,
+          18.099,
+          18.239,
+          18.379,
+          18.519,
+          18.659,
+          18.799,
+          18.939,
+          19.079,
+          19.219,
+          19.359,
+          19.499,
+          19.639,
+          19.779,
+          19.919,
+          20.059,
+          20.199,
+          20.339,
+          20.479,
+          20.619,
+          20.759,
+          20.899,
+          21.039,
+          21.179,
+          21.319,
+          21.459,
+          21.599,
+          21.739,
+          21.879,
+          22.019,
+          22.159,
+          22.299,
+          22.439,
+          22.579,
+          22.719,
+          22.859,
+          22.999,
+          23.139,
+          23.279,
+          23.419,
+          23.559,
+          23.699,
+          23.839,
+          23.979,
+          24.119,
+          24.259,
+          24.399,
+          24.539,
+          24.679,
+          24.819,
+          24.959,
+          25.099,
+          25.239,
+          25.379,
+          25.519,
+          25.659,
+          25.799,
+          25.939,
+          26.079,
+          26.219,
+          26.359,
+          26.499,
+          26.639,
+          26.779,
+          26.919,
+          27.059,
+          27.199,
+          27.339,
+          27.479,
+          27.619,
+          27.759,
+          27.899,
+          28.039
+        ],
+        "pinch_uv_at_start": [
+          597.9,
+          75.3
+        ]
+      },
+      "close": {
+        "start": 10.18,
+        "end": 11.3,
+        "frames": 9,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          633.2,
+          -38.0
+        ]
+      },
+      "enter": {
+        "start": 5.54,
+        "end": 8.36,
+        "frames": 24,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          649.1,
+          -150.8
+        ]
+      },
+      "extract": {
+        "start": 12.5,
+        "end": 15.58,
+        "frames": 23,
+        "with_serial": 0,
+        "pinch_in_frame": 1,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          651.0,
+          -100.4
+        ]
+      },
+      "inspect_load": {
+        "start": 15.72,
+        "end": 16.14,
+        "frames": 4,
+        "with_serial": 0,
+        "pinch_in_frame": 1,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          557.7,
+          -105.1
+        ]
+      },
+      "lift": {
+        "start": 11.44,
+        "end": 12.36,
+        "frames": 8,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          781.3,
+          35.1
+        ]
+      },
+      "localize": {
+        "start": 0.0,
+        "end": 0.24,
+        "frames": 3,
+        "with_serial": 0,
+        "pinch_in_frame": 3,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          586.3,
+          238.1
+        ]
+      },
+      "orient_payload": {
+        "start": 28.159,
+        "end": 31.898,
+        "frames": 42,
+        "with_serial": 7,
+        "pinch_in_frame": 10,
+        "target_serial_times": [
+          28.159,
+          28.299,
+          28.439,
+          28.579,
+          28.719,
+          28.859,
+          28.999
+        ],
+        "pinch_uv_at_start": [
+          569.5,
+          259.3
+        ]
+      },
+      "orientation_unobserved": {
+        "start": 31.938,
+        "end": 31.938,
+        "frames": 1,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          693.2,
+          269.4
+        ]
+      },
+      "reach": {
+        "start": 8.5,
+        "end": 10.04,
+        "frames": 12,
+        "with_serial": 0,
+        "pinch_in_frame": 0,
+        "target_serial_times": [],
+        "pinch_uv_at_start": [
+          697.3,
+          -167.8
+        ]
+      },
+      "reach_pre": {
+        "start": 3.98,
+        "end": 5.42,
+        "frames": 13,
+        "with_serial": 3,
+        "pinch_in_frame": 7,
+        "target_serial_times": [
+          3.98,
+          4.1,
+          4.22
+        ],
+        "pinch_uv_at_start": [
+          533.0,
+          254.6
+        ]
+      },
+      "walk_to_source": {
+        "start": 0.36,
+        "end": 3.88,
+        "frames": 27,
+        "with_serial": 20,
+        "pinch_in_frame": 27,
+        "target_serial_times": [
+          1.22,
+          1.36,
+          1.5,
+          1.64,
+          1.78,
+          1.92,
+          2.06,
+          2.2,
+          2.34,
+          2.48,
+          2.62,
+          2.76,
+          2.9,
+          3.04,
+          3.18,
+          3.32,
+          3.46,
+          3.6,
+          3.74,
+          3.88
+        ],
+        "pinch_uv_at_start": [
+          589.3,
+          236.7
+        ]
+      }
+    },
+    "physical_contact_window": [
+      null,
+      null
+    ],
+    "physical_contacts": {},
+    "two_digit_groups_low_250ms": {
+      "insert": [],
+      "lower": [],
+      "open": [],
+      "withdraw": [],
+      "preinsert": [],
+      "orient_payload": [],
+      "carry": [],
+      "inspect_load": []
+    },
+    "effort_windows": {}
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+    "same_outputs_and_decisions": 1428,
+    "total_original_ticks": 6002,
+    "input_camera_exposures": 212,
+    "max_prefix_error": 0.0,
+    "first_changed_decision": {
+      "t": 28.559,
+      "original_phase": "insert",
+      "candidate_phase": "grip_load_lost",
+      "event": {
+        "t": 28.559,
+        "event": "closed_hand_unloaded",
+        "phase": "insert",
+        "thumb_undertravel_rad": 0.0069,
+        "finger_undertravel_rad": -0.0006,
+        "continuous_unloaded_s": 0.42
+      }
+    },
+    "final_phase": "grip_load_lost"
+  },
+  {
+    "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+    "same_outputs_and_decisions": 1889,
+    "total_original_ticks": 1889,
+    "input_camera_exposures": 284,
+    "max_prefix_error": 0.0,
+    "first_changed_decision": null,
+    "final_phase": "finished"
+  }
+]

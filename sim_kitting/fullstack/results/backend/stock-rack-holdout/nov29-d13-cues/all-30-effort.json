@@ -1,0 +1,485 @@
+[
+  {
+    "run": "stock-pilot-am-351510092-head-rgbd-s01",
+    "layout": "baseline",
+    "source": 1,
+    "destination": 1,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 14.54,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "d145ceff6c70172bcfcb1412b5c30149aee13f8b003cf21e5cb8e39d89e2654c"
+  },
+  {
+    "run": "stock-tags94-ba-351510092-head-rgbd-s01",
+    "layout": "reduced",
+    "source": 1,
+    "destination": 1,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "026b891d9c2e47fb0fd42b7e5c65dbe35a36b91fc4eb084f30ed83dee7c54ac0"
+  },
+  {
+    "run": "stock-pilot-am-3039155846-head-rgbd-s02",
+    "layout": "baseline",
+    "source": 2,
+    "destination": 2,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "9ba2da4b706b8a1c4cc1f409d1bad9244226e7f91d423a3b8bf5e944ae81b614"
+  },
+  {
+    "run": "stock-tags94-ba-3039155846-head-rgbd-s02",
+    "layout": "reduced",
+    "source": 2,
+    "destination": 2,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "52ddcf0ca72ee250222db0516fa30027d8b1b348b13cbfc63c56dfb9db7c8f6e"
+  },
+  {
+    "run": "stock-pilot-am-4195496235-head-rgbd-s03",
+    "layout": "baseline",
+    "source": 3,
+    "destination": 3,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "675827407cb46148aeeca7e839c0818a0965b0154c4f7b62d969c7dc10eef6dc"
+  },
+  {
+    "run": "stock-tags94-ba-4195496235-head-rgbd-s03",
+    "layout": "reduced",
+    "source": 3,
+    "destination": 3,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 15.52,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "689c988c2a06c3b632881e137ee2f90c81310efaba819282ea95f543ae0938cb"
+  },
+  {
+    "run": "stock-pilot-am-4086911384-head-rgbd-s13",
+    "layout": "baseline",
+    "source": 13,
+    "destination": 4,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "6719174ab2438f4c4ece0df16fd090c9185f5571bef92ce51fffea34d511be29"
+  },
+  {
+    "run": "stock-tags94-ba-4086911384-head-rgbd-s13",
+    "layout": "reduced",
+    "source": 13,
+    "destination": 4,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "404cf27a2c941b7fd50d38e6aa8561ef88122d9e15a620f9011cf4b90f96d2e0"
+  },
+  {
+    "run": "stock-pilot-am-2528961609-head-rgbd-s04",
+    "layout": "baseline",
+    "source": 4,
+    "destination": 5,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 36.36,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": {
+      "phase": "insert",
+      "first_eligible_s": 36.52,
+      "low_interval_s": [
+        36.26,
+        37.581
+      ]
+    },
+    "bus_sha256": "e5f75f2405eb4524825a286cbb7b92819c973a8116067718401c6a522ff8a089"
+  },
+  {
+    "run": "stock-tags94-ba-2528961609-head-rgbd-s04",
+    "layout": "reduced",
+    "source": 4,
+    "destination": 5,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "33448559dbebe23f6456cc686315042bd9400989ffe5bdf96e04e35fa7fa7e37"
+  },
+  {
+    "run": "stock-pilot-am-745151753-head-rgbd-s05",
+    "layout": "baseline",
+    "source": 5,
+    "destination": 6,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "95285ccef24a800d43048193a6b49cea4f07f070c04db9c8cd89166e2a281523"
+  },
+  {
+    "run": "stock-tags94-ba-745151753-head-rgbd-s05",
+    "layout": "reduced",
+    "source": 5,
+    "destination": 6,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "77f71e710a45bb99d632f90eb7e2df4811f4693cd5bf9bdd8a45203357159ccb"
+  },
+  {
+    "run": "stock-pilot-am-2338871477-head-rgbd-s07",
+    "layout": "baseline",
+    "source": 7,
+    "destination": 7,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "8ed32d910fb306d601696047084e46604f45b13ff37d4438fcec7a8e428821a9"
+  },
+  {
+    "run": "stock-tags94-ba-2338871477-head-rgbd-s07",
+    "layout": "reduced",
+    "source": 7,
+    "destination": 7,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "4fac6e251a1865d5ab7b09db7a03784000ca5efbb03915870007c5daa708a78e"
+  },
+  {
+    "run": "stock-pilot-am-2081721030-head-rgbd-s08",
+    "layout": "baseline",
+    "source": 8,
+    "destination": 8,
+    "physical_drop": false,
+    "success": true,
+    "help": false,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "b98f698320cffb9b810cb81e67e0e81dd1bc29852878649013966b918b01d2be"
+  },
+  {
+    "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+    "layout": "reduced",
+    "source": 8,
+    "destination": 8,
+    "physical_drop": false,
+    "success": true,
+    "help": false,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "5583744b744d161e8d5dee0523a61d421f9f444546baf497ed03d2655595474a"
+  },
+  {
+    "run": "stock-pilot-am-2427138255-head-rgbd-s09",
+    "layout": "baseline",
+    "source": 9,
+    "destination": 9,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 31.318,
+      "phase": "open",
+      "first_free_phase": "open",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "c94e857cc43b850d50a4cbe18b1bbf06ebd31cc944b82a97e1cb89e58ad5d0d7"
+  },
+  {
+    "run": "stock-tags94-ba-2427138255-head-rgbd-s09",
+    "layout": "reduced",
+    "source": 9,
+    "destination": 9,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "9f5f4b884013c96f6fcbe94f8d5ddd43f57d839ee9bd954515a993a13da36c07"
+  },
+  {
+    "run": "stock-pilot-am-4097399136-head-rgbd-s06",
+    "layout": "baseline",
+    "source": 6,
+    "destination": 10,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 43.083,
+      "phase": "open",
+      "first_free_phase": "open",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "762ccf0df19794ab92093d1785cca373fb6376c848728e2a344341309d8b5585"
+  },
+  {
+    "run": "stock-tags94-ba-4097399136-head-rgbd-s06",
+    "layout": "reduced",
+    "source": 6,
+    "destination": 10,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 40.442,
+      "phase": "open",
+      "first_free_phase": "open",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "ab1d371c84305166c5d5eb403d04cefa3ee13149ac9e8ae9e1abf0791c0aa9af"
+  },
+  {
+    "run": "stock-pilot-am-2692072022-head-rgbd-s11",
+    "layout": "baseline",
+    "source": 11,
+    "destination": 11,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 13.64,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "c23d65f6f91d088cb839d2aa05077a87a3968d81310e98eba7369e21adbf0bd7"
+  },
+  {
+    "run": "stock-tags94-ba-2692072022-head-rgbd-s11",
+    "layout": "reduced",
+    "source": 11,
+    "destination": 11,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 17.979,
+      "phase": "carry",
+      "first_free_phase": "carry",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "e820657bd7d04be95a1fd33f4c24d0ecc8dd444af130b2485dbd3bbccd1905e6"
+  },
+  {
+    "run": "stock-pilot-am-1455550702-head-rgbd-s12",
+    "layout": "baseline",
+    "source": 12,
+    "destination": 12,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "8b4ab4438f52f57a0e27bbb05935fff187f14d02040d208b945fc41f529f3194"
+  },
+  {
+    "run": "stock-tags94-ba-1455550702-head-rgbd-s12",
+    "layout": "reduced",
+    "source": 12,
+    "destination": 12,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "9a1917f74d3b4776ff918672ad377798a0e02d173c30092364f8456c7511a0ea"
+  },
+  {
+    "run": "stock-pilot-am-2826597556-head-rgbd-s10",
+    "layout": "baseline",
+    "source": 10,
+    "destination": 13,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 30.159,
+      "phase": "lower",
+      "first_free_phase": "lower",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": {
+      "phase": "lower",
+      "first_eligible_s": 30.359,
+      "low_interval_s": [
+        30.099,
+        30.559
+      ]
+    },
+    "bus_sha256": "09fb99c72ff9ad9b0ca721260d4bdbf4b4f0255012b9c308b602422485af4b16"
+  },
+  {
+    "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+    "layout": "reduced",
+    "source": 10,
+    "destination": 13,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 28.199,
+      "phase": "insert",
+      "first_free_phase": "insert",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": true,
+    "first_candidate": {
+      "phase": "insert",
+      "first_eligible_s": 28.519,
+      "low_interval_s": [
+        28.259,
+        29.239
+      ]
+    },
+    "bus_sha256": "7d3f74a3d5a94b4ea5c749addadf71749b52f83163fc77baa0842bfdb225c628"
+  },
+  {
+    "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+    "layout": "baseline",
+    "source": 14,
+    "destination": 14,
+    "physical_drop": false,
+    "success": true,
+    "help": false,
+    "drop_evidence": null,
+    "entered_insert": true,
+    "first_candidate": null,
+    "bus_sha256": "e962d9f03356327ee9e971ab3971a86662b89219a8406223cb85c2a9e85e0726"
+  },
+  {
+    "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+    "layout": "reduced",
+    "source": 14,
+    "destination": 14,
+    "physical_drop": false,
+    "success": false,
+    "help": true,
+    "drop_evidence": null,
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "4d754d1a335a3ed85c14ab573161ae9777e7602c6f1845d7d50cdbd5d9d6db94"
+  },
+  {
+    "run": "stock-pilot-am-748496053-head-rgbd-s15",
+    "layout": "baseline",
+    "source": 15,
+    "destination": 15,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 14.38,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "1a716550b1d63811a434130714dca24a7c5d942213e1e47e98da99f5e051fec1"
+  },
+  {
+    "run": "stock-tags94-ba-748496053-head-rgbd-s15",
+    "layout": "reduced",
+    "source": 15,
+    "destination": 15,
+    "physical_drop": true,
+    "success": false,
+    "help": true,
+    "drop_evidence": {
+      "time_s": 13.78,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "entered_insert": false,
+    "first_candidate": null,
+    "bus_sha256": "66e5f91665097aa4ad356e46bd75ab61248c65de2ae4264c98fc12ae83320568"
+  }
+]

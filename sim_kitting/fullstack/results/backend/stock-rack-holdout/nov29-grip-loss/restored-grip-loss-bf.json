@@ -1,0 +1,333 @@
+{
+  "branch": "grip-loss-bf",
+  "source_run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+  "restored_s": 27.87870979309082,
+  "checkpoint_sha256": "5e789cdd57974b1cb20bbe614bd01e9d120b68e4f7701abd0e5bae4dafad10b4",
+  "identical_replayed_ticks": 1395,
+  "max_command_difference_rad": 0.0,
+  "first_gap_s": 28.059,
+  "first_floor_s": null,
+  "terminal": {
+    "t": 28.559,
+    "phase": "grip_load_lost"
+  },
+  "last_s": 28.559,
+  "controller_events": [
+    {
+      "t": 28.559,
+      "event": "closed_hand_unloaded",
+      "phase": "insert",
+      "thumb_undertravel_rad": 0.0069,
+      "finger_undertravel_rad": -0.0006,
+      "continuous_unloaded_s": 0.42
+    }
+  ],
+  "observations": [
+    {
+      "t": 27.899,
+      "phase": "insert",
+      "z_m": 0.7927,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "index",
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 27.919,
+      "phase": "insert",
+      "z_m": 0.7966,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 27.939,
+      "phase": "insert",
+      "z_m": 0.8,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 27.959,
+      "phase": "insert",
+      "z_m": 0.8047,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 27.979,
+      "phase": "insert",
+      "z_m": 0.8079,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 27.999,
+      "phase": "insert",
+      "z_m": 0.8134,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "index",
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 28.019,
+      "phase": "insert",
+      "z_m": 0.8183,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "index",
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 28.039,
+      "phase": "insert",
+      "z_m": 0.8265,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 28.059,
+      "phase": "insert",
+      "z_m": 0.8339,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "index",
+        "middle"
+      ]
+    },
+    {
+      "t": 28.079,
+      "phase": "insert",
+      "z_m": 0.8428,
+      "part_contacts": [
+        "",
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle",
+        "thumb"
+      ]
+    },
+    {
+      "t": 28.099,
+      "phase": "insert",
+      "z_m": 0.8485,
+      "part_contacts": [
+        "pad_middle"
+      ],
+      "right_digits": [
+        "middle"
+      ]
+    },
+    {
+      "t": 28.119,
+      "phase": "insert",
+      "z_m": 0.848,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.139,
+      "phase": "insert",
+      "z_m": 0.8439,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.159,
+      "phase": "insert",
+      "z_m": 0.8362,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.179,
+      "phase": "insert",
+      "z_m": 0.8251,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.199,
+      "phase": "insert",
+      "z_m": 0.8107,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.219,
+      "phase": "insert",
+      "z_m": 0.7929,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.239,
+      "phase": "insert",
+      "z_m": 0.7812,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.259,
+      "phase": "insert",
+      "z_m": 0.7814,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.279,
+      "phase": "insert",
+      "z_m": 0.778,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.299,
+      "phase": "insert",
+      "z_m": 0.7709,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.319,
+      "phase": "insert",
+      "z_m": 0.7601,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.339,
+      "phase": "insert",
+      "z_m": 0.7456,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.359,
+      "phase": "insert",
+      "z_m": 0.7273,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.379,
+      "phase": "insert",
+      "z_m": 0.7054,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.399,
+      "phase": "insert",
+      "z_m": 0.6797,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.419,
+      "phase": "insert",
+      "z_m": 0.6501,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.439,
+      "phase": "insert",
+      "z_m": 0.6168,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.459,
+      "phase": "insert",
+      "z_m": 0.5797,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.479,
+      "phase": "insert",
+      "z_m": 0.5386,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.499,
+      "phase": "insert",
+      "z_m": 0.4938,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.519,
+      "phase": "insert",
+      "z_m": 0.445,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.539,
+      "phase": "insert",
+      "z_m": 0.3923,
+      "part_contacts": [],
+      "right_digits": []
+    },
+    {
+      "t": 28.559,
+      "phase": "grip_load_lost",
+      "z_m": 0.3356,
+      "part_contacts": [],
+      "right_digits": []
+    }
+  ],
+  "scope": "Original drop approach restored at 27.88 s on both branches. Solver warm start unavailable. Bounded 2.30 s physics window."
+}

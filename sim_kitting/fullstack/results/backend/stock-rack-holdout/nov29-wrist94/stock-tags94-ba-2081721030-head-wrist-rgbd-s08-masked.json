@@ -1,0 +1,13 @@
+{
+  "run": "stock-tags94-ba-2081721030-head-wrist-rgbd-s08",
+  "exact_all_sensor_replay": 0.0,
+  "independently_decoded": {
+    "head": 266,
+    "wrist": 200
+  },
+  "replayed_motor_ticks": 1777,
+  "first_difference": null,
+  "largest_command_delta_rad": 0.0,
+  "counts": {},
+  "interpretation": "Recorded-state replay only. After first different action the logged physical path need not match the newly commanded trajectory."
+}

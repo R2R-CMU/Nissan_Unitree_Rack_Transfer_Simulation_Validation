@@ -1,0 +1,36 @@
+{
+  "trial": "stock-wristdark94-bb-4195496235-head-rgbd-s03",
+  "source": {
+    "policy-head": {
+      "camera": "G1 head RGB inputs",
+      "trajectory_sha256": "11b23bc08ebdceb6baf852892adfc3c0de1b67cc8304ab4c0d83cbce48c6505a",
+      "sha256": "2ff2f82e8b8611809f853237b53ef1979d13189d8ec2e5b3f5565667c31dddd2",
+      "duration_s": 38.44,
+      "frames": 961,
+      "fps": 25,
+      "unique_head_exposures": 347,
+      "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+    }
+  },
+  "observer": {
+    "trace_sha256": "11b23bc08ebdceb6baf852892adfc3c0de1b67cc8304ab4c0d83cbce48c6505a",
+    "scene_sha256": "cbb94452f530515e6fa427c590783fb6410db63c03819d8bd77e283c84bc9b0a",
+    "sha256": {
+      "wide": "c42fb6c4818128774f1e3ecd74f9f153e091ad3a0cce31edcf433e38e4c6f303",
+      "robot": "44526700cf155039e66dccebd4d3b0d894b4103d4c149291d0a1fd9eb0fa8abe",
+      "source": "599dd89410612ed2fcb787bd766c50adb2308310c975026232a5c05737036594",
+      "destination": "394fa6179088d39702df54060824f9e4a2b6945236bbcc37c9ff646267238dee",
+      "eye": "bf0d7277cd5c21b6e249644d0f2f3fb0e8f803c3a86bb35e4fe27cbc0c987a5e",
+      "head": "d20f573f8b6ae1940c7a6efb51cffadaa141e25507f04536e2833a707d4a80e3",
+      "grip": "b13a9a7075964264bbdc20b5bf2f9c7f09dca818218f9a8860c90a3437decb9d"
+    },
+    "fps": 25,
+    "last_sim_s": 38.42100524902344,
+    "encoded_s": 38.44,
+    "frames": 961,
+    "finite_marker_planes": true,
+    "workpiece_tag_textures": true,
+    "controller_confirmation_counter": true
+  },
+  "range_status": 206
+}

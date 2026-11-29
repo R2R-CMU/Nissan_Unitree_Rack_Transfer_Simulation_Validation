@@ -1,0 +1,126 @@
+{
+  "seed": 2081721030,
+  "part": "left upper B-pillar",
+  "figure": "D08-paired-views.jpg",
+  "annotation": "Only captions outside images; no added crosses or guides. Head exposures are actual controller inputs cropped to the pickup area. Observer cameras replay recorded physics, never feed the controller, and omit the video status bar. All panels scaled to fit.",
+  "panels": [
+    {
+      "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "2b52b7b340d55eb29494c646668462ad440dc409323582006bd39e5a8bc2c39b",
+      "camera": "policy-head",
+      "filename": "sensors/head-00054.png",
+      "sha256_original_rgb": "91431a51b7c85a38246b906c2be6d8962303d28de633026aee31d017036f7b79",
+      "time_s": 6.900098,
+      "crop_xyxy": [
+        340,
+        64,
+        628,
+        226
+      ]
+    },
+    {
+      "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "2b52b7b340d55eb29494c646668462ad440dc409323582006bd39e5a8bc2c39b",
+      "camera": "grip",
+      "filename": "recordings-final/film-grip.mp4",
+      "sha256": "ff9233975cdfc4703cef8c0b02968ec77f95bc16e3482ab7c2296427098e6218",
+      "time_s": 14.52,
+      "frame_index": 363,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "2b52b7b340d55eb29494c646668462ad440dc409323582006bd39e5a8bc2c39b",
+      "camera": "wide",
+      "filename": "recordings-final/film-wide.mp4",
+      "sha256": "7aef57950a4eae869d7cc9522a071c9333b2af1d04254b509e017f7c025c25fd",
+      "time_s": 19.52,
+      "frame_index": 488,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "2b52b7b340d55eb29494c646668462ad440dc409323582006bd39e5a8bc2c39b",
+      "camera": "grip",
+      "filename": "recordings-final/film-grip.mp4",
+      "sha256": "ff9233975cdfc4703cef8c0b02968ec77f95bc16e3482ab7c2296427098e6218",
+      "time_s": 39.64,
+      "frame_index": 991,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+      "camera": "policy-head",
+      "filename": "sensors/head-00054.png",
+      "sha256_original_rgb": "2709d42dbaf06863cd2cacee794f650e54b5d180e09146a69ff4e72e4c64eaf9",
+      "time_s": 6.900098,
+      "crop_xyxy": [
+        340,
+        64,
+        628,
+        226
+      ]
+    },
+    {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+      "camera": "grip",
+      "filename": "recordings-final/film-grip.mp4",
+      "sha256": "12e7829a58713b5ab39700950d0506e94e8dd072096cf5e482c2fb4cdc9839af",
+      "time_s": 14.52,
+      "frame_index": 363,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+      "camera": "wide",
+      "filename": "recordings-final/film-wide.mp4",
+      "sha256": "4a52217497d3b4ca167a51442b88b3939b462dbb0aa46153ba39034bb3481e0b",
+      "time_s": 19.52,
+      "frame_index": 488,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+      "camera": "grip",
+      "filename": "recordings-final/film-grip.mp4",
+      "sha256": "12e7829a58713b5ab39700950d0506e94e8dd072096cf5e482c2fb4cdc9839af",
+      "time_s": 37.4,
+      "frame_index": 935,
+      "crop_xyxy": [
+        0,
+        0,
+        768,
+        432
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/mask_wrist.py", line 10, in <module>
+    from sim_kitting.fullstack.onboard_replay import camera_frame, sensor_policy
+ImportError: cannot import name 'sensor_policy' from 'sim_kitting.fullstack.onboard_replay' (/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-tags94-ba/sim_kitting/fullstack/onboard_replay.py)
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/run_masks.py", line 14, in <module>
+    subprocess.run([str(base/'venv/bin/python'),str(study/'mask_wrist.py'),str(trial),str(study/(name+'-masked.json'))],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-tags94-ba/venv/bin/python', '/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/mask_wrist.py', '/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-tags94-ba/sim_kitting/fullstack/results/onboard/stock-tags94-ba-3964273196-head-wrist-rgbd-s14', '/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-wrist94/stock-tags94-ba-3964273196-head-wrist-rgbd-s14-masked.json']' returned non-zero exit status 1.

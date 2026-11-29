@@ -1,0 +1,5 @@
+{
+  "cohort": "stock-wristdark94-bb",
+  "selection": "Predeclared on inspecting model generation. The normal wrist profile adds one 12 g case and 3 g bracket as contact shapes and changes the calibration of its wrist optic. Reuse all three original order seeds. For each, run the standard head-only controller and head-only camera bus on an exact copy of the instrumented-robot geometry. Only enabling the optical stream differs between this physical control and the normal two-camera profile. An additional fixed-trajectory counterfactual tests omission of wrist frames with all other recorded sensor samples held constant. Record duplicate scenario seeds only when the treatment actually differs.",
+  "frozen_tree": "onboard-frozen-stock-wristdark94-bb"
+}

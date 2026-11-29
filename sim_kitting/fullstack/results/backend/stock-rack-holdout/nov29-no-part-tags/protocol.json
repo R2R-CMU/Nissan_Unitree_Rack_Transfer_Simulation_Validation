@@ -1,0 +1,9 @@
+{
+  "question": "Can the existing program still move a part when the workpieces carry no printed serial tags?",
+  "candidate": "stock-noparttag-bb", "control": "stock-tags94-ba", "profile": "head-rgbd",
+  "cases": [{"source": 8, "destination": 8, "seed": 2081721030}, {"source": 1, "destination": 1, "seed": 351510092}, {"source": 3, "destination": 3, "seed": 4195496235}],
+  "selection": "The B-pillar at D08 was a known successful control. The two top-row cases cover the other two part families. One paired full-source run per case. These cases were selected for diagnosis.",
+  "treatment": "Remove all 45 remaining part-face AprilTags from both the rendered scene and the pose reader. Keep all 49 survey tags, colored part features, nominal part CAD, rack, work orders, gait, sensor settings and controller gains fixed.",
+  "sensors": "One head RGB-D camera, joint encoders and pelvis IMU. Scoring alone uses world poses and contacts.",
+  "measurements": "Unaided acceptance, drops, interventions, successful cycle time, elapsed time for failures, sensor replay, full duration of camera views, printed serial fixes, painted-feature fixes. Control comparisons use original 94-tag recorded runs and their scores."
+}

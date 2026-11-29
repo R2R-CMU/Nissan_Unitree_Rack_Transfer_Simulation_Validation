@@ -1,0 +1,7 @@
+{
+  "scope": "Post-run head-camera visibility analysis to propose a fixed marker layout for a future physical experiment.",
+  "training": "First 15-cell stock-pilot-am sweep, seed block 62491137.",
+  "holdout": "Second 15-cell stock-pilot-am sweep, seed block 911290101. Do not tune the subset on this block.",
+  "objective": "Minimize the number of stationary printed AprilTags while retaining at least two observed on every training frame that originally saw two, and one on each frame that originally saw one. Use the low numeric IDs to break ties deterministically. Zero-visible frames impose no constraints. Exclude workpiece tags from this optimization.",
+  "measures": "Certified optimum for training visibility constraints, coverage lost on independently seeded footage, count of head exposures with zero or just one fixed tag. Detection counts alone do not verify localization accuracy or physical transfer success."
+}
