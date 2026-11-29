@@ -4,12 +4,12 @@ These three full-source orders cover one B-pillar from the middle row and one to
 
 | Route | Layout | Outcome | Elapsed sim time | Part pose updates | Recording |
 |---|---|---|---:|---|---|
-| S08 → D08 | 94 tags | Placed | 37.76 s | 26 printed serial, 2 coloured marks | [Right hand](http://100.122.29.80:8770/history?run=stock-tags94-ba-2081721030-head-rgbd-s08&camera=grip) |
-| S08 → D08 | 49 fixed tags | Placed | 40.00 s | 23 coloured marks, 1 coloured marks + depth | [Right hand](http://100.122.29.80:8770/history?run=stock-noparttag-bb-2081721030-head-rgbd-s08&camera=grip) |
-| S01 → D01 | 94 tags | Needed help | 18.40 s | 1 printed serial | [Right hand](http://100.122.29.80:8770/history?run=stock-tags94-ba-351510092-head-rgbd-s01&camera=grip) |
-| S01 → D01 | 49 fixed tags | Needed help | 24.78 s | 2 coloured marks | [Right hand](http://100.122.29.80:8770/history?run=stock-noparttag-bb-351510092-head-rgbd-s01&camera=grip) |
-| S03 → D03 | 94 tags | Dropped, needed help | 17.40 s | 1 printed serial | [Right hand](http://100.122.29.80:8770/history?run=stock-tags94-ba-4195496235-head-rgbd-s03&camera=grip) |
-| S03 → D03 | 49 fixed tags | Dropped, needed help | 18.38 s | 1 coloured marks | [Right hand](http://100.122.29.80:8770/history?run=stock-noparttag-bb-4195496235-head-rgbd-s03&camera=grip) |
+| S08 → D08 | 94 tags | Placed | 37.76 s | 26 printed serial, 2 coloured marks | [Hand close-up](http://100.122.29.80:8770/history?run=stock-tags94-ba-2081721030-head-rgbd-s08&camera=grip) |
+| S08 → D08 | 49 fixed tags | Placed | 40.00 s | 23 coloured marks, 1 coloured marks + depth | [Hand close-up](http://100.122.29.80:8770/history?run=stock-noparttag-bb-2081721030-head-rgbd-s08&camera=grip) |
+| S01 → D01 | 94 tags | Needed help | 18.40 s | 1 printed serial | [Hand close-up](http://100.122.29.80:8770/history?run=stock-tags94-ba-351510092-head-rgbd-s01&camera=grip) |
+| S01 → D01 | 49 fixed tags | Needed help | 24.78 s | 2 coloured marks | [Hand close-up](http://100.122.29.80:8770/history?run=stock-noparttag-bb-351510092-head-rgbd-s01&camera=grip) |
+| S03 → D03 | 94 tags | Dropped, needed help | 17.40 s | 1 printed serial | [Hand close-up](http://100.122.29.80:8770/history?run=stock-tags94-ba-4195496235-head-rgbd-s03&camera=grip) |
+| S03 → D03 | 49 fixed tags | Dropped, needed help | 18.38 s | 1 coloured marks | [Hand close-up](http://100.122.29.80:8770/history?run=stock-noparttag-bb-4195496235-head-rgbd-s03&camera=grip) |
 
 ## Nissan measures
 
@@ -23,3 +23,7 @@ The unrestricted detector saw zero part serial IDs in 680 recorded candidate hea
 [Protocol](protocol.json) · [B-pillar output and contact checks](S08.json) · [Door trim](S01.json) · [Hatch trim](S03.json)
 
 All eight views of each candidate reached the end of its recorded run. Sensor-only replay reproduced the commands in all six runs.
+
+[All 15 rack orders](all-cells/README.md) · [Controller and observer images at D08](D08-paired-views.jpg)
+
+[Two more starting poses at D08](fresh-starts.md)

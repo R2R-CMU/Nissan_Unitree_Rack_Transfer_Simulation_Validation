@@ -14,7 +14,7 @@ for pair in rows:
         r=pair[group];a=r["accepted"]
         state="Placed" if r["completed"] else ("Dropped, needed help" if r["drops"] else "Needed help")
         points=", ".join(f"{n} {k.removeprefix('head_')}" for k,n in r["fixes"].items() if k!="head_part") or "0"
-        lines.append(f"| S{r['source']:02d} → D{r['dest']:02d} | {description} | {state} | {r['seconds']:.2f} s | {points} | [Right hand](http://100.122.29.80:8770/history?run={r['run']}&camera=grip) |")
+        lines.append(f"| S{r['source']:02d} → D{r['dest']:02d} | {description} | {state} | {r['seconds']:.2f} s | {points} | [Hand close-up](http://100.122.29.80:8770/history?run={r['run']}&camera=grip) |")
 lines+=["","## Nissan measures",""]
 for group,label in (("control","94 tags"),("candidate","49 fixed tags")):
     arm=[row[group] for row in rows]
@@ -33,4 +33,7 @@ for r in rows:
     name=r["candidate"]["run"];v=json.loads((study/(name+"-views.json")).read_text())
     assert len(v["views"])==8 and all(x["near_end_frame_decoded"] and x["http"]==206 for x in v["views"].values())
 lines+=["","All eight views of each candidate reached the end of its recorded run. Sensor-only replay reproduced the commands in all six runs."]
+lines+=["", "[All 15 rack orders](all-cells/README.md) · [Controller and observer images at D08](D08-paired-views.jpg)"]
+if (study / "fresh-starts.md").is_file():
+    lines+=["", "[Two more starting poses at D08](fresh-starts.md)"]
 (study/"README.md").write_text("\n".join(lines)+"\n")
