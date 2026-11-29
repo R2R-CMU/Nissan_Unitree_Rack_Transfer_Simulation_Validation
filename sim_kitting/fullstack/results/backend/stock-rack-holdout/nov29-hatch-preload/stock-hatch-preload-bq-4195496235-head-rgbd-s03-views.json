@@ -1,0 +1,62 @@
+{
+  "run": "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+  "trajectory_sha256": "8b90012b337083d18699b32a97a8827ec39d39bc512ac7d906609c9ab061af9e",
+  "views": {
+    "wide": {
+      "sha256": "536fed95f8be64f90f6058780dbd427dfeea4ae8ab4427c42641b4c3d0590170",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "robot": {
+      "sha256": "68194eaa4ff624faf03db23850ef241349e2f05dcf53c2a02cab1beb1e8c5791",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "source": {
+      "sha256": "e76e049a6aecfcef7779ca895eb5677b04ab0e5ac6233e611983b1c784687f50",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "destination": {
+      "sha256": "6979750ae266f0aed34168db913c8a74706116a0e5e8e675847f95987d59e1f5",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "eye": {
+      "sha256": "925fce1a9d36fc80cd9524474f7f25be7ac05fd0a1d4e294907aaf8154d83583",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "head": {
+      "sha256": "b03df09b558f5bbf743e438a42bcd5d4c14346dce0333f2d12dd330193595514",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "grip": {
+      "sha256": "6bc7b526057f10b0786e78c35c5b06699a6cb6bf0baf13862901be17bd403485",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "policy-head": {
+      "sha256": "77d99afb8b1b0cd7e0d03db866577d1abbc9f482a6bd49b3c0c805106df2fc81",
+      "duration_s": 18.4,
+      "frames": 460,
+      "http": 206,
+      "near_end_frame_decoded": true
+    }
+  }
+}

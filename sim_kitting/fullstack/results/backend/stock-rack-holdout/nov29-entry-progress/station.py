@@ -6,6 +6,7 @@ from html import escape
 import json
 import os
 from pathlib import Path
+from statistics import median
 import re
 import tempfile
 from urllib.parse import urlencode
@@ -14,6 +15,12 @@ study=Path(__file__).resolve().parent
 archive=study.parent
 runs=Path.home()/".local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard"
 groups=[
+ ("tag-count-all","49 or 13 signs across the full rack","nov29-13-tag-full-rack",("49 fixed signs","13 rack signs"),"The G1 received the same 15 transfers with both sign layouts. It used one head color camera, encoders and an IMU. The part markings stayed the same. Each row starts a separate order."),
+ ("tag-placement","Where to put 13 rack signs","nov29-13-tag-full-rack/redistributed",("D08 layout","Rack-wide layout"),"Both layouts use seven signs at the source and six at the destination. We used nine routes to choose positions for the second layout. The six orders below were held out when choosing the positions."),
+ ("pillar-cells","B-pillar pickups at different shelf heights","nov29-pillar-surface-coverage",("Raised + face markers","Face markers only"),"Five B-pillars start in different cells. Each pair uses one head color camera and the same 13 rack signs. The second setup removes the three raised markers on each part."),
+ ("sign-swap","Moving one of eight rack signs","nov29-face-sign-swap",("Original eight","Repositioned eight"),"One sign moves to a different position on the destination rack. Both runs keep the same eight-sign budget, head camera and pickup-face dots."),
+ ("nine-signs","Keeping both destination signs","nov29-face-sign-swap/nine",("Original eight","Nine rack signs"),"The nine-sign layout keeps the original eight and adds one destination sign. Three B-pillar orders test whether the extra sign helps the robot carry and seat the part."),
+ ("hatch-pinch","Holding the hatch trim during withdrawal","nov29-hatch-preload",("Original grip","Extra finger preload"),"Both setups use the G1’s right hand and the same head camera. The new controller uses finger-joint measurements to maintain the pinch while the robot draws the hatch trim out of the rack."),
  ("depth-all","Head camera with and without depth · All 15 cells","nov29-head-rgb-49/all-cells",("Color + depth","Color only"),"We gave the G1 15 separate rack orders. Each order used the same starting pose and requested cells in both camera modes. It used one head camera, an IMU, encoders and 49 fixed tags in both setups. Each row compares one order."),
  ("floor","Removing the four floor tags","nov29-head-rgb-min-tags",("49 fixed tags","45 fixed tags"),"One head camera supplied color only. Both racks used painted part features. Two B-pillar starts were selected after earlier successes. The other cases include a new start, a door and a hatch."),
  ("sparse","Using 13 rack tags","nov29-head-rgb-min-tags/route-subset",("45 fixed tags","13 rack tags"),"The 13 markers were chosen from two earlier B-pillar runs. Neither layout has printed tags on the parts or floor. These D08 results apply to one route."),
@@ -109,9 +116,17 @@ def make_html(data):
         options.append(f'<option value="{g["id"]}">{escape(g["title"])}</option>')
         rows=[]
         stats=[]
+        delivery_rates=[]
+        cycles=[]
         for a,label in enumerate(g["labels"]):
             runs_=[r["arms"][a] for r in g["rows"]]
             n=sum(s["attempted"] for s in runs_)
+            elapsed=sum(s["sim_seconds"] for s in runs_)
+            placed=sum(s["completed_without_help"] for s in runs_)
+            delivery_rates.append(f'{label} delivered {60*placed/elapsed:.2f}' if elapsed else f'{label} had no elapsed run time')
+            orders=[o for run in runs_ for o in run["by_order"]]
+            clean=[o["cycle_seconds"] for o in orders if o["accepted"] and not o["operator_intervention"]]
+            cycles.append(f"{label} {median(clean):.1f} s ({len(clean)} placed)" if clean else f"{label} had no unaided placements")
             stats.append(f'<tr><th scope="row">{escape(label)}</th>'+''.join(f'<td>{sum(s[k] for s in runs_)}/{n}</td>' for k in ("completed_without_help","drops","operator_interventions"))+"</tr>")
         for r in g["rows"]:
             s0=r["arms"][0]
@@ -144,9 +159,9 @@ def make_html(data):
         coverage=f' Both setups have eight verified camera views for {ready} of {planned} starts. The table covers those {ready}.' if ready<planned else ''
         sections.append(f'<section data-rack-test="{g["id"]}"'+(' hidden' if sections else '')+'>'+
             '<p>'+escape(g["description"]+coverage)+'</p><table aria-label="Outcomes per attempted part"><thead><tr><th scope="col">Setup</th><th scope="col">Placed unaided</th><th scope="col">Dropped</th><th scope="col">Needed help</th></tr></thead><tbody>'+
-            ''.join(stats)+'</tbody></table><h3>Recordings</h3><p>Select a result to watch. Times run from start to stop. Switch cameras during playback.</p>'+
+            ''.join(stats)+'</tbody></table><p>'+escape(' and '.join(delivery_rates)+' parts per simulated minute. This includes retries and time spent on failed attempts. Operator recovery time is unmeasured. Median unaided cycle time: '+' · '.join(cycles)+'.')+'</p><h3>Recordings</h3><p>Choose a camera and select a result. Each recording runs from the start of the order through placement or the stop.</p>'+
             '<table class="tag-orders" aria-label="Matched recordings"><thead><tr><th scope="col">Order</th>'+headings+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table><p>'+escape(hw)+'</p></section>')
-    return ('<!-- physical rack tests --><dialog id="rack-tests" aria-labelledby="rack-tests-title"><div class="dialog-heading"><h2 id="rack-tests-title">Latest rack tests</h2><button id="close-rack-tests" type="button">Close</button></div><div class="tag-content"><label class="tag-study-choice">Test<select id="rack-test-choice">'+''.join(options)+'</select></label>'+''.join(sections)+'</div></dialog><!-- end physical rack tests -->')
+    return ('<!-- physical rack tests --><dialog id="rack-tests" aria-labelledby="rack-tests-title"><div class="dialog-heading"><h2 id="rack-tests-title">Latest rack tests</h2><button id="close-rack-tests" type="button">Close</button></div><div class="tag-content"><div class="rack-test-controls"><label class="tag-study-choice">Test<select id="rack-test-choice">'+''.join(options)+'</select></label><label class="tag-study-choice">Recording camera<select id="rack-test-camera"></select></label></div>'+''.join(sections)+'</div></dialog><!-- end physical rack tests -->')
 
 def publish(page,report):
     content=make_html(report)

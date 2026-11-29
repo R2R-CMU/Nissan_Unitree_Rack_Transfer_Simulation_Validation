@@ -1,0 +1,8 @@
+{
+  "question": "Can existing finger encoders flag loss of a grasp during withdrawal without another camera?",
+  "scope": "Score the original 49-sign color-camera block on the twelve source cells outside the three hatch cases (S03, S09, S12) used for development. Repeat on the 13-sign paired runs as a sensitivity check. These are repeated source cells across setups, not 24 independent starts.",
+  "inputs": "The candidate signal uses only issued motor targets, measured finger joint positions and the controller phase. It does not consume the physical contact labels used after replay.",
+  "frozen_rule": "During extract or inspect_load, thumb proximal closing lag and at least one index or middle proximal closing lag must both exceed 0.032 radians. Flag 0.25 seconds continuously below that condition. Reset across phase gaps. No new parameters are selected on these 12 sources.",
+  "ground_truth": "At the first alert use the preceding 0.25 seconds of matching 50 Hz physical states. Zero right-hand contact throughout is a confirmed empty-hand alert. Thumb plus opposing finger contact throughout is a confirmed false alarm for total contact loss. All other windows are ambiguous. Also report how many orders contain 0.25 seconds of zero hand contact, controlling for whether the robot reached withdrawal.",
+  "scope_limit": "Touching the part does not establish a secure grip. A replay cannot show whether changing the robot's actions would improve the transfer."
+}

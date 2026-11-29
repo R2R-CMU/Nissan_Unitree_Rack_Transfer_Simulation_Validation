@@ -1,0 +1,14 @@
+{
+  "control": "stock-noparttag-bb",
+  "candidate": "stock-hatch-preload-bq",
+  "profile": "head-rgbd",
+  "question": "Does a bounded extra closing preload after the Dex3 encoders indicate an opposed grip keep the long upper hatch trim in the right hand through source withdrawal?",
+  "design": "Three full-source paired orders. Keep physical rack, 15 workpieces, visual markings, motor limits, SONIC, unassisted verification and expected placement tolerances unchanged. No printed workpiece serials. One G1 head RGB-D camera, encoders and IMU with 49 fixed signs as in the controls. No additional physical sensors or contact truth for the controller.",
+  "cases": [
+    {"source":3,"destination":3,"seed":4195496235,"role":"earlier withdrawal loss, top row"},
+    {"source":12,"destination":12,"seed":1455550702,"role":"earlier withdrawal loss, low row"},
+    {"source":9,"destination":9,"seed":2427138255,"role":"earlier successful carry, middle row"}
+  ],
+  "treatment": "When the thumb and an opposing finger both lag the fully closing reference by over 0.032 rad for at least 0.12 s, enable limited preload. Use signed residuals on proximal thumb/index/middle flexion to feed forward at most 0.14 rad extra closing travel, ramped at 0.30 rad/s. Reduce the extra travel if the estimated load rises. Use normal stock grip verification. Fade the bias with opening. Existing runtime force/angle limits apply.",
+  "measures": "Score sustained simultaneous thumb and opposing contact in seconds at the motor sampling rate, opposing contact during lift and through the last withdrawal interval, maximum lift, whether every source fixture contact cleared while the hand held the part, drops, interventions, cycle time, time to stop, hardware and training episodes. Save every order and all eight camera receipts. Cases are development starts, not a population reliability estimate."
+}

@@ -1,0 +1,44 @@
+--- original/onboard_vision.py
++++ 13-sign-layout/onboard_vision.py
+@@ -98,18 +98,18 @@
+             _, y, z = cell(station,slot)
+             center=world(station,[x,y+lateral,z+.0009])
+             boards[first+slot]=center,right,up,.042
+-    # Printed, flush floor markings. These do not affect foot contact.
+-    for tag, xy in zip((118,119,120,121), ((-.16, .66),(-.50,1.39),(.32,1.15),(-.77,.19))):
+-        boards[tag] = np.array([*xy,.002]), np.array([1.,0.,0.]), np.array([0.,1.,0.]), .13
+     return boards
+ 
+ 
++ROUTE_TAG_IDS = frozenset((106, 107, 110, 197, 198, 199, 302, 307, 309, 312, 337, 339, 344))
++
++
+ def surveyed_tag_corners():
+     tags = {tag:center+CORNERS @ yaw_rotation(YAW[station]).T*(2 if tag==30 else 1)
+             for tag,(station,center) in fiducials(end_board=False).items()}
+     for tag,(center,right,up,size) in _additional_tags().items():
+         tags[tag] = center+.5*size*np.stack([-right+up,right+up,right-up,-right-up])
+-    return tags
++    return {tag:corners for tag,corners in tags.items() if tag in ROUTE_TAG_IDS}
+ 
+ 
+ def prepare_onboard_scene(xml, stock=None):
+@@ -130,6 +130,18 @@
+         ET.SubElement(body,'geom',name=name,type='plane',pos=nums(center),
+                       xyaxes=nums([*right,*up]),size=nums([size*.625,size*.625,.001]),
+                       material=name,contype='0',conaffinity='0',group='2')
++    # Remove only the printed markers. Mounts, rack steel and all colliders stay in place.
++    for parent in root.iter():
++        for node in list(parent):
++            name = node.get('name', '')
++            if not name.startswith(('dock_tag_', 'onboard_tag_')):
++                continue
++            suffix = name.split('_', 2)[-1]
++            if suffix.isdecimal() and int(suffix) not in ROUTE_TAG_IDS:
++                if node.tag == 'geom':
++                    assert node.get('contype') == node.get('conaffinity') == '0'
++                assert node.tag in ('geom', 'material', 'texture')
++                parent.remove(node)
+     scene = ET.tostring(root, encoding='unicode')
+     if stock is not None:
+         from .onboard_labels import add_serial_labels

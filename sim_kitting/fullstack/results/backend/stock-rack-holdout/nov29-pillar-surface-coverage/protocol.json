@@ -1,0 +1,44 @@
+{
+  "question": "Does the previously successful D08 pickup-face cue layout generalize to all five B-pillar source cells on the original fixed 15-order seed block?",
+  "seed_block": 911290101,
+  "control": "stock-route-sparse-bk",
+  "candidate": "stock-surface-cues-bn",
+  "profile": "head-rgb",
+  "selection": "All five B-pillar rows from the preexisting original fixture seed block, regardless of prior outcomes with other sensors or layouts. No previous exact trials on either of these two frozen layouts. First report these five distinct physical work orders only. Separate from three D08 development/holdout results and four previous persistent shipments.",
+  "shared": "Same original rack with its internal guides, 13 printed 36h11 tags confined to the two racks, four 3 mm-radius part-face dots, existing side paint, G1 head RGB camera, joint encoders, IMU, right Dex3, SONIC and frozen code-as-policy manipulation. No depth or part/floor/wall tags. Each cold start stocks all 15 physical parts.",
+  "change": "The face-only arm removes three noncontact, massless colored spheres plus stems per part and removes their landmark coordinates from the vision template. Identical physical colliders, masses, inertias, starting pose and calibrated robot in each pair.",
+  "primary": "Unaided correct seating after physical release in the assigned shelf; report all five cases regardless of outcome. The five source rows contain two top, one middle and two bottom; the corresponding target heights are reported independently.",
+  "secondary": "Scored part drops per attempted part, work orders needing help per attempted order, successful cycle time, total simulated trial time including failures, useful placed per simulated hour; explicit aggregate failed time. Training episodes and inference hardware. Original head camera and seven observer movies each terminal run.",
+  "cases": [
+    {
+      "source": 2,
+      "destination": 2,
+      "seed": 3039155846,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "seed": 745151753,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 2081721030,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 11,
+      "destination": 11,
+      "seed": 2692072022,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196,
+      "family": "lh_upper_b_pillar"
+    }
+  ]
+}

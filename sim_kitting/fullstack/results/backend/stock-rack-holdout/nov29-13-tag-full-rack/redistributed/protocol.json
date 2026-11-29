@@ -1,0 +1,120 @@
+{
+  "profile": "head-rgb",
+  "seed_block": 911290101,
+  "control": "stock-route-sparse-bk",
+  "candidate": "stock-rackwide13-br",
+  "cases": [
+    {
+      "source": 1,
+      "destination": 1,
+      "seed": 351510092,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "seed": 745151753,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "seed": 4097399136,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 12,
+      "destination": 12,
+      "seed": 1455550702,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 10,
+      "destination": 13,
+      "seed": 2826597556,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196,
+      "family": "lh_upper_b_pillar"
+    }
+  ],
+  "design_sources": [
+    2,
+    3,
+    4,
+    7,
+    8,
+    9,
+    11,
+    13,
+    15
+  ],
+  "design_recording_cohort": "stock-noparttag-bb",
+  "available_rack_ids": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    106,
+    107,
+    108,
+    109,
+    110,
+    112,
+    114,
+    116,
+    190,
+    191,
+    192,
+    193,
+    194,
+    196,
+    197,
+    198,
+    199,
+    200,
+    202,
+    204,
+    206,
+    300,
+    302,
+    304,
+    305,
+    307,
+    309,
+    310,
+    312,
+    314,
+    330,
+    332,
+    334,
+    335,
+    337,
+    339,
+    340,
+    342,
+    344
+  ],
+  "existing_ids": [
+    106,
+    107,
+    110,
+    197,
+    198,
+    199,
+    302,
+    307,
+    309,
+    312,
+    337,
+    339,
+    344
+  ],
+  "purpose": "At a fixed seven source and six destination markers, choose sign positions using rack-wide head camera data rather than just the D08 route. Original raised optical landmarks and all hardware and controller settings are preserved. Test each of the six held-out orders once.",
+  "selection": "Select the original 49-sign color recordings from nine declared source cells. Decode actual head pixels, use only existing rack signs. First maximize the worst design-order fraction of rack-visible frames retaining a sign. Next maximize order-weighted one- and two-sign coverage at that worst-order optimum. Break ties deterministically in favor of lower IDs. Freeze the IDs before decoding the other six recordings. Each held-out start was previously recorded with 49 signs, but none of its pixels or task outcomes enter the selection.",
+  "limits": "This is a visibility objective on nine prerecorded trajectories. It omits baseline frames with zero rack signs, does not force unchanged motion and does not establish the minimum physical instrumentation. Keep failed trials and exact control comparisons, with changed optical ID mask only."
+}

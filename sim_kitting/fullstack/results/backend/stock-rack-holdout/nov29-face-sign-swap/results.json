@@ -1,0 +1,744 @@
+{
+  "conditions": {
+    "13 signs": {
+      "trials": 2,
+      "placed": 2,
+      "unaided": 2,
+      "drops": 0,
+      "help": 0,
+      "successful_cycle_s": [
+        34.679,
+        39.581
+      ],
+      "completions_per_sim_min": 1.6159439806086722
+    },
+    "Original eight": {
+      "trials": 2,
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 1,
+      "successful_cycle_s": [
+        34.74
+      ],
+      "completions_per_sim_min": 0.9842681146344263
+    },
+    "Revised eight": {
+      "trials": 2,
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 1,
+      "successful_cycle_s": [
+        39.361
+      ],
+      "completions_per_sim_min": 0.8462742774933356
+    }
+  },
+  "number_of_design_frames_covered_lost_by_removing_sign": {
+    "107": 9,
+    "110": 8,
+    "197": 3,
+    "198": 0,
+    "199": 6,
+    "307": 58,
+    "337": 9,
+    "339": 10
+  },
+  "same_pixel_estimates": {
+    "2554518947": {
+      "baseline_ids": {
+        "frames": 259,
+        "one_or_more": 256,
+        "two_or_more": 149,
+        "fixes": 255
+      },
+      "fixed_marker_ids": {
+        "frames": 259,
+        "one_or_more": 256,
+        "two_or_more": 150,
+        "fixes": 255
+      }
+    },
+    "2071254244": {
+      "baseline_ids": {
+        "frames": 300,
+        "one_or_more": 295,
+        "two_or_more": 192,
+        "fixes": 295
+      },
+      "fixed_marker_ids": {
+        "frames": 300,
+        "one_or_more": 294,
+        "two_or_more": 190,
+        "fixes": 294
+      }
+    }
+  },
+  "cases": [
+    {
+      "seed": 2554518947,
+      "arm": "13 signs",
+      "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 34.679,
+      "outcome": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 34.679,
+      "wall_s": 47.672,
+      "rtf": 0.727,
+      "seat_mm": 14.93,
+      "seat_deg": 1.61,
+      "head_fixes": 255,
+      "part_fixes": {
+        "head_part": 16,
+        "head_coloured marks": 16
+      },
+      "head_frames": 259,
+      "marker_ids": [
+        106,
+        107,
+        110,
+        197,
+        198,
+        199,
+        302,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ],
+      "exact_motor_ticks": 1735,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.461,
+          "p95": 11.659,
+          "samples": 1735
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "f134fa574257c8464a498176bbcd1f9f4f0509c59d544ad71229506711141d04",
+      "recordings": {
+        "wide": {
+          "sha256": "2dcf0e93157358eaa6daf199d0a773d18233afed8d8231afd4c434047caeb3c7",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "181b0e16aa7b7b585552abb8773e2d1f16bba75eb407e59506a01ce7bb3db404",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "b955de0d2eba1afe70653675c54b4a7b83a494be0b19b69164943ad3269ee98e",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "81f3017fcdb4f637a7b4bb42a6a1ac28a1f720f37f2667679607a2c74b4dc085",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "b7fb8dce112cbeca08a65ab8c69677aa368c53635cb4d68961d378ffb2c0141f",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "eab74d7971cd166511c6a42d20ca116433ebf49fecebff905b704c21ba3612f9",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "595c0c808247d9ed904eafb5f0dd2334c402db7670e28bb09c07a061edb3c71f",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "42fc4692cb2421e8c84de156544302d68dcdaef752750ea4461993ef3132bb77",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-surface-cues-bn-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2554518947,
+      "arm": "Original eight",
+      "run": "stock-face-eight-bp-2554518947-head-rgb-s08",
+      "placed": 0,
+      "unaided": 0,
+      "drops": 0,
+      "help": 1,
+      "elapsed_s": 26.219,
+      "outcome": "head_localization_lost",
+      "cycle_if_unaided_s": null,
+      "wall_s": 27.053,
+      "rtf": 0.969,
+      "seat_mm": 612.08,
+      "seat_deg": 175.93,
+      "head_fixes": 148,
+      "part_fixes": {
+        "head_part": 2,
+        "head_coloured marks": 2
+      },
+      "head_frames": 194,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339
+      ],
+      "exact_motor_ticks": 1312,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.278,
+          "p95": 8.729,
+          "samples": 1312
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "fe77672d989ea81b41a6cdc57ada53eb8916839c93c66ec1fce832c26d653971",
+      "recordings": {
+        "wide": {
+          "sha256": "47c73022e4588937c7c75e3612bc91e13bff2dd405899dc26d2d8b405391e920",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "0736dd45d6c8efb71d51f5fb9251d985eaf12f2b28bcf607cb68bd12958ae4b5",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "f83b523f3b49621603d64fd6d05b01182ac29621402ba41bca290f06d8ce9b5f",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "140f62ab98351f15720f915fb040c504e0bb428578ab29b1b537cc4cbbe14d5f",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "b50b5161b4c6641ff84623b73322aff32f198f639a7012b81c6dbe79aa74dac6",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "59f1957baa093189fbcd383b17e23d3c193226fbf13c463d670e11f8eddb4f60",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "4907022b27c38bfcbe3ebfabbf58c9439af8c14f5ce42f99d4736dfa992f188b",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "e27d5acd61901967263d38a42e8ea347e9277ddc395a1ee6e9aa228876aea58c",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-eight-bp-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2554518947,
+      "arm": "Revised eight",
+      "run": "stock-face-swap-bq-2554518947-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 39.361,
+      "outcome": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 39.361,
+      "wall_s": 31.953,
+      "rtf": 1.232,
+      "seat_mm": 15.1,
+      "seat_deg": 1.79,
+      "head_fixes": 291,
+      "part_fixes": {
+        "head_part": 24,
+        "head_coloured marks": 24
+      },
+      "head_frames": 299,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "exact_motor_ticks": 1969,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 0.836,
+          "p95": 7.744,
+          "samples": 1969
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "483f53e6c99a7d3b19ca9bfab02d6d5d1fd5e93d173538c85f3867b919d41cee",
+      "recordings": {
+        "wide": {
+          "sha256": "352c6136fb64a9e76fd40ba008261ff5b91b9be9c3e4fdebf330342a4f45a6bc",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "afac193d65d239f6e388422e6d383cc7dd71b668e577dd65bd1cc8adcabdf3d6",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "ada4e5fddf2de2e596b90a798269fc35b724d78e4b0797e981709b7c06aa8a4b",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "d4d98e86667ea6d5b376c656032b50001cc045e52d3081927e6db33191cde975",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "bb86b47b97205dd14cdb28b61b35637a185fa6c11d1ca6ca35d2e824ca1d8bd6",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "3c3795ffdd0d7584da5a7b8041d8f4c49118ec931abdd604de3daaf886d67c57",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "a37ac39c51fd3282a95aa613fc5ab767db2fe2a236658fab537a5095265627c0",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "ffaeea90331ab34c92529fbcee87dd9500d21c7b2bad23684a94986dcd1852a0",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-swap-bq-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "13 signs",
+      "run": "stock-surface-cues-bn-2071254244-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 39.581,
+      "outcome": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 39.581,
+      "wall_s": 52.006,
+      "rtf": 0.761,
+      "seat_mm": 16.2,
+      "seat_deg": 1.4,
+      "head_fixes": 295,
+      "part_fixes": {
+        "head_part": 17,
+        "head_coloured marks": 17
+      },
+      "head_frames": 300,
+      "marker_ids": [
+        106,
+        107,
+        110,
+        197,
+        198,
+        199,
+        302,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ],
+      "exact_motor_ticks": 1980,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.511,
+          "p95": 11.082,
+          "samples": 1980
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "4a6a537e893c199eb2a6dec91509e9d029cd177cb73db53c36a6a41da546810b",
+      "recordings": {
+        "wide": {
+          "sha256": "5819d769f32ea1a989a19a065e0e34cace71849652476b32ae8e105ad85cd00d",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "760b3041b154f7e49299a342099d75fdab571fa9bd7d7c85b4b5cad66d2caa9c",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "345842e77f7f58001012434202dc9be036b8fa4c5762cb7057ab9469a0f6b142",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "f72242b4b3a4d605bcb9e457ed52c810b5c92baa48aed15ed6a4ce34b5e89ac1",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "573928c8b0757cf6857f458a9b77f349a796092950660fbad5e183e325f646dd",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "000d60cfa0b3f7f0b113238f7aac26cca1152f43be6c450646ad39088649b9f1",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "f6edec643a7c19debe01cdae0ff92300a41e98826b5418fbd577bbb081a026d3",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "8f8eb1e606c4a11ab08e8d5614028f2296518b2db7d437b9d30efd678b72e246",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-surface-cues-bn-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "Original eight",
+      "run": "stock-face-eight-bp-2071254244-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 34.74,
+      "outcome": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 34.74,
+      "wall_s": 44.222,
+      "rtf": 0.786,
+      "seat_mm": 2.77,
+      "seat_deg": 1.92,
+      "head_fixes": 255,
+      "part_fixes": {
+        "head_part": 14,
+        "head_coloured marks": 14
+      },
+      "head_frames": 261,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339
+      ],
+      "exact_motor_ticks": 1738,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.417,
+          "p95": 8.897,
+          "samples": 1738
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "5413683e63452d36e48eaaac65769b8889a06f334e118e816da4e252dff659e7",
+      "recordings": {
+        "wide": {
+          "sha256": "1c8fb0bb8a4fd403538eea13daaf06b8027a1a8e05ecb5d9a974229e40d99706",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "658e326889ba8cba192d604e8ebafe94588aed1ca3a168a58dae60792d89defa",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "9f10481b52d7ef554f73ca3e42a7ef346c8111938fe2c03da149894596f8ac6c",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "8c681da78d216c1666b99034d9dbaa7cd7f08bc4e5a0ffce7d19e0cd5dfd7bdc",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "48a7eb1e6ef795e10b0be2a0308bcc7fbb1b8e65debd6322863f473377d49168",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "9bdf92b158f0c070b0e058ac377ec562018f96baa3deadda0cc6cef5aebe82ce",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "4605e22cebe73f40d8d034b0bf6a2fcd9fbeafc26c8c182dd8539d9dc85c087b",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "4faeb0f108f92be0cc8294058d177dd0ca8428657dac64cc8ffb88d9cf79030c",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-eight-bp-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "Revised eight",
+      "run": "stock-face-swap-bq-2071254244-head-rgb-s08",
+      "placed": 0,
+      "unaided": 0,
+      "drops": 0,
+      "help": 1,
+      "elapsed_s": 31.538,
+      "outcome": "orientation_unobserved",
+      "cycle_if_unaided_s": null,
+      "wall_s": 29.165,
+      "rtf": 1.081,
+      "seat_mm": 413.83,
+      "seat_deg": 24.4,
+      "head_fixes": 246,
+      "part_fixes": {
+        "head_part": 3,
+        "head_coloured marks": 3
+      },
+      "head_frames": 250,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "exact_motor_ticks": 1578,
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 0.714,
+          "p95": 5.323,
+          "samples": 1578
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "trajectory": "8a801cb500a5359bfc777c703d1f7ceb052fd5f2898e7e9041358f7356351614",
+      "recordings": {
+        "wide": {
+          "sha256": "ffeb08f6138702c9366c2245d45ddc54da19ee73b6ddd77b850543d636eb430c",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "da51d14c5e7ad2c860b1e4ffb32905a6bde6d08fcc119ef1cb14c1d208fc9301",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "a647ebf2d8ae210683da239238241b35f7e9d8096f6b5484b88a14f56af6cbc9",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "83e44cab22983864f3ad3eb6473aee5f139a816379e050767098f9dee5f86730",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "ec6b8bce194accea64e1e18d0b702feceba31a19496cc83fb7e0636d4a8e6fad",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "9214f8ed29ec5d5b732f0b3cebf09c8d427e5a6c26587da66b65a8164be330e6",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "c0f691ebb85b248829aa327421b43806318391cbb0fe85d934830ed8721cade9",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "a71fdcc98ebf420436719ef3fae65136ef4638ef0eaccd05c24a6373e77432b0",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-swap-bq-2071254244-head-rgb-s08&camera=policy-head"
+    }
+  ]
+}

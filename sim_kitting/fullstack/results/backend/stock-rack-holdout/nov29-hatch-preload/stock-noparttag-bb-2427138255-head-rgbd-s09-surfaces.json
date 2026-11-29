@@ -1,0 +1,152 @@
+{
+  "run": "stock-noparttag-bb-2427138255-head-rgbd-s09",
+  "by_phase": {
+    "close": {
+      "ticks": 63,
+      "counts": {
+        "source_rack": 63,
+        "grasp_boss_both": 34,
+        "opposed_normals_on_boss": 34,
+        "opposed_while_touching_source": 34,
+        "opposing_lateral_faces": 9
+      },
+      "last_opposed": {
+        "t": 10.7,
+        "source_contacts": [
+          [
+            "bow_segment_0",
+            "source_cell09_shelf"
+          ]
+        ],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          34
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 13,
+      "frequent_source_contacts": [
+        [
+          "bow_segment_0",
+          "source_cell09_shelf",
+          61
+        ],
+        [
+          "neck",
+          "source_cell09_shelf",
+          43
+        ],
+        [
+          "grasp_face",
+          "source_cell09_shelf",
+          32
+        ],
+        [
+          "bow_segment_1",
+          "source_cell09_shelf",
+          18
+        ]
+      ]
+    },
+    "lift": {
+      "ticks": 51,
+      "counts": {
+        "grasp_boss_both": 51,
+        "opposed_normals_on_boss": 51,
+        "source_rack": 26,
+        "opposed_while_touching_source": 26,
+        "opposed_while_clear": 25,
+        "opposing_lateral_faces": 5
+      },
+      "last_opposed": {
+        "t": 11.72,
+        "source_contacts": [
+          [
+            "bow_segment_4",
+            "source_cell10_divider-1"
+          ]
+        ],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          51
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 1,
+      "frequent_source_contacts": [
+        [
+          "bow_segment_4",
+          "source_cell10_divider-1",
+          16
+        ],
+        [
+          "bow_segment_0",
+          "source_cell09_shelf",
+          10
+        ]
+      ]
+    },
+    "extract": {
+      "ticks": 166,
+      "counts": {
+        "grasp_boss_both": 166,
+        "opposed_normals_on_boss": 166,
+        "source_rack": 38,
+        "opposed_while_touching_source": 38,
+        "opposed_while_clear": 128
+      },
+      "last_opposed": {
+        "t": 15.04,
+        "source_contacts": [],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          166
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 0,
+      "frequent_source_contacts": [
+        [
+          "bow_segment_4",
+          "source_cell10_divider-1",
+          38
+        ]
+      ]
+    },
+    "inspect_load": {
+      "ticks": 1,
+      "counts": {
+        "grasp_boss_both": 1,
+        "opposed_normals_on_boss": 1,
+        "opposed_while_clear": 1
+      },
+      "last_opposed": {
+        "t": 15.06,
+        "source_contacts": [],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          1
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 0,
+      "frequent_source_contacts": []
+    }
+  }
+}

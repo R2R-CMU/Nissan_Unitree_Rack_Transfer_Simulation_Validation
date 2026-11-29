@@ -1,0 +1,176 @@
+{
+  "run": "stock-noparttag-bb-2427138255-head-rgbd-s09",
+  "initial_state_sha256": "fb67eb71b0b370b624582bf837c303e19035c20f20164b24378961a8c9d446d5",
+  "physics_contact_scoring": {
+    "by_phase": {
+      "reach_pre": {
+        "ticks": 73,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 73
+      },
+      "enter": {
+        "ticks": 150,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 8,
+        "source_contacts": 150
+      },
+      "reach": {
+        "ticks": 83,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 46,
+        "source_contacts": 83
+      },
+      "close": {
+        "ticks": 63,
+        "opposed": 48,
+        "longest_continuous_opposed_s": 0.96,
+        "thumb": 48,
+        "other_digit": 63,
+        "source_contacts": 63
+      },
+      "lift": {
+        "ticks": 51,
+        "opposed": 51,
+        "longest_continuous_opposed_s": 1.02,
+        "thumb": 51,
+        "other_digit": 51,
+        "source_contacts": 26
+      },
+      "extract": {
+        "ticks": 166,
+        "opposed": 166,
+        "longest_continuous_opposed_s": 3.3200000000000003,
+        "thumb": 166,
+        "other_digit": 166,
+        "source_contacts": 38
+      },
+      "inspect_load": {
+        "ticks": 1,
+        "opposed": 1,
+        "longest_continuous_opposed_s": 0.02,
+        "thumb": 1,
+        "other_digit": 1,
+        "source_contacts": 0
+      },
+      "carry": {
+        "ticks": 238,
+        "opposed": 238,
+        "longest_continuous_opposed_s": 4.76,
+        "thumb": 238,
+        "other_digit": 238,
+        "source_contacts": 0
+      },
+      "orient_payload": {
+        "ticks": 148,
+        "opposed": 148,
+        "longest_continuous_opposed_s": 2.96,
+        "thumb": 148,
+        "other_digit": 148,
+        "source_contacts": 0
+      },
+      "preinsert": {
+        "ticks": 83,
+        "opposed": 83,
+        "longest_continuous_opposed_s": 1.6600000000000001,
+        "thumb": 83,
+        "other_digit": 83,
+        "source_contacts": 0
+      },
+      "insert": {
+        "ticks": 183,
+        "opposed": 183,
+        "longest_continuous_opposed_s": 3.66,
+        "thumb": 183,
+        "other_digit": 183,
+        "source_contacts": 0
+      },
+      "lower": {
+        "ticks": 51,
+        "opposed": 50,
+        "longest_continuous_opposed_s": 0.62,
+        "thumb": 51,
+        "other_digit": 50,
+        "source_contacts": 0
+      },
+      "open": {
+        "ticks": 48,
+        "opposed": 9,
+        "longest_continuous_opposed_s": 0.18,
+        "thumb": 10,
+        "other_digit": 14,
+        "source_contacts": 0
+      },
+      "withdraw": {
+        "ticks": 155,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 0
+      },
+      "verify_placement": {
+        "ticks": 150,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 0
+      },
+      "placement_unverified_by_camera": {
+        "ticks": 1,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 0
+      }
+    },
+    "independently_opposed_free_of_source_first_s": 12.9,
+    "longest_opposed_free_of_source_and_100mm_out_s": 6.94,
+    "maximum_retraction_with_opposed_grip_mm": 807.5,
+    "last_half_second_of_withdrawal_opposed": 25,
+    "last_half_second_of_withdrawal_samples": 25,
+    "peak_height_relative_to_source_mm": 108.6,
+    "first_floor_s": 30.459
+  },
+  "sensor_replay": {
+    "armed_s": 10.099997520446777,
+    "maximum_extra_rad": 0.14,
+    "changed_axes": [
+      "right_hand_index_0_joint",
+      "right_hand_middle_0_joint",
+      "right_hand_thumb_1_joint"
+    ],
+    "biased_ticks_by_phase": {
+      "close": 31,
+      "lift": 51,
+      "extract": 166,
+      "inspect_load": 1,
+      "carry": 238,
+      "orient_payload": 148,
+      "preinsert": 83,
+      "insert": 183,
+      "lower": 51,
+      "open": 33
+    },
+    "first_bias": {
+      "t": 10.099997520446777,
+      "phase": "close",
+      "axes": [
+        "right_hand_index_0_joint"
+      ],
+      "delta_rad": [
+        0.005999565124511719
+      ]
+    },
+    "frames": 271,
+    "ticks": 1811
+  }
+}

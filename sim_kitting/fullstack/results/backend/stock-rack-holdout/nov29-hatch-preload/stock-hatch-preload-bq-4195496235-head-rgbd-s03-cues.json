@@ -1,0 +1,24 @@
+{
+  "run": "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+  "source_loss": true,
+  "last_grasp_faces_opposed_s": 12.46,
+  "inspection_began_s": 14.76,
+  "final_stop_s": 18.399,
+  "inspection_began_after_last_opposition_s": 2.3,
+  "help_after_last_opposition_s": 5.939,
+  "stock_absolute_residual": {
+    "unloaded_intervals_ge250ms": [],
+    "first_sustained_unload_after_last_opposition_s": null,
+    "latency_from_last_opposition_s": null
+  },
+  "signed_command_residual": {
+    "unloaded_intervals_ge250ms": [
+      [
+        12.559819221496582,
+        18.379398345947266
+      ]
+    ],
+    "first_sustained_unload_after_last_opposition_s": 12.81980037689209,
+    "latency_from_last_opposition_s": 0.36
+  }
+}

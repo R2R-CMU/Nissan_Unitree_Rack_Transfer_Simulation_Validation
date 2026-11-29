@@ -1,0 +1,33 @@
+{
+  "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+  "source_loss": true,
+  "last_grasp_faces_opposed_s": 12.74,
+  "inspection_began_s": 14.74,
+  "final_stop_s": 18.379,
+  "inspection_began_after_last_opposition_s": 2.0,
+  "help_after_last_opposition_s": 5.639,
+  "stock_absolute_residual": {
+    "unloaded_intervals_ge250ms": [
+      [
+        12.81980037689209,
+        18.359399795532227
+      ]
+    ],
+    "first_sustained_unload_after_last_opposition_s": 13.079781532287598,
+    "latency_from_last_opposition_s": 0.34
+  },
+  "signed_command_residual": {
+    "unloaded_intervals_ge250ms": [
+      [
+        12.099852561950684,
+        12.59981632232666
+      ],
+      [
+        12.659811973571777,
+        18.359399795532227
+      ]
+    ],
+    "first_sustained_unload_after_last_opposition_s": 13.01978588104248,
+    "latency_from_last_opposition_s": 0.28
+  }
+}

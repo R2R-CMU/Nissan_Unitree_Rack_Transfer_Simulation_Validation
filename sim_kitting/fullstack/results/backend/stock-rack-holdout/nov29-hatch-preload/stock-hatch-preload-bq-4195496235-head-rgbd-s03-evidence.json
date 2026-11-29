@@ -1,0 +1,111 @@
+{
+  "run": "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+  "initial_state_sha256": "724a9f6b3fc2d3a3e63af7d76f247878c92cc6ed2746d6516e93b9d74ab65a4d",
+  "physics_contact_scoring": {
+    "by_phase": {
+      "reach_pre": {
+        "ticks": 73,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 73
+      },
+      "enter": {
+        "ticks": 150,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 150
+      },
+      "reach": {
+        "ticks": 83,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 83
+      },
+      "close": {
+        "ticks": 63,
+        "opposed": 40,
+        "longest_continuous_opposed_s": 0.8,
+        "thumb": 40,
+        "other_digit": 44,
+        "source_contacts": 50
+      },
+      "lift": {
+        "ticks": 51,
+        "opposed": 51,
+        "longest_continuous_opposed_s": 1.02,
+        "thumb": 51,
+        "other_digit": 51,
+        "source_contacts": 20
+      },
+      "extract": {
+        "ticks": 166,
+        "opposed": 50,
+        "longest_continuous_opposed_s": 0.64,
+        "thumb": 50,
+        "other_digit": 57,
+        "source_contacts": 41
+      },
+      "inspect_load": {
+        "ticks": 182,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 0
+      },
+      "load_observation_missing": {
+        "ticks": 1,
+        "opposed": 0,
+        "longest_continuous_opposed_s": 0.0,
+        "thumb": 0,
+        "other_digit": 0,
+        "source_contacts": 0
+      }
+    },
+    "independently_opposed_free_of_source_first_s": 12.46,
+    "longest_opposed_free_of_source_and_100mm_out_s": 0.02,
+    "maximum_retraction_with_opposed_grip_mm": 153.7,
+    "last_half_second_of_withdrawal_opposed": 0,
+    "last_half_second_of_withdrawal_samples": 25,
+    "peak_height_relative_to_source_mm": 70.0,
+    "first_floor_s": 13.24
+  },
+  "sensor_replay": {
+    "armed_s": 9.800019264221191,
+    "maximum_extra_rad": 0.14,
+    "changed_axes": [
+      "right_hand_index_0_joint",
+      "right_hand_middle_0_joint",
+      "right_hand_thumb_1_joint"
+    ],
+    "biased_ticks_by_phase": {
+      "close": 31,
+      "lift": 51,
+      "extract": 166,
+      "inspect_load": 182,
+      "load_observation_missing": 1
+    },
+    "first_bias": {
+      "t": 9.800019264221191,
+      "phase": "close",
+      "axes": [
+        "right_hand_thumb_1_joint",
+        "right_hand_index_0_joint",
+        "right_hand_middle_0_joint"
+      ],
+      "delta_rad": [
+        -0.005999565124511719,
+        0.005999565124511719,
+        0.005999565124511719
+      ]
+    },
+    "frames": 153,
+    "ticks": 921
+  }
+}

@@ -1,0 +1,81 @@
+[
+  {
+    "arm": "reference",
+    "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+    "t_requested": 19.82,
+    "t": 19.819294,
+    "rgb_sha256": "f5f25d87929ef62f4e47432551c408b7268af19e5809cf458a056aefe4c336ca",
+    "frame": "head-00148.png",
+    "seen": [
+      199,
+      344
+    ],
+    "outlined": [
+      344
+    ]
+  },
+  {
+    "arm": "reference",
+    "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+    "t_requested": 20.38,
+    "t": 20.379253,
+    "rgb_sha256": "34f7736ec10fe0d55f7d8923679ae60d92813ce8b534a1705359f97a2da21015",
+    "frame": "head-00152.png",
+    "seen": [
+      199,
+      344
+    ],
+    "outlined": [
+      344
+    ]
+  },
+  {
+    "arm": "control",
+    "run": "stock-face-eight-bp-2554518947-head-rgb-s08",
+    "t_requested": 19.82,
+    "t": 19.819294,
+    "rgb_sha256": "5a2470625c18d7014ba5733d3f83f3d6c8d6fe1bb508fbf875a8e2da2485126b",
+    "frame": "head-00148.png",
+    "seen": [
+      199
+    ],
+    "outlined": []
+  },
+  {
+    "arm": "control",
+    "run": "stock-face-eight-bp-2554518947-head-rgb-s08",
+    "t_requested": 20.38,
+    "t": 20.379253,
+    "rgb_sha256": "e763d480ae410b39ec153625252f9426c4ba53cba84d71145e65661d2f1b40a2",
+    "frame": "head-00152.png",
+    "seen": [],
+    "outlined": []
+  },
+  {
+    "arm": "candidate",
+    "run": "stock-face-swap-bq-2554518947-head-rgb-s08",
+    "t_requested": 19.82,
+    "t": 19.759298,
+    "rgb_sha256": "78c66d38762646b18bc57eca071e5c72dfb0860d1442daafc2f53be18bf66208",
+    "frame": "head-00148.png",
+    "seen": [
+      199
+    ],
+    "outlined": []
+  },
+  {
+    "arm": "candidate",
+    "run": "stock-face-swap-bq-2554518947-head-rgb-s08",
+    "t_requested": 20.38,
+    "t": 20.319258,
+    "rgb_sha256": "81e64a1e666037ec353e4d6e0e3d0753f1a7cac8c0d220f98db137d5540ec5d2",
+    "frame": "head-00152.png",
+    "seen": [
+      199,
+      344
+    ],
+    "outlined": [
+      344
+    ]
+  }
+]

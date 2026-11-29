@@ -1,0 +1,11 @@
+--- D08-layout/onboard_vision.py
++++ rackwide-layout/onboard_vision.py
+@@ -101,7 +101,7 @@
+     return boards
+ 
+ 
+-ROUTE_TAG_IDS = frozenset((106, 107, 110, 197, 198, 199, 302, 307, 309, 312, 337, 339, 344))
++ROUTE_TAG_IDS = frozenset((109, 196, 198, 199, 200, 300, 302, 304, 307, 309, 310, 337, 344))
+ 
+ 
+ def surveyed_tag_corners():

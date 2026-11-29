@@ -1,0 +1,18 @@
+{
+  "control": "stock-face-eight-bp",
+  "reference": "stock-surface-cues-bn",
+  "candidate": "stock-face-swap-bq",
+  "profile": "head-rgb",
+  "source": 8,
+  "destination": 8,
+  "seeds": [2554518947,2071254244],
+  "reference_ids": [106,107,110,197,198,199,302,307,309,312,337,339,344],
+  "baseline_ids": [107,110,197,198,199,307,337,339],
+  "fixed_marker_ids": [107,110,197,199,307,337,339,344],
+  "removed": 198,
+  "installed": 344,
+  "treatment": "One printed destination rack sign substituted: remove vertical sign 198 (85 mm edge) and restore horizontal sign 344 (42 mm edge). Use the existing surveyed mounts. Do not alter rack contacts, face-only part features, head camera, sensors or control parameters.",
+  "analysis": "The failed course last saw mapped sign 199 at 19.819 s, then saw no printed sign before stopping. The 13-sign control traversed its own path from the identical start. At 19.679 and 19.819 s it saw 344 beside 199, and saw 344 again at 20.379 s. These were physical camera observations on the control, not proof of visibility from the failed robot. On every head exposure from the 13-sign control where the current eight would see a sign, removing 198 and adding 344 preserved at least one sign. No other sign removal achieved zero lost frames. Choose 198→344 from those observed frames on the failed seed only.",
+  "endpoints": "Cold-start rack-to-rack, independent physical acceptance, unaided cycle time, human intervention, drops and time to failure. Image and calibration provenance, per-phase decoded markers, signed exact motor replay, and eight full-duration films from each new physical order. Same 15 part poses and robot start; existing 13 and eight controls only. Zero new human, teleoperation or simulation training episodes. No reruns or replacements.",
+  "scope": "The first seed selected the replacement and is a development case. The second, a previously successful original-eight start, is the separately declared regression case and was excluded from selection. Neither is a fresh reliability estimate."
+}

@@ -1,0 +1,396 @@
+{
+  "method": "Contact geometry was reconstructed only after the robot stopped. Across the final 0.30 s, contacts within 0.5 mm count. A stable pinch requires thumb and opposing finger contact in 90% of frames, no other external contact in any frame, and at most 8 mm relative part motion in the hand frame. This describes the observed interval, not grasp force or future retention. A scored drop can precede later contact.",
+  "groups": {
+    "stock-noparttag-bb/head-rgbd": {
+      "scored": 15,
+      "stopped_for_load_check": 5,
+      "states": {
+        "touching_source_rack": 3,
+        "touching_floor": 1,
+        "held_between_fingers_clear_of_surroundings": 1
+      },
+      "drops": 3,
+      "trials": [
+        {
+          "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+          "source": 3,
+          "destination": 3,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.379,
+          "drop": true,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.079,
+          "window_end_s": 18.379,
+          "relative_position_span_mm": 37.54,
+          "trajectory_sha256": "e75aca7ac029c68e515c86c0539d00bcd865f74fe5023cac0e4338f36bfbf853",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-4195496235-head-rgbd-s03&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-4086911384-head-rgbd-s13",
+          "source": 13,
+          "destination": 4,
+          "family": "back_door_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 32.158,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 15,
+            "floor": 15
+          },
+          "samples": 15,
+          "window_start_s": 31.878,
+          "window_end_s": 32.158,
+          "relative_position_span_mm": 57.83,
+          "trajectory_sha256": "c37f33cf67533a5e1d6298db006b11fc0def37d5919da0fa1e0a46b6b753f8c1",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-4086911384-head-rgbd-s13&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-2338871477-head-rgbd-s07",
+          "source": 7,
+          "destination": 7,
+          "family": "back_door_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 29.739,
+          "drop": false,
+          "independent_terminal_state": "held_between_fingers_clear_of_surroundings",
+          "terminal_contacts": [
+            "hand",
+            "opposed",
+            "opposing_finger",
+            "thumb"
+          ],
+          "contact_frames": {
+            "opposing_finger": 16,
+            "thumb": 16,
+            "hand": 16,
+            "opposed": 16
+          },
+          "samples": 16,
+          "window_start_s": 29.439,
+          "window_end_s": 29.739,
+          "relative_position_span_mm": 0.49,
+          "trajectory_sha256": "43af9ed71483dfe5aa27e6fa461a04b9929c7c4891e38f4d7e91e0b4d1ba4664",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-2338871477-head-rgbd-s07&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-2692072022-head-rgbd-s11",
+          "source": 11,
+          "destination": 11,
+          "family": "lh_upper_b_pillar",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.859,
+          "drop": false,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.559,
+          "window_end_s": 18.859,
+          "relative_position_span_mm": 29.41,
+          "trajectory_sha256": "9b676a301206755a6999b7942ee72165d89a09aea4b950a89130a15f3c65e784",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-2692072022-head-rgbd-s11&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-1455550702-head-rgbd-s12",
+          "source": 12,
+          "destination": 12,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 19.319,
+          "drop": true,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16
+          },
+          "samples": 16,
+          "window_start_s": 19.019,
+          "window_end_s": 19.319,
+          "relative_position_span_mm": 63.54,
+          "trajectory_sha256": "9c78cf946172cfc77ce1771db6c0b37fe246c94e9684f133d47bffd63f04be65",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-1455550702-head-rgbd-s12&camera=policy-head"
+        }
+      ]
+    },
+    "stock-noparttag-bb/head-rgb": {
+      "scored": 15,
+      "stopped_for_load_check": 7,
+      "states": {
+        "touching_source_rack": 3,
+        "touching_floor": 4
+      },
+      "drops": 4,
+      "trials": [
+        {
+          "run": "stock-noparttag-bb-351510092-head-rgb-s01",
+          "source": 1,
+          "destination": 1,
+          "family": "back_door_finisher",
+          "stop": "lift_unverified_by_camera",
+          "elapsed_s": 12.24,
+          "drop": false,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "hand",
+            "opposing_finger",
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "opposing_finger": 16,
+            "source_rack": 16,
+            "hand": 16
+          },
+          "samples": 16,
+          "window_start_s": 11.94,
+          "window_end_s": 12.24,
+          "relative_position_span_mm": 11.87,
+          "trajectory_sha256": "d9ff943cc5c367a2a3dc399849991d0903bca3b575754720a02b16088271af59",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-351510092-head-rgb-s01&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-3039155846-head-rgb-s02",
+          "source": 2,
+          "destination": 2,
+          "family": "lh_upper_b_pillar",
+          "stop": "load_observation_missing",
+          "elapsed_s": 63.311,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 15,
+            "floor": 15
+          },
+          "samples": 15,
+          "window_start_s": 63.031,
+          "window_end_s": 63.311,
+          "relative_position_span_mm": 106.7,
+          "trajectory_sha256": "47213cc157d60d37aee99829c13627e67bf63113765b1103752f85a405473bb0",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-3039155846-head-rgb-s02&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-4195496235-head-rgb-s03",
+          "source": 3,
+          "destination": 3,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.339,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16,
+            "floor": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.039,
+          "window_end_s": 18.339,
+          "relative_position_span_mm": 175.33,
+          "trajectory_sha256": "9b035466a27e0d31db79c19ab296569c27703eadb1517de4502b6ec9b484aaf1",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-4195496235-head-rgb-s03&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-4086911384-head-rgb-s13",
+          "source": 13,
+          "destination": 4,
+          "family": "back_door_finisher",
+          "stop": "lift_unverified_by_camera",
+          "elapsed_s": 12.36,
+          "drop": false,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16
+          },
+          "samples": 16,
+          "window_start_s": 12.06,
+          "window_end_s": 12.36,
+          "relative_position_span_mm": 7.88,
+          "trajectory_sha256": "b94dffe000ec6e31fc6452d4bbf1fe3df83eb5f94db0d141918c8fdadab1375b",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-4086911384-head-rgb-s13&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-2692072022-head-rgb-s11",
+          "source": 11,
+          "destination": 11,
+          "family": "lh_upper_b_pillar",
+          "stop": "load_observation_missing",
+          "elapsed_s": 32.919,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 15,
+            "floor": 15
+          },
+          "samples": 15,
+          "window_start_s": 32.639,
+          "window_end_s": 32.919,
+          "relative_position_span_mm": 84.75,
+          "trajectory_sha256": "f0b7ae78fbbd496dab5403eca7624c92a9e50a3bc6427eb3e62d215963f6e947",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-2692072022-head-rgb-s11&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-1455550702-head-rgb-s12",
+          "source": 12,
+          "destination": 12,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 19.319,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "floor": 16
+          },
+          "samples": 16,
+          "window_start_s": 19.019,
+          "window_end_s": 19.319,
+          "relative_position_span_mm": 48.1,
+          "trajectory_sha256": "2c7a01f8ebc1ab56efb18c71214ca18b404b89ab4e68b0ffd6dd7d52a87d2cfc",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-1455550702-head-rgb-s12&camera=policy-head"
+        },
+        {
+          "run": "stock-noparttag-bb-3964273196-head-rgb-s14",
+          "source": 14,
+          "destination": 14,
+          "family": "lh_upper_b_pillar",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.499,
+          "drop": false,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "hand",
+            "opposed",
+            "opposing_finger",
+            "other_contact",
+            "source_rack",
+            "thumb"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "source_rack": 16,
+            "opposed": 16,
+            "thumb": 16,
+            "hand": 16,
+            "opposing_finger": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.199,
+          "window_end_s": 18.499,
+          "relative_position_span_mm": 4.69,
+          "trajectory_sha256": "27f48dbc7c223cbdfd87cdad2496926f322f35be9dfd92e30ca6fe1b70297a90",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-noparttag-bb-3964273196-head-rgb-s14&camera=policy-head"
+        }
+      ]
+    },
+    "stock-route-sparse-bk/head-rgb": {
+      "scored": 3,
+      "stopped_for_load_check": 2,
+      "states": {
+        "touching_source_rack": 1,
+        "touching_floor": 1
+      },
+      "drops": 1,
+      "trials": [
+        {
+          "run": "stock-route-sparse-bk-351510092-head-rgb-s01",
+          "source": 1,
+          "destination": 1,
+          "family": "back_door_finisher",
+          "stop": "lift_unverified_by_camera",
+          "elapsed_s": 12.3,
+          "drop": false,
+          "independent_terminal_state": "touching_source_rack",
+          "terminal_contacts": [
+            "other_contact",
+            "source_rack"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "opposing_finger": 9,
+            "source_rack": 16,
+            "hand": 12,
+            "thumb": 3
+          },
+          "samples": 16,
+          "window_start_s": 12.0,
+          "window_end_s": 12.3,
+          "relative_position_span_mm": 26.4,
+          "trajectory_sha256": "528799d632b6e1af6ebff374d559ded8b341236c5995e12c081b4b744cdba5b0",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-351510092-head-rgb-s01&camera=policy-head"
+        },
+        {
+          "run": "stock-route-sparse-bk-4195496235-head-rgb-s03",
+          "source": 3,
+          "destination": 3,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.399,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "floor": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.099,
+          "window_end_s": 18.399,
+          "relative_position_span_mm": 21.48,
+          "trajectory_sha256": "6065e29c35bc8eda921458bac8141c86a23c0bc7ab5b3155a7e9ac29b6a8c82a",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-4195496235-head-rgb-s03&camera=policy-head"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "run": "stock-face-nine-br-2554518947-head-rgb-s08",
+  "threshold_mm": 6,
+  "three_pose_checks": 25,
+  "smallest_observed_peak_displacement_mm": 6.54637493649765,
+  "passed": 0,
+  "sensor_replay": {
+    "passed": true,
+    "ticks": 1838,
+    "checked_exposures": 277,
+    "max_command_delta": 0.0,
+    "terminal_phase": "placement_unverified_by_camera",
+    "seconds": 36.740325927734375,
+    "robot_bus_sha256": "5f78a351db054b861cb4775c0febe777f616d56bdda928914f9a0bd542547d43",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "rows": {
+    "33.679089": {
+      "controller_s": 33.77912902832031,
+      "count": 12,
+      "consecutive_differences_mm": [
+        3.8649754613094993,
+        7.3466793496186344
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004002832031489
+    },
+    "33.799137": {
+      "controller_s": 33.89917755126953,
+      "count": 13,
+      "consecutive_differences_mm": [
+        7.3466793496186344,
+        8.238975834582881
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004055126952949
+    },
+    "33.919186": {
+      "controller_s": 34.01922607421875,
+      "count": 14,
+      "consecutive_differences_mm": [
+        8.238975834582881,
+        1.9080236730101305
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004007421874661
+    },
+    "34.039234": {
+      "controller_s": 34.13927459716797,
+      "count": 14,
+      "consecutive_differences_mm": [
+        8.238975834582881,
+        1.9080236730101305
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.22008859716796536
+    },
+    "34.159283": {
+      "controller_s": 34.25932312011719,
+      "count": 14,
+      "consecutive_differences_mm": [
+        8.238975834582881,
+        1.9080236730101305
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.3401371201171841
+    },
+    "34.279331": {
+      "controller_s": 34.379371643066406,
+      "count": 14,
+      "consecutive_differences_mm": [
+        8.238975834582881,
+        1.9080236730101305
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.46018564306640286
+    },
+    "34.39938": {
+      "controller_s": 34.499420166015625,
+      "count": 15,
+      "consecutive_differences_mm": [
+        1.9080236730101305,
+        14.954837388413152
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004016601562427
+    },
+    "34.519428": {
+      "controller_s": 34.619468688964844,
+      "count": 16,
+      "consecutive_differences_mm": [
+        14.954837388413152,
+        11.785003949636424
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004068896484597
+    },
+    "34.639477": {
+      "controller_s": 34.73951721191406,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004021191406309
+    },
+    "34.759525": {
+      "controller_s": 34.85956573486328,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.22008873486328184
+    },
+    "34.879574": {
+      "controller_s": 34.9796142578125,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.3401372578125006
+    },
+    "34.999622": {
+      "controller_s": 35.09966278076172,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.46018578076171934
+    },
+    "35.119671": {
+      "controller_s": 35.21971130371094,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.5802343037109381
+    },
+    "35.239719": {
+      "controller_s": 35.339759826660156,
+      "count": 17,
+      "consecutive_differences_mm": [
+        11.785003949636424,
+        2.811353886419903
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.7002828266601568
+    },
+    "35.359768": {
+      "controller_s": 35.459808349609375,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.10004034960937247
+    },
+    "35.479816": {
+      "controller_s": 35.579856872558594,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.22008887255859122
+    },
+    "35.599865": {
+      "controller_s": 35.69990539550781,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.34013739550780997
+    },
+    "35.719913": {
+      "controller_s": 35.81995391845703,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.4601859184570287
+    },
+    "35.839962": {
+      "controller_s": 35.94000244140625,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.5802344414062475
+    },
+    "35.960011": {
+      "controller_s": 36.06005096435547,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.7002829643554662
+    },
+    "36.080059": {
+      "controller_s": 36.18009948730469,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.820331487304685
+    },
+    "36.200108": {
+      "controller_s": 36.300148010253906,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 0.9403800102539037
+    },
+    "36.320156": {
+      "controller_s": 36.420196533203125,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 1.0604285332031225
+    },
+    "36.440205": {
+      "controller_s": 36.540245056152344,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 1.1804770561523412
+    },
+    "36.560253": {
+      "controller_s": 36.66029357910156,
+      "count": 18,
+      "consecutive_differences_mm": [
+        2.811353886419903,
+        6.54637493649765
+      ],
+      "stable": false,
+      "last_positive_age_s": 1.30052557910156
+    },
+    "36.680302": {
+      "controller_s": 36.740325927734375,
+      "count": 0,
+      "consecutive_differences_mm": [],
+      "stable": false,
+      "last_positive_age_s": null
+    }
+  }
+}

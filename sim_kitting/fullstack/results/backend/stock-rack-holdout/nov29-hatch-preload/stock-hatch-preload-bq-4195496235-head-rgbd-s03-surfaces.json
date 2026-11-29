@@ -1,0 +1,172 @@
+{
+  "run": "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+  "by_phase": {
+    "close": {
+      "ticks": 63,
+      "counts": {
+        "source_rack": 50,
+        "grasp_boss_both": 40,
+        "opposed_normals_on_boss": 40,
+        "opposed_while_touching_source": 27,
+        "opposed_while_clear": 13
+      },
+      "last_opposed": {
+        "t": 10.4,
+        "source_contacts": [
+          [
+            "grasp_face",
+            "source_cell03_shelf"
+          ]
+        ],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          40
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 4,
+      "frequent_source_contacts": [
+        [
+          "grasp_face",
+          "source_cell03_shelf",
+          50
+        ],
+        [
+          "neck",
+          "source_cell03_shelf",
+          20
+        ],
+        [
+          "bow_segment_0",
+          "source_cell03_shelf",
+          14
+        ],
+        [
+          "bow_segment_4",
+          "source_cell03_shelf",
+          1
+        ]
+      ]
+    },
+    "lift": {
+      "ticks": 51,
+      "counts": {
+        "grasp_boss_both": 51,
+        "opposed_normals_on_boss": 51,
+        "opposed_while_clear": 31,
+        "source_rack": 20,
+        "opposed_while_touching_source": 20
+      },
+      "last_opposed": {
+        "t": 11.42,
+        "source_contacts": [
+          [
+            "bow_segment_1",
+            "source_cell03_shelf"
+          ]
+        ],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          51
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": -0.0,
+      "last_quarter_second_source_contact_ticks": 3,
+      "frequent_source_contacts": [
+        [
+          "bow_segment_1",
+          "source_cell03_shelf",
+          16
+        ],
+        [
+          "bow_segment_0",
+          "source_cell03_shelf",
+          14
+        ],
+        [
+          "neck",
+          "source_cell03_shelf",
+          3
+        ],
+        [
+          "bow_segment_2",
+          "source_cell03_shelf",
+          1
+        ],
+        [
+          "grasp_face",
+          "source_cell03_shelf",
+          1
+        ]
+      ]
+    },
+    "extract": {
+      "ticks": 166,
+      "counts": {
+        "grasp_boss_both": 50,
+        "opposed_normals_on_boss": 48,
+        "source_rack": 41,
+        "opposed_while_touching_source": 33,
+        "opposed_while_clear": 15
+      },
+      "last_opposed": {
+        "t": 12.46,
+        "source_contacts": [],
+        "opposed_surface_normals": true
+      },
+      "thumb_and_other_contact_normal_axes": [
+        [
+          "x-",
+          "x+",
+          48
+        ]
+      ],
+      "last_opposed_time_to_phase_end_s": 2.28,
+      "last_quarter_second_source_contact_ticks": 0,
+      "frequent_source_contacts": [
+        [
+          "bow_segment_0",
+          "source_cell03_divider-1",
+          20
+        ],
+        [
+          "bow_segment_0",
+          "source_cell03_shelf",
+          9
+        ],
+        [
+          "bow_segment_1",
+          "source_cell03_shelf",
+          7
+        ],
+        [
+          "bow_segment_4",
+          "source_cell03_shelf",
+          7
+        ],
+        [
+          "grasp_face",
+          "source_cell03_shelf",
+          4
+        ]
+      ]
+    },
+    "inspect_load": {
+      "ticks": 182,
+      "counts": {},
+      "last_opposed": null,
+      "thumb_and_other_contact_normal_axes": [],
+      "last_opposed_time_to_phase_end_s": null,
+      "last_quarter_second_source_contact_ticks": 0,
+      "frequent_source_contacts": []
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "question": "Does the 13-sign rack layout transfer to all 15 stock cells when the G1 uses a single color camera?",
+  "control": "stock-noparttag-bb",
+  "candidate": "stock-route-sparse-bk",
+  "profile": "head-rgb",
+  "seed_block": 911290101,
+  "cases": [
+    {
+      "source": 1,
+      "destination": 1,
+      "seed": 351510092,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 2,
+      "destination": 2,
+      "seed": 3039155846,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "seed": 4195496235,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 13,
+      "destination": 4,
+      "seed": 4086911384,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "seed": 2528961609,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "seed": 745151753,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "seed": 2338871477,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 2081721030,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 9,
+      "destination": 9,
+      "seed": 2427138255,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "seed": 4097399136,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 11,
+      "destination": 11,
+      "seed": 2692072022,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 12,
+      "destination": 12,
+      "seed": 1455550702,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 10,
+      "destination": 13,
+      "seed": 2826597556,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 15,
+      "destination": 15,
+      "seed": 748496053,
+      "family": "upper_hatch_finisher"
+    }
+  ],
+  "installed_ids": [
+    30,
+    100,
+    101,
+    102,
+    103,
+    104,
+    106,
+    107,
+    108,
+    109,
+    110,
+    112,
+    114,
+    116,
+    118,
+    119,
+    120,
+    121,
+    190,
+    191,
+    192,
+    193,
+    194,
+    196,
+    197,
+    198,
+    199,
+    200,
+    202,
+    204,
+    206,
+    300,
+    302,
+    304,
+    305,
+    307,
+    309,
+    310,
+    312,
+    314,
+    330,
+    332,
+    334,
+    335,
+    337,
+    339,
+    340,
+    342,
+    344
+  ],
+  "kept_ids": [
+    106,
+    107,
+    110,
+    197,
+    198,
+    199,
+    302,
+    307,
+    309,
+    312,
+    337,
+    339,
+    344
+  ],
+  "removed_ids": [
+    30,
+    100,
+    101,
+    102,
+    103,
+    104,
+    108,
+    109,
+    112,
+    114,
+    116,
+    118,
+    119,
+    120,
+    121,
+    190,
+    191,
+    192,
+    193,
+    194,
+    196,
+    200,
+    202,
+    204,
+    206,
+    300,
+    304,
+    305,
+    310,
+    314,
+    330,
+    332,
+    334,
+    335,
+    340,
+    342
+  ],
+  "setup": "Both arms use the same proxy part fixtures, three raised optical landmarks, four small face dots and side paint on each part. Neither has printed part tags. The tested change is 49 fixed signs (22 per rack, four floor, one wall) versus 13 on the racks (seven source, six destination).",
+  "selection": "Use every start from the existing fixed 911290101 block without substitution. All historical 49-sign outcomes were known. The sparse rack-sign set was originally selected using two separate D08 camera recordings; all 15 sparse full-source results on this block are prospective. Each starts with all 15 parts on the rack and attempts one assigned transfer.",
+  "overlap": "The five B-pillar sparse raised-marker arms also serve as controls in nov29-pillar-surface-coverage. Reuse their exact run IDs, recordings and scores without reruns.",
+  "comparison": "Only the optical sign geometry and its matching surveyed map change. Verify initial robot/all-part state, collidable shapes, source code fingerprints except optical layout, motor replay and camera input provenance for each pair. Score all outcomes, time to stop, matched successful times and unaided placements per summed simulated elapsed time. Keep failures; do not infer a minimum from shared failures."
+}

@@ -1,0 +1,18 @@
+{
+  "control": "stock-face-eight-bp",
+  "swapped": "stock-face-swap-bq",
+  "reference": "stock-surface-cues-bn",
+  "candidate": "stock-face-nine-br",
+  "profile": "head-rgb",
+  "source": 8,
+  "destination": 8,
+  "seeds": [2554518947,2071254244,1337048517],
+  "reference_ids": [106,107,110,197,198,199,302,307,309,312,337,339,344],
+  "baseline_ids": [107,110,197,198,199,307,337,339],
+  "swapped_ids": [107,110,197,199,307,337,339,344],
+  "fixed_marker_ids": [107,110,197,198,199,307,337,339,344],
+  "added": 344,
+  "treatment": "The exact union of the two eight-sign layouts. Add horizontal rack sign 344 to the original eight. Relative to the revised eight, only front sign 198 is restored. Use the identical original rack contacts, coated part faces and frozen head RGB/IMU/encoders policy.",
+  "endpoints": "Physical seat, unaided transfer, drops, interventions, total time and successful cycle time, active-time throughput, genuine head detections and accepted localization/part-orientation observations, independently rated eight verified terminal recordings and exact sensor-only replay. Register every start prior to the first nine-sign physical order. No extra starts, retests, or changes to defaults.",
+  "scope": "First two starts motivated this union. The third is the independently predesignated D08 holdout, whose 13- and original eight-sign results already exist and are known. All three are conditional evidence on the same B-pillar and route. No previous revised-eight measurement exists for the third seed."
+}
