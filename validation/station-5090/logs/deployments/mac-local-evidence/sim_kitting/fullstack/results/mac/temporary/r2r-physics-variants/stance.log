@@ -1,0 +1,7 @@
+sill_trim 1894423068 2 0 0 .015 False False no_pinch 1.373 [] 1377 1
+sill_trim 1649842682 2 2 0 .015 False False fall 2.054 [['right_hand_index_1_link', 'source_roof'], ['torso_link', 'source_guide3'], ['torso_link', 'source_lip'], ['torso_link', 'source_shelf'], ['torso_link', 'source_tote_side1'], ['torso_link', 'source_tote_skirt']] 1758 1
+sill_trim 1229362352 0 1 0 .015 False False fall 1.616 [['right_hand_index_0_link', 'source_roof'], ['torso_link', 'source_guide1'], ['torso_link', 'source_lip'], ['torso_link', 'source_shelf'], ['torso_link', 'source_tote_skirt']] 1877 1
+sill_trim 0 1 1 0 .015 False False no_pinch 2.008 [] 1377 1
+sill_trim 1894423068 2 0 .008 .031 False False fall 0.728 [['right_hand_index_0_link', 'target_roof'], ['right_hand_index_0_link', 'target_tier_1'], ['right_hand_index_1_link', 'target_roof'], ['right_hand_index_1_link', 'target_tier_1'], ['right_wrist_pitch_link', 'target_lip'], ['right_wrist_yaw_link', 'target_lip'], ['right_wrist_yaw_link', 'target_roof'], ['torso_link', 'target_guide3'], ['torso_link', 'target_lip'], ['torso_link', 'target_roof'], ['torso_link', 'target_shelf'], ['torso_link', 'target_tier_1']] 2718 2
+air_duct 0 1 1 .008 .023 False False fall 0.47 [] 2467 2
+a_pillar_trim 0 1 1 0 .023 True True finished 0.016 [] 2667 2

@@ -1,0 +1,7642 @@
+[
+  {
+    "destination": 1,
+    "family": "back_door_finisher",
+    "template": 7,
+    "nominal_overlap_mm": 1.0408340855860843e-14,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.15,
+      "angle_deg": 1.08,
+      "tilt_deg": 0.01,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 1e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.03,
+        "angle_deg": 1.08,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.95,
+        "angle_deg": 7.07,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 4e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.51,
+        "angle_deg": 6.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.21,
+        "angle_deg": 6.66,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.42,
+        "angle_deg": 3.48,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.13,
+        "angle_deg": 3.06,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.55,
+        "angle_deg": 1.19,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.97,
+        "angle_deg": 5.7,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.51,
+        "angle_deg": 2.98,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.57,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.52,
+        "angle_deg": 2.6,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.02,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.31,
+        "angle_deg": 4.71,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.36,
+        "angle_deg": 7.58,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 4.62,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.42,
+        "angle_deg": 6.39,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.35,
+        "angle_deg": 3.19,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.81,
+        "angle_deg": 3.87,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.25,
+        "angle_deg": 1.51,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.83,
+        "angle_deg": 1.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00154,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.32,
+        "angle_deg": 1.22,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.43,
+        "angle_deg": 1.13,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00016,
+        "angular_rad_s": 0.00181,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.29,
+        "angle_deg": 7.03,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00132,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.94,
+        "angle_deg": 3.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00012,
+        "angular_rad_s": 0.00346,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.71,
+        "angle_deg": 6.75,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00493,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.89,
+        "angle_deg": 1.18,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.45,
+        "angle_deg": 1.69,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.33,
+        "angle_deg": 8.34,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00036,
+        "angular_rad_s": 0.00751,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 5.86,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.39,
+        "angle_deg": 2.14,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.58,
+        "angle_deg": 4.0,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.1,
+        "angle_deg": 4.46,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.64,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.52,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.23,
+        "angle_deg": 2.11,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.98,
+        "angle_deg": 1.76,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.25,
+        "angle_deg": 4.25,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.31,
+        "angle_deg": 2.06,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.77,
+        "angle_deg": 1.43,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 8.07,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 2,
+    "family": "lh_upper_b_pillar",
+    "template": 8,
+    "nominal_overlap_mm": 1.1275702593849246e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.0,
+      "angle_deg": 1.14,
+      "tilt_deg": 0.0,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 2e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 2.95,
+        "angle_deg": 1.14,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 18.67,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.18,
+        "speed_m_s": 2e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.19,
+        "angle_deg": 6.74,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.71,
+        "angle_deg": 6.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00044,
+        "angular_rad_s": 0.01224,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.56,
+        "angle_deg": 2.42,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.13,
+        "angle_deg": 2.94,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.51,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.09,
+        "angle_deg": 5.75,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.49,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.05,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.92,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.67,
+        "angle_deg": 3.55,
+        "tilt_deg": 0.07,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.05,
+        "angle_deg": 1.11,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.43,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.43,
+        "angle_deg": 7.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.94,
+        "angle_deg": 4.12,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 6.88,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 2.8,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00013,
+        "angular_rad_s": 0.00365,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 4.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00376,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.28,
+        "angle_deg": 1.48,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.89,
+        "angle_deg": 1.45,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00597,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.88,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00058,
+        "angular_rad_s": 0.01417,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.49,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00533,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.22,
+        "angle_deg": 2.95,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00485,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.88,
+        "angle_deg": 6.55,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00014,
+        "angular_rad_s": 0.00395,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.83,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 8.36,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.14,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.76,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.73,
+        "angle_deg": 3.96,
+        "tilt_deg": 0.0,
+        "speed_m_s": 9e-05,
+        "angular_rad_s": 0.00243,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 4.09,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.16,
+        "angle_deg": 3.4,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.29,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.88,
+        "angle_deg": 2.15,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.07,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.36,
+        "angle_deg": 4.41,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00393,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.37,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.98,
+        "angle_deg": 1.85,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0002,
+        "angular_rad_s": 0.00507,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.83,
+        "angle_deg": 8.13,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 4,
+    "family": "back_door_finisher",
+    "template": 7,
+    "nominal_overlap_mm": 1.0408340855860843e-14,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.15,
+      "angle_deg": 1.08,
+      "tilt_deg": 0.01,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 1e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.03,
+        "angle_deg": 1.08,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.95,
+        "angle_deg": 7.07,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 4e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.51,
+        "angle_deg": 6.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.21,
+        "angle_deg": 6.66,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.42,
+        "angle_deg": 3.48,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.13,
+        "angle_deg": 3.06,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.55,
+        "angle_deg": 1.19,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.97,
+        "angle_deg": 5.7,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.51,
+        "angle_deg": 2.98,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.57,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.52,
+        "angle_deg": 2.6,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.02,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.31,
+        "angle_deg": 4.71,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.36,
+        "angle_deg": 7.58,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 4.62,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.42,
+        "angle_deg": 6.39,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.35,
+        "angle_deg": 3.19,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.81,
+        "angle_deg": 3.87,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.25,
+        "angle_deg": 1.51,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.83,
+        "angle_deg": 1.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00154,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.32,
+        "angle_deg": 1.22,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.43,
+        "angle_deg": 1.13,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00016,
+        "angular_rad_s": 0.00181,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.29,
+        "angle_deg": 7.03,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00132,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.94,
+        "angle_deg": 3.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00012,
+        "angular_rad_s": 0.00346,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.71,
+        "angle_deg": 6.75,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00493,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.89,
+        "angle_deg": 1.18,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.45,
+        "angle_deg": 1.69,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.33,
+        "angle_deg": 8.34,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00036,
+        "angular_rad_s": 0.00751,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 5.86,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.39,
+        "angle_deg": 2.14,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.58,
+        "angle_deg": 4.0,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.1,
+        "angle_deg": 4.46,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.64,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.52,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.23,
+        "angle_deg": 2.11,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.98,
+        "angle_deg": 1.76,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.25,
+        "angle_deg": 4.25,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.31,
+        "angle_deg": 2.06,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.77,
+        "angle_deg": 1.43,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 8.07,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 5,
+    "family": "back_door_finisher",
+    "template": 7,
+    "nominal_overlap_mm": 1.0408340855860843e-14,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.15,
+      "angle_deg": 1.08,
+      "tilt_deg": 0.01,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 1e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.03,
+        "angle_deg": 1.08,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.95,
+        "angle_deg": 7.07,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 4e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.51,
+        "angle_deg": 6.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.21,
+        "angle_deg": 6.66,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.42,
+        "angle_deg": 3.48,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.13,
+        "angle_deg": 3.06,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.55,
+        "angle_deg": 1.19,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.97,
+        "angle_deg": 5.7,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.51,
+        "angle_deg": 2.98,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.57,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.52,
+        "angle_deg": 2.6,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.02,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.31,
+        "angle_deg": 4.71,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.36,
+        "angle_deg": 7.58,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 4.62,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.42,
+        "angle_deg": 6.39,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.35,
+        "angle_deg": 3.19,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.81,
+        "angle_deg": 3.87,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.25,
+        "angle_deg": 1.51,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.83,
+        "angle_deg": 1.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00154,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.32,
+        "angle_deg": 1.22,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.43,
+        "angle_deg": 1.13,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00016,
+        "angular_rad_s": 0.00181,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.29,
+        "angle_deg": 7.03,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00132,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.94,
+        "angle_deg": 3.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00012,
+        "angular_rad_s": 0.00346,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.71,
+        "angle_deg": 6.75,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00493,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.89,
+        "angle_deg": 1.18,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.45,
+        "angle_deg": 1.69,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.33,
+        "angle_deg": 8.34,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00036,
+        "angular_rad_s": 0.00751,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 5.86,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.39,
+        "angle_deg": 2.14,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.58,
+        "angle_deg": 4.0,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.1,
+        "angle_deg": 4.46,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.64,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.52,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.23,
+        "angle_deg": 2.11,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.98,
+        "angle_deg": 1.76,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.25,
+        "angle_deg": 4.25,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.31,
+        "angle_deg": 2.06,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.77,
+        "angle_deg": 1.43,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 8.07,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 6,
+    "family": "lh_upper_b_pillar",
+    "template": 8,
+    "nominal_overlap_mm": 2.2377932840100812e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.0,
+      "angle_deg": 1.14,
+      "tilt_deg": 0.0,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 2e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 2.95,
+        "angle_deg": 1.14,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 18.67,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.18,
+        "speed_m_s": 2e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.19,
+        "angle_deg": 6.74,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.71,
+        "angle_deg": 6.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00044,
+        "angular_rad_s": 0.01224,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.56,
+        "angle_deg": 2.42,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.13,
+        "angle_deg": 2.94,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.51,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.09,
+        "angle_deg": 5.75,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.49,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.05,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.92,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.67,
+        "angle_deg": 3.55,
+        "tilt_deg": 0.07,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.05,
+        "angle_deg": 1.11,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.43,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.43,
+        "angle_deg": 7.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.94,
+        "angle_deg": 4.12,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 6.88,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 2.8,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00013,
+        "angular_rad_s": 0.00365,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 4.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00376,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.28,
+        "angle_deg": 1.48,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.89,
+        "angle_deg": 1.45,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00597,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.88,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00058,
+        "angular_rad_s": 0.01417,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.49,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00533,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.22,
+        "angle_deg": 2.95,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00485,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.88,
+        "angle_deg": 6.55,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00014,
+        "angular_rad_s": 0.00395,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.83,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 8.36,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.14,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.76,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.73,
+        "angle_deg": 3.96,
+        "tilt_deg": 0.0,
+        "speed_m_s": 9e-05,
+        "angular_rad_s": 0.00243,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 4.09,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.16,
+        "angle_deg": 3.4,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.29,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.88,
+        "angle_deg": 2.15,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.07,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.36,
+        "angle_deg": 4.41,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00393,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.37,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.98,
+        "angle_deg": 1.85,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0002,
+        "angular_rad_s": 0.00507,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.83,
+        "angle_deg": 8.13,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 7,
+    "family": "back_door_finisher",
+    "template": 7,
+    "nominal_overlap_mm": 3.434752482434078e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.15,
+      "angle_deg": 1.08,
+      "tilt_deg": 0.01,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 1e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.03,
+        "angle_deg": 1.08,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.95,
+        "angle_deg": 7.07,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 4e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.51,
+        "angle_deg": 6.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.21,
+        "angle_deg": 6.66,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.42,
+        "angle_deg": 3.48,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.13,
+        "angle_deg": 3.06,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.55,
+        "angle_deg": 1.19,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.97,
+        "angle_deg": 5.7,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.51,
+        "angle_deg": 2.98,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.57,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.52,
+        "angle_deg": 2.6,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.02,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.31,
+        "angle_deg": 4.71,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.36,
+        "angle_deg": 7.58,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 4.62,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.42,
+        "angle_deg": 6.39,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.35,
+        "angle_deg": 3.19,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.81,
+        "angle_deg": 3.87,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.25,
+        "angle_deg": 1.51,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.83,
+        "angle_deg": 1.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00154,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.32,
+        "angle_deg": 1.22,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.43,
+        "angle_deg": 1.13,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00016,
+        "angular_rad_s": 0.00181,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.29,
+        "angle_deg": 7.03,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00132,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.94,
+        "angle_deg": 3.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00012,
+        "angular_rad_s": 0.00346,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.71,
+        "angle_deg": 6.75,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00493,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.89,
+        "angle_deg": 1.18,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.45,
+        "angle_deg": 1.69,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.33,
+        "angle_deg": 8.34,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00036,
+        "angular_rad_s": 0.00751,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 5.86,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.39,
+        "angle_deg": 2.14,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.58,
+        "angle_deg": 4.0,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.1,
+        "angle_deg": 4.46,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.64,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.52,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.23,
+        "angle_deg": 2.11,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.98,
+        "angle_deg": 1.76,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.25,
+        "angle_deg": 4.25,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.31,
+        "angle_deg": 2.06,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.77,
+        "angle_deg": 1.43,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 8.07,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 8,
+    "family": "lh_upper_b_pillar",
+    "template": 8,
+    "nominal_overlap_mm": 2.2377932840100812e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.0,
+      "angle_deg": 1.14,
+      "tilt_deg": 0.0,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 2e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 2.95,
+        "angle_deg": 1.14,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 18.67,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.18,
+        "speed_m_s": 2e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.19,
+        "angle_deg": 6.74,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.71,
+        "angle_deg": 6.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00044,
+        "angular_rad_s": 0.01224,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.56,
+        "angle_deg": 2.42,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.13,
+        "angle_deg": 2.94,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.51,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.09,
+        "angle_deg": 5.75,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.49,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.05,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.92,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.67,
+        "angle_deg": 3.55,
+        "tilt_deg": 0.07,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.05,
+        "angle_deg": 1.11,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.43,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.43,
+        "angle_deg": 7.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.94,
+        "angle_deg": 4.12,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 6.88,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 2.8,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00013,
+        "angular_rad_s": 0.00365,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 4.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00376,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.28,
+        "angle_deg": 1.48,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.89,
+        "angle_deg": 1.45,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00597,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.88,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00058,
+        "angular_rad_s": 0.01417,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.49,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00533,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.22,
+        "angle_deg": 2.95,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00485,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.88,
+        "angle_deg": 6.55,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00014,
+        "angular_rad_s": 0.00395,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.83,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 8.36,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.14,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.76,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.73,
+        "angle_deg": 3.96,
+        "tilt_deg": 0.0,
+        "speed_m_s": 9e-05,
+        "angular_rad_s": 0.00243,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 4.09,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.16,
+        "angle_deg": 3.4,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.29,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.88,
+        "angle_deg": 2.15,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.07,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.36,
+        "angle_deg": 4.41,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00393,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.37,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.98,
+        "angle_deg": 1.85,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0002,
+        "angular_rad_s": 0.00507,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.83,
+        "angle_deg": 8.13,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 11,
+    "family": "lh_upper_b_pillar",
+    "template": 8,
+    "nominal_overlap_mm": 1.1275702593849246e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.0,
+      "angle_deg": 1.14,
+      "tilt_deg": 0.0,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 2e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 2.95,
+        "angle_deg": 1.14,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 18.67,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.18,
+        "speed_m_s": 2e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.19,
+        "angle_deg": 6.74,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.71,
+        "angle_deg": 6.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00044,
+        "angular_rad_s": 0.01224,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.56,
+        "angle_deg": 2.42,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.13,
+        "angle_deg": 2.94,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.51,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.09,
+        "angle_deg": 5.75,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.49,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.05,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.92,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.67,
+        "angle_deg": 3.55,
+        "tilt_deg": 0.07,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.05,
+        "angle_deg": 1.11,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.43,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.43,
+        "angle_deg": 7.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.94,
+        "angle_deg": 4.12,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 6.88,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 2.8,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00013,
+        "angular_rad_s": 0.00365,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 4.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00376,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.28,
+        "angle_deg": 1.48,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.89,
+        "angle_deg": 1.45,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00597,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.88,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00058,
+        "angular_rad_s": 0.01417,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.49,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00533,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.22,
+        "angle_deg": 2.95,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00485,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.88,
+        "angle_deg": 6.55,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00014,
+        "angular_rad_s": 0.00395,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.83,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 8.36,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.14,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.76,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.73,
+        "angle_deg": 3.96,
+        "tilt_deg": 0.0,
+        "speed_m_s": 9e-05,
+        "angular_rad_s": 0.00243,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 4.09,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.16,
+        "angle_deg": 3.4,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.29,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.88,
+        "angle_deg": 2.15,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.07,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.36,
+        "angle_deg": 4.41,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00393,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.37,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.98,
+        "angle_deg": 1.85,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0002,
+        "angular_rad_s": 0.00507,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.83,
+        "angle_deg": 8.13,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 13,
+    "family": "back_door_finisher",
+    "template": 7,
+    "nominal_overlap_mm": 2.3245294578089215e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.15,
+      "angle_deg": 1.08,
+      "tilt_deg": 0.01,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 1e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.03,
+        "angle_deg": 1.08,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.95,
+        "angle_deg": 7.07,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 4e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.51,
+        "angle_deg": 6.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.21,
+        "angle_deg": 6.66,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.42,
+        "angle_deg": 3.48,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.13,
+        "angle_deg": 3.06,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.55,
+        "angle_deg": 1.19,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.97,
+        "angle_deg": 5.7,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.51,
+        "angle_deg": 2.98,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.57,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.52,
+        "angle_deg": 2.6,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.02,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.31,
+        "angle_deg": 4.71,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.36,
+        "angle_deg": 7.58,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 4.62,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.42,
+        "angle_deg": 6.39,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.35,
+        "angle_deg": 3.19,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.81,
+        "angle_deg": 3.87,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.25,
+        "angle_deg": 1.51,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.83,
+        "angle_deg": 1.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00154,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.32,
+        "angle_deg": 1.22,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.43,
+        "angle_deg": 1.13,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00016,
+        "angular_rad_s": 0.00181,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.29,
+        "angle_deg": 7.03,
+        "tilt_deg": 0.0,
+        "speed_m_s": 5e-05,
+        "angular_rad_s": 0.00132,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.94,
+        "angle_deg": 3.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00012,
+        "angular_rad_s": 0.00346,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.71,
+        "angle_deg": 6.75,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00493,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.89,
+        "angle_deg": 1.18,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.45,
+        "angle_deg": 1.69,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.33,
+        "angle_deg": 8.34,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00036,
+        "angular_rad_s": 0.00751,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 5.86,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.39,
+        "angle_deg": 2.14,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.58,
+        "angle_deg": 4.0,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.1,
+        "angle_deg": 4.46,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.64,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.52,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.1,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.23,
+        "angle_deg": 2.11,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.98,
+        "angle_deg": 1.76,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.25,
+        "angle_deg": 4.25,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.31,
+        "angle_deg": 2.06,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.77,
+        "angle_deg": 1.43,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 8.07,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  },
+  {
+    "destination": 14,
+    "family": "lh_upper_b_pillar",
+    "template": 8,
+    "nominal_overlap_mm": 1.1275702593849246e-13,
+    "nominal": {
+      "support": [
+        "saddle0",
+        "saddle1",
+        "shelf"
+      ],
+      "position_mm": 3.0,
+      "angle_deg": 1.14,
+      "tilt_deg": 0.0,
+      "speed_m_s": 1e-05,
+      "angular_rad_s": 2e-05,
+      "rest": true,
+      "pose_tolerance": true,
+      "floor": false,
+      "floor_any": false,
+      "stable_supported": true,
+      "pass_pose_and_support": true
+    },
+    "matched": [
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 2.95,
+        "angle_deg": 1.14,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 18.67,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.18,
+        "speed_m_s": 2e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.19,
+        "angle_deg": 6.74,
+        "tilt_deg": 0.16,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.71,
+        "angle_deg": 6.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00044,
+        "angular_rad_s": 0.01224,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 6.56,
+        "angle_deg": 2.42,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 13.13,
+        "angle_deg": 2.94,
+        "tilt_deg": 0.06,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 4.51,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.09,
+        "angle_deg": 5.75,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.49,
+        "angle_deg": 2.93,
+        "tilt_deg": 0.05,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.92,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.67,
+        "angle_deg": 3.55,
+        "tilt_deg": 0.07,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.05,
+        "angle_deg": 1.11,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.43,
+        "angle_deg": 4.76,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.43,
+        "angle_deg": 7.63,
+        "tilt_deg": 0.15,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 5e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.94,
+        "angle_deg": 4.12,
+        "tilt_deg": 0.09,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.51,
+        "angle_deg": 6.88,
+        "tilt_deg": 0.13,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.56,
+        "angle_deg": 2.8,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00013,
+        "angular_rad_s": 0.00365,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 4.31,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00376,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.28,
+        "angle_deg": 1.48,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 16.89,
+        "angle_deg": 1.45,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00597,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.06,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 7.88,
+        "angle_deg": 1.1,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00058,
+        "angular_rad_s": 0.01417,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 3.68,
+        "angle_deg": 1.27,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.49,
+        "angle_deg": 7.42,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00021,
+        "angular_rad_s": 0.00533,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.22,
+        "angle_deg": 2.95,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00017,
+        "angular_rad_s": 0.00485,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.88,
+        "angle_deg": 6.55,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00014,
+        "angular_rad_s": 0.00395,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 17.83,
+        "angle_deg": 1.24,
+        "tilt_deg": 0.0,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.01,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.5,
+        "angle_deg": 8.36,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.14,
+        "angle_deg": 6.05,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.76,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.73,
+        "angle_deg": 3.96,
+        "tilt_deg": 0.0,
+        "speed_m_s": 9e-05,
+        "angular_rad_s": 0.00243,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.2,
+        "angle_deg": 4.09,
+        "tilt_deg": 0.08,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 15.16,
+        "angle_deg": 3.4,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 10.29,
+        "angle_deg": 6.34,
+        "tilt_deg": 0.11,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.88,
+        "angle_deg": 2.15,
+        "tilt_deg": 0.03,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 3e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 12.07,
+        "angle_deg": 1.72,
+        "tilt_deg": 0.04,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 2e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 11.36,
+        "angle_deg": 4.41,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.00015,
+        "angular_rad_s": 0.00393,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 14.37,
+        "angle_deg": 1.93,
+        "tilt_deg": 0.02,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 0.0,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 9.98,
+        "angle_deg": 1.85,
+        "tilt_deg": 0.0,
+        "speed_m_s": 0.0002,
+        "angular_rad_s": 0.00507,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      },
+      {
+        "support": [
+          "saddle0",
+          "saddle1",
+          "shelf"
+        ],
+        "position_mm": 8.83,
+        "angle_deg": 8.13,
+        "tilt_deg": 0.14,
+        "speed_m_s": 1e-05,
+        "angular_rad_s": 1e-05,
+        "rest": true,
+        "pose_tolerance": true,
+        "floor": false,
+        "floor_any": false,
+        "stable_supported": true,
+        "pass_pose_and_support": true
+      }
+    ]
+  }
+]

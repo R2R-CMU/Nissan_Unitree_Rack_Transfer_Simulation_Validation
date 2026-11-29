@@ -1,0 +1,6 @@
+carry 65 65 36 
+orient_payload 22 22 1 
+preinsert 11 11 0 
+insert 28 28 0 
+lower 9 9 0 {'t': 34.519, 'phase': 'lower', 'survey': True, 'fixed_ids': [338], 'requested_part_ids': [], 'seen_part': False, 'latest_operational_image': 25.279, 'palm': {'dx_mm': np.float64(-11.0), 'dy_mm': np.float64(40.7), 'dz_mm': np.float64(6.3)}, 'operational_grip_anchor': {'dx_mm': np.float64(-3.1), 'dy_mm': np.float64(8.6), 'dz_mm': np.float64(9.0), 'angle_deg': np.float64(1.28)}, 'operational_finger_change_rad': 0.032, 'optical_grip_anchor': {'dx_mm': np.float64(-2.2), 'dy_mm': np.float64(5.8), 'dz_mm': np.float64(8.2), 'angle_deg': np.float64(3.07)}, 'optical_anchor_age': 7.841, 'optical_finger_change_rad': 0.042}
+open 1 1 0 {'t': 34.639, 'phase': 'open', 'survey': True, 'fixed_ids': [338], 'requested_part_ids': [], 'seen_part': False, 'latest_operational_image': 25.279, 'palm': {'dx_mm': np.float64(-5.8), 'dy_mm': np.float64(32.4), 'dz_mm': np.float64(2.7)}, 'operational_grip_anchor': {'dx_mm': np.float64(2.3), 'dy_mm': np.float64(0.3), 'dz_mm': np.float64(5.0), 'angle_deg': np.float64(0.57)}, 'operational_finger_change_rad': 0.017, 'optical_grip_anchor': {'dx_mm': np.float64(3.3), 'dy_mm': np.float64(-2.5), 'dz_mm': np.float64(4.2), 'angle_deg': np.float64(3.37)}, 'optical_anchor_age': 7.961, 'optical_finger_change_rad': 0.018}

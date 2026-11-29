@@ -1,0 +1,144 @@
+{
+  "recording": "hatch-original-ak-1059548187-head-rgbd-s03",
+  "accepted": 0,
+  "drops": 0,
+  "help": 1,
+  "cycle_s": 18.359,
+  "hardware": "NVIDIA GeForce RTX 5090",
+  "stop": "source_withdrawal_incomplete",
+  "result": {
+    "source": 3,
+    "destination": 3,
+    "family": "upper_hatch_finisher",
+    "attempted": true,
+    "accepted": false,
+    "drop": false,
+    "operator_intervention": true,
+    "cycle_seconds": 18.359,
+    "stop": "source_withdrawal_incomplete",
+    "initial_pose": {
+      "offset_xy_m": [
+        -0.0005976566781540826,
+        0.008696648395287523
+      ],
+      "yaw_deg": -4.272199931762155,
+      "xyz_m": [
+        0.3594023433218459,
+        0.008696648395287523,
+        1.116
+      ]
+    },
+    "position_error_mm": 2117.2,
+    "angular_error_deg": 87.07,
+    "rest_speed_m_s": 0.31259,
+    "in_assigned_pocket": false,
+    "physically_released": false,
+    "robot_requested_help": true,
+    "lift_m": 0.0911,
+    "unsupported_descent_m": 0.0
+  },
+  "phases": [
+    {
+      "t": 0.0,
+      "phase": "localize"
+    },
+    {
+      "t": 0.32,
+      "phase": "walk_to_source"
+    },
+    {
+      "t": 3.94,
+      "phase": "reach_pre"
+    },
+    {
+      "t": 5.4,
+      "phase": "enter"
+    },
+    {
+      "t": 8.4,
+      "phase": "reach"
+    },
+    {
+      "t": 10.06,
+      "phase": "close"
+    },
+    {
+      "t": 11.32,
+      "phase": "lift"
+    },
+    {
+      "t": 12.34,
+      "phase": "extract"
+    },
+    {
+      "t": 18.359,
+      "phase": "source_withdrawal_incomplete"
+    }
+  ],
+  "measured_withdrawal": [
+    [
+      12.36,
+      "start",
+      0.383
+    ],
+    [
+      14.98,
+      "cleared_lip",
+      0.231
+    ]
+  ],
+  "counterfactual_replay": {
+    "passed": true,
+    "ticks": 919,
+    "checked_exposures": 139,
+    "max_command_delta": 0.0,
+    "terminal_phase": "source_withdrawal_incomplete",
+    "seconds": 18.359399795532227,
+    "robot_bus_sha256": "12cea65ac816741e4d04272e35dc045832301ff2dc46772b60f5faeaaf5462dc",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "first_observed_loss_of_opposing_digits_after_withdrawal_s": null,
+  "floor_contact_s": null,
+  "physical_contacts_at_handoff": [
+    {
+      "time_s": 10.06,
+      "phase": "close",
+      "contact_digits": [
+        "middle"
+      ],
+      "center_to_palm_mm": 21.1
+    },
+    {
+      "time_s": 11.32,
+      "phase": "lift",
+      "contact_digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "center_to_palm_mm": 26.5
+    },
+    {
+      "time_s": 12.34,
+      "phase": "extract",
+      "contact_digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "center_to_palm_mm": 22.0
+    }
+  ]
+}

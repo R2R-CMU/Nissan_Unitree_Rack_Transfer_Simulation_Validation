@@ -1,0 +1,543 @@
+[
+  {
+    "run": "stock-bpillar-aq2-2946971498-head-rgbd-s02",
+    "head": "http://100.122.29.80:8770/onboard?trial=stock-bpillar-aq2-2946971498-head-rgbd-s02&camera=policy-head",
+    "stock_cart_shapes_matched": 140,
+    "score": {
+      "source": 2,
+      "destination": 2,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 47.825,
+      "stop": "stock_pillar_reinspection_unavailable",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.007233690919978058,
+          -0.001439886540010392
+        ],
+        "yaw_deg": -7.921559865518605,
+        "xyz_m": [
+          0.36723369091997804,
+          -0.31143988654001037,
+          1.115
+        ]
+      },
+      "position_error_mm": 408.65,
+      "angular_error_deg": 83.23,
+      "rest_speed_m_s": 0.33431,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "robot_requested_help": true,
+      "lift_m": 0.1192,
+      "unsupported_descent_m": 0.0
+    },
+    "seconds": 47.825,
+    "camera_count": {
+      "head": 470
+    },
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "devices": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 4.302,
+        "p95": 16.145,
+        "samples": 2392
+      }
+    },
+    "motion_events": [
+      {
+        "t": 45.824,
+        "event": "stock_pillar_reinspect_outside"
+      }
+    ],
+    "approach_readings": [
+      {
+        "t": 45.444,
+        "phase": "preinsert",
+        "clearance_mm": -222.8,
+        "lateral_mm": -66.1,
+        "angle_deg": 0.5,
+        "head_serial_age_s": 2.121,
+        "finger_contact_proxy": true,
+        "head_range": -0.163,
+        "inspection": false
+      },
+      {
+        "t": 45.684,
+        "phase": "preinsert",
+        "clearance_mm": -117.2,
+        "lateral_mm": -20.6,
+        "angle_deg": 0.7,
+        "head_serial_age_s": 2.361,
+        "finger_contact_proxy": true,
+        "head_range": -0.166,
+        "inspection": false
+      },
+      {
+        "t": 45.924,
+        "phase": "preinsert",
+        "clearance_mm": -25.5,
+        "lateral_mm": -49.3,
+        "angle_deg": 33.4,
+        "head_serial_age_s": 2.601,
+        "finger_contact_proxy": true,
+        "head_range": -0.179,
+        "inspection": true
+      },
+      {
+        "t": 46.164,
+        "phase": "preinsert",
+        "clearance_mm": -227.7,
+        "lateral_mm": -156.7,
+        "angle_deg": 36.8,
+        "head_serial_age_s": 2.841,
+        "finger_contact_proxy": true,
+        "head_range": -0.17,
+        "inspection": true
+      },
+      {
+        "t": 46.404,
+        "phase": "preinsert",
+        "clearance_mm": -222.4,
+        "lateral_mm": -133.4,
+        "angle_deg": 50.9,
+        "head_serial_age_s": 3.081,
+        "finger_contact_proxy": true,
+        "head_range": -0.166,
+        "inspection": true
+      },
+      {
+        "t": 46.644,
+        "phase": "preinsert",
+        "clearance_mm": -198.5,
+        "lateral_mm": -25.3,
+        "angle_deg": 65.8,
+        "head_serial_age_s": 3.321,
+        "finger_contact_proxy": true,
+        "head_range": -0.179,
+        "inspection": true
+      },
+      {
+        "t": 46.884,
+        "phase": "preinsert",
+        "clearance_mm": -225.4,
+        "lateral_mm": -5.2,
+        "angle_deg": 85.8,
+        "head_serial_age_s": 3.561,
+        "finger_contact_proxy": true,
+        "head_range": -0.17,
+        "inspection": true
+      },
+      {
+        "t": 47.125,
+        "phase": "preinsert",
+        "clearance_mm": -209.1,
+        "lateral_mm": 4.9,
+        "angle_deg": 85.1,
+        "head_serial_age_s": 3.802,
+        "finger_contact_proxy": true,
+        "head_range": -0.169,
+        "inspection": true
+      },
+      {
+        "t": 47.365,
+        "phase": "preinsert",
+        "clearance_mm": -185.0,
+        "lateral_mm": 52.5,
+        "angle_deg": 81.3,
+        "head_serial_age_s": 4.042,
+        "finger_contact_proxy": true,
+        "head_range": -0.178,
+        "inspection": true
+      },
+      {
+        "t": 47.605,
+        "phase": "preinsert",
+        "clearance_mm": -209.5,
+        "lateral_mm": 22.2,
+        "angle_deg": 83.5,
+        "head_serial_age_s": 4.282,
+        "finger_contact_proxy": true,
+        "head_range": -0.173,
+        "inspection": true
+      }
+    ],
+    "all_blender_angles": true,
+    "exact_motor_replay": {
+      "passed": true,
+      "ticks": 2392,
+      "checked_exposures": 470,
+      "max_command_delta": 0.0,
+      "terminal_phase": "stock_pillar_reinspection_unavailable",
+      "seconds": 47.824806213378906,
+      "robot_bus_sha256": "750aa0cf305332acc245edb9e30bc8b701812ee51c8f7e1dff3a965af65086c6",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  {
+    "run": "stock-bpillar-aq2-170171903-head-rgbd-s02",
+    "head": "http://100.122.29.80:8770/onboard?trial=stock-bpillar-aq2-170171903-head-rgbd-s02&camera=policy-head",
+    "stock_cart_shapes_matched": 140,
+    "score": {
+      "source": 2,
+      "destination": 2,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 31.738,
+      "stop": "stock_pillar_entry_pose_unconfirmed",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.0009373714953706067,
+          -0.0063297330165726405
+        ],
+        "yaw_deg": 7.1060759516807295,
+        "xyz_m": [
+          0.3609373714953706,
+          -0.31632973301657263,
+          1.115
+        ]
+      },
+      "position_error_mm": 625.54,
+      "angular_error_deg": 79.4,
+      "rest_speed_m_s": 0.27043,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "robot_requested_help": true,
+      "lift_m": 0.166,
+      "unsupported_descent_m": 0.0
+    },
+    "seconds": 31.738,
+    "camera_count": {
+      "head": 234
+    },
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "devices": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.47,
+        "p95": 17.026,
+        "samples": 1588
+      }
+    },
+    "motion_events": [
+      {
+        "t": 25.219,
+        "event": "stock_pillar_reinspect_outside"
+      },
+      {
+        "t": 25.739,
+        "event": "stock_pillar_reobserved_outside"
+      }
+    ],
+    "approach_readings": [
+      {
+        "t": 25.319,
+        "phase": "preinsert",
+        "clearance_mm": -267.9,
+        "lateral_mm": -63.7,
+        "angle_deg": 12.6,
+        "head_serial_age_s": 2.66,
+        "finger_contact_proxy": true,
+        "head_range": -0.09,
+        "inspection": true
+      },
+      {
+        "t": 25.599,
+        "phase": "preinsert",
+        "clearance_mm": -198.0,
+        "lateral_mm": -51.6,
+        "angle_deg": 26.5,
+        "head_serial_age_s": 2.94,
+        "finger_contact_proxy": true,
+        "head_range": -0.105,
+        "inspection": true
+      },
+      {
+        "t": 25.879,
+        "phase": "preinsert",
+        "clearance_mm": 14.3,
+        "lateral_mm": -66.3,
+        "angle_deg": 7.4,
+        "head_serial_age_s": 0.14,
+        "finger_contact_proxy": true,
+        "head_range": -0.098,
+        "inspection": false
+      },
+      {
+        "t": 26.159,
+        "phase": "preinsert",
+        "clearance_mm": -44.7,
+        "lateral_mm": -190.7,
+        "angle_deg": 36.1,
+        "head_serial_age_s": 0.42,
+        "finger_contact_proxy": true,
+        "head_range": -0.121,
+        "inspection": false
+      },
+      {
+        "t": 26.439,
+        "phase": "preinsert",
+        "clearance_mm": 21.5,
+        "lateral_mm": -137.8,
+        "angle_deg": 35.0,
+        "head_serial_age_s": 0.7,
+        "finger_contact_proxy": false,
+        "head_range": -0.147,
+        "inspection": false
+      },
+      {
+        "t": 26.719,
+        "phase": "preinsert",
+        "clearance_mm": -7.2,
+        "lateral_mm": -153.5,
+        "angle_deg": 30.8,
+        "head_serial_age_s": 0.98,
+        "finger_contact_proxy": false,
+        "head_range": -0.158,
+        "inspection": false
+      },
+      {
+        "t": 26.999,
+        "phase": "preinsert",
+        "clearance_mm": -93.0,
+        "lateral_mm": -228.4,
+        "angle_deg": 38.2,
+        "head_serial_age_s": 1.26,
+        "finger_contact_proxy": false,
+        "head_range": -0.155,
+        "inspection": false
+      },
+      {
+        "t": 27.279,
+        "phase": "preinsert",
+        "clearance_mm": -30.0,
+        "lateral_mm": -171.2,
+        "angle_deg": 32.0,
+        "head_serial_age_s": 1.54,
+        "finger_contact_proxy": false,
+        "head_range": -0.171,
+        "inspection": false
+      },
+      {
+        "t": 27.559,
+        "phase": "preinsert",
+        "clearance_mm": -12.0,
+        "lateral_mm": -187.6,
+        "angle_deg": 32.2,
+        "head_serial_age_s": 1.82,
+        "finger_contact_proxy": false,
+        "head_range": -0.18,
+        "inspection": false
+      },
+      {
+        "t": 27.839,
+        "phase": "preinsert",
+        "clearance_mm": -64.2,
+        "lateral_mm": -243.6,
+        "angle_deg": 38.8,
+        "head_serial_age_s": 2.1,
+        "finger_contact_proxy": false,
+        "head_range": -0.194,
+        "inspection": false
+      },
+      {
+        "t": 28.119,
+        "phase": "preinsert",
+        "clearance_mm": 26.5,
+        "lateral_mm": -152.7,
+        "angle_deg": 34.2,
+        "head_serial_age_s": 2.38,
+        "finger_contact_proxy": false,
+        "head_range": -0.218,
+        "inspection": false
+      },
+      {
+        "t": 28.399,
+        "phase": "preinsert",
+        "clearance_mm": -39.6,
+        "lateral_mm": -201.0,
+        "angle_deg": 34.4,
+        "head_serial_age_s": 2.66,
+        "finger_contact_proxy": false,
+        "head_range": -0.222,
+        "inspection": false
+      },
+      {
+        "t": 28.679,
+        "phase": "preinsert",
+        "clearance_mm": -82.2,
+        "lateral_mm": -236.5,
+        "angle_deg": 38.8,
+        "head_serial_age_s": 2.94,
+        "finger_contact_proxy": false,
+        "head_range": -0.234,
+        "inspection": false
+      },
+      {
+        "t": 28.959,
+        "phase": "preinsert",
+        "clearance_mm": 8.7,
+        "lateral_mm": -149.0,
+        "angle_deg": 33.3,
+        "head_serial_age_s": 3.22,
+        "finger_contact_proxy": false,
+        "head_range": -0.254,
+        "inspection": false
+      },
+      {
+        "t": 29.239,
+        "phase": "preinsert",
+        "clearance_mm": -82.7,
+        "lateral_mm": -236.1,
+        "angle_deg": 43.2,
+        "head_serial_age_s": 3.5,
+        "finger_contact_proxy": false,
+        "head_range": -0.254,
+        "inspection": false
+      },
+      {
+        "t": 29.519,
+        "phase": "preinsert",
+        "clearance_mm": -88.7,
+        "lateral_mm": -268.5,
+        "angle_deg": 48.2,
+        "head_serial_age_s": 3.78,
+        "finger_contact_proxy": false,
+        "head_range": -0.279,
+        "inspection": false
+      },
+      {
+        "t": 29.799,
+        "phase": "preinsert",
+        "clearance_mm": 7.5,
+        "lateral_mm": -193.7,
+        "angle_deg": 45.7,
+        "head_serial_age_s": 4.06,
+        "finger_contact_proxy": false,
+        "head_range": -0.313,
+        "inspection": false
+      },
+      {
+        "t": 30.079,
+        "phase": "preinsert",
+        "clearance_mm": -97.1,
+        "lateral_mm": -268.1,
+        "angle_deg": 49.6,
+        "head_serial_age_s": 4.34,
+        "finger_contact_proxy": false,
+        "head_range": -0.316,
+        "inspection": false
+      },
+      {
+        "t": 30.359,
+        "phase": "preinsert",
+        "clearance_mm": -55.5,
+        "lateral_mm": -257.2,
+        "angle_deg": 52.0,
+        "head_serial_age_s": 4.62,
+        "finger_contact_proxy": false,
+        "head_range": -0.338,
+        "inspection": false
+      },
+      {
+        "t": 30.639,
+        "phase": "preinsert",
+        "clearance_mm": 19.4,
+        "lateral_mm": -202.6,
+        "angle_deg": 52.2,
+        "head_serial_age_s": 4.9,
+        "finger_contact_proxy": false,
+        "head_range": -0.358,
+        "inspection": false
+      },
+      {
+        "t": 30.918,
+        "phase": "preinsert",
+        "clearance_mm": -116.2,
+        "lateral_mm": -278.2,
+        "angle_deg": 53.0,
+        "head_serial_age_s": 5.18,
+        "finger_contact_proxy": false,
+        "head_range": -0.342,
+        "inspection": false
+      },
+      {
+        "t": 31.198,
+        "phase": "preinsert",
+        "clearance_mm": -44.2,
+        "lateral_mm": -220.4,
+        "angle_deg": 51.9,
+        "head_serial_age_s": 5.46,
+        "finger_contact_proxy": false,
+        "head_range": -0.36,
+        "inspection": false
+      },
+      {
+        "t": 31.478,
+        "phase": "preinsert",
+        "clearance_mm": 5.8,
+        "lateral_mm": -182.2,
+        "angle_deg": 52.1,
+        "head_serial_age_s": 5.74,
+        "finger_contact_proxy": false,
+        "head_range": -0.351,
+        "inspection": false
+      }
+    ],
+    "all_blender_angles": true,
+    "exact_motor_replay": {
+      "passed": true,
+      "ticks": 1588,
+      "checked_exposures": 234,
+      "max_command_delta": 0.0,
+      "terminal_phase": "stock_pillar_entry_pose_unconfirmed",
+      "seconds": 31.73843002319336,
+      "robot_bus_sha256": "f163ea5799ec13db7ea61980ac2541b222185da8d3c8edaf97cf815ed4fa50c4",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  }
+]
