@@ -43,7 +43,7 @@ GZIP_LOG_LIMIT = 64 * 1024**2
 GZIP_LOG_SUFFIXES = tuple(ext + ".gz" for ext in (
     ".log", ".out", ".err", ".json", ".jsonl", ".ndjson", ".txt", ".csv", ".tsv",
 ))
-TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".cjs",".html",".css",".sh",".command",".py",".service",".sha256",".patch"}
+TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".cjs",".html",".css",".sh",".command",".py",".service",".sha256",".patch",".diff",".ffconcat"}
 IMAGE = {".png",".jpg",".jpeg",".webp"}
 CHECKPOINT_EVIDENCE = IMAGE | {".log", ".out", ".err", ".txt", ".csv", ".tsv", ".ndjson", ".py"}
 SIGNALS = {".npy",".npz"}
@@ -204,6 +204,7 @@ def category(p,rel,tree=True):
     if name.startswith("license") or name.endswith("-license") or name=="notice":return "license"
     if name in {"stop","live.stop","watch-grip","watch-robot","watch-source","watch-eye","watch-destination","watch-wide"}:return "control-marker"
     if name=="onboard_trials.py.orig" and "fullstack" in rel:return "team-source"
+    if name in {".station-scorecard-version", ".published-count"} and "results" in rel:return "control-marker"
     if suffix in DB:return "database"
     if suffix not in TEXT|IMAGE|SIGNALS:return None
     if any(k in name for k in ("credential","passwd","password","private-key",".env",".pem")):return None
