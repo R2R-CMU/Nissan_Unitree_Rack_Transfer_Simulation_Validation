@@ -1,0 +1,18 @@
+{
+  "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "total_in_original": 3992,
+  "identical_prefix_ticks": 3636,
+  "first_difference": {
+    "tick": 3636,
+    "seconds": 72.72654724121094,
+    "source": 9,
+    "phase_before": "lower",
+    "baseline_phase": "open",
+    "candidate_phase": "lower",
+    "max_abs_delta": {
+      "command": 0.0,
+      "kp": 0.0,
+      "kd": 0.0
+    }
+  }
+}

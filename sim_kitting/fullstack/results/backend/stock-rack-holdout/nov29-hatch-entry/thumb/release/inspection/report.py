@@ -68,6 +68,6 @@ body=['# Can the head camera confirm the hatch is seated?','',
       'To confirm delivery the head camera must read the requested serial against the surveyed rack. Three consecutive positions must be within 45 mm of the seat, within 20° of the intended angle and at least 130 mm from the gripper. Consecutive measured positions must differ by less than 6 mm.']
 if end['verified']:
     body+=['',f"The moving camera confirmed the part at {end['accepting_exposures'][0]['t']:.3f} s. In the three qualifying exposures, the measured position errors were "+', '.join(f"{v['position_error_mm']:.1f} mm" for v in end['three_accepted_poses'])+'.']
-body+=['', 'A component result begins with the hatch already resting in D09. The preceding full shipment dropped that hatch. These inspection continuations are excluded from shipment success rates.',
+body+=['', 'The custom inspection wrapper discarded the recorded head depth before the optical rack fit. The subsequent [matched test with actual head depth](routed/README.md) isolated and fixed that routing error.', '', 'A component result begins with the hatch already resting in D09. The preceding full shipment dropped that hatch. These inspection continuations are excluded from shipment success rates.',
        '', '[Recorded frames](recorded-visibility.json) · [Predeclared comparison](protocol.json) · [All physics and sensor checks](comparison.json)']
 (study/'README.md').write_text('\n'.join(body)+'\n')

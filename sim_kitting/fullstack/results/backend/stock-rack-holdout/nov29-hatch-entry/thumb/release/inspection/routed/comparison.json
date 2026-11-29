@@ -1,0 +1,218 @@
+{
+  "original_postsettle_head_frames": [
+    {
+      "t": 74.205734,
+      "ids": [
+        339
+      ],
+      "rack_fix": true,
+      "part_ids": [],
+      "part_fix": false,
+      "input_pose_error_mm": null,
+      "scored_target_pixel": [
+        600.5,
+        205.7
+      ],
+      "scored_hand_pixel": [
+        555.6,
+        169.6
+      ],
+      "scored_hand_distance_mm": 76.8
+    },
+    {
+      "t": 74.345657,
+      "ids": [
+        339
+      ],
+      "rack_fix": true,
+      "part_ids": [],
+      "part_fix": false,
+      "input_pose_error_mm": null,
+      "scored_target_pixel": [
+        617.6,
+        207.2
+      ],
+      "scored_hand_pixel": [
+        578.0,
+        178.5
+      ],
+      "scored_hand_distance_mm": 81.1
+    },
+    {
+      "t": 74.48558,
+      "ids": [],
+      "rack_fix": false,
+      "part_ids": [],
+      "part_fix": false,
+      "input_pose_error_mm": null,
+      "scored_target_pixel": [
+        601.4,
+        205.3
+      ],
+      "scored_hand_pixel": [
+        574.5,
+        198.0
+      ],
+      "scored_hand_distance_mm": 74.0
+    }
+  ],
+  "screened": 240,
+  "usable_static_views": 10,
+  "restored": {
+    "stationary": {
+      "end": "seated_hatch_verified",
+      "verified": true,
+      "source_state_sha256": "41485c5a45ce7532098b76a467b75ad61629eb5e5c8042bd657c06919e281a14",
+      "cutoff_s": 74.50556945800781,
+      "initial": {
+        "t": 74.506,
+        "phase": "lower",
+        "closure": 1.0,
+        "z_m": 0.892,
+        "to_seat_mm": 2.3,
+        "orientation_error_deg": 4.05,
+        "hand": [],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "target_cell09_dunnage0",
+          "target_cell09_shelf"
+        ]
+      },
+      "final": {
+        "t": 79.103,
+        "phase": "seated_hatch_verified",
+        "closure": 1.0,
+        "z_m": 0.892,
+        "to_seat_mm": 3.5,
+        "orientation_error_deg": 4.29,
+        "hand": [],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "target_cell09_shelf"
+        ]
+      },
+      "exposures": 33,
+      "valid_rack_fits": 22,
+      "valid_serial_and_rack": 13,
+      "within_pose_tolerance": 13,
+      "with_hand_clear": 12,
+      "accepting_exposures": [
+        {
+          "t": 79.103043,
+          "rack": true,
+          "serial_pose": true,
+          "position_error_mm": 11.522150852396367,
+          "orientation_error_deg": 5.892051892346732,
+          "hand_clearance_mm": 215.8801246697517,
+          "verified": true
+        }
+      ],
+      "final_physically_seated": true,
+      "end_dwell_s": 3.758,
+      "drop_s": null,
+      "hands_opened": false,
+      "fresh_replay": {
+        "branch": "stationary",
+        "passed": true,
+        "prefix_ticks": 3585,
+        "guard_ticks": 141,
+        "fresh_ticks": 230,
+        "max_motor_difference": 0.0,
+        "fresh_exposures": 33,
+        "exact_status": true,
+        "terminal": "seated_hatch_verified",
+        "new_bus_sha256": "dcb66ad136c36c5031bbf5212792af38978779e46eb46c0a8d07953eeac0c6e7"
+      },
+      "three_accepted_poses": [
+        {
+          "t": 78.823196,
+          "rack": true,
+          "serial_pose": true,
+          "position_error_mm": 15.695815733946205,
+          "orientation_error_deg": 7.096918966698159,
+          "hand_clearance_mm": 209.73927004827468,
+          "verified": false
+        },
+        {
+          "t": 78.96312,
+          "rack": true,
+          "serial_pose": true,
+          "position_error_mm": 13.699723177479727,
+          "orientation_error_deg": 5.981301101903878,
+          "hand_clearance_mm": 208.6004197894098,
+          "verified": false
+        },
+        {
+          "t": 79.103043,
+          "rack": true,
+          "serial_pose": true,
+          "position_error_mm": 11.522150852396367,
+          "orientation_error_deg": 5.892051892346732,
+          "hand_clearance_mm": 215.8801246697517,
+          "verified": true
+        }
+      ]
+    },
+    "look_and_withdraw": {
+      "end": "postsettle_inspection_unconfirmed",
+      "verified": false,
+      "source_state_sha256": "41485c5a45ce7532098b76a467b75ad61629eb5e5c8042bd657c06919e281a14",
+      "cutoff_s": 74.50556945800781,
+      "initial": {
+        "t": 74.506,
+        "phase": "lower",
+        "closure": 1.0,
+        "z_m": 0.892,
+        "to_seat_mm": 2.3,
+        "orientation_error_deg": 4.05,
+        "hand": [],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "target_cell09_dunnage0",
+          "target_cell09_shelf"
+        ]
+      },
+      "final": {
+        "t": 81.542,
+        "phase": "postsettle_inspection_unconfirmed",
+        "closure": 1.0,
+        "z_m": 0.892,
+        "to_seat_mm": 5.2,
+        "orientation_error_deg": 1.28,
+        "hand": [],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "target_cell09_dunnage1",
+          "target_cell09_shelf"
+        ]
+      },
+      "exposures": 50,
+      "valid_rack_fits": 11,
+      "valid_serial_and_rack": 0,
+      "within_pose_tolerance": 0,
+      "with_hand_clear": 0,
+      "accepting_exposures": [],
+      "final_physically_seated": true,
+      "end_dwell_s": 6.177,
+      "drop_s": null,
+      "hands_opened": false,
+      "fresh_replay": {
+        "branch": "look_and_withdraw",
+        "passed": true,
+        "prefix_ticks": 3585,
+        "guard_ticks": 141,
+        "fresh_ticks": 352,
+        "max_motor_difference": 0.0,
+        "fresh_exposures": 50,
+        "exact_status": true,
+        "terminal": "postsettle_inspection_unconfirmed",
+        "new_bus_sha256": "a6a40bbea19c4f4b62e634f9886dfdea1a67386e0dedd8ab7504a1fafa9b08bd"
+      },
+      "three_accepted_poses": null
+    }
+  }
+}

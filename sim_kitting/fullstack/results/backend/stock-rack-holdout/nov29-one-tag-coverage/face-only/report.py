@@ -100,6 +100,11 @@ def main():
         receipt = optical[r["run"]]
         if r["outcome"] == "head_localization_lost":
             text += ["", f"On seed {r['seed']}, the eight-sign robot stopped after losing its rack position. In the final three seconds, an independent reader detected a rack sign in {receipt['with_sign']} of {receipt['total']} original head images. [Final images and controller timing](terminal-optics.json)"]
+    shared=[(control,candidate) for control,candidate in zip(faces[13],faces[8]) if control["unaided"] and candidate["unaided"]]
+    if tally(13,"unaided") > tally(8,"unaided") and shared:
+        deltas = [a["successful_cycle_s"]-b["successful_cycle_s"] for a,b in shared]
+        if all(x>0 for x in deltas):
+            text += ["", "Keep the 13 signs for the next rack test. With eight signs, the G1 finished the two common successes " + " and ".join(f"{x:.2f} s" for x in deltas) + " sooner, but the sign reduction also interrupted a carry that succeeded with 13."]
     text += ["","Eight signs reduce the fixture hardware on this one route. These three starts do not establish the minimum markings for other cells or part families. The four face dots are applied features; the experiment did not test bare metal.",
              "", "All ten orders in the comparison have exact motor-command replays and eight verified full-duration recordings. The RTX 5090 ran MuJoCo Warp. The i9-14900K ran the policy. New training episodes were zero for every order.",
              "", "[Predeclared cases](protocol.json) · [Per-order results, measurements and film receipts](results.json)"]

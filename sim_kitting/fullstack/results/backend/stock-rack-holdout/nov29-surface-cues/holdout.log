@@ -142,3 +142,17 @@ Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'c
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 5.16 ms  (cached)
 {"run_id": "stock-surface-cues-bn-1337048517-head-rgb-s08", "profile": "head-rgb", "attempted": 1, "accepted": 1, "drops": 0, "stop": "released_part_seen_in_requested_pocket", "sim_seconds": 37.02}
 {"passed": true, "ticks": 1852, "checked_exposures": 278, "max_command_delta": 0.0, "terminal_phase": "finished", "seconds": 37.02043914794922, "robot_bus_sha256": "810e8f029f2dd34df28fb0a138e4fd55cf5300cf68ac8b61ae3300b72dd53106", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/847 frames per camera
+251/847 frames per camera
+501/847 frames per camera
+751/847 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 33.88, "frames_per_view": 847, "wall_seconds": 56.62, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-route-sparse-bk-1337048517-head-rgb-s08
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/926 frames per camera
+251/926 frames per camera
+501/926 frames per camera
+751/926 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 37.04, "frames_per_view": 926, "wall_seconds": 56.3, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-surface-cues-bn-1337048517-head-rgb-s08

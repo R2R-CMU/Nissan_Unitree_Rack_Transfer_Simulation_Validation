@@ -66,6 +66,6 @@ At the first release decision, the original and guarded branches had the hatch {
 
 The fresh branch replays reproduced every command from {a['fresh_replay']['fresh_ticks']} and {b['fresh_replay']['fresh_ticks']} motor packets and {a['fresh_replay']['fresh_exposures']} and {b['fresh_replay']['fresh_exposures']} head RGB-D exposures. The controller saw only the robot's sensors and the nominal rack and part geometry.
 
-[Complete shipment and its cameras](../README.md) · [Measured shelf contacts and camera visibility](receiver.json) · [Exact branch results](comparison.json) · [Test design](protocol.json)
+[Follow-up head-camera confirmation](inspection/routed/README.md) · [Complete shipment and its cameras](../README.md) · [Measured shelf contacts and camera visibility](receiver.json) · [Exact branch results](comparison.json) · [Test design](protocol.json)
 """
 (study/'README.md').write_text(body)

@@ -1,0 +1,17 @@
+{
+  "baseline": "stock-hatch-thumb-bn",
+  "candidate": "stock-hatch-seat-bo",
+  "seed": 3420235617,
+  "baseline_run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "run": "stock-hatch-seat-bo-3420235617-head-rgbd-shipment",
+  "allowed_fresh_shipments": 1,
+  "design": "One uninterrupted 15-part order, the same seed, rack dimensions, markers, SONIC and camera hardware as the same-seed thumb-only comparator. All parts persist. No checkpoints or resets in this shipment.",
+  "change": "Keep the independent thumb approach, closed-hand support test and subsequent stationary inspection of the seated hatch. Send the actual head RGB-D packet to that post-settle inspector only. After three qualifying observations, use ordinary shipment progression with the currently confirmed part. No change to the acceptance tolerances, physical geometry, rack tags or scorer.",
+  "preflight": "Check the immutable source fingerprint, counterfactual matched sensor tape, profile qualification and the amended controller in normal replay. The full-stack station API will preserve the whole fresh order, its unassisted outcomes and all eight complete videos.",
+  "metrics": "Complete/attempted/requested, drops, interventions, part cycle time, training counts, inference hardware. Independently inspect physical release and retention, sensor-only replay and end-frame coverage of every camera. This start was used in design.",
+  "control": "stock-hatch-thumb-bn",
+  "profile": "head-rgbd",
+  "seeds": [
+    3420235617
+  ]
+}

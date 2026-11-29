@@ -15,4 +15,4 @@ At the first release decision, the original and guarded branches had the hatch 1
 
 The fresh branch replays reproduced every command from 400 and 142 motor packets and 57 and 20 head RGB-D exposures. The controller saw only the robot's sensors and the nominal rack and part geometry.
 
-[Complete shipment and its cameras](../README.md) · [Measured shelf contacts and camera visibility](receiver.json) · [Exact branch results](comparison.json) · [Test design](protocol.json)
+[Follow-up head-camera confirmation](inspection/routed/README.md) · [Complete shipment and its cameras](../README.md) · [Measured shelf contacts and camera visibility](receiver.json) · [Exact branch results](comparison.json) · [Test design](protocol.json)

@@ -11,6 +11,8 @@ Both continuations restored the same robot and 15 free parts at 74.506 s. They r
 
 To confirm delivery the head camera must read the requested serial against the surveyed rack. Three consecutive positions must be within 45 mm of the seat, within 20° of the intended angle and at least 130 mm from the gripper. Consecutive measured positions must differ by less than 6 mm.
 
+The custom inspection wrapper discarded the recorded head depth before the optical rack fit. The subsequent [matched test with actual head depth](routed/README.md) isolated and fixed that routing error.
+
 A component result begins with the hatch already resting in D09. The preceding full shipment dropped that hatch. These inspection continuations are excluded from shipment success rates.
 
 [Recorded frames](recorded-visibility.json) · [Predeclared comparison](protocol.json) · [All physics and sensor checks](comparison.json)
