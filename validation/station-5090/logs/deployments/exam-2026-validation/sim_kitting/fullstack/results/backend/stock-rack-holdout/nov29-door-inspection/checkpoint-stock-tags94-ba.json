@@ -1,0 +1,384 @@
+{
+  "source": "stock-tags94-ba-2338871477-head-rgbd-s07",
+  "checkpoint_time_s": 24.818931579589844,
+  "source_trajectory_sha256": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+  "initial_sha256": "dd931792b184d1132f09f106b3928cf1c75866e5b03d9f4a67163259a2aca26a",
+  "matching_motor_ticks": 1242,
+  "max_prefix_delta": 0.0,
+  "scope": "24 s continuation or terminal decision; both branches restore without solver warm-start; excluded from cohort KPI",
+  "trace": [
+    {
+      "t": 24.839,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.28
+    },
+    {
+      "t": 24.859,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.27
+    },
+    {
+      "t": 24.879,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.24
+    },
+    {
+      "t": 24.899,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.24
+    },
+    {
+      "t": 24.919,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.27
+    },
+    {
+      "t": 24.939,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.3
+    },
+    {
+      "t": 24.959,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.32
+    },
+    {
+      "t": 24.979,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.34
+    },
+    {
+      "t": 24.999,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.35
+    },
+    {
+      "t": 25.019,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.36
+    },
+    {
+      "t": 25.039,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.37
+    },
+    {
+      "t": 25.059,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.39
+    },
+    {
+      "t": 25.079,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.4
+    },
+    {
+      "t": 25.099,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.42
+    },
+    {
+      "t": 25.119,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.43
+    },
+    {
+      "t": 25.139,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.44
+    },
+    {
+      "t": 25.159,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.45
+    },
+    {
+      "t": 25.179,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.46
+    },
+    {
+      "t": 25.199,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.47
+    },
+    {
+      "t": 25.219,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.51
+    },
+    {
+      "t": 25.239,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.259,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.279,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.57
+    },
+    {
+      "t": 25.299,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 25.319,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.58
+    },
+    {
+      "t": 25.339,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.59
+    },
+    {
+      "t": 25.359,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.64
+    },
+    {
+      "t": 25.379,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.68
+    },
+    {
+      "t": 25.399,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.71
+    },
+    {
+      "t": 25.419,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 25.439,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 25.459,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.73
+    },
+    {
+      "t": 25.479,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.74
+    },
+    {
+      "t": 25.499,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.76
+    },
+    {
+      "t": 25.519,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.77
+    },
+    {
+      "t": 25.539,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.78
+    },
+    {
+      "t": 25.559,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.79
+    },
+    {
+      "t": 25.579,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.8
+    },
+    {
+      "t": 25.599,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.81
+    },
+    {
+      "t": 25.619,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.83
+    },
+    {
+      "t": 25.639,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.88
+    },
+    {
+      "t": 25.659,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.87
+    },
+    {
+      "t": 25.679,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.85
+    },
+    {
+      "t": 25.699,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.85
+    },
+    {
+      "t": 25.719,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.86
+    },
+    {
+      "t": 25.739,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.88
+    },
+    {
+      "t": 25.759,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.9
+    },
+    {
+      "t": 25.779,
+      "phase": "carry",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.92
+    },
+    {
+      "t": 25.799,
+      "phase": "load_observation_missing",
+      "opposed": true,
+      "floor_touch": false,
+      "flange_to_palm_mm": 34.93
+    }
+  ],
+  "head_images": [
+    {
+      "t": 24.959,
+      "file": "checkpoint-stock-tags94-ba-head/24.959.jpg",
+      "raw_rgb_sha256": "32e61115803f816d7417c7f3365ec4f11df59bbf1542c0c8ec08f37209c14f1b"
+    },
+    {
+      "t": 25.399,
+      "file": "checkpoint-stock-tags94-ba-head/25.399.jpg",
+      "raw_rgb_sha256": "6ace7b8a5cea14f3d29f3db9e2731e185b923508518e5a0569dc4b289d94c608"
+    }
+  ],
+  "events": [
+    {
+      "t": 25.799,
+      "event": "load_observation_missing",
+      "observation_wait_s": 0.82,
+      "distinct_exposures": 14
+    }
+  ],
+  "terminal": "load_observation_missing",
+  "status": "operator_required",
+  "elapsed_s": 0.98,
+  "last": {
+    "t": 25.799,
+    "phase": "load_observation_missing",
+    "opposed": true,
+    "floor_touch": false,
+    "flange_to_palm_mm": 34.93
+  }
+}
