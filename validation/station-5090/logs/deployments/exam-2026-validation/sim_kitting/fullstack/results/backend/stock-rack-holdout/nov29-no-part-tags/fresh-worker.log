@@ -290,3 +290,30 @@ Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1
 Checked stock-noparttag-bb-589420883-head-rgbd-s08 released_part_seen_in_requested_pocket {'head_part': 26, 'head_coloured marks': 26}
 Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
 1/887 frames per camera
+251/887 frames per camera
+501/887 frames per camera
+751/887 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 35.48, "frames_per_view": 887, "wall_seconds": 60.81, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-tags94-ba-4219627971-head-rgbd-s08
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/987 frames per camera
+251/987 frames per camera
+501/987 frames per camera
+751/987 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 39.48, "frames_per_view": 987, "wall_seconds": 66.71, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-noparttag-bb-4219627971-head-rgbd-s08
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1003 frames per camera
+251/1003 frames per camera
+501/1003 frames per camera
+751/1003 frames per camera
+1001/1003 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 40.12, "frames_per_view": 1003, "wall_seconds": 67.39, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-noparttag-bb-589420883-head-rgbd-s08
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/986 frames per camera
+251/986 frames per camera
+501/986 frames per camera
+751/986 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 39.44, "frames_per_view": 986, "wall_seconds": 70.1, "terminal": "released_part_seen_in_requested_pocket"}
+Verified all eight terminal views stock-tags94-ba-589420883-head-rgbd-s08
