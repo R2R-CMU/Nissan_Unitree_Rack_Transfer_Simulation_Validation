@@ -2,12 +2,14 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**800 trials · 7,151 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**802 trials · 7,167 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-11-29 05:07:48 | [stock-face-nine-br-4196986951-head-rgb-shipment](browse/trials/stock-face-nine-br-4196986951-head-rgb-shipment-bd0306bac335b63a.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:05:34 | [stock-face-nine-br-3420235617-head-rgb-shipment](browse/trials/stock-face-nine-br-3420235617-head-rgb-shipment-759b4ec4810bf038.md) | 5090 | 8 | 8 |
 | 2026-11-29 05:01:03 | [stock-face-nine-br-1337048517-head-rgb-s08](browse/trials/stock-face-nine-br-1337048517-head-rgb-s08-bdda86c7d54304a7.md) | 5090 | 8 | 8 |
 | 2026-11-29 05:00:42 | [stock-surface-cues-bn-3964273196-head-rgb-s14](browse/trials/stock-surface-cues-bn-3964273196-head-rgb-s14-d52d96296a03fdaf.md) | 5090 | 8 | 8 |
 | 2026-11-29 05:00:39 | [stock-surface-cues-bn-2692072022-head-rgb-s11](browse/trials/stock-surface-cues-bn-2692072022-head-rgb-s11-5eeed1ef1b6da1f0.md) | 5090 | 8 | 8 |
@@ -18,11 +20,9 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-11-29 04:59:24 | [stock-face-nine-br-2071254244-head-rgb-s08](browse/trials/stock-face-nine-br-2071254244-head-rgb-s08-2167056ff6988684.md) | 5090 | 8 | 8 |
 | 2026-11-29 04:59:03 | [stock-surface-cues-bn-745151753-head-rgb-s05](browse/trials/stock-surface-cues-bn-745151753-head-rgb-s05-a3e7e10b223ea450.md) | 5090 | 8 | 8 |
 | 2026-11-29 04:58:53 | [stock-route-sparse-bk-745151753-head-rgb-s05](browse/trials/stock-route-sparse-bk-745151753-head-rgb-s05-42851b59f0597a30.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:58:30 | [stock-route-sparse-bk-2826597556-head-rgb-s10](browse/trials/stock-route-sparse-bk-2826597556-head-rgb-s10-d4e944491855942a.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:58:12 | [stock-surface-cues-bn-3039155846-head-rgb-s02](browse/trials/stock-surface-cues-bn-3039155846-head-rgb-s02-4c471fb3caeb180d.md) | 5090 | 8 | 8 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 800 | 7,151 |
+| [2026-11](browse/months/2026-11.md) | 802 | 7,167 |
