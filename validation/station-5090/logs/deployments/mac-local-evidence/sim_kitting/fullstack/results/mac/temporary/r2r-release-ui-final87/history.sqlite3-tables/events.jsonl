@@ -1,0 +1,160 @@
+{"id": 1, "timestamp": "2026-11-28T05:30:47.479+00:00", "run_id": null, "kind": "system", "message": "Simulation console opened."}
+{"id": 2, "timestamp": "2026-11-28T05:30:54.096+00:00", "run_id": null, "kind": "operator", "message": "Selected the video-derived grip."}
+{"id": 3, "timestamp": "2026-11-28T05:30:54.257+00:00", "run_id": null, "kind": "operator", "message": "Selected the commissioned grip."}
+{"id": 4, "timestamp": "2026-11-28T05:30:54.480+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "operator", "message": "Started Air duct, source slot 1 to fixture slot 1."}
+{"id": 5, "timestamp": "2026-11-28T05:30:54.480+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "phase", "message": "Navigate source."}
+{"id": 6, "timestamp": "2026-11-28T05:30:54.602+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "operator", "message": "Operator pressed PAUSE."}
+{"id": 7, "timestamp": "2026-11-28T05:30:55.059+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "operator", "message": "Operator pressed RESUME."}
+{"id": 8, "timestamp": "2026-11-28T05:30:55.145+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "operator", "message": "Operator pressed STOP."}
+{"id": 9, "timestamp": "2026-11-28T05:30:55.146+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "event", "message": "Motion stop"}
+{"id": 10, "timestamp": "2026-11-28T05:30:55.146+00:00", "run_id": "070d8150593649c1b5669ffd8e44aec5", "kind": "attention", "message": "Air duct: stopped."}
+{"id": 11, "timestamp": "2026-11-28T05:30:55.235+00:00", "run_id": null, "kind": "operator", "message": "Reset the simulated workcell to the selected trial's initial conditions."}
+{"id": 12, "timestamp": "2026-11-28T05:30:55.343+00:00", "run_id": "d31e6fedd6814faea081635de4cd5efb", "kind": "operator", "message": "Started Air duct, source slot 1 to fixture slot 1."}
+{"id": 13, "timestamp": "2026-11-28T05:30:55.343+00:00", "run_id": "d31e6fedd6814faea081635de4cd5efb", "kind": "phase", "message": "Navigate source."}
+{"id": 14, "timestamp": "2026-11-28T05:30:55.419+00:00", "run_id": "d31e6fedd6814faea081635de4cd5efb", "kind": "stop", "message": "Emergency stop latched."}
+{"id": 15, "timestamp": "2026-11-28T05:30:55.420+00:00", "run_id": "d31e6fedd6814faea081635de4cd5efb", "kind": "event", "message": "Motion stop"}
+{"id": 16, "timestamp": "2026-11-28T05:30:55.420+00:00", "run_id": "d31e6fedd6814faea081635de4cd5efb", "kind": "attention", "message": "Air duct: estopped."}
+{"id": 17, "timestamp": "2026-11-28T05:30:55.505+00:00", "run_id": null, "kind": "operator", "message": "Emergency stop released. Start a fresh trial to move."}
+{"id": 18, "timestamp": "2026-11-28T05:30:55.589+00:00", "run_id": null, "kind": "operator", "message": "Reset the simulated workcell to the selected trial's initial conditions."}
+{"id": 19, "timestamp": "2026-11-28T05:30:55.782+00:00", "run_id": null, "kind": "order", "message": "Imported 3 moves from a job file."}
+{"id": 20, "timestamp": "2026-11-28T05:30:58.443+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "operator", "message": "Started Air duct, source slot 2 to fixture slot 3."}
+{"id": 21, "timestamp": "2026-11-28T05:30:58.443+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Navigate source."}
+{"id": 22, "timestamp": "2026-11-28T05:30:58.878+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Source observed"}
+{"id": 23, "timestamp": "2026-11-28T05:30:58.878+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Grasp attempt"}
+{"id": 24, "timestamp": "2026-11-28T05:30:58.878+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Approach."}
+{"id": 25, "timestamp": "2026-11-28T05:30:59.041+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Enter source."}
+{"id": 26, "timestamp": "2026-11-28T05:30:59.324+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Reach."}
+{"id": 27, "timestamp": "2026-11-28T05:30:59.407+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Close hand."}
+{"id": 28, "timestamp": "2026-11-28T05:30:59.530+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Grasp verified"}
+{"id": 29, "timestamp": "2026-11-28T05:30:59.530+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Unseat."}
+{"id": 30, "timestamp": "2026-11-28T05:30:59.607+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Retract source."}
+{"id": 31, "timestamp": "2026-11-28T05:30:59.903+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Lift clear."}
+{"id": 32, "timestamp": "2026-11-28T05:31:00.023+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Carry."}
+{"id": 33, "timestamp": "2026-11-28T05:31:00.934+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "In hand observed"}
+{"id": 34, "timestamp": "2026-11-28T05:31:00.935+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Preplace."}
+{"id": 35, "timestamp": "2026-11-28T05:31:01.098+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Insert target."}
+{"id": 36, "timestamp": "2026-11-28T05:31:01.392+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Place."}
+{"id": 37, "timestamp": "2026-11-28T05:31:01.475+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Release"}
+{"id": 38, "timestamp": "2026-11-28T05:31:01.475+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Release."}
+{"id": 39, "timestamp": "2026-11-28T05:31:01.605+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Clear grasp boss."}
+{"id": 40, "timestamp": "2026-11-28T05:31:01.679+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Retract target."}
+{"id": 41, "timestamp": "2026-11-28T05:31:01.976+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Clear fixture."}
+{"id": 42, "timestamp": "2026-11-28T05:31:02.093+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Verify placement."}
+{"id": 43, "timestamp": "2026-11-28T05:31:02.178+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Placement verified"}
+{"id": 44, "timestamp": "2026-11-28T05:31:02.179+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Return home."}
+{"id": 45, "timestamp": "2026-11-28T05:31:03.007+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "event", "message": "Completed"}
+{"id": 46, "timestamp": "2026-11-28T05:31:03.007+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "phase", "message": "Completed."}
+{"id": 47, "timestamp": "2026-11-28T05:31:03.007+00:00", "run_id": "c27c373eca994518a47697b3a920e93a", "kind": "placed", "message": "Air duct: completed."}
+{"id": 48, "timestamp": "2026-11-28T05:31:04.117+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "operator", "message": "Started A-pillar trim, source slot 1 to fixture slot 2."}
+{"id": 49, "timestamp": "2026-11-28T05:31:04.117+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Navigate source."}
+{"id": 50, "timestamp": "2026-11-28T05:31:04.495+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Source observed"}
+{"id": 51, "timestamp": "2026-11-28T05:31:04.495+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Grasp attempt"}
+{"id": 52, "timestamp": "2026-11-28T05:31:04.495+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Approach."}
+{"id": 53, "timestamp": "2026-11-28T05:31:04.665+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Enter source."}
+{"id": 54, "timestamp": "2026-11-28T05:31:04.939+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Reach."}
+{"id": 55, "timestamp": "2026-11-28T05:31:05.025+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Close hand."}
+{"id": 56, "timestamp": "2026-11-28T05:31:05.154+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Grasp verified"}
+{"id": 57, "timestamp": "2026-11-28T05:31:05.154+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Unseat."}
+{"id": 58, "timestamp": "2026-11-28T05:31:05.237+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Retract source."}
+{"id": 59, "timestamp": "2026-11-28T05:31:05.529+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Lift clear."}
+{"id": 60, "timestamp": "2026-11-28T05:31:05.656+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Carry."}
+{"id": 61, "timestamp": "2026-11-28T05:31:06.548+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "In hand observed"}
+{"id": 62, "timestamp": "2026-11-28T05:31:06.549+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Preplace."}
+{"id": 63, "timestamp": "2026-11-28T05:31:06.711+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Insert target."}
+{"id": 64, "timestamp": "2026-11-28T05:31:07.001+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Place."}
+{"id": 65, "timestamp": "2026-11-28T05:31:07.123+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Release"}
+{"id": 66, "timestamp": "2026-11-28T05:31:07.123+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Release."}
+{"id": 67, "timestamp": "2026-11-28T05:31:07.253+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Clear grasp boss."}
+{"id": 68, "timestamp": "2026-11-28T05:31:07.329+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Retract target."}
+{"id": 69, "timestamp": "2026-11-28T05:31:07.615+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Clear fixture."}
+{"id": 70, "timestamp": "2026-11-28T05:31:07.741+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Verify placement."}
+{"id": 71, "timestamp": "2026-11-28T05:31:07.828+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Placement verified"}
+{"id": 72, "timestamp": "2026-11-28T05:31:07.828+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Return home."}
+{"id": 73, "timestamp": "2026-11-28T05:31:08.616+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "event", "message": "Completed"}
+{"id": 74, "timestamp": "2026-11-28T05:31:08.617+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "phase", "message": "Completed."}
+{"id": 75, "timestamp": "2026-11-28T05:31:08.617+00:00", "run_id": "3ee160f49a52468f86b468c3c4504b53", "kind": "placed", "message": "A-pillar trim: completed."}
+{"id": 76, "timestamp": "2026-11-28T05:31:09.726+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "operator", "message": "Started Sill trim, source slot 3 to fixture slot 1."}
+{"id": 77, "timestamp": "2026-11-28T05:31:09.726+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Navigate source."}
+{"id": 78, "timestamp": "2026-11-28T05:31:10.106+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Source observed"}
+{"id": 79, "timestamp": "2026-11-28T05:31:10.106+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Grasp attempt"}
+{"id": 80, "timestamp": "2026-11-28T05:31:10.106+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Approach."}
+{"id": 81, "timestamp": "2026-11-28T05:31:10.263+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Enter source."}
+{"id": 82, "timestamp": "2026-11-28T05:31:10.543+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Reach."}
+{"id": 83, "timestamp": "2026-11-28T05:31:10.622+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Close hand."}
+{"id": 84, "timestamp": "2026-11-28T05:31:10.750+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Grasp verified"}
+{"id": 85, "timestamp": "2026-11-28T05:31:10.751+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Unseat."}
+{"id": 86, "timestamp": "2026-11-28T05:31:10.837+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Retract source."}
+{"id": 87, "timestamp": "2026-11-28T05:31:11.129+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Lift clear."}
+{"id": 88, "timestamp": "2026-11-28T05:31:11.256+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Carry."}
+{"id": 89, "timestamp": "2026-11-28T05:31:12.175+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "In hand observed"}
+{"id": 90, "timestamp": "2026-11-28T05:31:12.175+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Preplace."}
+{"id": 91, "timestamp": "2026-11-28T05:31:12.335+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Insert target."}
+{"id": 92, "timestamp": "2026-11-28T05:31:12.626+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Place."}
+{"id": 93, "timestamp": "2026-11-28T05:31:12.711+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Release"}
+{"id": 94, "timestamp": "2026-11-28T05:31:12.711+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Release."}
+{"id": 95, "timestamp": "2026-11-28T05:31:12.833+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Clear grasp boss."}
+{"id": 96, "timestamp": "2026-11-28T05:31:12.949+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Retract target."}
+{"id": 97, "timestamp": "2026-11-28T05:31:13.204+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Clear fixture."}
+{"id": 98, "timestamp": "2026-11-28T05:31:13.331+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Verify placement."}
+{"id": 99, "timestamp": "2026-11-28T05:31:13.415+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Placement verified"}
+{"id": 100, "timestamp": "2026-11-28T05:31:13.416+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Return home."}
+{"id": 101, "timestamp": "2026-11-28T05:31:14.224+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "event", "message": "Completed"}
+{"id": 102, "timestamp": "2026-11-28T05:31:14.225+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "phase", "message": "Completed."}
+{"id": 103, "timestamp": "2026-11-28T05:31:14.225+00:00", "run_id": "6c062fce9f564943bc25c749a4b0da4a", "kind": "placed", "message": "Sill trim: completed."}
+{"id": 104, "timestamp": "2026-11-28T05:31:14.548+00:00", "run_id": null, "kind": "order", "message": "Cleared the order."}
+{"id": 105, "timestamp": "2026-11-28T05:31:14.639+00:00", "run_id": null, "kind": "order", "message": "Queued Air duct."}
+{"id": 106, "timestamp": "2026-11-28T05:31:14.843+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "operator", "message": "Started Air duct, source slot 2 to fixture slot 2."}
+{"id": 107, "timestamp": "2026-11-28T05:31:14.843+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Navigate source."}
+{"id": 108, "timestamp": "2026-11-28T05:31:15.267+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Source observed"}
+{"id": 109, "timestamp": "2026-11-28T05:31:15.267+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Grasp attempt"}
+{"id": 110, "timestamp": "2026-11-28T05:31:15.267+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Fault injected: persistent miss"}
+{"id": 111, "timestamp": "2026-11-28T05:31:15.267+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Approach."}
+{"id": 112, "timestamp": "2026-11-28T05:31:15.435+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Enter source."}
+{"id": 113, "timestamp": "2026-11-28T05:31:15.691+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Reach."}
+{"id": 114, "timestamp": "2026-11-28T05:31:15.820+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Close hand."}
+{"id": 115, "timestamp": "2026-11-28T05:31:15.902+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Fault detected: grasp not secure"}
+{"id": 116, "timestamp": "2026-11-28T05:31:15.903+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Retry started: grasp not secure"}
+{"id": 117, "timestamp": "2026-11-28T05:31:15.903+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Withdraw miss."}
+{"id": 118, "timestamp": "2026-11-28T05:31:16.197+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Reobserve."}
+{"id": 119, "timestamp": "2026-11-28T05:31:16.324+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Source observed"}
+{"id": 120, "timestamp": "2026-11-28T05:31:16.324+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Grasp attempt"}
+{"id": 121, "timestamp": "2026-11-28T05:31:16.324+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Fault injected: persistent miss"}
+{"id": 122, "timestamp": "2026-11-28T05:31:16.324+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Approach."}
+{"id": 123, "timestamp": "2026-11-28T05:31:16.491+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Enter source."}
+{"id": 124, "timestamp": "2026-11-28T05:31:16.772+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Reach."}
+{"id": 125, "timestamp": "2026-11-28T05:31:16.849+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "phase", "message": "Close hand."}
+{"id": 126, "timestamp": "2026-11-28T05:31:16.972+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Fault detected: grasp not secure"}
+{"id": 127, "timestamp": "2026-11-28T05:31:16.973+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "event", "message": "Operator requested: grasp retry limit"}
+{"id": 128, "timestamp": "2026-11-28T05:31:16.973+00:00", "run_id": "3a5011acc2464047ae0291813cfb84f8", "kind": "attention", "message": "Air duct: needs operator."}
+{"id": 129, "timestamp": "2026-11-28T05:31:17.230+00:00", "run_id": null, "kind": "operator", "message": "Reset the simulated workcell to the selected trial's initial conditions."}
+{"id": 130, "timestamp": "2026-11-28T05:31:17.359+00:00", "run_id": null, "kind": "order", "message": "Cleared the order."}
+{"id": 131, "timestamp": "2026-11-28T05:31:17.446+00:00", "run_id": null, "kind": "catalog", "message": "Registered simulated part: Spacer block."}
+{"id": 132, "timestamp": "2026-11-28T05:31:17.920+00:00", "run_id": null, "kind": "order", "message": "Queued Spacer block."}
+{"id": 133, "timestamp": "2026-11-28T05:31:18.079+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "operator", "message": "Started Spacer block, source slot 1 to fixture slot 1."}
+{"id": 134, "timestamp": "2026-11-28T05:31:18.079+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Navigate source."}
+{"id": 135, "timestamp": "2026-11-28T05:31:18.507+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Source observed"}
+{"id": 136, "timestamp": "2026-11-28T05:31:18.507+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Grasp attempt"}
+{"id": 137, "timestamp": "2026-11-28T05:31:18.507+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Approach."}
+{"id": 138, "timestamp": "2026-11-28T05:31:18.668+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Enter source."}
+{"id": 139, "timestamp": "2026-11-28T05:31:18.958+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Reach."}
+{"id": 140, "timestamp": "2026-11-28T05:31:19.044+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Close hand."}
+{"id": 141, "timestamp": "2026-11-28T05:31:19.164+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Grasp verified"}
+{"id": 142, "timestamp": "2026-11-28T05:31:19.165+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Unseat."}
+{"id": 143, "timestamp": "2026-11-28T05:31:19.249+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Retract source."}
+{"id": 144, "timestamp": "2026-11-28T05:31:19.503+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Lift clear."}
+{"id": 145, "timestamp": "2026-11-28T05:31:19.666+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Carry."}
+{"id": 146, "timestamp": "2026-11-28T05:31:20.546+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "In hand observed"}
+{"id": 147, "timestamp": "2026-11-28T05:31:20.546+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Preplace."}
+{"id": 148, "timestamp": "2026-11-28T05:31:20.711+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Insert target."}
+{"id": 149, "timestamp": "2026-11-28T05:31:21.003+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Place."}
+{"id": 150, "timestamp": "2026-11-28T05:31:21.087+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Release"}
+{"id": 151, "timestamp": "2026-11-28T05:31:21.087+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Release."}
+{"id": 152, "timestamp": "2026-11-28T05:31:21.245+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Clear grasp boss."}
+{"id": 153, "timestamp": "2026-11-28T05:31:21.321+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Retract target."}
+{"id": 154, "timestamp": "2026-11-28T05:31:21.610+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Clear fixture."}
+{"id": 155, "timestamp": "2026-11-28T05:31:21.732+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Verify placement."}
+{"id": 156, "timestamp": "2026-11-28T05:31:21.816+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Placement verified"}
+{"id": 157, "timestamp": "2026-11-28T05:31:21.816+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Return home."}
+{"id": 158, "timestamp": "2026-11-28T05:31:22.627+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "event", "message": "Completed"}
+{"id": 159, "timestamp": "2026-11-28T05:31:22.627+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "phase", "message": "Completed."}
+{"id": 160, "timestamp": "2026-11-28T05:31:22.628+00:00", "run_id": "b2d86959702e49718a7d91d4a4efb30a", "kind": "placed", "message": "Spacer block: completed."}

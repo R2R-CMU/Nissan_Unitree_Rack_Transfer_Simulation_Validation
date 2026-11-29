@@ -1,0 +1,36 @@
+{"id": 1, "timestamp": "2026-11-28T05:14:30.752+00:00", "run_id": null, "kind": "system", "message": "Simulation console opened."}
+{"id": 2, "timestamp": "2026-11-28T05:14:46.267+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "operator", "message": "Started Air duct, source slot 1 to fixture slot 1."}
+{"id": 3, "timestamp": "2026-11-28T05:14:46.267+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "phase", "message": "Navigate source."}
+{"id": 4, "timestamp": "2026-11-28T05:14:46.344+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "operator", "message": "Operator pressed PAUSE."}
+{"id": 5, "timestamp": "2026-11-28T05:14:46.809+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "operator", "message": "Operator pressed RESUME."}
+{"id": 6, "timestamp": "2026-11-28T05:14:46.889+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "operator", "message": "Operator pressed STOP."}
+{"id": 7, "timestamp": "2026-11-28T05:14:46.890+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "event", "message": "Motion stop"}
+{"id": 8, "timestamp": "2026-11-28T05:14:46.890+00:00", "run_id": "c0f2211dca194689967c913d3a35479a", "kind": "attention", "message": "Air duct: stopped."}
+{"id": 9, "timestamp": "2026-11-28T05:14:46.973+00:00", "run_id": null, "kind": "operator", "message": "Reset the simulated workcell to the selected trial's initial conditions."}
+{"id": 10, "timestamp": "2026-11-28T05:14:47.090+00:00", "run_id": "12c16a80280d48498573f721e554db4c", "kind": "operator", "message": "Started Air duct, source slot 1 to fixture slot 1."}
+{"id": 11, "timestamp": "2026-11-28T05:14:47.091+00:00", "run_id": "12c16a80280d48498573f721e554db4c", "kind": "phase", "message": "Navigate source."}
+{"id": 12, "timestamp": "2026-11-28T05:14:47.168+00:00", "run_id": "12c16a80280d48498573f721e554db4c", "kind": "stop", "message": "Emergency stop latched."}
+{"id": 13, "timestamp": "2026-11-28T05:14:47.168+00:00", "run_id": "12c16a80280d48498573f721e554db4c", "kind": "event", "message": "Motion stop"}
+{"id": 14, "timestamp": "2026-11-28T05:14:47.168+00:00", "run_id": "12c16a80280d48498573f721e554db4c", "kind": "attention", "message": "Air duct: estopped."}
+{"id": 15, "timestamp": "2026-11-28T05:14:47.248+00:00", "run_id": null, "kind": "operator", "message": "Emergency stop released. Start a fresh trial to move."}
+{"id": 16, "timestamp": "2026-11-28T05:14:47.332+00:00", "run_id": null, "kind": "operator", "message": "Reset the simulated workcell to the selected trial's initial conditions."}
+{"id": 17, "timestamp": "2026-11-28T05:14:47.521+00:00", "run_id": null, "kind": "order", "message": "Imported 3 moves from a job file."}
+{"id": 18, "timestamp": "2026-11-28T05:14:50.832+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "operator", "message": "Started Air duct, source slot 2 to fixture slot 3."}
+{"id": 19, "timestamp": "2026-11-28T05:14:50.833+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Navigate source."}
+{"id": 20, "timestamp": "2026-11-28T05:14:51.646+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Source observed"}
+{"id": 21, "timestamp": "2026-11-28T05:14:51.647+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Grasp attempt"}
+{"id": 22, "timestamp": "2026-11-28T05:14:51.647+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Approach."}
+{"id": 23, "timestamp": "2026-11-28T05:14:51.958+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Reach."}
+{"id": 24, "timestamp": "2026-11-28T05:14:52.535+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Close hand."}
+{"id": 25, "timestamp": "2026-11-28T05:14:52.769+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Fault detected: grasp not secure"}
+{"id": 26, "timestamp": "2026-11-28T05:14:52.770+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Retry started: grasp not secure"}
+{"id": 27, "timestamp": "2026-11-28T05:14:52.770+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Withdraw miss."}
+{"id": 28, "timestamp": "2026-11-28T05:14:53.353+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Reobserve."}
+{"id": 29, "timestamp": "2026-11-28T05:14:53.588+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Source observed"}
+{"id": 30, "timestamp": "2026-11-28T05:14:53.589+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Grasp attempt"}
+{"id": 31, "timestamp": "2026-11-28T05:14:53.589+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Approach."}
+{"id": 32, "timestamp": "2026-11-28T05:14:53.894+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Reach."}
+{"id": 33, "timestamp": "2026-11-28T05:14:54.470+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "phase", "message": "Close hand."}
+{"id": 34, "timestamp": "2026-11-28T05:14:54.702+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Fault detected: grasp not secure"}
+{"id": 35, "timestamp": "2026-11-28T05:14:54.702+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "event", "message": "Operator requested: grasp retry limit"}
+{"id": 36, "timestamp": "2026-11-28T05:14:54.703+00:00", "run_id": "2b70ee693df44fa689d00e4f24f0e18c", "kind": "attention", "message": "Air duct: needs operator."}
