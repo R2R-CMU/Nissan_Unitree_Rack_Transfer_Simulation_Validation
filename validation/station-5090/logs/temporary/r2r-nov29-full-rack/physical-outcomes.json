@@ -163,5 +163,107 @@
       "unsupported_descent_m": 0.0071
     },
     "trace_sha256": "2c896ae71848a2769328494ddc0bb7a49b868a78b46c225de1e79d6a7cc2cdd9"
+  },
+  "stock-pilot-am-3964273196-head-rgbd-s14": {
+    "drop": false,
+    "timing": null,
+    "end_of_order": {
+      "accepted": true,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "rest_speed_m_s": 0.0,
+      "position_error_mm": 18.69,
+      "angular_error_deg": 8.06,
+      "robot_requested_help": false,
+      "unsupported_descent_m": 0.0
+    },
+    "trace_sha256": "e88b347b8df09231b797cf7957db6e6758cbb64e7f235291a9c507131d883c7b"
+  },
+  "stock-pilot-am-748496053-head-rgbd-s15": {
+    "drop": true,
+    "timing": {
+      "time_s": 14.38,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "end_of_order": {
+      "accepted": false,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "rest_speed_m_s": 0.0,
+      "position_error_mm": 1803.47,
+      "angular_error_deg": 101.31,
+      "robot_requested_help": true,
+      "unsupported_descent_m": 0.3809
+    },
+    "trace_sha256": "d496b84445c68a9f9fad7d234dc4051805315e99a76c536004394c5403666e5b"
+  },
+  "stock-pilot-am-351510092-head-rgbd-s01": {
+    "drop": true,
+    "timing": {
+      "time_s": 14.54,
+      "phase": "extract",
+      "first_free_phase": "extract",
+      "right_hand_had_contact": true,
+      "criterion": "30 mm unsupported descent"
+    },
+    "end_of_order": {
+      "accepted": false,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "rest_speed_m_s": 0.0,
+      "position_error_mm": 6248.53,
+      "angular_error_deg": 178.28,
+      "robot_requested_help": true,
+      "unsupported_descent_m": 2.0338
+    },
+    "trace_sha256": "940a1b1082d1e5637f5d76431558431aa431e316b8056e69b6b891c9660b74f2"
+  },
+  "stock-pilot-am-4086911384-head-rgbd-s13": {
+    "drop": false,
+    "timing": null,
+    "end_of_order": {
+      "accepted": false,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "rest_speed_m_s": 0.42263,
+      "position_error_mm": 2163.7,
+      "angular_error_deg": 122.04,
+      "robot_requested_help": true,
+      "unsupported_descent_m": 0.0036
+    },
+    "trace_sha256": "75d30f60341dda18f1d27cffbf8294047c525cb5253f46d2f999a74728629815"
+  },
+  "stock-pilot-am-4195496235-head-rgbd-s03": {
+    "drop": false,
+    "timing": null,
+    "end_of_order": {
+      "accepted": false,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "rest_speed_m_s": 0.03822,
+      "position_error_mm": 376.97,
+      "angular_error_deg": 15.68,
+      "robot_requested_help": true,
+      "unsupported_descent_m": 0.0005
+    },
+    "trace_sha256": "1893f0843cfeb69af0e963c5a1b620e2d9033744ae722884eac6e3f2317da248"
+  },
+  "stock-pilot-am-3039155846-head-rgbd-s02": {
+    "drop": false,
+    "timing": null,
+    "end_of_order": {
+      "accepted": false,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "rest_speed_m_s": 1.57375,
+      "position_error_mm": 7236.62,
+      "angular_error_deg": 25.01,
+      "robot_requested_help": true,
+      "unsupported_descent_m": 0.001
+    },
+    "trace_sha256": "008868ef840eb363d8b81796cbd1a565e1c688c0e92fde7c4838c6592cdf84c9"
   }
 }

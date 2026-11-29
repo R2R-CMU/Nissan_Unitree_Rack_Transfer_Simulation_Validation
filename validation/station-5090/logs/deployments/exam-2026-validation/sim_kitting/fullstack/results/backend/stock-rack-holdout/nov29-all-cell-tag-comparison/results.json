@@ -1,0 +1,420 @@
+{
+  "seed_block": 911290101,
+  "planned": 15,
+  "complete": false,
+  "pairs": [
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 2081721030,
+      "part": "lh_upper_b_pillar",
+      "baseline": {
+        "run": "stock-pilot-am-2081721030-head-rgbd-s08",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "placed",
+        "seconds": 37.881,
+        "cycle_s": 37.881,
+        "replay_ticks": 1895,
+        "head_exposures": 286,
+        "camera_views": 8,
+        "recording": "http://100.122.29.80:8770/history?run=stock-pilot-am-2081721030-head-rgbd-s08&camera=grip",
+        "replay_max_command_delta": 0.0,
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.555,
+            "p95": 9.4,
+            "samples": 1895
+          }
+        },
+        "physical_result": {
+          "source": 8,
+          "destination": 8,
+          "family": "lh_upper_b_pillar",
+          "attempted": true,
+          "accepted": true,
+          "drop": false,
+          "operator_intervention": false,
+          "cycle_seconds": 37.881,
+          "stop": "placed",
+          "initial_pose": {
+            "offset_xy_m": [
+              -0.004483869441101978,
+              0.006661024811477317
+            ],
+            "yaw_deg": 8.342144085732631,
+            "xyz_m": [
+              0.355516130558898,
+              0.006661024811477317,
+              0.921
+            ]
+          },
+          "position_error_mm": 11.93,
+          "angular_error_deg": 5.27,
+          "rest_speed_m_s": 0.0,
+          "in_assigned_pocket": true,
+          "physically_released": true,
+          "robot_requested_help": false,
+          "lift_m": 0.1123,
+          "unsupported_descent_m": 0.0077
+        }
+      },
+      "reduced": {
+        "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "placed",
+        "seconds": 37.761,
+        "cycle_s": 37.761,
+        "replay_ticks": 1889,
+        "head_exposures": 284,
+        "camera_views": 8,
+        "recording": "http://100.122.29.80:8770/history?run=stock-tags94-ba-2081721030-head-rgbd-s08&camera=grip",
+        "replay_max_command_delta": 0.0,
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.508,
+            "p95": 9.084,
+            "samples": 1889
+          }
+        },
+        "physical_result": {
+          "source": 8,
+          "destination": 8,
+          "family": "lh_upper_b_pillar",
+          "attempted": true,
+          "accepted": true,
+          "drop": false,
+          "operator_intervention": false,
+          "cycle_seconds": 37.761,
+          "stop": "placed",
+          "initial_pose": {
+            "offset_xy_m": [
+              -0.004483869441101978,
+              0.006661024811477317
+            ],
+            "yaw_deg": 8.342144085732631,
+            "xyz_m": [
+              0.355516130558898,
+              0.006661024811477317,
+              0.921
+            ]
+          },
+          "position_error_mm": 8.9,
+          "angular_error_deg": 3.1,
+          "rest_speed_m_s": 0.0,
+          "in_assigned_pocket": true,
+          "physically_released": true,
+          "robot_requested_help": false,
+          "lift_m": 0.1028,
+          "unsupported_descent_m": 0.0
+        }
+      },
+      "physical_model_sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc",
+      "initial_pose_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+      "prior_reduced": true
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196,
+      "part": "lh_upper_b_pillar",
+      "baseline": {
+        "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+        "success": true,
+        "drop": false,
+        "help": false,
+        "stop": "placed",
+        "seconds": 35.58,
+        "cycle_s": 35.58,
+        "replay_ticks": 1780,
+        "head_exposures": 266,
+        "camera_views": 8,
+        "recording": "http://100.122.29.80:8770/history?run=stock-pilot-am-3964273196-head-rgbd-s14&camera=grip",
+        "replay_max_command_delta": 0.0,
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.553,
+            "p95": 10.714,
+            "samples": 1780
+          }
+        },
+        "physical_result": {
+          "source": 14,
+          "destination": 14,
+          "family": "lh_upper_b_pillar",
+          "attempted": true,
+          "accepted": true,
+          "drop": false,
+          "operator_intervention": false,
+          "cycle_seconds": 35.58,
+          "stop": "placed",
+          "initial_pose": {
+            "offset_xy_m": [
+              0.006689212725618484,
+              0.003973472334411338
+            ],
+            "yaw_deg": 10.235122706085114,
+            "xyz_m": [
+              0.3666892127256185,
+              0.3139734723344113,
+              0.727
+            ]
+          },
+          "position_error_mm": 18.69,
+          "angular_error_deg": 8.06,
+          "rest_speed_m_s": 0.0,
+          "in_assigned_pocket": true,
+          "physically_released": true,
+          "robot_requested_help": false,
+          "lift_m": 0.2635,
+          "unsupported_descent_m": 0.0
+        }
+      },
+      "reduced": {
+        "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+        "success": false,
+        "drop": false,
+        "help": true,
+        "stop": "no_pinch",
+        "seconds": 26.339,
+        "cycle_s": null,
+        "replay_ticks": 1318,
+        "head_exposures": 195,
+        "camera_views": 8,
+        "recording": "http://100.122.29.80:8770/history?run=stock-tags94-ba-3964273196-head-rgbd-s14&camera=grip",
+        "replay_max_command_delta": 0.0,
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 3.816,
+            "p95": 11.892,
+            "samples": 1318
+          }
+        },
+        "physical_result": {
+          "source": 14,
+          "destination": 14,
+          "family": "lh_upper_b_pillar",
+          "attempted": true,
+          "accepted": false,
+          "drop": false,
+          "operator_intervention": true,
+          "cycle_seconds": 26.339,
+          "stop": "no_pinch",
+          "initial_pose": {
+            "offset_xy_m": [
+              0.006689212725618484,
+              0.003973472334411338
+            ],
+            "yaw_deg": 10.235122706085114,
+            "xyz_m": [
+              0.3666892127256185,
+              0.3139734723344113,
+              0.727
+            ]
+          },
+          "position_error_mm": 1882.97,
+          "angular_error_deg": 52.5,
+          "rest_speed_m_s": 0.0,
+          "in_assigned_pocket": false,
+          "physically_released": true,
+          "robot_requested_help": true,
+          "lift_m": 0.0121,
+          "unsupported_descent_m": 0.0038
+        }
+      },
+      "physical_model_sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc",
+      "initial_pose_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+      "prior_reduced": true
+    }
+  ],
+  "groups": {
+    "All": {
+      "n": 2,
+      "baseline": {
+        "unaided": 2,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": [
+          37.881,
+          35.58
+        ]
+      },
+      "reduced": {
+        "unaided": 1,
+        "drops": 0,
+        "interventions": 1,
+        "cycles_s": [
+          37.761
+        ]
+      },
+      "both": 1,
+      "baseline_only": 1,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "Back-door finisher": {
+      "n": 0,
+      "baseline": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "reduced": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "both": 0,
+      "baseline_only": 0,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "B-pillar": {
+      "n": 2,
+      "baseline": {
+        "unaided": 2,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": [
+          37.881,
+          35.58
+        ]
+      },
+      "reduced": {
+        "unaided": 1,
+        "drops": 0,
+        "interventions": 1,
+        "cycles_s": [
+          37.761
+        ]
+      },
+      "both": 1,
+      "baseline_only": 1,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "Upper hatch finisher": {
+      "n": 0,
+      "baseline": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "reduced": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "both": 0,
+      "baseline_only": 0,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "Top": {
+      "n": 0,
+      "baseline": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "reduced": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": []
+      },
+      "both": 0,
+      "baseline_only": 0,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "Middle": {
+      "n": 1,
+      "baseline": {
+        "unaided": 1,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": [
+          37.881
+        ]
+      },
+      "reduced": {
+        "unaided": 1,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": [
+          37.761
+        ]
+      },
+      "both": 1,
+      "baseline_only": 0,
+      "reduced_only": 0,
+      "neither": 0
+    },
+    "Bottom": {
+      "n": 1,
+      "baseline": {
+        "unaided": 1,
+        "drops": 0,
+        "interventions": 0,
+        "cycles_s": [
+          35.58
+        ]
+      },
+      "reduced": {
+        "unaided": 0,
+        "drops": 0,
+        "interventions": 1,
+        "cycles_s": []
+      },
+      "both": 0,
+      "baseline_only": 1,
+      "reduced_only": 0,
+      "neither": 0
+    }
+  }
+}

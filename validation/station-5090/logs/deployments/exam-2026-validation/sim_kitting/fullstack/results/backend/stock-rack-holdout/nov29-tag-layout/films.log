@@ -1,0 +1,38 @@
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/962 frames per camera
+251/962 frames per camera
+501/962 frames per camera
+751/962 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 38.48, "frames_per_view": 962, "wall_seconds": 67.18, "terminal": "no_pinch"}
+Verified 7 Blender angles and the original head stream stock-tags94-ba-3142304106-head-rgbd-s01
+1/1552 frames per camera
+251/1552 frames per camera
+501/1552 frames per camera
+751/1552 frames per camera
+1001/1552 frames per camera
+1251/1552 frames per camera
+1501/1552 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 62.08, "frames_per_view": 1552, "wall_seconds": 94.11, "terminal": "head_localization_lost"}
+Verified 7 Blender angles and the original head stream stock-tags94-ba-2946971498-head-rgbd-s02
+1/446 frames per camera
+251/446 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 17.84, "frames_per_view": 446, "wall_seconds": 29.25, "terminal": "source_withdrawal_incomplete"}
+Verified 7 Blender angles and the original head stream stock-tags94-ba-64420181-head-rgbd-s03
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/501 frames per camera
+251/501 frames per camera
+501/501 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 20.04, "frames_per_view": 501, "wall_seconds": 43.93, "terminal": "load_observation_missing"}
+Verified 7 Blender angles and the original head stream stock-tags136-ba-3142304106-head-rgbd-s01
+1/1022 frames per camera
+251/1022 frames per camera
+501/1022 frames per camera
+751/1022 frames per camera
+1001/1022 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 40.88, "frames_per_view": 1022, "wall_seconds": 73.45, "terminal": "load_observation_missing"}
+Verified 7 Blender angles and the original head stream stock-tags136-ba-2946971498-head-rgbd-s02
+1/502 frames per camera
+251/502 frames per camera
+501/502 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 20.08, "frames_per_view": 502, "wall_seconds": 35.73, "terminal": "load_observation_missing"}
+Verified 7 Blender angles and the original head stream stock-tags136-ba-64420181-head-rgbd-s03

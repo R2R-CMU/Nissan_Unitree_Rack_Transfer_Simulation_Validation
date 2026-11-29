@@ -1,0 +1,446 @@
+{
+  "totals": {
+    "stock-pilot-am": {
+      "completed": 0,
+      "drops": 2,
+      "interventions": 3,
+      "head_frames": 1057,
+      "replayed_motor_ticks": 6510,
+      "orders": 3,
+      "successful_cycle_seconds": []
+    },
+    "stock-tags136-ba": {
+      "completed": 0,
+      "drops": 2,
+      "interventions": 3,
+      "head_frames": 654,
+      "replayed_motor_ticks": 4052,
+      "orders": 3,
+      "successful_cycle_seconds": []
+    },
+    "stock-tags94-ba": {
+      "completed": 0,
+      "drops": 1,
+      "interventions": 3,
+      "head_frames": 915,
+      "replayed_motor_ticks": 5923,
+      "orders": 3,
+      "successful_cycle_seconds": []
+    }
+  },
+  "runs": [
+    {
+      "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "family": "back_door_finisher",
+      "slots": [
+        1,
+        1
+      ],
+      "seed": 3142304106,
+      "completed": 0,
+      "drops": 1,
+      "interventions": 1,
+      "stop": "load_observation_missing",
+      "seconds": 20.019,
+      "cycle_if_unaided_s": null,
+      "head_frames": 165,
+      "frames_with_removed": {
+        "workpiece_serial": 26,
+        "pocket": 131
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.624,
+          "p95": 11.906,
+          "samples": 1002
+        }
+      },
+      "condition": "stock-pilot-am",
+      "replayed_motor_ticks": 1002,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-pilot-am-3142304106-head-rgbd-s01&camera=policy-head"
+    },
+    {
+      "run": "stock-tags136-ba-3142304106-head-rgbd-s01",
+      "family": "back_door_finisher",
+      "slots": [
+        1,
+        1
+      ],
+      "seed": 3142304106,
+      "completed": 0,
+      "drops": 1,
+      "interventions": 1,
+      "stop": "load_observation_missing",
+      "seconds": 20.039,
+      "cycle_if_unaided_s": null,
+      "head_frames": 165,
+      "frames_with_removed": {
+        "workpiece_serial": 37,
+        "pocket": 131
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.554,
+          "p95": 14.47,
+          "samples": 1003
+        }
+      },
+      "condition": "stock-tags136-ba",
+      "replayed_motor_ticks": 1003,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags136-ba-3142304106-head-rgbd-s01&camera=policy-head"
+    },
+    {
+      "run": "stock-tags94-ba-3142304106-head-rgbd-s01",
+      "family": "back_door_finisher",
+      "slots": [
+        1,
+        1
+      ],
+      "seed": 3142304106,
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "stop": "no_pinch",
+      "seconds": 38.461,
+      "cycle_if_unaided_s": null,
+      "head_frames": 293,
+      "frames_with_removed": {},
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 4.568,
+          "p95": 15.126,
+          "samples": 1924
+        }
+      },
+      "condition": "stock-tags94-ba",
+      "replayed_motor_ticks": 1924,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-3142304106-head-rgbd-s01&camera=policy-head"
+    },
+    {
+      "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+      "family": "lh_upper_b_pillar",
+      "slots": [
+        2,
+        2
+      ],
+      "seed": 2946971498,
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "stop": "head_localization_lost",
+      "seconds": 66.15,
+      "cycle_if_unaided_s": null,
+      "head_frames": 519,
+      "frames_with_removed": {
+        "pocket": 405,
+        "workpiece_serial": 106
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 4.013,
+          "p95": 14.37,
+          "samples": 3308
+        }
+      },
+      "condition": "stock-pilot-am",
+      "replayed_motor_ticks": 3308,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-pilot-am-2946971498-head-rgbd-s02&camera=policy-head"
+    },
+    {
+      "run": "stock-tags136-ba-2946971498-head-rgbd-s02",
+      "family": "lh_upper_b_pillar",
+      "slots": [
+        2,
+        2
+      ],
+      "seed": 2946971498,
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "stop": "load_observation_missing",
+      "seconds": 40.862,
+      "cycle_if_unaided_s": null,
+      "head_frames": 323,
+      "frames_with_removed": {
+        "pocket": 224,
+        "workpiece_serial": 36
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 3.964,
+          "p95": 12.034,
+          "samples": 2044
+        }
+      },
+      "condition": "stock-tags136-ba",
+      "replayed_motor_ticks": 2044,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags136-ba-2946971498-head-rgbd-s02&camera=policy-head"
+    },
+    {
+      "run": "stock-tags94-ba-2946971498-head-rgbd-s02",
+      "family": "lh_upper_b_pillar",
+      "slots": [
+        2,
+        2
+      ],
+      "seed": 2946971498,
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "stop": "head_localization_lost",
+      "seconds": 62.091,
+      "cycle_if_unaided_s": null,
+      "head_frames": 487,
+      "frames_with_removed": {},
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 4.766,
+          "p95": 12.402,
+          "samples": 3105
+        }
+      },
+      "condition": "stock-tags94-ba",
+      "replayed_motor_ticks": 3105,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-2946971498-head-rgbd-s02&camera=policy-head"
+    },
+    {
+      "run": "stock-pilot-am-64420181-head-rgbd-s03",
+      "family": "upper_hatch_finisher",
+      "slots": [
+        3,
+        3
+      ],
+      "seed": 64420181,
+      "completed": 0,
+      "drops": 1,
+      "interventions": 1,
+      "stop": "imu_tilt_limit",
+      "seconds": 43.983,
+      "cycle_if_unaided_s": null,
+      "head_frames": 373,
+      "frames_with_removed": {
+        "pocket": 274,
+        "workpiece_serial": 26
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.642,
+          "p95": 16.077,
+          "samples": 2200
+        }
+      },
+      "condition": "stock-pilot-am",
+      "replayed_motor_ticks": 2200,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-pilot-am-64420181-head-rgbd-s03&camera=policy-head"
+    },
+    {
+      "run": "stock-tags136-ba-64420181-head-rgbd-s03",
+      "family": "upper_hatch_finisher",
+      "slots": [
+        3,
+        3
+      ],
+      "seed": 64420181,
+      "completed": 0,
+      "drops": 1,
+      "interventions": 1,
+      "stop": "load_observation_missing",
+      "seconds": 20.079,
+      "cycle_if_unaided_s": null,
+      "head_frames": 166,
+      "frames_with_removed": {
+        "pocket": 130,
+        "workpiece_serial": 28
+      },
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.553,
+          "p95": 18.105,
+          "samples": 1005
+        }
+      },
+      "condition": "stock-tags136-ba",
+      "replayed_motor_ticks": 1005,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags136-ba-64420181-head-rgbd-s03&camera=policy-head"
+    },
+    {
+      "run": "stock-tags94-ba-64420181-head-rgbd-s03",
+      "family": "upper_hatch_finisher",
+      "slots": [
+        3,
+        3
+      ],
+      "seed": 64420181,
+      "completed": 0,
+      "drops": 1,
+      "interventions": 1,
+      "stop": "source_withdrawal_incomplete",
+      "seconds": 17.859,
+      "cycle_if_unaided_s": null,
+      "head_frames": 135,
+      "frames_with_removed": {},
+      "unexpected_decoder_ids": {},
+      "training_episodes": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.538,
+          "p95": 14.071,
+          "samples": 894
+        }
+      },
+      "condition": "stock-tags94-ba",
+      "replayed_motor_ticks": 894,
+      "history_url": "http://100.122.29.80:8770/history?run=stock-tags94-ba-64420181-head-rgbd-s03&camera=policy-head"
+    }
+  ],
+  "identical_physics_for_all": {
+    "nq": 155,
+    "nv": 139,
+    "nu": 43,
+    "contact_geoms": 373,
+    "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+  },
+  "new_movies": [
+    {
+      "run": "stock-tags136-ba-3142304106-head-rgbd-s01",
+      "last_sim_s": 20.039278030395508,
+      "blender_views_verified": 7,
+      "head_images": 165,
+      "fps": 25
+    },
+    {
+      "run": "stock-tags94-ba-3142304106-head-rgbd-s01",
+      "last_sim_s": 38.461021423339844,
+      "blender_views_verified": 7,
+      "head_images": 293,
+      "fps": 25
+    },
+    {
+      "run": "stock-tags136-ba-2946971498-head-rgbd-s02",
+      "last_sim_s": 40.86199188232422,
+      "blender_views_verified": 7,
+      "head_images": 323,
+      "fps": 25
+    },
+    {
+      "run": "stock-tags94-ba-2946971498-head-rgbd-s02",
+      "last_sim_s": 62.090572357177734,
+      "blender_views_verified": 7,
+      "head_images": 487,
+      "fps": 25
+    },
+    {
+      "run": "stock-tags136-ba-64420181-head-rgbd-s03",
+      "last_sim_s": 20.079275131225586,
+      "blender_views_verified": 7,
+      "head_images": 166,
+      "fps": 25
+    },
+    {
+      "run": "stock-tags94-ba-64420181-head-rgbd-s03",
+      "last_sim_s": 17.85943603515625,
+      "blender_views_verified": 7,
+      "head_images": 135,
+      "fps": 25
+    }
+  ],
+  "station_view_counts": {
+    "stock-pilot-am-3142304106-head-rgbd-s01": 8,
+    "stock-tags136-ba-3142304106-head-rgbd-s01": 8,
+    "stock-tags94-ba-3142304106-head-rgbd-s01": 8,
+    "stock-pilot-am-2946971498-head-rgbd-s02": 8,
+    "stock-tags136-ba-2946971498-head-rgbd-s02": 8,
+    "stock-tags94-ba-2946971498-head-rgbd-s02": 8,
+    "stock-pilot-am-64420181-head-rgbd-s03": 8,
+    "stock-tags136-ba-64420181-head-rgbd-s03": 8,
+    "stock-tags94-ba-64420181-head-rgbd-s03": 8
+  }
+}

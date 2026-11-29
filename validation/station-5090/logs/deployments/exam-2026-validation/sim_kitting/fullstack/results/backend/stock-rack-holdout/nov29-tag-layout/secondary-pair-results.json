@@ -1,0 +1,371 @@
+{
+  "scope": "Secondary diagnostic selected because two orders in a separate 15-cell round had completed on the 136-tag control. These starts do not estimate rack-wide reliability.",
+  "runs": [
+    {
+      "run": "stock-pilot-am-2081721030-head-rgbd-s08",
+      "seed": 2081721030,
+      "slots": [
+        8,
+        8
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+      "completed": 1,
+      "drops": 0,
+      "interventions": 0,
+      "seconds": 37.881,
+      "stop": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 37.881,
+      "head_frames": 286,
+      "frames_with_removed": {
+        "pocket": 251,
+        "workpiece_serial": 143
+      },
+      "cohort": "stock-pilot-am",
+      "contact_score": {
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 37.881,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "position_error_mm": 11.93,
+        "angular_error_deg": 5.27,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.1123,
+        "unsupported_descent_m": 0.0077
+      },
+      "replayed_ticks": 1895,
+      "recording": "http://100.122.29.80:8770/history?run=stock-pilot-am-2081721030-head-rgbd-s08&camera=grip"
+    },
+    {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "seed": 2081721030,
+      "slots": [
+        8,
+        8
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+      "completed": 1,
+      "drops": 0,
+      "interventions": 0,
+      "seconds": 37.761,
+      "stop": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 37.761,
+      "head_frames": 284,
+      "frames_with_removed": {},
+      "cohort": "stock-tags94-ba",
+      "contact_score": {
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 37.761,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "position_error_mm": 8.9,
+        "angular_error_deg": 3.1,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.1028,
+        "unsupported_descent_m": 0.0
+      },
+      "replayed_ticks": 1889,
+      "recording": "http://100.122.29.80:8770/history?run=stock-tags94-ba-2081721030-head-rgbd-s08&camera=grip"
+    },
+    {
+      "run": "stock-tags136-ba-2081721030-head-rgbd-s08",
+      "seed": 2081721030,
+      "slots": [
+        8,
+        8
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+      "completed": 1,
+      "drops": 0,
+      "interventions": 0,
+      "seconds": 37.12,
+      "stop": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 37.12,
+      "head_frames": 280,
+      "frames_with_removed": {
+        "pocket": 249,
+        "workpiece_serial": 122
+      },
+      "cohort": "stock-tags136-ba",
+      "contact_score": {
+        "source": 8,
+        "destination": 8,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 37.12,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.004483869441101978,
+            0.006661024811477317
+          ],
+          "yaw_deg": 8.342144085732631,
+          "xyz_m": [
+            0.355516130558898,
+            0.006661024811477317,
+            0.921
+          ]
+        },
+        "position_error_mm": 5.6,
+        "angular_error_deg": 2.44,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.1065,
+        "unsupported_descent_m": 0.0034
+      },
+      "replayed_ticks": 1857,
+      "recording": "http://100.122.29.80:8770/history?run=stock-tags136-ba-2081721030-head-rgbd-s08&camera=grip"
+    },
+    {
+      "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+      "seed": 3964273196,
+      "slots": [
+        14,
+        14
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+      "completed": 1,
+      "drops": 0,
+      "interventions": 0,
+      "seconds": 35.58,
+      "stop": "released_part_seen_in_requested_pocket",
+      "cycle_if_unaided_s": 35.58,
+      "head_frames": 266,
+      "frames_with_removed": {
+        "pocket": 198,
+        "workpiece_serial": 84
+      },
+      "cohort": "stock-pilot-am",
+      "contact_score": {
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": true,
+        "drop": false,
+        "operator_intervention": false,
+        "cycle_seconds": 35.58,
+        "stop": "placed",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.006689212725618484,
+            0.003973472334411338
+          ],
+          "yaw_deg": 10.235122706085114,
+          "xyz_m": [
+            0.3666892127256185,
+            0.3139734723344113,
+            0.727
+          ]
+        },
+        "position_error_mm": 18.69,
+        "angular_error_deg": 8.06,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": true,
+        "physically_released": true,
+        "robot_requested_help": false,
+        "lift_m": 0.2635,
+        "unsupported_descent_m": 0.0
+      },
+      "replayed_ticks": 1780,
+      "recording": "http://100.122.29.80:8770/history?run=stock-pilot-am-3964273196-head-rgbd-s14&camera=grip"
+    },
+    {
+      "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+      "seed": 3964273196,
+      "slots": [
+        14,
+        14
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "seconds": 26.339,
+      "stop": "no_pinch",
+      "cycle_if_unaided_s": null,
+      "head_frames": 195,
+      "frames_with_removed": {},
+      "cohort": "stock-tags94-ba",
+      "contact_score": {
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 26.339,
+        "stop": "no_pinch",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.006689212725618484,
+            0.003973472334411338
+          ],
+          "yaw_deg": 10.235122706085114,
+          "xyz_m": [
+            0.3666892127256185,
+            0.3139734723344113,
+            0.727
+          ]
+        },
+        "position_error_mm": 1882.97,
+        "angular_error_deg": 52.5,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0121,
+        "unsupported_descent_m": 0.0038
+      },
+      "replayed_ticks": 1318,
+      "recording": "http://100.122.29.80:8770/history?run=stock-tags94-ba-3964273196-head-rgbd-s14&camera=grip"
+    },
+    {
+      "run": "stock-tags136-ba-3964273196-head-rgbd-s14",
+      "seed": 3964273196,
+      "slots": [
+        14,
+        14
+      ],
+      "family": "lh_upper_b_pillar",
+      "physical": {
+        "nq": 155,
+        "nv": 139,
+        "nu": 43,
+        "contact_geoms": 373,
+        "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+      },
+      "seeded_start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+      "completed": 0,
+      "drops": 0,
+      "interventions": 1,
+      "seconds": 19.819,
+      "stop": "head_localization_lost",
+      "cycle_if_unaided_s": null,
+      "head_frames": 149,
+      "frames_with_removed": {
+        "pocket": 103,
+        "workpiece_serial": 11
+      },
+      "cohort": "stock-tags136-ba",
+      "contact_score": {
+        "source": 14,
+        "destination": 14,
+        "family": "lh_upper_b_pillar",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 19.819,
+        "stop": "head_localization_lost",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.006689212725618484,
+            0.003973472334411338
+          ],
+          "yaw_deg": 10.235122706085114,
+          "xyz_m": [
+            0.3666892127256185,
+            0.3139734723344113,
+            0.727
+          ]
+        },
+        "position_error_mm": 1849.97,
+        "angular_error_deg": 114.32,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0226,
+        "unsupported_descent_m": 0.0054
+      },
+      "replayed_ticks": 992,
+      "recording": "http://100.122.29.80:8770/history?run=stock-tags136-ba-3964273196-head-rgbd-s14&camera=grip"
+    }
+  ]
+}

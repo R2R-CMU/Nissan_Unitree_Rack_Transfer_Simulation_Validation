@@ -1,44 +1,49 @@
 {
-  "project_video_paths_excluding_vendor": 5667,
-  "ready": 5660,
-  "bytes": 22435025125,
-  "omitted_reason_counts": {
+  "utc": "2026-11-29T01:28:10.555265+00:00",
+  "scoped_raw_paths": 5685,
+  "completed_recordings": 5678,
+  "bytes": 22481810731,
+  "ready_by_root": {
+    "data": 5537,
+    "tmp": 141
+  },
+  "omitted_by_reason": {
     "temporary-writer-path": 7
   },
   "durable_gaps": [],
-  "transient": [
+  "transient_omissions": [
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/destination.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/destination.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/eye.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/eye.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/grip.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/grip.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/head.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/head.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/robot.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/robot.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/source.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/source.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     },
     {
-      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-2692072022-head-rgbd-s11/recordings-final/.r2r-recording-x58v7523/wide.mp4",
+      "path": "data/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-pilot-am-3964273196-head-rgbd-s14/recordings-final/.r2r-recording-1wg1xnqa/wide.mp4",
       "reason": "temporary-writer-path",
       "transient": true
     }

@@ -1,11 +1,12 @@
 {
   "planned": 15,
-  "scored": 13,
-  "successes": 1,
-  "drops": 6,
-  "help": 12,
+  "scored": 15,
+  "successes": 2,
+  "drops": 7,
+  "help": 13,
   "successful_cycles_s": [
-    37.881
+    37.881,
+    35.58
   ],
   "orders": [
     {
@@ -1660,6 +1661,256 @@
         }
       },
       "station": "http://100.122.29.80:8770/history?run=stock-pilot-am-2826597556-head-rgbd-s10"
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "part": "lh_upper_b_pillar",
+      "seed": 3964273196,
+      "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+      "previously_scored": false,
+      "success": true,
+      "drop": false,
+      "help": false,
+      "result": "placed",
+      "cycle_s": 35.58,
+      "stop_seconds": 35.58,
+      "initial_robot": {
+        "xyz_m": [
+          -0.20620201649744205,
+          0.06696390693199342,
+          0.793
+        ],
+        "offset_xy_m": [
+          0.043797983502557945,
+          0.036963906931993445
+        ],
+        "yaw_deg": 9.895208695031798
+      },
+      "initial_part": {
+        "offset_xy_m": [
+          0.006689212725618484,
+          0.003973472334411338
+        ],
+        "yaw_deg": 10.235122706085114,
+        "xyz_m": [
+          0.3666892127256185,
+          0.3139734723344113,
+          0.727
+        ]
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.553,
+          "p95": 10.714,
+          "samples": 1780
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "physical": {
+        "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+        "device": "NVIDIA GeForce RTX 5090",
+        "stop": "released_part_seen_in_requested_pocket",
+        "terminal_s": 35.58,
+        "accepted": true,
+        "help": false,
+        "drop": false,
+        "lift_mm": 263.5,
+        "destination": 14,
+        "final_error_mm": 18.69,
+        "final_angle_deg": 8.06,
+        "nearest": {
+          "error_mm": 7.1,
+          "time_s": 31.618,
+          "phase": "open"
+        },
+        "part_fixture_contacts": {
+          "target_cell14_dunnage1": {
+            "first_s": 30.858,
+            "first_phase": "lower",
+            "last_s": 35.58
+          },
+          "target_cell14_dunnage0": {
+            "first_s": 31.438,
+            "first_phase": "open",
+            "last_s": 35.58
+          },
+          "target_cell14_shelf": {
+            "first_s": 31.478,
+            "first_phase": "open",
+            "last_s": 35.58
+          }
+        },
+        "part_contacts_elsewhere_on_target_cart": {
+          "target_cell09_shelf": {
+            "first_s": 19.579,
+            "first_phase": "carry",
+            "last_s": 19.799
+          }
+        },
+        "last_opposed_finger_contact": {
+          "last_opposed_s": 31.498,
+          "phase": "open",
+          "links": [
+            "right_hand_index_1_link",
+            "right_hand_thumb_2_link"
+          ]
+        },
+        "first_floor_contact_s": null,
+        "pad_robot_contacts": {},
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.04,
+          "enter": 4.5,
+          "reach": 7.5,
+          "close": 9.16,
+          "lift": 10.42,
+          "extract": 11.44,
+          "inspect_load": 14.76,
+          "carry": 14.78,
+          "orient_payload": 21.899,
+          "preinsert": 24.859,
+          "insert": 26.519,
+          "lower": 30.179,
+          "open": 31.198,
+          "withdraw": 32.158,
+          "verify_placement": 35.26,
+          "finished": 35.58
+        },
+        "head_exposures": 266
+      },
+      "matched_rack_cell_solids": 140,
+      "replay": {
+        "passed": true,
+        "ticks": 1780,
+        "checked_exposures": 266,
+        "max_command_delta": 0.0,
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        }
+      },
+      "station": "http://100.122.29.80:8770/history?run=stock-pilot-am-3964273196-head-rgbd-s14"
+    },
+    {
+      "source": 15,
+      "destination": 15,
+      "part": "upper_hatch_finisher",
+      "seed": 748496053,
+      "run": "stock-pilot-am-748496053-head-rgbd-s15",
+      "previously_scored": false,
+      "success": false,
+      "drop": true,
+      "help": true,
+      "result": "load_observation_missing",
+      "cycle_s": null,
+      "stop_seconds": 19.179,
+      "initial_robot": {
+        "xyz_m": [
+          -0.2931735784876133,
+          0.2728227783800847,
+          0.793
+        ],
+        "offset_xy_m": [
+          -0.04317357848761329,
+          -0.06717722161991528
+        ],
+        "yaw_deg": -1.0053110565749286
+      },
+      "initial_part": {
+        "offset_xy_m": [
+          0.003442298745180169,
+          0.011764722402012113
+        ],
+        "yaw_deg": -2.5167491376018276,
+        "xyz_m": [
+          0.36344229874518014,
+          0.6317647224020121,
+          0.728
+        ]
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 3.776,
+          "p95": 13.681,
+          "samples": 960
+        }
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "physical": {
+        "run": "stock-pilot-am-748496053-head-rgbd-s15",
+        "device": "NVIDIA GeForce RTX 5090",
+        "stop": "load_observation_missing",
+        "terminal_s": 19.179,
+        "accepted": false,
+        "help": true,
+        "drop": true,
+        "lift_mm": 64.5,
+        "destination": 15,
+        "final_error_mm": 1803.47,
+        "final_angle_deg": 101.31,
+        "nearest": {
+          "error_mm": 1673.71,
+          "time_s": 13.58,
+          "phase": "extract"
+        },
+        "part_fixture_contacts": {},
+        "part_contacts_elsewhere_on_target_cart": {},
+        "last_opposed_finger_contact": {
+          "last_opposed_s": 13.6,
+          "phase": "extract",
+          "links": [
+            "right_hand_index_1_link",
+            "right_hand_thumb_2_link"
+          ]
+        },
+        "first_floor_contact_s": 14.66,
+        "pad_robot_contacts": {},
+        "phases": {
+          "localize": 0.0,
+          "walk_to_source": 0.32,
+          "reach_pre": 3.82,
+          "enter": 5.28,
+          "reach": 8.28,
+          "close": 9.94,
+          "lift": 11.2,
+          "extract": 12.22,
+          "inspect_load": 15.54,
+          "load_observation_missing": 19.179
+        },
+        "head_exposures": 160
+      },
+      "matched_rack_cell_solids": 140,
+      "replay": {
+        "passed": true,
+        "ticks": 960,
+        "checked_exposures": 160,
+        "max_command_delta": 0.0,
+        "dark_camera_replay": {
+          "stop": "head_localization_unavailable",
+          "seconds": 3.019975423812866,
+          "tag_fixes": 0
+        }
+      },
+      "station": "http://100.122.29.80:8770/history?run=stock-pilot-am-748496053-head-rgbd-s15"
     }
   ]
 }
