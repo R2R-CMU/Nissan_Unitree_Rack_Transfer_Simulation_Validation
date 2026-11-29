@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-head-rgb-min-tags/route-subset/choose_markers.py", line 8, in <module>
+    from scipy.optimize import Bounds,LinearConstraint,milp
+ModuleNotFoundError: No module named 'scipy'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-head-rgb-min-tags/worker.py", line 33, in run
+    subprocess.run([str(root/'venv/bin/python'),'-u',*map(str,args)],env=env,cwd=root,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-nofloor45-bj/venv/bin/python', '-u', '/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-head-rgb-min-tags/route-subset/choose_markers.py']' returned non-zero exit status 1.

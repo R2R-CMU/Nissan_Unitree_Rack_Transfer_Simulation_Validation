@@ -1,7 +1,7 @@
 {
-  "complete": false,
+  "complete": true,
   "paired_starts": 5,
-  "verified_camera_count": 32,
+  "verified_camera_count": 80,
   "pairs": [
     {
       "selection": "previous successful",
@@ -1231,7 +1231,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "fb2ac2a8589e55a6d6774d9efbe7f63266f37ae46cb75a8cfa70c597f5009ff7",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       }
     },
     {
@@ -2460,7 +2460,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "25c8d6954d8b1e9d78c102fc414b0a96537b2591f77d072346c0f3d99d8c8fa3",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       }
     },
     {
@@ -3644,7 +3644,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "73e22f4694512e4350bb19707cca6c3e943f1b6d6cfcce6e2742a8c6701f45e1",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       }
     },
     {
@@ -4837,7 +4837,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "04e606970cffb6f2c6d1f9f188218dd98bd3525314816f4a55d31c5e1017005f",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       }
     },
     {
@@ -5464,7 +5464,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "0cd0b122e98cefe85b346863051424d0b978345ca2f38f4f1328fd6c310929c6",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       },
       "candidate": {
         "run": "stock-nofloor45-bj-2554518947-head-rgb-s08",
@@ -6066,7 +6066,7 @@
           "simulation": 0
         },
         "trajectory_sha256": "160c40bc467bd5c7d8af5da1df556c77a42e2210d635bc37b15dc70a9d549c0e",
-        "verified_camera_count": 0
+        "verified_camera_count": 8
       }
     }
   ]
