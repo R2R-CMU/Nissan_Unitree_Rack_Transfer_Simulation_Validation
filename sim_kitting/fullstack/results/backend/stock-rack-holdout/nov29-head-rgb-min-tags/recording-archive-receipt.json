@@ -1,0 +1,170 @@
+{
+  "remote_commit": "d15f90abc7eda86c6bea71330bbe7d1ac9a3077b",
+  "author": "BillyChern",
+  "files_in_catalog": 6599,
+  "unique_movies": 5862,
+  "since_utc": "2026-11-29T03:03:47Z",
+  "new_scored_runs": 19,
+  "terminal_paths_verified": 152,
+  "material_gaps": [],
+  "terminal_trials": [
+    {
+      "run": "door-swept-turn-bk-2338871477-head-rgbd-s07",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "door-swept-turn-bk-2528961609-head-rgbd-s04",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 1,
+      "interventions": 1
+    },
+    {
+      "run": "door-withdraw-edge-bj-2338871477-head-rgbd-s07",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 1,
+      "interventions": 1
+    },
+    {
+      "run": "door-withdraw-edge-bj-2528961609-head-rgbd-s04",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-entry-progress-bk-3420235617-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-entry-progress-bk-4196986951-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-hatch-level-bk-3420235617-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-hatch-level-bk-4196986951-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-hatch-pinch-bm-3420235617-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-nofloor45-bj-2071254244-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 0,
+      "interventions": 1
+    },
+    {
+      "run": "stock-nofloor45-bj-2554518947-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 0
+    },
+    {
+      "run": "stock-nofloor45-bj-351510092-head-rgb-s01",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 1,
+      "interventions": 1
+    },
+    {
+      "run": "stock-nofloor45-bj-4195496235-head-rgb-s03",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 1,
+      "interventions": 1
+    },
+    {
+      "run": "stock-nofloor45-bj-4219627971-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 0
+    },
+    {
+      "run": "stock-nofloor45-bj-589420883-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 0
+    },
+    {
+      "run": "stock-noparttag-bb-2554518947-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 0
+    },
+    {
+      "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 0,
+      "drops": 1,
+      "interventions": 1
+    },
+    {
+      "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+      "verified": 8,
+      "expected": 8,
+      "unaided": 1,
+      "drops": 0,
+      "interventions": 0
+    }
+  ],
+  "verified_archive_blobs": 7,
+  "tags": [
+    "recordings-20261129t015906z",
+    "recordings-20261129t034047z"
+  ],
+  "deferred": []
+}
