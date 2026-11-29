@@ -1,0 +1,1023 @@
+[
+  {
+    "run": "stock-noparttag-bb-4195496235-head-rgb-s03",
+    "group": "RGB49",
+    "source": 3,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 18.339,
+    "score_hash": "bc977a13242fcef24054118f4a70b4c737e80c1d3abe35be9ab81801c861a11e",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "9b035466a27e0d31db79c19ab296569c27703eadb1517de4502b6ec9b484aaf1",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 1.067,
+    "roof_z_m": 1.253,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 12.2,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 29,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 17,
+    "last_opposed": {
+      "t": 11.94,
+      "opposed": true,
+      "depth_remaining_mm": 195.9,
+      "floor_mm": 56.79,
+      "ceiling_mm": 28.6,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": -1.08,
+      "hand_ceiling_distance_mm": -0.09,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -101.61,
+        -10.86,
+        86.84
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -12.28,
+        -34.85,
+        23.99
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        3.27,
+        -41.46,
+        25.82
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        15.55,
+        -6.61,
+        1.82
+      ],
+      "source_contacts_x_from_lip_mm": {
+        "source_cell03_divider-1": [
+          84.25,
+          84.25
+        ]
+      },
+      "hand_rack_contact": [
+        "source_cell03_roof",
+        "source_crossmember_0_1"
+      ]
+    },
+    "held_depth_at_last_sample_mm": 195.9,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": -0.51,
+    "minimum_part_headroom_mm": 16.47,
+    "conservative_hand_headroom_mm": -3.51
+  },
+  {
+    "run": "stock-route-sparse-bk-4195496235-head-rgb-s03",
+    "group": "RGB13",
+    "source": 3,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 18.399,
+    "score_hash": "d2b2779f282befd2014d9c6569c925a108acbaeb408de820dd6e1b765ad0c9ea",
+    "scene_hash": "4d58bb47a15b964e167a40c934185722b2824e376ecef2b5654c7e33113c64df",
+    "trajectory_hash": "6065e29c35bc8eda921458bac8141c86a23c0bc7ab5b3155a7e9ac29b6a8c82a",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 1.067,
+    "roof_z_m": 1.253,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.16,
+    "held_at_first_exit": true,
+    "still_held_at_end": false,
+    "opposed_ticks": 152,
+    "upper_part_contacts": 31,
+    "upper_hand_contacts": 5,
+    "last_opposed": {
+      "t": 14.52,
+      "opposed": true,
+      "depth_remaining_mm": -172.15,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 197.78,
+      "hand_ceiling_distance_mm": 226.52,
+      "arm_cmd_minus_actual_xyz_mm": [
+        5.33,
+        12.26,
+        7.32
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -315.06,
+        -18.64,
+        25.94
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -302.72,
+        -10.36,
+        27.71
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        12.34,
+        8.28,
+        1.77
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -172.15,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": -0.23,
+    "minimum_part_headroom_mm": -4.82,
+    "conservative_hand_headroom_mm": -0.38
+  },
+  {
+    "run": "stock-noparttag-bb-4195496235-head-rgbd-s03",
+    "group": "depth49",
+    "source": 3,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 18.379,
+    "score_hash": "c807d8071dcc790f8a933324080aad4a31214a69ec89b824d4ad720605e2e696",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "e75aca7ac029c68e515c86c0539d00bcd865f74fe5023cac0e4338f36bfbf853",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 1.067,
+    "roof_z_m": 1.253,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": null,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 50,
+    "upper_part_contacts": 9,
+    "upper_hand_contacts": 36,
+    "last_opposed": {
+      "t": 12.74,
+      "opposed": true,
+      "depth_remaining_mm": 163.23,
+      "floor_mm": 53.98,
+      "ceiling_mm": 1.64,
+      "part_to_front_beam_mm": -1.32,
+      "hand_to_front_beam_mm": 3.03,
+      "hand_ceiling_distance_mm": 20.09,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -223.57,
+        -87.47,
+        -64.36
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -85.75,
+        -37.26,
+        38.78
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -42.23,
+        -39.29,
+        47.19
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        43.52,
+        -2.04,
+        8.42
+      ],
+      "source_contacts_x_from_lip_mm": {
+        "source_cell03_divider-1": [
+          24.03,
+          31.69
+        ],
+        "source_crossmember_0_1": [
+          12.72,
+          12.72
+        ]
+      },
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 163.23,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": -0.45,
+    "minimum_part_headroom_mm": -5.87,
+    "conservative_hand_headroom_mm": -2.48
+  },
+  {
+    "run": "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+    "group": "preload49",
+    "source": 3,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 18.399,
+    "score_hash": "10333ebb818437ff5b060944bc8abf800576cac5ee4067ac14924c36ee1db5ef",
+    "scene_hash": "79861b78b88e1943043da68e67839d2448d5fae6eee431a46f061d7b4ca287fd",
+    "trajectory_hash": "8b90012b337083d18699b32a97a8827ec39d39bc512ac7d906609c9ab061af9e",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 1.067,
+    "roof_z_m": 1.253,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 12.74,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 48,
+    "upper_part_contacts": 1,
+    "upper_hand_contacts": 14,
+    "last_opposed": {
+      "t": 12.46,
+      "opposed": true,
+      "depth_remaining_mm": 52.11,
+      "floor_mm": 1.94,
+      "ceiling_mm": 148.12,
+      "part_to_front_beam_mm": 93.02,
+      "hand_to_front_beam_mm": 17.26,
+      "hand_ceiling_distance_mm": 44.84,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -117.27,
+        -68.06,
+        71.08
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -120.28,
+        -32.35,
+        0.06
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -116.46,
+        -50.78,
+        -29.06
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        3.82,
+        -18.43,
+        -29.12
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 52.11,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 7,
+    "minimum_shelf_gap_before_last_opposition_mm": -4.07,
+    "minimum_part_headroom_mm": 10.3,
+    "conservative_hand_headroom_mm": -3.71
+  },
+  {
+    "run": "stock-noparttag-bb-4097399136-head-rgb-s06",
+    "group": "RGB49",
+    "source": 6,
+    "stop": "orientation_unobserved",
+    "drop": false,
+    "duration": 35.96,
+    "score_hash": "9ad8174fa0bbce741b147f6511e564ba3da42585f476f30371c0b98a5c688a8d",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "90286d429c48b417671673b5b33719bf8203bd60ba1b275f207058779383ee47",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.08,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 166,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 14.88,
+      "opposed": true,
+      "depth_remaining_mm": -129.02,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 296.27,
+      "hand_ceiling_distance_mm": 197.98,
+      "arm_cmd_minus_actual_xyz_mm": [
+        4.08,
+        8.26,
+        13.14
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -308.95,
+        6.18,
+        2.8
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -308.04,
+        8.59,
+        -1.32
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        0.9,
+        2.41,
+        -4.13
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -129.02,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 7.42,
+    "minimum_part_headroom_mm": 62.58,
+    "conservative_hand_headroom_mm": 55.71
+  },
+  {
+    "run": "stock-route-sparse-bk-4097399136-head-rgb-s06",
+    "group": "RGB13",
+    "source": 6,
+    "stop": "orientation_unobserved",
+    "drop": false,
+    "duration": 33.619,
+    "score_hash": "98ddb2e0ce1e7f6e6fb8f6851b0f38ced87b5014104471e3bc8bfa2fb3344bed",
+    "scene_hash": "4d58bb47a15b964e167a40c934185722b2824e376ecef2b5654c7e33113c64df",
+    "trajectory_hash": "d916d692d86570ef464d04c2d7b65270eb59368b1627dd74e513d9a63dc860e2",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.08,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 166,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 14.84,
+      "opposed": true,
+      "depth_remaining_mm": -120.6,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 287.39,
+      "hand_ceiling_distance_mm": 190.26,
+      "arm_cmd_minus_actual_xyz_mm": [
+        3.08,
+        7.82,
+        11.43
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -303.55,
+        9.77,
+        6.13
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -301.35,
+        11.52,
+        1.75
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        2.2,
+        1.75,
+        -4.38
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -120.6,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 12.06,
+    "minimum_part_headroom_mm": 54.93,
+    "conservative_hand_headroom_mm": 49.44
+  },
+  {
+    "run": "stock-noparttag-bb-2427138255-head-rgb-s09",
+    "group": "RGB49",
+    "source": 9,
+    "stop": "placement_unverified_by_camera",
+    "drop": true,
+    "duration": 36.32,
+    "score_hash": "d825a15132c87a330b254c677f559ff19acc6ad7908d4e58e804edafb6b4622f",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "b724af4cd44a0c42ef0678e50e9b7541553643099037a72c9f5a4c169f9e879e",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.42,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 165,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 15.02,
+      "opposed": true,
+      "depth_remaining_mm": -101.9,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 280.26,
+      "hand_ceiling_distance_mm": 176.71,
+      "arm_cmd_minus_actual_xyz_mm": [
+        2.45,
+        -2.16,
+        6.93
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -310.62,
+        10.92,
+        4.91
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -301.67,
+        22.78,
+        1.05
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        8.94,
+        11.85,
+        -3.85
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -101.9,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 11.31,
+    "minimum_part_headroom_mm": 56.14,
+    "conservative_hand_headroom_mm": 48.95
+  },
+  {
+    "run": "stock-route-sparse-bk-2427138255-head-rgb-s09",
+    "group": "RGB13",
+    "source": 9,
+    "stop": "placement_unverified_by_camera",
+    "drop": false,
+    "duration": 36.4,
+    "score_hash": "e722e64fbf5c285986b290bd174c1e98895d76e66172647be3422fcccd7b7c64",
+    "scene_hash": "4d58bb47a15b964e167a40c934185722b2824e376ecef2b5654c7e33113c64df",
+    "trajectory_hash": "18773af45fd13871eaa11f6529966d916087d400b631c2713cc3daaf05ce8ce2",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.46,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 166,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 15.08,
+      "opposed": true,
+      "depth_remaining_mm": -111.64,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 285.06,
+      "hand_ceiling_distance_mm": 187.2,
+      "arm_cmd_minus_actual_xyz_mm": [
+        0.79,
+        -3.97,
+        9.0
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -307.66,
+        19.96,
+        2.0
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -303.97,
+        25.91,
+        -4.87
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        3.69,
+        5.95,
+        -6.87
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -111.64,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 7.7,
+    "minimum_part_headroom_mm": 57.18,
+    "conservative_hand_headroom_mm": 46.59
+  },
+  {
+    "run": "stock-noparttag-bb-2427138255-head-rgbd-s09",
+    "group": "depth49",
+    "source": 9,
+    "stop": "placement_unverified_by_camera",
+    "drop": true,
+    "duration": 36.2,
+    "score_hash": "cda2b2e49404dbff9be5b771f56fdf4771671dfe76adc73d83d4dd0bda8e99e1",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "81eef800e875b9b510a153821e75266ecbbef83ba4d047858cd924f1aeef7bc8",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.38,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 166,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 15.04,
+      "opposed": true,
+      "depth_remaining_mm": -104.06,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 282.58,
+      "hand_ceiling_distance_mm": 178.06,
+      "arm_cmd_minus_actual_xyz_mm": [
+        0.2,
+        -2.13,
+        8.04
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -309.59,
+        9.96,
+        4.65
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -300.36,
+        20.18,
+        0.17
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        9.24,
+        10.22,
+        -4.49
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -104.06,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 8.73,
+    "minimum_part_headroom_mm": 59.83,
+    "conservative_hand_headroom_mm": 49.55
+  },
+  {
+    "run": "stock-hatch-preload-bq-2427138255-head-rgbd-s09",
+    "group": "preload49",
+    "source": 9,
+    "stop": "placement_unverified_by_camera",
+    "drop": true,
+    "duration": 39.561,
+    "score_hash": "66d909f7a44e6036f1e1f63900845567d775173828eb8625283f552602e8ddb7",
+    "scene_hash": "79861b78b88e1943043da68e67839d2448d5fae6eee431a46f061d7b4ca287fd",
+    "trajectory_hash": "6a7891164d5e177965c97a311d0a3d18ecbd25007999ec6862c510b27e759b2d",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.873,
+    "roof_z_m": 1.056,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.32,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 166,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 15.0,
+      "opposed": true,
+      "depth_remaining_mm": -112.56,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 277.5,
+      "hand_ceiling_distance_mm": 177.43,
+      "arm_cmd_minus_actual_xyz_mm": [
+        4.05,
+        -1.34,
+        6.65
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -304.85,
+        3.0,
+        8.87
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -300.35,
+        4.73,
+        4.09
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        4.5,
+        1.73,
+        -4.78
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -112.56,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 10.16,
+    "minimum_part_headroom_mm": 59.87,
+    "conservative_hand_headroom_mm": 50.48
+  },
+  {
+    "run": "stock-noparttag-bb-1455550702-head-rgb-s12",
+    "group": "RGB49",
+    "source": 12,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 19.319,
+    "score_hash": "4cda9dfc9134985a0d5d8d417ab8ff2fc97dfa8306ff92cbcd281a4282070fe4",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "2c7a01f8ebc1ab56efb18c71214ca18b404b89ab4e68b0ffd6dd7d52a87d2cfc",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.679,
+    "roof_z_m": 0.862,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.98,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 54,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 3,
+    "last_opposed": {
+      "t": 13.54,
+      "opposed": true,
+      "depth_remaining_mm": 134.92,
+      "floor_mm": -0.5,
+      "ceiling_mm": 81.65,
+      "part_to_front_beam_mm": 463.16,
+      "hand_to_front_beam_mm": 424.61,
+      "hand_ceiling_distance_mm": 49.22,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -28.69,
+        4.45,
+        -11.7
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -95.87,
+        -8.44,
+        -11.2
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -76.74,
+        1.52,
+        -14.35
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        19.14,
+        9.96,
+        -3.15
+      ],
+      "source_contacts_x_from_lip_mm": {
+        "source_cell12_shelf": [
+          0.01,
+          0.01
+        ]
+      },
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 134.92,
+    "shelf_touch_at_last": [
+      0.01,
+      0.01
+    ],
+    "shelf_contact_ticks_in_last_300ms": 16,
+    "minimum_shelf_gap_before_last_opposition_mm": -3.62,
+    "minimum_part_headroom_mm": 38.82,
+    "conservative_hand_headroom_mm": 19.37
+  },
+  {
+    "run": "stock-route-sparse-bk-1455550702-head-rgb-s12",
+    "group": "RGB13",
+    "source": 12,
+    "stop": "load_observation_missing",
+    "drop": false,
+    "duration": 29.859,
+    "score_hash": "b66468b1763e2fc7b46ccb563707c373c68757b67b4860b141175d040f46ed6a",
+    "scene_hash": "4d58bb47a15b964e167a40c934185722b2824e376ecef2b5654c7e33113c64df",
+    "trajectory_hash": "f30c4ee79921b659094dba660177ce888758705427c23b1bc0765d0b25f8a964",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.679,
+    "roof_z_m": 0.862,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.86,
+    "held_at_first_exit": true,
+    "still_held_at_end": true,
+    "opposed_ticks": 161,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 15.56,
+      "opposed": true,
+      "depth_remaining_mm": -83.46,
+      "floor_mm": null,
+      "ceiling_mm": null,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 464.5,
+      "hand_ceiling_distance_mm": 175.27,
+      "arm_cmd_minus_actual_xyz_mm": [
+        2.45,
+        2.13,
+        8.2
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -287.52,
+        26.03,
+        -1.28
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -266.42,
+        53.98,
+        -5.38
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        21.1,
+        27.95,
+        -4.1
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": -83.46,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": -19.4,
+    "minimum_part_headroom_mm": 58.39,
+    "conservative_hand_headroom_mm": 42.97
+  },
+  {
+    "run": "stock-noparttag-bb-1455550702-head-rgbd-s12",
+    "group": "depth49",
+    "source": 12,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 19.319,
+    "score_hash": "3b892f58230d79b4648b3a75f267246ed951cbfa73d5bb83df3c39c2b0a2d96d",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "9c78cf946172cfc77ce1771db6c0b37fe246c94e9684f133d47bffd63f04be65",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.679,
+    "roof_z_m": 0.862,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": null,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 1,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 78,
+    "last_opposed": {
+      "t": 12.36,
+      "opposed": true,
+      "depth_remaining_mm": 246.68,
+      "floor_mm": 29.91,
+      "ceiling_mm": 50.91,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 424.64,
+      "hand_ceiling_distance_mm": 32.12,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -20.08,
+        -201.62,
+        50.66
+      ],
+      "actual_hand_travel_xyz_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 246.68,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": 29.91,
+    "minimum_part_headroom_mm": 50.91,
+    "conservative_hand_headroom_mm": 32.12
+  },
+  {
+    "run": "stock-hatch-preload-bq-1455550702-head-rgbd-s12",
+    "group": "preload49",
+    "source": 12,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 19.319,
+    "score_hash": "2f7a35af5ffd0453e0a0db7c17aed85e3e1213a89f9ef4b2dd4f3bc3dc5ccab6",
+    "scene_hash": "79861b78b88e1943043da68e67839d2448d5fae6eee431a46f061d7b4ca287fd",
+    "trajectory_hash": "86b3baf5dcb394037f47b16b47924bea1eba950440fd96eae697abe7972be6db",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.679,
+    "roof_z_m": 0.862,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.82,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 54,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 13.42,
+      "opposed": true,
+      "depth_remaining_mm": 180.58,
+      "floor_mm": -2.23,
+      "ceiling_mm": 82.55,
+      "part_to_front_beam_mm": 474.39,
+      "hand_to_front_beam_mm": 426.88,
+      "hand_ceiling_distance_mm": 46.46,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -35.68,
+        20.54,
+        4.47
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -56.73,
+        -24.71,
+        -10.85
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -33.62,
+        -26.42,
+        -10.88
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        23.11,
+        -1.71,
+        -0.04
+      ],
+      "source_contacts_x_from_lip_mm": {
+        "source_cell12_shelf": [
+          36.43,
+          63.0
+        ]
+      },
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 180.58,
+    "shelf_touch_at_last": [
+      36.43,
+      63.0
+    ],
+    "shelf_contact_ticks_in_last_300ms": 9,
+    "minimum_shelf_gap_before_last_opposition_mm": -2.88,
+    "minimum_part_headroom_mm": 62.49,
+    "conservative_hand_headroom_mm": 35.32
+  },
+  {
+    "run": "stock-noparttag-bb-748496053-head-rgb-s15",
+    "group": "RGB49",
+    "source": 15,
+    "stop": "no_pinch",
+    "drop": false,
+    "duration": 27.999,
+    "score_hash": "a97abda78b09910c059aacb6d3ceb5f4aa7bdb5a9c46a532c8579a7dec8dfed2",
+    "scene_hash": "37b4e4046f2da19477acdba75e6fb2cf09bbb18c74d6054fec49bede749cadf7",
+    "trajectory_hash": "3bcf55d5c22049354c0ec3dab2feea2d1547a1ffe4fe81892dceee1facd44ffd",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 0
+  },
+  {
+    "run": "stock-route-sparse-bk-748496053-head-rgb-s15",
+    "group": "RGB13",
+    "source": 15,
+    "stop": "load_observation_missing",
+    "drop": true,
+    "duration": 19.139,
+    "score_hash": "29e5c1ee89d1717568b511468d8974d1a9e2baebb4be974ad4e667177beab889",
+    "scene_hash": "4d58bb47a15b964e167a40c934185722b2824e376ecef2b5654c7e33113c64df",
+    "trajectory_hash": "09e0f26a747aa882ac8cb65d4b5bee4b89bfceaa6a8f6711ae464617acf3f1ad",
+    "sensor_replay_passed": true,
+    "extraction_ticks": 166,
+    "floor_z_m": 0.679,
+    "roof_z_m": 0.862,
+    "shelf_front_x_m": 0.273,
+    "front_crossbeam_x_m": [
+      0.246,
+      0.286
+    ],
+    "front_crossbeam_underside_z_m": 1.243,
+    "exit_s": 13.86,
+    "held_at_first_exit": false,
+    "still_held_at_end": false,
+    "opposed_ticks": 36,
+    "upper_part_contacts": 0,
+    "upper_hand_contacts": 0,
+    "last_opposed": {
+      "t": 12.96,
+      "opposed": true,
+      "depth_remaining_mm": 148.47,
+      "floor_mm": 20.99,
+      "ceiling_mm": 60.74,
+      "part_to_front_beam_mm": null,
+      "hand_to_front_beam_mm": 423.54,
+      "hand_ceiling_distance_mm": 42.71,
+      "arm_cmd_minus_actual_xyz_mm": [
+        -3.73,
+        33.62,
+        -1.42
+      ],
+      "actual_hand_travel_xyz_mm": [
+        -42.81,
+        -49.21,
+        0.56
+      ],
+      "actual_pickup_face_travel_xyz_mm": [
+        -36.19,
+        -28.94,
+        -0.22
+      ],
+      "face_minus_hand_travel_xyz_mm": [
+        6.62,
+        20.27,
+        -0.78
+      ],
+      "source_contacts_x_from_lip_mm": {},
+      "hand_rack_contact": []
+    },
+    "held_depth_at_last_sample_mm": 148.47,
+    "shelf_touch_at_last": null,
+    "shelf_contact_ticks_in_last_300ms": 0,
+    "minimum_shelf_gap_before_last_opposition_mm": -0.25,
+    "minimum_part_headroom_mm": 40.0,
+    "conservative_hand_headroom_mm": 28.74
+  }
+]

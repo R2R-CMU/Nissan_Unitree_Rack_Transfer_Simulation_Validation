@@ -1,0 +1,32 @@
+{
+  "control": {
+    "orders": 2,
+    "whole_orders_completed": 0,
+    "parts_ordered": 30,
+    "parts_attempted": 2,
+    "unattempted": 28,
+    "placed": 0,
+    "drops": 1,
+    "interventions": 2,
+    "elapsed_s": 82.805,
+    "median_success_s": null,
+    "successful_cycle_times_s": [],
+    "unaided_parts_per_sim_minute": 0.0
+  },
+  "candidate": {
+    "orders": 2,
+    "whole_orders_completed": 0,
+    "parts_ordered": 30,
+    "parts_attempted": 3,
+    "unattempted": 27,
+    "placed": 1,
+    "drops": 0,
+    "interventions": 2,
+    "elapsed_s": 84.909,
+    "median_success_s": 38.341,
+    "successful_cycle_times_s": [
+      38.341
+    ],
+    "unaided_parts_per_sim_minute": 0.7066
+  }
+}
