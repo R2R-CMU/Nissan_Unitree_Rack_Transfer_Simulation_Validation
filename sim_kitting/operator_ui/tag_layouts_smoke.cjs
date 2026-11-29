@@ -16,6 +16,15 @@ async function main() {
       const page = await browser.newPage({viewport:{width,height}});
       const errors = [];
       page.on('pageerror', err => errors.push(err.message));
+      if (process.env.STATION_STATIC_PREVIEW) {
+        for (const [route,file,mime] of [
+          ['onboard','onboard.html','text/html'], ['onboard.js','onboard.js','text/javascript'],
+          ['onboard.css','onboard.css','text/css'],
+        ]) {
+          await page.route(url => url.origin === new URL(base).origin && url.pathname === '/'+route,
+            request => request.fulfill({path:path.join(process.env.STATION_STATIC_PREVIEW,file),contentType:mime}));
+        }
+      }
       await page.goto(base+'/onboard');
       await page.getByRole('link', {name:'Compare tag layouts'}).click();
       await page.locator('#tag-layouts[open]').waitFor();
@@ -23,7 +32,7 @@ async function main() {
       for (const [key,group,baselineCount] of [['original',original,15],['fixed',fixed,original.pairs.length]]) {
       const {pairs}=group;
       await page.selectOption('#tag-study',key);
-      const cols=await page.locator('.tag-orders thead th').allTextContents();
+      const cols=await page.getByRole('table', {name:'All 15 work orders and recordings'}).locator('thead th').allTextContents();
       assert.deepEqual(cols,key==='original'?['Order','136 tags','94 tags']:['Order','94 tags','49 fixed tags']);
       assert.ok((await page.locator('#tag-progress').textContent()).includes(pairs.length+' of 15'));
       assert.equal(await page.locator('#tag-orders tr').count(), 15);
@@ -59,6 +68,20 @@ async function main() {
       }
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('#tag-layouts').open && location.hash!=='#tag-layouts');
+      for (const [fragment, panel, headings, links] of [
+        ['shipments','shipment-comparison',['Recording','Placed / tried','Drops','Help','Elapsed'],4],
+        ['head-color','channel-comparison',['Order','Color only','Color + depth'],8],
+      ]) {
+        await page.goto(base+'/onboard?tags=94-49#'+fragment);
+        await page.locator('#'+panel+'[open]').waitFor();
+        const section = page.locator('#'+panel);
+        assert.deepEqual(await section.locator('thead th').allTextContents(), headings);
+        assert.equal(await section.locator('tbody tr').count(),4);
+        assert.equal(await section.locator('tbody a').count(),links);
+        assert.ok(await section.evaluate(el => el.scrollWidth === el.clientWidth));
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('#tag-layouts').open && !location.hash);
+      }
       await page.locator('#command-tab').click();
       assert.equal(await page.locator('#config').inputValue(),'head-rgb');
       assert.equal(await page.locator('#order').inputValue(),'');
