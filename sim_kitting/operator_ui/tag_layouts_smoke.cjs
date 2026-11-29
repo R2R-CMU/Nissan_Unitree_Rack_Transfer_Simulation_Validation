@@ -86,9 +86,9 @@ async function main() {
       await page.goto(base+'/onboard?test=floor#rack-tests');
       const tests = page.locator('#rack-tests[open]');
       await tests.waitFor();
-      assert.equal(await tests.locator('select option').count(),newResults.length);
+      assert.equal(await tests.locator('#rack-test-choice option').count(),newResults.length);
       for (const group of newResults) {
-        await tests.locator('select').selectOption(group.id);
+        await tests.locator('#rack-test-choice').selectOption(group.id);
         const visible = tests.locator('section:visible');
         assert.equal(await visible.count(),1);
         const links = await visible.getByRole('table',{name:'Matched recordings'}).locator('tbody a').evaluateAll(items => items.map(a => a.href));
@@ -97,6 +97,14 @@ async function main() {
         assert.ok(await visible.evaluate(el => el.scrollWidth===el.clientWidth));
         assert.equal(new URL(page.url()).searchParams.get('test'),group.id);
       }
+      const cameras=tests.locator('#rack-test-camera');
+      assert.equal(await cameras.locator('option').count(),8);
+      await cameras.selectOption('grip');
+      const gripLinks=await tests.locator('section:visible .tag-orders a').evaluateAll(items=>items.map(a=>a.href));
+      assert.ok(gripLinks.length && gripLinks.every(h=>new URL(h).searchParams.get('camera')==='grip'));
+      await page.reload();
+      assert.equal(await cameras.inputValue(),'grip');
+      assert.equal(new URL(await tests.locator('section:visible .tag-orders a').first().getAttribute('href'),base).searchParams.get('camera'),'grip');
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('#rack-tests').open && !location.hash);
       await page.locator('#command-tab').click();

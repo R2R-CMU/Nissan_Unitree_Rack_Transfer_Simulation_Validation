@@ -77,3 +77,6 @@ main{width:100%;max-width:1850px;margin:0 auto;min-height:0;flex:1;display:grid;
 #rack-tests section[hidden]{display:none}
 #rack-tests h3{margin-top:18px}
 #rack-tests th:first-child{width:31%}
+
+.rack-test-controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}.rack-test-controls select{width:100%;min-width:0}.rack-test-controls label{min-width:0}
+@media(max-width:480px){.rack-test-controls{grid-template-columns:1fr;gap:0}}

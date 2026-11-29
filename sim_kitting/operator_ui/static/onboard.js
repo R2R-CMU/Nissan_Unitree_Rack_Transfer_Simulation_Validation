@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const dropDefinition='A drop counts when a part touches the floor or falls at least 30 mm unsupported. A slip back onto a shelf can still require help.';
 const cameras={wide:'Both racks · overview',grip:'Right hand · close-up',source:'Source rack',destination:'Destination rack',robot:'Follow the G1',head:'G1 head · replay',eye:'Docking view · replay'};
+const comparisonCameras = {'policy-head':'Head camera · policy input',grip:'Right hand',wide:'Both racks',source:'Source rack',destination:'Destination rack',robot:'Follow the G1',head:'Head camera · replay',eye:'Docking view'};
 const families={lh_upper_b_pillar:'B-pillar trim',upper_hatch_finisher:'Upper hatch finisher',back_door_finisher:'Back-door finisher'};
 let data={runs:[],profiles:{},station:{}}, selected=null, loading=false, submitting=false;
 const params=new URLSearchParams(location.search);
@@ -611,8 +612,7 @@ refresh();setInterval(refresh,10000);pollStation();
   orientation_unobserved: 'Couldn’t verify part orientation', placement_unverified_by_camera: 'Couldn’t confirm placement',
   head_localization_unavailable: 'Couldn’t locate the rack', placed: 'Placed without help'
  };
- for (const [id,label] of Object.entries({'policy-head':'Head camera · policy input',grip:'Right hand',wide:'Both racks',
-   source:'Source rack',destination:'Destination rack',robot:'Follow the G1',head:'Head camera · replay',eye:'Docking view'})) {
+ for (const [id,label] of Object.entries(comparisonCameras)) {
   camera.add(option(id,label));
  }
  function tableRow(label,values) {
@@ -746,9 +746,18 @@ refresh();setInterval(refresh,10000);pollStation();
  const dialog = $('rack-tests');
  if (!dialog) return;
  const selector = $('rack-test-choice');
+ const camera = $('rack-test-camera');
+ if (camera) for (const [key,label] of Object.entries(comparisonCameras)) camera.add(option(key,label));
  function display() {
   for (const section of dialog.querySelectorAll('[data-rack-test]')) {
    section.hidden = section.dataset.rackTest !== selector.value;
+   if (camera && !section.hidden) {
+    for (const link of section.querySelectorAll('.tag-orders a')) {
+     const url = new URL(link.href);
+     url.searchParams.set('camera', camera.value);
+     link.href = url;
+    }
+   }
   }
  }
  function openSharedTest() {
@@ -756,23 +765,30 @@ refresh();setInterval(refresh,10000);pollStation();
    if (dialog.open) dialog.close();
    return;
   }
-  const selected = new URL(location.href).searchParams.get('test');
+  const shared = new URL(location.href).searchParams;
+  const selected = shared.get('test');
+  if (camera) camera.value = Object.hasOwn(comparisonCameras,shared.get('view')) ? shared.get('view') : 'policy-head';
   if ([...selector.options].some(o => o.value === selected)) selector.value = selected;
   display();
   if (!dialog.open) dialog.showModal();
  }
- selector.addEventListener('change', () => {
+ function changeSelection() {
   const url = new URL(location.href);
   url.searchParams.set('test', selector.value);
+  if (camera && camera.value !== 'policy-head') url.searchParams.set('view',camera.value);
+  else url.searchParams.delete('view');
   history.replaceState(null, '', url);
   display();
- });
+ }
+ selector.addEventListener('change', changeSelection);
+ camera?.addEventListener('change', changeSelection);
  $('close-rack-tests').addEventListener('click', () => dialog.close());
  dialog.addEventListener('close', () => {
   if (location.hash === '#rack-tests') {
    const url = new URL(location.href);
    url.hash = '';
    url.searchParams.delete('test');
+   url.searchParams.delete('view');
    history.replaceState(null, '', url);
   }
   $('open-rack-tests').focus({preventScroll:true});
