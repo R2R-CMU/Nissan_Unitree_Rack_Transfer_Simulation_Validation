@@ -20,6 +20,7 @@ def playback(p):
     return set(p)=={'wide','source','destination','robot','head','grip','eye','policy-head'} and all(x['http']==206 and x['near_end_frame_decoded'] for x in p.values())
 def collect():
     plan=get(study/'protocol.json');prior=get(previous/'results.json');assert prior['complete']
+    traces=get(study/'physics-checks.json') if (study/'physics-checks.json').exists() else {}
     baseline={p['source']:p for p in prior['pairs']}
     rows=[]
     for o in plan['orders']:
@@ -31,7 +32,7 @@ def collect():
             for dest,source in [(audit,study.parent/audit.name),(film,study.parent/(slug+'-views.json'))]:
                 if not dest.is_file() and source.is_file():
                     write(dest,source.read_text())
-        if not audit.is_file() or not film.is_file():continue
+        if not audit.is_file() or not film.is_file() or f'D{d:02d}' not in traces:continue
         a=get(audit);b=a['control'];c=a['candidate'];v=get(film)
         assert a['seed']==control['seed']==n
         assert a['initial_pose_sha256']==control['initial_pose_sha256'] and a['physical']['sha256']==control['physical_model_sha256']
@@ -43,10 +44,15 @@ def collect():
         assert orig['camera_views']==8 and playback(v['views']) and c['head_frames']>0
         assert (bool(b['completed']),bool(b['drops']),bool(b['help']),b['seconds'])==(orig['success'],orig['drop'],orig['help'],orig['seconds'])
         raw=c['accepted']
+        check=traces[f'D{d:02d}']
+        assert check['run']==slug and check['trajectory_sha256']==v['trajectory_sha256'] and check['baseline_trajectory']==orig['trajectory_sha256']
+        assert check['capture_counts']=={'head':c['head_frames']} and check['source_change']=='onboard_labels.py'
+        timing=check['drop_evidence']
         u=dict(run=slug,success=bool(c['completed']),drop=bool(c['drops']),help=bool(c['help']),cycle_s=c['seconds'] if c['completed'] else None,
             seconds=c['seconds'],stop=raw['stop'],physical_result=raw,hardware=c['hardware'],training_episodes=c['training_episodes'],camera_views=8,
             head_exposures=c['head_frames'],replay_ticks=c['replay_ticks'],replay_max_command_delta=0.,trajectory_sha256=v['trajectory_sha256'],
-            recording='http://100.122.29.80:8770/history?run='+slug+'&camera='+('destination' if c['completed'] else 'grip'),fixes=c['fixes'])
+            recording='http://100.122.29.80:8770/history?run='+slug+'&camera='+('destination' if c['completed'] else 'grip')+
+                f"&time={max(0,timing['time_s']-1.2 if timing else c['seconds']-4):.1f}",fixes=c['fixes'],drop_timing=timing)
         rows.append(dict(source=s,destination=d,seed=n,part=control['part'],prior_reduced=s in plan['prior_reduced_sources'],
             initial_pose_sha256=a['initial_pose_sha256'],physical_model_sha256=a['physical']['sha256'],baseline=orig,reduced=u))
     families={'back_door_finisher':'Back-door finisher','lh_upper_b_pillar':'B-pillar','upper_hatch_finisher':'Upper hatch finisher'}
@@ -66,7 +72,9 @@ def collect():
         b,c=p['baseline'],p['reduced']
         def link(a):
             text=a['stop'].replace('_',' ').capitalize()
-            if a['drop']:text+=' (drop)'
+            if a['drop']:
+                stage=a.get('drop_timing')
+                text+=f" (drop during {stage['phase'].replace('_',' ')})" if stage else ' (drop)'
             return f"[{text}]({a['recording']})"
         lines.append(f"| S{p['source']:02d} → D{p['destination']:02d} | {families[p['part']]} | {link(b)} | {link(c)} | {b['seconds']:.2f} / {c['seconds']:.2f} |")
     if n:
@@ -78,7 +86,7 @@ def collect():
         assert all(all(x==0 for x in a['training_episodes'].values()) and '14900K' in a['hardware']['inference_device'] and '5090' in a['hardware']['physics_device'] for a in arms)
         lines+=['- No new human-video, teleoperation or simulation training episodes. CPU control and vision ran on the i9-14900K. The RTX 5090 ran MuJoCo Warp physics and rendered the simulated cameras. Jetson inference was not benchmarked.',
             f"- Replay of {sum(a['head_exposures'] for a in arms):,} original head exposures plus the encoder/IMU bus reproduced {sum(a['replay_ticks'] for a in arms):,} motor commands with zero difference. The {n*16} recordings include the final state. The unrestricted decoder saw no part serial IDs in any of the {sum(p['reduced']['head_exposures'] for p in rows):,} candidate head exposures. No markerless or mixed-part identification claim follows from these painted parts.",'']
-    lines.append('[Matched D08 frames](../D08-paired-views.jpg) · [Predeclared cases](protocol.json) · [Per-order KPIs](results.json) · [94-tag controls](../../nov29-all-cell-tag-comparison/README.md)')
+    lines.append('[Matched D08 frames](../D08-paired-views.jpg) · [Predeclared cases](protocol.json) · [Per-order KPIs](results.json) · [Trajectory and code checks](physics-checks.json) · [94-tag controls](../../nov29-all-cell-tag-comparison/README.md)')
     write(study/'README.md','\n'.join(lines)+'\n')
     helper=Path.home()/'.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/operator_ui/tag_layout_scorecard.py'
     marker=study/'.published-count'
