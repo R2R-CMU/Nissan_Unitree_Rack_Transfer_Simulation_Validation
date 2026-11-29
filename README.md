@@ -6,6 +6,7 @@ Reel to Real uses a simulated Unitree G1 to pick an automotive trim part with it
 - [Whole-body simulation](sim_kitting/fullstack/README.md)
 - [Nissan measurements and scoring definitions](sim_kitting/fullstack/NISSAN-KPIS.md)
 - [Local validation results](sim_kitting/fullstack/results/)
+- [Trial recordings by date and camera](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/recordings/validation/recordings)
 - [RTX 5090 run archive](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/validation-logs)
 - [Bulk sensor and trace archives](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases)
 
