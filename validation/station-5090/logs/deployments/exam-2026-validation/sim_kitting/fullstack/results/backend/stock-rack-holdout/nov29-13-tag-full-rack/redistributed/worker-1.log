@@ -152,3 +152,8 @@ Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_device
 Verified all eight terminal views stock-rackwide13-br-745151753-head-rgb-s05
 Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
 1/979 frames per camera
+251/979 frames per camera
+501/979 frames per camera
+751/979 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 39.16, "frames_per_view": 979, "wall_seconds": 53.62, "terminal": "placement_unverified_by_camera"}
+Verified all eight terminal views stock-rackwide13-br-2826597556-head-rgb-s10

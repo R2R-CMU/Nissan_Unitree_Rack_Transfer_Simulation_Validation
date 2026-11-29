@@ -1,0 +1,1950 @@
+{
+  "conditions": {
+    "13 signs": {
+      "trials": 3,
+      "seeds": [
+        2554518947,
+        2071254244,
+        1337048517
+      ],
+      "placed": 3,
+      "unaided": 3,
+      "drops": 0,
+      "help": 0,
+      "cycle_times_s": [
+        34.679,
+        39.581,
+        37.02
+      ],
+      "completions_per_active_sim_min": 1.6175413371675054
+    },
+    "Original eight": {
+      "trials": 3,
+      "seeds": [
+        2554518947,
+        2071254244,
+        1337048517
+      ],
+      "placed": 2,
+      "unaided": 2,
+      "drops": 0,
+      "help": 1,
+      "cycle_times_s": [
+        34.74,
+        35.2
+      ],
+      "completions_per_active_sim_min": 1.2479331107852618
+    },
+    "Revised eight": {
+      "trials": 2,
+      "seeds": [
+        2554518947,
+        2071254244
+      ],
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 1,
+      "cycle_times_s": [
+        39.361
+      ],
+      "completions_per_active_sim_min": 0.8462742774933356
+    },
+    "Nine combined": {
+      "trials": 3,
+      "seeds": [
+        2554518947,
+        2071254244,
+        1337048517
+      ],
+      "placed": 3,
+      "unaided": 2,
+      "drops": 0,
+      "help": 1,
+      "cycle_times_s": [
+        35.3,
+        41.882
+      ],
+      "completions_per_active_sim_min": 1.0533522936746196
+    }
+  },
+  "cases": [
+    {
+      "seed": 2554518947,
+      "arm": "13 signs",
+      "markers": 13,
+      "marker_ids": [
+        106,
+        107,
+        110,
+        197,
+        198,
+        199,
+        302,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 34.679,
+      "cycle_if_unaided_s": 34.679,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 14.93,
+      "seat_deg": 1.61,
+      "active_wall_s": 47.672,
+      "rtf": 0.727,
+      "trajectory": "f134fa574257c8464a498176bbcd1f9f4f0509c59d544ad71229506711141d04",
+      "ticks": 1735,
+      "exposures": 259,
+      "tag_fixes": 255,
+      "part_fixes": {
+        "head_part": 16,
+        "head_coloured marks": 16
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.461,
+          "p95": 11.659,
+          "samples": 1735
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "2dcf0e93157358eaa6daf199d0a773d18233afed8d8231afd4c434047caeb3c7",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "181b0e16aa7b7b585552abb8773e2d1f16bba75eb407e59506a01ce7bb3db404",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "b955de0d2eba1afe70653675c54b4a7b83a494be0b19b69164943ad3269ee98e",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "81f3017fcdb4f637a7b4bb42a6a1ac28a1f720f37f2667679607a2c74b4dc085",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "b7fb8dce112cbeca08a65ab8c69677aa368c53635cb4d68961d378ffb2c0141f",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "eab74d7971cd166511c6a42d20ca116433ebf49fecebff905b704c21ba3612f9",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "595c0c808247d9ed904eafb5f0dd2334c402db7670e28bb09c07a061edb3c71f",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "42fc4692cb2421e8c84de156544302d68dcdaef752750ea4461993ef3132bb77",
+          "duration_s": 34.68,
+          "frames": 867,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-surface-cues-bn-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2554518947,
+      "arm": "Original eight",
+      "markers": 8,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339
+      ],
+      "run": "stock-face-eight-bp-2554518947-head-rgb-s08",
+      "placed": 0,
+      "unaided": 0,
+      "drops": 0,
+      "help": 1,
+      "elapsed_s": 26.219,
+      "cycle_if_unaided_s": null,
+      "stop": "head_localization_lost",
+      "seat_mm": 612.08,
+      "seat_deg": 175.93,
+      "active_wall_s": 27.053,
+      "rtf": 0.969,
+      "trajectory": "fe77672d989ea81b41a6cdc57ada53eb8916839c93c66ec1fce832c26d653971",
+      "ticks": 1312,
+      "exposures": 194,
+      "tag_fixes": 148,
+      "part_fixes": {
+        "head_part": 2,
+        "head_coloured marks": 2
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.278,
+          "p95": 8.729,
+          "samples": 1312
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "47c73022e4588937c7c75e3612bc91e13bff2dd405899dc26d2d8b405391e920",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "0736dd45d6c8efb71d51f5fb9251d985eaf12f2b28bcf607cb68bd12958ae4b5",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "f83b523f3b49621603d64fd6d05b01182ac29621402ba41bca290f06d8ce9b5f",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "140f62ab98351f15720f915fb040c504e0bb428578ab29b1b537cc4cbbe14d5f",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "b50b5161b4c6641ff84623b73322aff32f198f639a7012b81c6dbe79aa74dac6",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "59f1957baa093189fbcd383b17e23d3c193226fbf13c463d670e11f8eddb4f60",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "4907022b27c38bfcbe3ebfabbf58c9439af8c14f5ce42f99d4736dfa992f188b",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "e27d5acd61901967263d38a42e8ea347e9277ddc395a1ee6e9aa228876aea58c",
+          "duration_s": 26.2,
+          "frames": 655,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-eight-bp-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2554518947,
+      "arm": "Revised eight",
+      "markers": 8,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-face-swap-bq-2554518947-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 39.361,
+      "cycle_if_unaided_s": 39.361,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 15.1,
+      "seat_deg": 1.79,
+      "active_wall_s": 31.953,
+      "rtf": 1.232,
+      "trajectory": "483f53e6c99a7d3b19ca9bfab02d6d5d1fd5e93d173538c85f3867b919d41cee",
+      "ticks": 1969,
+      "exposures": 299,
+      "tag_fixes": 291,
+      "part_fixes": {
+        "head_part": 24,
+        "head_coloured marks": 24
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 0.836,
+          "p95": 7.744,
+          "samples": 1969
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "352c6136fb64a9e76fd40ba008261ff5b91b9be9c3e4fdebf330342a4f45a6bc",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "afac193d65d239f6e388422e6d383cc7dd71b668e577dd65bd1cc8adcabdf3d6",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "ada4e5fddf2de2e596b90a798269fc35b724d78e4b0797e981709b7c06aa8a4b",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "d4d98e86667ea6d5b376c656032b50001cc045e52d3081927e6db33191cde975",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "bb86b47b97205dd14cdb28b61b35637a185fa6c11d1ca6ca35d2e824ca1d8bd6",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "3c3795ffdd0d7584da5a7b8041d8f4c49118ec931abdd604de3daaf886d67c57",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "a37ac39c51fd3282a95aa613fc5ab767db2fe2a236658fab537a5095265627c0",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "ffaeea90331ab34c92529fbcee87dd9500d21c7b2bad23684a94986dcd1852a0",
+          "duration_s": 39.36,
+          "frames": 984,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-swap-bq-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2554518947,
+      "arm": "Nine combined",
+      "markers": 9,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-face-nine-br-2554518947-head-rgb-s08",
+      "placed": 1,
+      "unaided": 0,
+      "drops": 0,
+      "help": 1,
+      "elapsed_s": 36.74,
+      "cycle_if_unaided_s": null,
+      "stop": "placement_unverified_by_camera",
+      "seat_mm": 9.88,
+      "seat_deg": 1.46,
+      "active_wall_s": 20.45,
+      "rtf": 1.797,
+      "trajectory": "22022fb76981034912521d5a5af95e89c4cd81c2b4053619edfdc20eb42ca74d",
+      "ticks": 1838,
+      "exposures": 277,
+      "tag_fixes": 274,
+      "part_fixes": {
+        "head_part": 21,
+        "head_coloured marks": 21
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 0.846,
+          "p95": 8.421,
+          "samples": 1838
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "faea820ef220013f28e3e7e903fa9c4993669f7590e5c4c62c78b3e6e5119c80",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "d6c2532007a65c5943549a0dc60b2d4dc37061e66adf4c9ffbc627adccddbdea",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "1a33929bab22f2b1176c1a7289a893e55fad697c1637d99575148ed9da3c9c60",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "3eed97abed15e58b69b24b0ff6725e7bcda0e149e6724370e2c76549a8abc3ab",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "ae3be7208b9e0d58a106e44ae3139d9a17cc6710e3c96beec26c9eb0730c4058",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "8d747ca2c7e8c4047b640dbd3a297431c0a209d42030d2646b1f7969ed549ca1",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "21fc33e8f32c68ed9578bacc87d6dc7e791b0ef2aaadf551ccbdcee712017bed",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "4f48f9c169b2df84f2c42eab7ee44de445ed1998e87e3b6d5c6d58f36dff072a",
+          "duration_s": 36.76,
+          "frames": 919,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-nine-br-2554518947-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "13 signs",
+      "markers": 13,
+      "marker_ids": [
+        106,
+        107,
+        110,
+        197,
+        198,
+        199,
+        302,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-surface-cues-bn-2071254244-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 39.581,
+      "cycle_if_unaided_s": 39.581,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 16.2,
+      "seat_deg": 1.4,
+      "active_wall_s": 52.006,
+      "rtf": 0.761,
+      "trajectory": "4a6a537e893c199eb2a6dec91509e9d029cd177cb73db53c36a6a41da546810b",
+      "ticks": 1980,
+      "exposures": 300,
+      "tag_fixes": 295,
+      "part_fixes": {
+        "head_part": 17,
+        "head_coloured marks": 17
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.511,
+          "p95": 11.082,
+          "samples": 1980
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "5819d769f32ea1a989a19a065e0e34cace71849652476b32ae8e105ad85cd00d",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "760b3041b154f7e49299a342099d75fdab571fa9bd7d7c85b4b5cad66d2caa9c",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "345842e77f7f58001012434202dc9be036b8fa4c5762cb7057ab9469a0f6b142",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "f72242b4b3a4d605bcb9e457ed52c810b5c92baa48aed15ed6a4ce34b5e89ac1",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "573928c8b0757cf6857f458a9b77f349a796092950660fbad5e183e325f646dd",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "000d60cfa0b3f7f0b113238f7aac26cca1152f43be6c450646ad39088649b9f1",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "f6edec643a7c19debe01cdae0ff92300a41e98826b5418fbd577bbb081a026d3",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "8f8eb1e606c4a11ab08e8d5614028f2296518b2db7d437b9d30efd678b72e246",
+          "duration_s": 39.6,
+          "frames": 990,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-surface-cues-bn-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "Original eight",
+      "markers": 8,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339
+      ],
+      "run": "stock-face-eight-bp-2071254244-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 34.74,
+      "cycle_if_unaided_s": 34.74,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 2.77,
+      "seat_deg": 1.92,
+      "active_wall_s": 44.222,
+      "rtf": 0.786,
+      "trajectory": "5413683e63452d36e48eaaac65769b8889a06f334e118e816da4e252dff659e7",
+      "ticks": 1738,
+      "exposures": 261,
+      "tag_fixes": 255,
+      "part_fixes": {
+        "head_part": 14,
+        "head_coloured marks": 14
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.417,
+          "p95": 8.897,
+          "samples": 1738
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "1c8fb0bb8a4fd403538eea13daaf06b8027a1a8e05ecb5d9a974229e40d99706",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "658e326889ba8cba192d604e8ebafe94588aed1ca3a168a58dae60792d89defa",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "9f10481b52d7ef554f73ca3e42a7ef346c8111938fe2c03da149894596f8ac6c",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "8c681da78d216c1666b99034d9dbaa7cd7f08bc4e5a0ffce7d19e0cd5dfd7bdc",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "48a7eb1e6ef795e10b0be2a0308bcc7fbb1b8e65debd6322863f473377d49168",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "9bdf92b158f0c070b0e058ac377ec562018f96baa3deadda0cc6cef5aebe82ce",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "4605e22cebe73f40d8d034b0bf6a2fcd9fbeafc26c8c182dd8539d9dc85c087b",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "4faeb0f108f92be0cc8294058d177dd0ca8428657dac64cc8ffb88d9cf79030c",
+          "duration_s": 34.72,
+          "frames": 868,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-eight-bp-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "Revised eight",
+      "markers": 8,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-face-swap-bq-2071254244-head-rgb-s08",
+      "placed": 0,
+      "unaided": 0,
+      "drops": 0,
+      "help": 1,
+      "elapsed_s": 31.538,
+      "cycle_if_unaided_s": null,
+      "stop": "orientation_unobserved",
+      "seat_mm": 413.83,
+      "seat_deg": 24.4,
+      "active_wall_s": 29.165,
+      "rtf": 1.081,
+      "trajectory": "8a801cb500a5359bfc777c703d1f7ceb052fd5f2898e7e9041358f7356351614",
+      "ticks": 1578,
+      "exposures": 250,
+      "tag_fixes": 246,
+      "part_fixes": {
+        "head_part": 3,
+        "head_coloured marks": 3
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 0.714,
+          "p95": 5.323,
+          "samples": 1578
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "ffeb08f6138702c9366c2245d45ddc54da19ee73b6ddd77b850543d636eb430c",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "da51d14c5e7ad2c860b1e4ffb32905a6bde6d08fcc119ef1cb14c1d208fc9301",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "a647ebf2d8ae210683da239238241b35f7e9d8096f6b5484b88a14f56af6cbc9",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "83e44cab22983864f3ad3eb6473aee5f139a816379e050767098f9dee5f86730",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "ec6b8bce194accea64e1e18d0b702feceba31a19496cc83fb7e0636d4a8e6fad",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "9214f8ed29ec5d5b732f0b3cebf09c8d427e5a6c26587da66b65a8164be330e6",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "c0f691ebb85b248829aa327421b43806318391cbb0fe85d934830ed8721cade9",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "a71fdcc98ebf420436719ef3fae65136ef4638ef0eaccd05c24a6373e77432b0",
+          "duration_s": 31.52,
+          "frames": 788,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-swap-bq-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 2071254244,
+      "arm": "Nine combined",
+      "markers": 9,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-face-nine-br-2071254244-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 35.3,
+      "cycle_if_unaided_s": 35.3,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 16.73,
+      "seat_deg": 1.64,
+      "active_wall_s": 21.269,
+      "rtf": 1.66,
+      "trajectory": "325a78c728adf81c0f25790ace7482513faf4070fbc1020642d4482ceab966bd",
+      "ticks": 1766,
+      "exposures": 264,
+      "tag_fixes": 258,
+      "part_fixes": {
+        "head_part": 18,
+        "head_coloured marks": 18
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.372,
+          "p95": 9.124,
+          "samples": 1766
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "92ff3e19e3cd4ec5dbf038aeba35ff7135d9adb910c31862e9d6867d87be56d6",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "609094688dcecb5bfc10980bfa047767cd69392063f5fb81a696db62fb071d4d",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "1de89327e6158ffc24b02d043fe088dcc26e8600a10330db4a72e64587b27e10",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "5f0b3e10fca7f936fa5c0ed0c96bf2b2f4dd774cd70f0144b9bc887dc6605f77",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "aed63437b3bb938fd7a28b72962802abb8056c8a07f287f288b75b997f3b3f17",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "1598372cf158ff6e5660e5b0916bb821659241ad1ef780706fa04b979127d5eb",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "d6320a2dd843c2428f3432434f56d5f7a43012891c6072fbc07ed87e07191b0b",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "0df60f8c7a8d2024d22f192431c1b94352684126f404903887586d366b4233a1",
+          "duration_s": 35.28,
+          "frames": 882,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-nine-br-2071254244-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 1337048517,
+      "arm": "13 signs",
+      "markers": 13,
+      "marker_ids": [
+        106,
+        107,
+        110,
+        197,
+        198,
+        199,
+        302,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-surface-cues-bn-1337048517-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 37.02,
+      "cycle_if_unaided_s": 37.02,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 13.7,
+      "seat_deg": 1.31,
+      "active_wall_s": 50.689,
+      "rtf": 0.73,
+      "trajectory": "3074f3773adab1ebffee7327fd3143c176bb5592a96e57cbff04ebbd72c2e288",
+      "ticks": 1852,
+      "exposures": 278,
+      "tag_fixes": 271,
+      "part_fixes": {
+        "head_part": 17,
+        "head_coloured marks": 17
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.492,
+          "p95": 9.107,
+          "samples": 1852
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "ab8a98f3848f45dc33bc02922b9fb9268e91029e926cbac5e91ef793f5abd1fa",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "79c28c2ebc0d7a18cc6d720d57c2d96018440fee5fd945f4d4cbfe9f124a7a8e",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "48a82f3aac6273b2fb74235dccf28ed26326d5ae816be27c275c4d1520446ad9",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "eef7462f25c1c8a79ed8fe21e96d0466130aa112d1112ddc05bee52b2c0e0168",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "2173dd4b95c3f79a56d24187645e0118aea96810655d447a3ccec2eac493176e",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "f22f6d8dea22449599fbeee27ec3c04b655664cf05a3012fd16afb982b2d3ec0",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "2dceb21d92bffef4ae9a1f5b4b9707298bfa7a8368b5a5feb085b053010aa14e",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "463a01cb01f8c7036baaf91e232c7819ce27af8b3f1e35344379d99e7c95c1ed",
+          "duration_s": 37.04,
+          "frames": 926,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-surface-cues-bn-1337048517-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 1337048517,
+      "arm": "Original eight",
+      "markers": 8,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339
+      ],
+      "run": "stock-face-eight-bp-1337048517-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 35.2,
+      "cycle_if_unaided_s": 35.2,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 5.89,
+      "seat_deg": 5.01,
+      "active_wall_s": 36.603,
+      "rtf": 0.962,
+      "trajectory": "9e55f15bdda0d753c0022c8a75116c81e038355dff74cea86e8a92e70ad52775",
+      "ticks": 1761,
+      "exposures": 263,
+      "tag_fixes": 258,
+      "part_fixes": {
+        "head_part": 18,
+        "head_coloured marks": 18
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.564,
+          "p95": 9.404,
+          "samples": 1761
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "5f66da4c769df45eca6992745b4edb8b990e80bdda966ea4de78075a9313f5e4",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "4dc4faa6878989ebbe958fed990a753a968784c27ae6927a26017e7863d94e66",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "1921080bc57b3dc66eb4cf6e13c404f33a780242464cc6c7fd587e781e47ccb2",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "f2c10b183e27be0e238436b26ef583da47a4dd1a8908847ff628d063e9f79ac6",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "fd7de6b40836b294a55ae6016d58007ca6746b76684c63b1c172254b86a0770b",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "537aa95e6cc774a944615a4d6ebd5f578f70a228bc12cf791358a47f0686ab75",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "9a451e03e1d7651c79d8ce52224338eab8735db38cd2e47fe72dff1757adb7ce",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "fdefed1fd6607190393f9f2265ac6d2bd5cd92e01c8936c2907386d0209f72ad",
+          "duration_s": 35.2,
+          "frames": 880,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-eight-bp-1337048517-head-rgb-s08&camera=policy-head"
+    },
+    {
+      "seed": 1337048517,
+      "arm": "Nine combined",
+      "markers": 9,
+      "marker_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        337,
+        339,
+        344
+      ],
+      "run": "stock-face-nine-br-1337048517-head-rgb-s08",
+      "placed": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help": 0,
+      "elapsed_s": 41.882,
+      "cycle_if_unaided_s": 41.882,
+      "stop": "released_part_seen_in_requested_pocket",
+      "seat_mm": 16.48,
+      "seat_deg": 2.08,
+      "active_wall_s": 25.698,
+      "rtf": 1.63,
+      "trajectory": "d7d26f6cf059b60456e3ed5240808bfea6d2728bebfa92228d9686da96a7f3da",
+      "ticks": 2095,
+      "exposures": 319,
+      "tag_fixes": 311,
+      "part_fixes": {
+        "head_part": 16,
+        "head_coloured marks": 16
+      },
+      "training": {
+        "human_video": 0,
+        "teleoperation": 0,
+        "simulation": 0
+      },
+      "hardware": {
+        "physics_device": "NVIDIA GeForce RTX 5090",
+        "inference_device": "Intel(R) Core(TM) i9-14900K",
+        "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+        "jetson_orin_benchmarked": false,
+        "policy_update_ms": {
+          "median": 1.306,
+          "p95": 8.569,
+          "samples": 2095
+        }
+      },
+      "recordings": {
+        "wide": {
+          "sha256": "011d44652a9ef406fe7fbae062c25c5939349c5631c00f43e3e81c8801684d38",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "robot": {
+          "sha256": "1e9e660b1304f71ec3722d4a6ac2c4999796df3b1e5e653dc13233861dd92b7d",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "source": {
+          "sha256": "f53e6898d9635d5b6cba9d4b8e508e54ae35c55cf11a7479a5128542479192fa",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "destination": {
+          "sha256": "ba762bb54b72107b4c88ab057be7f1485852e40fa6efbed7fb7e28f2566e53cc",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "eye": {
+          "sha256": "c3814042cef497285917993e80f3d9ee273119fd4c58cbdc27c6116c6fd3a70b",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "head": {
+          "sha256": "e037712c2bb9708668ee2233fffc80353cd25c4832ab2717a75b0e70fce1d716",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "grip": {
+          "sha256": "bd16f5cb49c07182a74d6ce371af92acd3727f266138418e6b10ff632594b502",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        },
+        "policy-head": {
+          "sha256": "437682687b91210d89473bcd5ebcb5f6b47a2b8f697bccc26f224adcab0c8ab8",
+          "duration_s": 41.88,
+          "frames": 1047,
+          "http": 206,
+          "near_end_frame_decoded": true
+        }
+      },
+      "url": "http://100.122.29.80:8770/history?run=stock-face-nine-br-1337048517-head-rgb-s08&camera=policy-head"
+    }
+  ],
+  "phase_evidence": {
+    "2554518947": {
+      "phases": {
+        "localize": {
+          "head_frames": 3,
+          "accepted_rack_poses": 3,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "walk_to_source": {
+          "head_frames": 22,
+          "accepted_rack_poses": 22,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "reach_pre": {
+          "head_frames": 11,
+          "accepted_rack_poses": 11,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "enter": {
+          "head_frames": 25,
+          "accepted_rack_poses": 25,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "reach": {
+          "head_frames": 12,
+          "accepted_rack_poses": 12,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "close": {
+          "head_frames": 9,
+          "accepted_rack_poses": 9,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lift": {
+          "head_frames": 8,
+          "accepted_rack_poses": 8,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "extract": {
+          "head_frames": 23,
+          "accepted_rack_poses": 23,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "inspect_load": {
+          "head_frames": 1,
+          "accepted_rack_poses": 1,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "carry": {
+          "head_frames": 41,
+          "accepted_rack_poses": 40,
+          "seen198": 27,
+          "seen344": 7,
+          "frames_with_part_pose_attempt": 3,
+          "frames_with_part_pose": 1
+        },
+        "orient_payload": {
+          "head_frames": 21,
+          "accepted_rack_poses": 21,
+          "seen198": 12,
+          "seen344": 21,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "preinsert": {
+          "head_frames": 12,
+          "accepted_rack_poses": 12,
+          "seen198": 12,
+          "seen344": 12,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "insert": {
+          "head_frames": 26,
+          "accepted_rack_poses": 26,
+          "seen198": 16,
+          "seen344": 20,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lower": {
+          "head_frames": 7,
+          "accepted_rack_poses": 7,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "open": {
+          "head_frames": 7,
+          "accepted_rack_poses": 6,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "withdraw": {
+          "head_frames": 24,
+          "accepted_rack_poses": 23,
+          "seen198": 9,
+          "seen344": 15,
+          "frames_with_part_pose_attempt": 24,
+          "frames_with_part_pose": 12
+        },
+        "verify_placement": {
+          "head_frames": 25,
+          "accepted_rack_poses": 25,
+          "seen198": 25,
+          "seen344": 25,
+          "frames_with_part_pose_attempt": 25,
+          "frames_with_part_pose": 6
+        }
+      },
+      "events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.18,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.64,
+          "phase": "enter"
+        },
+        {
+          "t": 7.64,
+          "phase": "reach"
+        },
+        {
+          "t": 9.3,
+          "phase": "close"
+        },
+        {
+          "t": 10.56,
+          "phase": "lift"
+        },
+        {
+          "t": 11.58,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.58,
+          "phase": "extract"
+        },
+        {
+          "t": 14.9,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 14.92,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 14.92,
+          "phase": "carry"
+        },
+        {
+          "t": 20.379,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 23.339,
+          "event": "measured_placement_orientation",
+          "error_deg": 4.42,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 20.379
+        },
+        {
+          "t": 23.339,
+          "phase": "preinsert"
+        },
+        {
+          "t": 24.999,
+          "phase": "insert"
+        },
+        {
+          "t": 28.659,
+          "phase": "lower"
+        },
+        {
+          "t": 29.679,
+          "phase": "open"
+        },
+        {
+          "t": 30.639,
+          "phase": "withdraw"
+        },
+        {
+          "t": 33.739,
+          "phase": "finished"
+        }
+      ]
+    },
+    "2071254244": {
+      "phases": {
+        "localize": {
+          "head_frames": 3,
+          "accepted_rack_poses": 3,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "walk_to_source": {
+          "head_frames": 25,
+          "accepted_rack_poses": 25,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "reach_pre": {
+          "head_frames": 11,
+          "accepted_rack_poses": 11,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "enter": {
+          "head_frames": 25,
+          "accepted_rack_poses": 25,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "reach": {
+          "head_frames": 12,
+          "accepted_rack_poses": 12,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "close": {
+          "head_frames": 9,
+          "accepted_rack_poses": 9,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lift": {
+          "head_frames": 8,
+          "accepted_rack_poses": 8,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "extract": {
+          "head_frames": 23,
+          "accepted_rack_poses": 23,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "inspect_load": {
+          "head_frames": 1,
+          "accepted_rack_poses": 1,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "carry": {
+          "head_frames": 48,
+          "accepted_rack_poses": 46,
+          "seen198": 11,
+          "seen344": 23,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "orient_payload": {
+          "head_frames": 21,
+          "accepted_rack_poses": 21,
+          "seen198": 12,
+          "seen344": 20,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "preinsert": {
+          "head_frames": 12,
+          "accepted_rack_poses": 12,
+          "seen198": 12,
+          "seen344": 12,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "insert": {
+          "head_frames": 26,
+          "accepted_rack_poses": 26,
+          "seen198": 17,
+          "seen344": 22,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lower": {
+          "head_frames": 7,
+          "accepted_rack_poses": 7,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "open": {
+          "head_frames": 7,
+          "accepted_rack_poses": 5,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "withdraw": {
+          "head_frames": 26,
+          "accepted_rack_poses": 24,
+          "seen198": 6,
+          "seen344": 14,
+          "frames_with_part_pose_attempt": 26,
+          "frames_with_part_pose": 15
+        }
+      },
+      "events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.5,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.96,
+          "phase": "enter"
+        },
+        {
+          "t": 7.96,
+          "phase": "reach"
+        },
+        {
+          "t": 9.62,
+          "phase": "close"
+        },
+        {
+          "t": 10.88,
+          "phase": "lift"
+        },
+        {
+          "t": 11.9,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.9,
+          "phase": "extract"
+        },
+        {
+          "t": 15.22,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 15.24,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 15.24,
+          "phase": "carry"
+        },
+        {
+          "t": 21.919,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 24.879,
+          "event": "measured_placement_orientation",
+          "error_deg": 3.16,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 21.919
+        },
+        {
+          "t": 24.879,
+          "phase": "preinsert"
+        },
+        {
+          "t": 26.539,
+          "phase": "insert"
+        },
+        {
+          "t": 30.199,
+          "phase": "lower"
+        },
+        {
+          "t": 31.218,
+          "phase": "open"
+        },
+        {
+          "t": 32.178,
+          "phase": "withdraw"
+        },
+        {
+          "t": 35.28,
+          "phase": "finished"
+        }
+      ]
+    },
+    "1337048517": {
+      "phases": {
+        "localize": {
+          "head_frames": 3,
+          "accepted_rack_poses": 3,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "walk_to_source": {
+          "head_frames": 22,
+          "accepted_rack_poses": 22,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "reach_pre": {
+          "head_frames": 11,
+          "accepted_rack_poses": 11,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "enter": {
+          "head_frames": 25,
+          "accepted_rack_poses": 25,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "reach": {
+          "head_frames": 12,
+          "accepted_rack_poses": 12,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "close": {
+          "head_frames": 9,
+          "accepted_rack_poses": 9,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lift": {
+          "head_frames": 8,
+          "accepted_rack_poses": 8,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "extract": {
+          "head_frames": 23,
+          "accepted_rack_poses": 23,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "inspect_load": {
+          "head_frames": 1,
+          "accepted_rack_poses": 1,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "carry": {
+          "head_frames": 98,
+          "accepted_rack_poses": 96,
+          "seen198": 26,
+          "seen344": 49,
+          "frames_with_part_pose_attempt": 1,
+          "frames_with_part_pose": 1
+        },
+        "orient_payload": {
+          "head_frames": 21,
+          "accepted_rack_poses": 21,
+          "seen198": 13,
+          "seen344": 21,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "preinsert": {
+          "head_frames": 13,
+          "accepted_rack_poses": 13,
+          "seen198": 13,
+          "seen344": 13,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "insert": {
+          "head_frames": 30,
+          "accepted_rack_poses": 30,
+          "seen198": 22,
+          "seen344": 26,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "lower": {
+          "head_frames": 9,
+          "accepted_rack_poses": 7,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "open": {
+          "head_frames": 8,
+          "accepted_rack_poses": 5,
+          "seen198": 0,
+          "seen344": 0,
+          "frames_with_part_pose_attempt": 0,
+          "frames_with_part_pose": 0
+        },
+        "withdraw": {
+          "head_frames": 26,
+          "accepted_rack_poses": 25,
+          "seen198": 7,
+          "seen344": 14,
+          "frames_with_part_pose_attempt": 26,
+          "frames_with_part_pose": 13
+        }
+      },
+      "events": [
+        {
+          "t": 0.32,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 3.18,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.64,
+          "phase": "enter"
+        },
+        {
+          "t": 7.64,
+          "phase": "reach"
+        },
+        {
+          "t": 9.3,
+          "phase": "close"
+        },
+        {
+          "t": 10.56,
+          "phase": "lift"
+        },
+        {
+          "t": 11.58,
+          "event": "retract_to_inspect_grasp"
+        },
+        {
+          "t": 11.58,
+          "phase": "extract"
+        },
+        {
+          "t": 14.9,
+          "phase": "inspect_load"
+        },
+        {
+          "t": 14.92,
+          "event": "camera_confirmed_at_inspection_pose"
+        },
+        {
+          "t": 14.92,
+          "phase": "carry"
+        },
+        {
+          "t": 28.519,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 31.478,
+          "event": "measured_placement_orientation",
+          "error_deg": 7.4,
+          "measurement": "encoder propagation from last image",
+          "last_image_s": 28.519
+        },
+        {
+          "t": 31.478,
+          "phase": "preinsert"
+        },
+        {
+          "t": 33.139,
+          "phase": "insert"
+        },
+        {
+          "t": 36.8,
+          "phase": "lower"
+        },
+        {
+          "t": 37.801,
+          "phase": "open"
+        },
+        {
+          "t": 38.761,
+          "phase": "withdraw"
+        },
+        {
+          "t": 41.862,
+          "phase": "finished"
+        }
+      ]
+    }
+  }
+}
