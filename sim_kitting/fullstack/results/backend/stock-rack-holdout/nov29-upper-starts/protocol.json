@@ -1,0 +1,14 @@
+{
+  "cohort": "stock-pilot-am",
+  "seed_block": 911290101,
+  "profile": "head-rgbd",
+  "slot": 1,
+  "reference": "inspection-d-1059548187-head-rgbd-s03",
+  "orders": [
+    {"source": 1, "destination": 1, "seed": 351510092},
+    {"source": 13, "destination": 4, "seed": 4086911384},
+    {"source": 3, "destination": 3, "seed": 4195496235},
+    {"source": 2, "destination": 2, "seed": 3039155846}
+  ],
+  "test": "Four independent full-source work orders with unused starts on the original source and destination racks. The policy, sensors and rack design are frozen. All stopped orders stay in the denominator."
+}

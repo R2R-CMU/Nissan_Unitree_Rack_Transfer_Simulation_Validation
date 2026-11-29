@@ -1,0 +1,8 @@
+{
+  "cohort":"stock-head-tilt-ax",
+  "reference_cohort":"stock-pilot-am",
+  "profile":"head-rgbd",
+  "orders":[{"source":2,"destination":2,"seed":2946971498},{"source":2,"destination":2,"seed":3039155846}],
+  "change":"After each sensed control update in preinsert, insert, lower, open, or withdraw, correct estimated roll/pitch against two or more known rack tags in head depth. Use the same head_correction function as the restored comparison. Original racks and physical part model throughout.",
+  "slot":2
+}

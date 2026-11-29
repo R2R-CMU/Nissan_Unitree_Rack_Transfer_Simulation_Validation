@@ -8,6 +8,8 @@ The full sweep completed with 0/15 unaided placements, 8/15 drops and 15/15 requ
 
 Moving the destination shelves down by 80 mm and removing the long internal guides were tested separately. The fixture tests also compared a plain shelf with a pair of short support blocks under each trim part. [Shelf height, guide strips and support blocks](receiver-design.md)
 
+Four additional full-source orders on the original top row brought this controller's top-row total to 0/9 unaided, 4/9 dropped and 9/9 requiring help. The back-door finisher slipped at pickup, the hatch lost visual confirmation during its turn, and the B-pillar reached its shelf but stayed in the hand. [New starts and recordings](nov29-upper-starts/README.md)
+
 ## Which rack is in the test
 
 The generated workcell matches all 140 named source and destination cell geometries in the archived inspection-D pilot scene. A previous run labeled “original D03” matched that slot but still used shorter hatch guides in D09. The successful 40.72-second trial also changed D03. This experiment restores both slots. [Geometry comparison](fixture-comparison.json)

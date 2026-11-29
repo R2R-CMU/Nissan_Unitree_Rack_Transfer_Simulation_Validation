@@ -1,0 +1,29 @@
+{
+  "run": "stock-head-tilt-ax-3039155846-head-rgbd-s02",
+  "receipt": {
+    "passed": true,
+    "ticks": 923,
+    "checked_exposures": 154,
+    "max_command_delta": 0.0,
+    "terminal_phase": "load_observation_missing",
+    "seconds": 18.439393997192383,
+    "robot_bus_sha256": "e704fef361468ce04b667e069cf73d19275572837e6cd0350dc5cea8d2c5a144",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "corrections": [],
+  "enabled_phases_samples": 0,
+  "median_abs_attitude_error_deg": null,
+  "p95_attitude_error_deg": null
+}

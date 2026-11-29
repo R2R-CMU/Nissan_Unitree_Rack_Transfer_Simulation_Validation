@@ -1,0 +1,105 @@
+{
+  "source_run": "stock-pilot-am-2105861093-head-rgbd-s04",
+  "stop_s": 36.42,
+  "joint_order": [
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "phase_speed": {
+    "orient_payload": {
+      "ticks": 147,
+      "median_abs_rad_s": [
+        0.027,
+        0.217,
+        0.073,
+        0.088,
+        0.277,
+        0.368,
+        0.196
+      ],
+      "max_abs_rad_s": [
+        0.049,
+        0.349,
+        0.121,
+        0.147,
+        0.441,
+        0.583,
+        0.319
+      ],
+      "sign_reversals_over_2_rad_s": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "preinsert": {
+      "ticks": 82,
+      "median_abs_rad_s": [
+        1.427,
+        0.082,
+        1.107,
+        2.596,
+        1.911,
+        1.746,
+        1.502
+      ],
+      "max_abs_rad_s": [
+        8.128,
+        5.821,
+        10.347,
+        8.938,
+        8.036,
+        8.008,
+        8.246
+      ],
+      "sign_reversals_over_2_rad_s": [
+        25,
+        0,
+        24,
+        26,
+        24,
+        24,
+        22
+      ]
+    },
+    "insert": {
+      "ticks": 266,
+      "median_abs_rad_s": [
+        7.998,
+        0.071,
+        7.06,
+        8.001,
+        7.989,
+        7.995,
+        7.996
+      ],
+      "max_abs_rad_s": [
+        9.709,
+        7.99,
+        10.075,
+        11.265,
+        12.396,
+        10.686,
+        9.541
+      ],
+      "sign_reversals_over_2_rad_s": [
+        241,
+        38,
+        243,
+        246,
+        243,
+        241,
+        239
+      ]
+    }
+  }
+}

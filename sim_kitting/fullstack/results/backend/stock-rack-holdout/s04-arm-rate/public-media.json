@@ -1,0 +1,268 @@
+{
+  "door-rate-bc-2105861093-head-rgbd-s04": {
+    "team_history": "http://100.122.29.80:8770/history?run=door-rate-bc-2105861093-head-rgbd-s04",
+    "video_endpoints_return_206": 8,
+    "scoring_seconds": 43.843,
+    "observer_seconds": 43.84,
+    "fps": 25,
+    "frames": 1096,
+    "raw_policy_head": {
+      "camera": "G1 head RGB inputs",
+      "trajectory_sha256": "2b8b3886f02b03668abefda9edeb1fdff082f4ff07b609d294d42e60acb47c44",
+      "sha256": "31796f4306b749c22280733c6f212c234dc8618cafd2eb78604f0eb5064de657",
+      "duration_s": 43.84,
+      "frames": 1096,
+      "fps": 25,
+      "unique_head_exposures": 335,
+      "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+    },
+    "trace_sha256": "2b8b3886f02b03668abefda9edeb1fdff082f4ff07b609d294d42e60acb47c44",
+    "replay": {
+      "passed": true,
+      "ticks": 2193,
+      "checked_exposures": 335,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_lost_from_hand_encoders",
+      "seconds": 43.843196868896484,
+      "robot_bus_sha256": "22181457ca317fbbda9279eb1d794b1bbfe1d6f948e384f2641581c2cb7f13ca",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "grip_notes": [
+      {
+        "t": 30.679,
+        "event": "destination_grip_ramp"
+      },
+      {
+        "t": 43.843,
+        "event": "closed_hand_unloaded",
+        "last_opposed_s": 43.763,
+        "residual_rad": [
+          0.0,
+          0.0016,
+          0.0007,
+          0.0005,
+          0.0002,
+          0.0012,
+          0.0008
+        ]
+      }
+    ],
+    "result": {
+      "source": 4,
+      "destination": 5,
+      "family": "back_door_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 43.843,
+      "stop": "load_lost_from_hand_encoders",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.00470174784005984,
+          -0.004807356349672394
+        ],
+        "yaw_deg": 10.928222514887338,
+        "xyz_m": [
+          0.3647017478400598,
+          0.3051926436503276,
+          1.116
+        ]
+      },
+      "position_error_mm": 215.76,
+      "angular_error_deg": 98.38,
+      "rest_speed_m_s": 0.43571,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.2184,
+      "unsupported_descent_m": 0.013
+    },
+    "timing": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 4.7,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 6.16,
+        "phase": "enter"
+      },
+      {
+        "t": 9.18,
+        "phase": "reach"
+      },
+      {
+        "t": 10.84,
+        "phase": "close"
+      },
+      {
+        "t": 12.1,
+        "phase": "lift"
+      },
+      {
+        "t": 13.12,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 13.12,
+        "phase": "extract"
+      },
+      {
+        "t": 16.44,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 17.019,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 17.019,
+        "phase": "carry"
+      },
+      {
+        "t": 27.699,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 30.659,
+        "event": "measured_placement_orientation",
+        "error_deg": 6.56,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 27.699
+      },
+      {
+        "t": 30.659,
+        "phase": "preinsert"
+      },
+      {
+        "t": 32.319,
+        "phase": "insert"
+      },
+      {
+        "t": 43.843,
+        "event": "closed_hand_unloaded"
+      }
+    ]
+  },
+  "door-rate-bc-3729651088-head-rgbd-s04": {
+    "team_history": "http://100.122.29.80:8770/history?run=door-rate-bc-3729651088-head-rgbd-s04",
+    "video_endpoints_return_206": 8,
+    "scoring_seconds": 13.3,
+    "observer_seconds": 13.28,
+    "fps": 25,
+    "frames": 332,
+    "raw_policy_head": {
+      "camera": "G1 head RGB inputs",
+      "trajectory_sha256": "554186638a1592f3c0dec8f1298404207cb196cc00d94fe944a35c574a184d6e",
+      "sha256": "0cf27d4e347eea8f4a4f5e968d8150392294d489f9bc4209f982dbff3e013b13",
+      "duration_s": 13.28,
+      "frames": 332,
+      "fps": 25,
+      "unique_head_exposures": 117,
+      "method": "Each frame displays the last actual head RGB exposure received by the controller at that simulated time. PNGs preserve the original pixels."
+    },
+    "trace_sha256": "554186638a1592f3c0dec8f1298404207cb196cc00d94fe944a35c574a184d6e",
+    "replay": {
+      "passed": true,
+      "ticks": 666,
+      "checked_exposures": 117,
+      "max_command_delta": 0.0,
+      "terminal_phase": "lift_unverified_by_camera",
+      "seconds": 13.299765586853027,
+      "robot_bus_sha256": "48951e43b1c1824dede7a612e634f4270fe9c341b53d5c56b1bd35a031f301a7",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "grip_notes": [],
+    "result": {
+      "source": 4,
+      "destination": 5,
+      "family": "back_door_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 13.3,
+      "stop": "lift_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.003680034655014347,
+          0.004803146833397859
+        ],
+        "yaw_deg": -10.72973653294829,
+        "xyz_m": [
+          0.3636800346550143,
+          0.31480314683339783,
+          1.116
+        ]
+      },
+      "position_error_mm": 2018.24,
+      "angular_error_deg": 90.54,
+      "rest_speed_m_s": 0.01919,
+      "in_assigned_pocket": false,
+      "physically_released": false,
+      "robot_requested_help": true,
+      "lift_m": 0.0539,
+      "unsupported_descent_m": 0.0322
+    },
+    "timing": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 4.02,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 5.48,
+        "phase": "enter"
+      },
+      {
+        "t": 8.54,
+        "phase": "reach"
+      },
+      {
+        "t": 10.2,
+        "phase": "close"
+      },
+      {
+        "t": 11.46,
+        "phase": "lift"
+      },
+      {
+        "t": 13.3,
+        "event": "lift_unverified_by_camera",
+        "observation_wait_s": 0.82,
+        "distinct_exposures": 21
+      }
+    ]
+  }
+}

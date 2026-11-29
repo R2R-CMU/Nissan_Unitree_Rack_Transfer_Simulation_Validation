@@ -1,0 +1,14 @@
+{
+  "family": "back_door_finisher",
+  "source": 4,
+  "destination": 5,
+  "seeds": [
+    2105861093,
+    3729651088
+  ],
+  "parent": "door-retention-ar",
+  "change": "Right-arm joint target velocity ceiling 1.5 rad/s and acceleration ceiling 8 rad/s\u00b2 from pre-insertion through lowering, with prior grip controller. No fixture changes.",
+  "restored_control": "same measured plant and history as stock AM until 29.3986s",
+  "pass": "A release that physically settles in D05 without human intervention. Earlier grip loss or stopping does not count as a successful placement.",
+  "new_sensor": "none"
+}
