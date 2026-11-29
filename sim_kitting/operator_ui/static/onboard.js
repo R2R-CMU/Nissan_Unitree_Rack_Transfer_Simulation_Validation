@@ -585,15 +585,25 @@ refresh();setInterval(refresh,10000);pollStation();
 // This study compares the same orders under two physical marker layouts.
 (() => {
  const dialog = $('tag-layouts');
- if (!dialog) return;
- let rows = [], matched = [], bothPlaced = [];
+ const selector = $('tag-study');
+ if (!dialog || !selector) return;
  const arms = ['baseline', 'reduced'];
- function readRows(payload) {
-  rows = payload.rows || [];
-  matched = rows.filter(row => row.reduced);
+ const comparisons = {
+  original:{key:'rows',labels:['136 tags','94 tags'],description:'The reduced layout removes 30 part stickers and 12 rack labels.',
+   scope:'S08 and S14 were chosen after they succeeded with 136 tags. The other 13 orders were fixed before testing with 94 tags.'},
+  fixed:{key:'fixed_rows',labels:['94 tags','49 fixed tags'],description:'Both layouts keep 49 fixed markers and the painted features on each part. The 94-tag setup also puts 45 stickers on the parts. The 49-tag setup removes every part sticker.',
+   scope:'S01, S03 and S08 were chosen first. The remaining orders cover the rest of the original 15 starts.'}
+ };
+ let latest = JSON.parse($('tag-layout-data').textContent);
+ let rows = [], matched = [], bothPlaced = [], config;
+ selector.value = new URL(location.href).searchParams.get('tags')==='94-49' ? 'fixed' : 'original';
+ function readRows() {
+  config = comparisons[selector.value];
+  rows = latest[config.key] || [];
+  matched = rows.filter(row => row.baseline && row.reduced);
   bothPlaced = matched.filter(row => arms.every(arm => row[arm].success));
  }
- readRows(JSON.parse($('tag-layout-data').textContent));
+ readRows();
  const camera = $('tag-camera');
  const stops = {
   no_pinch: 'Couldn’t secure the part', imu_tilt_limit: 'Tilt limit reached',
@@ -646,7 +656,7 @@ refresh();setInterval(refresh,10000);pollStation();
   cell.append(node('small',why+elapsed));
   const link = node('a','Watch run');
   link.href = '/history?'+new URLSearchParams({run:result.run,camera:camera.value});
-  link.setAttribute('aria-label','Watch '+route+' with '+layout+' tags, '+camera.selectedOptions[0].text);
+  link.setAttribute('aria-label','Watch '+route+' with '+layout+', '+camera.selectedOptions[0].text);
   cell.append(link);
   return cell;
  }
@@ -656,15 +666,19 @@ refresh();setInterval(refresh,10000);pollStation();
    const route = cell(order.source,'S')+' → '+cell(order.destination,'D');
    header.scope = 'row';
    header.append(node('strong',route),node('small',families[order.part] || human(order.part)));
-   tableRow.append(header,resultCell(order.baseline,136,route),resultCell(order.reduced,94,route));
+   tableRow.append(header,resultCell(order.baseline,config.labels[0],route),resultCell(order.reduced,config.labels[1],route));
    return tableRow;
   }));
  }
  function show() {
   const complete = matched.length === 15;
   $('tag-progress').textContent = (complete ? 'Complete' : 'Incomplete')+' · '+matched.length+' of 15 matched orders verified';
-  $('tag-scope').textContent = 'The totals below count only orders verified on both layouts. '+
-   'S08 and S14 were chosen after they succeeded with 136 tags. The other 13 orders were fixed before testing with 94 tags.';
+  $('tag-description').textContent=config.description+' The G1 uses one head camera (color and depth), joint encoders and an IMU to sense tilt. Each pair uses the original rack and the same robot and part starts.';
+  $('tag-scope').textContent='The totals count only orders verified on both layouts. '+config.scope;
+  for(const table of dialog.querySelectorAll('table')){
+   const headers=table.tHead.rows[0].cells;
+   headers[1].textContent=config.labels[0];headers[2].textContent=config.labels[1];
+  }
   $('tag-metrics').replaceChildren(...[
    ['Placed without help',arms.map(arm => rate(arm,'success'))],
    ['Dropped parts',arms.map(arm => rate(arm,'drop'))],
@@ -673,7 +687,7 @@ refresh();setInterval(refresh,10000);pollStation();
   ].map(([label,values]) => tableRow(label,values)));
   $('tag-compute-body').replaceChildren(...arms.map((arm,i) => {
    const p = document.createElement('p');
-   p.append(node('strong',(i ? '94' : '136')+' tags. '),document.createTextNode(describe(arm)));
+   p.append(node('strong',config.labels[i]+'. '),document.createTextNode(describe(arm)));
    return p;
   }));
   fillOrders();
@@ -692,19 +706,25 @@ refresh();setInterval(refresh,10000);pollStation();
   }
   $('open-tag-layouts').focus({preventScroll:true});
  });
+ selector.onchange = () => {
+  const url = new URL(location.href);
+  if(selector.value==='fixed') url.searchParams.set('tags','94-49');
+  else url.searchParams.delete('tags');
+  history.replaceState(null,'',url);readRows();show();
+ };
  camera.onchange = fillOrders;
  window.addEventListener('hashchange',syncHash);
  let refreshing = false;
  setInterval(async () => {
-  if (!dialog.open || document.hidden || matched.length === 15 || refreshing) return;
+  if (!dialog.open || document.hidden || Object.values(comparisons).every(c => (latest[c.key] || []).filter(r=>r.reduced).length===15) || refreshing) return;
   refreshing = true;
   try {
    const response = await fetch('/onboard', {cache:'no-store'});
    if (!response.ok) return;
    const page = new DOMParser().parseFromString(await response.text(),'text/html');
    const snapshot = JSON.parse(page.getElementById('tag-layout-data').textContent);
-   if (snapshot.rows.filter(row => row.reduced).length > matched.length) {
-    readRows(snapshot);
+   if (Object.values(comparisons).some(c => (snapshot[c.key] || []).filter(r=>r.reduced).length > (latest[c.key] || []).filter(r=>r.reduced).length)) {
+    latest=snapshot;readRows();
     if (dialog.open) show();
    }
   } catch {} finally { refreshing = false; }

@@ -7,7 +7,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 async function main() {
   const base = process.argv[2] || 'http://127.0.0.1:8770';
   const study = path.join(__dirname, '../fullstack/results/backend/stock-rack-holdout/nov29-all-cell-tag-comparison');
-  const {pairs} = JSON.parse(fs.readFileSync(path.join(study, 'results.json')));
+  const original = JSON.parse(fs.readFileSync(path.join(study, 'results.json')));
+  const fixedPath = path.join(study,'../nov29-no-part-tags/all-cells/results.json');
+  const fixed = fs.existsSync(fixedPath) ? JSON.parse(fs.readFileSync(fixedPath)) : {pairs:[]};
   const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || undefined});
   try {
     for (const [width,height] of [[390,844], [1024,600], [1366,768]]) {
@@ -17,10 +19,16 @@ async function main() {
       await page.goto(base+'/onboard');
       await page.getByRole('link', {name:'Compare tag layouts'}).click();
       await page.locator('#tag-layouts[open]').waitFor();
+      assert.equal(await page.locator('#tag-study').inputValue(),'original');
+      for (const [key,group,baselineCount] of [['original',original,15],['fixed',fixed,original.pairs.length]]) {
+      const {pairs}=group;
+      await page.selectOption('#tag-study',key);
+      const cols=await page.locator('.tag-orders thead th').allTextContents();
+      assert.deepEqual(cols,key==='original'?['Order','136 tags','94 tags']:['Order','94 tags','49 fixed tags']);
       assert.ok((await page.locator('#tag-progress').textContent()).includes(pairs.length+' of 15'));
       assert.equal(await page.locator('#tag-orders tr').count(), 15);
-      assert.equal(await page.locator('#tag-orders a').count(), 15+pairs.length);
-      assert.equal(await page.getByText('Awaiting verification', {exact:true}).count(), 15-pairs.length);
+      assert.equal(await page.locator('#tag-orders a').count(), baselineCount+pairs.length);
+      assert.equal(await page.getByText('Awaiting verification', {exact:true}).count(), 30-baselineCount-pairs.length);
       const metrics = page.locator('#tag-metrics tr');
       for (const [i,field] of ['success','drop','help'].entries()) {
         for (const [column,arm] of ['baseline','reduced'].entries()) {
@@ -48,6 +56,7 @@ async function main() {
         assert.ok(video.src.endsWith('/destination') && Math.abs(video.duration-pairs[0].reduced.seconds)<0.1);
         await clip.close();
       }
+      }
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('#tag-layouts').open && location.hash!=='#tag-layouts');
       await page.locator('#command-tab').click();
@@ -55,7 +64,7 @@ async function main() {
       assert.equal(await page.locator('#order').inputValue(),'');
       assert.deepEqual(errors,[]);
       await page.close();
-      console.log(width+' × '+height+' passed, '+pairs.length+' verified pairs and eight camera choices.');
+      console.log(width+' × '+height+' passed, '+original.pairs.length+' original and '+fixed.pairs.length+' fixed-only pairs, eight camera choices.');
     }
   } finally { await browser.close(); }
 }

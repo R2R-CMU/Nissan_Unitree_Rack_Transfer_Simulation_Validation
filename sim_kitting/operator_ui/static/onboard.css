@@ -65,3 +65,5 @@ main{width:100%;max-width:1850px;margin:0 auto;min-height:0;flex:1;display:grid;
  .tag-order-tools{display:block}.tag-order-tools label{margin-top:5px}.tag-order-tools select{max-width:100%}
  .tag-content th,.tag-content td{padding:6px 3px;font-size:12px}.tag-orders small,.tag-orders a{font-size:12px}.tag-orders th:first-child{width:28%}
 }
+
+.tag-study-choice{display:grid;gap:3px;margin-bottom:8px}.tag-study-choice select{width:min(100%,360px);font-size:14px}
