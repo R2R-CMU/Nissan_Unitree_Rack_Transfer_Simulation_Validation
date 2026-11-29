@@ -675,8 +675,8 @@ refresh();setInterval(refresh,10000);pollStation();
   $('tag-progress').textContent = (complete ? 'Complete' : 'Incomplete')+' · '+matched.length+' of 15 matched orders verified';
   $('tag-description').textContent=config.description+' The G1 uses one head camera (color and depth), joint encoders and an IMU to sense tilt. Each pair uses the original rack and the same robot and part starts.';
   $('tag-scope').textContent='The totals count only orders verified on both layouts. '+config.scope;
-  for(const table of dialog.querySelectorAll('table')){
-   const headers=table.tHead.rows[0].cells;
+  for(const body of [$('tag-metrics'), $('tag-orders')]){
+   const headers=body.closest('table').tHead.rows[0].cells;
    headers[1].textContent=config.labels[0];headers[2].textContent=config.labels[1];
   }
   $('tag-metrics').replaceChildren(...[
@@ -694,12 +694,21 @@ refresh();setInterval(refresh,10000);pollStation();
   if (!dialog.open) dialog.showModal();
  }
  function syncHash() {
-  if(location.hash === '#tag-layouts') show();
+  const sections = {'#shipments':'shipment-comparison', '#head-color':'channel-comparison'};
+  const panel = document.getElementById(sections[location.hash] || '');
+  if(panel) {
+   selector.value = 'fixed';
+   readRows();
+   show();
+   panel.open = true;
+   panel.scrollIntoView({block:'start'});
+  }
+  else if(location.hash === '#tag-layouts') show();
   else if(dialog.open) dialog.close();
  }
  $('close-tag-layouts').onclick = () => dialog.close();
  dialog.addEventListener('close',() => {
-  if(location.hash === '#tag-layouts') {
+  if(['#tag-layouts', '#shipments', '#head-color'].includes(location.hash)) {
    const url = new URL(location.href);
    url.hash = '';
    history.replaceState(null,'',url);

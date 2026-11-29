@@ -56,6 +56,8 @@ main{width:100%;max-width:1850px;margin:0 auto;min-height:0;flex:1;display:grid;
 .tag-content th{position:static}.tag-content th,.tag-content td{vertical-align:top;text-align:left;overflow-wrap:anywhere}
 .tag-metrics th:first-child{width:42%}.tag-content tbody th{background:transparent;font-weight:550}
 #tag-compute{margin:10px 0 16px}#tag-compute summary{cursor:pointer;font-size:13px;font-weight:650}#tag-compute p{margin:5px 0}
+#shipment-comparison,#channel-comparison{margin:0 0 16px}#shipment-comparison summary,#channel-comparison summary{cursor:pointer;font-size:14px;font-weight:650}
+#shipment-comparison th:first-child{width:33%}
 .tag-order-tools{display:flex;justify-content:space-between;align-items:end;gap:10px}.tag-order-tools h3{margin-top:0}
 .tag-order-tools label{display:grid;gap:3px;flex:none}.tag-order-tools select{font-size:13px}
 .tag-orders .tag-placed{color:#145b41}.tag-orders .tag-help{color:#754017}.tag-orders strong,.tag-orders small,.tag-orders a{display:block}
