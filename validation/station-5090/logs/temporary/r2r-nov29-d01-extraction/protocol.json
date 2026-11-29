@@ -1,0 +1,14 @@
+{
+  "source": 1,
+  "target": 1,
+  "part": "back_door_finisher",
+  "sensor_profile": "head-rgbd",
+  "picked_before_tests": [
+    351510092,
+    3142304106
+  ],
+  "parent": "stock-pilot-am",
+  "single_change": "When extracting a held back-door finisher, limit seven right-arm motor targets to 1.5 rad/s and 8 rad/s\u00b2. Maintain the limiter while the load remains closed to prevent a command jump on a phase transition. Keep original finger motor settings.",
+  "score": "Record all complete orders; separate any restored-phase result. Check held opposition, floor, speed near release, release to correct target and operator assistance.",
+  "controls": "Same original fixture and starting poses, right hand, RTX 5090 Warp, existing SONIC and code-as-policy."
+}

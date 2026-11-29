@@ -1,0 +1,50 @@
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1006 frames per camera
+251/1006 frames per camera
+501/1006 frames per camera
+751/1006 frames per camera
+1001/1006 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 40.24, "frames_per_view": 1006, "wall_seconds": 56.64, "terminal": "imu_tilt_limit"}
+Complete stock-pilot-am-2528961609-head-rgbd-s04
+1/1051 frames per camera
+251/1051 frames per camera
+501/1051 frames per camera
+751/1051 frames per camera
+1001/1051 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 42.04, "frames_per_view": 1051, "wall_seconds": 65.05, "terminal": "placement_unverified_by_camera"}
+Complete stock-pilot-am-745151753-head-rgbd-s05
+1/1243 frames per camera
+251/1243 frames per camera
+501/1243 frames per camera
+751/1243 frames per camera
+1001/1243 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 49.72, "frames_per_view": 1243, "wall_seconds": 84.51, "terminal": "placement_unverified_by_camera"}
+Complete stock-pilot-am-4097399136-head-rgbd-s06
+1/588 frames per camera
+251/588 frames per camera
+501/588 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 23.52, "frames_per_view": 588, "wall_seconds": 43.3, "terminal": "head_localization_lost"}
+Complete stock-pilot-am-2338871477-head-rgbd-s07
+1/947 frames per camera
+251/947 frames per camera
+501/947 frames per camera
+751/947 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 37.88, "frames_per_view": 947, "wall_seconds": 67.68, "terminal": "released_part_seen_in_requested_pocket"}
+Complete stock-pilot-am-2081721030-head-rgbd-s08
+1/950 frames per camera
+251/950 frames per camera
+501/950 frames per camera
+751/950 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 38.0, "frames_per_view": 950, "wall_seconds": 62.58, "terminal": "placement_unverified_by_camera"}
+Complete stock-pilot-am-2427138255-head-rgbd-s09
+1/941 frames per camera
+251/941 frames per camera
+501/941 frames per camera
+751/941 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 37.64, "frames_per_view": 941, "wall_seconds": 64.03, "terminal": "placement_unverified_by_camera"}
+Complete stock-pilot-am-2826597556-head-rgbd-s10
+1/471 frames per camera
+251/471 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 18.84, "frames_per_view": 471, "wall_seconds": 33.45, "terminal": "load_observation_missing"}
+Complete stock-pilot-am-2692072022-head-rgbd-s11
+1/482 frames per camera

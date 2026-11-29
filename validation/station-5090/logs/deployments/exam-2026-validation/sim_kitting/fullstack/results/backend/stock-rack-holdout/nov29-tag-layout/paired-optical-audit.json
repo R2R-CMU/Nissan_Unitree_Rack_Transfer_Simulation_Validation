@@ -1,0 +1,42 @@
+{
+  "note": "Independent matched-pose render from identical recorded body and free-part configuration; not an additional robot order.",
+  "reference_time_s": 14.999642,
+  "physical_state_time_s": 14.999642372131348,
+  "views": [
+    {
+      "scene": "stock-pilot-am-3142304106-head-rgbd-s01",
+      "ids": [
+        106,
+        300,
+        305,
+        306,
+        310,
+        311,
+        403,
+        430,
+        450,
+        455,
+        462
+      ],
+      "removed_visible": [
+        306,
+        311,
+        403,
+        462
+      ]
+    },
+    {
+      "scene": "stock-tags94-ba-3142304106-head-rgbd-s01",
+      "ids": [
+        106,
+        300,
+        305,
+        310,
+        430,
+        450,
+        455
+      ],
+      "removed_visible": []
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "first_pocket_contact": {
+    "time_s": 34.059,
+    "phase": "lower",
+    "position_error_mm": 80.13,
+    "angular_error_deg": 16.43,
+    "touching_hand": true,
+    "touching_pocket": [
+      "target_cell06_divider-1"
+    ]
+  },
+  "open_command": {
+    "time_s": 34.98,
+    "phase": "open",
+    "position_error_mm": 35.69,
+    "angular_error_deg": 19.2,
+    "touching_hand": true,
+    "touching_pocket": [
+      "target_cell06_dunnage0"
+    ]
+  },
+  "last_hand": {
+    "time_s": 35.3,
+    "phase": "open",
+    "position_error_mm": 32.96,
+    "angular_error_deg": 19.4,
+    "touching_hand": true,
+    "touching_pocket": []
+  },
+  "first_fully_released": {
+    "time_s": 35.32,
+    "phase": "open",
+    "position_error_mm": 33.24,
+    "angular_error_deg": 17.57,
+    "touching_hand": false,
+    "touching_pocket": [
+      "target_cell06_dunnage1"
+    ]
+  },
+  "final": {
+    "time_s": 42.042,
+    "phase": "placement_unverified_by_camera",
+    "position_error_mm": 15.95,
+    "angular_error_deg": 27.09,
+    "touching_hand": false,
+    "touching_pocket": [
+      "target_cell06_dunnage0",
+      "target_cell06_dunnage1",
+      "target_cell06_shelf"
+    ]
+  },
+  "best_orientation_in_last_30mm": {
+    "time_s": 35.38,
+    "phase": "open",
+    "position_error_mm": 24.94,
+    "angular_error_deg": 18.71,
+    "touching_hand": false,
+    "touching_pocket": []
+  }
+}
