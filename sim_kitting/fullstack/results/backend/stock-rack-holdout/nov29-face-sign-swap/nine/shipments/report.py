@@ -40,7 +40,7 @@ def report():
     for k,label in [("control","13 rack signs"),("candidate","Nine rack signs")]:
         a=groups[k]
         lines.append(f"| {label} | {a['whole_orders_completed']}/{a['orders']} | {a['placed']}/{a['parts_attempted']} | {a['unattempted']} of {a['parts_ordered']} | {a['unaided_parts_per_sim_minute']:.3f} |")
-    lines+=["","Both controllers used one head color camera, joint encoders, an IMU and the same 15 physical parts with four colored pickup-face dots and side paint. Neither layout used printed signs on the parts. Each seed starts with identical robot and inventory states. All commands reproduced from the recorded sensor inputs, and all eight movies in each order reached its terminal frame.",
+    lines+=["","Both layouts used fixed AprilTag 36h11 markers on the racks. Both controllers used one head color camera, joint encoders, an IMU and the same 15 physical parts with four colored pickup-face dots and side paint. Neither layout used printed signs on the parts. Each seed starts with identical robot and inventory states. All commands reproduced from the recorded sensor inputs, and all eight movies in each order reached its terminal frame.",
             "","These are proxy parts and racks. New task-specific training episodes were zero for human video, teleoperation and simulation. The i9-14900K ran the code policy and vision. The RTX 5090 ran the simulation and cameras.",
             "","[Compare the orders on the team station](http://100.122.29.80:8770/onboard?test=nine-orders#rack-tests)"]
     contact=json.loads((study/"terminal-load.json").read_text())

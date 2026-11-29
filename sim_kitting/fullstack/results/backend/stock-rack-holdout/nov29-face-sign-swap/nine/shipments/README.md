@@ -14,7 +14,7 @@ Each order requests all 15 parts, starting with a B-pillar, a hatch trim and a b
 | 13 rack signs | 0/2 | 0/2 | 28 of 30 | 0.000 |
 | Nine rack signs | 0/2 | 1/3 | 27 of 30 | 0.707 |
 
-Both controllers used one head color camera, joint encoders, an IMU and the same 15 physical parts with four colored pickup-face dots and side paint. Neither layout used printed signs on the parts. Each seed starts with identical robot and inventory states. All commands reproduced from the recorded sensor inputs, and all eight movies in each order reached its terminal frame.
+Both layouts used fixed AprilTag 36h11 markers on the racks. Both controllers used one head color camera, joint encoders, an IMU and the same 15 physical parts with four colored pickup-face dots and side paint. Neither layout used printed signs on the parts. Each seed starts with identical robot and inventory states. All commands reproduced from the recorded sensor inputs, and all eight movies in each order reached its terminal frame.
 
 These are proxy parts and racks. New task-specific training episodes were zero for human video, teleoperation and simulation. The i9-14900K ran the code policy and vision. The RTX 5090 ran the simulation and cameras.
 

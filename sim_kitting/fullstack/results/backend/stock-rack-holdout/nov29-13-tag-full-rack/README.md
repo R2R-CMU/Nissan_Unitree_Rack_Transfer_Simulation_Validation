@@ -83,7 +83,7 @@ We replayed a potential warning from the three existing finger encoders on 12 ot
 
 ## Equipment and scope
 
-One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.
+The fixed signs were AprilTag 36h11 markers. One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.
 
 The code policy and SONIC ran with zero new human-video, teleoperation or simulation training episodes. The Intel i9-14900K ran policy inference and vision. The RTX 5090 ran MuJoCo Warp physics and rendered the camera views. Jetson performance remains unmeasured.
 
@@ -99,3 +99,11 @@ The real-time factor is simulated seconds divided by active wall-clock seconds. 
 |---|---:|---:|---:|
 | 49 fixed signs | 467.9 s | 734.3 s | 0.64× |
 | 13 rack signs | 439.9 s | 349.1 s | 1.26× |
+
+## Did the robot finish an uninterrupted shipment?
+
+On two mixed 15-part orders with nine rack signs and pickup-face dots, the G1 finished 0/2 whole orders. It attempted 3 transfers and placed 1 unaided. It dropped 0, requested help 2 times, and left 27 parts unattempted.
+
+Both stops occurred with a part still between the fingers. The original head image and the right-hand replay show the same instant from different viewpoints.
+
+[Play the continuous orders](http://100.122.29.80:8770/onboard?test=nine-orders#rack-tests) · [See both camera angles](../nov29-face-sign-swap/nine/shipments/head-and-hand-at-stop.jpg) · [Compare the bottom-shelf withdrawal](http://100.122.29.80:8770/onboard?test=hatch-clearance#rack-tests)

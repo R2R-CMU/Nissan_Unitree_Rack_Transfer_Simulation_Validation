@@ -58,7 +58,7 @@ Select a result to open the original head camera. All eight views cover the same
 
 ## Equipment and scope
 
-One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.
+The fixed signs were AprilTag 36h11 markers. One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.
 
 The code policy and SONIC ran with zero new human-video, teleoperation or simulation training episodes. The Intel i9-14900K ran policy inference and vision. The RTX 5090 ran MuJoCo Warp physics and rendered the camera views. Jetson performance remains unmeasured.
 

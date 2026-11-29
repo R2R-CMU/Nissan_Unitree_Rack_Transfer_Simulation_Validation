@@ -120,13 +120,20 @@ def write(scope, spread):
             lines.append(f"| {lab} | {reached}/12 | {g['with_empty_window']} | {g['with_overlapping_alert']} | {g['counts'].get('finger_contact_throughout',0)} |")
         lines+=["","[Per-run encoder and contact evidence](finger-observer-holdout.json)"]
     url="tag-placement" if spread else "tag-count-all"
-    lines+=["","## Equipment and scope","","One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.",
+    lines+=["","## Equipment and scope","","The fixed signs were AprilTag 36h11 markers. One G1 head color camera supplied vision. The controller also received calibration, its work order, joint encoder readings and IMU data. The part fixtures retain three small raised colored markers, four dots and painted edges. The robot used no wrist camera, depth stream or part-mounted AprilTags. All paired runs started with identical physical states. Replaying the recorded sensors reproduced all motor commands exactly.",
             "","The code policy and SONIC ran with zero new human-video, teleoperation or simulation training episodes. The Intel i9-14900K ran policy inference and vision. The RTX 5090 ran MuJoCo Warp physics and rendered the camera views. Jetson performance remains unmeasured.",
             "","The rack and part dimensions are proxies. One start per cell measures the behavior on this test block. Nissan has yet to provide numeric acceptance targets. These results do not establish a minimum production sensor count or readiness to run on a physical robot.",
             "",f"[Open the comparison on the team station](http://100.122.29.80:8770/onboard?test={url}#rack-tests)"]
     lines+=["","### Simulator timing","","The real-time factor is simulated seconds divided by active wall-clock seconds. Rendering archived replays and waiting in the work queue are outside this interval. Concurrent station work can affect these timings.","","| Setup | Simulated time | Active wall time | Real-time factor |","|---|---:|---:|---:|"]
     for lab,a in zip(labels,["control","candidate"]):
         z=whole[a];lines.append(f"| {lab} | {z['elapsed_s']:.1f} s | {z['active_wall_s']:.1f} s | {z['aggregate_real_time_factor']:.2f}× |")
+    shipment=study.parent/"nov29-face-sign-swap/nine/shipments/results.json"
+    if not spread and shipment.is_file():
+        followup=read(shipment)["candidate"]
+        lines+=["","## Did the robot finish an uninterrupted shipment?","",
+                f"On two mixed 15-part orders with nine rack signs and pickup-face dots, the G1 finished {followup['whole_orders_completed']}/{followup['orders']} whole orders. It attempted {followup['parts_attempted']} transfers and placed {followup['placed']} unaided. It dropped {followup['drops']}, requested help {followup['interventions']} times, and left {followup['unattempted']} parts unattempted.",
+                "","Both stops occurred with a part still between the fingers. The original head image and the right-hand replay show the same instant from different viewpoints.",
+                "","[Play the continuous orders](http://100.122.29.80:8770/onboard?test=nine-orders#rack-tests) · [See both camera angles](../nov29-face-sign-swap/nine/shipments/head-and-hand-at-stop.jpg) · [Compare the bottom-shelf withdrawal](http://100.122.29.80:8770/onboard?test=hatch-clearance#rack-tests)"]
     for path,data in [(scope/"README.md","\n".join(lines)+"\n"),(scope/"results.json",json.dumps(dict(metrics=stats,recording_receipts=receipts,**extra),indent=2)+"\n")]:
         tmp=path.with_suffix(".writing");tmp.write_text(data);tmp.replace(path)
     print(title,whole,flush=True)

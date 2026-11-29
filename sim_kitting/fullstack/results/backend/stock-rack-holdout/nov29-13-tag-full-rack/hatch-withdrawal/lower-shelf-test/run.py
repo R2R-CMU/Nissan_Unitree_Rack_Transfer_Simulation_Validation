@@ -63,6 +63,8 @@ def main():
         for f in workers:f.result()
     films(0)
 def run_case(c,lane):
+    with (p/(str(c['seed'])+'.case.lock')).open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
         for k in c['order']:
             run=target(k,c)
             if not (run/'onboard-score.json').exists():

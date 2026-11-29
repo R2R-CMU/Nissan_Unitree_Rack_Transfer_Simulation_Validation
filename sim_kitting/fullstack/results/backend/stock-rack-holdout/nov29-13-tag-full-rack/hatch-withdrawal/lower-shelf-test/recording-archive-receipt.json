@@ -1,0 +1,375 @@
+{
+  "branch": "codex/recordings",
+  "commit": "2934d9e1144de8e6f39dbf72122f9469d564120b",
+  "previous_commit": "545515fa45784a8e5cebb52835098fb961cf00dc",
+  "author": "BillyChern",
+  "catalog_sha256": "da4685f48b16c98e305dbb87e6e7d17587cee05da538764b389fd21ebd7d69a0",
+  "total_paths": 7199,
+  "unique_sha256": 6459,
+  "hosts": {
+    "5090": 6991,
+    "Mac": 208
+  },
+  "new_paths": 32,
+  "new_unique_sha256": 32,
+  "scored_lower_shelf_trials": {
+    "stock-hatch-floor-ref-br-1455550702-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-floor-ref-br-3441150543-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-floor10-br-1455550702-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-floor10-br-3441150543-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ]
+  },
+  "historical_controls": {},
+  "requested_views": 32,
+  "independently_restored_paths": 32,
+  "restored_unique_sha256": 32,
+  "restored_bundles": [
+    {
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:adc1089a9aae4f67db4409370640b2d5871812166f0799a9017e9272f3cfbe07",
+      "bytes": 110474256,
+      "members_checked": 32
+    }
+  ],
+  "registered_runs": {
+    "lower-shelf withdrawal": [
+      "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "stock-hatch-floor10-br-3441150543-head-rgb-s12"
+    ]
+  },
+  "registered_orders": 4,
+  "registered_camera_views": 32,
+  "views": [
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "wide",
+      "sha256": "005eef2a24dffd78ce70772e2cab425a9da6e068f8e31f5e333a56bebd7cf8e8",
+      "bytes": 1164259,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "005eef2a24dffd78/film-wide.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "robot",
+      "sha256": "f45f1f4d9ac8ced3e75095a4d394602450c3ca96ff35623a6bef133342325bb8",
+      "bytes": 5177502,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "f45f1f4d9ac8ced3/film-robot.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "source",
+      "sha256": "f26428c016e06fe34881a7bf4eddc2382785b26c50aa0b45edab3534fcf6551b",
+      "bytes": 1842581,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "f26428c016e06fe3/film-source.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "destination",
+      "sha256": "bdc5acb5928fd04c4f5f4b3cbcf09e5b94d917b3ba211962cd6c123cf31e5150",
+      "bytes": 166166,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "bdc5acb5928fd04c/film-destination.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "eye",
+      "sha256": "42a2ea8b17f2c9bcfbe823342ba61ac56ca07cc62f1ba1ad46e882d0e3106634",
+      "bytes": 4310105,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "42a2ea8b17f2c9bc/film-eye.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "head",
+      "sha256": "4ab17c3f89844e2473b6acaf0def520546bbaf7f1a2f67dbc965e68de7ae5f50",
+      "bytes": 3133337,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "4ab17c3f89844e24/film-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "grip",
+      "sha256": "6c96c82d1c20d18ed293e14d74b884bd6231d88d83602949a65ed1d3574313c7",
+      "bytes": 1923858,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "6c96c82d1c20d18e/film-grip.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "camera": "policy-head",
+      "sha256": "73595467a574f88eb6ce0d6420f64566650d2f67429ab5c0172b14750a7ef028",
+      "bytes": 1625304,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "73595467a574f88e/policy-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "wide",
+      "sha256": "ceed670e1f635cbd9b928335be1b7e415b0797b72983c279d3b0356d380c9fd2",
+      "bytes": 1134857,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "ceed670e1f635cbd/film-wide.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "robot",
+      "sha256": "302241294463590d057d8fc3c2801c2449be1ebce7499b65b370f9303142408d",
+      "bytes": 5058074,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "302241294463590d/film-robot.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "source",
+      "sha256": "2c02578d427918e88e020db1854ce75f8612996b506e076ef510957bb78d8a73",
+      "bytes": 1799796,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "2c02578d427918e8/film-source.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "destination",
+      "sha256": "3d0a8b4882fd17fd79daffe0ff55f3035fbeb7f4302c6a0a80760920fa834be4",
+      "bytes": 164753,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "3d0a8b4882fd17fd/film-destination.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "eye",
+      "sha256": "1ea17b1bfe2c6df2d00bf16206362d702a1ec5cef52a063d472028ada2ea4c0d",
+      "bytes": 4159107,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "1ea17b1bfe2c6df2/film-eye.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "head",
+      "sha256": "bfd53d442004730b01dd8aaed8a43fde65df379a47ac3d8566e3fcf1f3c0ba76",
+      "bytes": 3180859,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "bfd53d442004730b/film-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "grip",
+      "sha256": "e6b2c40d37c236cb369d4b65120efdb7a328f984af6ce7d421a007becf8fd1e9",
+      "bytes": 1663597,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "e6b2c40d37c236cb/film-grip.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "camera": "policy-head",
+      "sha256": "9b0b46e87191a2aa5152ab09713095cbd02a3992753a6fcf287f82b8c119f6bb",
+      "bytes": 1671952,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "9b0b46e87191a2aa/policy-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "wide",
+      "sha256": "d46c45596bde60ffb7115ae00ec2decbf0e1e194079fb3266e95b3232a03196d",
+      "bytes": 1270106,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "d46c45596bde60ff/film-wide.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "robot",
+      "sha256": "098166c990dd58a6b4ed52ba138cf1a462e643d31e73f31dfd01e5a691b71857",
+      "bytes": 5783135,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "098166c990dd58a6/film-robot.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "source",
+      "sha256": "be03b27a58df08ad0cb54059dd9cb48dc9323ef589f9269f9201467833153f43",
+      "bytes": 1977708,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "be03b27a58df08ad/film-source.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "destination",
+      "sha256": "84618f559c2002754a95a7b6261c70d93a76988f0ede6f1c84ea7aa8d7ca249c",
+      "bytes": 203469,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "84618f559c200275/film-destination.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "eye",
+      "sha256": "c5fb8d7c8d3a275ddf349444617b4ad175e8b73ade1d07129d8dfe1875589ea1",
+      "bytes": 4491208,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "c5fb8d7c8d3a275d/film-eye.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "head",
+      "sha256": "70939cec3485e76b8093d177fbdf67fd25ac97bf96f9e1e9ec1789b45de073a1",
+      "bytes": 3651407,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "70939cec3485e76b/film-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "grip",
+      "sha256": "4a348b0894be4ff1c2c9f9f99a0678cf36041509e61d0ada165163142b47a3da",
+      "bytes": 1254516,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "4a348b0894be4ff1/film-grip.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "camera": "policy-head",
+      "sha256": "4409ccad501d045545f04e4b33a7f2e7577233248a8c0a6d50b306bd4648fee6",
+      "bytes": 1993026,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "4409ccad501d0455/policy-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "wide",
+      "sha256": "cfcbe1b5efb82f508a549abf638228ab9ece2aff04652e7ceefad58e6f5b3d11",
+      "bytes": 2227447,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "cfcbe1b5efb82f50/film-wide.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "robot",
+      "sha256": "3e5f159e6e5cab5e2c35e6bb2445cd07853b59c244138920fc868d6b9abae722",
+      "bytes": 14307679,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "3e5f159e6e5cab5e/film-robot.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "source",
+      "sha256": "01d5c4c8c846e3f1fe8fb27416986c68f951e155ed7285fce9a4e6fb35c0a2fb",
+      "bytes": 2219133,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "01d5c4c8c846e3f1/film-source.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "destination",
+      "sha256": "7c109c5c77a7de3a9c939cdd95ff6f1958d80afcb5eac3000335a5ff159f5729",
+      "bytes": 2295331,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "7c109c5c77a7de3a/film-destination.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "eye",
+      "sha256": "df92b4678347fc513a2a08bd35e73336b157a64b3096da2f6de71cfb6f4f1d79",
+      "bytes": 9383838,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "df92b4678347fc51/film-eye.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "head",
+      "sha256": "b9d16eb4ba62506bb476dd36cca6f70d7a83416d7e33c893435880cd11a74439",
+      "bytes": 8661214,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "b9d16eb4ba62506b/film-head.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "grip",
+      "sha256": "54482e0a925c7436606b83fc339aa5ff17de5f3cf2972f36d23df54e1c5333a1",
+      "bytes": 8004352,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "54482e0a925c7436/film-grip.mp4"
+    },
+    {
+      "trial": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "camera": "policy-head",
+      "sha256": "9555258f067716f3db5729a91815642584158f117165f252bc6f11e40a3ebcab",
+      "bytes": 4569478,
+      "tag": "recordings-20261129t051214z",
+      "asset": "recordings-0001.zip",
+      "member": "9555258f067716f3/policy-head.mp4"
+    }
+  ],
+  "new_releases": [
+    "recordings-20261129t051214z"
+  ],
+  "deferred": [],
+  "verified": true
+}
