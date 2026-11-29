@@ -155,3 +155,30 @@ Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_device
 2001/3917 frames per camera
 2251/3917 frames per camera
 2501/3917 frames per camera
+2751/3917 frames per camera
+3001/3917 frames per camera
+3251/3917 frames per camera
+3501/3917 frames per camera
+3751/3917 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 156.68, "frames_per_view": 3917, "wall_seconds": 260.49, "terminal": "sensor_execution_timeout"}
+Verified all eight terminal views stock-hatch-approach-bh-4196986951-head-rgbd-shipment
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/4130 frames per camera
+251/4130 frames per camera
+501/4130 frames per camera
+751/4130 frames per camera
+1001/4130 frames per camera
+1251/4130 frames per camera
+1501/4130 frames per camera
+1751/4130 frames per camera
+2001/4130 frames per camera
+2251/4130 frames per camera
+2501/4130 frames per camera
+2751/4130 frames per camera
+3001/4130 frames per camera
+3251/4130 frames per camera
+3501/4130 frames per camera
+3751/4130 frames per camera
+4001/4130 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 165.2, "frames_per_view": 4130, "wall_seconds": 286.73, "terminal": "sensor_execution_timeout"}
+Verified all eight terminal views stock-hatch-approach-bh-3420235617-head-rgbd-shipment

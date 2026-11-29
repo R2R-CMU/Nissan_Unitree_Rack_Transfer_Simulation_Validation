@@ -140,3 +140,23 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 55.44 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 1.36 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1.86 ms  (cached)
+{"run_id": "door-triangle-depth-bi-2338871477-head-rgbd-s07", "profile": "head-rgbd", "attempted": 1, "accepted": 0, "drops": 0, "stop": "camera_timeout_source_observation_missing", "sim_seconds": 66.13}
+{"passed": true, "ticks": 3307, "checked_exposures": 590, "max_command_delta": 0.0, "terminal_phase": "camera_timeout_source_observation_missing", "seconds": 66.13017272949219, "robot_bus_sha256": "902ddd49e23b6aa307855a544f5108ac378be9df6b101bf7e14bb74277d69cd0", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1092 frames per camera
+251/1092 frames per camera
+501/1092 frames per camera
+751/1092 frames per camera
+1001/1092 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 43.68, "frames_per_view": 1092, "wall_seconds": 84.59, "terminal": "load_observation_missing"}
+Verified all eight terminal views door-triangle-depth-bi-2528961609-head-rgbd-s04
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/1653 frames per camera
+251/1653 frames per camera
+501/1653 frames per camera
+751/1653 frames per camera
+1001/1653 frames per camera
+1251/1653 frames per camera
+1501/1653 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 66.12, "frames_per_view": 1653, "wall_seconds": 124.46, "terminal": "camera_timeout_source_observation_missing"}
+Verified all eight terminal views door-triangle-depth-bi-2338871477-head-rgbd-s07

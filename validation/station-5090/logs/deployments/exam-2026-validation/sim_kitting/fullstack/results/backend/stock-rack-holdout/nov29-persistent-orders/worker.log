@@ -289,3 +289,38 @@ Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 0
 Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
 1/2228 frames per camera
 251/2228 frames per camera
+501/2228 frames per camera
+751/2228 frames per camera
+1001/2228 frames per camera
+1251/2228 frames per camera
+1501/2228 frames per camera
+1751/2228 frames per camera
+2001/2228 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 89.12, "frames_per_view": 2228, "wall_seconds": 150.54, "terminal": "placement_unverified_by_camera"}
+Verified all eight terminal views stock-noparttag-bb-4196986951-head-rgbd-shipment
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/603 frames per camera
+251/603 frames per camera
+501/603 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 24.12, "frames_per_view": 603, "wall_seconds": 48.55, "terminal": "camera_timeout_load_observation_missing"}
+Verified all eight terminal views stock-noparttag-bb-3420235617-head-rgbd-shipment
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/4041 frames per camera
+251/4041 frames per camera
+501/4041 frames per camera
+751/4041 frames per camera
+1001/4041 frames per camera
+1251/4041 frames per camera
+1501/4041 frames per camera
+1751/4041 frames per camera
+2001/4041 frames per camera
+2251/4041 frames per camera
+2501/4041 frames per camera
+2751/4041 frames per camera
+3001/4041 frames per camera
+3251/4041 frames per camera
+3501/4041 frames per camera
+3751/4041 frames per camera
+4001/4041 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 161.64, "frames_per_view": 4041, "wall_seconds": 267.71, "terminal": "sensor_execution_timeout"}
+Verified all eight terminal views stock-tags94-ba-3420235617-head-rgbd-shipment
