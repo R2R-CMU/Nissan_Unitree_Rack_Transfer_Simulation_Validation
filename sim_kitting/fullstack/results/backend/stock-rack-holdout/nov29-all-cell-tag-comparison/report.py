@@ -35,6 +35,7 @@ def summarize(group):
 if __name__=='__main__':
     plan=read(study/'protocol.json')
     controls=read(study.parent/'nov29-full-rack/playback.json')
+    checks=read(study/'physics-checks.json') if (study/'physics-checks.json').exists() else {}
     pairs=[]
     for order in plan['orders']:
         src,dst,seed=order['source'],order['destination'],order['seed']
@@ -50,6 +51,19 @@ if __name__=='__main__':
         assert r['frames_with_removed']=={} and len(set(b['printed_ids'])-set(r['printed_ids']))==42
         pair=dict(source=src,destination=dst,seed=seed,part=b['family'],baseline=arm(b,controls[refs[0]]),reduced=arm(r,v['views']),
             physical_model_sha256=b['physical']['sha256'],initial_pose_sha256=b['seeded_start_sha256'],prior_reduced=src in plan['prior_reduced_sources'])
+        physical=checks.get(f'D{dst:02d}')
+        if physical is None:continue
+        for layout in ('baseline','reduced'):
+            record=pair[layout]
+            evidence=physical[layout]
+            assert evidence['run']==record['run'] and evidence['score_drop']==record['drop']
+            assert evidence['head_captures']==record['head_exposures'] and evidence['physics_resets']==0
+            record['trajectory_sha256']=evidence['trajectory_sha256']
+            timing=evidence['evidence_of_drop']
+            record['drop_timing']=timing
+            if timing:record['recording']+=f"&time={max(0,timing['time_s']-1.2):.1f}"
+            elif record['success']:
+                record['recording']=record['recording'].replace('camera=grip','camera=destination')+f"&time={max(0,record['seconds']-5):.1f}"
         pairs.append(pair)
     assert len({p['source'] for p in pairs})==len(pairs)
     families={'back_door_finisher':'Back-door finisher','lh_upper_b_pillar':'B-pillar','upper_hatch_finisher':'Upper hatch finisher'}
@@ -72,7 +86,9 @@ if __name__=='__main__':
         a,b=p['baseline'],p['reduced']
         def link(x):
             msg=label.get(x['stop'],x['stop'].replace('_',' ').capitalize())
-            if x['drop']:msg+=' (dropped part)'
+            if x['drop']:
+                stage=x['drop_timing']['phase'].replace('_',' ') if x['drop_timing'] else None
+                msg+=f' (drop during {stage})' if stage else ' (dropped part)'
             return f"[{msg}]({x['recording']})"
         text.append(f"| S{p['source']:02d} → D{p['destination']:02d} | {families[p['part']]} | {link(a)} | {link(b)} | {a['seconds']:.2f} / {b['seconds']:.2f} |")
     if pairs:
@@ -88,7 +104,14 @@ if __name__=='__main__':
         assert all('5090' in r['hardware']['physics_device'] and '14900K' in r['hardware']['inference_device'] for r in runs)
         text.extend(['- Both layouts used the frozen program and pretrained SONIC gait, with zero new human, teleoperation, or simulation training episodes. The Intel i9-14900K ran inference. The RTX 5090 ran MuJoCo Warp physics and rendered sensor images. Jetson timing is unmeasured.',
           f"- Sensor-only replay reproduced all {sum(r['replay_ticks'] for r in runs):,} motor commands with zero difference. The {len(runs)*8} recordings passed the station playback and terminal-frame checks.",''])
-    text.append('[Predeclared cases](protocol.json) · [Per-case scores, computer timings and replay checks](results.json) · [Baseline cohort](../nov29-full-rack/README.md)')
+    if result['complete']:
+        avoided=[p for p in pairs if p['baseline']['drop'] and not p['reduced']['drop']]
+        introduced=[p for p in pairs if p['reduced']['drop'] and not p['baseline']['drop']]
+        names=lambda group:', '.join(f"D{p['destination']:02d}" for p in group)
+        text+=['## What changed on these starts','',
+            f"The 94-tag layout avoided the recorded drops in {names(avoided)}. All three still required help. In D09 it stopped before securing the part. A new drop occurred during extraction at {names(introduced)}. D14 was the only successful stock transfer that failed with fewer tags.",
+            'Only D08 completed on both layouts, 0.12 s faster with fewer tags. These runs cannot establish a general cycle-time improvement. Each layout got one trial per cell and both used the same head camera. The experiment tests the number of printed markers. It does not establish the minimum number of cameras for reliable transfer.','']
+    text.append('[Predeclared cases](protocol.json) · [Per-case scores, computer timings and replay checks](results.json) · [Independent contact and code checks](physics-checks.json) · [Baseline cohort](../nov29-full-rack/README.md)')
     write(study/'README.md','\n'.join(text)+'\n')
     projects=Path.home()/'.local/share/reel-to-real'
     if study.is_relative_to(projects/'exam-2026-validation'):

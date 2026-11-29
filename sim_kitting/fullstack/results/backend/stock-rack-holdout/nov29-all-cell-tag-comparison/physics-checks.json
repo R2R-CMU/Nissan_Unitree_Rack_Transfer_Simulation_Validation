@@ -1,0 +1,584 @@
+{
+  "D01": {
+    "source": 1,
+    "destination": 1,
+    "seed": 351510092,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-351510092-head-rgbd-s01",
+      "trajectory_sha256": "940a1b1082d1e5637f5d76431558431aa431e316b8056e69b6b891c9660b74f2",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 14.54,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 155,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-351510092-head-rgbd-s01",
+      "trajectory_sha256": "1bf7eb16b03269814dc71c571142d99792af9697f9c2cb011d74b5c142b4c38c",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 154,
+      "physics_resets": 0
+    }
+  },
+  "D02": {
+    "source": 2,
+    "destination": 2,
+    "seed": 3039155846,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-3039155846-head-rgbd-s02",
+      "trajectory_sha256": "008868ef840eb363d8b81796cbd1a565e1c688c0e92fde7c4838c6592cdf84c9",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 538,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-3039155846-head-rgbd-s02",
+      "trajectory_sha256": "e072d68fe4b70ee841aae1b1671fdf4d7d29c2da13ae209a7122a1ed893f5770",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 470,
+      "physics_resets": 0
+    }
+  },
+  "D03": {
+    "source": 3,
+    "destination": 3,
+    "seed": 4195496235,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-4195496235-head-rgbd-s03",
+      "trajectory_sha256": "1893f0843cfeb69af0e963c5a1b620e2d9033744ae722884eac6e3f2317da248",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 230,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-4195496235-head-rgbd-s03",
+      "trajectory_sha256": "856aeecd41a31079b55e3f173f793c7462230005f3857e18908068e65a658541",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 15.52,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 132,
+      "physics_resets": 0
+    }
+  },
+  "D04": {
+    "source": 13,
+    "destination": 4,
+    "seed": 4086911384,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-4086911384-head-rgbd-s13",
+      "trajectory_sha256": "75d30f60341dda18f1d27cffbf8294047c525cb5253f46d2f999a74728629815",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 189,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-4086911384-head-rgbd-s13",
+      "trajectory_sha256": "02d9b388447842ff5fb89a92025fcf6899c34fafabee372e26b62413d0313b1a",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 166,
+      "physics_resets": 0
+    }
+  },
+  "D05": {
+    "source": 4,
+    "destination": 5,
+    "seed": 2528961609,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2528961609-head-rgbd-s04",
+      "trajectory_sha256": "fe60ac4bd0e9b6d0b381319061385287ebb0f5cbbc2034372c16b3163510cd06",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 36.36,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 305,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2528961609-head-rgbd-s04",
+      "trajectory_sha256": "7e2189121bb88c1b794e0b2fae99aa7b55705f7d3e69b2616bc3afcc630c6819",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 480,
+      "physics_resets": 0
+    }
+  },
+  "D06": {
+    "source": 5,
+    "destination": 6,
+    "seed": 745151753,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-745151753-head-rgbd-s05",
+      "trajectory_sha256": "3e8126cabbe9b07a111202f85a1739fa1af71ea477adb03a3c7b87ae166d3d7a",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 320,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-745151753-head-rgbd-s05",
+      "trajectory_sha256": "4605660b6b48d846cea71968918d84f26794868d3db3ed4ccc0d78629470dd0f",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 251,
+      "physics_resets": 0
+    }
+  },
+  "D07": {
+    "source": 7,
+    "destination": 7,
+    "seed": 2338871477,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2338871477-head-rgbd-s07",
+      "trajectory_sha256": "7169641d83572d77f371dbda8dc8749ace532597ad3b0aa3ad594dc33fb68fef",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 176,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2338871477-head-rgbd-s07",
+      "trajectory_sha256": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 207,
+      "physics_resets": 0
+    }
+  },
+  "D08": {
+    "source": 8,
+    "destination": 8,
+    "seed": 2081721030,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "50c3e1abf7f95917f82f07002805a00cbe0ff9048dc58223cbbcac79d35cb46a",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 286,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+      "trajectory_sha256": "7bb8772cc7d37e1f9b91eacb11b68113a150aa76ef23016c359cd0520ccf527f",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 284,
+      "physics_resets": 0
+    }
+  },
+  "D14": {
+    "source": 14,
+    "destination": 14,
+    "seed": 3964273196,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-3964273196-head-rgbd-s14",
+      "trajectory_sha256": "e88b347b8df09231b797cf7957db6e6758cbb64e7f235291a9c507131d883c7b",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 266,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+      "trajectory_sha256": "7474608013aeccdd1b86feea853ecc5d8250e4423a813fdcef178af3a1d6b077",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 195,
+      "physics_resets": 0
+    }
+  },
+  "D09": {
+    "source": 9,
+    "destination": 9,
+    "seed": 2427138255,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2427138255-head-rgbd-s09",
+      "trajectory_sha256": "2b63811b07302fa70ca1b109a61c77c89907bf32632580058eabcc54b1d85cf2",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 31.318,
+        "phase": "open",
+        "first_free_phase": "open",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 286,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2427138255-head-rgbd-s09",
+      "trajectory_sha256": "79c385add49ebbedef97ceaaecf2da3586d812530262e940483bef46aedcd496",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 211,
+      "physics_resets": 0
+    }
+  },
+  "D10": {
+    "source": 6,
+    "destination": 10,
+    "seed": 4097399136,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-4097399136-head-rgbd-s06",
+      "trajectory_sha256": "92bfa682b4138a18e53c77bc9d4dba5ab34df26f077964798888a2f07c909b87",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 43.083,
+        "phase": "open",
+        "first_free_phase": "open",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 385,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-4097399136-head-rgbd-s06",
+      "trajectory_sha256": "a00055e5bee1aea12b36d8313eef4f891f11123d7a6acc7939176c0dabee278b",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 40.442,
+        "phase": "open",
+        "first_free_phase": "open",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 376,
+      "physics_resets": 0
+    }
+  },
+  "D11": {
+    "source": 11,
+    "destination": 11,
+    "seed": 2692072022,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2692072022-head-rgbd-s11",
+      "trajectory_sha256": "3ca774f82d87a466471d8c48d7da0d5d87b153780dd01cc4113bc2ab288786d7",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 13.64,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 157,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2692072022-head-rgbd-s11",
+      "trajectory_sha256": "4242f3102d06ea21d6ef6c09a95822b11c50f8fd0ce168bcf1a394b06d486ca1",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 17.979,
+        "phase": "carry",
+        "first_free_phase": "carry",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 270,
+      "physics_resets": 0
+    }
+  },
+  "D12": {
+    "source": 12,
+    "destination": 12,
+    "seed": 1455550702,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-1455550702-head-rgbd-s12",
+      "trajectory_sha256": "2c896ae71848a2769328494ddc0bb7a49b868a78b46c225de1e79d6a7cc2cdd9",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 160,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-1455550702-head-rgbd-s12",
+      "trajectory_sha256": "5885422dacc475f4f6fbf8b2d01d3f2ee481c637d5084ee9a14281e7803437e0",
+      "score_drop": false,
+      "evidence_of_drop": null,
+      "head_captures": 228,
+      "physics_resets": 0
+    }
+  },
+  "D15": {
+    "source": 15,
+    "destination": 15,
+    "seed": 748496053,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-748496053-head-rgbd-s15",
+      "trajectory_sha256": "d496b84445c68a9f9fad7d234dc4051805315e99a76c536004394c5403666e5b",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 14.38,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 160,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-748496053-head-rgbd-s15",
+      "trajectory_sha256": "7361bff948da248820391011b3d55358a9c6b66486704d7d5e327b1f0c122159",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 13.78,
+        "phase": "extract",
+        "first_free_phase": "extract",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 159,
+      "physics_resets": 0
+    }
+  },
+  "D13": {
+    "source": 10,
+    "destination": 13,
+    "seed": 2826597556,
+    "changed_code_files": [
+      "onboard_hatch_source.py",
+      "onboard_labels.py",
+      "onboard_top_empty.py",
+      "onboard_vision.py"
+    ],
+    "policy_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "baseline": {
+      "run": "stock-pilot-am-2826597556-head-rgbd-s10",
+      "trajectory_sha256": "9264a4ff1dc7c909e60bb6b7e85bea8869a5e9d58687f92632b7bba3a72be994",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 30.159,
+        "phase": "lower",
+        "first_free_phase": "lower",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 284,
+      "physics_resets": 0
+    },
+    "reduced": {
+      "run": "stock-tags94-ba-2826597556-head-rgbd-s10",
+      "trajectory_sha256": "6ce7e00849157dcd73491b388c7b59f78088a70039e72143d390e58817eefb1d",
+      "score_drop": true,
+      "evidence_of_drop": {
+        "time_s": 28.199,
+        "phase": "insert",
+        "first_free_phase": "insert",
+        "right_hand_had_contact": true,
+        "criterion": "30 mm unsupported descent"
+      },
+      "head_captures": 904,
+      "physics_resets": 0
+    }
+  }
+}

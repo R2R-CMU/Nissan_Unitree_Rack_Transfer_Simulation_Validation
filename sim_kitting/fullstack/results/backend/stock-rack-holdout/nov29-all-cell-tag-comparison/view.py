@@ -2,10 +2,15 @@
 import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 from urllib.request import Request,urlopen
+blender_env=Path.home()/'.local/share/r2r-blender-4.5'
+if Path(sys.prefix)!=blender_env:
+    python=str(blender_env/'bin/python')
+    os.execv(python,[python,'-u',*sys.argv])
 from sim_kitting.fullstack.onboard_portal import read,render
 from sim_kitting.fullstack.onboard_movies import verify,verified
 
