@@ -82,6 +82,23 @@ async function main() {
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !document.querySelector('#tag-layouts').open && !location.hash);
       }
+      const newResults = JSON.parse(fs.readFileSync(path.join(study,'../nov29-entry-progress/station-results.json'),'utf8'));
+      await page.goto(base+'/onboard?test=floor#rack-tests');
+      const tests = page.locator('#rack-tests[open]');
+      await tests.waitFor();
+      assert.equal(await tests.locator('select option').count(),newResults.length);
+      for (const group of newResults) {
+        await tests.locator('select').selectOption(group.id);
+        const visible = tests.locator('section:visible');
+        assert.equal(await visible.count(),1);
+        const links = await visible.getByRole('table',{name:'Matched recordings'}).locator('tbody a').evaluateAll(items => items.map(a => a.href));
+        assert.deepEqual(links.map(h => new URL(h).searchParams.get('run')),group.rows.flatMap(r => r.arms.map(a => a.run_id)));
+        assert.ok(links.every(h => new URL(h).searchParams.get('camera') === 'policy-head'));
+        assert.ok(await visible.evaluate(el => el.scrollWidth===el.clientWidth));
+        assert.equal(new URL(page.url()).searchParams.get('test'),group.id);
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#rack-tests').open && !location.hash);
       await page.locator('#command-tab').click();
       assert.equal(await page.locator('#config').inputValue(),'head-rgb');
       assert.equal(await page.locator('#order').inputValue(),'');

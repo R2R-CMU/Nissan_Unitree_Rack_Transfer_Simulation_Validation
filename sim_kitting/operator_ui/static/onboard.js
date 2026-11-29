@@ -740,3 +740,43 @@ refresh();setInterval(refresh,10000);pollStation();
  }, 60000);
  syncHash();
 })();
+
+// Share one matched physical comparison, including its original head-camera recordings.
+(() => {
+ const dialog = $('rack-tests');
+ if (!dialog) return;
+ const selector = $('rack-test-choice');
+ function display() {
+  for (const section of dialog.querySelectorAll('[data-rack-test]')) {
+   section.hidden = section.dataset.rackTest !== selector.value;
+  }
+ }
+ function openSharedTest() {
+  if (location.hash !== '#rack-tests') {
+   if (dialog.open) dialog.close();
+   return;
+  }
+  const selected = new URL(location.href).searchParams.get('test');
+  if ([...selector.options].some(o => o.value === selected)) selector.value = selected;
+  display();
+  if (!dialog.open) dialog.showModal();
+ }
+ selector.addEventListener('change', () => {
+  const url = new URL(location.href);
+  url.searchParams.set('test', selector.value);
+  history.replaceState(null, '', url);
+  display();
+ });
+ $('close-rack-tests').addEventListener('click', () => dialog.close());
+ dialog.addEventListener('close', () => {
+  if (location.hash === '#rack-tests') {
+   const url = new URL(location.href);
+   url.hash = '';
+   url.searchParams.delete('test');
+   history.replaceState(null, '', url);
+  }
+  $('open-rack-tests').focus({preventScroll:true});
+ });
+ window.addEventListener('hashchange', openSharedTest);
+ openSharedTest();
+})();
