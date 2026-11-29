@@ -26,6 +26,7 @@ def summarize(arms):
     wall = sum(x["active_wall_s"] for x in arms)
     return dict(attempts=len(arms), placed=len(wins), seated=sum(bool(x["score"]["accepted"]) for x in arms),
                 drops=sum(x["drops"] for x in arms), interventions=sum(x["interventions"] for x in arms),
+                started_carry=sum("carry" in x["phases"] for x in arms), started_insertion=sum("insert" in x["phases"] for x in arms),
                 elapsed_s=round(elapsed,3), active_wall_s=round(wall,3), aggregate_real_time_factor=round(elapsed/wall,3), unaided_parts_per_active_sim_minute=round(60*len(wins)/elapsed,4),
                 median_unaided_cycle_s=median(x["elapsed_s"] for x in wins) if wins else None,
                 median_failed_time_s=median(x["elapsed_s"] for x in losses) if losses else None,
@@ -77,6 +78,9 @@ def write(scope, spread):
             "",f"| Subset | {labels[0]}, placed | {labels[1]}, placed |","|---|---:|---:|"]
     for k,arms in stats.items():
         if k!="All":lines.append(f"| {k} | {arms['control']['placed']}/{arms['control']['attempts']} | {arms['candidate']['placed']}/{arms['candidate']['attempts']} |")
+    lines+=["","## How far the orders got","","| Setup | Started carrying | Started insertion | Physically seated | Confirmed and finished unaided |","|---|---:|---:|---:|---:|"]
+    for lab,a in zip(labels,["control","candidate"]):
+        z=whole[a];lines.append(f"| {lab} | {z['started_carry']}/{len(pairs)} | {z['started_insertion']}/{len(pairs)} | {z['seated']}/{len(pairs)} | {z['placed']}/{len(pairs)} |")
     extra={}
     if spread:
         extra["visibility"]=visibility(scope,plan)

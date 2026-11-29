@@ -1,0 +1,526 @@
+{
+  "branch": "codex/recordings",
+  "commit": "e1acde3e8b5add068459e4d10cc212a00d18c2a2",
+  "previous_commit": "ccd0557fbf009e007df9ce227dd4b7d7b825afa6",
+  "author": "BillyChern",
+  "catalog_sha256": "54f179f3bc4f3c3c32f66290d2ebcb33c7c49e324262beec23e0d5fe4f6d7479",
+  "total_paths": 7151,
+  "unique_sha256": 6411,
+  "hosts": {
+    "5090": 6943,
+    "Mac": 208
+  },
+  "new_paths": 272,
+  "new_unique_sha256": 272,
+  "scored_orders_since_042129": {
+    "stock-face-nine-br-1337048517-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-face-nine-br-2071254244-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-face-nine-br-2554518947-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-face-swap-bq-2071254244-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-face-swap-bq-2554518947-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-preload-bq-1455550702-head-rgbd-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-preload-bq-2427138255-head-rgbd-s09": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-hatch-preload-bq-4195496235-head-rgbd-s03": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-1455550702-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-2826597556-head-rgb-s10": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-351510092-head-rgb-s01": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-3964273196-head-rgb-s14": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-4097399136-head-rgb-s06": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-rackwide13-br-745151753-head-rgb-s05": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-1455550702-head-rgb-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2081721030-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2338871477-head-rgb-s07": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2427138255-head-rgb-s09": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2528961609-head-rgb-s04": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2692072022-head-rgb-s11": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-2826597556-head-rgb-s10": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-3039155846-head-rgb-s02": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-351510092-head-rgb-s01": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-3964273196-head-rgb-s14": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-4086911384-head-rgb-s13": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-4097399136-head-rgb-s06": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-4195496235-head-rgb-s03": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-745151753-head-rgb-s05": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-route-sparse-bk-748496053-head-rgb-s15": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-surface-cues-bn-2081721030-head-rgb-s08": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-surface-cues-bn-2692072022-head-rgb-s11": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-surface-cues-bn-3039155846-head-rgb-s02": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-surface-cues-bn-3964273196-head-rgb-s14": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-surface-cues-bn-745151753-head-rgb-s05": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ]
+  },
+  "historical_controls": {
+    "stock-noparttag-bb-1455550702-head-rgbd-s12": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-noparttag-bb-2427138255-head-rgbd-s09": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-noparttag-bb-4195496235-head-rgbd-s03": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ]
+  },
+  "requested_views": 296,
+  "independently_restored_paths": 296,
+  "restored_unique_sha256": 295,
+  "restored_bundles": [
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:a298f431111fac4bfff7374a66ac955bb9f5f697646d18d68d347d214ec4bcfc",
+      "bytes": 154963091,
+      "members_checked": 27
+    },
+    {
+      "tag": "recordings-20261129t044934z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:436fd2a722c069e9bfcb1290f7af42df7fa4398ff91ef1c9a0494b90b77d64e6",
+      "bytes": 165107237,
+      "members_checked": 42
+    },
+    {
+      "tag": "recordings-20261129t023107z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:ae5e7d7f6b8da7a5ef4504c8b96a0cf171f2b97cdd458f1fce741f0a04e764ba",
+      "bytes": 167043051,
+      "members_checked": 16
+    },
+    {
+      "tag": "recordings-20261129t021913z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:58e6e25cc746bb5a3eb36328dbfd0ab17ab7bdb27c84a99e782e8d32a493aa93",
+      "bytes": 167749764,
+      "members_checked": 8
+    },
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0002.zip",
+      "sha256": "sha256:145356d0e6685c6a2c97e8b1daca8e2c78b6bcfb4373c73f4a63af26abf7a42c",
+      "bytes": 164884196,
+      "members_checked": 25
+    },
+    {
+      "tag": "recordings-20261129t044934z",
+      "asset": "recordings-0002.zip",
+      "sha256": "sha256:6ea8a54da35766619256539ccf1e7c58a4c0affcaa46a41c5d3f1f6c00ec6315",
+      "bytes": 93652701,
+      "members_checked": 32
+    },
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0003.zip",
+      "sha256": "sha256:5b98eafa4db69e130af9d9aa5db08b2b966a0c61554acdf46b6ae171ec32ac58",
+      "bytes": 166885742,
+      "members_checked": 32
+    },
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0004.zip",
+      "sha256": "sha256:d991c4192192001579a5b79319b5554928292da646acf57e06ea6bfa33b8baea",
+      "bytes": 164156683,
+      "members_checked": 48
+    },
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0005.zip",
+      "sha256": "sha256:a346f2818e3c10945ee60fec58902986f9dd06d786df6d8eb2afdceb161bc76e",
+      "bytes": 162498780,
+      "members_checked": 43
+    },
+    {
+      "tag": "recordings-20261129t050134z",
+      "asset": "recordings-0006.zip",
+      "sha256": "sha256:f2c813a982d51660b91fc0f93838977af35239df841b817c0f1adc02beaf77e6",
+      "bytes": 139287694,
+      "members_checked": 22
+    }
+  ],
+  "registered_runs": {
+    "nov29-13-tag-full-rack": [
+      "stock-route-sparse-bk-351510092-head-rgb-s01",
+      "stock-route-sparse-bk-3039155846-head-rgb-s02",
+      "stock-route-sparse-bk-4195496235-head-rgb-s03",
+      "stock-route-sparse-bk-4086911384-head-rgb-s13",
+      "stock-route-sparse-bk-2528961609-head-rgb-s04",
+      "stock-route-sparse-bk-745151753-head-rgb-s05",
+      "stock-route-sparse-bk-2338871477-head-rgb-s07",
+      "stock-route-sparse-bk-2081721030-head-rgb-s08",
+      "stock-route-sparse-bk-2427138255-head-rgb-s09",
+      "stock-route-sparse-bk-4097399136-head-rgb-s06",
+      "stock-route-sparse-bk-2692072022-head-rgb-s11",
+      "stock-route-sparse-bk-1455550702-head-rgb-s12",
+      "stock-route-sparse-bk-2826597556-head-rgb-s10",
+      "stock-route-sparse-bk-3964273196-head-rgb-s14",
+      "stock-route-sparse-bk-748496053-head-rgb-s15"
+    ],
+    "nov29-13-tag-full-rack/redistributed": [
+      "stock-rackwide13-br-351510092-head-rgb-s01",
+      "stock-rackwide13-br-745151753-head-rgb-s05",
+      "stock-rackwide13-br-4097399136-head-rgb-s06",
+      "stock-rackwide13-br-1455550702-head-rgb-s12",
+      "stock-rackwide13-br-2826597556-head-rgb-s10",
+      "stock-rackwide13-br-3964273196-head-rgb-s14"
+    ],
+    "nov29-pillar-surface-coverage": [
+      "stock-surface-cues-bn-3039155846-head-rgb-s02",
+      "stock-surface-cues-bn-745151753-head-rgb-s05",
+      "stock-surface-cues-bn-2081721030-head-rgb-s08",
+      "stock-surface-cues-bn-2692072022-head-rgb-s11",
+      "stock-surface-cues-bn-3964273196-head-rgb-s14"
+    ],
+    "nov29-face-sign-swap": [
+      "stock-face-swap-bq-2554518947-head-rgb-s08",
+      "stock-face-swap-bq-2071254244-head-rgb-s08"
+    ],
+    "nov29-face-sign-swap/nine": [
+      "stock-face-nine-br-2554518947-head-rgb-s08",
+      "stock-face-nine-br-2071254244-head-rgb-s08",
+      "stock-face-nine-br-1337048517-head-rgb-s08"
+    ],
+    "nov29-hatch-preload": [
+      "stock-hatch-preload-bq-4195496235-head-rgbd-s03",
+      "stock-hatch-preload-bq-1455550702-head-rgbd-s12",
+      "stock-hatch-preload-bq-2427138255-head-rgbd-s09"
+    ]
+  },
+  "registered_orders": 34,
+  "registered_camera_views": 272,
+  "deferred": [],
+  "verified": true,
+  "newly_archived_content_sha256": 271,
+  "release_tags_containing_added_records": [
+    "recordings-20261129t023107z",
+    "recordings-20261129t044934z",
+    "recordings-20261129t050134z"
+  ],
+  "new_releases": [
+    "recordings-20261129t044934z",
+    "recordings-20261129t050134z"
+  ]
+}

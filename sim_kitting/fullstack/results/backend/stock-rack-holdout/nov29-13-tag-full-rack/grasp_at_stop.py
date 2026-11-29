@@ -16,11 +16,11 @@ failure_types = {"load_observation_missing","lift_unverified_by_camera"}
 
 def inspect(folder):
     s = read(folder / "onboard-score.json")
-    assert s["stop"] in failure_types and s["requested"] == 1
+    assert s["stop"] in failure_types and s["attempted"] >= 1
     assert s["provenance"]["audit_passed"]
     replay = read(folder / "sensor-replay.json")
     assert replay["passed"] and replay["max_command_delta"] == 0
-    order = s["by_order"][0]
+    order = [r for r in s["by_order"] if r["attempted"]][-1]
     model = mujoco.MjModel.from_xml_path(str(folder / "scene.xml"))
     data = mujoco.MjData(model)
     unit = model.body(f"part_{order['source']:02d}").id
@@ -76,7 +76,7 @@ def inspect(folder):
     else:
         condition="hand_contact_without_verified_stable_pinch"
     return dict(run=folder.name,source=order["source"],destination=order["destination"],family=order["family"],
-                stop=s["stop"],elapsed_s=s["sim_seconds"],drop=bool(s["drops"]),independent_terminal_state=condition,
+                stop=s["stop"],elapsed_s=s["sim_seconds"],drop=bool(order["drop"]),independent_terminal_state=condition,
                 terminal_contacts=sorted(states[-1]),contact_frames=dict(counts),samples=frames,
                 window_start_s=round(float(t[indices[0]]),3),window_end_s=round(float(t[-1]),3),
                 relative_position_span_mm=round(span_mm,2),trajectory_sha256=s["provenance"]["trajectory_sha256"],

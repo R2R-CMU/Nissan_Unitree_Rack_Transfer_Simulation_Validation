@@ -1,0 +1,209 @@
+{
+  "run": "stock-route-sparse-bk-745151753-head-rgb-s05",
+  "head_exposures": 333,
+  "phases": {
+    "localize": {
+      "first_s": 0.0,
+      "last_s": 0.24,
+      "head_exposures": 3,
+      "accepted_rack_pose_updates": 3,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        307,
+        312
+      ]
+    },
+    "walk_to_source": {
+      "first_s": 0.36,
+      "last_s": 3.94,
+      "head_exposures": 28,
+      "accepted_rack_pose_updates": 27,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        110,
+        302,
+        307,
+        309,
+        312
+      ]
+    },
+    "reach_pre": {
+      "first_s": 4.06,
+      "last_s": 5.38,
+      "head_exposures": 12,
+      "accepted_rack_pose_updates": 12,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        309
+      ]
+    },
+    "enter": {
+      "first_s": 5.5,
+      "last_s": 8.58,
+      "head_exposures": 26,
+      "accepted_rack_pose_updates": 26,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        309
+      ]
+    },
+    "reach": {
+      "first_s": 8.72,
+      "last_s": 10.12,
+      "head_exposures": 11,
+      "accepted_rack_pose_updates": 11,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        309
+      ]
+    },
+    "close": {
+      "first_s": 10.26,
+      "last_s": 11.38,
+      "head_exposures": 9,
+      "accepted_rack_pose_updates": 7,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        309
+      ]
+    },
+    "lift": {
+      "first_s": 11.52,
+      "last_s": 12.5,
+      "head_exposures": 8,
+      "accepted_rack_pose_updates": 5,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        309
+      ]
+    },
+    "extract": {
+      "first_s": 12.64,
+      "last_s": 15.72,
+      "head_exposures": 23,
+      "accepted_rack_pose_updates": 21,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        309
+      ]
+    },
+    "inspect_load": {
+      "first_s": 15.86,
+      "last_s": 16.42,
+      "head_exposures": 5,
+      "accepted_rack_pose_updates": 5,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        110,
+        309
+      ]
+    },
+    "carry": {
+      "first_s": 16.56,
+      "last_s": 27.319,
+      "head_exposures": 78,
+      "accepted_rack_pose_updates": 77,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        110,
+        197,
+        198,
+        199,
+        309,
+        337,
+        344
+      ]
+    },
+    "orient_payload": {
+      "first_s": 27.459,
+      "last_s": 30.259,
+      "head_exposures": 21,
+      "accepted_rack_pose_updates": 21,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337
+      ]
+    },
+    "preinsert": {
+      "first_s": 30.399,
+      "last_s": 31.938,
+      "head_exposures": 12,
+      "accepted_rack_pose_updates": 12,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337
+      ]
+    },
+    "insert": {
+      "first_s": 32.058,
+      "last_s": 35.54,
+      "head_exposures": 30,
+      "accepted_rack_pose_updates": 30,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337
+      ]
+    },
+    "lower": {
+      "first_s": 35.66,
+      "last_s": 36.5,
+      "head_exposures": 8,
+      "accepted_rack_pose_updates": 8,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        337
+      ]
+    },
+    "open": {
+      "first_s": 36.62,
+      "last_s": 37.461,
+      "head_exposures": 8,
+      "accepted_rack_pose_updates": 8,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        337
+      ]
+    },
+    "withdraw": {
+      "first_s": 37.581,
+      "last_s": 40.582,
+      "head_exposures": 26,
+      "accepted_rack_pose_updates": 26,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337
+      ]
+    },
+    "verify_placement": {
+      "first_s": 40.702,
+      "last_s": 43.583,
+      "head_exposures": 25,
+      "accepted_rack_pose_updates": 25,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337
+      ]
+    }
+  },
+  "ticks": 2184,
+  "command_error": 0.0
+}

@@ -1,0 +1,388 @@
+{
+  "run": "stock-route-sparse-bk-2826597556-head-rgb-s10",
+  "applicable": true,
+  "head_exposures": 51,
+  "eligible": 0,
+  "first": null,
+  "original_replay": {
+    "passed": true,
+    "ticks": 1962,
+    "checked_exposures": 297,
+    "max_command_delta": 0.0,
+    "terminal_phase": "placement_unverified_by_camera",
+    "seconds": 39.22132873535156,
+    "robot_bus_sha256": "3b6b0865fd7541bb4d608ebccdae046d635561950603bc5dab4470a3eb689bac",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "rows": [
+    {
+      "t": 33.158878,
+      "controller_s": 33.158878326416016,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.278927,
+      "controller_s": 33.278926849365234,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.398975,
+      "controller_s": 33.39897537231445,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.519024,
+      "controller_s": 33.51902389526367,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.639072,
+      "controller_s": 33.63907241821289,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.759121,
+      "controller_s": 33.75912094116211,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.879169,
+      "controller_s": 33.87916946411133,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 33.999218,
+      "controller_s": 33.99921798706055,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.119267,
+      "controller_s": 34.119266510009766,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.239315,
+      "controller_s": 34.239315032958984,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.359364,
+      "controller_s": 34.3593635559082,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.479412,
+      "controller_s": 34.47941207885742,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.599461,
+      "controller_s": 34.59946060180664,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.719509,
+      "controller_s": 34.71950912475586,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.839558,
+      "controller_s": 34.83955764770508,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 34.959606,
+      "controller_s": 34.9596061706543,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.079655,
+      "controller_s": 35.079654693603516,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.199703,
+      "controller_s": 35.199703216552734,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.319752,
+      "controller_s": 35.31975173950195,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.4398,
+      "controller_s": 35.43980026245117,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.559849,
+      "controller_s": 35.55984878540039,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.679897,
+      "controller_s": 35.67989730834961,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.799946,
+      "controller_s": 35.79994583129883,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 35.919994,
+      "controller_s": 35.91999435424805,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.040043,
+      "controller_s": 36.040042877197266,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.160091,
+      "controller_s": 36.160091400146484,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.28014,
+      "controller_s": 36.2801399230957,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.400188,
+      "controller_s": 36.40018844604492,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.520237,
+      "controller_s": 36.52023696899414,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.640285,
+      "controller_s": 36.64028549194336,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.760334,
+      "controller_s": 36.76033401489258,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.880383,
+      "controller_s": 36.8803825378418,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.000431,
+      "controller_s": 37.000431060791016,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.12048,
+      "controller_s": 37.120479583740234,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.240528,
+      "controller_s": 37.24052810668945,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.360577,
+      "controller_s": 37.36057662963867,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.480625,
+      "controller_s": 37.48062515258789,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.600674,
+      "controller_s": 37.60067367553711,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.720722,
+      "controller_s": 37.72072219848633,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.840771,
+      "controller_s": 37.84077072143555,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 37.960819,
+      "controller_s": 37.960819244384766,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.080868,
+      "controller_s": 38.080867767333984,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.200916,
+      "controller_s": 38.2009162902832,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.320965,
+      "controller_s": 38.32096481323242,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.441013,
+      "controller_s": 38.44101333618164,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.561062,
+      "controller_s": 38.56106185913086,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.68111,
+      "controller_s": 38.68111038208008,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.801159,
+      "controller_s": 38.8011589050293,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 38.921207,
+      "controller_s": 38.921207427978516,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.041256,
+      "controller_s": 39.041255950927734,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.161304,
+      "controller_s": 39.16130447387695,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    }
+  ]
+}

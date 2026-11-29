@@ -1,0 +1,35 @@
+{
+  "run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+  "policy_confirmation_time": 40.001644134521484,
+  "first_physics_timestamp": 40.001644134521484,
+  "remaining_trace_s": 0.0,
+  "terminal_accepted": true,
+  "drop": false,
+  "all_samples_seated": true,
+  "all_samples_supported": true,
+  "all_samples_clear": true,
+  "recorded_samples": 1,
+  "first": {
+    "t": 40.001644134521484,
+    "supported": true,
+    "hand_clear": true,
+    "mm": 17.73702513956482,
+    "angle": 1.2639312207311106,
+    "tilt": 0.5312355932552288,
+    "linear_mps": 0.0,
+    "angular_rps": 0.0,
+    "seated": true
+  },
+  "last": {
+    "t": 40.001644134521484,
+    "supported": true,
+    "hand_clear": true,
+    "mm": 17.73702513956482,
+    "angle": 1.2639312207311106,
+    "tilt": 0.5312355932552288,
+    "linear_mps": 0.0,
+    "angular_rps": 0.0,
+    "seated": true
+  },
+  "exceptions": []
+}

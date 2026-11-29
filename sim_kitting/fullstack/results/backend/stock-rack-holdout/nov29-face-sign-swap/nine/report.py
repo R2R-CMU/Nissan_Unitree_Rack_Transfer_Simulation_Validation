@@ -78,12 +78,14 @@ def main():
         text.append(f"| {a} | {n['trials']} | {n['placed']} | {n['unaided']} | {n['drops']} | {n['help']} | {n['completions_per_active_sim_min']:.2f} |")
     text+=["", "The revised eight-sign layout has two runs. Its third starting pose was never tested. The rate counts completed orders per minute of active simulation, including unsuccessful attempts; workcell resets and waiting for an operator are outside that clock.",
            "", "## What the head camera measured","",
-           "| Starting seed | Head exposures during carry | Accepted rack positions during carry | Frames with sign 198 / 344 | Distinct exposure attempts with / without a part pose during orientation |",
-           "|---|---:|---:|---:|---:|"]
+           "| Starting seed | Head exposures during carry | Accepted rack positions during carry | Frames with sign 198 / 344 | Observed part poses / images checked during carry | Estimated orientation error before inserting |",
+           "|---|---:|---:|---:|---:|---:|"]
     for seed,d in phases.items():
-        carry=d["phases"].get("carry",{});orient=d["phases"].get("orient_payload",{})
-        attempts=orient.get("frames_with_part_pose_attempt",0);seen=orient.get("frames_with_part_pose",0)
-        text.append(f"| {seed} | {carry.get('head_frames',0)} | {carry.get('accepted_rack_poses',0)} | {carry.get('seen198',0)} / {carry.get('seen344',0)} | {seen} / {attempts-seen} |")
+        carry=d["phases"].get("carry",{})
+        attempts=carry.get("frames_with_part_pose_attempt",0);seen=carry.get("frames_with_part_pose",0)
+        orientation=next((e for e in d["events"] if e.get("event")=="measured_placement_orientation"),None)
+        result=(f"{orientation['error_deg']:.2f}° from wrist encoders + last image" if orientation else "unconfirmed")
+        text.append(f"| {seed} | {carry.get('head_frames',0)} | {carry.get('accepted_rack_poses',0)} | {carry.get('seen198',0)} / {carry.get('seen344',0)} | {seen} / {attempts} | {result} |")
     for r in rows:
         if r["arm"]!="Nine combined" or not r["placed"] or r["unaided"]:continue
         rel=read(study/(r["run"]+"-release-check.json"));verify=[k for k in rel["rows"] if k["phase"]=="verify_placement"]

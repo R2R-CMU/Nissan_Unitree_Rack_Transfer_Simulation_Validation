@@ -1,0 +1,93 @@
+{
+  "run": "stock-route-sparse-bk-2692072022-head-rgb-s11",
+  "head_exposures": 213,
+  "phases": {
+    "localize": {
+      "first_s": 0.0,
+      "last_s": 0.24,
+      "head_exposures": 3,
+      "accepted_rack_pose_updates": 3,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106
+      ]
+    },
+    "walk_to_source": {
+      "first_s": 0.36,
+      "last_s": 17.419,
+      "head_exposures": 62,
+      "accepted_rack_pose_updates": 62,
+      "workpiece_pose_measurements": 2,
+      "decoded_ids": [
+        106,
+        107,
+        312
+      ]
+    },
+    "reach_pre": {
+      "first_s": 4.08,
+      "last_s": 18.819,
+      "head_exposures": 22,
+      "accepted_rack_pose_updates": 22,
+      "workpiece_pose_measurements": 16,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    },
+    "enter": {
+      "first_s": 5.52,
+      "last_s": 23.159,
+      "head_exposures": 55,
+      "accepted_rack_pose_updates": 55,
+      "workpiece_pose_measurements": 12,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    },
+    "reach": {
+      "first_s": 8.46,
+      "last_s": 24.839,
+      "head_exposures": 24,
+      "accepted_rack_pose_updates": 10,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    },
+    "close": {
+      "first_s": 10.14,
+      "last_s": 26.099,
+      "head_exposures": 18,
+      "accepted_rack_pose_updates": 2,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    },
+    "retry_open": {
+      "first_s": 11.4,
+      "last_s": 12.52,
+      "head_exposures": 9,
+      "accepted_rack_pose_updates": 0,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": []
+    },
+    "retry_backout": {
+      "first_s": 12.66,
+      "last_s": 15.32,
+      "head_exposures": 20,
+      "accepted_rack_pose_updates": 6,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    }
+  },
+  "ticks": 1309,
+  "command_error": 0.0
+}

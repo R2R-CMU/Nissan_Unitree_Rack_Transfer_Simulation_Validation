@@ -75,10 +75,10 @@
             "thumb"
           ],
           "contact_frames": {
-            "opposing_finger": 16,
             "thumb": 16,
-            "hand": 16,
-            "opposed": 16
+            "opposed": 16,
+            "opposing_finger": 16,
+            "hand": 16
           },
           "samples": 16,
           "window_start_s": 29.439,
@@ -162,8 +162,8 @@
             "source_rack"
           ],
           "contact_frames": {
-            "other_contact": 16,
             "opposing_finger": 16,
+            "other_contact": 16,
             "source_rack": 16,
             "hand": 16
           },
@@ -314,12 +314,12 @@
             "thumb"
           ],
           "contact_frames": {
+            "opposing_finger": 16,
+            "opposed": 16,
             "other_contact": 16,
             "source_rack": 16,
-            "opposed": 16,
-            "thumb": 16,
             "hand": 16,
-            "opposing_finger": 16
+            "thumb": 16
           },
           "samples": 16,
           "window_start_s": 18.199,
@@ -331,13 +331,14 @@
       ]
     },
     "stock-route-sparse-bk/head-rgb": {
-      "scored": 3,
-      "stopped_for_load_check": 2,
+      "scored": 15,
+      "stopped_for_load_check": 5,
       "states": {
         "touching_source_rack": 1,
-        "touching_floor": 1
+        "touching_floor": 3,
+        "held_between_fingers_clear_of_surroundings": 1
       },
-      "drops": 1,
+      "drops": 3,
       "trials": [
         {
           "run": "stock-route-sparse-bk-351510092-head-rgb-s01",
@@ -353,8 +354,8 @@
             "source_rack"
           ],
           "contact_frames": {
-            "other_contact": 16,
             "opposing_finger": 9,
+            "other_contact": 16,
             "source_rack": 16,
             "hand": 12,
             "thumb": 3
@@ -389,6 +390,82 @@
           "relative_position_span_mm": 21.48,
           "trajectory_sha256": "6065e29c35bc8eda921458bac8141c86a23c0bc7ab5b3155a7e9ac29b6a8c82a",
           "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-4195496235-head-rgb-s03&camera=policy-head"
+        },
+        {
+          "run": "stock-route-sparse-bk-2528961609-head-rgb-s04",
+          "source": 4,
+          "destination": 5,
+          "family": "back_door_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 18.499,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "floor": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.199,
+          "window_end_s": 18.499,
+          "relative_position_span_mm": 42.86,
+          "trajectory_sha256": "7359f77d28088f0abb68629c4fe0c4d439509623029f9155f8d9c5e516067847",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-2528961609-head-rgb-s04&camera=policy-head"
+        },
+        {
+          "run": "stock-route-sparse-bk-1455550702-head-rgb-s12",
+          "source": 12,
+          "destination": 12,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 29.859,
+          "drop": false,
+          "independent_terminal_state": "held_between_fingers_clear_of_surroundings",
+          "terminal_contacts": [
+            "hand",
+            "opposed",
+            "opposing_finger",
+            "thumb"
+          ],
+          "contact_frames": {
+            "thumb": 16,
+            "opposed": 16,
+            "opposing_finger": 16,
+            "hand": 16
+          },
+          "samples": 16,
+          "window_start_s": 29.559,
+          "window_end_s": 29.859,
+          "relative_position_span_mm": 0.14,
+          "trajectory_sha256": "f30c4ee79921b659094dba660177ce888758705427c23b1bc0765d0b25f8a964",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-1455550702-head-rgb-s12&camera=policy-head"
+        },
+        {
+          "run": "stock-route-sparse-bk-748496053-head-rgb-s15",
+          "source": 15,
+          "destination": 15,
+          "family": "upper_hatch_finisher",
+          "stop": "load_observation_missing",
+          "elapsed_s": 19.139,
+          "drop": true,
+          "independent_terminal_state": "touching_floor",
+          "terminal_contacts": [
+            "floor",
+            "other_contact"
+          ],
+          "contact_frames": {
+            "other_contact": 16,
+            "floor": 16
+          },
+          "samples": 16,
+          "window_start_s": 18.839,
+          "window_end_s": 19.139,
+          "relative_position_span_mm": 24.77,
+          "trajectory_sha256": "09e0f26a747aa882ac8cb65d4b5bee4b89bfceaa6a8f6711ae464617acf3f1ad",
+          "head_camera": "http://100.122.29.80:8770/history?run=stock-route-sparse-bk-748496053-head-rgb-s15&camera=policy-head"
         }
       ]
     }

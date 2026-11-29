@@ -1,0 +1,143 @@
+{
+  "run": "stock-noparttag-bb-745151753-head-rgb-s05",
+  "applicable": true,
+  "head_exposures": 16,
+  "eligible": 0,
+  "first": null,
+  "original_replay": {
+    "passed": true,
+    "ticks": 2058,
+    "checked_exposures": 313,
+    "max_command_delta": 0.0,
+    "terminal_phase": "imu_tilt_limit",
+    "seconds": 41.14210510253906,
+    "robot_bus_sha256": "669d7c231b4d6f402d7821f3286654a85d7e8f48e6e7de2dc15ad3eefa147b5f",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "rows": [
+    {
+      "t": 39.241337,
+      "controller_s": 39.241336822509766,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.361385,
+      "controller_s": 39.361385345458984,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.481434,
+      "controller_s": 39.4814338684082,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.601482,
+      "controller_s": 39.60148239135742,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.721531,
+      "controller_s": 39.72153091430664,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.841579,
+      "controller_s": 39.84157943725586,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.961628,
+      "controller_s": 39.96162796020508,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.081676,
+      "controller_s": 40.0816764831543,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.201725,
+      "controller_s": 40.201725006103516,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.321774,
+      "controller_s": 40.321773529052734,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.441822,
+      "controller_s": 40.44182205200195,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.561871,
+      "controller_s": 40.56187057495117,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.681919,
+      "controller_s": 40.68191909790039,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.801968,
+      "controller_s": 40.80196762084961,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.922016,
+      "controller_s": 40.92201614379883,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 41.042065,
+      "controller_s": 41.04206466674805,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    }
+  ]
+}

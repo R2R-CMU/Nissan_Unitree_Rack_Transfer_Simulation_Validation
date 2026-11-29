@@ -1,0 +1,35 @@
+{
+  "run": "pillar-center-stance-bn-4031608169-head-rgb-s08",
+  "policy_confirmation_time": 41.26215362548828,
+  "first_physics_timestamp": 41.26215362548828,
+  "remaining_trace_s": 0.2400970458984375,
+  "terminal_accepted": true,
+  "drop": false,
+  "all_samples_seated": true,
+  "all_samples_supported": true,
+  "all_samples_clear": true,
+  "recorded_samples": 13,
+  "first": {
+    "t": 41.26215362548828,
+    "supported": true,
+    "hand_clear": true,
+    "mm": 17.40832884662724,
+    "angle": 1.5839020528753804,
+    "tilt": 0.13076536810756315,
+    "linear_mps": 0.0,
+    "angular_rps": 0.0,
+    "seated": true
+  },
+  "last": {
+    "t": 41.50225067138672,
+    "supported": true,
+    "hand_clear": true,
+    "mm": 17.40832884662724,
+    "angle": 1.5839020528753804,
+    "tilt": 0.13076536810756315,
+    "linear_mps": 0.0,
+    "angular_rps": 0.0,
+    "seated": true
+  },
+  "exceptions": []
+}

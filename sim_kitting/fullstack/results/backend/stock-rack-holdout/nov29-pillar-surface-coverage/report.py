@@ -81,6 +81,16 @@ for h in ('Top','Middle','Bottom'):
 if len(pairs)==5 and narrival==10:
     supported={arm:sum(pair[arm]['physical_arrival']['first_assigned_support_contact'] is not None for pair in pairs) for arm in labels}
     lines+=['',f"At 10 Hz, the independent physics trace saw the requested part contact a support in its assigned pocket on {supported['control']}/5 raised-cue trials and {supported['candidate']}/5 face-only trials. Contact alone does not count as a placement. [Per-order distances, support contacts and control phases](results.json)"]
+if len(pairs)==5 and nsensor==10 and narrival==10:
+    by_source={row['order']['source']:row for row in pairs}
+    row=by_source[2]['candidate']; ap=row['physical_arrival']['closest_while_opposed_after_pickup']
+    exposure=row['onboard_observations']['insert']
+    bottom=[by_source[14][k]['onboard_observations']['walk_to_source'] for k in labels]
+    lines+=['','**Where the failures happened.** During face-only D02 insertion, the robot accepted a rack position update on '
+            f"{exposure['accepted_rack_pose_updates']} of {exposure['head_exposures']} actual head-camera exposures. The gripped part came within {ap['distance_m']*1000:.0f} mm of the target, including {abs(ap['rack_xyz_offset_mm'][0]):.0f} mm left to travel into the rack. It never touched its assigned support at the sample instants.",
+            '',f"At bottom cell S14 both controllers saw the rack ({bottom[0]['accepted_rack_pose_updates']}/{bottom[0]['head_exposures']} and {bottom[1]['accepted_rack_pose_updates']}/{bottom[1]['head_exposures']} exposures), yet neither measured the part before pickup. S11 failed at the grasp or while verifying a load. These trials test different failure points from the high shelf at D02."]
+if (p/'B-pillar-orders.jpg').is_file():
+    lines+=['','[Compare elapsed time and physical outcomes across the five starts](B-pillar-orders.jpg)']
 if common:
     lines+=['','On the starts where both methods seated the part, the cycle times (raised / face only) were '+', '.join(f'S{src:02d} {a:.2f} / {b:.2f} s' for src,a,b in common)+'.']
 lines+=['',f'Full-length browser recordings verified for {nmovies}/80 views. For each order the original head camera and seven simulated observer views cover the terminal event. Independent sensor replays checked {nsensor}/10 complete jobs. [Protocol](protocol.json) · [Physical scores, terminal camera durations and sensor evidence](results.json)']

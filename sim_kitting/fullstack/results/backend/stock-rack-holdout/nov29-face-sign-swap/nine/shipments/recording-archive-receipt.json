@@ -1,0 +1,209 @@
+{
+  "branch": "codex/recordings",
+  "commit": "545515fa45784a8e5cebb52835098fb961cf00dc",
+  "previous_commit": "e1acde3e8b5add068459e4d10cc212a00d18c2a2",
+  "author": "BillyChern",
+  "catalog_sha256": "1142482c4229fa618807f1cdb131ba0257fabe7244b64fd3d18df17a0388f057",
+  "total_paths": 7167,
+  "unique_sha256": 6427,
+  "hosts": {
+    "5090": 6959,
+    "Mac": 208
+  },
+  "new_paths": 16,
+  "new_unique_sha256": 16,
+  "scored_continuous_shipments": {
+    "stock-face-nine-br-3420235617-head-rgb-shipment": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ],
+    "stock-face-nine-br-4196986951-head-rgb-shipment": [
+      "wide",
+      "robot",
+      "source",
+      "destination",
+      "eye",
+      "head",
+      "grip",
+      "policy-head"
+    ]
+  },
+  "historical_controls": {},
+  "requested_views": 16,
+  "independently_restored_paths": 16,
+  "restored_unique_sha256": 16,
+  "restored_bundles": [
+    {
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "sha256": "sha256:fc46499fcd64c85c80446a79a9c8c21aa39cb0a0eedda8d2d9853b18ba9f9ecf",
+      "bytes": 79492630,
+      "members_checked": 16
+    }
+  ],
+  "registered_runs": {
+    "nine-sign continuous shipments": [
+      "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "stock-face-nine-br-4196986951-head-rgb-shipment"
+    ]
+  },
+  "registered_orders": 2,
+  "registered_camera_views": 16,
+  "views": [
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "wide",
+      "sha256": "9e101b703a78fd0be259aea7b9d9eb89a6bddaa58a9c48f21ca596d5db265429",
+      "bytes": 1027635,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "9e101b703a78fd0b/film-wide.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "robot",
+      "sha256": "256a17416f81aafbb557db37f7b1723dede7a320b3218f482b18b560fabcbea4",
+      "bytes": 4607353,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "256a17416f81aafb/film-robot.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "source",
+      "sha256": "fa60a2ee4b56275450e934757928bda78c7c05e65025421e83cbb8805e54d08b",
+      "bytes": 1698726,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "fa60a2ee4b562754/film-source.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "destination",
+      "sha256": "7dd15b08d72b07421b8503596051a65485e8af78327f2b611968ec4be68463f5",
+      "bytes": 160487,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "7dd15b08d72b0742/film-destination.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "eye",
+      "sha256": "83d216c7cf0a2704395c04a82ee81ad4125e3f0aa4df52b650df5f9fd097c593",
+      "bytes": 3359660,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "83d216c7cf0a2704/film-eye.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "head",
+      "sha256": "a73da5dca264c087eb99a1d1574e4f5d673576574c17ae26e2dbdcba773eb7f5",
+      "bytes": 2619822,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "a73da5dca264c087/film-head.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "grip",
+      "sha256": "945b3c0399831dceee4c8f38ed43f4e4ab4987d8d579bc0bb47d26b700ceb14e",
+      "bytes": 2023512,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "945b3c0399831dce/film-grip.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-3420235617-head-rgb-shipment",
+      "camera": "policy-head",
+      "sha256": "5c1168093807b97e729f076fc1d0c01a052fe294d5532511e2a5a19e189c0c91",
+      "bytes": 1461730,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "5c1168093807b97e/policy-head.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "wide",
+      "sha256": "6811da13b7056066096d57d1fa9a9e8ef62c4c7eb9adf1c5a74a342cace47f4a",
+      "bytes": 3099621,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "6811da13b7056066/film-wide.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "robot",
+      "sha256": "dca7ca1748f9c38fd575326e37cdd0ce8b6e3cfa9f92b38e7897ce5ac68a2355",
+      "bytes": 16861527,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "dca7ca1748f9c38f/film-robot.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "source",
+      "sha256": "a6b257c21c62b1ab327c094ff7e734c4adf3c01c59691ab63b633bcdb2e5862a",
+      "bytes": 3985039,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "a6b257c21c62b1ab/film-source.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "destination",
+      "sha256": "1f77ae8d5b1d5b9bc9ddc12634000b44e573c88a1dfe020fc774824e8c8dfcc2",
+      "bytes": 2555847,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "1f77ae8d5b1d5b9b/film-destination.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "eye",
+      "sha256": "0a14313cf123233aa43c124256b21ed1c95461aeef7dae40b4ea73e542e7cc28",
+      "bytes": 11542225,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "0a14313cf123233a/film-eye.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "head",
+      "sha256": "8d2c92a7798bc81766db8334bfabc3c6c3fec4a53de5d2647dd612417e45c219",
+      "bytes": 10734840,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "8d2c92a7798bc817/film-head.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "grip",
+      "sha256": "9f349272a14c9a44bef1ffa9e09f248fb440a6279856c667fbc5e96df9be6fdd",
+      "bytes": 7724374,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "9f349272a14c9a44/film-grip.mp4"
+    },
+    {
+      "trial": "stock-face-nine-br-4196986951-head-rgb-shipment",
+      "camera": "policy-head",
+      "sha256": "9605d9e5caa878e7cc6ecaa1d29eef7dfa00399d29d7745cf3e62682a3ccbb0a",
+      "bytes": 6027670,
+      "tag": "recordings-20261129t050812z",
+      "asset": "recordings-0001.zip",
+      "member": "9605d9e5caa878e7/policy-head.mp4"
+    }
+  ],
+  "new_releases": [
+    "recordings-20261129t050812z"
+  ],
+  "deferred": [],
+  "verified": true
+}

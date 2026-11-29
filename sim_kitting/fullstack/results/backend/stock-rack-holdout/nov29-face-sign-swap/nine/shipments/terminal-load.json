@@ -1,0 +1,58 @@
+[
+  {
+    "run": "stock-face-nine-br-4196986951-head-rgb-shipment",
+    "source": 9,
+    "destination": 9,
+    "family": "upper_hatch_finisher",
+    "stop": "load_observation_missing",
+    "elapsed_s": 65.67,
+    "drop": false,
+    "independent_terminal_state": "held_between_fingers_clear_of_surroundings",
+    "terminal_contacts": [
+      "hand",
+      "opposed",
+      "opposing_finger",
+      "thumb"
+    ],
+    "contact_frames": {
+      "opposing_finger": 16,
+      "thumb": 16,
+      "opposed": 16,
+      "hand": 16
+    },
+    "samples": 16,
+    "window_start_s": 65.371,
+    "window_end_s": 65.67,
+    "relative_position_span_mm": 0.2,
+    "trajectory_sha256": "7cb2205db5c0fa92d63be216c50010cd7d85ff4b8022a76aba0b8c3929d80a0c",
+    "head_camera": "http://100.122.29.80:8770/history?run=stock-face-nine-br-4196986951-head-rgb-shipment&camera=policy-head"
+  },
+  {
+    "run": "stock-face-nine-br-3420235617-head-rgb-shipment",
+    "source": 8,
+    "destination": 8,
+    "family": "lh_upper_b_pillar",
+    "stop": "load_observation_missing",
+    "elapsed_s": 19.239,
+    "drop": false,
+    "independent_terminal_state": "held_between_fingers_clear_of_surroundings",
+    "terminal_contacts": [
+      "hand",
+      "opposed",
+      "opposing_finger",
+      "thumb"
+    ],
+    "contact_frames": {
+      "opposing_finger": 16,
+      "thumb": 16,
+      "opposed": 16,
+      "hand": 16
+    },
+    "samples": 16,
+    "window_start_s": 18.939,
+    "window_end_s": 19.239,
+    "relative_position_span_mm": 0.27,
+    "trajectory_sha256": "0e39dd082dbc0528d5049d549fab3418c98a74412d6ca2768a78d44d8cfd4f4e",
+    "head_camera": "http://100.122.29.80:8770/history?run=stock-face-nine-br-3420235617-head-rgb-shipment&camera=policy-head"
+  }
+]

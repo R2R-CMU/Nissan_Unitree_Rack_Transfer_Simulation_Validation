@@ -1,0 +1,757 @@
+{
+  "run": "stock-pilot-am-745151753-head-rgbd-s05",
+  "applicable": true,
+  "head_exposures": 51,
+  "eligible": 0,
+  "first": null,
+  "original_replay": {
+    "passed": true,
+    "ticks": 2103,
+    "checked_exposures": 320,
+    "max_command_delta": 0.0,
+    "terminal_phase": "placement_unverified_by_camera",
+    "seconds": 42.0424690246582,
+    "robot_bus_sha256": "95285ccef24a800d43048193a6b49cea4f07f070c04db9c8cd89166e2a281523",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "rows": [
+    {
+      "t": 35.960011,
+      "controller_s": 35.96001052856445,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.080059,
+      "controller_s": 36.08005905151367,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.200108,
+      "controller_s": 36.20010757446289,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.320156,
+      "controller_s": 36.32015609741211,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.440205,
+      "controller_s": 36.44020462036133,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3357797225697504,
+        2.066514689566908,
+        0.9286702537606328
+      ],
+      "error_mm": 8.867700985112887,
+      "angle_deg": 33.24828412903308,
+      "hand_distance_mm": 47.647213248386834,
+      "method": "coloured marks"
+    },
+    {
+      "t": 36.560253,
+      "controller_s": 36.56025314331055,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34099693019796173,
+        2.0770840183257704,
+        0.9182827434280216
+      ],
+      "error_mm": 22.108521390536268,
+      "angle_deg": 38.72931844934506,
+      "hand_distance_mm": 78.29942478005619,
+      "method": "coloured marks"
+    },
+    {
+      "t": 36.680302,
+      "controller_s": 36.680301666259766,
+      "phase": "withdraw",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 36.80035,
+      "controller_s": 36.800350189208984,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.33786716520416776,
+        2.066628009277723,
+        0.9290074162421882
+      ],
+      "error_mm": 10.481055066387745,
+      "angle_deg": 32.63715410458218,
+      "hand_distance_mm": 93.97219241298829,
+      "method": "coloured marks"
+    },
+    {
+      "t": 36.920399,
+      "controller_s": 36.9203987121582,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3385001258403362,
+        2.064913896363211,
+        0.9277226698510115
+      ],
+      "error_mm": 9.844834609250123,
+      "angle_deg": 32.54672108113505,
+      "hand_distance_mm": 109.88587284724554,
+      "method": "coloured marks"
+    },
+    {
+      "t": 37.040447,
+      "controller_s": 37.04044723510742,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.33777431381904544,
+        2.065239625570498,
+        0.928530029368343
+      ],
+      "error_mm": 9.499190562569503,
+      "angle_deg": 32.58943811433024,
+      "hand_distance_mm": 120.68704505602638,
+      "method": "coloured marks"
+    },
+    {
+      "t": 37.160496,
+      "controller_s": 37.16049575805664,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.33991453230757956,
+        2.0666844036702487,
+        0.9267540687599474
+      ],
+      "error_mm": 11.959919961258382,
+      "angle_deg": 31.971455962714664,
+      "hand_distance_mm": 138.6852308666458,
+      "method": "coloured marks"
+    },
+    {
+      "t": 37.280544,
+      "controller_s": 37.28054428100586,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3447973144267037,
+        2.0658714474548825,
+        0.9301500314672752
+      ],
+      "error_mm": 16.22828110746796,
+      "angle_deg": 31.30513656698523,
+      "hand_distance_mm": 143.1560017567583,
+      "method": "coloured marks"
+    },
+    {
+      "t": 37.400593,
+      "controller_s": 37.40059280395508,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3440318013585982,
+        2.0665624339483437,
+        0.9285744322520975
+      ],
+      "error_mm": 15.570350850574147,
+      "angle_deg": 31.359417528884528,
+      "hand_distance_mm": 154.55755531034015,
+      "method": "coloured marks"
+    },
+    {
+      "t": 37.520641,
+      "controller_s": 37.5206413269043,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.35694852620493256,
+        2.086184676219129,
+        0.9071275745346312
+      ],
+      "error_mm": 42.50615987354291,
+      "angle_deg": 31.133782874415175,
+      "hand_distance_mm": 203.0233025268176,
+      "method": "printed serial"
+    },
+    {
+      "t": 37.64069,
+      "controller_s": 37.640689849853516,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3488827475390985,
+        2.07562322488748,
+        0.9166488011047582
+      ],
+      "error_mm": 26.60433477986166,
+      "angle_deg": 27.471740978367304,
+      "hand_distance_mm": 232.05493968675302,
+      "method": "printed serial"
+    },
+    {
+      "t": 37.760738,
+      "controller_s": 37.760738372802734,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34060503314874574,
+        2.070178370573273,
+        0.923326741271663
+      ],
+      "error_mm": 15.151197487266954,
+      "angle_deg": 30.583699859759808,
+      "hand_distance_mm": 241.44405780092453,
+      "method": "printed serial"
+    },
+    {
+      "t": 37.880787,
+      "controller_s": 37.88078689575195,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3467196876971901,
+        2.0777828155973905,
+        0.916339567761385
+      ],
+      "error_mm": 26.634963915433886,
+      "angle_deg": 30.39386075639127,
+      "hand_distance_mm": 263.99029664378565,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.000835,
+      "controller_s": 38.00083541870117,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3452805888801753,
+        2.0746358999988614,
+        0.9162635262110853
+      ],
+      "error_mm": 23.727153953259148,
+      "angle_deg": 30.13905038004059,
+      "hand_distance_mm": 271.993617608471,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.120884,
+      "controller_s": 38.12088394165039,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3420089798600513,
+        2.070356518965993,
+        0.9219148484262771
+      ],
+      "error_mm": 16.653283426995074,
+      "angle_deg": 29.394899078504327,
+      "hand_distance_mm": 283.90788723805804,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.240932,
+      "controller_s": 38.24093246459961,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34579009832080954,
+        2.0789541759468255,
+        0.916549853776238
+      ],
+      "error_mm": 26.791669356388695,
+      "angle_deg": 28.177147976647078,
+      "hand_distance_mm": 300.12010758377374,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.360981,
+      "controller_s": 38.36098098754883,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34508281314859507,
+        2.081251990166651,
+        0.9144384715396732
+      ],
+      "error_mm": 28.929748284049353,
+      "angle_deg": 27.751398548906355,
+      "hand_distance_mm": 312.68889103050145,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.48103,
+      "controller_s": 38.48102951049805,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3363682280142133,
+        2.072763058817701,
+        0.9183435740842004
+      ],
+      "error_mm": 16.684834672864866,
+      "angle_deg": 28.92254208504619,
+      "hand_distance_mm": 314.95292768702853,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.601078,
+      "controller_s": 38.601078033447266,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3411301308204854,
+        2.079812439524618,
+        0.9131505513874161
+      ],
+      "error_mm": 26.612399344485397,
+      "angle_deg": 30.313774809652074,
+      "hand_distance_mm": 316.23448121732105,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.721127,
+      "controller_s": 38.721126556396484,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3381457850159195,
+        2.076777216340077,
+        0.9141297900035487
+      ],
+      "error_mm": 22.659900860332012,
+      "angle_deg": 29.14271234018003,
+      "hand_distance_mm": 306.88151781537255,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.841175,
+      "controller_s": 38.8411750793457,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.33979482389436066,
+        2.071588734833513,
+        0.9201051542393727
+      ],
+      "error_mm": 16.666620780045786,
+      "angle_deg": 27.63662286395085,
+      "hand_distance_mm": 302.86785056257645,
+      "method": "printed serial"
+    },
+    {
+      "t": 38.961224,
+      "controller_s": 38.96122360229492,
+      "phase": "withdraw",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3404222976881548,
+        2.066301620081269,
+        0.9201547465829317
+      ],
+      "error_mm": 13.971120180323984,
+      "angle_deg": 24.820769576555698,
+      "hand_distance_mm": 297.87738414337736,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.081272,
+      "controller_s": 39.08127212524414,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3418595018073015,
+        2.0728735509008596,
+        0.9152895089939939
+      ],
+      "error_mm": 21.059717365533658,
+      "angle_deg": 25.25561184512231,
+      "hand_distance_mm": 303.5610872420006,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.201321,
+      "controller_s": 39.20132064819336,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.338180785397464,
+        2.0710551035275113,
+        0.9148503637537334
+      ],
+      "error_mm": 18.350864411246356,
+      "angle_deg": 24.35379222625559,
+      "hand_distance_mm": 307.23797564032463,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.321369,
+      "controller_s": 39.32136917114258,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 39.441418,
+      "controller_s": 39.4414176940918,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34558279515718954,
+        2.079472764711527,
+        0.9131102995390789
+      ],
+      "error_mm": 28.547081274896247,
+      "angle_deg": 29.121397309095702,
+      "hand_distance_mm": 333.56917934250856,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.561466,
+      "controller_s": 39.561466217041016,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.346901746729388,
+        2.0768516870589355,
+        0.9119681355862163
+      ],
+      "error_mm": 28.20647703969871,
+      "angle_deg": 28.195961977208405,
+      "hand_distance_mm": 319.57772841373736,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.681515,
+      "controller_s": 39.681514739990234,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34744065100692534,
+        2.0642663623175723,
+        0.9211076459467837
+      ],
+      "error_mm": 18.8970365734583,
+      "angle_deg": 27.826128846764526,
+      "hand_distance_mm": 298.7540548434209,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.801563,
+      "controller_s": 39.80156326293945,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34537132279402144,
+        2.0601769041072537,
+        0.9251953622510924
+      ],
+      "error_mm": 15.477906089195274,
+      "angle_deg": 29.28461254308256,
+      "hand_distance_mm": 296.61839387287444,
+      "method": "printed serial"
+    },
+    {
+      "t": 39.921612,
+      "controller_s": 39.92161178588867,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.35493920905532456,
+        2.0926535104004125,
+        0.9016224604556766
+      ],
+      "error_mm": 48.29322315914235,
+      "angle_deg": 25.865343111293672,
+      "hand_distance_mm": 334.24378523266887,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.04166,
+      "controller_s": 40.04166030883789,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34764765898143923,
+        2.072867381858105,
+        0.9112448954451415
+      ],
+      "error_mm": 26.93014487413664,
+      "angle_deg": 24.004908757259322,
+      "hand_distance_mm": 317.05026432388536,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.161709,
+      "controller_s": 40.16170883178711,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34416702069123856,
+        2.0713576562632356,
+        0.9137442613990302
+      ],
+      "error_mm": 22.481446504107286,
+      "angle_deg": 24.10258474538558,
+      "hand_distance_mm": 325.0457419165836,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.281757,
+      "controller_s": 40.28175735473633,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.35011586267683426,
+        2.0772667962823292,
+        0.9128005483884347
+      ],
+      "error_mm": 30.073486847352687,
+      "angle_deg": 27.854031254033547,
+      "hand_distance_mm": 325.67332510236383,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.401806,
+      "controller_s": 40.40180587768555,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3496958817757641,
+        2.0705847903236343,
+        0.9151614701401782
+      ],
+      "error_mm": 25.300520436585284,
+      "angle_deg": 28.799836504095435,
+      "hand_distance_mm": 303.38638434083754,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.521854,
+      "controller_s": 40.521854400634766,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3515436800754571,
+        2.069469386218074,
+        0.9163026197544204
+      ],
+      "error_mm": 25.850210263346355,
+      "angle_deg": 26.964221234880682,
+      "hand_distance_mm": 303.96957727419215,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.641903,
+      "controller_s": 40.641902923583984,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3484628906184878,
+        2.068150611082584,
+        0.9180437728532116
+      ],
+      "error_mm": 22.07996367104464,
+      "angle_deg": 28.07489815685242,
+      "hand_distance_mm": 303.3329100782503,
+      "method": "printed serial"
+    },
+    {
+      "t": 40.761951,
+      "controller_s": 40.7619514465332,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 40.882,
+      "controller_s": 40.88199996948242,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3518770791112311,
+        2.087397056309007,
+        0.9062787820949644
+      ],
+      "error_mm": 40.725595837334666,
+      "angle_deg": 28.75330611244291,
+      "hand_distance_mm": 332.38741468232973,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.002048,
+      "controller_s": 41.00204849243164,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 41.122097,
+      "controller_s": 41.12209701538086,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3517224426388714,
+        2.08171831586769,
+        0.9106814499903848
+      ],
+      "error_mm": 34.78282381785776,
+      "angle_deg": 28.334132368512613,
+      "hand_distance_mm": 324.5538429195312,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.242146,
+      "controller_s": 41.24214553833008,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3472724633678922,
+        2.069121717293761,
+        0.9190150619135273
+      ],
+      "error_mm": 21.10220257288973,
+      "angle_deg": 27.19754258355616,
+      "hand_distance_mm": 301.7279132960467,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.362194,
+      "controller_s": 41.3621940612793,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.349478697799115,
+        2.068969005375065,
+        0.917335859499663
+      ],
+      "error_mm": 23.521444194127273,
+      "angle_deg": 27.235804658397807,
+      "hand_distance_mm": 306.83210573685875,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.482243,
+      "controller_s": 41.482242584228516,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3483432141645278,
+        2.073185533574555,
+        0.9148211301463036
+      ],
+      "error_mm": 25.664307363432176,
+      "angle_deg": 27.3543644484584,
+      "hand_distance_mm": 311.0391315177921,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.602291,
+      "controller_s": 41.602291107177734,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    },
+    {
+      "t": 41.72234,
+      "controller_s": 41.72233963012695,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.34864771024327446,
+        2.0821057732040718,
+        0.9092974639583498
+      ],
+      "error_mm": 33.90843683470095,
+      "angle_deg": 28.27843452583046,
+      "hand_distance_mm": 334.3902266217367,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.842388,
+      "controller_s": 41.84238815307617,
+      "phase": "verify_placement",
+      "pose_available": true,
+      "eligible": false,
+      "xyz": [
+        0.3505446234213563,
+        2.071371085196952,
+        0.9127049477099826
+      ],
+      "error_mm": 27.49057384006397,
+      "angle_deg": 21.200301652319247,
+      "hand_distance_mm": 324.17967443692066,
+      "method": "printed serial"
+    },
+    {
+      "t": 41.962437,
+      "controller_s": 41.96243667602539,
+      "phase": "verify_placement",
+      "pose_available": false,
+      "eligible": false
+    }
+  ]
+}

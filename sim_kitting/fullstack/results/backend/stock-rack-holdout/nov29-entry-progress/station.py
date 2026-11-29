@@ -16,10 +16,12 @@ archive=study.parent
 runs=Path.home()/".local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard"
 groups=[
  ("tag-count-all","49 or 13 signs across the full rack","nov29-13-tag-full-rack",("49 fixed signs","13 rack signs"),"The G1 received the same 15 transfers with both sign layouts. It used one head color camera, encoders and an IMU. The part markings stayed the same. Each row starts a separate order."),
+ ("nine-orders","Continuous 15-part orders with nine rack signs","nov29-face-sign-swap/nine/shipments",("13 rack signs","Nine rack signs"),"The robot starts with 15 parts across three families. It carries on from its current pose after each placement. A request for help ends the shipment. Both nine-sign shipments stopped with a part still between the fingers. At the end of each recording, compare the head camera with the right-hand close-up."),
  ("tag-placement","Where to put 13 rack signs","nov29-13-tag-full-rack/redistributed",("D08 layout","Rack-wide layout"),"Both layouts use seven signs at the source and six at the destination. We used nine routes to choose positions for the second layout. The six orders below were held out when choosing the positions."),
  ("pillar-cells","B-pillar pickups at different shelf heights","nov29-pillar-surface-coverage",("Raised + face markers","Face markers only"),"Five B-pillars start in different cells. Each pair uses one head color camera and the same 13 rack signs. The second setup removes the three raised markers on each part."),
  ("sign-swap","Moving one of eight rack signs","nov29-face-sign-swap",("Original eight","Repositioned eight"),"One sign moves to a different position on the destination rack. Both runs keep the same eight-sign budget, head camera and pickup-face dots."),
  ("nine-signs","Keeping both destination signs","nov29-face-sign-swap/nine",("Original eight","Nine rack signs"),"The nine-sign layout keeps the original eight and adds one destination sign. Three B-pillar orders test whether the extra sign helps the robot carry and seat the part."),
+ ("hatch-clearance","Lifting the hatch trim clear of the bottom shelf","nov29-13-tag-full-rack/hatch-withdrawal/lower-shelf-test",("Original withdrawal","10 mm higher"),"On the same lower-shelf hatch pickup, the second controller raises the right hand by an extra 10 mm while pulling out. Each setup runs the earlier starting pose and a fresh pose with unchanged sensors, signs and rack geometry."),
  ("hatch-pinch","Holding the hatch trim during withdrawal","nov29-hatch-preload",("Original grip","Extra finger preload"),"Both setups use the G1’s right hand and the same head camera. The new controller uses finger-joint measurements to maintain the pinch while the robot draws the hatch trim out of the rack."),
  ("depth-all","Head camera with and without depth · All 15 cells","nov29-head-rgb-49/all-cells",("Color + depth","Color only"),"We gave the G1 15 separate rack orders. Each order used the same starting pose and requested cells in both camera modes. It used one head camera, an IMU, encoders and 49 fixed tags in both setups. Each row compares one order."),
  ("floor","Removing the four floor tags","nov29-head-rgb-min-tags",("49 fixed tags","45 fixed tags"),"One head camera supplied color only. Both racks used painted part features. Two B-pillar starts were selected after earlier successes. The other cases include a new start, a door and a hatch."),
@@ -127,6 +129,10 @@ def make_html(data):
             orders=[o for run in runs_ for o in run["by_order"]]
             clean=[o["cycle_seconds"] for o in orders if o["accepted"] and not o["operator_intervention"]]
             cycles.append(f"{label} {median(clean):.1f} s ({len(clean)} placed)" if clean else f"{label} had no unaided placements")
+            if any(run["requested"]>1 for run in runs_):
+                full=sum(run["completed_without_help"]==run["requested"] for run in runs_)
+                pending=sum(run["requested"]-run["attempted"] for run in runs_)
+                cycles[-1]+=f". Completed {full}/{len(runs_)} shipments. {pending} parts went unattempted"
             stats.append(f'<tr><th scope="row">{escape(label)}</th>'+''.join(f'<td>{sum(s[k] for s in runs_)}/{n}</td>' for k in ("completed_without_help","drops","operator_interventions"))+"</tr>")
         for r in g["rows"]:
             s0=r["arms"][0]
@@ -139,7 +145,7 @@ def make_html(data):
                 url="/history?"+urlencode({"run":a["run_id"],"camera":"policy-head"})
                 row=a["by_order"][0]
                 if a["requested"]>1:
-                    caption=f'{a["completed_without_help"]} of {a["attempted"]} tried placed'
+                    caption=f'{a["completed_without_help"]} of {a["requested"]} placed · {a["attempted"]} attempted'
                 elif a["completed_without_help"]:
                     caption="Placed"
                 elif row["accepted"] and row["operator_intervention"]:
@@ -154,7 +160,7 @@ def make_html(data):
         arms=[a for r in g["rows"] for a in r["arms"]]
         assert all(sum(a["training_episodes"].values())==0 and "14900K" in a["hardware"]["inference_device"] and "5090" in a["hardware"]["physics_device"] for a in arms)
         p95=[a["hardware"]["policy_update_ms"]["p95"] for a in arms]
-        hw=f'No training episodes. Policy and vision ran on the i9-14900K. The RTX 5090 ran physics and rendered the cameras. Across these runs the 95th-percentile policy update took {min(p95):.1f}–{max(p95):.1f} ms.'
+        hw=f'New training episodes for this task: 0 from human video, 0 from teleoperation and 0 from simulation. Policy and vision ran on the i9-14900K. The RTX 5090 ran physics and rendered the cameras. Across these runs the 95th-percentile policy update took {min(p95):.1f}–{max(p95):.1f} ms.'
         ready=len(g["rows"]);planned=g.get("planned_starts",ready)
         coverage=f' Both setups have eight verified camera views for {ready} of {planned} starts. The table covers those {ready}.' if ready<planned else ''
         sections.append(f'<section data-rack-test="{g["id"]}"'+(' hidden' if sections else '')+'>'+

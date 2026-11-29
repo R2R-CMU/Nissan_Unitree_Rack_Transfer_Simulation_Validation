@@ -1,0 +1,25 @@
+{
+  "run": "stock-surface-cues-bn-2692072022-head-rgb-s11",
+  "source": 11,
+  "destination": 11,
+  "phases_at_10Hz": {
+    "localize": 4,
+    "walk_to_source": 36,
+    "reach_pre": 15,
+    "enter": 30,
+    "reach": 16,
+    "close": 13,
+    "lift": 10,
+    "extract": 33,
+    "inspect_load": 37,
+    "load_observation_missing": 1
+  },
+  "closest_while_opposed_after_pickup": null,
+  "first_assigned_support_contact": null,
+  "any_target_rack_surface_samples": {},
+  "requested_surfaces_samples": {},
+  "observed_samples": 195,
+  "sample_hz": 10,
+  "positive_contact_tolerance_m": 0.0005,
+  "scope": "Offline independent physical probe; contacts at 10 Hz are sampled and never supplied to control. Touching a support does not itself imply seating."
+}

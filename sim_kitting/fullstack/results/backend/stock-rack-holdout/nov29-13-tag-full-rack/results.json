@@ -1,0 +1,437 @@
+{
+  "metrics": {
+    "All": {
+      "control": {
+        "attempts": 15,
+        "placed": 1,
+        "seated": 1,
+        "drops": 8,
+        "interventions": 14,
+        "started_carry": 9,
+        "started_insertion": 5,
+        "elapsed_s": 467.915,
+        "active_wall_s": 734.313,
+        "aggregate_real_time_factor": 0.637,
+        "unaided_parts_per_active_sim_minute": 0.1282,
+        "median_unaided_cycle_s": 40.882,
+        "median_failed_time_s": 30.458999999999996,
+        "stops": {
+          "lift_unverified_by_camera": 2,
+          "load_observation_missing": 5,
+          "head_localization_lost": 1,
+          "imu_tilt_limit": 2,
+          "released_part_seen_in_requested_pocket": 1,
+          "placement_unverified_by_camera": 2,
+          "orientation_unobserved": 1,
+          "no_pinch": 1
+        },
+        "exposures": 3694,
+        "policy_p95_ms_range": [
+          8.858,
+          25.735
+        ]
+      },
+      "candidate": {
+        "attempts": 15,
+        "placed": 0,
+        "seated": 0,
+        "drops": 7,
+        "interventions": 15,
+        "started_carry": 8,
+        "started_insertion": 5,
+        "elapsed_s": 439.887,
+        "active_wall_s": 349.063,
+        "aggregate_real_time_factor": 1.26,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 29.859,
+        "stops": {
+          "lift_unverified_by_camera": 1,
+          "head_localization_lost": 1,
+          "load_observation_missing": 4,
+          "no_pinch": 2,
+          "placement_unverified_by_camera": 5,
+          "orientation_unobserved": 1,
+          "source_observation_missing": 1
+        },
+        "exposures": 3575,
+        "policy_p95_ms_range": [
+          6.354,
+          13.265
+        ]
+      }
+    },
+    "Back-door trim": {
+      "control": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 2,
+        "interventions": 5,
+        "started_carry": 3,
+        "started_insertion": 2,
+        "elapsed_s": 133.225,
+        "active_wall_s": 210.923,
+        "aggregate_real_time_factor": 0.632,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 22.019,
+        "stops": {
+          "lift_unverified_by_camera": 2,
+          "head_localization_lost": 1,
+          "imu_tilt_limit": 1,
+          "placement_unverified_by_camera": 1
+        },
+        "exposures": 1047,
+        "policy_p95_ms_range": [
+          8.858,
+          16.581
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 3,
+        "interventions": 5,
+        "started_carry": 2,
+        "started_insertion": 2,
+        "elapsed_s": 141.023,
+        "active_wall_s": 121.782,
+        "aggregate_real_time_factor": 1.158,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 23.979,
+        "stops": {
+          "lift_unverified_by_camera": 1,
+          "no_pinch": 1,
+          "load_observation_missing": 1,
+          "placement_unverified_by_camera": 2
+        },
+        "exposures": 1130,
+        "policy_p95_ms_range": [
+          6.435,
+          9.93
+        ]
+      }
+    },
+    "B-pillar trim": {
+      "control": {
+        "attempts": 5,
+        "placed": 1,
+        "seated": 1,
+        "drops": 3,
+        "interventions": 4,
+        "started_carry": 4,
+        "started_insertion": 2,
+        "elapsed_s": 196.753,
+        "active_wall_s": 326.012,
+        "aggregate_real_time_factor": 0.604,
+        "unaided_parts_per_active_sim_minute": 0.305,
+        "median_unaided_cycle_s": 40.882,
+        "median_failed_time_s": 37.0305,
+        "stops": {
+          "load_observation_missing": 3,
+          "imu_tilt_limit": 1,
+          "released_part_seen_in_requested_pocket": 1
+        },
+        "exposures": 1554,
+        "policy_p95_ms_range": [
+          9.187,
+          25.735
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 2,
+        "interventions": 5,
+        "started_carry": 3,
+        "started_insertion": 2,
+        "elapsed_s": 161.448,
+        "active_wall_s": 104.398,
+        "aggregate_real_time_factor": 1.546,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 40.702,
+        "stops": {
+          "head_localization_lost": 1,
+          "placement_unverified_by_camera": 2,
+          "no_pinch": 1,
+          "source_observation_missing": 1
+        },
+        "exposures": 1268,
+        "policy_p95_ms_range": [
+          8.405,
+          10.205
+        ]
+      }
+    },
+    "Upper hatch trim": {
+      "control": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 3,
+        "interventions": 5,
+        "started_carry": 2,
+        "started_insertion": 1,
+        "elapsed_s": 137.937,
+        "active_wall_s": 197.378,
+        "aggregate_real_time_factor": 0.699,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 27.999,
+        "stops": {
+          "load_observation_missing": 2,
+          "placement_unverified_by_camera": 1,
+          "orientation_unobserved": 1,
+          "no_pinch": 1
+        },
+        "exposures": 1093,
+        "policy_p95_ms_range": [
+          16.334,
+          22.756
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 2,
+        "interventions": 5,
+        "started_carry": 3,
+        "started_insertion": 1,
+        "elapsed_s": 137.416,
+        "active_wall_s": 122.883,
+        "aggregate_real_time_factor": 1.118,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 29.859,
+        "stops": {
+          "load_observation_missing": 3,
+          "placement_unverified_by_camera": 1,
+          "orientation_unobserved": 1
+        },
+        "exposures": 1177,
+        "policy_p95_ms_range": [
+          6.354,
+          13.265
+        ]
+      }
+    },
+    "Top row": {
+      "control": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 3,
+        "interventions": 5,
+        "started_carry": 2,
+        "started_insertion": 1,
+        "elapsed_s": 154.435,
+        "active_wall_s": 250.847,
+        "aggregate_real_time_factor": 0.616,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 18.339,
+        "stops": {
+          "lift_unverified_by_camera": 2,
+          "load_observation_missing": 2,
+          "head_localization_lost": 1
+        },
+        "exposures": 1255,
+        "policy_p95_ms_range": [
+          8.858,
+          25.735
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 2,
+        "interventions": 5,
+        "started_carry": 1,
+        "started_insertion": 0,
+        "elapsed_s": 113.879,
+        "active_wall_s": 101.08,
+        "aggregate_real_time_factor": 1.127,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 18.499,
+        "stops": {
+          "lift_unverified_by_camera": 1,
+          "head_localization_lost": 1,
+          "load_observation_missing": 2,
+          "no_pinch": 1
+        },
+        "exposures": 920,
+        "policy_p95_ms_range": [
+          8.565,
+          13.265
+        ]
+      }
+    },
+    "Middle row": {
+      "control": {
+        "attempts": 5,
+        "placed": 1,
+        "seated": 1,
+        "drops": 2,
+        "interventions": 4,
+        "started_carry": 5,
+        "started_insertion": 3,
+        "elapsed_s": 176.323,
+        "active_wall_s": 279.399,
+        "aggregate_real_time_factor": 0.631,
+        "unaided_parts_per_active_sim_minute": 0.3403,
+        "median_unaided_cycle_s": 40.882,
+        "median_failed_time_s": 36.14,
+        "stops": {
+          "imu_tilt_limit": 2,
+          "released_part_seen_in_requested_pocket": 1,
+          "placement_unverified_by_camera": 1,
+          "orientation_unobserved": 1
+        },
+        "exposures": 1366,
+        "policy_p95_ms_range": [
+          9.187,
+          19.0
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 3,
+        "interventions": 5,
+        "started_carry": 5,
+        "started_insertion": 4,
+        "elapsed_s": 207.19,
+        "active_wall_s": 162.717,
+        "aggregate_real_time_factor": 1.273,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 43.663,
+        "stops": {
+          "placement_unverified_by_camera": 4,
+          "orientation_unobserved": 1
+        },
+        "exposures": 1602,
+        "policy_p95_ms_range": [
+          6.354,
+          9.774
+        ]
+      }
+    },
+    "Bottom row": {
+      "control": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 3,
+        "interventions": 5,
+        "started_carry": 2,
+        "started_insertion": 1,
+        "elapsed_s": 137.157,
+        "active_wall_s": 204.067,
+        "aggregate_real_time_factor": 0.672,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 27.999,
+        "stops": {
+          "load_observation_missing": 3,
+          "placement_unverified_by_camera": 1,
+          "no_pinch": 1
+        },
+        "exposures": 1073,
+        "policy_p95_ms_range": [
+          9.576,
+          19.625
+        ]
+      },
+      "candidate": {
+        "attempts": 5,
+        "placed": 0,
+        "seated": 0,
+        "drops": 2,
+        "interventions": 5,
+        "started_carry": 2,
+        "started_insertion": 1,
+        "elapsed_s": 118.818,
+        "active_wall_s": 85.266,
+        "aggregate_real_time_factor": 1.393,
+        "unaided_parts_per_active_sim_minute": 0.0,
+        "median_unaided_cycle_s": null,
+        "median_failed_time_s": 26.159,
+        "stops": {
+          "no_pinch": 1,
+          "load_observation_missing": 2,
+          "placement_unverified_by_camera": 1,
+          "source_observation_missing": 1
+        },
+        "exposures": 1053,
+        "policy_p95_ms_range": [
+          6.435,
+          10.626
+        ]
+      }
+    }
+  },
+  "recording_receipts": {
+    "stock-noparttag-bb-351510092-head-rgb-s01": "nov29-head-rgb-49/stock-noparttag-bb-351510092-head-rgb-s01-playback.json",
+    "stock-route-sparse-bk-351510092-head-rgb-s01": "nov29-13-tag-full-rack/stock-route-sparse-bk-351510092-head-rgb-s01-views.json",
+    "stock-noparttag-bb-3039155846-head-rgb-s02": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-3039155846-head-rgb-s02-playback.json",
+    "stock-route-sparse-bk-3039155846-head-rgb-s02": "nov29-pillar-surface-coverage/stock-route-sparse-bk-3039155846-head-rgb-s02-views.json",
+    "stock-noparttag-bb-4195496235-head-rgb-s03": "nov29-head-rgb-49/stock-noparttag-bb-4195496235-head-rgb-s03-playback.json",
+    "stock-route-sparse-bk-4195496235-head-rgb-s03": "nov29-13-tag-full-rack/stock-route-sparse-bk-4195496235-head-rgb-s03-views.json",
+    "stock-noparttag-bb-4086911384-head-rgb-s13": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-4086911384-head-rgb-s13-playback.json",
+    "stock-route-sparse-bk-4086911384-head-rgb-s13": "nov29-13-tag-full-rack/stock-route-sparse-bk-4086911384-head-rgb-s13-views.json",
+    "stock-noparttag-bb-2528961609-head-rgb-s04": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2528961609-head-rgb-s04-playback.json",
+    "stock-route-sparse-bk-2528961609-head-rgb-s04": "nov29-13-tag-full-rack/stock-route-sparse-bk-2528961609-head-rgb-s04-views.json",
+    "stock-noparttag-bb-745151753-head-rgb-s05": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-745151753-head-rgb-s05-playback.json",
+    "stock-route-sparse-bk-745151753-head-rgb-s05": "nov29-pillar-surface-coverage/stock-route-sparse-bk-745151753-head-rgb-s05-views.json",
+    "stock-noparttag-bb-2338871477-head-rgb-s07": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2338871477-head-rgb-s07-playback.json",
+    "stock-route-sparse-bk-2338871477-head-rgb-s07": "nov29-13-tag-full-rack/stock-route-sparse-bk-2338871477-head-rgb-s07-views.json",
+    "stock-noparttag-bb-2081721030-head-rgb-s08": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2081721030-head-rgb-s08-playback.json",
+    "stock-route-sparse-bk-2081721030-head-rgb-s08": "nov29-pillar-surface-coverage/stock-route-sparse-bk-2081721030-head-rgb-s08-views.json",
+    "stock-noparttag-bb-2427138255-head-rgb-s09": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2427138255-head-rgb-s09-playback.json",
+    "stock-route-sparse-bk-2427138255-head-rgb-s09": "nov29-13-tag-full-rack/stock-route-sparse-bk-2427138255-head-rgb-s09-views.json",
+    "stock-noparttag-bb-4097399136-head-rgb-s06": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-4097399136-head-rgb-s06-playback.json",
+    "stock-route-sparse-bk-4097399136-head-rgb-s06": "nov29-13-tag-full-rack/stock-route-sparse-bk-4097399136-head-rgb-s06-views.json",
+    "stock-noparttag-bb-2692072022-head-rgb-s11": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2692072022-head-rgb-s11-playback.json",
+    "stock-route-sparse-bk-2692072022-head-rgb-s11": "nov29-pillar-surface-coverage/stock-route-sparse-bk-2692072022-head-rgb-s11-views.json",
+    "stock-noparttag-bb-1455550702-head-rgb-s12": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-1455550702-head-rgb-s12-playback.json",
+    "stock-route-sparse-bk-1455550702-head-rgb-s12": "nov29-13-tag-full-rack/stock-route-sparse-bk-1455550702-head-rgb-s12-views.json",
+    "stock-noparttag-bb-2826597556-head-rgb-s10": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-2826597556-head-rgb-s10-playback.json",
+    "stock-route-sparse-bk-2826597556-head-rgb-s10": "nov29-13-tag-full-rack/stock-route-sparse-bk-2826597556-head-rgb-s10-views.json",
+    "stock-noparttag-bb-3964273196-head-rgb-s14": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-3964273196-head-rgb-s14-playback.json",
+    "stock-route-sparse-bk-3964273196-head-rgb-s14": "nov29-pillar-surface-coverage/stock-route-sparse-bk-3964273196-head-rgb-s14-views.json",
+    "stock-noparttag-bb-748496053-head-rgb-s15": "nov29-head-rgb-49/all-cells/stock-noparttag-bb-748496053-head-rgb-s15-playback.json",
+    "stock-route-sparse-bk-748496053-head-rgb-s15": "nov29-13-tag-full-rack/stock-route-sparse-bk-748496053-head-rgb-s15-views.json"
+  },
+  "starting_pose_ranges": {
+    "Robot": {
+      "yaw_deg": [
+        -11.875706356613765,
+        11.583194730912098
+      ],
+      "xy_offset_mm": [
+        22.998004431015545,
+        79.85447378824381
+      ]
+    },
+    "Requested part": {
+      "yaw_deg": [
+        -11.80558810064501,
+        10.235122706085114
+      ],
+      "xy_offset_mm": [
+        3.9043757850582956,
+        12.25798163840502
+      ]
+    }
+  }
+}

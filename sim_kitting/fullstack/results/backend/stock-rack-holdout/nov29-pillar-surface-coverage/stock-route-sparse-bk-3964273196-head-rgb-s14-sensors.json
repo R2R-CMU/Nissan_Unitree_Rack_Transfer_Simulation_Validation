@@ -1,0 +1,33 @@
+{
+  "run": "stock-route-sparse-bk-3964273196-head-rgb-s14",
+  "head_exposures": 56,
+  "phases": {
+    "localize": {
+      "first_s": 0.0,
+      "last_s": 0.24,
+      "head_exposures": 3,
+      "accepted_rack_pose_updates": 3,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        307,
+        312
+      ]
+    },
+    "walk_to_source": {
+      "first_s": 0.36,
+      "last_s": 4.42,
+      "head_exposures": 53,
+      "accepted_rack_pose_updates": 53,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        110,
+        307,
+        309,
+        312
+      ]
+    }
+  },
+  "ticks": 223,
+  "command_error": 0.0
+}

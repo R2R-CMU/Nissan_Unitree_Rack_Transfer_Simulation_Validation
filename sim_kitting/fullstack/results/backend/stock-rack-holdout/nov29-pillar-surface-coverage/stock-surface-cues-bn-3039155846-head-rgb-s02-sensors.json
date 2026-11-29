@@ -1,0 +1,178 @@
+{
+  "run": "stock-surface-cues-bn-3039155846-head-rgb-s02",
+  "head_exposures": 903,
+  "phases": {
+    "localize": {
+      "first_s": 0.0,
+      "last_s": 0.24,
+      "head_exposures": 3,
+      "accepted_rack_pose_updates": 3,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107
+      ]
+    },
+    "walk_to_source": {
+      "first_s": 0.36,
+      "last_s": 3.04,
+      "head_exposures": 21,
+      "accepted_rack_pose_updates": 17,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    "reach_pre": {
+      "first_s": 3.18,
+      "last_s": 4.5,
+      "head_exposures": 11,
+      "accepted_rack_pose_updates": 11,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    "enter": {
+      "first_s": 4.62,
+      "last_s": 7.5,
+      "head_exposures": 25,
+      "accepted_rack_pose_updates": 25,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    "reach": {
+      "first_s": 7.62,
+      "last_s": 9.1,
+      "head_exposures": 12,
+      "accepted_rack_pose_updates": 11,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        307,
+        312
+      ]
+    },
+    "close": {
+      "first_s": 9.24,
+      "last_s": 10.36,
+      "head_exposures": 9,
+      "accepted_rack_pose_updates": 6,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        307
+      ]
+    },
+    "lift": {
+      "first_s": 10.5,
+      "last_s": 11.42,
+      "head_exposures": 8,
+      "accepted_rack_pose_updates": 3,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        307
+      ]
+    },
+    "extract": {
+      "first_s": 11.56,
+      "last_s": 14.64,
+      "head_exposures": 23,
+      "accepted_rack_pose_updates": 19,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    "inspect_load": {
+      "first_s": 14.78,
+      "last_s": 15.34,
+      "head_exposures": 5,
+      "accepted_rack_pose_updates": 5,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    "carry": {
+      "first_s": 15.48,
+      "last_s": 25.059,
+      "head_exposures": 70,
+      "accepted_rack_pose_updates": 64,
+      "workpiece_pose_measurements": 1,
+      "decoded_ids": [
+        107,
+        110,
+        197,
+        198,
+        199,
+        307,
+        309,
+        312,
+        337,
+        339,
+        344
+      ]
+    },
+    "orient_payload": {
+      "first_s": 25.199,
+      "last_s": 27.999,
+      "head_exposures": 21,
+      "accepted_rack_pose_updates": 21,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337,
+        344
+      ]
+    },
+    "preinsert": {
+      "first_s": 28.139,
+      "last_s": 29.679,
+      "head_exposures": 12,
+      "accepted_rack_pose_updates": 12,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337,
+        344
+      ]
+    },
+    "insert": {
+      "first_s": 29.819,
+      "last_s": 119.941,
+      "head_exposures": 683,
+      "accepted_rack_pose_updates": 683,
+      "workpiece_pose_measurements": 0,
+      "decoded_ids": [
+        197,
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    }
+  },
+  "ticks": 6002,
+  "command_error": 0.0
+}

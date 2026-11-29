@@ -1,0 +1,16 @@
+--- a/sim_kitting/fullstack/onboard_control.py
++++ b/sim_kitting/fullstack/onboard_control.py
+@@ -65,7 +65,12 @@
+     _carried_pose = RackJob._carried_pose
+     _plan_payload_turn = RackJob._plan_payload_turn
+     _placement_from_observation = RackJob._placement_from_observation
+-    _move_hand = RackJob._move_hand
++    def _move_hand(self, target, duration):
++        goal = RackJob._move_hand(self, target, duration)
++        if self.phase == "extract" and self.part_type == "upper_hatch_finisher" and self.source_slot // 5 == 2:
++            ramp = np.clip(self.stage_age / 0.24, 0.0, 1.0)
++            goal[2] += 0.010 * ramp * ramp * (3.0 - 2.0 * ramp)
++        return goal
+     _arm_arrived_early = RackJob._arm_arrived_early
+ 
+     def __init__(self, model, orders, gait, models, sensor_profile):

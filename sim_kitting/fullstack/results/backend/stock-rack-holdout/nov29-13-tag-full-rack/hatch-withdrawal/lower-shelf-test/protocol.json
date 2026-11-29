@@ -1,0 +1,8 @@
+{
+  "source":12, "destination":12, "profile":"head-rgb", "original":"stock-noparttag-bb",
+  "control":"stock-hatch-floor-ref-br", "candidate":"stock-hatch-floor10-br",
+  "cases":[{"seed":1455550702,"kind":"previously observed failure","order":["control","candidate"]},{"seed":3441150543,"kind":"prospective","order":["candidate","control"]}],
+  "prospective_seed_rule":"First four bytes, big endian, SHA-256 of R2R|lower-hatch|10mm|S12|2026-11-29|prospective-1. No prior S12 order for that seed in the station before registration.",
+  "intervention":"Only during extract, only for an upper hatch finisher in the bottom row of the nominal work order. Add 10 mm along rack vertical to the original interpolated hand command with a smooth 0.24 s ramp. Retain the original horizontal path, arm skill, gait, grip and subsequent phases.",
+  "measurement":"Count physical opposition on the grasp boss at the first crossing of the shelf front by the entire part, plus retention at end of extraction. Measure the minimum part and right-hand clearance to the overhead shelf while inside, actual overhead contacts, and released seating, drop, human assistance and total time. Register/keep all trials; comparison is descriptive with one repeat for each of two starts. Fresh GPU runs can diverge."
+}

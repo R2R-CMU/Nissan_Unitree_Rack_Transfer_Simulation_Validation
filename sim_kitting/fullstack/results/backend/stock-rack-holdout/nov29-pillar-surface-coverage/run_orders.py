@@ -37,10 +37,6 @@ def main():
             if not (run/'sensor-replay.json').exists():
                 worker.run(tree(arm),'-m','sim_kitting.fullstack.onboard_replay',run)
         worker.run(tree('candidate'),study/'compare_pair.py',target('control',case),target('candidate',case),study/(str(case['seed'])+'.json'))
-    for case in spec['cases']:
-        for arm in ('control','candidate'):
-            run=target(arm,case);receipt=study/(run.name+'-views.json')
-            if not receipt.is_file():
-                reserved(worker.live,study.parent/'nov29-all-cell-tag-comparison/view.py',run,receipt)
-            time.sleep(2)
+    from parallel_films import work
+    work(0,borrow=False)
 if __name__=='__main__':main()
