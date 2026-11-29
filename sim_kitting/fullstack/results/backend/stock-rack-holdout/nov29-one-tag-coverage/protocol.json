@@ -1,0 +1,11 @@
+{
+  "control": "stock-route-sparse-bk",
+  "reduced": "stock-route-single-bn",
+  "zero": "stock-route-zero-bn",
+  "training_source": "stock-nofloor45-bj",
+  "training_seeds": [4219627971, 589420883],
+  "cases": [{"source":8, "destination":8, "seed":2554518947}, {"source":8, "destination":8, "seed":2071254244}],
+  "selection": "Redetect the unaltered archival training head RGB exposures. Restrict observations to the original 13 installed tags. Exhaustively find the fewest installed markers preserving at least one marker on every training exposure with at least one of the 13 visible. Among equal-size subsets maximize the sum of capped visible counts (cap two per exposure), then choose the lexicographically smallest increasing ID tuple. Report original and reduced two-marker visibility. No validation exposure contributes to selection. This rule minimizes hardware for an optical coverage criterion, not for successful task performance.",
+  "optical_conditions": "The reduced and zero layouts remove corresponding printed surfaces and map entries. The mounts, rack collisions, robot, paint on the part and frozen control stay fixed. A single head RGB camera, leg/arm/hand encoders and IMU are available. No depth, wrist cameras or privileged part poses. The unmodified controller requires at least one surveyed rack marker to establish initial world position. Zero tests that dependency, not all possible markerless algorithms.",
+  "endpoints": "Independently scored full S08→D08 placement, drops, interventions and time to outcome; successful cycle times only for placed orders. Per-run decoded tag IDs, accepted optical fixes, matching robot-only sensor replay, original scene/seed and physical camera/print removal checks plus eight complete films. Both validation seeds and their previous 13-tag outcomes were known when this protocol was written; they were not used to choose marker IDs. No replacement runs."
+}

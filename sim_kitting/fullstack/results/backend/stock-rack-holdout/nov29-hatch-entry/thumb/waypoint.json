@@ -1,0 +1,12 @@
+{
+  "replacements": [
+    [
+      "        self.targetq[self.fing_a]=finger_target*self.hand_shut",
+      "        self.targetq[self.fing_a]=finger_target*self.hand_shut\n        if (self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5\n                and phase in ('reach', 'close')):\n            if phase == 'reach' and self.phase == 'reach' and self.hatch_seen is not None:\n                stamp, (center, orientation) = self.hatch_seen\n                tip_id = self.model.geom('pad_thumb').id\n                tip = d.geom_xpos[tip_id]\n                if (self.clock-stamp <= 1.0 and np.linalg.norm(tip-center) < .145):\n                    # Thumb pad center sits just outside the positive side of the pickup boss.\n                    goal = center + orientation @ np.array([0., .0437, 0.])\n                    thumb = self.fing_a[:3]\n                    joints = self.model.actuator_trnid[thumb, 0]\n                    jac = np.zeros((3, self.model.nv))\n                    mujoco.mj_jacGeom(self.model, d, jac, None, tip_id)\n                    jac = jac[:, self.model.jnt_dofadr[joints]]\n                    step = jac.T @ np.linalg.solve(jac @ jac.T + .020**2*np.eye(3), goal-tip)\n                    measured = d.qpos[self.qadr[thumb]]\n                    target = measured + np.clip(step, -.14, .14)\n                    low = np.maximum(self.model.jnt_range[joints,0], [-.36, -.62, -.62])\n                    high = np.minimum(self.model.jnt_range[joints,1], [.36, .10, .0])\n                    if self.hatch_thumb_target is None:\n                        self.hatch_thumb_target = measured.copy()\n                    target = np.clip(target, low, high)\n                    self.hatch_thumb_target += np.clip(target-self.hatch_thumb_target, -.04, .04)\n            if self.hatch_thumb_target is not None:\n                close = self.closure if self.phase == 'close' else 0.\n                self.targetq[self.fing_a[:3]] = (1.-close)*self.hatch_thumb_target + close*self.hand_shut[:3]"
+    ],
+    [
+      "            self.hatch_close_attitude = None",
+      "            self.hatch_close_attitude = None\n            self.hatch_thumb_target = None"
+    ]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "grasp_geometry": "right G1 Dex3",
+  "seed": 2554518947,
+  "annotations": "Labels outside the original images; no image overlays",
+  "frames": [
+    {
+      "layout": "13 rack markers",
+      "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+      "frame": "head-00000.png",
+      "time_s": 0.0,
+      "rgb_sha256": "b9d681720267ddb569279a26b55a85c9863b78fa28f052297cf0fb186da9aba2",
+      "decoded_ids": [
+        106,
+        107,
+        307,
+        312
+      ]
+    },
+    {
+      "layout": "8 rack markers",
+      "run": "stock-route-single-bn-2554518947-head-rgb-s08",
+      "frame": "head-00000.png",
+      "time_s": 0.0,
+      "rgb_sha256": "0618bebf52f190ec6960ae807876164a050f6b4a758ad99d2f2adbbb8dfa0cf0",
+      "decoded_ids": [
+        107,
+        307
+      ]
+    },
+    {
+      "layout": "No rack markers",
+      "run": "stock-route-zero-bn-2554518947-head-rgb-s08",
+      "frame": "head-00000.png",
+      "time_s": 0.0,
+      "rgb_sha256": "a67027bd84e32018ead471fd511539a79c9c7c71cc29d5d1b0061da627aa80eb",
+      "decoded_ids": []
+    }
+  ]
+}

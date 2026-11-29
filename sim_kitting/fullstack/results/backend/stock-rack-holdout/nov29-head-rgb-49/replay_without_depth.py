@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import json
+import sys
 import numpy as np
 import cv2
 import mujoco
@@ -15,7 +16,8 @@ from sim_kitting.fullstack.onboard_state import MotorSample
 from sim_kitting.fullstack.onboard_trials import HERE
 from sim_kitting.fullstack.nissan_parts import register_nissan_parts
 
-study=Path(__file__).resolve().parent; plan=json.loads((study/'protocol.json').read_text())
+study=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent
+plan=json.loads((study/'protocol.json').read_text())
 register_nissan_parts()
 out=[]
 for order in plan['cases']:

@@ -1,0 +1,15 @@
+{
+  "original": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+  "first_insert_tick_s": 32.098,
+  "max_preinsertion_motor_command_delta": 0.0,
+  "first_command_or_phase_difference": {
+    "t": 32.098,
+    "phase": "insert",
+    "command_delta": 4.093654487924425e-05,
+    "orig_next_phase": "insert",
+    "new_next_phase": "insert"
+  },
+  "first_hold_on_identical_original_measurements": null,
+  "head_frames_checked": 277,
+  "scope": "Open-loop diagnostic. After first motor divergence only raw original measurements are replayed; later poses and outcomes are not predicted."
+}

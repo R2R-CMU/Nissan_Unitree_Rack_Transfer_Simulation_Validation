@@ -1,0 +1,2863 @@
+{
+  "totals": {
+    "control": {
+      "placed": 2,
+      "drops": 0,
+      "help": 2,
+      "attempted": 4,
+      "requested": 30,
+      "completed_shipments": 0
+    },
+    "independent_thumb": {
+      "placed": 2,
+      "drops": 1,
+      "help": 2,
+      "attempted": 4,
+      "requested": 30,
+      "completed_shipments": 0
+    }
+  },
+  "pairs": [
+    {
+      "seed": 4196986951,
+      "control": {
+        "physical_grasp_by_phase": {
+          "enter": {
+            "frames": 150,
+            "from_s": 50.22577667236328,
+            "to_s": 53.20698165893555,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 30,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "reach": {
+            "frames": 150,
+            "from_s": 53.22698974609375,
+            "to_s": 56.208194732666016,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 20,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": [
+              [
+                "right_hand_middle_1_link",
+                "source_cell09_shelf",
+                69
+              ],
+              [
+                "right_hand_middle_0_link",
+                "source_cell09_shelf",
+                24
+              ],
+              [
+                "right_wrist_yaw_link",
+                "source_cell09_shelf",
+                24
+              ]
+            ]
+          },
+          "hatch_pad_alignment_unconfirmed": {
+            "frames": 1,
+            "from_s": 56.22820281982422,
+            "to_s": 56.22820281982422,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": [
+              [
+                "right_wrist_yaw_link",
+                "source_cell09_shelf",
+                1
+              ]
+            ]
+          }
+        },
+        "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+        "elapsed_s": 56.228,
+        "placed": 1,
+        "attempted": 2,
+        "drops": 0,
+        "help": 1,
+        "stop": "hatch_pad_alignment_unconfirmed",
+        "rows": [
+          {
+            "source": 8,
+            "destination": 8,
+            "family": "lh_upper_b_pillar",
+            "attempted": true,
+            "accepted": true,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": 35.32,
+            "stop": "placed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004898554129499751,
+                -0.003992534910321845
+              ],
+              "yaw_deg": 5.938432260261067,
+              "xyz_m": [
+                0.36489855412949973,
+                -0.003992534910321845,
+                0.921
+              ]
+            },
+            "position_error_mm": 17.03,
+            "angular_error_deg": 6.85,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": true,
+            "physically_released": true,
+            "robot_requested_help": false,
+            "lift_m": 0.1069,
+            "unsupported_descent_m": 0.0,
+            "independent_drop_event": null
+          },
+          {
+            "source": 9,
+            "destination": 9,
+            "family": "upper_hatch_finisher",
+            "attempted": true,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": true,
+            "cycle_seconds": 18.708,
+            "stop": "hatch_pad_alignment_unconfirmed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00365803592213163,
+                -0.006298694538382864
+              ],
+              "yaw_deg": 11.985815377692255,
+              "xyz_m": [
+                0.36365803592213164,
+                0.3037013054616171,
+                0.922
+              ]
+            },
+            "position_error_mm": 1928.19,
+            "angular_error_deg": 97.16,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": false,
+            "physically_released": true,
+            "robot_requested_help": true,
+            "lift_m": 0.007,
+            "unsupported_descent_m": 0.0005,
+            "independent_drop_event": null
+          },
+          {
+            "source": 7,
+            "destination": 7,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005052732293493137,
+                -0.0019788029797996615
+              ],
+              "yaw_deg": 8.751696521552613,
+              "xyz_m": [
+                0.3650527322934931,
+                -0.3119788029797997,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 5,
+            "destination": 6,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0073635125704391655,
+                0.0010088913588820522
+              ],
+              "yaw_deg": -11.338872469437703,
+              "xyz_m": [
+                0.36736351257043914,
+                0.621008891358882,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 6,
+            "destination": 10,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.0075537580418344585,
+                0.009618867586733117
+              ],
+              "yaw_deg": -8.685129054335238,
+              "xyz_m": [
+                0.35244624195816554,
+                -0.6103811324132669,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 4,
+            "destination": 5,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004002688358962047,
+                -0.008543829855604696
+              ],
+              "yaw_deg": 6.879523571901284,
+              "xyz_m": [
+                0.36400268835896205,
+                0.3014561701443953,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 11,
+            "destination": 11,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002875895496656509,
+                0.004642951099627889
+              ],
+              "yaw_deg": -5.153569040667987,
+              "xyz_m": [
+                0.3628758954966565,
+                -0.6153570489003721,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 12,
+            "destination": 12,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005963083432583456,
+                0.001265044964353694
+              ],
+              "yaw_deg": -1.4615978677436843,
+              "xyz_m": [
+                0.36596308343258344,
+                -0.3087349550356463,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 10,
+            "destination": 13,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0016594590432181377,
+                -0.001841563642252025
+              ],
+              "yaw_deg": 9.937133414588974,
+              "xyz_m": [
+                0.3616594590432181,
+                0.6181584363577479,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 2,
+            "destination": 2,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.007685182969390334,
+                0.0052237624541810745
+              ],
+              "yaw_deg": -7.104047219752147,
+              "xyz_m": [
+                0.36768518296939035,
+                -0.30477623754581895,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 3,
+            "destination": 3,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006877983526699076,
+                0.008372910308477442
+              ],
+              "yaw_deg": 0.4503712903507662,
+              "xyz_m": [
+                0.36687798352669904,
+                0.008372910308477442,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 1,
+            "destination": 1,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00601034993151076,
+                0.00021833358657943717
+              ],
+              "yaw_deg": 0.16572494733012277,
+              "xyz_m": [
+                0.3539896500684892,
+                -0.6197816664134206,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 14,
+            "destination": 14,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005262853012752533,
+                -0.007711548542804411
+              ],
+              "yaw_deg": 8.97818112674955,
+              "xyz_m": [
+                0.3652628530127525,
+                0.3022884514571956,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 15,
+            "destination": 15,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0015305144892234918,
+                0.010477679494422625
+              ],
+              "yaw_deg": -4.547164382695113,
+              "xyz_m": [
+                0.36153051448922346,
+                0.6304776794944226,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 13,
+            "destination": 4,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.007355161978087846,
+                0.009995876155200457
+              ],
+              "yaw_deg": -6.483850167505197,
+              "xyz_m": [
+                0.3673551619780878,
+                0.009995876155200457,
+                0.728
+              ]
+            }
+          }
+        ],
+        "entry": {
+          "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+          "sampling": "Every fifth motor tick during enter on the second order",
+          "frames": 30,
+          "contact_frames": 6,
+          "wrist_to_overhead_shelf_by_dominant_normal_axis": {},
+          "contacts": [
+            {
+              "robot_link": "right_hand_middle_1_link",
+              "foreign_geom": "part_09_grasp_face",
+              "frames": 6
+            }
+          ],
+          "start_s": 50.22577667236328,
+          "end_s": 53.126949310302734,
+          "root_x_first": -0.22648650407791138,
+          "root_x_last": -0.025717545300722122
+        },
+        "second_phases": {
+          "walk_to_source": 37.5206413269043,
+          "reach_pre": 48.76518630981445,
+          "enter": 50.22577667236328,
+          "reach": 53.22698974609375,
+          "hatch_pad_alignment_unconfirmed": 56.22820281982422
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.489,
+            "p95": 9.378,
+            "samples": 2812
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "real_time_factor": 0.735,
+        "replay_ticks": 2812,
+        "head_frames": 440,
+        "views": {
+          "wide": {
+            "sha256": "f23f8484b58951158b21fcb7748bfef44a51a2702dc20106c8869756681cd56e",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "robot": {
+            "sha256": "aba17035e9d2f99781ec28e20cd1b5b2630107d167aa121ecaefd5a10393c736",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "source": {
+            "sha256": "21dc3d2adc779881f097b7eb99b49664846118fd971f337331481b33c7683908",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "destination": {
+            "sha256": "5d25ac9c527f4e32575aa1ef6861bc0c781be60f6611627462f4b690c27a9af7",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "eye": {
+            "sha256": "c651be8197bf5b9946183a5475112384e1740b756661f1a99839efc56f1ba92d",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "head": {
+            "sha256": "9fc005cb3079c925f1249c05882a13c9dec7386b662635a427c73557d388c291",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "grip": {
+            "sha256": "733ba447b83327926c3f3218aa266e984db28bea71e7260da14586625ca7d417",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "policy-head": {
+            "sha256": "1607da08a0e195794d9fe6349d14c719f37775b10ec888031cd726042bd5bb64",
+            "duration_s": 56.24,
+            "frames": 1406,
+            "http": 206,
+            "near_end_frame_decoded": true
+          }
+        },
+        "sensor_gate": {
+          "final_reach_ticks": 150,
+          "cached_part_pose_ticks": 150,
+          "fresh_pose_ticks": 74,
+          "accepted_ticks": 0,
+          "fresh_and_opposite_sides": 74,
+          "fresh_and_pad_overlap": 0,
+          "fresh_and_centered": 59,
+          "last_fresh_s": 56.22820281982422,
+          "exact_replay_ticks": 2812
+        },
+        "pad_clearance": {
+          "reach_ticks": 150,
+          "head_saw_target_within_one_second": 74,
+          "true_distance_thumb_pad_to_pickup_boss_mm": {
+            "min": 33.8,
+            "median": 52.4
+          },
+          "apparent_alignment": {
+            "thumb_along_pickup_depth": {
+              "above_bound_ticks": 74,
+              "absolute_median_mm": 62.3,
+              "allowed_window_mm": 46
+            },
+            "opposing_along_pickup_depth": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 19.6,
+              "allowed_window_mm": 46
+            },
+            "thumb_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 20.1,
+              "allowed_window_mm": 55
+            },
+            "opposing_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 20.5,
+              "allowed_window_mm": 55
+            }
+          }
+        },
+        "static_thumb_workspace": {
+          "frames_with_opposing_contact": 5,
+          "tested_every_motor_ticks": 5,
+          "best_gaps_mm": [
+            -1.3,
+            -6.8,
+            -3.1,
+            -0.7,
+            -16.6
+          ],
+          "frames_reaching_contact_0_5mm": 5
+        }
+      },
+      "independent_thumb": {
+        "measured_thumb_motion": {
+          "reach": {
+            "motor_ticks": 33,
+            "target_min_deg": [
+              1.0,
+              -35.4,
+              -30.0
+            ],
+            "target_max_deg": [
+              19.3,
+              -6.3,
+              -5.8
+            ],
+            "measured_min_deg": [
+              1.1,
+              -35.6,
+              -28.8
+            ],
+            "measured_max_deg": [
+              19.0,
+              -6.3,
+              -6.2
+            ],
+            "median_abs_tracking_error_deg": [
+              1.2,
+              0.1,
+              1.0
+            ],
+            "p95_abs_tracking_error_deg": [
+              3.5,
+              3.6,
+              3.6
+            ]
+          },
+          "close": {
+            "motor_ticks": 63,
+            "target_min_deg": [
+              3.0,
+              -35.4,
+              -80.2
+            ],
+            "target_max_deg": [
+              16.0,
+              -18.2,
+              -8.4
+            ],
+            "measured_min_deg": [
+              3.1,
+              -35.6,
+              -80.2
+            ],
+            "measured_max_deg": [
+              16.2,
+              -18.2,
+              -8.5
+            ],
+            "median_abs_tracking_error_deg": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "p95_abs_tracking_error_deg": [
+              1.1,
+              1.3,
+              5.5
+            ]
+          }
+        },
+        "target_motion": {
+          "run": "stock-hatch-thumb-bn-4196986951-head-rgbd-shipment",
+          "phases": {
+            "enter": {
+              "samples": 164,
+              "min_thumb_gap_mm": 81.1,
+              "median_thumb_gap_mm": 119.3,
+              "max_part_displacement_from_start_of_entry_mm": 57.9,
+              "final_part_displacement_from_start_of_entry_mm": [
+                57.7,
+                2.1,
+                3.7
+              ]
+            },
+            "reach": {
+              "samples": 33,
+              "min_thumb_gap_mm": 41.8,
+              "median_thumb_gap_mm": 45.9,
+              "max_part_displacement_from_start_of_entry_mm": 88.4,
+              "final_part_displacement_from_start_of_entry_mm": [
+                88.4,
+                -2.4,
+                1.9
+              ]
+            },
+            "close": {
+              "samples": 63,
+              "min_thumb_gap_mm": 17.1,
+              "median_thumb_gap_mm": 23.5,
+              "max_part_displacement_from_start_of_entry_mm": 96.5,
+              "final_part_displacement_from_start_of_entry_mm": [
+                64.8,
+                51.1,
+                35.4
+              ]
+            },
+            "retry_open": {
+              "samples": 60,
+              "min_thumb_gap_mm": 6.0,
+              "median_thumb_gap_mm": 52.9,
+              "max_part_displacement_from_start_of_entry_mm": 88.6,
+              "final_part_displacement_from_start_of_entry_mm": [
+                61.6,
+                29.7,
+                0.0
+              ]
+            },
+            "retry_backout": {
+              "samples": 141,
+              "min_thumb_gap_mm": 60.8,
+              "median_thumb_gap_mm": 235.8,
+              "max_part_displacement_from_start_of_entry_mm": 68.4,
+              "final_part_displacement_from_start_of_entry_mm": [
+                61.6,
+                29.7,
+                0.0
+              ]
+            }
+          },
+          "on_acceptance": [
+            {
+              "time_s": 60.5899658203125,
+              "observed_age_s": 0.7203,
+              "part_motion_since_last_observation_mm": 34.0,
+              "part_rotation_since_last_observation_deg": 20.9,
+              "true_thumb_gap_mm": 46.3,
+              "observed_thumb_center_in_part_mm": [
+                -33.8,
+                75.4,
+                11.7
+              ],
+              "true_thumb_center_in_part_mm": [
+                -11.5,
+                89.0,
+                0.5
+              ]
+            }
+          ]
+        },
+        "run": "stock-hatch-thumb-bn-4196986951-head-rgbd-shipment",
+        "elapsed_s": 69.268,
+        "placed": 1,
+        "attempted": 2,
+        "drops": 0,
+        "help": 1,
+        "stop": "source_observation_missing",
+        "rows": [
+          {
+            "source": 8,
+            "destination": 8,
+            "family": "lh_upper_b_pillar",
+            "attempted": true,
+            "accepted": true,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": 40.322,
+            "stop": "placed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004898554129499751,
+                -0.003992534910321845
+              ],
+              "yaw_deg": 5.938432260261067,
+              "xyz_m": [
+                0.36489855412949973,
+                -0.003992534910321845,
+                0.921
+              ]
+            },
+            "position_error_mm": 15.65,
+            "angular_error_deg": 1.95,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": true,
+            "physically_released": true,
+            "robot_requested_help": false,
+            "lift_m": 0.104,
+            "unsupported_descent_m": 0.0,
+            "independent_drop_event": null
+          },
+          {
+            "source": 9,
+            "destination": 9,
+            "family": "upper_hatch_finisher",
+            "attempted": true,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": true,
+            "cycle_seconds": 24.645,
+            "stop": "source_observation_missing",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00365803592213163,
+                -0.006298694538382864
+              ],
+              "yaw_deg": 11.985815377692255,
+              "xyz_m": [
+                0.36365803592213164,
+                0.3037013054616171,
+                0.922
+              ]
+            },
+            "position_error_mm": 1923.78,
+            "angular_error_deg": 104.03,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": false,
+            "physically_released": true,
+            "robot_requested_help": true,
+            "lift_m": 0.0437,
+            "unsupported_descent_m": 0.0013,
+            "independent_drop_event": null
+          },
+          {
+            "source": 7,
+            "destination": 7,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005052732293493137,
+                -0.0019788029797996615
+              ],
+              "yaw_deg": 8.751696521552613,
+              "xyz_m": [
+                0.3650527322934931,
+                -0.3119788029797997,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 5,
+            "destination": 6,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0073635125704391655,
+                0.0010088913588820522
+              ],
+              "yaw_deg": -11.338872469437703,
+              "xyz_m": [
+                0.36736351257043914,
+                0.621008891358882,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 6,
+            "destination": 10,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.0075537580418344585,
+                0.009618867586733117
+              ],
+              "yaw_deg": -8.685129054335238,
+              "xyz_m": [
+                0.35244624195816554,
+                -0.6103811324132669,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 4,
+            "destination": 5,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004002688358962047,
+                -0.008543829855604696
+              ],
+              "yaw_deg": 6.879523571901284,
+              "xyz_m": [
+                0.36400268835896205,
+                0.3014561701443953,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 11,
+            "destination": 11,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002875895496656509,
+                0.004642951099627889
+              ],
+              "yaw_deg": -5.153569040667987,
+              "xyz_m": [
+                0.3628758954966565,
+                -0.6153570489003721,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 12,
+            "destination": 12,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005963083432583456,
+                0.001265044964353694
+              ],
+              "yaw_deg": -1.4615978677436843,
+              "xyz_m": [
+                0.36596308343258344,
+                -0.3087349550356463,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 10,
+            "destination": 13,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0016594590432181377,
+                -0.001841563642252025
+              ],
+              "yaw_deg": 9.937133414588974,
+              "xyz_m": [
+                0.3616594590432181,
+                0.6181584363577479,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 2,
+            "destination": 2,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.007685182969390334,
+                0.0052237624541810745
+              ],
+              "yaw_deg": -7.104047219752147,
+              "xyz_m": [
+                0.36768518296939035,
+                -0.30477623754581895,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 3,
+            "destination": 3,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006877983526699076,
+                0.008372910308477442
+              ],
+              "yaw_deg": 0.4503712903507662,
+              "xyz_m": [
+                0.36687798352669904,
+                0.008372910308477442,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 1,
+            "destination": 1,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00601034993151076,
+                0.00021833358657943717
+              ],
+              "yaw_deg": 0.16572494733012277,
+              "xyz_m": [
+                0.3539896500684892,
+                -0.6197816664134206,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 14,
+            "destination": 14,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.005262853012752533,
+                -0.007711548542804411
+              ],
+              "yaw_deg": 8.97818112674955,
+              "xyz_m": [
+                0.3652628530127525,
+                0.3022884514571956,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 15,
+            "destination": 15,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.0015305144892234918,
+                0.010477679494422625
+              ],
+              "yaw_deg": -4.547164382695113,
+              "xyz_m": [
+                0.36153051448922346,
+                0.6304776794944226,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 13,
+            "destination": 4,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.007355161978087846,
+                0.009995876155200457
+              ],
+              "yaw_deg": -6.483850167505197,
+              "xyz_m": [
+                0.3673551619780878,
+                0.009995876155200457,
+                0.728
+              ]
+            }
+          }
+        ],
+        "physical_grasp_by_phase": {
+          "enter": {
+            "frames": 164,
+            "from_s": 56.648372650146484,
+            "to_s": 59.909690856933594,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 71,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "reach": {
+            "frames": 33,
+            "from_s": 59.9296989440918,
+            "to_s": 60.5699577331543,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 27,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "close": {
+            "frames": 63,
+            "from_s": 60.5899658203125,
+            "to_s": 61.830467224121094,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 60,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "retry_open": {
+            "frames": 60,
+            "from_s": 61.8504753112793,
+            "to_s": 63.03095245361328,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 10,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "retry_backout": {
+            "frames": 141,
+            "from_s": 63.050960540771484,
+            "to_s": 65.85032653808594,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "source_observation_missing": {
+            "frames": 1,
+            "from_s": 69.26844787597656,
+            "to_s": 69.26844787597656,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          }
+        },
+        "pad_clearance": {
+          "reach_ticks": 33,
+          "head_saw_target_within_one_second": 33,
+          "true_distance_thumb_pad_to_pickup_boss_mm": {
+            "min": 41.8,
+            "median": 45.9
+          },
+          "apparent_alignment": {
+            "thumb_along_pickup_depth": {
+              "above_bound_ticks": 11,
+              "absolute_median_mm": 40.6,
+              "allowed_window_mm": 46
+            },
+            "opposing_along_pickup_depth": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 24.1,
+              "allowed_window_mm": 46
+            },
+            "thumb_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 13.9,
+              "allowed_window_mm": 55
+            },
+            "opposing_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 4.4,
+              "allowed_window_mm": 55
+            }
+          }
+        },
+        "gate": {
+          "final_reach_ticks": 33,
+          "cached_part_pose_ticks": 33,
+          "fresh_pose_ticks": 33,
+          "accepted_ticks": 1,
+          "fresh_and_opposite_sides": 18,
+          "fresh_and_pad_overlap": 22,
+          "fresh_and_centered": 1,
+          "last_fresh_s": 60.5899658203125,
+          "exact_replay_ticks": 3464
+        },
+        "source_edge_contact": {
+          "run": "stock-hatch-thumb-bn-4196986951-head-rgbd-shipment",
+          "sampling": "Every fifth motor tick during enter on the second order",
+          "frames": 33,
+          "contact_frames": 15,
+          "wrist_to_overhead_shelf_by_dominant_normal_axis": {},
+          "contacts": [
+            {
+              "robot_link": "right_hand_middle_1_link",
+              "foreign_geom": "part_09_grasp_face",
+              "frames": 15
+            }
+          ],
+          "start_s": 56.648372650146484,
+          "end_s": 59.849666595458984,
+          "root_x_first": -0.21218296885490417,
+          "root_x_last": -0.026853257790207863
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.474,
+            "p95": 8.754,
+            "samples": 3464
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "replay": {
+          "passed": true,
+          "ticks": 3464,
+          "checked_exposures": 599,
+          "max_command_delta": 0.0,
+          "terminal_phase": "source_observation_missing",
+          "seconds": 69.26844787597656,
+          "robot_bus_sha256": "604a8b8240bb89a75925551bdd4e1d27e9e36f34eb87b64ad4ceb10fed346508",
+          "dark_camera_replay": {
+            "stop": "head_localization_unavailable",
+            "seconds": 3.019975423812866,
+            "tag_fixes": 0
+          },
+          "replay_inputs": [
+            "robot calibration",
+            "work order",
+            "joint encoders",
+            "gyro",
+            "accelerometer",
+            "timestamped camera frames"
+          ]
+        },
+        "views": {
+          "wide": {
+            "sha256": "caede49a56d151c92ca58875d096897ab68b30b7eb3a9fcbefe8ca654acd9a7c",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "robot": {
+            "sha256": "090f1e7e95b025b9ffd549ffa9db0f2fab0a7757b92c26a922887cb67610b83c",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "source": {
+            "sha256": "ca2135d684ba9dec0448d2716716dace1da370c44e1873ff78808f94770e5182",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "destination": {
+            "sha256": "60c8b9526d502020dde8a008ca313faf4122c5903ffd2aaab253f809d05bcde7",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "eye": {
+            "sha256": "9204d09d3d54ab65c44a9acb0331197754d4aac13040dc078dcd3f23338a8c36",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "head": {
+            "sha256": "4d2d5b57c5f4c484e508b88763beb5bcb72b145ad8e295c5be6e9cb191e3112d",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "grip": {
+            "sha256": "334561181e2c7344291442c0d86aafd3708b0a7396aa94680ec18f928a116a28",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "policy-head": {
+            "sha256": "4ba8e80673959a87d5dbfdb63b9720e2f5fd2e795f80c97edda776a1d4b95e36",
+            "duration_s": 69.28,
+            "frames": 1732,
+            "http": 206,
+            "near_end_frame_decoded": true
+          }
+        },
+        "replay_ticks": 3464,
+        "real_time_factor": 0.664
+      },
+      "first_difference_same_sensors": {
+        "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+        "total_in_original": 2812,
+        "identical_prefix_ticks": 2662,
+        "first_difference": {
+          "tick": 2662,
+          "seconds": 53.24699783325195,
+          "source": 9,
+          "phase_before": "reach",
+          "baseline_phase": "reach",
+          "candidate_phase": "reach",
+          "max_abs_delta": {
+            "command": 0.04002317000270128,
+            "kp": 0.0,
+            "kd": 0.0
+          },
+          "changed_actuators": [
+            "right_hand_thumb_0_joint",
+            "right_hand_thumb_1_joint",
+            "right_hand_thumb_2_joint"
+          ]
+        }
+      },
+      "first_difference_fresh_motor_time_s": 0.020000001415610313,
+      "initial_state_sha256": "395ea4ca820c6a7a38aa1c149f87da22a4b493f36c89aa6104035949dcc64a07"
+    },
+    {
+      "seed": 3420235617,
+      "control": {
+        "physical_grasp_by_phase": {
+          "enter": {
+            "frames": 150,
+            "from_s": 48.72517013549805,
+            "to_s": 51.70637512207031,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 8,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "reach": {
+            "frames": 150,
+            "from_s": 51.726383209228516,
+            "to_s": 54.70758819580078,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 83,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": [
+              [
+                "right_wrist_yaw_link",
+                "source_cell09_shelf",
+                15
+              ],
+              [
+                "right_hand_middle_1_link",
+                "source_cell09_shelf",
+                12
+              ],
+              [
+                "right_hand_middle_0_link",
+                "source_cell09_shelf",
+                8
+              ]
+            ]
+          },
+          "hatch_pad_alignment_unconfirmed": {
+            "frames": 1,
+            "from_s": 54.727596282958984,
+            "to_s": 54.727596282958984,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          }
+        },
+        "run": "stock-hatch-pinch-bm-3420235617-head-rgbd-shipment",
+        "elapsed_s": 54.728,
+        "placed": 1,
+        "attempted": 2,
+        "drops": 0,
+        "help": 1,
+        "stop": "hatch_pad_alignment_unconfirmed",
+        "rows": [
+          {
+            "source": 8,
+            "destination": 8,
+            "family": "lh_upper_b_pillar",
+            "attempted": true,
+            "accepted": true,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": 34.82,
+            "stop": "placed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002037694073124645,
+                0.009508782797654682
+              ],
+              "yaw_deg": -9.8959591528746,
+              "xyz_m": [
+                0.36203769407312464,
+                0.009508782797654682,
+                0.921
+              ]
+            },
+            "position_error_mm": 12.83,
+            "angular_error_deg": 3.4,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": true,
+            "physically_released": true,
+            "robot_requested_help": false,
+            "lift_m": 0.1074,
+            "unsupported_descent_m": 0.007,
+            "independent_drop_event": null
+          },
+          {
+            "source": 9,
+            "destination": 9,
+            "family": "upper_hatch_finisher",
+            "attempted": true,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": true,
+            "cycle_seconds": 15.166,
+            "stop": "hatch_pad_alignment_unconfirmed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002915962685075957,
+                0.007285891671961878
+              ],
+              "yaw_deg": -0.6623776320856898,
+              "xyz_m": [
+                0.3629159626850759,
+                0.31728589167196186,
+                0.922
+              ]
+            },
+            "position_error_mm": 1921.42,
+            "angular_error_deg": 90.52,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": false,
+            "physically_released": true,
+            "robot_requested_help": true,
+            "lift_m": 0.0042,
+            "unsupported_descent_m": 0.0026,
+            "independent_drop_event": null
+          },
+          {
+            "source": 7,
+            "destination": 7,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00034413099043671593,
+                -0.0075159188274151155
+              ],
+              "yaw_deg": 6.947165760805532,
+              "xyz_m": [
+                0.35965586900956326,
+                -0.3175159188274151,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 5,
+            "destination": 6,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.006023295771714288,
+                -0.003266222181693491
+              ],
+              "yaw_deg": 3.88347982328413,
+              "xyz_m": [
+                0.3539767042282857,
+                0.6167337778183065,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 6,
+            "destination": 10,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006823161853810069,
+                -0.003661798087641636
+              ],
+              "yaw_deg": 3.008069746636842,
+              "xyz_m": [
+                0.36682316185381003,
+                -0.6236617980876417,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 4,
+            "destination": 5,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006292977434530131,
+                0.001633687166309291
+              ],
+              "yaw_deg": 5.548896166938707,
+              "xyz_m": [
+                0.3662929774345301,
+                0.3116336871663093,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 11,
+            "destination": 11,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.0022291416300887637,
+                -0.011939194440242757
+              ],
+              "yaw_deg": -6.752818205092388,
+              "xyz_m": [
+                0.35777085836991124,
+                -0.6319391944402427,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 12,
+            "destination": 12,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00041198298022165035,
+                -0.009767108605530567
+              ],
+              "yaw_deg": -0.2930354781970905,
+              "xyz_m": [
+                0.36041198298022165,
+                -0.3197671086055306,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 10,
+            "destination": 13,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004060532496838689,
+                -0.005500339844270879
+              ],
+              "yaw_deg": 4.925043751649692,
+              "xyz_m": [
+                0.3640605324968387,
+                0.6144996601557291,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 2,
+            "destination": 2,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00021891191359743253,
+                -0.005361400711901756
+              ],
+              "yaw_deg": -11.922658134961111,
+              "xyz_m": [
+                0.3597810880864026,
+                -0.3153614007119018,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 3,
+            "destination": 3,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.005110817063774226,
+                0.0021097663243866676
+              ],
+              "yaw_deg": -6.254679457168711,
+              "xyz_m": [
+                0.35488918293622573,
+                0.0021097663243866676,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 1,
+            "destination": 1,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.007421718550436703,
+                0.00129330299826046
+              ],
+              "yaw_deg": -9.137526184956734,
+              "xyz_m": [
+                0.35257828144956327,
+                -0.6187066970017395,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 14,
+            "destination": 14,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.006101957446018082,
+                -0.0020212215158799396
+              ],
+              "yaw_deg": -3.6451262286135524,
+              "xyz_m": [
+                0.3538980425539819,
+                0.30797877848412003,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 15,
+            "destination": 15,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.003884945093882564,
+                -0.0008979191061682951
+              ],
+              "yaw_deg": 1.2603203940550287,
+              "xyz_m": [
+                0.36388494509388253,
+                0.6191020808938317,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 13,
+            "destination": 4,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00015583338180175967,
+                -0.010439154824362867
+              ],
+              "yaw_deg": -2.095965347418396,
+              "xyz_m": [
+                0.36015583338180174,
+                -0.010439154824362867,
+                0.728
+              ]
+            }
+          }
+        ],
+        "entry": {
+          "run": "stock-hatch-pinch-bm-3420235617-head-rgbd-shipment",
+          "sampling": "Every fifth motor tick during enter on the second order",
+          "frames": 30,
+          "contact_frames": 3,
+          "wrist_to_overhead_shelf_by_dominant_normal_axis": {},
+          "contacts": [
+            {
+              "robot_link": "right_hand_middle_1_link",
+              "foreign_geom": "part_09_grasp_face",
+              "frames": 3
+            }
+          ],
+          "start_s": 48.72517013549805,
+          "end_s": 51.6263427734375,
+          "root_x_first": -0.22227828204631805,
+          "root_x_last": -0.005307015962898731
+        },
+        "second_phases": {
+          "walk_to_source": 39.561466217041016,
+          "reach_pre": 47.26457977294922,
+          "enter": 48.72517013549805,
+          "reach": 51.726383209228516,
+          "hatch_pad_alignment_unconfirmed": 54.727596282958984
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.536,
+            "p95": 9.655,
+            "samples": 2737
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "real_time_factor": 0.87,
+        "replay_ticks": 2737,
+        "head_frames": 427,
+        "views": {
+          "wide": {
+            "sha256": "ec6d43140c92258bb3c9f5d867706723750995ab2c925fea8db47ab246a09db3",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "robot": {
+            "sha256": "bcf0c77e30d8cd7d194980677f4947f17c230ff83c0336e255c7cf6f7c6158e0",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "source": {
+            "sha256": "511f8deb0d818b36dcb578256422a0ad67fe73ce434881126cd45415f494892b",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "destination": {
+            "sha256": "e08431169656e6d1b0368e5b154a7be6f20867e1b450cd201ec59ed0ddcd5d4f",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "eye": {
+            "sha256": "a3d48dd0830e4428728e1f93730f5cf7ff24d6ce18786bd48b4643052ce7346d",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "head": {
+            "sha256": "3c937b6c74806b6ed167c19a463097f5cbee889b645bc3b8d39906c8738fc8d2",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "grip": {
+            "sha256": "e399c74c9d33c449467e24802e087fdf1a5e171544c32b9cc18800c572838fb3",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "policy-head": {
+            "sha256": "a618c7d746d7fd83df7ad8e7c0e0ff3ee51c5b1b96c63381d683c5f09b24b289",
+            "duration_s": 54.72,
+            "frames": 1368,
+            "http": 206,
+            "near_end_frame_decoded": true
+          }
+        },
+        "sensor_gate": {
+          "final_reach_ticks": 150,
+          "cached_part_pose_ticks": 150,
+          "fresh_pose_ticks": 146,
+          "accepted_ticks": 0,
+          "fresh_and_opposite_sides": 114,
+          "fresh_and_pad_overlap": 0,
+          "fresh_and_centered": 91,
+          "last_fresh_s": 54.727596282958984,
+          "exact_replay_ticks": 2737
+        },
+        "pad_clearance": {
+          "reach_ticks": 150,
+          "head_saw_target_within_one_second": 146,
+          "true_distance_thumb_pad_to_pickup_boss_mm": {
+            "min": 21.7,
+            "median": 41.8
+          },
+          "apparent_alignment": {
+            "thumb_along_pickup_depth": {
+              "above_bound_ticks": 146,
+              "absolute_median_mm": 75.6,
+              "allowed_window_mm": 46
+            },
+            "opposing_along_pickup_depth": {
+              "above_bound_ticks": 5,
+              "absolute_median_mm": 33.5,
+              "allowed_window_mm": 46
+            },
+            "thumb_along_pickup_height": {
+              "above_bound_ticks": 41,
+              "absolute_median_mm": 29.1,
+              "allowed_window_mm": 55
+            },
+            "opposing_along_pickup_height": {
+              "above_bound_ticks": 6,
+              "absolute_median_mm": 13.1,
+              "allowed_window_mm": 55
+            }
+          }
+        },
+        "static_thumb_workspace": {
+          "frames_with_opposing_contact": 15,
+          "tested_every_motor_ticks": 5,
+          "best_gaps_mm": [
+            -11.4,
+            -13.4,
+            -13.4,
+            -11.6,
+            -10.4,
+            -10.5,
+            -10.9,
+            -11.4,
+            -13.6,
+            1.7,
+            8.6,
+            8.6,
+            8.8,
+            10.0,
+            56.3
+          ],
+          "frames_reaching_contact_0_5mm": 9
+        }
+      },
+      "independent_thumb": {
+        "measured_thumb_motion": {
+          "reach": {
+            "motor_ticks": 7,
+            "target_min_deg": [
+              1.1,
+              -20.1,
+              -28.1
+            ],
+            "target_max_deg": [
+              11.8,
+              -6.4,
+              -14.3
+            ],
+            "measured_min_deg": [
+              1.1,
+              -16.6,
+              -28.1
+            ],
+            "measured_max_deg": [
+              10.9,
+              -6.4,
+              -17.9
+            ],
+            "median_abs_tracking_error_deg": [
+              2.8,
+              3.5,
+              3.6
+            ],
+            "p95_abs_tracking_error_deg": [
+              3.6,
+              3.6,
+              3.6
+            ]
+          },
+          "close": {
+            "motor_ticks": 63,
+            "target_min_deg": [
+              3.1,
+              -20.1,
+              -80.2
+            ],
+            "target_max_deg": [
+              10.8,
+              -18.2,
+              -14.3
+            ],
+            "measured_min_deg": [
+              1.6,
+              -20.2,
+              -75.9
+            ],
+            "measured_max_deg": [
+              11.2,
+              3.4,
+              -14.4
+            ],
+            "median_abs_tracking_error_deg": [
+              0.7,
+              17.4,
+              6.3
+            ],
+            "p95_abs_tracking_error_deg": [
+              2.3,
+              21.3,
+              9.6
+            ]
+          },
+          "lift": {
+            "motor_ticks": 50,
+            "target_min_deg": [
+              3.1,
+              -20.2,
+              -80.2
+            ],
+            "target_max_deg": [
+              10.9,
+              -18.2,
+              -14.3
+            ],
+            "measured_min_deg": [
+              1.5,
+              -7.1,
+              -75.5
+            ],
+            "measured_max_deg": [
+              3.9,
+              -1.1,
+              -62.5
+            ],
+            "median_abs_tracking_error_deg": [
+              0.6,
+              12.2,
+              5.7
+            ],
+            "p95_abs_tracking_error_deg": [
+              0.8,
+              15.0,
+              14.8
+            ]
+          },
+          "extract": {
+            "motor_ticks": 165,
+            "target_min_deg": [
+              3.1,
+              -18.3,
+              -80.2
+            ],
+            "target_max_deg": [
+              3.1,
+              -18.0,
+              -80.2
+            ],
+            "measured_min_deg": [
+              3.5,
+              -9.3,
+              -78.2
+            ],
+            "measured_max_deg": [
+              6.7,
+              -6.9,
+              -75.5
+            ],
+            "median_abs_tracking_error_deg": [
+              0.8,
+              10.5,
+              3.7
+            ],
+            "p95_abs_tracking_error_deg": [
+              0.9,
+              10.9,
+              4.4
+            ]
+          }
+        },
+        "target_motion": {
+          "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+          "phases": {
+            "enter": {
+              "samples": 150,
+              "min_thumb_gap_mm": 18.5,
+              "median_thumb_gap_mm": 140.2,
+              "max_part_displacement_from_start_of_entry_mm": 8.7,
+              "final_part_displacement_from_start_of_entry_mm": [
+                8.4,
+                -2.3,
+                0.5
+              ]
+            },
+            "reach": {
+              "samples": 7,
+              "min_thumb_gap_mm": 7.2,
+              "median_thumb_gap_mm": 14.4,
+              "max_part_displacement_from_start_of_entry_mm": 9.9,
+              "final_part_displacement_from_start_of_entry_mm": [
+                9.4,
+                -3.2,
+                0.3
+              ]
+            },
+            "close": {
+              "samples": 63,
+              "min_thumb_gap_mm": 1.4,
+              "median_thumb_gap_mm": 2.3,
+              "max_part_displacement_from_start_of_entry_mm": 21.0,
+              "final_part_displacement_from_start_of_entry_mm": [
+                2.3,
+                -6.1,
+                0.8
+              ]
+            },
+            "lift": {
+              "samples": 50,
+              "min_thumb_gap_mm": 0.3,
+              "median_thumb_gap_mm": 1.4,
+              "max_part_displacement_from_start_of_entry_mm": 41.4,
+              "final_part_displacement_from_start_of_entry_mm": [
+                13.8,
+                -23.3,
+                29.8
+              ]
+            },
+            "extract": {
+              "samples": 165,
+              "min_thumb_gap_mm": -1.0,
+              "median_thumb_gap_mm": 0.2,
+              "max_part_displacement_from_start_of_entry_mm": 291.3,
+              "final_part_displacement_from_start_of_entry_mm": [
+                -281.0,
+                -19.9,
+                30.3
+              ]
+            }
+          },
+          "on_acceptance": [
+            {
+              "time_s": 52.546714782714844,
+              "observed_age_s": 0.1601,
+              "part_motion_since_last_observation_mm": 1.2,
+              "part_rotation_since_last_observation_deg": 0.9,
+              "true_thumb_gap_mm": 5.5,
+              "observed_thumb_center_in_part_mm": [
+                -44.7,
+                17.2,
+                8.7
+              ],
+              "true_thumb_center_in_part_mm": [
+                -37.5,
+                15.8,
+                2.1
+              ]
+            }
+          ]
+        },
+        "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+        "elapsed_s": 79.823,
+        "placed": 1,
+        "attempted": 2,
+        "drops": 1,
+        "help": 1,
+        "stop": "placement_unverified_by_camera",
+        "rows": [
+          {
+            "source": 8,
+            "destination": 8,
+            "family": "lh_upper_b_pillar",
+            "attempted": true,
+            "accepted": true,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": 35.72,
+            "stop": "placed",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002037694073124645,
+                0.009508782797654682
+              ],
+              "yaw_deg": -9.8959591528746,
+              "xyz_m": [
+                0.36203769407312464,
+                0.009508782797654682,
+                0.921
+              ]
+            },
+            "position_error_mm": 15.2,
+            "angular_error_deg": 4.93,
+            "rest_speed_m_s": 0.0,
+            "in_assigned_pocket": true,
+            "physically_released": true,
+            "robot_requested_help": false,
+            "lift_m": 0.1071,
+            "unsupported_descent_m": 0.0037,
+            "independent_drop_event": null
+          },
+          {
+            "source": 9,
+            "destination": 9,
+            "family": "upper_hatch_finisher",
+            "attempted": true,
+            "accepted": false,
+            "drop": true,
+            "operator_intervention": true,
+            "cycle_seconds": 41.902,
+            "stop": "placement_unverified_by_camera",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.002915962685075957,
+                0.007285891671961878
+              ],
+              "yaw_deg": -0.6623776320856898,
+              "xyz_m": [
+                0.3629159626850759,
+                0.31728589167196186,
+                0.922
+              ]
+            },
+            "position_error_mm": 1045.92,
+            "angular_error_deg": 138.97,
+            "rest_speed_m_s": 0.05117,
+            "in_assigned_pocket": false,
+            "physically_released": true,
+            "robot_requested_help": true,
+            "lift_m": 0.1091,
+            "unsupported_descent_m": 0.4193,
+            "independent_drop_event": {
+              "time_s": 73.666,
+              "phase": "open",
+              "first_free_phase": "open",
+              "right_hand_had_contact": true,
+              "criterion": "30 mm unsupported descent"
+            }
+          },
+          {
+            "source": 7,
+            "destination": 7,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00034413099043671593,
+                -0.0075159188274151155
+              ],
+              "yaw_deg": 6.947165760805532,
+              "xyz_m": [
+                0.35965586900956326,
+                -0.3175159188274151,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 5,
+            "destination": 6,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.006023295771714288,
+                -0.003266222181693491
+              ],
+              "yaw_deg": 3.88347982328413,
+              "xyz_m": [
+                0.3539767042282857,
+                0.6167337778183065,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 6,
+            "destination": 10,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006823161853810069,
+                -0.003661798087641636
+              ],
+              "yaw_deg": 3.008069746636842,
+              "xyz_m": [
+                0.36682316185381003,
+                -0.6236617980876417,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 4,
+            "destination": 5,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.006292977434530131,
+                0.001633687166309291
+              ],
+              "yaw_deg": 5.548896166938707,
+              "xyz_m": [
+                0.3662929774345301,
+                0.3116336871663093,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 11,
+            "destination": 11,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.0022291416300887637,
+                -0.011939194440242757
+              ],
+              "yaw_deg": -6.752818205092388,
+              "xyz_m": [
+                0.35777085836991124,
+                -0.6319391944402427,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 12,
+            "destination": 12,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00041198298022165035,
+                -0.009767108605530567
+              ],
+              "yaw_deg": -0.2930354781970905,
+              "xyz_m": [
+                0.36041198298022165,
+                -0.3197671086055306,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 10,
+            "destination": 13,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.004060532496838689,
+                -0.005500339844270879
+              ],
+              "yaw_deg": 4.925043751649692,
+              "xyz_m": [
+                0.3640605324968387,
+                0.6144996601557291,
+                0.922
+              ]
+            }
+          },
+          {
+            "source": 2,
+            "destination": 2,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.00021891191359743253,
+                -0.005361400711901756
+              ],
+              "yaw_deg": -11.922658134961111,
+              "xyz_m": [
+                0.3597810880864026,
+                -0.3153614007119018,
+                1.115
+              ]
+            }
+          },
+          {
+            "source": 3,
+            "destination": 3,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.005110817063774226,
+                0.0021097663243866676
+              ],
+              "yaw_deg": -6.254679457168711,
+              "xyz_m": [
+                0.35488918293622573,
+                0.0021097663243866676,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 1,
+            "destination": 1,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.007421718550436703,
+                0.00129330299826046
+              ],
+              "yaw_deg": -9.137526184956734,
+              "xyz_m": [
+                0.35257828144956327,
+                -0.6187066970017395,
+                1.116
+              ]
+            }
+          },
+          {
+            "source": 14,
+            "destination": 14,
+            "family": "lh_upper_b_pillar",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                -0.006101957446018082,
+                -0.0020212215158799396
+              ],
+              "yaw_deg": -3.6451262286135524,
+              "xyz_m": [
+                0.3538980425539819,
+                0.30797877848412003,
+                0.727
+              ]
+            }
+          },
+          {
+            "source": 15,
+            "destination": 15,
+            "family": "upper_hatch_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.003884945093882564,
+                -0.0008979191061682951
+              ],
+              "yaw_deg": 1.2603203940550287,
+              "xyz_m": [
+                0.36388494509388253,
+                0.6191020808938317,
+                0.728
+              ]
+            }
+          },
+          {
+            "source": 13,
+            "destination": 4,
+            "family": "back_door_finisher",
+            "attempted": false,
+            "accepted": false,
+            "drop": false,
+            "operator_intervention": false,
+            "cycle_seconds": null,
+            "stop": "unattempted",
+            "initial_pose": {
+              "offset_xy_m": [
+                0.00015583338180175967,
+                -0.010439154824362867
+              ],
+              "yaw_deg": -2.095965347418396,
+              "xyz_m": [
+                0.36015583338180174,
+                -0.010439154824362867,
+                0.728
+              ]
+            }
+          }
+        ],
+        "physical_grasp_by_phase": {
+          "enter": {
+            "frames": 150,
+            "from_s": 49.40544509887695,
+            "to_s": 52.38665008544922,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 17,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "reach": {
+            "frames": 7,
+            "from_s": 52.40665817260742,
+            "to_s": 52.52670669555664,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 6,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "close": {
+            "frames": 63,
+            "from_s": 52.546714782714844,
+            "to_s": 53.78721618652344,
+            "thumb_on_target": 49,
+            "index_or_middle_on_target": 45,
+            "opposed_on_target": 45,
+            "most_frequent_rack_contacts": []
+          },
+          "lift": {
+            "frames": 50,
+            "from_s": 53.80722427368164,
+            "to_s": 54.787620544433594,
+            "thumb_on_target": 50,
+            "index_or_middle_on_target": 50,
+            "opposed_on_target": 50,
+            "most_frequent_rack_contacts": []
+          },
+          "extract": {
+            "frames": 165,
+            "from_s": 54.8076286315918,
+            "to_s": 58.08895492553711,
+            "thumb_on_target": 165,
+            "index_or_middle_on_target": 165,
+            "opposed_on_target": 165,
+            "most_frequent_rack_contacts": []
+          },
+          "inspect_load": {
+            "frames": 2,
+            "from_s": 58.10896301269531,
+            "to_s": 58.128971099853516,
+            "thumb_on_target": 2,
+            "index_or_middle_on_target": 2,
+            "opposed_on_target": 2,
+            "most_frequent_rack_contacts": []
+          },
+          "carry": {
+            "frames": 264,
+            "from_s": 58.14897918701172,
+            "to_s": 63.41110610961914,
+            "thumb_on_target": 264,
+            "index_or_middle_on_target": 264,
+            "opposed_on_target": 264,
+            "most_frequent_rack_contacts": []
+          },
+          "orient_payload": {
+            "frames": 148,
+            "from_s": 63.431114196777344,
+            "to_s": 66.37004089355469,
+            "thumb_on_target": 148,
+            "index_or_middle_on_target": 148,
+            "opposed_on_target": 148,
+            "most_frequent_rack_contacts": []
+          },
+          "preinsert": {
+            "frames": 83,
+            "from_s": 66.39002990722656,
+            "to_s": 68.02912902832031,
+            "thumb_on_target": 83,
+            "index_or_middle_on_target": 83,
+            "opposed_on_target": 83,
+            "most_frequent_rack_contacts": []
+          },
+          "insert": {
+            "frames": 183,
+            "from_s": 68.04911804199219,
+            "to_s": 71.68711853027344,
+            "thumb_on_target": 183,
+            "index_or_middle_on_target": 183,
+            "opposed_on_target": 183,
+            "most_frequent_rack_contacts": []
+          },
+          "lower": {
+            "frames": 51,
+            "from_s": 71.70710754394531,
+            "to_s": 72.70655822753906,
+            "thumb_on_target": 38,
+            "index_or_middle_on_target": 51,
+            "opposed_on_target": 38,
+            "most_frequent_rack_contacts": []
+          },
+          "open": {
+            "frames": 48,
+            "from_s": 72.72654724121094,
+            "to_s": 73.66603088378906,
+            "thumb_on_target": 4,
+            "index_or_middle_on_target": 12,
+            "opposed_on_target": 3,
+            "most_frequent_rack_contacts": []
+          },
+          "withdraw": {
+            "frames": 156,
+            "from_s": 73.68601989746094,
+            "to_s": 76.78431701660156,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "verify_placement": {
+            "frames": 151,
+            "from_s": 76.80430603027344,
+            "to_s": 79.80265808105469,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          },
+          "placement_unverified_by_camera": {
+            "frames": 1,
+            "from_s": 79.82264709472656,
+            "to_s": 79.82264709472656,
+            "thumb_on_target": 0,
+            "index_or_middle_on_target": 0,
+            "opposed_on_target": 0,
+            "most_frequent_rack_contacts": []
+          }
+        },
+        "pad_clearance": {
+          "reach_ticks": 7,
+          "head_saw_target_within_one_second": 7,
+          "true_distance_thumb_pad_to_pickup_boss_mm": {
+            "min": 7.2,
+            "median": 14.4
+          },
+          "apparent_alignment": {
+            "thumb_along_pickup_depth": {
+              "above_bound_ticks": 5,
+              "absolute_median_mm": 49.2,
+              "allowed_window_mm": 46
+            },
+            "opposing_along_pickup_depth": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 35.5,
+              "allowed_window_mm": 46
+            },
+            "thumb_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 9.6,
+              "allowed_window_mm": 55
+            },
+            "opposing_along_pickup_height": {
+              "above_bound_ticks": 0,
+              "absolute_median_mm": 12.3,
+              "allowed_window_mm": 55
+            }
+          }
+        },
+        "gate": {
+          "final_reach_ticks": 7,
+          "cached_part_pose_ticks": 7,
+          "fresh_pose_ticks": 7,
+          "accepted_ticks": 1,
+          "fresh_and_opposite_sides": 2,
+          "fresh_and_pad_overlap": 2,
+          "fresh_and_centered": 7,
+          "last_fresh_s": 52.546714782714844,
+          "exact_replay_ticks": 3992
+        },
+        "source_edge_contact": {
+          "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+          "sampling": "Every fifth motor tick during enter on the second order",
+          "frames": 30,
+          "contact_frames": 3,
+          "wrist_to_overhead_shelf_by_dominant_normal_axis": {},
+          "contacts": [
+            {
+              "robot_link": "right_hand_middle_1_link",
+              "foreign_geom": "part_09_bow_segment_0",
+              "frames": 3
+            }
+          ],
+          "start_s": 49.40544509887695,
+          "end_s": 52.306617736816406,
+          "root_x_first": -0.21775904297828674,
+          "root_x_last": -0.003230115631595254
+        },
+        "hardware": {
+          "physics_device": "NVIDIA GeForce RTX 5090",
+          "inference_device": "Intel(R) Core(TM) i9-14900K",
+          "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+          "jetson_orin_benchmarked": false,
+          "policy_update_ms": {
+            "median": 1.536,
+            "p95": 11.635,
+            "samples": 3992
+          }
+        },
+        "training_episodes": {
+          "human_video": 0,
+          "teleoperation": 0,
+          "simulation": 0
+        },
+        "replay": {
+          "passed": true,
+          "ticks": 3992,
+          "checked_exposures": 618,
+          "max_command_delta": 0.0,
+          "terminal_phase": "placement_unverified_by_camera",
+          "seconds": 79.82264709472656,
+          "robot_bus_sha256": "fb1d863bc7d56232fa4db471fce0bbd42b7b7b1ded69708ec40a98982f275288",
+          "dark_camera_replay": {
+            "stop": "head_localization_unavailable",
+            "seconds": 3.019975423812866,
+            "tag_fixes": 0
+          },
+          "replay_inputs": [
+            "robot calibration",
+            "work order",
+            "joint encoders",
+            "gyro",
+            "accelerometer",
+            "timestamped camera frames"
+          ]
+        },
+        "views": {
+          "wide": {
+            "sha256": "1bb3fadd04330da22109fd754345bfad5cf62022f900fa862d6cc1daf8700aed",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "robot": {
+            "sha256": "967fb4d72a88d828ba254fad2f24e00c644bb4af36865d787dd4616f3d672d35",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "source": {
+            "sha256": "f47f8ce513d7f15e3e77a2fcb6150be3df7d66099bc3d99064f46991ac016e4e",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "destination": {
+            "sha256": "d1582700ee02069aa50d19dcfd1a3a04b0857f9d7d3d10e3eb4faac1aa62638a",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "eye": {
+            "sha256": "940d4ce72e9dc9c5758fe8b056ae4f1c70b97b165582438fa2d3a5730e98f16d",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "head": {
+            "sha256": "e8b3d5c49e55ec0146f99ae6d69c37eb0791c5d9b6f22dc4d979bb3dafc2b224",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "grip": {
+            "sha256": "d21e0c1aa027181419fe48c0eca27ec2ec5e6ee17bfd2b05e23907dad0476515",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          },
+          "policy-head": {
+            "sha256": "1580651948d2f85f8260e4b3c488eb2224fd2c217ae276d83f1b55cf99cdac4a",
+            "duration_s": 79.84,
+            "frames": 1996,
+            "http": 206,
+            "near_end_frame_decoded": true
+          }
+        },
+        "replay_ticks": 3992,
+        "real_time_factor": 0.616
+      },
+      "first_difference_same_sensors": {
+        "run": "stock-hatch-pinch-bm-3420235617-head-rgbd-shipment",
+        "total_in_original": 2737,
+        "identical_prefix_ticks": 2587,
+        "first_difference": {
+          "tick": 2587,
+          "seconds": 51.74639129638672,
+          "source": 9,
+          "phase_before": "reach",
+          "baseline_phase": "reach",
+          "candidate_phase": "reach",
+          "max_abs_delta": {
+            "command": 0.04033739078879593,
+            "kp": 0.0,
+            "kd": 0.0
+          },
+          "changed_actuators": [
+            "right_hand_thumb_0_joint",
+            "right_hand_thumb_1_joint",
+            "right_hand_thumb_2_joint"
+          ]
+        }
+      },
+      "first_difference_fresh_motor_time_s": 0.020000001415610313,
+      "initial_state_sha256": "4a6f60c220e0008de77ea0ce15ddc12ab6e0ac0b7847c5733dfe816ae38c98a1"
+    }
+  ]
+}

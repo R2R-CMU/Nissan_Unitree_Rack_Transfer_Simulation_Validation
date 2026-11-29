@@ -1,0 +1,271 @@
+{
+  "run": "stock-route-single-bn-2071254244-head-rgb-s08",
+  "distinct_release_exposures": 26,
+  "positive": 15,
+  "none": 5,
+  "pose_seen": 21,
+  "rows": [
+    {
+      "t": 33.179,
+      "phase": "withdraw",
+      "decision": null,
+      "optical_pose": null
+    },
+    {
+      "t": 33.299,
+      "phase": "withdraw",
+      "decision": null,
+      "optical_pose": null
+    },
+    {
+      "t": 33.419,
+      "phase": "withdraw",
+      "decision": null,
+      "optical_pose": null
+    },
+    {
+      "t": 33.539,
+      "phase": "withdraw",
+      "decision": null,
+      "optical_pose": null
+    },
+    {
+      "t": 33.659,
+      "phase": "withdraw",
+      "decision": null,
+      "optical_pose": null
+    },
+    {
+      "t": 33.779,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 18.07,
+        "angle_deg": 2.38,
+        "hand_distance_mm": 40.95
+      }
+    },
+    {
+      "t": 33.899,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 19.62,
+        "angle_deg": 2.02,
+        "hand_distance_mm": 42.61
+      }
+    },
+    {
+      "t": 34.019,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 9.53,
+        "angle_deg": 1.44,
+        "hand_distance_mm": 59.54
+      }
+    },
+    {
+      "t": 34.139,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 5.95,
+        "angle_deg": 1.31,
+        "hand_distance_mm": 78.12
+      }
+    },
+    {
+      "t": 34.259,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 5.45,
+        "angle_deg": 1.14,
+        "hand_distance_mm": 87.07
+      }
+    },
+    {
+      "t": 34.379,
+      "phase": "withdraw",
+      "decision": false,
+      "optical_pose": {
+        "position_mm": 6.21,
+        "angle_deg": 1.45,
+        "hand_distance_mm": 100.89
+      }
+    },
+    {
+      "t": 34.499,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 11.54,
+        "angle_deg": 1.34,
+        "hand_distance_mm": 132.2
+      }
+    },
+    {
+      "t": 34.619,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 6.34,
+        "angle_deg": 1.15,
+        "hand_distance_mm": 153.57
+      }
+    },
+    {
+      "t": 34.74,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 10.85,
+        "angle_deg": 1.24,
+        "hand_distance_mm": 167.97
+      }
+    },
+    {
+      "t": 34.86,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 9.27,
+        "angle_deg": 0.97,
+        "hand_distance_mm": 191.9
+      }
+    },
+    {
+      "t": 34.98,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 5.68,
+        "angle_deg": 0.8,
+        "hand_distance_mm": 205.88
+      }
+    },
+    {
+      "t": 35.1,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 6.97,
+        "angle_deg": 0.71,
+        "hand_distance_mm": 217.46
+      }
+    },
+    {
+      "t": 35.22,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 6.48,
+        "angle_deg": 0.74,
+        "hand_distance_mm": 238.17
+      }
+    },
+    {
+      "t": 35.34,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 5.1,
+        "angle_deg": 1.06,
+        "hand_distance_mm": 257.66
+      }
+    },
+    {
+      "t": 35.46,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 4.8,
+        "angle_deg": 1.07,
+        "hand_distance_mm": 268.65
+      }
+    },
+    {
+      "t": 35.58,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 10.65,
+        "angle_deg": 0.58,
+        "hand_distance_mm": 272.2
+      }
+    },
+    {
+      "t": 35.7,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 10.15,
+        "angle_deg": 1.0,
+        "hand_distance_mm": 282.6
+      }
+    },
+    {
+      "t": 35.82,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 15.66,
+        "angle_deg": 0.44,
+        "hand_distance_mm": 281.29
+      }
+    },
+    {
+      "t": 35.94,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 16.38,
+        "angle_deg": 0.42,
+        "hand_distance_mm": 293.57
+      }
+    },
+    {
+      "t": 36.06,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 14.04,
+        "angle_deg": 0.25,
+        "hand_distance_mm": 291.72
+      }
+    },
+    {
+      "t": 36.18,
+      "phase": "withdraw",
+      "decision": true,
+      "optical_pose": {
+        "position_mm": 12.01,
+        "angle_deg": 0.57,
+        "hand_distance_mm": 284.53
+      }
+    }
+  ],
+  "sensor_replay": {
+    "passed": true,
+    "ticks": 1813,
+    "checked_exposures": 272,
+    "max_command_delta": 0.0,
+    "terminal_phase": "finished",
+    "seconds": 36.2401237487793,
+    "robot_bus_sha256": "9894fa00df69dde629dbae45d6fc873c6be0b3bd96afb8412a37dd8b57527a8d",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  }
+}

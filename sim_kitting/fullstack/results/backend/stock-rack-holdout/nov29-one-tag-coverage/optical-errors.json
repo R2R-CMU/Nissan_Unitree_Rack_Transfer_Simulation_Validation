@@ -1,0 +1,64 @@
+{
+  "2554518947": {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "jointly_estimated": 311,
+    "errors": {
+      "13": {
+        "xy_mm": {
+          "median": 7.62,
+          "p95": 41.81,
+          "max": 76.87
+        },
+        "yaw_deg": {
+          "median": 0.5,
+          "p95": 2.44,
+          "max": 5.49
+        }
+      },
+      "8": {
+        "xy_mm": {
+          "median": 10.18,
+          "p95": 38.46,
+          "max": 76.87
+        },
+        "yaw_deg": {
+          "median": 0.64,
+          "p95": 2.02,
+          "max": 3.9
+        }
+      }
+    }
+  },
+  "2071254244": {
+    "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+    "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+    "jointly_estimated": 627,
+    "errors": {
+      "13": {
+        "xy_mm": {
+          "median": 7.7,
+          "p95": 24.32,
+          "max": 57.52
+        },
+        "yaw_deg": {
+          "median": 0.55,
+          "p95": 1.32,
+          "max": 4.67
+        }
+      },
+      "8": {
+        "xy_mm": {
+          "median": 8.22,
+          "p95": 25.72,
+          "max": 44.17
+        },
+        "yaw_deg": {
+          "median": 0.62,
+          "p95": 1.36,
+          "max": 2.18
+        }
+      }
+    }
+  }
+}

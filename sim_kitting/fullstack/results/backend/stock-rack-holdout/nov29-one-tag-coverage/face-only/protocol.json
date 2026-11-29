@@ -1,0 +1,14 @@
+{
+  "control": "stock-surface-cues-bn",
+  "candidate": "stock-face-eight-bp",
+  "profile": "head-rgb",
+  "source": 8,
+  "destination": 8,
+  "seeds": [2554518947, 2071254244, 1337048517],
+  "fixed_marker_ids": [107, 110, 197, 198, 199, 307, 337, 339],
+  "workpiece_features": "Four small colored dots on the pickup face, no raised rods or balls. Keep the face-only pose detector and all motion control from stock-surface-cues-bn exactly the same.",
+  "delta": "Replace only the fixed marker map/physical print mask in the frozen 13-marker source. Preserve rack collision geometry, all 15 part poses and camera calibration. The validated operator controller uses one head RGB camera, encoders and IMU.",
+  "cases": "Two retrospective raised-cue starts and the independently designated third seed from the contemporaneous 13-marker surface trial. All three registered before any new candidate physics orders. Reuse existing 13-marker orders exactly once. Report true physics scoring, unaided transfer, drops, intervention and time on every case. No substitute starts.",
+  "factorial": "Compare 13 vs 8 visual markers and raised vs face-only workpiece features on the first two matched starts. On seed 1337048517, include a direct 13 vs 8 face-only comparison; the raised 8 condition was never measured. These outcomes can describe this route only.",
+  "evidence": "Require equal starts, all contact geometry, face marks, no raised features, fixed selected map and actual removed signs; independent exact command replay, raw robot pixels and eight distinct full-duration films, including the original policy input. Keep failed cases and only calculate successful cycle times for unaided transfers."
+}

@@ -1,0 +1,555 @@
+{
+  "source_run": "stock-noparttag-bb-2081721030-head-rgbd-s08",
+  "frame_and_motor_provenance": "Original head pixels and encoder/IMU packets, verified pixel hashes. Only depth removed from the second controller. No physical state provided.",
+  "identical_motor_gains_and_targets": true,
+  "max_command_delta": {
+    "head-rgbd": 0.0,
+    "head-rgb": 0.0
+  },
+  "release_observations": {
+    "head-rgbd": [
+      {
+        "seconds": 37.000431060791016,
+        "exposure_s": 37.000431,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.120479583740234,
+        "exposure_s": 37.12048,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.24052810668945,
+        "exposure_s": 37.240528,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.36057662963867,
+        "exposure_s": 37.360577,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.48062515258789,
+        "exposure_s": 37.480625,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.60067367553711,
+        "exposure_s": 37.600674,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.72072219848633,
+        "exposure_s": 37.720722,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.84077072143555,
+        "exposure_s": 37.840771,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.960819244384766,
+        "exposure_s": 37.960819,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 38.080867767333984,
+        "exposure_s": 38.080868,
+        "phase": "withdraw",
+        "release_samples": 1,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.080868
+      },
+      {
+        "seconds": 38.2009162902832,
+        "exposure_s": 38.200916,
+        "phase": "withdraw",
+        "release_samples": 2,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.200916
+      },
+      {
+        "seconds": 38.32096481323242,
+        "exposure_s": 38.320965,
+        "phase": "withdraw",
+        "release_samples": 3,
+        "stable": true,
+        "largest_step_over_last_three_mm": 3.54,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.320965
+      },
+      {
+        "seconds": 38.44101333618164,
+        "exposure_s": 38.441013,
+        "phase": "withdraw",
+        "release_samples": 4,
+        "stable": true,
+        "largest_step_over_last_three_mm": 3.31,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.441013
+      },
+      {
+        "seconds": 38.56106185913086,
+        "exposure_s": 38.561062,
+        "phase": "withdraw",
+        "release_samples": 5,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.64,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.561062
+      },
+      {
+        "seconds": 38.68111038208008,
+        "exposure_s": 38.68111,
+        "phase": "withdraw",
+        "release_samples": 6,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.64,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.68111
+      },
+      {
+        "seconds": 38.8011589050293,
+        "exposure_s": 38.801159,
+        "phase": "withdraw",
+        "release_samples": 7,
+        "stable": false,
+        "largest_step_over_last_three_mm": 6.32,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.801159
+      },
+      {
+        "seconds": 38.921207427978516,
+        "exposure_s": 38.921207,
+        "phase": "withdraw",
+        "release_samples": 8,
+        "stable": false,
+        "largest_step_over_last_three_mm": 6.32,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.921207
+      },
+      {
+        "seconds": 39.041255950927734,
+        "exposure_s": 39.041256,
+        "phase": "withdraw",
+        "release_samples": 9,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.041256
+      },
+      {
+        "seconds": 39.16130447387695,
+        "exposure_s": 39.161304,
+        "phase": "withdraw",
+        "release_samples": 9,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": null,
+        "most_recent_accepted_s": 39.041256
+      },
+      {
+        "seconds": 39.28135299682617,
+        "exposure_s": 39.281353,
+        "phase": "withdraw",
+        "release_samples": 10,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.281353
+      },
+      {
+        "seconds": 39.40140151977539,
+        "exposure_s": 39.401402,
+        "phase": "withdraw",
+        "release_samples": 11,
+        "stable": true,
+        "largest_step_over_last_three_mm": 4.48,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.401402
+      },
+      {
+        "seconds": 39.52145004272461,
+        "exposure_s": 39.52145,
+        "phase": "withdraw",
+        "release_samples": 12,
+        "stable": true,
+        "largest_step_over_last_three_mm": 4.15,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.52145
+      },
+      {
+        "seconds": 39.64149856567383,
+        "exposure_s": 39.641499,
+        "phase": "withdraw",
+        "release_samples": 13,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.98,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.641499
+      },
+      {
+        "seconds": 39.76154708862305,
+        "exposure_s": 39.761547,
+        "phase": "withdraw",
+        "release_samples": 14,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.98,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.761547
+      },
+      {
+        "seconds": 39.881595611572266,
+        "exposure_s": 39.881596,
+        "phase": "withdraw",
+        "release_samples": 15,
+        "stable": true,
+        "largest_step_over_last_three_mm": 2.74,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.881596
+      },
+      {
+        "seconds": 39.98163604736328,
+        "exposure_s": null,
+        "phase": "verify_placement",
+        "release_samples": 15,
+        "stable": true,
+        "largest_step_over_last_three_mm": 2.74,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.881596
+      },
+      {
+        "seconds": 40.001644134521484,
+        "exposure_s": 40.001644,
+        "phase": "finished",
+        "release_samples": 16,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.46,
+        "method": "coloured marks + depth",
+        "most_recent_accepted_s": 40.001644
+      }
+    ],
+    "head-rgb": [
+      {
+        "seconds": 37.000431060791016,
+        "exposure_s": 37.000431,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.120479583740234,
+        "exposure_s": 37.12048,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.24052810668945,
+        "exposure_s": 37.240528,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.36057662963867,
+        "exposure_s": 37.360577,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.48062515258789,
+        "exposure_s": 37.480625,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.60067367553711,
+        "exposure_s": 37.600674,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": null,
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.72072219848633,
+        "exposure_s": 37.720722,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.84077072143555,
+        "exposure_s": 37.840771,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 37.960819244384766,
+        "exposure_s": 37.960819,
+        "phase": "withdraw",
+        "release_samples": 0,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": null
+      },
+      {
+        "seconds": 38.080867767333984,
+        "exposure_s": 38.080868,
+        "phase": "withdraw",
+        "release_samples": 1,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.080868
+      },
+      {
+        "seconds": 38.2009162902832,
+        "exposure_s": 38.200916,
+        "phase": "withdraw",
+        "release_samples": 2,
+        "stable": false,
+        "largest_step_over_last_three_mm": null,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.200916
+      },
+      {
+        "seconds": 38.32096481323242,
+        "exposure_s": 38.320965,
+        "phase": "withdraw",
+        "release_samples": 3,
+        "stable": true,
+        "largest_step_over_last_three_mm": 3.54,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.320965
+      },
+      {
+        "seconds": 38.44101333618164,
+        "exposure_s": 38.441013,
+        "phase": "withdraw",
+        "release_samples": 4,
+        "stable": true,
+        "largest_step_over_last_three_mm": 3.31,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.441013
+      },
+      {
+        "seconds": 38.56106185913086,
+        "exposure_s": 38.561062,
+        "phase": "withdraw",
+        "release_samples": 5,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.64,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.561062
+      },
+      {
+        "seconds": 38.68111038208008,
+        "exposure_s": 38.68111,
+        "phase": "withdraw",
+        "release_samples": 6,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.64,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.68111
+      },
+      {
+        "seconds": 38.8011589050293,
+        "exposure_s": 38.801159,
+        "phase": "withdraw",
+        "release_samples": 7,
+        "stable": false,
+        "largest_step_over_last_three_mm": 6.32,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.801159
+      },
+      {
+        "seconds": 38.921207427978516,
+        "exposure_s": 38.921207,
+        "phase": "withdraw",
+        "release_samples": 8,
+        "stable": false,
+        "largest_step_over_last_three_mm": 6.32,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 38.921207
+      },
+      {
+        "seconds": 39.041255950927734,
+        "exposure_s": 39.041256,
+        "phase": "withdraw",
+        "release_samples": 9,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.041256
+      },
+      {
+        "seconds": 39.16130447387695,
+        "exposure_s": 39.161304,
+        "phase": "withdraw",
+        "release_samples": 9,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": null,
+        "most_recent_accepted_s": 39.041256
+      },
+      {
+        "seconds": 39.28135299682617,
+        "exposure_s": 39.281353,
+        "phase": "withdraw",
+        "release_samples": 10,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.08,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.281353
+      },
+      {
+        "seconds": 39.40140151977539,
+        "exposure_s": 39.401402,
+        "phase": "withdraw",
+        "release_samples": 11,
+        "stable": true,
+        "largest_step_over_last_three_mm": 4.48,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.401402
+      },
+      {
+        "seconds": 39.52145004272461,
+        "exposure_s": 39.52145,
+        "phase": "withdraw",
+        "release_samples": 12,
+        "stable": true,
+        "largest_step_over_last_three_mm": 4.15,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.52145
+      },
+      {
+        "seconds": 39.64149856567383,
+        "exposure_s": 39.641499,
+        "phase": "withdraw",
+        "release_samples": 13,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.98,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.641499
+      },
+      {
+        "seconds": 39.76154708862305,
+        "exposure_s": 39.761547,
+        "phase": "withdraw",
+        "release_samples": 14,
+        "stable": true,
+        "largest_step_over_last_three_mm": 5.98,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.761547
+      },
+      {
+        "seconds": 39.881595611572266,
+        "exposure_s": 39.881596,
+        "phase": "withdraw",
+        "release_samples": 15,
+        "stable": true,
+        "largest_step_over_last_three_mm": 2.74,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.881596
+      },
+      {
+        "seconds": 39.98163604736328,
+        "exposure_s": null,
+        "phase": "verify_placement",
+        "release_samples": 15,
+        "stable": true,
+        "largest_step_over_last_three_mm": 2.74,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 39.881596
+      },
+      {
+        "seconds": 40.001644134521484,
+        "exposure_s": 40.001644,
+        "phase": "verify_placement",
+        "release_samples": 16,
+        "stable": false,
+        "largest_step_over_last_three_mm": 8.29,
+        "method": "coloured marks",
+        "most_recent_accepted_s": 40.001644
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "source": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "checkpoint": "Last insert motor tick before the first lower phase on S09 to D09. Restore the complete plant and reconstruct controller/SONIC state from recorded head and motor inputs through this tick in both branches.",
+  "arms": ["original", "support_check"],
+  "change": "Retain the original closed-hand lowering motion. Require three different images of the requested hatch at the calibrated seat, spanning 0.16 to 0.60 s with final image at most 0.20 s old, horizontal position error at most 25 mm, height error at most 8 mm and angle at most 12 degrees. The part must move at most 3 mm while the encoder-measured hand descends at least 5 mm. Hold closed and request help at 2.8 s without this evidence.",
+  "caveat": "The observed settling and hand-motion conditions are indirect evidence of shelf support. Positive acceptance has not been calibrated on factory hardware. A guarded stop and a seated part are scored separately.",
+  "physics_window_s": 8,
+  "scoring": "Ground truth only after each motor decision. Compare receiver contact, gravity-supporting contact, right thumb and opposing fingers, floor, distance to the geometric seat, angle, actual drop, and stable placements. Both GPU branches start with empty solver warm-start cache."
+}

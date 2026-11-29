@@ -1,0 +1,102 @@
+{
+  "question": "Across the same 15 original-rack starts, does removing the depth channel from the single G1 head camera change task completion?",
+  "seed_block": 911290101,
+  "cohort": "stock-noparttag-bb",
+  "original_profile": "head-rgbd",
+  "candidate_profile": "head-rgb",
+  "selection": "All 15 cases from the fixed original rack block. All RGB-D outcomes and two RGB results (S01, S03) were already observed. Keep those exact trials, and acquire the other thirteen RGB trials once each. The fresh repeat D08 successes outside the block do not count.",
+  "control": "Only the head camera range channel changes. The same mount, frozen code, SONIC, surveyed 49 printed fixed tags, visible painted features, and robot/part initial states are used in each pair. No scene queries in the robot policy.",
+  "scoring": "Report physical unaided placements, drops and interventions over all attempts. Show elapsed time on every failure. Compare cycle times only when both arms succeed on the same start. Assess depth removal separately by replaying the RGB-D trials' original color pixels and proprioception without range.",
+  "cases": [
+    {
+      "source": 1,
+      "destination": 1,
+      "seed": 351510092,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 2,
+      "destination": 2,
+      "seed": 3039155846,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 3,
+      "destination": 3,
+      "seed": 4195496235,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 13,
+      "destination": 4,
+      "seed": 4086911384,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 4,
+      "destination": 5,
+      "seed": 2528961609,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 5,
+      "destination": 6,
+      "seed": 745151753,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 7,
+      "destination": 7,
+      "seed": 2338871477,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 8,
+      "destination": 8,
+      "seed": 2081721030,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 9,
+      "destination": 9,
+      "seed": 2427138255,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 6,
+      "destination": 10,
+      "seed": 4097399136,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 11,
+      "destination": 11,
+      "seed": 2692072022,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 12,
+      "destination": 12,
+      "seed": 1455550702,
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 10,
+      "destination": 13,
+      "seed": 2826597556,
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 14,
+      "destination": 14,
+      "seed": 3964273196,
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 15,
+      "destination": 15,
+      "seed": 748496053,
+      "family": "upper_hatch_finisher"
+    }
+  ]
+}

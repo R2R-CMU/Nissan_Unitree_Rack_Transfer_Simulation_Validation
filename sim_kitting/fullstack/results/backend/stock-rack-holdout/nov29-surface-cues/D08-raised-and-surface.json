@@ -1,0 +1,74 @@
+[
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "policy-head",
+    "source": "sensors/head-00066.png",
+    "original_rgb_sha256": "964280a19f65fdead7f12e7e9bb74600647fdb063aa436a806d4221d00184bd1",
+    "time_s": 8.400121
+  },
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "grip",
+    "time_s": 13.72,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "936619ddab0570387d3583fd97c3d9cb6d4366f14689eed905a728520e7c27db",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "grip",
+    "time_s": 40.24,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "936619ddab0570387d3583fd97c3d9cb6d4366f14689eed905a728520e7c27db",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+    "trajectory_sha256": "f134fa574257c8464a498176bbcd1f9f4f0509c59d544ad71229506711141d04",
+    "camera": "policy-head",
+    "source": "sensors/head-00066.png",
+    "original_rgb_sha256": "a51fd6d8f0c6dbaf35692593cc2afa142305c318a7500ec98b1166857e7deccf",
+    "time_s": 8.400121
+  },
+  {
+    "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+    "trajectory_sha256": "f134fa574257c8464a498176bbcd1f9f4f0509c59d544ad71229506711141d04",
+    "camera": "grip",
+    "time_s": 13.72,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "595c0c808247d9ed904eafb5f0dd2334c402db7670e28bb09c07a061edb3c71f",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+    "trajectory_sha256": "f134fa574257c8464a498176bbcd1f9f4f0509c59d544ad71229506711141d04",
+    "camera": "grip",
+    "time_s": 33.96,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "595c0c808247d9ed904eafb5f0dd2334c402db7670e28bb09c07a061edb3c71f",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  }
+]

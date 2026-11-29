@@ -1,0 +1,13 @@
+{
+  "control": "stock-route-sparse-bk",
+  "candidate": "stock-surface-cues-bn",
+  "profile": "head-rgb",
+  "question": "Can the single head camera complete the same D08 transfers with only the four small pickup-face dots and the existing end-face paint, after removing the three raised colored inspection markers from every part?",
+  "cases": [
+    {"source": 8, "destination": 8, "seed": 2554518947, "selection": "Previously completed with the elevated markers."},
+    {"source": 8, "destination": 8, "seed": 2071254244, "selection": "Previously attempted with the elevated markers and dropped during insertion."}
+  ],
+  "physical_control": "Both cases use the original rack, the G1 and right Dex3 hand, 13 AprilTag 36h11 rack signs (7 source, 6 destination), no floor, wall or part tags, identical contact surfaces and body inertias. Only the zero-mass, non-colliding stems and colored balls are removed. Preserve the four 3 mm-radius colored surface dots and side paint in the original scene.",
+  "policy": "Remove the three absent 3D landmarks from the monocular template so the estimator uses the four remaining colored points. All nominal hand motion, map, IMU, encoders, head camera, exposure timing, radio-free code execution and placement thresholds stay fixed. No additional detector or oracle. Qualification and sensor-only replay are required.",
+  "scoring": "Report each cold-start outcome, independent physical drops and placement, total time, unaided cycle time on successes only, contact-free shelf approach and motor/camera replay. The starts were selected after seeing their original outcomes. These runs address the need for artificial markers, not the performance of an unmarked production part."
+}

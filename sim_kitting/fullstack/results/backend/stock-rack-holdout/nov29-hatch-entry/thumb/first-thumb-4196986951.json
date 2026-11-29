@@ -1,0 +1,23 @@
+{
+  "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+  "total_in_original": 2812,
+  "identical_prefix_ticks": 2662,
+  "first_difference": {
+    "tick": 2662,
+    "seconds": 53.24699783325195,
+    "source": 9,
+    "phase_before": "reach",
+    "baseline_phase": "reach",
+    "candidate_phase": "reach",
+    "max_abs_delta": {
+      "command": 0.04002317000270128,
+      "kp": 0.0,
+      "kd": 0.0
+    },
+    "changed_actuators": [
+      "right_hand_thumb_0_joint",
+      "right_hand_thumb_1_joint",
+      "right_hand_thumb_2_joint"
+    ]
+  }
+}

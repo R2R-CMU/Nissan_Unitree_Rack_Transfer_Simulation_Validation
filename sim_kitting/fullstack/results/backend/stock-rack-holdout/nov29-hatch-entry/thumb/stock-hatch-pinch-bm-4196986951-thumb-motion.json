@@ -1,0 +1,39 @@
+{
+  "run": "stock-hatch-pinch-bm-4196986951-head-rgbd-shipment",
+  "order": "thumb_0, thumb_1, thumb_2",
+  "phases": {
+    "reach": {
+      "motor_ticks": 150,
+      "target_min_deg": [
+        0.0,
+        -6.4,
+        -28.1
+      ],
+      "target_max_deg": [
+        1.1,
+        0.0,
+        0.0
+      ],
+      "measured_min_deg": [
+        -0.0,
+        -6.4,
+        -28.1
+      ],
+      "measured_max_deg": [
+        1.1,
+        0.2,
+        0.0
+      ],
+      "median_abs_tracking_error_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "p95_abs_tracking_error_deg": [
+        0.1,
+        0.3,
+        1.3
+      ]
+    }
+  }
+}

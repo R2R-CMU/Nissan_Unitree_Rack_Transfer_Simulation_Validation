@@ -1,0 +1,12 @@
+{
+  "control": "stock-route-sparse-bk",
+  "candidate": "stock-surface-cues-bn",
+  "profile": "head-rgb",
+  "seeds": [4196986951, 3420235617],
+  "selection": "Use both original continuous-shipment start seeds. Earlier experiments used the same seeds on other layouts. These specific 13-tag head RGB cohorts have not run continuous shipments on either seed when this protocol was written.",
+  "order": [8,9,7,5,6,4,11,12,10,2,3,1,14,15,13],
+  "destination": [8,9,7,6,10,5,11,12,13,2,3,1,14,15,4],
+  "treatment": "Use the same two frozen controllers and workcells as the single-part surface-cue test. Begin each order with 15 stocked parts. Keep the G1, hand, racks and all inventory in one uninterrupted physics instance until the order finishes or requests help. Count unattempted units separately.",
+  "run_order": [["control","candidate"],["candidate","control"]],
+  "evaluation": "Blind motor and camera replay and full-duration recordings for every arm. Compare initial state, inventory and common contact-boundary geometry. Report completed shipments and verified placements, drops and interventions per attempted part. Keep every failure."
+}

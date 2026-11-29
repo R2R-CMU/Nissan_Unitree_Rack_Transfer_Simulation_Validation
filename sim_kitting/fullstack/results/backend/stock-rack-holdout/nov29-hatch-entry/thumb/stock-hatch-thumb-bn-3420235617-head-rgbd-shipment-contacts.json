@@ -1,0 +1,18 @@
+{
+  "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "sampling": "Every fifth motor tick during enter on the second order",
+  "frames": 30,
+  "contact_frames": 3,
+  "wrist_to_overhead_shelf_by_dominant_normal_axis": {},
+  "contacts": [
+    {
+      "robot_link": "right_hand_middle_1_link",
+      "foreign_geom": "part_09_bow_segment_0",
+      "frames": 3
+    }
+  ],
+  "start_s": 49.40544509887695,
+  "end_s": 52.306617736816406,
+  "root_x_first": -0.21775904297828674,
+  "root_x_last": -0.003230115631595254
+}

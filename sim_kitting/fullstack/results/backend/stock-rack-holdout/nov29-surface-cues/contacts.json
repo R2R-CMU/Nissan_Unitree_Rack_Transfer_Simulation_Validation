@@ -1,0 +1,503 @@
+{
+  "sampling": "Every fifth recorded 50 Hz control frame in each named phase, reconstructed contacts within 0.5 mm. For scoring only.",
+  "runs": [
+    {
+      "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {
+            "hand_source_rack": 1
+          },
+          "first_s": {
+            "hand_source_rack": 9.24
+          }
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "hand_requested_part": 11,
+            "thumb_and_opposing_finger": 9
+          },
+          "first_s": {
+            "hand_requested_part": 9.5,
+            "thumb_and_opposing_finger": 9.7
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 10.56,
+            "hand_requested_part": 10.56
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.58,
+            "hand_requested_part": 11.58
+          }
+        },
+        "carry": {
+          "sampled_frames": 126,
+          "contacts": {
+            "thumb_and_opposing_finger": 126,
+            "hand_requested_part": 126
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 14.92,
+            "hand_requested_part": 14.92
+          }
+        },
+        "insert": {
+          "sampled_frames": 37,
+          "contacts": {
+            "thumb_and_opposing_finger": 37,
+            "hand_requested_part": 37
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 32.078,
+            "hand_requested_part": 32.078
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {
+            "thumb_and_opposing_finger": 4,
+            "hand_requested_part": 4
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 36.74,
+            "hand_requested_part": 36.74
+          }
+        }
+      }
+    },
+    {
+      "run": "stock-surface-cues-bn-2554518947-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {
+            "hand_source_rack": 2
+          },
+          "first_s": {
+            "hand_source_rack": 9.14
+          }
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "hand_requested_part": 11,
+            "thumb_and_opposing_finger": 9
+          },
+          "first_s": {
+            "hand_requested_part": 9.5,
+            "thumb_and_opposing_finger": 9.7
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 10.56,
+            "hand_requested_part": 10.56
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.58,
+            "hand_requested_part": 11.58
+          }
+        },
+        "carry": {
+          "sampled_frames": 64,
+          "contacts": {
+            "thumb_and_opposing_finger": 64,
+            "hand_requested_part": 64
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 14.92,
+            "hand_requested_part": 14.92
+          }
+        },
+        "insert": {
+          "sampled_frames": 37,
+          "contacts": {
+            "thumb_and_opposing_finger": 37,
+            "hand_requested_part": 37
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 25.899,
+            "hand_requested_part": 25.899
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {
+            "thumb_and_opposing_finger": 4,
+            "hand_requested_part": 4
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 30.579,
+            "hand_requested_part": 30.579
+          }
+        }
+      }
+    },
+    {
+      "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {},
+          "first_s": {}
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "hand_requested_part": 10,
+            "thumb_and_opposing_finger": 9
+          },
+          "first_s": {
+            "hand_requested_part": 10.22,
+            "thumb_and_opposing_finger": 10.32
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.18,
+            "hand_requested_part": 11.18
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 12.2,
+            "hand_requested_part": 12.2
+          }
+        },
+        "carry": {
+          "sampled_frames": 57,
+          "contacts": {
+            "thumb_and_opposing_finger": 57,
+            "hand_requested_part": 57
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 15.54,
+            "hand_requested_part": 15.54
+          }
+        },
+        "insert": {
+          "sampled_frames": 511,
+          "contacts": {
+            "thumb_and_opposing_finger": 505,
+            "hand_requested_part": 505,
+            "hand_destination_rack": 324
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 25.819,
+            "hand_requested_part": 25.819,
+            "hand_destination_rack": 29.519
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {},
+          "first_s": {}
+        }
+      }
+    },
+    {
+      "run": "stock-surface-cues-bn-2071254244-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {},
+          "first_s": {}
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "thumb_and_opposing_finger": 10,
+            "hand_requested_part": 10
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 10.26,
+            "hand_requested_part": 10.26
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.22,
+            "hand_requested_part": 11.22
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 12.24,
+            "hand_requested_part": 12.24
+          }
+        },
+        "carry": {
+          "sampled_frames": 106,
+          "contacts": {
+            "thumb_and_opposing_finger": 106,
+            "hand_requested_part": 106
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 15.58,
+            "hand_requested_part": 15.58
+          }
+        },
+        "insert": {
+          "sampled_frames": 37,
+          "contacts": {
+            "thumb_and_opposing_finger": 37,
+            "hand_requested_part": 37
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 30.759,
+            "hand_requested_part": 30.759
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {
+            "thumb_and_opposing_finger": 4,
+            "hand_requested_part": 4
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 35.42,
+            "hand_requested_part": 35.42
+          }
+        }
+      }
+    },
+    {
+      "run": "stock-route-sparse-bk-1337048517-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {
+            "hand_source_rack": 2
+          },
+          "first_s": {
+            "hand_source_rack": 9.14
+          }
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "hand_requested_part": 10,
+            "thumb_and_opposing_finger": 9
+          },
+          "first_s": {
+            "hand_requested_part": 9.6,
+            "thumb_and_opposing_finger": 9.7
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 10.56,
+            "hand_requested_part": 10.56
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.58,
+            "hand_requested_part": 11.58
+          }
+        },
+        "carry": {
+          "sampled_frames": 56,
+          "contacts": {
+            "thumb_and_opposing_finger": 56,
+            "hand_requested_part": 56
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 14.92,
+            "hand_requested_part": 14.92
+          }
+        },
+        "insert": {
+          "sampled_frames": 37,
+          "contacts": {
+            "thumb_and_opposing_finger": 37,
+            "hand_requested_part": 37
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 25.139,
+            "hand_requested_part": 25.139
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {
+            "thumb_and_opposing_finger": 4,
+            "hand_requested_part": 4
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 29.819,
+            "hand_requested_part": 29.819
+          }
+        }
+      }
+    },
+    {
+      "run": "stock-surface-cues-bn-1337048517-head-rgb-s08",
+      "phases": {
+        "enter": {
+          "sampled_frames": 30,
+          "contacts": {},
+          "first_s": {}
+        },
+        "reach": {
+          "sampled_frames": 17,
+          "contacts": {
+            "hand_source_rack": 1
+          },
+          "first_s": {
+            "hand_source_rack": 9.24
+          }
+        },
+        "close": {
+          "sampled_frames": 13,
+          "contacts": {
+            "thumb_and_opposing_finger": 10,
+            "hand_requested_part": 10
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 9.6,
+            "hand_requested_part": 9.6
+          }
+        },
+        "lift": {
+          "sampled_frames": 11,
+          "contacts": {
+            "thumb_and_opposing_finger": 11,
+            "hand_requested_part": 11
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 10.56,
+            "hand_requested_part": 10.56
+          }
+        },
+        "extract": {
+          "sampled_frames": 34,
+          "contacts": {
+            "thumb_and_opposing_finger": 34,
+            "hand_requested_part": 34
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 11.58,
+            "hand_requested_part": 11.58
+          }
+        },
+        "carry": {
+          "sampled_frames": 85,
+          "contacts": {
+            "thumb_and_opposing_finger": 85,
+            "hand_requested_part": 85
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 15.2,
+            "hand_requested_part": 15.2
+          }
+        },
+        "insert": {
+          "sampled_frames": 37,
+          "contacts": {
+            "thumb_and_opposing_finger": 37,
+            "hand_requested_part": 37
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 28.279,
+            "hand_requested_part": 28.279
+          }
+        },
+        "open": {
+          "sampled_frames": 10,
+          "contacts": {
+            "thumb_and_opposing_finger": 4,
+            "hand_requested_part": 4
+          },
+          "first_s": {
+            "thumb_and_opposing_finger": 32.939,
+            "hand_requested_part": 32.939
+          }
+        }
+      }
+    }
+  ]
+}

@@ -40,17 +40,18 @@ def measure(folder):
     part_init=r['initial_pose']
     return dict(run=folder.name,score=r,completed=int(score['completed_without_help']),drops=score['drops'],interventions=score['operator_interventions'],elapsed_s=score['sim_seconds'],real_time_factor=score['real_time_factor'],active_wall_s=score['wall_seconds'],cycle_if_unaided_s=r['cycle_seconds'] if score['completed_without_help'] else None,stop=score['stop'],seed=score['seed'],part_initial_pose=part_init,initial_pose=score['initial_pose'],initial_state_hash=start,physical=p,ids=sorted(ids),categories=dict(Counter(map(category,ids))),code_hashes=score['provenance']['code_sha256'],policy_options=score['provenance']['policy_options'],vision_proprioception=v['proprioception'],tag_fixes=v['head_tag_fixes'],part_fixes=v['part_fixes'],gait=v['gait'],floor_seen_exposures=floor_frames,first_floor_exposure=first,largest_floor_exposure=max(examples,key=lambda e:e['largest_area_px2']) if examples else None,detected_ids=dict(detections),head_rgb_count=len(exposures),depth_frames=0,wrist_frames=0,replay=rep,hardware=score['hardware'],training=score['training_episodes'],trajectory_sha256=score['provenance']['trajectory_sha256'])
 
-a,b,out=map(Path,sys.argv[1:4]);control,candidate=measure(a),measure(b)
-for key in ('seed','initial_pose','part_initial_pose','initial_state_hash','physical','policy_options','vision_proprioception','training','gait'):assert control[key]==candidate[key],key
-changed=[key for key in control['code_hashes'] if control['code_hashes'][key]!=candidate['code_hashes'].get(key)]
-assert len(changed)==1 and changed[0].endswith('onboard_vision.py'), changed
-base,cut=map(lambda row:set(row['ids']),(control,candidate))
-if len(sys.argv)==5:
-    design=read(Path(sys.argv[4])); assert base==set(design['installed_ids']) and cut==set(design['kept_ids'])
-    removed=set(design['removed_ids'])
-else:
-    removed={118,119,120,121}; assert len(base)==49 and len(cut)==45
-assert base-cut==removed and cut==set(surveyed_tag_corners())
-assert candidate['floor_seen_exposures']==0
-out.write_text(json.dumps({'control':control,'candidate':candidate,'only_changed_source':changed,'removed_physical_and_surveyed_ids':sorted(removed),'candidate_survey_map':sorted(surveyed_tag_corners())},indent=2,allow_nan=False,default=int)+'\n')
-print('Verified matched source order, contacts, physical tag IDs, recorded head RGB and exact bus replay:',a.name,control['stop'],b.name,candidate['stop'],flush=True)
+if __name__ == "__main__":
+    a,b,out=map(Path,sys.argv[1:4]);control,candidate=measure(a),measure(b)
+    for key in ('seed','initial_pose','part_initial_pose','initial_state_hash','physical','policy_options','vision_proprioception','training','gait'):assert control[key]==candidate[key],key
+    changed=[key for key in control['code_hashes'] if control['code_hashes'][key]!=candidate['code_hashes'].get(key)]
+    assert len(changed)==1 and changed[0].endswith('onboard_vision.py'), changed
+    base,cut=map(lambda row:set(row['ids']),(control,candidate))
+    if len(sys.argv)==5:
+        design=read(Path(sys.argv[4])); assert base==set(design['installed_ids']) and cut==set(design['kept_ids'])
+        removed=set(design['removed_ids'])
+    else:
+        removed={118,119,120,121}; assert len(base)==49 and len(cut)==45
+    assert base-cut==removed and cut==set(surveyed_tag_corners())
+    assert candidate['floor_seen_exposures']==0
+    out.write_text(json.dumps({'control':control,'candidate':candidate,'only_changed_source':changed,'removed_physical_and_surveyed_ids':sorted(removed),'candidate_survey_map':sorted(surveyed_tag_corners())},indent=2,allow_nan=False,default=int)+'\n')
+    print('Verified matched source order, contacts, physical tag IDs, recorded head RGB and exact bus replay:',a.name,control['stop'],b.name,candidate['stop'],flush=True)

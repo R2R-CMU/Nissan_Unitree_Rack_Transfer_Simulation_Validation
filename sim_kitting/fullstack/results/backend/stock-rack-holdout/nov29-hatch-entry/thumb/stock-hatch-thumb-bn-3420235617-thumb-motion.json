@@ -1,0 +1,138 @@
+{
+  "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "order": "thumb_0, thumb_1, thumb_2",
+  "phases": {
+    "reach": {
+      "motor_ticks": 7,
+      "target_min_deg": [
+        1.1,
+        -20.1,
+        -28.1
+      ],
+      "target_max_deg": [
+        11.8,
+        -6.4,
+        -14.3
+      ],
+      "measured_min_deg": [
+        1.1,
+        -16.6,
+        -28.1
+      ],
+      "measured_max_deg": [
+        10.9,
+        -6.4,
+        -17.9
+      ],
+      "median_abs_tracking_error_deg": [
+        2.8,
+        3.5,
+        3.6
+      ],
+      "p95_abs_tracking_error_deg": [
+        3.6,
+        3.6,
+        3.6
+      ]
+    },
+    "close": {
+      "motor_ticks": 63,
+      "target_min_deg": [
+        3.1,
+        -20.1,
+        -80.2
+      ],
+      "target_max_deg": [
+        10.8,
+        -18.2,
+        -14.3
+      ],
+      "measured_min_deg": [
+        1.6,
+        -20.2,
+        -75.9
+      ],
+      "measured_max_deg": [
+        11.2,
+        3.4,
+        -14.4
+      ],
+      "median_abs_tracking_error_deg": [
+        0.7,
+        17.4,
+        6.3
+      ],
+      "p95_abs_tracking_error_deg": [
+        2.3,
+        21.3,
+        9.6
+      ]
+    },
+    "lift": {
+      "motor_ticks": 50,
+      "target_min_deg": [
+        3.1,
+        -20.2,
+        -80.2
+      ],
+      "target_max_deg": [
+        10.9,
+        -18.2,
+        -14.3
+      ],
+      "measured_min_deg": [
+        1.5,
+        -7.1,
+        -75.5
+      ],
+      "measured_max_deg": [
+        3.9,
+        -1.1,
+        -62.5
+      ],
+      "median_abs_tracking_error_deg": [
+        0.6,
+        12.2,
+        5.7
+      ],
+      "p95_abs_tracking_error_deg": [
+        0.8,
+        15.0,
+        14.8
+      ]
+    },
+    "extract": {
+      "motor_ticks": 165,
+      "target_min_deg": [
+        3.1,
+        -18.3,
+        -80.2
+      ],
+      "target_max_deg": [
+        3.1,
+        -18.0,
+        -80.2
+      ],
+      "measured_min_deg": [
+        3.5,
+        -9.3,
+        -78.2
+      ],
+      "measured_max_deg": [
+        6.7,
+        -6.9,
+        -75.5
+      ],
+      "median_abs_tracking_error_deg": [
+        0.8,
+        10.5,
+        3.7
+      ],
+      "p95_abs_tracking_error_deg": [
+        0.9,
+        10.9,
+        4.4
+      ]
+    }
+  }
+}

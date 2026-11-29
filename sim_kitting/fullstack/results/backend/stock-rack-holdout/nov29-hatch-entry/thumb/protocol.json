@@ -1,0 +1,15 @@
+{
+  "baseline": "stock-hatch-pinch-bm",
+  "candidate": "stock-hatch-thumb-bn",
+  "seeds": [
+    4196986951,
+    3420235617
+  ],
+  "parent": "../closure/protocol.json",
+  "prior": "../closure/README.md",
+  "design": "Two fresh uninterrupted 15-part shipments with the frozen original 94-tag rack, G1 right hand, head RGB-D, leg/arm/finger encoders, IMU and the same SONIC policy. Both seeds previously used to design the candidate.",
+  "change": "Only move the three thumb joints independently during the final reach on a middle- or lower-row hatch. A recent head observation supplies the target pickup face in the calibrated robot frame; encoder-driven fingertip kinematics give the desired thumb motion. Keep the original palm, opposing fingers and closure test. Preserve thumb position as closure begins.",
+  "limits": "Aim for the outside of the positive thumb face, 14 mm from the nominal surface; accept only cached target poses under 1 second old and within 145 mm of the thumb. Thumb preposition targets stay inside the recorded physical joint bounds and a +/-0.62 rad local working range, step at most 0.04 rad per 20 ms. Damped 3D least squares, up to 0.14 rad from measured angles per update. Original mechanical force limits apply.",
+  "metrics": "Unaided seated, attempted and ordered, drops, intervention, cycle times, new training episode counts and inference hardware; physical thumb-to-part contacts during source reach/closure, verification of all eight synchronized movies through the terminal frame. Exact preflight against the prior failed shipment tape and exact replay of the resulting candidates.",
+  "scope": "No physical plant state, contacts, part coordinates from the scorer, third-person cameras or ground-truth odometry in policy. Both orders run on the station GPU slot 2 with operator priority."
+}

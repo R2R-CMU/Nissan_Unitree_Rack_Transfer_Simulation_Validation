@@ -1,0 +1,79 @@
+{
+  "run": "stock-hatch-thumb-bn-4196986951-head-rgbd-shipment",
+  "phases": {
+    "enter": {
+      "samples": 164,
+      "min_thumb_gap_mm": 81.1,
+      "median_thumb_gap_mm": 119.3,
+      "max_part_displacement_from_start_of_entry_mm": 57.9,
+      "final_part_displacement_from_start_of_entry_mm": [
+        57.7,
+        2.1,
+        3.7
+      ]
+    },
+    "reach": {
+      "samples": 33,
+      "min_thumb_gap_mm": 41.8,
+      "median_thumb_gap_mm": 45.9,
+      "max_part_displacement_from_start_of_entry_mm": 88.4,
+      "final_part_displacement_from_start_of_entry_mm": [
+        88.4,
+        -2.4,
+        1.9
+      ]
+    },
+    "close": {
+      "samples": 63,
+      "min_thumb_gap_mm": 17.1,
+      "median_thumb_gap_mm": 23.5,
+      "max_part_displacement_from_start_of_entry_mm": 96.5,
+      "final_part_displacement_from_start_of_entry_mm": [
+        64.8,
+        51.1,
+        35.4
+      ]
+    },
+    "retry_open": {
+      "samples": 60,
+      "min_thumb_gap_mm": 6.0,
+      "median_thumb_gap_mm": 52.9,
+      "max_part_displacement_from_start_of_entry_mm": 88.6,
+      "final_part_displacement_from_start_of_entry_mm": [
+        61.6,
+        29.7,
+        0.0
+      ]
+    },
+    "retry_backout": {
+      "samples": 141,
+      "min_thumb_gap_mm": 60.8,
+      "median_thumb_gap_mm": 235.8,
+      "max_part_displacement_from_start_of_entry_mm": 68.4,
+      "final_part_displacement_from_start_of_entry_mm": [
+        61.6,
+        29.7,
+        0.0
+      ]
+    }
+  },
+  "on_acceptance": [
+    {
+      "time_s": 60.5899658203125,
+      "observed_age_s": 0.7203,
+      "part_motion_since_last_observation_mm": 34.0,
+      "part_rotation_since_last_observation_deg": 20.9,
+      "true_thumb_gap_mm": 46.3,
+      "observed_thumb_center_in_part_mm": [
+        -33.8,
+        75.4,
+        11.7
+      ],
+      "true_thumb_center_in_part_mm": [
+        -11.5,
+        89.0,
+        0.5
+      ]
+    }
+  ]
+}

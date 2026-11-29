@@ -14,10 +14,18 @@ study=Path(__file__).resolve().parent
 archive=study.parent
 runs=Path.home()/".local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard"
 groups=[
+ ("depth-all","Head camera with and without depth · All 15 cells","nov29-head-rgb-49/all-cells",("Color + depth","Color only"),"The G1 visited the same 15 source and destination cells from matched starts. It used one head camera, an IMU, encoders and 49 fixed tags in both setups. Each row is a separate order."),
  ("floor","Removing the four floor tags","nov29-head-rgb-min-tags",("49 fixed tags","45 fixed tags"),"One head camera supplied color only. Both racks used painted part features. Two B-pillar starts were selected after earlier successes. The other cases include a new start, a door and a hatch."),
  ("sparse","Using 13 rack tags","nov29-head-rgb-min-tags/route-subset",("45 fixed tags","13 rack tags"),"The 13 markers were chosen from two earlier B-pillar runs. Neither layout has printed tags on the parts or floor. These D08 results apply to one route."),
+ ("surface","Removing the raised markers from the parts","nov29-surface-cues",("Raised + face markers","Face markers only"),"Both setups have 13 rack tags and one head color camera. The second removes three raised colored markers from each workpiece. Four small dots and painted stripes remain on the pickup face."),
+ ("surface-orders","Full orders without raised part markers","nov29-surface-cues/shipments",("Raised + face markers","Face markers only"),"Each shipment starts with 15 parts in the source rack. The robot keeps its position and inventory between transfers. An operator request ends the order."),
+ ("center","Hand clearance at D08","nov29-d08-insertion",("Original approach","Adjust sideways"),"The G1 estimates the gap between its right hand and the divider. When the gap gets small, it pauses the push and shifts sideways. The rack and all 13 tags are the same."),
  ("level","Entering the hatch slot","nov29-hatch-entry",("Original reach","Level hand"),"Each 15-part shipment starts with the B-pillar, then the hatch. The new approach levels the wrist and partly folds the fingers to fit through the slot. Both runs use a head RGB-D camera and 94 tags."),
  ("closure","Closing the hand on the hatch","nov29-hatch-entry/closure",("Level hand","Aligned closure"),"The G1 uses the last head-camera observation and the positions of its finger joints to line up the grip. Each run is a continuous 15-part order on the original rack."),
+ ("thumb","Moving the thumb before closing","nov29-hatch-entry/thumb",("Aligned closure","Move thumb first"),"On the same two 15-part shipments the G1 now moves the thumb independently, using the head camera and its finger-joint encoders to approach the hatch pickup point."),
+ ("eight","Using eight rack tags","nov29-one-tag-coverage",("13 rack tags","8 rack tags"),"Three tags sit on the source rack and five sit on the destination rack. Both setups use the same G1 head color camera. The rack dimensions and painted part features stay the same."),
+ ("eight-face","Eight rack tags with face dots only","nov29-one-tag-coverage/face-only",("13 rack tags","8 rack tags"),"The B-pillar carries four small pickup-face dots and side paint. Both setups remove the raised colored markers. Only the number of rack tags changes."),
+ ("zero","Removing the last rack tags","nov29-one-tag-coverage",("13 rack tags","0 rack tags"),"These two D08 starts test whether the current robot can locate itself after the fixed tags are removed from both racks and the robot’s map."),
  ("door","Withdrawing the door trim","nov29-door-withdrawal",("Prior reach","Straight withdrawal"),"The robot backs away from the rack while holding the trim. Two head-camera images must show the back edge of the part clear of the shelf before the turn."),
  ("turn","Making room to turn","nov29-door-withdrawal/swept-turn",("Straight withdrawal","Turn in the aisle"),"The candidate backs farther away so the long trim has room to swing as the G1 turns. Both controllers use the same head camera, encoders and IMU."),
  ("stall","Recognizing a blocked approach","nov29-entry-progress",("Original controller","Progress check"),"The new check asks for help if the robot commands forward motion and the head-camera position estimate shows almost no advance. Elapsed time includes failures.")
@@ -30,6 +38,9 @@ start_labels={
     "fresh":"New start",
     "outcome known, images excluded from selection":"Previously tested start",
     "new prospective seed, both layouts":"New start",
+    "previous failure, development":"Earlier failed start",
+    "previous success, regression":"Earlier successful start",
+    "untested when protocol frozen":"New start",
 }
 film_cache={}
 def proof(name):
@@ -65,22 +76,29 @@ def entries(require_all):
     for key,title,dirname,labels,description in groups:
         spec=read(archive/dirname/"protocol.json")
         control=spec.get("control",spec.get("baseline"))
-        profile=spec.get("profile","head-rgb" if key=="sparse" else "head-rgbd")
-        cases=spec["cases"] if "cases" in spec else [{"seed":seed} for seed in spec["seeds"]]
+        profile=spec.get("profile","head-rgb" if key in {"sparse","eight","zero"} else "head-rgbd")
+        if "original_profile" in spec:
+            setups=[(spec["cohort"],spec[p]) for p in ("original_profile","candidate_profile")]
+        else:
+            candidate_field={"eight":"reduced","zero":"zero"}.get(key,"candidate")
+            setups=[(control,profile),(spec[candidate_field],profile)]
+        cases=spec["cases"] if isinstance(spec.get("cases"),list) else [{"seed":seed} for seed in spec["seeds"]]
+        if key=="surface":
+            cases=cases+read(archive/dirname/"prospective.json")["cases"]
         rows=[]
         for c in cases:
-            src=c.get("source",8 if key=="sparse" else None)
+            src=c.get("source",spec.get("source",8 if key=="sparse" else None))
             seed=c["seed"]
             suffix=f"s{src:02d}" if src else "shipment"
-            armnames=[f"{cohort}-{seed}-{profile}-{suffix}" for cohort in (control,spec["candidate"])]
+            armnames=[f"{cohort}-{seed}-{mode}-{suffix}" for cohort,mode in setups]
             arms=[proof(n) for n in armnames]
             if any(a is None for a in arms):
                 if require_all:raise RuntimeError("Awaiting both scored and verified recordings for "+repr(armnames))
                 continue
             assert arms[0]["initial_pose"]==arms[1]["initial_pose"] and arms[0]["requested"]==arms[1]["requested"]
             if src: assert arms[0]["by_order"][0]["source"]==arms[1]["by_order"][0]["source"]==src
-            rows.append(dict(seed=seed,source=src,selection=c.get("selection"),arms=arms))
-        if rows:content.append(dict(id=key,title=title,labels=labels,description=description,rows=rows))
+            rows.append(dict(seed=seed,source=src,selection=c.get("selection",c.get("role")),arms=arms))
+        if rows:content.append(dict(id=key,title=title,labels=labels,description=description,planned_starts=len(cases),rows=rows))
     return content
 
 def make_html(data):
@@ -106,7 +124,12 @@ def make_html(data):
                 row=a["by_order"][0]
                 if a["requested"]>1:
                     caption=f'{a["completed_without_help"]} of {a["attempted"]} tried placed'
-                else:caption="Placed" if a["completed_without_help"] else "Dropped" if a["drops"] else "Needed help"
+                elif a["completed_without_help"]:
+                    caption="Placed"
+                elif row["accepted"] and row["operator_intervention"]:
+                    caption="Seated, needed confirmation"
+                else:
+                    caption="Dropped" if a["drops"] else "Needed help"
                 cells.append(f'<td><a href="{escape(url)}">{escape(caption)} · {a["sim_seconds"]:.1f} s</a></td>')
             scope=start_labels.get(r["selection"])
             context=f'<small>{escape(scope)}</small>' if scope else ''
@@ -116,8 +139,10 @@ def make_html(data):
         assert all(sum(a["training_episodes"].values())==0 and "14900K" in a["hardware"]["inference_device"] and "5090" in a["hardware"]["physics_device"] for a in arms)
         p95=[a["hardware"]["policy_update_ms"]["p95"] for a in arms]
         hw=f'No training episodes. Policy and vision ran on the i9-14900K. The RTX 5090 ran physics and rendered the cameras. Across these runs the 95th-percentile policy update took {min(p95):.1f}–{max(p95):.1f} ms.'
+        ready=len(g["rows"]);planned=g.get("planned_starts",ready)
+        coverage=f' Both recordings are verified for {ready} of {planned} starts. The results below cover those {ready}.' if ready<planned else ''
         sections.append(f'<section data-rack-test="{g["id"]}"'+(' hidden' if sections else '')+'>'+
-            '<p>'+escape(g["description"])+'</p><table aria-label="Outcomes per attempted part"><thead><tr><th scope="col">Setup</th><th scope="col">Placed unaided</th><th scope="col">Dropped</th><th scope="col">Needed help</th></tr></thead><tbody>'+
+            '<p>'+escape(g["description"]+coverage)+'</p><table aria-label="Outcomes per attempted part"><thead><tr><th scope="col">Setup</th><th scope="col">Placed unaided</th><th scope="col">Dropped</th><th scope="col">Needed help</th></tr></thead><tbody>'+
             ''.join(stats)+'</tbody></table><h3>Recordings</h3><p>Select a result to watch. Times run from start to stop. Switch cameras during playback.</p>'+
             '<table class="tag-orders" aria-label="Matched recordings"><thead><tr><th scope="col">Order</th>'+headings+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table><p>'+escape(hw)+'</p></section>')
     return ('<!-- physical rack tests --><dialog id="rack-tests" aria-labelledby="rack-tests-title"><div class="dialog-heading"><h2 id="rack-tests-title">Latest rack tests</h2><button id="close-rack-tests" type="button">Close</button></div><div class="tag-content"><label class="tag-study-choice">Test<select id="rack-test-choice">'+''.join(options)+'</select></label>'+''.join(sections)+'</div></dialog><!-- end physical rack tests -->')

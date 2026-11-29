@@ -1,0 +1,15 @@
+{
+  "control": "stock-route-sparse-bk",
+  "candidate": "pillar-center-stance-bn",
+  "profile": "head-rgb",
+  "source": 8,
+  "cases": [
+    {"seed": 2071254244, "role": "previous failure, development"},
+    {"seed": 2554518947, "role": "previous success, regression"},
+    {"seed": 4031608169, "role": "untested when protocol frozen"}
+  ],
+  "fresh_seed_derivation": "Big-endian uint32 from the first four SHA-256 bytes of Reel to Real D08 right hand divider clearance validation 1",
+  "fixture": "Identical stock 13 rack prints, held-part optics and original colliders including current guides. S08 to D08 B-pillar only.",
+  "change": "During insertion compare wrist-propagated, head-observed part center and right middle finger FK with the surveyed 225mm slot. Pause forward progress above 35mm lateral error or below 45mm centerline-to-divider finger clearance. Integrate up to 95mm lateral stance bias, resume below 22mm error and above 53mm clearance, use same wrist seating goal. Request help after a continuous 12s hold to preserve the load. Phase advancement follows the running clearance timer.",
+  "scoring": "Full-order scoring only. Report unaided seated, dropped, human intervention, elapsed time to outcome, successful cycle duration, learning episode counts, inference device, solver trajectory and camera playback. Report whether intervention triggered and perceived centering. Baseline or candidate failures remain in denominator. Scorer contact marks never enter control."
+}

@@ -1,0 +1,137 @@
+{
+  "enter": {
+    "frames": 150,
+    "from_s": 49.40544509887695,
+    "to_s": 52.38665008544922,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 17,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "reach": {
+    "frames": 7,
+    "from_s": 52.40665817260742,
+    "to_s": 52.52670669555664,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 6,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "close": {
+    "frames": 63,
+    "from_s": 52.546714782714844,
+    "to_s": 53.78721618652344,
+    "thumb_on_target": 49,
+    "index_or_middle_on_target": 45,
+    "opposed_on_target": 45,
+    "most_frequent_rack_contacts": []
+  },
+  "lift": {
+    "frames": 50,
+    "from_s": 53.80722427368164,
+    "to_s": 54.787620544433594,
+    "thumb_on_target": 50,
+    "index_or_middle_on_target": 50,
+    "opposed_on_target": 50,
+    "most_frequent_rack_contacts": []
+  },
+  "extract": {
+    "frames": 165,
+    "from_s": 54.8076286315918,
+    "to_s": 58.08895492553711,
+    "thumb_on_target": 165,
+    "index_or_middle_on_target": 165,
+    "opposed_on_target": 165,
+    "most_frequent_rack_contacts": []
+  },
+  "inspect_load": {
+    "frames": 2,
+    "from_s": 58.10896301269531,
+    "to_s": 58.128971099853516,
+    "thumb_on_target": 2,
+    "index_or_middle_on_target": 2,
+    "opposed_on_target": 2,
+    "most_frequent_rack_contacts": []
+  },
+  "carry": {
+    "frames": 264,
+    "from_s": 58.14897918701172,
+    "to_s": 63.41110610961914,
+    "thumb_on_target": 264,
+    "index_or_middle_on_target": 264,
+    "opposed_on_target": 264,
+    "most_frequent_rack_contacts": []
+  },
+  "orient_payload": {
+    "frames": 148,
+    "from_s": 63.431114196777344,
+    "to_s": 66.37004089355469,
+    "thumb_on_target": 148,
+    "index_or_middle_on_target": 148,
+    "opposed_on_target": 148,
+    "most_frequent_rack_contacts": []
+  },
+  "preinsert": {
+    "frames": 83,
+    "from_s": 66.39002990722656,
+    "to_s": 68.02912902832031,
+    "thumb_on_target": 83,
+    "index_or_middle_on_target": 83,
+    "opposed_on_target": 83,
+    "most_frequent_rack_contacts": []
+  },
+  "insert": {
+    "frames": 183,
+    "from_s": 68.04911804199219,
+    "to_s": 71.68711853027344,
+    "thumb_on_target": 183,
+    "index_or_middle_on_target": 183,
+    "opposed_on_target": 183,
+    "most_frequent_rack_contacts": []
+  },
+  "lower": {
+    "frames": 51,
+    "from_s": 71.70710754394531,
+    "to_s": 72.70655822753906,
+    "thumb_on_target": 38,
+    "index_or_middle_on_target": 51,
+    "opposed_on_target": 38,
+    "most_frequent_rack_contacts": []
+  },
+  "open": {
+    "frames": 48,
+    "from_s": 72.72654724121094,
+    "to_s": 73.66603088378906,
+    "thumb_on_target": 4,
+    "index_or_middle_on_target": 12,
+    "opposed_on_target": 3,
+    "most_frequent_rack_contacts": []
+  },
+  "withdraw": {
+    "frames": 156,
+    "from_s": 73.68601989746094,
+    "to_s": 76.78431701660156,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "verify_placement": {
+    "frames": 151,
+    "from_s": 76.80430603027344,
+    "to_s": 79.80265808105469,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "placement_unverified_by_camera": {
+    "frames": 1,
+    "from_s": 79.82264709472656,
+    "to_s": 79.82264709472656,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  }
+}

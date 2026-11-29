@@ -1,0 +1,79 @@
+{
+  "run": "stock-hatch-thumb-bn-3420235617-head-rgbd-shipment",
+  "phases": {
+    "enter": {
+      "samples": 150,
+      "min_thumb_gap_mm": 18.5,
+      "median_thumb_gap_mm": 140.2,
+      "max_part_displacement_from_start_of_entry_mm": 8.7,
+      "final_part_displacement_from_start_of_entry_mm": [
+        8.4,
+        -2.3,
+        0.5
+      ]
+    },
+    "reach": {
+      "samples": 7,
+      "min_thumb_gap_mm": 7.2,
+      "median_thumb_gap_mm": 14.4,
+      "max_part_displacement_from_start_of_entry_mm": 9.9,
+      "final_part_displacement_from_start_of_entry_mm": [
+        9.4,
+        -3.2,
+        0.3
+      ]
+    },
+    "close": {
+      "samples": 63,
+      "min_thumb_gap_mm": 1.4,
+      "median_thumb_gap_mm": 2.3,
+      "max_part_displacement_from_start_of_entry_mm": 21.0,
+      "final_part_displacement_from_start_of_entry_mm": [
+        2.3,
+        -6.1,
+        0.8
+      ]
+    },
+    "lift": {
+      "samples": 50,
+      "min_thumb_gap_mm": 0.3,
+      "median_thumb_gap_mm": 1.4,
+      "max_part_displacement_from_start_of_entry_mm": 41.4,
+      "final_part_displacement_from_start_of_entry_mm": [
+        13.8,
+        -23.3,
+        29.8
+      ]
+    },
+    "extract": {
+      "samples": 165,
+      "min_thumb_gap_mm": -1.0,
+      "median_thumb_gap_mm": 0.2,
+      "max_part_displacement_from_start_of_entry_mm": 291.3,
+      "final_part_displacement_from_start_of_entry_mm": [
+        -281.0,
+        -19.9,
+        30.3
+      ]
+    }
+  },
+  "on_acceptance": [
+    {
+      "time_s": 52.546714782714844,
+      "observed_age_s": 0.1601,
+      "part_motion_since_last_observation_mm": 1.2,
+      "part_rotation_since_last_observation_deg": 0.9,
+      "true_thumb_gap_mm": 5.5,
+      "observed_thumb_center_in_part_mm": [
+        -44.7,
+        17.2,
+        8.7
+      ],
+      "true_thumb_center_in_part_mm": [
+        -37.5,
+        15.8,
+        2.1
+      ]
+    }
+  ]
+}
