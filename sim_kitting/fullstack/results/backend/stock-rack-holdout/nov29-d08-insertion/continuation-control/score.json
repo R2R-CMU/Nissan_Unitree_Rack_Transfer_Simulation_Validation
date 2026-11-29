@@ -1,0 +1,4364 @@
+{
+  "arm": "control",
+  "source": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+  "checkpoint_s": 25.698867797851562,
+  "replayed_motor_prefix": 1286,
+  "max_prefix_delta": 0.0,
+  "initial_state_sha256": "979d19110195c5418e1b14069197ce1b9ca3939ba43b384fdf5e2c98fe3e51e7",
+  "source_trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+  "continuation_trajectory_sha256": "cf8d8434e87fc9c76b550e92480c30c246f238c9533c8f5813ae8cfb876d1496",
+  "status": "operator_required",
+  "stop": "placement_unverified_by_camera",
+  "elapsed_since_restore_s": 15.263164520263672,
+  "scores": [
+    {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 40.962,
+      "stop": "placement_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.002367661297388148,
+          -0.0033217316799359943
+        ],
+        "yaw_deg": -6.340447515176255,
+        "xyz_m": [
+          0.35763233870261185,
+          -0.0033217316799359943,
+          0.921
+        ]
+      },
+      "position_error_mm": 1027.25,
+      "angular_error_deg": 178.96,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.1628,
+      "unsupported_descent_m": 0.427
+    }
+  ],
+  "events": [
+    {
+      "t": 25.819,
+      "phase": "insert"
+    },
+    {
+      "t": 32.899,
+      "phase": "lower"
+    },
+    {
+      "t": 33.899,
+      "phase": "open"
+    },
+    {
+      "t": 34.86,
+      "phase": "withdraw"
+    },
+    {
+      "t": 37.961,
+      "phase": "finished"
+    }
+  ],
+  "new_head_frames": 119,
+  "samples": [
+    {
+      "t": 25.719,
+      "phase": "preinsert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.739,
+      "phase": "preinsert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.759,
+      "phase": "preinsert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.779,
+      "phase": "preinsert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.799,
+      "phase": "preinsert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.819,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.839,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.859,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.879,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.899,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.919,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.939,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.959,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.979,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 25.999,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.019,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.039,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.059,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.079,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.099,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.119,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.139,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.159,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.179,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.199,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.219,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.239,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.259,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.279,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.299,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.319,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.339,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.359,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.379,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.399,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.419,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.439,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.459,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.479,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.499,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.519,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.539,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.559,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.579,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.599,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.619,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.639,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.659,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.679,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.699,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.719,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.739,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.759,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.779,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.799,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.819,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.839,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.859,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.879,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.899,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.919,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.939,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.959,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.979,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 26.999,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.019,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.039,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.059,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.079,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.099,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.119,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.139,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.159,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.179,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.199,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.219,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.239,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.259,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.279,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.299,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.319,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.339,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.359,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.379,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.399,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.419,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.439,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.459,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.479,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.499,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.519,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.539,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.559,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.579,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.599,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.619,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.639,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.659,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.679,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.699,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.719,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.739,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.759,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.779,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.799,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.819,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.839,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.859,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.879,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.899,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 27.919,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.939,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.959,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.979,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 27.999,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.019,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.039,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.059,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.079,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.099,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.119,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.139,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.159,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.179,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.199,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.219,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.239,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.259,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.279,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.299,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.319,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.339,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.359,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.379,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.399,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.419,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.439,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.459,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.479,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.499,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.519,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.539,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.559,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.579,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.599,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.619,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.639,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.659,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.679,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.699,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.719,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.739,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.759,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.779,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.799,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.819,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.839,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.859,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 28.879,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.899,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.919,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.939,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.959,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.979,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 28.999,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.019,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.039,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.059,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.079,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.099,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.119,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.139,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.159,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.179,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.199,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.219,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.239,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.259,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.279,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.299,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.319,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.339,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.359,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.379,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.399,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.419,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 29.439,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.459,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 29.479,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.499,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.519,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.539,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.559,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.579,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 29.599,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 29.619,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.639,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.659,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.679,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.699,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.719,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.739,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.759,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.779,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.799,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.819,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.839,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.859,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.879,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.899,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.919,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.939,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.959,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.979,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 29.999,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.019,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.039,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.059,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.079,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.099,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.119,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.139,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.159,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.179,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.199,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.219,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.239,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.259,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.279,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.299,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.319,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.339,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.359,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.379,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.399,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.419,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.439,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.459,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.479,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.499,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.519,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.539,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.559,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.579,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.599,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.619,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.639,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.659,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.679,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.699,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.719,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.739,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.759,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.778,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.798,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.818,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.838,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.858,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.878,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.898,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.918,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 30.938,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.958,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.978,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 30.998,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.018,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.038,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.058,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.078,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.098,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.118,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.138,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.158,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.178,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.198,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.218,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.238,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.258,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 31.278,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 31.298,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 31.318,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.338,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.358,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.378,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.398,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.418,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 31.438,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.458,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.478,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.498,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.518,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.538,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.558,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.578,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.598,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.618,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.638,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.658,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.678,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.698,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.718,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.738,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 31.758,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 31.778,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 31.798,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.818,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.838,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.858,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.878,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.898,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.918,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.938,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.958,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.978,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 31.998,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.018,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.038,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.058,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.078,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.098,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.118,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.138,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.158,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.178,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.198,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 32.218,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 32.239,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.259,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.279,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.299,
+      "phase": "insert",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.319,
+      "phase": "insert",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.339,
+      "phase": "insert",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.359,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 32.379,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.399,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.419,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.439,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.459,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08",
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.479,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.499,
+      "phase": "insert",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 32.519,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.539,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.559,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.579,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.599,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.619,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.639,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.659,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.679,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.699,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.719,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.739,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.759,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.779,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.799,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.819,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.839,
+      "phase": "insert",
+      "divider_contact": []
+    },
+    {
+      "t": 32.859,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.879,
+      "phase": "insert",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.899,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.919,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.939,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 32.959,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.979,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 32.999,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.019,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.039,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.059,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.079,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.099,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.119,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.139,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.159,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.179,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.199,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.219,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.239,
+      "phase": "lower",
+      "divider_contact": [
+        "right_hand_middle_0_link",
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 33.259,
+      "phase": "lower",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 33.279,
+      "phase": "lower",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 33.299,
+      "phase": "lower",
+      "divider_contact": [
+        "right_wrist_yaw_link"
+      ]
+    },
+    {
+      "t": 33.319,
+      "phase": "lower",
+      "divider_contact": [
+        "right_hand_middle_0_link"
+      ]
+    },
+    {
+      "t": 33.339,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.359,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.379,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.399,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.419,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.439,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.459,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.479,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.499,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.519,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.539,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.559,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.579,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.599,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.619,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.639,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.659,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.679,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.699,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.719,
+      "phase": "lower",
+      "divider_contact": [
+        "part_08"
+      ]
+    },
+    {
+      "t": 33.739,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.759,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.779,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.799,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.819,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.839,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.859,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.879,
+      "phase": "lower",
+      "divider_contact": []
+    },
+    {
+      "t": 33.899,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 33.919,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 33.939,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 33.959,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 33.979,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 33.999,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.019,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.039,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.059,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.079,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.099,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.119,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.139,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.159,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.179,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.199,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.219,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.239,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.259,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.279,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.299,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.319,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.339,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.359,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.379,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.399,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.419,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.439,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.459,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.479,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.499,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.519,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.539,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.559,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.579,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.599,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.619,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.639,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.659,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.679,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.7,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.72,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.74,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.76,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.78,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.8,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.82,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.84,
+      "phase": "open",
+      "divider_contact": []
+    },
+    {
+      "t": 34.86,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.88,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.9,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.92,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.94,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.96,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 34.98,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.0,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.02,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.04,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.06,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.08,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.1,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.12,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.14,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.16,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.18,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.2,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.22,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.24,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.26,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.28,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.3,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.32,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.34,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.36,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.38,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.4,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.42,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.44,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.46,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.48,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.5,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.52,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.54,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.56,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.58,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.6,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.62,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.64,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.66,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.68,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.7,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.72,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.74,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.76,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.78,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.8,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.82,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.84,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.86,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.88,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.9,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.92,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.94,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.96,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 35.98,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.0,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.02,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.04,
+      "phase": "withdraw",
+      "divider_contact": [
+        "right_hand_middle_1_link"
+      ]
+    },
+    {
+      "t": 36.06,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.08,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.1,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.12,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.14,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.16,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.18,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.2,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.22,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.24,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.26,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.28,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.3,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.32,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.34,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.36,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.38,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.4,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.42,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.44,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.46,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.48,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.5,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.52,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.54,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.56,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.58,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.6,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.62,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.64,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.66,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.68,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.7,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.72,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.74,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.76,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.78,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.8,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.82,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.84,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.86,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.88,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.9,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.92,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.94,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.96,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 36.98,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.0,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.02,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.04,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.06,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.08,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.1,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.12,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.14,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.16,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.181,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.201,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.221,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.241,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.261,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.281,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.301,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.321,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.341,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.361,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.381,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.401,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.421,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.441,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.461,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.481,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.501,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.521,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.541,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.561,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.581,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.601,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.621,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.641,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.661,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.681,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.701,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.721,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.741,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.761,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.781,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.801,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.821,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.841,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.861,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.881,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.901,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.921,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.941,
+      "phase": "withdraw",
+      "divider_contact": []
+    },
+    {
+      "t": 37.961,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 37.981,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.001,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.021,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.041,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.061,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.081,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.101,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.121,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.141,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.161,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.181,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.201,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.221,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.241,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.261,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.281,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.301,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.321,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.341,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.361,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.381,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.401,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.421,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.441,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.461,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.481,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.501,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.521,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.541,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.561,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.581,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.601,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.621,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.641,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.661,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.681,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.701,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.721,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.741,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.761,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.781,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.801,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.821,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.841,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.861,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.881,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.901,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.921,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.941,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.961,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 38.981,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.001,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.021,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.041,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.061,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.081,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.101,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.121,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.141,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.161,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.181,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.201,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.221,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.241,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.261,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.281,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.301,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.321,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.341,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.361,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.381,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.401,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.421,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.441,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.461,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.481,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.501,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.521,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.541,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.561,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.581,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.601,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.621,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.641,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.662,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.682,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.702,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.722,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.742,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.762,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.782,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.802,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.822,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.842,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.862,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.882,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.902,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.922,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.942,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.962,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 39.982,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.002,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.022,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.042,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.062,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.082,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.102,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.122,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.142,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.162,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.182,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.202,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.222,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.242,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.262,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.282,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.302,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.322,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.342,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.362,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.382,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.402,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.422,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.442,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.462,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.482,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.502,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.522,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.542,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.562,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.582,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.602,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.622,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.642,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.662,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.682,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.702,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.722,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.742,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.762,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.782,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.802,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.822,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.842,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.862,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.882,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.902,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.922,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.942,
+      "phase": "verify_placement",
+      "divider_contact": []
+    },
+    {
+      "t": 40.962,
+      "phase": "placement_unverified_by_camera",
+      "divider_contact": []
+    }
+  ],
+  "scope": "65 s maximum from the 25.70 s state selected on failed source trial. Reset solver warm-start in both arms. New G1 head images under physical feedback. Scored separately from full orders."
+}

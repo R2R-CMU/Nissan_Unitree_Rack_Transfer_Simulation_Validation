@@ -14,10 +14,10 @@ study=Path(__file__).resolve().parent
 archive=study.parent
 runs=Path.home()/".local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard"
 groups=[
- ("depth-all","Head camera with and without depth · All 15 cells","nov29-head-rgb-49/all-cells",("Color + depth","Color only"),"The G1 visited the same 15 source and destination cells from matched starts. It used one head camera, an IMU, encoders and 49 fixed tags in both setups. Each row is a separate order."),
+ ("depth-all","Head camera with and without depth · All 15 cells","nov29-head-rgb-49/all-cells",("Color + depth","Color only"),"We gave the G1 15 separate rack orders. Each order used the same starting pose and requested cells in both camera modes. It used one head camera, an IMU, encoders and 49 fixed tags in both setups. Each row compares one order."),
  ("floor","Removing the four floor tags","nov29-head-rgb-min-tags",("49 fixed tags","45 fixed tags"),"One head camera supplied color only. Both racks used painted part features. Two B-pillar starts were selected after earlier successes. The other cases include a new start, a door and a hatch."),
  ("sparse","Using 13 rack tags","nov29-head-rgb-min-tags/route-subset",("45 fixed tags","13 rack tags"),"The 13 markers were chosen from two earlier B-pillar runs. Neither layout has printed tags on the parts or floor. These D08 results apply to one route."),
- ("surface","Removing the raised markers from the parts","nov29-surface-cues",("Raised + face markers","Face markers only"),"Both setups have 13 rack tags and one head color camera. The second removes three raised colored markers from each workpiece. Four small dots and painted stripes remain on the pickup face."),
+ ("surface","Removing the raised markers from the parts","nov29-surface-cues",("Raised + face markers","Face markers only"),"Both setups have 13 rack tags and one head color camera. The second removes three raised colored markers from each workpiece. Four small dots remain on the pickup face, along with the original side paint."),
  ("surface-orders","Full orders without raised part markers","nov29-surface-cues/shipments",("Raised + face markers","Face markers only"),"Each shipment starts with 15 parts in the source rack. The robot keeps its position and inventory between transfers. An operator request ends the order."),
  ("center","Hand clearance at D08","nov29-d08-insertion",("Original approach","Adjust sideways"),"The G1 estimates the gap between its right hand and the divider. When the gap gets small, it pauses the push and shifts sideways. The rack and all 13 tags are the same."),
  ("level","Entering the hatch slot","nov29-hatch-entry",("Original reach","Level hand"),"Each 15-part shipment starts with the B-pillar, then the hatch. The new approach levels the wrist and partly folds the fingers to fit through the slot. Both runs use a head RGB-D camera and 94 tags."),
@@ -140,7 +140,7 @@ def make_html(data):
         p95=[a["hardware"]["policy_update_ms"]["p95"] for a in arms]
         hw=f'No training episodes. Policy and vision ran on the i9-14900K. The RTX 5090 ran physics and rendered the cameras. Across these runs the 95th-percentile policy update took {min(p95):.1f}–{max(p95):.1f} ms.'
         ready=len(g["rows"]);planned=g.get("planned_starts",ready)
-        coverage=f' Both recordings are verified for {ready} of {planned} starts. The results below cover those {ready}.' if ready<planned else ''
+        coverage=f' Both setups have eight verified camera views for {ready} of {planned} starts. The table covers those {ready}.' if ready<planned else ''
         sections.append(f'<section data-rack-test="{g["id"]}"'+(' hidden' if sections else '')+'>'+
             '<p>'+escape(g["description"]+coverage)+'</p><table aria-label="Outcomes per attempted part"><thead><tr><th scope="col">Setup</th><th scope="col">Placed unaided</th><th scope="col">Dropped</th><th scope="col">Needed help</th></tr></thead><tbody>'+
             ''.join(stats)+'</tbody></table><h3>Recordings</h3><p>Select a result to watch. Times run from start to stop. Switch cameras during playback.</p>'+

@@ -1,0 +1,110 @@
+{
+  "summary": {
+    "original": {
+      "checkpoint_sha256": "83e05c5003ab87503f170827113bd15d25d4b74934f6537f1be6dc7419fb706b",
+      "checkpoint_s": 71.68711853027344,
+      "ticks_replayed_before_checkpoint": 3585,
+      "part_on_floor": true,
+      "first_drop_s": 74.226,
+      "commanded_open": true,
+      "verified_placement": false,
+      "outcome": "verify_placement",
+      "ended_physically_seated": false,
+      "final_stable_s": 0.0,
+      "final_error_mm": 961.3,
+      "final_angle_deg": 54.79,
+      "final_m_s": 0.0,
+      "final_rad_s": 0.0,
+      "final_support_geoms": [
+        "floor"
+      ],
+      "fresh_replay": {
+        "branch": "original",
+        "passed": true,
+        "prefix_ticks": 3585,
+        "fresh_ticks": 400,
+        "max_motor_difference": 0.0,
+        "fresh_exposures": 57,
+        "exact_status": true,
+        "terminal": "verify_placement",
+        "new_bus_sha256": "8c3cb592a235e0aa519b37906115b9521175f811e52cd09dceb505616d401dbc"
+      },
+      "at_first_gate_check": {
+        "t": 72.727,
+        "phase": "open",
+        "closure": 1.0,
+        "z_m": 0.9938,
+        "to_seat_mm": 108.5,
+        "orientation_error_deg": 11.85,
+        "hand": [
+          "middle",
+          "thumb"
+        ],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "",
+          "pad_middle",
+          "pad_thumb",
+          "target_cell09_dunnage1"
+        ]
+      }
+    },
+    "support_check": {
+      "checkpoint_sha256": "83e05c5003ab87503f170827113bd15d25d4b74934f6537f1be6dc7419fb706b",
+      "checkpoint_s": 71.68711853027344,
+      "ticks_replayed_before_checkpoint": 3585,
+      "part_on_floor": false,
+      "first_drop_s": null,
+      "commanded_open": false,
+      "verified_placement": false,
+      "outcome": "receiver_support_unconfirmed",
+      "ended_physically_seated": true,
+      "final_stable_s": 0.44,
+      "final_error_mm": 2.3,
+      "final_angle_deg": 4.05,
+      "final_m_s": 0.0,
+      "final_rad_s": 0.0,
+      "final_support_geoms": [
+        "target_cell09_dunnage0",
+        "target_cell09_shelf"
+      ],
+      "fresh_replay": {
+        "branch": "support_check",
+        "passed": true,
+        "prefix_ticks": 3585,
+        "fresh_ticks": 142,
+        "max_motor_difference": 0.0,
+        "fresh_exposures": 20,
+        "exact_status": true,
+        "terminal": "receiver_support_unconfirmed",
+        "new_bus_sha256": "6e7735c34a0849951a57a74aa3351cb217870145aec135676213c6437857a302"
+      },
+      "at_first_gate_check": {
+        "t": 72.727,
+        "phase": "lower",
+        "closure": 1.0,
+        "z_m": 0.9933,
+        "to_seat_mm": 107.8,
+        "orientation_error_deg": 11.72,
+        "hand": [
+          "middle",
+          "thumb"
+        ],
+        "support": true,
+        "floor": false,
+        "contact": [
+          "",
+          "pad_middle",
+          "pad_thumb",
+          "target_cell09_dunnage1"
+        ]
+      }
+    }
+  },
+  "guard_head_exposures": 20,
+  "guard_pose_fixes": 6,
+  "guard_close_pose_fixes": 0,
+  "first_guard_s": 72.72654724121094,
+  "first_fresh_motor_difference_s": 71.70710754394531
+}

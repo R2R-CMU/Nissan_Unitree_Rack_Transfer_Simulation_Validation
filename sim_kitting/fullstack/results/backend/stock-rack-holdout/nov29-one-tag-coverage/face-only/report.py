@@ -85,8 +85,9 @@ def main():
        "| Rack signs | Workpiece target | Seated | Unaided | Dropped | Needed help | Unaided cycle times |",
        "|---:|---|---:|---:|---:|---:|---|"]
     for r in summaries:
+        feature_label = "Face dots and three raised markers" if r["part_features"]=="raised" else "Face dots only"
         times=", ".join("%.2f s"%s for s in r["successful_cycles_s"]) or "—"
-        text.append(f"| {r['tags']} | {r['part_features'].capitalize()} | {r['placed']}/2 | {r['unaided']}/2 | {r['drops']}/2 | {r['help']}/2 | {times} |")
+        text.append(f"| {r['tags']} | {feature_label} | {r['placed']}/2 | {r['unaided']}/2 | {r['drops']}/2 | {r['help']}/2 | {times} |")
     text += ["","The third start compared the two face-only layouts. Its raised eight-sign condition was never run. Every outcome below includes the time from startup to the recorded stop; only unaided completions have a successful cycle time.",
              "", "## Each face-only transfer","",
              "| Starting seed | Rack signs | Seated | Unaided | Drop | Help | Time to outcome | Controller result, with all camera views |",
@@ -94,6 +95,11 @@ def main():
     for r in all_cases:
         if r["part_features"]=="face only":
             text.append(f"| {r['seed']} | {r['rack_tags']} | {r['placed']} | {r['unaided']} | {r['drops']} | {r['help']} | {r['elapsed_s']:.2f} s | [{r['outcome'].replace('_',' ')}]({r['link']}) |")
+    optical = read(study / "terminal-optics.json")
+    for r in faces[8]:
+        receipt = optical[r["run"]]
+        if r["outcome"] == "head_localization_lost":
+            text += ["", f"On seed {r['seed']}, the eight-sign robot stopped after losing its rack position. In the final three seconds, an independent reader detected a rack sign in {receipt['with_sign']} of {receipt['total']} original head images. [Final images and controller timing](terminal-optics.json)"]
     text += ["","Eight signs reduce the fixture hardware on this one route. These three starts do not establish the minimum markings for other cells or part families. The four face dots are applied features; the experiment did not test bare metal.",
              "", "All ten orders in the comparison have exact motor-command replays and eight verified full-duration recordings. The RTX 5090 ran MuJoCo Warp. The i9-14900K ran the policy. New training episodes were zero for every order.",
              "", "[Predeclared cases](protocol.json) · [Per-order results, measurements and film receipts](results.json)"]

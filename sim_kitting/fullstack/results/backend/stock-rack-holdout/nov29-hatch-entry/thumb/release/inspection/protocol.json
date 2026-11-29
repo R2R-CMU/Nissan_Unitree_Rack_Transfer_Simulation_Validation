@@ -1,0 +1,7 @@
+{
+  "state": "Restore both branches at the last guarded sample before the operator request in the 3420235617 D09 continuation. Replay the same original shipment prefix and guard-branch sensor history.",
+  "comparison": ["Keep the arm closed at the last pose and inspect", "Keep the fingers closed, withdraw the arm 105 mm in rack depth over 0.85 s. Then aim with the actuated waist toward yaw -0.35 rad and pitch +0.16 rad; use +0.30 rad after 3.5 s if still unconfirmed."],
+  "basis": "In the actual late frames the part sits at the far right side of the head image. A geometric rendering screen from the recorded snapshot found that the same G1 head camera can obtain direct requested-serial and rack depth fits at both aimed waist poses. This screen cannot validate dynamics.",
+  "success": "Use exactly the established depth-survey, serial fit, center error <45 mm, angle error <=20 degrees, encoded gripper clearance >130 mm, and three consecutive accepted head exposures moving less than 6 mm per interval. Scorer separately checks the free part rests at D09, physical withdrawal does not move it away and the hand is clear. No second work order is executed from a restored branch.",
+  "horizon_s": 7
+}

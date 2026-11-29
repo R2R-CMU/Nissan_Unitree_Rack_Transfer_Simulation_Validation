@@ -87,7 +87,15 @@ if all(x.exists() for x in checkpoint_scores):
     text.extend(['','## Restarting from the same held-part pose','',
                  f"Both controllers replayed {out[0]['replayed_motor_prefix']} archived motor and sensor ticks to the same pre-insertion pose at {out[0]['checkpoint_s']:.2f} s. Each then used new head-camera images, with MuJoCo’s solver warm-start cleared. These diagnostic continuations are excluded from the full-order totals.",''])
     for f,r in zip(checkpoint_scores,out):
-        text.append(f"- {r['arm'].capitalize()}: {r['stop']} at {r['elapsed_since_restore_s']:.2f} s after restart; {int(r['scores'][0]['accepted'])} seated. [Physical score and contact trace]({f.relative_to(p)})")
+        vfile=f.parent/'verification.json'
+        verify=read(vfile) if vfile.is_file() else None
+        score=r['scores'][0]
+        detail=''
+        if verify:
+            surfaces=verify['final_contact_geoms']
+            support='fell to the floor' if surfaces==['floor'] else 'came to rest across the D07 and D08 shelves' if surfaces==['target_cell07_shelf','target_cell08_shelf'] else 'came to rest against '+', '.join(surfaces)
+            detail=f" The part {support}, {score['position_error_mm']:.2f} mm from its intended position."
+        text.append(f"- {r['arm'].capitalize()} requested help {r['elapsed_since_restore_s']:.2f} s after restart. The independent evaluator credited {int(score['accepted'])} placements.{detail} [Physical score and contact trace]({f.relative_to(p)})")
 (p/'README.md').write_text('\n'.join(text)+'\n')
 (p/'results.json').write_text(json.dumps(output,indent=2)+'\n')
 print(len(output['pairs']),output['verified_cameras'],output['complete'])

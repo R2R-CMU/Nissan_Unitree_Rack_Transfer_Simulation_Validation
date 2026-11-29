@@ -1,0 +1,6 @@
+{
+  "checkpoint": "Same previously sealed 74.506-second state and 3,726 sensor updates as both uncorrected inspection arms.",
+  "change": "Feed this dedicated inspector the actual head camera packet at the controller boundary. Its timestamp must match the current motor sample. The existing wrapper continues processing inputs for all other modes. Use the exact same serial and depth tolerances, camera motion and stop policy.",
+  "controls": ["stationary", "look_and_withdraw"],
+  "positive_checks": "Require registered rack and the requested physical serial, pose within 45 mm and 20 degrees of D09, hand clearance greater than 130 mm and three consecutive poses with motion less than 6 mm. Score the physical result separately."
+}

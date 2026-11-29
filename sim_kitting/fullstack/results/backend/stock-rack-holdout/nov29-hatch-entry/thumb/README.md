@@ -34,4 +34,4 @@ The G1 uses its head camera to find the hatch and joint encoders to locate its f
 
 All 13,005 commands for these four shipments replayed exactly from the recorded robot sensors. The 32 full-length camera streams decoded at their terminal frames. The real-time controller ran on the i9-14900K; the RTX 5090 ran MuJoCo Warp. The study used zero new human-video, teleoperation or simulation training episodes. These two starts had been used during design.
 
-[Frozen changes](waypoint.json) · [Study design](protocol.json) · [Per-order results and cameras](results.json)
+[Frozen changes](waypoint.json) · [Study design](protocol.json) · [Per-order results and cameras](results.json) · [What happened at the D09 shelf](release/README.md)
