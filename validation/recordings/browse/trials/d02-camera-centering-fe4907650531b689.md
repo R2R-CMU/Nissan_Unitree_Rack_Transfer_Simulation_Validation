@@ -8,4 +8,4 @@ Choose a camera, download its ZIP and open the listed member.
 
 | Camera | File updated (UTC) | File size | Download | Member inside ZIP |
 |---|---|---:|---|---|
-| edited | 2026-11-29 01:10:37 | 680,902 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0001.zip) | <code>9a7884065639b0e3/D02-head-reinspection.mp4</code> |
+| Edited recording | 2026-11-29 01:10:37 | 680,902 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0001.zip) | <code>9a7884065639b0e3/D02-head-reinspection.mp4</code> |

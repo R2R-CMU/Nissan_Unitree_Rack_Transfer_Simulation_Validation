@@ -8,4 +8,4 @@ Choose a camera, download its ZIP and open the listed member.
 
 | Camera | File updated (UTC) | File size | Download | Member inside ZIP |
 |---|---|---:|---|---|
-| edited | 2026-11-28 05:31:27 | 1,788,396 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0127.zip) | <code>0ad846d5f14ae44c/walking-carry.mp4</code> |
+| Edited recording | 2026-11-28 05:31:27 | 1,788,396 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0127.zip) | <code>0ad846d5f14ae44c/walking-carry.mp4</code> |

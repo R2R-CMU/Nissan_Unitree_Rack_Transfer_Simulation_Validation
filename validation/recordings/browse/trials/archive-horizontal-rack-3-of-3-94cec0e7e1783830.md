@@ -8,4 +8,4 @@ Choose a camera, download its ZIP and open the listed member.
 
 | Camera | File updated (UTC) | File size | Download | Member inside ZIP |
 |---|---|---:|---|---|
-| edited | 2026-11-28 06:37:15 | 5,477,720 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0125.zip) | <code>1454258aa6ca39b9/archive-horizontal-rack-3-of-3.mp4</code> |
+| Edited recording | 2026-11-28 06:37:15 | 5,477,720 B | [Download ZIP](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/releases/download/recordings-20261129t012547z/recordings-0125.zip) | <code>1454258aa6ca39b9/archive-horizontal-rack-3-of-3.mp4</code> |
