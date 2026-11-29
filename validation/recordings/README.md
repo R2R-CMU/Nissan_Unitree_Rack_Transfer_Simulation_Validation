@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**792 trials · 6,954 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**800 trials · 7,151 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-29 04:49:16 | [stock-route-sparse-bk-2528961609-head-rgb-s04](browse/trials/stock-route-sparse-bk-2528961609-head-rgb-s04-8ffab0c33369a316.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:49:10 | [stock-face-nine-br-2554518947-head-rgb-s08](browse/trials/stock-face-nine-br-2554518947-head-rgb-s08-823947e43f5c8955.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:49:01 | [stock-rackwide13-br-1455550702-head-rgb-s12](browse/trials/stock-rackwide13-br-1455550702-head-rgb-s12-d8b07785d025e072.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:48:46 | [stock-rackwide13-br-3964273196-head-rgb-s14](browse/trials/stock-rackwide13-br-3964273196-head-rgb-s14-767194069c19af66.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:48:38 | [stock-route-sparse-bk-2826597556-head-rgb-s10](browse/trials/stock-route-sparse-bk-2826597556-head-rgb-s10-d4e944491855942a.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:48:17 | [stock-hatch-preload-bq-2427138255-head-rgbd-s09](browse/trials/stock-hatch-preload-bq-2427138255-head-rgbd-s09-a87c6e04de756c75.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:47:38 | [stock-rackwide13-br-2826597556-head-rgb-s10](browse/trials/stock-rackwide13-br-2826597556-head-rgb-s10-c6efe906aad0aa0a.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:47:18 | [stock-hatch-preload-bq-1455550702-head-rgbd-s12](browse/trials/stock-hatch-preload-bq-1455550702-head-rgbd-s12-534e227158457446.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:47:10 | [stock-route-sparse-bk-745151753-head-rgb-s05](browse/trials/stock-route-sparse-bk-745151753-head-rgb-s05-42851b59f0597a30.md) | 5090 | 1 | 1 |
-| 2026-11-29 04:46:56 | [stock-face-swap-bq-2071254244-head-rgb-s08](browse/trials/stock-face-swap-bq-2071254244-head-rgb-s08-82919cd5fca693cf.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:46:45 | [stock-hatch-preload-bq-4195496235-head-rgbd-s03](browse/trials/stock-hatch-preload-bq-4195496235-head-rgbd-s03-3dcf7ae4aa80c5e7.md) | 5090 | 8 | 8 |
-| 2026-11-29 04:46:31 | [stock-rackwide13-br-351510092-head-rgb-s01](browse/trials/stock-rackwide13-br-351510092-head-rgb-s01-28f5e6c779083db1.md) | 5090 | 1 | 1 |
+| 2026-11-29 05:01:03 | [stock-face-nine-br-1337048517-head-rgb-s08](browse/trials/stock-face-nine-br-1337048517-head-rgb-s08-bdda86c7d54304a7.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:42 | [stock-surface-cues-bn-3964273196-head-rgb-s14](browse/trials/stock-surface-cues-bn-3964273196-head-rgb-s14-d52d96296a03fdaf.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:39 | [stock-surface-cues-bn-2692072022-head-rgb-s11](browse/trials/stock-surface-cues-bn-2692072022-head-rgb-s11-5eeed1ef1b6da1f0.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:24 | [stock-route-sparse-bk-3964273196-head-rgb-s14](browse/trials/stock-route-sparse-bk-3964273196-head-rgb-s14-7ecb4edd336befa9.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:08 | [stock-route-sparse-bk-2692072022-head-rgb-s11](browse/trials/stock-route-sparse-bk-2692072022-head-rgb-s11-ca6bf1239f894704.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:06 | [stock-route-sparse-bk-2081721030-head-rgb-s08](browse/trials/stock-route-sparse-bk-2081721030-head-rgb-s08-22d3d1d3c5b4307f.md) | 5090 | 8 | 8 |
+| 2026-11-29 05:00:03 | [stock-surface-cues-bn-2081721030-head-rgb-s08](browse/trials/stock-surface-cues-bn-2081721030-head-rgb-s08-dd5f774db6a41c77.md) | 5090 | 8 | 8 |
+| 2026-11-29 04:59:24 | [stock-face-nine-br-2071254244-head-rgb-s08](browse/trials/stock-face-nine-br-2071254244-head-rgb-s08-2167056ff6988684.md) | 5090 | 8 | 8 |
+| 2026-11-29 04:59:03 | [stock-surface-cues-bn-745151753-head-rgb-s05](browse/trials/stock-surface-cues-bn-745151753-head-rgb-s05-a3e7e10b223ea450.md) | 5090 | 8 | 8 |
+| 2026-11-29 04:58:53 | [stock-route-sparse-bk-745151753-head-rgb-s05](browse/trials/stock-route-sparse-bk-745151753-head-rgb-s05-42851b59f0597a30.md) | 5090 | 8 | 8 |
+| 2026-11-29 04:58:30 | [stock-route-sparse-bk-2826597556-head-rgb-s10](browse/trials/stock-route-sparse-bk-2826597556-head-rgb-s10-d4e944491855942a.md) | 5090 | 8 | 8 |
+| 2026-11-29 04:58:12 | [stock-surface-cues-bn-3039155846-head-rgb-s02](browse/trials/stock-surface-cues-bn-3039155846-head-rgb-s02-4c471fb3caeb180d.md) | 5090 | 8 | 8 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 792 | 6,954 |
+| [2026-11](browse/months/2026-11.md) | 800 | 7,151 |
