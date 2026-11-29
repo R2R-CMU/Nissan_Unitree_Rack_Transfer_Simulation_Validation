@@ -1,0 +1,25 @@
+{
+  "experiment": "right-hand pose for a second look at the top-row B-pillar",
+  "robot": "Unitree G1, stock AQ2 rack and fixture, original full-source pickups",
+  "seeds": [
+    2946971498,
+    170171903
+  ],
+  "evaluation": "matched destination-phase restart, both source recordings previously collected",
+  "control": "AQ2 saved arm joint pose on reinspection",
+  "candidate": "choose a recently readable marker with margin to the image boundary, store its camera-relative hand pose, then use arm IK to shift the marker toward 64% across the image and 54% down during reinspection",
+  "runtime_inputs": [
+    "G1 head RGB-D",
+    "joint positions and velocities",
+    "IMU"
+  ],
+  "outcomes": [
+    "distinct printed-serial detections after reinspection",
+    "first redetection delay",
+    "minimum distance from all four printed corners to the image border",
+    "full phase outcome"
+  ],
+  "independent_scoring": "part displacement and angle to nominal from physics after each control step",
+  "caveat": "Exact recorded upstream actions and restored qpos, qvel and ctrl. Solver warm start and internal contact cache are not restored. Counts are paired phase tests, not additional complete transfers.",
+  "follow_up": "After observing one edge-only decode on the first candidate, repeat from both same checkpoints but require two successive serial decodes while finger encoders indicate a grip, within x=25–80% of frame width, all four corners at least 22 px from any edge and marker area at least 350 px²."
+}

@@ -1,0 +1,710 @@
+{
+  "source": "stock-bpillar-aq2-170171903-head-rgbd-s02",
+  "seed": 170171903,
+  "condition": "centered_two_views",
+  "samples_replayed": 1260,
+  "max_action_delta": 0.0,
+  "initial_state_sha256": "25355e051ad7ddcc434ac7cf108940415ec44c93d5d16b313510ec1e2eafe46c",
+  "start_s": 25.178905487060547,
+  "reference": {
+    "t": 20.719228744506836,
+    "marker": {
+      "x": 523.7860717773438,
+      "y": 262.6058349609375,
+      "margin": 73.43585205078125,
+      "area_px2": 353.93511962890625
+    }
+  },
+  "end_s": 31.73843002319336,
+  "terminal": "stock_pillar_entry_pose_unconfirmed",
+  "attempt_log": [
+    {
+      "index": 0,
+      "source": 1,
+      "target": 1,
+      "phase": "preinsert",
+      "reason": "stock_pillar_entry_pose_unconfirmed",
+      "t": 31.73843002319336,
+      "duration_s": 31.73843002319336,
+      "measured_success": false
+    }
+  ],
+  "events": [
+    {
+      "t": 25.199,
+      "event": "measured_placement_orientation",
+      "error_deg": 5.84,
+      "measurement": "encoder propagation from last image",
+      "last_image_s": 22.239
+    },
+    {
+      "t": 25.199,
+      "phase": "preinsert"
+    },
+    {
+      "t": 25.219,
+      "event": "stock_pillar_reinspect_outside"
+    },
+    {
+      "t": 26.019,
+      "event": "stock_pillar_reobserved_outside"
+    }
+  ],
+  "centering_control_observations": 4,
+  "onboard_observations": [
+    {
+      "t": 25.319,
+      "pinch": true,
+      "serial": null
+    },
+    {
+      "t": 25.459,
+      "pinch": true,
+      "serial": null
+    },
+    {
+      "t": 25.599,
+      "pinch": true,
+      "serial": {
+        "x": 576.7797241210938,
+        "y": 168.88067626953125,
+        "margin": 42.67327880859375,
+        "area_px2": 934.1673480477184
+      }
+    },
+    {
+      "t": 25.739,
+      "pinch": true,
+      "serial": {
+        "x": 534.2041015625,
+        "y": 164.30584716796875,
+        "margin": 85.62335205078125,
+        "area_px2": 880.4763301508501
+      }
+    },
+    {
+      "t": 25.879,
+      "pinch": true,
+      "serial": {
+        "x": 500.7550964355469,
+        "y": 157.03164672851562,
+        "margin": 119.9755859375,
+        "area_px2": 809.759744011797
+      }
+    },
+    {
+      "t": 26.019,
+      "pinch": true,
+      "serial": {
+        "x": 472.5172119140625,
+        "y": 155.64852905273438,
+        "margin": 141.93360900878906,
+        "area_px2": 744.8230380606838
+      }
+    },
+    {
+      "t": 26.159,
+      "pinch": true,
+      "serial": null
+    },
+    {
+      "t": 26.299,
+      "pinch": true,
+      "serial": null
+    },
+    {
+      "t": 26.439,
+      "pinch": true,
+      "serial": null
+    },
+    {
+      "t": 26.579,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 26.719,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 26.859,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 26.999,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.139,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.279,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.419,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.559,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.699,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.839,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 27.979,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.119,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.259,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.399,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.539,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.679,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.819,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 28.959,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.099,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.239,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.379,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.519,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.659,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.799,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 29.939,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.079,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.219,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.359,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.499,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.639,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.778,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 30.918,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 31.058,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 31.198,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 31.338,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 31.478,
+      "pinch": false,
+      "serial": null
+    },
+    {
+      "t": 31.618,
+      "pinch": false,
+      "serial": null
+    }
+  ],
+  "independent_physical_scores": [
+    {
+      "t": 25.199,
+      "phase": "preinsert",
+      "score_distance_mm": 396.5,
+      "score_angle_deg": 4.7
+    },
+    {
+      "t": 25.299,
+      "phase": "preinsert",
+      "score_distance_mm": 388.7,
+      "score_angle_deg": 16.2
+    },
+    {
+      "t": 25.399,
+      "phase": "preinsert",
+      "score_distance_mm": 365.2,
+      "score_angle_deg": 34.1
+    },
+    {
+      "t": 25.499,
+      "phase": "preinsert",
+      "score_distance_mm": 363.4,
+      "score_angle_deg": 43.7
+    },
+    {
+      "t": 25.599,
+      "phase": "preinsert",
+      "score_distance_mm": 368.6,
+      "score_angle_deg": 52.2
+    },
+    {
+      "t": 25.699,
+      "phase": "preinsert",
+      "score_distance_mm": 375.4,
+      "score_angle_deg": 60.3
+    },
+    {
+      "t": 25.799,
+      "phase": "preinsert",
+      "score_distance_mm": 383.9,
+      "score_angle_deg": 71.4
+    },
+    {
+      "t": 25.899,
+      "phase": "preinsert",
+      "score_distance_mm": 393.9,
+      "score_angle_deg": 84.2
+    },
+    {
+      "t": 25.999,
+      "phase": "preinsert",
+      "score_distance_mm": 400.8,
+      "score_angle_deg": 96.1
+    },
+    {
+      "t": 26.099,
+      "phase": "preinsert",
+      "score_distance_mm": 387.2,
+      "score_angle_deg": 95.5
+    },
+    {
+      "t": 26.199,
+      "phase": "preinsert",
+      "score_distance_mm": 259.8,
+      "score_angle_deg": 80.1
+    },
+    {
+      "t": 26.299,
+      "phase": "preinsert",
+      "score_distance_mm": 349.0,
+      "score_angle_deg": 81.8
+    },
+    {
+      "t": 26.399,
+      "phase": "preinsert",
+      "score_distance_mm": 480.4,
+      "score_angle_deg": 84.4
+    },
+    {
+      "t": 26.499,
+      "phase": "preinsert",
+      "score_distance_mm": 1076.4,
+      "score_angle_deg": 65.0
+    },
+    {
+      "t": 26.599,
+      "phase": "preinsert",
+      "score_distance_mm": 1727.6,
+      "score_angle_deg": 131.6
+    },
+    {
+      "t": 26.699,
+      "phase": "preinsert",
+      "score_distance_mm": 2416.7,
+      "score_angle_deg": 84.2
+    },
+    {
+      "t": 26.799,
+      "phase": "preinsert",
+      "score_distance_mm": 3177.4,
+      "score_angle_deg": 73.2
+    },
+    {
+      "t": 26.899,
+      "phase": "preinsert",
+      "score_distance_mm": 3949.7,
+      "score_angle_deg": 151.0
+    },
+    {
+      "t": 26.999,
+      "phase": "preinsert",
+      "score_distance_mm": 4732.0,
+      "score_angle_deg": 167.9
+    },
+    {
+      "t": 27.099,
+      "phase": "preinsert",
+      "score_distance_mm": 5119.2,
+      "score_angle_deg": 96.0
+    },
+    {
+      "t": 27.199,
+      "phase": "preinsert",
+      "score_distance_mm": 5192.3,
+      "score_angle_deg": 116.2
+    },
+    {
+      "t": 27.299,
+      "phase": "preinsert",
+      "score_distance_mm": 5262.4,
+      "score_angle_deg": 132.6
+    },
+    {
+      "t": 27.399,
+      "phase": "preinsert",
+      "score_distance_mm": 5298.5,
+      "score_angle_deg": 124.5
+    },
+    {
+      "t": 27.499,
+      "phase": "preinsert",
+      "score_distance_mm": 5346.6,
+      "score_angle_deg": 119.9
+    },
+    {
+      "t": 27.599,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.2,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 27.699,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 27.799,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 27.899,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 27.999,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.099,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.199,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.299,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.399,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.499,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.599,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.699,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.799,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.899,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 28.999,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.099,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.199,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.299,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.399,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.499,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.599,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.699,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.799,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.899,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 29.999,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.099,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.199,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.299,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.399,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.499,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.599,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.699,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.798,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.898,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 30.998,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.098,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.198,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.298,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.398,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.498,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.598,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.698,
+      "phase": "preinsert",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    },
+    {
+      "t": 31.738,
+      "phase": "stock_pillar_entry_pose_unconfirmed",
+      "score_distance_mm": 5373.3,
+      "score_angle_deg": 118.7
+    }
+  ]
+}
