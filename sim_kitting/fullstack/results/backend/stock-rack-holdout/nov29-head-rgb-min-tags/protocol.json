@@ -1,0 +1,52 @@
+{
+  "control": "stock-noparttag-bb",
+  "candidate": "stock-nofloor45-bj",
+  "profile": "head-rgb",
+  "floor_ids": [
+    118,
+    119,
+    120,
+    121
+  ],
+  "minimum": {
+    "camera": "one G1 head RGB",
+    "other_inputs": [
+      "joint encoders",
+      "IMU"
+    ],
+    "part_tags": 0,
+    "painted_workpiece_features": "retained, assumed to have known spacing",
+    "baseline_fixed_tags": 49,
+    "candidate_fixed_tags": 45
+  },
+  "change": "Remove all four printed floor tags from the driver-generated physical scene and surveyed landmark table. All original rack/wall marks, robot and nonvisual collision geometry, parameters and task code stay identical. No added substitute landmark.",
+  "cases": [
+    {
+      "source": 8,
+      "seed": 4219627971,
+      "selection": "previous successful"
+    },
+    {
+      "source": 8,
+      "seed": 589420883,
+      "selection": "previous successful"
+    },
+    {
+      "source": 1,
+      "seed": 351510092,
+      "selection": "cross-family stress"
+    },
+    {
+      "source": 3,
+      "seed": 4195496235,
+      "selection": "cross-family stress"
+    },
+    {
+      "source": 8,
+      "seed": 2554518947,
+      "selection": "fresh"
+    }
+  ],
+  "fresh_seed_derivation": "First 4 bytes of SHA256 UTF-8, big-endian: Reel to Real head RGB without floor markers, D08 holdout 1",
+  "scoring": "Predeclared matched seeded starts. S08/D08 first two are success-selected. Stress starts and the untouched seed reported separately. Physical seat without help is primary. Score drop and interventions on every attempt, cycle time only on accepted outputs. Report policy times and total simulated time on failures."
+}

@@ -1,0 +1,10 @@
+{
+  "question": "When physics is configured for repeatability, does removing all four floor tags change the same D08 transfer?",
+  "seed": 2554518947,
+  "source": 8,
+  "profile": "head-rgb",
+  "selection": "Previously drawn D08 start; outcomes in the ordinary nondeterministic 49/45-tag physics are known. A controlled repeatability check, not an independent reliability sample.",
+  "runs": [["stock-noparttag-bb","stock-fixed49-deterministic-bl"],["stock-nofloor45-bj","stock-fixed45-deterministic-bl"],["stock-nofloor45-bj","stock-fixed45-repeat-bl"]],
+  "geometry": "Identical full-capacity original proxy workcell per source cohort. Geometry and robot/part starting poses match across runs; painted part features remain. Sensor driver runs head color only, joint encoders and IMU. Check every control tick for solver overflows. Identical 45-tag program runs twice under distinct cohort IDs; report exact array and sensor equality.",
+  "rule": "Run only when the 250-tick open-loop test independently reproduces every state, velocity and actuator output with determinism enabled. No changes to deployed defaults."
+}

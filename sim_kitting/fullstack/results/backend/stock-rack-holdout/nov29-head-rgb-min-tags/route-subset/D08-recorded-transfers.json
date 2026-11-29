@@ -1,0 +1,102 @@
+[
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "policy-head",
+    "time_s": 8.82009,
+    "source": "sensors/head-00069.png",
+    "original_rgb_sha256": "48022421108bae0377506ae53366bf047405a856b448c40ee8911d1533b38719"
+  },
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "grip",
+    "time_s": 14.2,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "936619ddab0570387d3583fd97c3d9cb6d4366f14689eed905a728520e7c27db",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "wide",
+    "time_s": 20.2,
+    "source": "recordings-final/film-wide.mp4",
+    "source_sha256": "4fb900617cf5ee3bb489e8d68f843bfebf82b1d679ae2c9baf6b0c87040769ab",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2554518947-head-rgb-s08",
+    "trajectory_sha256": "76206bcabdb58e60144625637dfeac7ef5bc9b243cf36b81502b023e14b0c013",
+    "camera": "grip",
+    "time_s": 40.08,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "936619ddab0570387d3583fd97c3d9cb6d4366f14689eed905a728520e7c27db",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+    "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+    "camera": "policy-head",
+    "time_s": 9.140067,
+    "source": "sensors/head-00072.png",
+    "original_rgb_sha256": "77772d6d3cf3c58e3b2c70203ed3f95b39868d0185b45224744a96793a9e2045"
+  },
+  {
+    "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+    "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+    "camera": "grip",
+    "time_s": 14.8,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "ebdcca182d0dc6531fd99840b9ca39eba6dd807a686544a05eee2e45d9aafe09",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+    "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+    "camera": "wide",
+    "time_s": 18.72,
+    "source": "recordings-final/film-wide.mp4",
+    "source_sha256": "b2500bd807d6c7a20b030c3a593e1dd03a74e985f5de9b5435f8449e362becbc",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  },
+  {
+    "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+    "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+    "camera": "grip",
+    "time_s": 83.92,
+    "source": "recordings-final/film-grip.mp4",
+    "source_sha256": "ebdcca182d0dc6531fd99840b9ca39eba6dd807a686544a05eee2e45d9aafe09",
+    "crop_xyxy": [
+      0,
+      0,
+      768,
+      432
+    ]
+  }
+]

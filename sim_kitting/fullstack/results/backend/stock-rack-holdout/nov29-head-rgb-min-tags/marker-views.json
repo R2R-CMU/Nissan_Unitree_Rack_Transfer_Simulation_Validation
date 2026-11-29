@@ -1,0 +1,47 @@
+{
+  "source_run": "stock-noparttag-bb-4219627971-head-rgb-s08",
+  "source_frame": {
+    "t": 18.699375,
+    "frame": "head-00140.png",
+    "ids": [
+      119,
+      120
+    ],
+    "largest_area_px2": 2404.5
+  },
+  "pixel_sha256": "b9c355488d9dd52aeda7e2f1ec94d09d7b80333f09a2d8bcf9ef9ccbef43cf09",
+  "location": "Outside the controller; diagnostic rendering only. Both layouts use one replayed body state from the 49-marker run.",
+  "qpos_sha256": "6dc24922c73d7f681273759ccced479ca2a68a81672af8e536512e57d7a5c17e",
+  "control": {
+    "rendered_ids": [
+      119,
+      120
+    ],
+    "floor_ids_seen": [
+      119,
+      120
+    ],
+    "sha256": "b9c355488d9dd52aeda7e2f1ec94d09d7b80333f09a2d8bcf9ef9ccbef43cf09"
+  },
+  "candidate": {
+    "rendered_ids": [],
+    "floor_ids_seen": [],
+    "sha256": "9e790c229971f617c5df78327a62cc2f0f2636aa413a4eb4912fb43608104c55"
+  },
+  "pose_world_from_head": [
+    -0.240382361670052,
+    0.8057785152242489,
+    1.2070088151572662,
+    0.9522883718304623,
+    0.15867162917844546,
+    -0.2607108953809684,
+    -0.2799418658841557,
+    0.7943833776152828,
+    -0.5390617785503193,
+    0.12157059102342867,
+    0.5863261579209937,
+    0.8009008852135334
+  ],
+  "mean_pixel_error_render_vs_recording_0_255": 0.0,
+  "sheet_sha256": "1d50399d6d798e66c55794545aa7dd6ff265af62c029ea0fd4fc397706ae265b"
+}

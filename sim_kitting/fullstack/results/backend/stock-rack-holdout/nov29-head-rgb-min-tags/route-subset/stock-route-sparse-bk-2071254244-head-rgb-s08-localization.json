@@ -1,0 +1,202 @@
+{
+  "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+  "trajectory_sha256": "0a081ffb68a3f43819f58b7b018aef0aacd8dcc615caa2225222497ef0779c40",
+  "method": "Matched exact recorded head RGB bytes and timestamps, counted onboard accepted horizontal pose corrections by policy phase at start of tick. Motor replay verified independently including dark-camera interlock.",
+  "phases": {
+    "localize": {
+      "head_frames": 3,
+      "accepted_fixes": 3,
+      "seen_markers": [
+        106,
+        107
+      ]
+    },
+    "walk_to_source": {
+      "head_frames": 27,
+      "accepted_fixes": 27,
+      "seen_markers": [
+        106,
+        107,
+        110,
+        307,
+        312
+      ]
+    },
+    "reach_pre": {
+      "head_frames": 12,
+      "accepted_fixes": 12,
+      "seen_markers": [
+        107,
+        110,
+        307,
+        312
+      ]
+    },
+    "enter": {
+      "head_frames": 24,
+      "accepted_fixes": 24,
+      "seen_markers": [
+        110,
+        302,
+        307,
+        312
+      ]
+    },
+    "reach": {
+      "head_frames": 12,
+      "accepted_fixes": 12,
+      "seen_markers": [
+        302,
+        307,
+        312
+      ]
+    },
+    "close": {
+      "head_frames": 9,
+      "accepted_fixes": 9,
+      "seen_markers": [
+        302,
+        307
+      ]
+    },
+    "lift": {
+      "head_frames": 8,
+      "accepted_fixes": 8,
+      "seen_markers": [
+        302,
+        307
+      ]
+    },
+    "extract": {
+      "head_frames": 23,
+      "accepted_fixes": 23,
+      "seen_markers": [
+        110,
+        302,
+        307,
+        312
+      ]
+    },
+    "inspect_load": {
+      "head_frames": 1,
+      "accepted_fixes": 1,
+      "seen_markers": [
+        110,
+        307,
+        312
+      ]
+    },
+    "carry": {
+      "head_frames": 41,
+      "accepted_fixes": 40,
+      "seen_markers": [
+        110,
+        197,
+        198,
+        199,
+        307,
+        309,
+        312,
+        337,
+        344
+      ]
+    },
+    "orient_payload": {
+      "head_frames": 21,
+      "accepted_fixes": 21,
+      "seen_markers": [
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    },
+    "preinsert": {
+      "head_frames": 12,
+      "accepted_fixes": 12,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    },
+    "insert": {
+      "head_frames": 402,
+      "accepted_fixes": 379,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    },
+    "lower": {
+      "head_frames": 7,
+      "accepted_fixes": 7,
+      "seen_markers": [
+        337,
+        339
+      ]
+    },
+    "open": {
+      "head_frames": 7,
+      "accepted_fixes": 7,
+      "seen_markers": [
+        337,
+        339
+      ]
+    },
+    "withdraw": {
+      "head_frames": 23,
+      "accepted_fixes": 23,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    },
+    "verify_placement": {
+      "head_frames": 21,
+      "accepted_fixes": 21,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        337,
+        339,
+        344
+      ]
+    }
+  },
+  "sensor_replay": {
+    "passed": true,
+    "ticks": 4249,
+    "checked_exposures": 653,
+    "max_command_delta": 0.0,
+    "terminal_phase": "placement_unverified_by_camera",
+    "seconds": 84.95982360839844,
+    "robot_bus_sha256": "e8895da6953e0a9ef827cad1912262c9abb7879da204965fe95e2558938840e9",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  }
+}

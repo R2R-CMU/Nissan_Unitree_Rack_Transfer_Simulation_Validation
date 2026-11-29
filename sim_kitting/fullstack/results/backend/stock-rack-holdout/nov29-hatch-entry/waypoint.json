@@ -1,0 +1,12 @@
+{
+  "replacements": [
+    [
+      "        self.target_hand=np.array(hand)\n        if self.phase=='orient_payload' and phase!='orient_payload':",
+      "        self.target_hand=np.array(hand)\n        hand_frame = self.rot\n        finger_target = self.closure\n        if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5 and phase in ('reach_pre','enter','reach'):\n            # Keep the palm level and partly fold the fingers until the last reach.\n            blend = smooth(min(self.stage_age / 1.0, 1.0)) if phase == 'reach' else 0.0\n            grasp_quat = np.empty(4)\n            mujoco.mju_mat2Quat(grasp_quat, self.rot.reshape(9))\n            if grasp_quat[0] < 0.0:\n                grasp_quat *= -1.0\n            quat = blend * grasp_quat + (1.0-blend) * np.array([1.,0.,0.,0.])\n            mat = np.empty(9)\n            mujoco.mju_quat2Mat(mat, quat / np.linalg.norm(quat))\n            hand_frame = mat.reshape(3,3)\n            finger_target = .35 * (1.0-blend)\n        if self.phase=='orient_payload' and phase!='orient_payload':"
+    ],
+    [
+      "        else:\n            self.targetq[self.arm_a]=self._ik(self._in_native(self.target_hand),rz(-self.map_yaw)@self.rot,self.targetq[self.arm_a])\n        self.targetq[self.fing_a]=self.closure*self.hand_shut",
+      "        else:\n            self.targetq[self.arm_a]=self._ik(self._in_native(self.target_hand),rz(-self.map_yaw)@hand_frame,self.targetq[self.arm_a])\n        self.targetq[self.fing_a]=finger_target*self.hand_shut"
+    ]
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "replacements": [
+    [
+      "    def _contacts(self):",
+      "    def _prepare_hatch_pinch(self, phase):\n        key = (self.order_index, self.retries)\n        if getattr(self, 'hatch_entry_key', None) != key:\n            self.hatch_entry_key = key\n            self.hatch_seen = None\n            self.hatch_offset = np.zeros(3)\n            self.hatch_close_attitude = None\n        frame = self.camera_frames.get('head')\n        if frame is not None and self.initial_object is not None:\n            # Head calibration and robot-only forward kinematics share the odometry frame.\n            eye = self.data.cam('g1_head_rgb')\n            pose = self.vision.locate_part(frame, eye.xpos.copy(), eye.xmat.reshape(3,3).copy(),\n                                          self.part_type, self.initial_object, self.measured_pick_rotation,\n                                          unit=self.orders[self.order_index]['serial'])\n            if pose is not None:\n                self.hatch_seen = frame.timestamp, pose\n        if phase != 'reach' or self.hatch_seen is None:\n            return False\n        stamp, (center, pose) = self.hatch_seen\n        if self.clock-stamp > 1.0:\n            return False\n        tips = np.stack([self.data.geom('pad_'+digit).xpos for digit in ('thumb','index','middle')])\n        pads = (tips-center) @ pose\n        thumb = pads[0]\n        # Use the finger nearest the 38 x 59.4 x 94 mm pickup boss in its own frame.\n        opposing = min(pads[1:], key=lambda p: np.hypot(p[0],p[2]))\n        middle = (thumb+opposing)*.5\n        shift = pose @ (-middle)\n        goal = np.clip(.65*shift, -.045, .045)\n        self.hatch_offset += np.clip(goal-self.hatch_offset, -.002, .002)\n        correct_side = (.016 < thumb[1] < .088 and -.11 < opposing[1] < -.016)\n        pads_overlap = (max(abs(thumb[0]),abs(opposing[0])) < .046\n                        and max(abs(thumb[2]),abs(opposing[2])) < .055)\n        centered = abs(middle[0]) < .025 and abs(middle[1]) < .036 and abs(middle[2]) < .043\n        return bool(correct_side and pads_overlap and centered)\n\n    def _contacts(self):"
+    ],
+    [
+      "        elif phase=='reach_pre':\n            hand=self._move_hand(self.pick+[-.215,0,.048],1.15)",
+      "        elif phase=='reach_pre':\n            if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5:\n                RackJob._prepare_hatch_pinch(self, phase)\n            hand=self._move_hand(self.pick+[-.215,0,.048],1.15)"
+    ],
+    [
+      "        elif phase=='enter':\n            travel=np.clip(self.pose_estimate[0]+.20,0,.215)",
+      "        elif phase=='enter':\n            if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5:\n                RackJob._prepare_hatch_pinch(self, phase)\n            travel=np.clip(self.pose_estimate[0]+.20,0,.215)"
+    ],
+    [
+      "            if self.stage_age>1.65 or self._arm_arrived_early(hand,1.20): self._goto('close')",
+      "            if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5:\n                aligned = RackJob._prepare_hatch_pinch(self, phase)\n                if aligned:\n                    # Hold the sensed arm pose as the fingers close on the two faces.\n                    self.pick = self._in_map(d.site_xpos[self.tool_id]).copy()\n                    self.rot = rz(self.map_yaw) @ d.site_xmat[self.tool_id].reshape(3,3).copy()\n                    self.hatch_close_attitude = self.rot.copy()\n                    self.events.append(dict(t=round(self.clock,3), event='pads_bracket_seen_hatch'))\n                    self._goto('close')\n                    hand = self.pick\n                else:\n                    if self.hatch_seen is not None and self.clock-self.hatch_seen[0] <= 1.0:\n                        hand = self._in_map(self._in_native(hand)+self.hatch_offset)\n                    if self.stage_age > 3.0:\n                        self._fail('hatch_pad_alignment_unconfirmed')\n                        return\n            elif self.stage_age>1.65 or self._arm_arrived_early(hand,1.20): self._goto('close')"
+    ],
+    [
+      "            finger_target = .35 * (1.0-blend)\n        if self.phase=='orient_payload'",
+      "            finger_target = .35 * (1.0-blend)\n            if self.phase == 'close' and self.hatch_close_attitude is not None:\n                hand_frame = self.hatch_close_attitude\n                finger_target = self.closure\n        if self.phase=='orient_payload'"
+    ]
+  ]
+}

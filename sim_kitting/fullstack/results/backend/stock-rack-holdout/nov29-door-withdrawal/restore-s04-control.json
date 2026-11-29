@@ -1,0 +1,207 @@
+{
+  "original": "stock-tags94-ba-2528961609-head-rgbd-s04",
+  "t": 30.598512649536133,
+  "identical_prefix_ticks": 1531,
+  "max_prefix_command_delta": 0.0,
+  "initial_sha256": "d2e1a98ee53b068baffe43e378ce3c1293c970854595693ea1f849bb0e3484ff",
+  "source_trajectory_hash": "7e2189121bb88c1b794e0b2fae99aa7b55705f7d3e69b2616bc3afcc630c6819",
+  "terminal": "carry",
+  "elapsed_s": 0.19998550415039062,
+  "last": {
+    "t": 30.798,
+    "phase": "carry",
+    "rear_clearance_mm": -164.9,
+    "source_contacts": [
+      "source_cell04_roof",
+      "source_cell04_shelf"
+    ],
+    "fingers": [
+      "index",
+      "middle",
+      "thumb"
+    ],
+    "opposed": true,
+    "floor": false,
+    "palm_distance_mm": 14.82
+  },
+  "trace": [
+    {
+      "t": 30.619,
+      "phase": "extract",
+      "rear_clearance_mm": -215.2,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 6.65
+    },
+    {
+      "t": 30.639,
+      "phase": "extract",
+      "rear_clearance_mm": -215.74,
+      "source_contacts": [
+        "source_cell04_roof"
+      ],
+      "fingers": [
+        "index",
+        "middle"
+      ],
+      "opposed": false,
+      "floor": false,
+      "palm_distance_mm": 8.96
+    },
+    {
+      "t": 30.659,
+      "phase": "extract",
+      "rear_clearance_mm": -202.91,
+      "source_contacts": [
+        "source_cell04_roof"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 6.85
+    },
+    {
+      "t": 30.679,
+      "phase": "extract",
+      "rear_clearance_mm": -183.7,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 10.09
+    },
+    {
+      "t": 30.699,
+      "phase": "extract",
+      "rear_clearance_mm": -172.37,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.02
+    },
+    {
+      "t": 30.719,
+      "phase": "extract",
+      "rear_clearance_mm": -169.63,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.7
+    },
+    {
+      "t": 30.739,
+      "phase": "extract",
+      "rear_clearance_mm": -168.29,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.67
+    },
+    {
+      "t": 30.759,
+      "phase": "extract",
+      "rear_clearance_mm": -167.03,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.31
+    },
+    {
+      "t": 30.778,
+      "phase": "inspect_load",
+      "rear_clearance_mm": -165.87,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.34
+    },
+    {
+      "t": 30.798,
+      "phase": "carry",
+      "rear_clearance_mm": -164.9,
+      "source_contacts": [
+        "source_cell04_roof",
+        "source_cell04_shelf"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 14.82
+    }
+  ],
+  "events": [
+    {
+      "t": 30.778,
+      "phase": "inspect_load"
+    },
+    {
+      "t": 30.798,
+      "event": "camera_confirmed_at_inspection_pose"
+    },
+    {
+      "t": 30.798,
+      "phase": "carry"
+    }
+  ]
+}

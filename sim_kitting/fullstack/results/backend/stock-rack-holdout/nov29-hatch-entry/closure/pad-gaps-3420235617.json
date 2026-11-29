@@ -1,0 +1,30 @@
+{
+  "reach_ticks": 150,
+  "head_saw_target_within_one_second": 146,
+  "true_distance_thumb_pad_to_pickup_boss_mm": {
+    "min": 21.7,
+    "median": 41.8
+  },
+  "apparent_alignment": {
+    "thumb_along_pickup_depth": {
+      "above_bound_ticks": 146,
+      "absolute_median_mm": 75.6,
+      "allowed_window_mm": 46
+    },
+    "opposing_along_pickup_depth": {
+      "above_bound_ticks": 5,
+      "absolute_median_mm": 33.5,
+      "allowed_window_mm": 46
+    },
+    "thumb_along_pickup_height": {
+      "above_bound_ticks": 41,
+      "absolute_median_mm": 29.1,
+      "allowed_window_mm": 55
+    },
+    "opposing_along_pickup_height": {
+      "above_bound_ticks": 6,
+      "absolute_median_mm": 13.1,
+      "allowed_window_mm": 55
+    }
+  }
+}

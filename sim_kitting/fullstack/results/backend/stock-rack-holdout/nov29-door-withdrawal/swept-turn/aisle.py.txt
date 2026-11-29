@@ -1,0 +1,99 @@
+    def _start_loaded_turn(self, pose):
+        from itertools import product
+        self.aisle_mode = 'back_up'
+        self.aisle_since = self.clock
+        self.aisle_q = self.data.qpos[self.arm_q].copy()
+        self.aisle_fingers = self.data.qpos[self.qadr[self.fing_a]].copy()
+        wrist = self.data.site('grasp_center')
+        axes = wrist.xmat.reshape(3,3)
+        self.aisle_anchor = (axes.T @ (pose[0]-wrist.xpos), axes.T @ pose[1])
+        self.aisle_last_image = self.clock
+        # Every horizontal point swept during a turn lies inside this circle.
+        self.aisle_corners = np.asarray(list(product((-1.,1.), repeat=3)))
+        self.aisle_xy = self.nav.pose[:2].copy()
+        self.aisle_last_xy = self.aisle_xy.copy()
+        self.aisle_vel = np.zeros(2)
+        self.aisle_twist = np.zeros(3)
+        self.aisle_bad_grip = 0.
+        self.aisle_xy[0] -= .23
+        self.events.append(dict(t=round(self.clock,3),event='back_up_before_loaded_turn'))
+
+    def _loaded_turn(self):
+        from .compact_cell import MOUTH_X
+        from .compact_navigation import wrap
+        if self.nav.lost:
+            self._leg(np.zeros(3))
+            self._fail('loaded_turn_localization_lost')
+            return
+        age=self.clock-self.aisle_since
+        # Keep the measured shoulder, elbow and wrist posture through the walking
+        # turn. The grip and part turn together with the torso, without a wrist flip.
+        self.targetq[self.arm_a] = self.aisle_q
+        self.targetq[self.fing_a] = self.closure*self.hand_shut
+        fingers=self.data.qpos[self.qadr[self.fing_a]]
+        now=self.nav.pose
+        wrist=self.data.site('grasp_center')
+        axes=wrist.xmat.reshape(3,3)
+        visible=False
+        if 'head' in self.camera_frames and self._bilateral():
+            pose=self._inspect_held()
+            if pose is None:pose=self._painted_door_pose()
+            if pose is not None and np.linalg.norm(pose[0]-wrist.xpos)<=.095:
+                hand_pose=(axes.T@(pose[0]-wrist.xpos), axes.T@pose[1])
+                if (np.linalg.norm(hand_pose[0]-self.aisle_anchor[0])<.025 and
+                        np.trace(hand_pose[1].T@self.aisle_anchor[1])>2.90):
+                    self.aisle_anchor=hand_pose
+                    self.aisle_last_image=self.clock
+                    self.aisle_fingers=fingers.copy()
+                    visible=True
+        if self._bilateral() and np.max(abs(fingers-self.aisle_fingers))<.24:
+            self.aisle_bad_grip=0.
+        else:self.aisle_bad_grip+=.02
+        if self.aisle_bad_grip>.40 or self.clock-self.aisle_last_image>7.0:
+            self._leg(np.zeros(3));self._fail('loaded_turn_grip_unverified');return
+        center=wrist.xpos+axes@self.aisle_anchor[0]
+        attitude=axes@self.aisle_anchor[1]
+        radius=0.
+        for pos,size,rot,sphere in self._door_shapes():
+            point=center+attitude@pos
+            if sphere:
+                radius=max(radius,float(np.linalg.norm(point[:2]-now[:2])+size[0]))
+            else:
+                corners=(self.aisle_corners*size)@(attitude@rot).T+point
+                radius=max(radius,float(np.max(np.linalg.norm(corners[:,:2]-now[:2],axis=1))))
+        margin=MOUTH_X-now[0]-radius
+        # Retreat farther if the observed flange protrudes beyond its startup radius.
+        self.aisle_xy[0]=min(self.aisle_xy[0],MOUTH_X-radius-.145)
+        if self.aisle_mode=='back_up' and margin>=.120 and now[0]-self.aisle_xy[0]<=.060:
+            self.aisle_mode='turn'
+            self.events.append(dict(t=round(self.clock,3),event='begin_loaded_turn',circle_clearance_mm=round(1000*margin,1),
+                                    image_age_s=round(self.clock-self.aisle_last_image,3)))
+        dt=.02
+        inst=np.clip((now[:2]-self.aisle_last_xy)/dt,-.6,.6)
+        self.aisle_last_xy=now[:2].copy()
+        self.aisle_vel=.82*self.aisle_vel+.18*inst
+        world_speed=np.clip(1.6*(self.aisle_xy-now[:2])-.45*self.aisle_vel,-.22,.22)
+        goal_angle=0. if self.aisle_mode=='back_up' else np.deg2rad(82.)
+        heading=float(now[2])
+        turn=np.clip(1.3*wrap(goal_angle-heading),-.31,.31)
+        if self.aisle_mode=='turn' and margin<.065:
+            turn=0.
+        requested=np.r_[rz(-heading)[:2,:2]@world_speed,turn]
+        self.aisle_twist+=np.clip(requested-self.aisle_twist,[-.012,-.012,-.018],[.012,.012,.018])
+        self.cmd=self.aisle_twist.copy()
+        self._leg(self.cmd)
+        if visible:
+            self.events.append(dict(t=round(self.clock,3),event='loaded_aisle_pose',
+                                    mode=self.aisle_mode,heading_deg=round(np.rad2deg(heading),1),
+                                    circle_clearance_mm=round(1000*margin,1),body_x_m=round(float(now[0]),3)))
+        if self.aisle_mode=='turn' and heading>=np.deg2rad(73.) and margin>.060:
+            self.events.append(dict(t=round(self.clock,3),event='finished_loaded_turn',
+                                    circle_clearance_mm=round(1000*margin,1),heading_deg=round(np.rad2deg(heading),1)))
+            self.aisle_mode=None
+            self.filtered_v[:]=0.;self.velocity_integral[:]=0.
+            # The stock planner will choose the target frame on the next tick.
+            self.previous_xy=self._in_map(self.data.body('pelvis').xpos)[:2].copy()
+            super()._goto('carry')
+        elif age>11.:
+            self._leg(np.zeros(3));self._fail('loaded_turn_timed_out')
+

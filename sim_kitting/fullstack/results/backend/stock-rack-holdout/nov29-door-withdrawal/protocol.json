@@ -1,0 +1,15 @@
+{
+  "candidate": "door-withdraw-edge-bj",
+  "control": "door-triangle-depth-bi",
+  "reference": "stock-tags94-ba",
+  "profile": "head-rgbd",
+  "cases": [
+    {"source": 4, "destination": 5, "seed": 2528961609},
+    {"source": 7, "destination": 7, "seed": 2338871477}
+  ],
+  "hardware": "Original G1/Dex3 right hand, original 94-marker stock rack, original SONIC and torque limits, G1 head RGB-D, encoder and IMU inputs.",
+  "comparators": "Both prior full-source failures on the same respective start from the last depth-routed candidate. Also show original stock controls as context. Neither control nor sample choice is independent of earlier development.",
+  "change": "At the end of normal door withdrawal, keep facing the source rack. Ease the body and the closed hand straight back, holding the original height, lateral position and measured wrist attitude. Start carry only after two distinct head exposures of the near-hand part show the entire molded trim at least 15 mm past the source opening and a stable in-hand pose. Stop for help after five seconds without proof. Other parts and destination control are unchanged.",
+  "endpoints": ["independently scored correct placement, drops and human interventions", "realized clearance at first carry using physical geometry after the run", "head-estimated clearance and gesture, pinch/drop and source contact", "motor bus replay and eight full-duration videos"],
+  "selection": "Failure-selected engineering comparison, not a reliability qualification. Every launched full-source order, including early source failures and renderer interruptions, is retained."
+}

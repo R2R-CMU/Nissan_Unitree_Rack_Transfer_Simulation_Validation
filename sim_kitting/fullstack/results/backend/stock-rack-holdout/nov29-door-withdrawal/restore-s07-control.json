@@ -1,0 +1,180 @@
+{
+  "original": "stock-tags94-ba-2338871477-head-rgbd-s07",
+  "t": 14.819655418395996,
+  "identical_prefix_ticks": 742,
+  "max_prefix_command_delta": 0.0,
+  "initial_sha256": "735caa893944d0100546a6501536768e399f9d00ba470a31f7561649718e8c0d",
+  "source_trajectory_hash": "c8ddd8069f37760432d3a2b01a06a980b23a18bc231e3d54b8401a8efad75cd5",
+  "terminal": "carry",
+  "elapsed_s": 0.19998550415039062,
+  "last": {
+    "t": 15.02,
+    "phase": "carry",
+    "rear_clearance_mm": 9.43,
+    "source_contacts": [],
+    "fingers": [
+      "index",
+      "middle",
+      "thumb"
+    ],
+    "opposed": true,
+    "floor": false,
+    "palm_distance_mm": 24.6
+  },
+  "trace": [
+    {
+      "t": 14.84,
+      "phase": "extract",
+      "rear_clearance_mm": 11.78,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.35
+    },
+    {
+      "t": 14.86,
+      "phase": "extract",
+      "rear_clearance_mm": 12.19,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.37
+    },
+    {
+      "t": 14.88,
+      "phase": "extract",
+      "rear_clearance_mm": 12.24,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.39
+    },
+    {
+      "t": 14.9,
+      "phase": "extract",
+      "rear_clearance_mm": 12.2,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.39
+    },
+    {
+      "t": 14.92,
+      "phase": "extract",
+      "rear_clearance_mm": 11.7,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.47
+    },
+    {
+      "t": 14.94,
+      "phase": "extract",
+      "rear_clearance_mm": 11.33,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.49
+    },
+    {
+      "t": 14.96,
+      "phase": "extract",
+      "rear_clearance_mm": 10.27,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.58
+    },
+    {
+      "t": 14.98,
+      "phase": "extract",
+      "rear_clearance_mm": 9.78,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.57
+    },
+    {
+      "t": 15.0,
+      "phase": "inspect_load",
+      "rear_clearance_mm": 9.19,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.63
+    },
+    {
+      "t": 15.02,
+      "phase": "carry",
+      "rear_clearance_mm": 9.43,
+      "source_contacts": [],
+      "fingers": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "opposed": true,
+      "floor": false,
+      "palm_distance_mm": 24.6
+    }
+  ],
+  "events": [
+    {
+      "t": 15.0,
+      "phase": "inspect_load"
+    },
+    {
+      "t": 15.02,
+      "event": "camera_confirmed_at_inspection_pose"
+    },
+    {
+      "t": 15.02,
+      "phase": "carry"
+    }
+  ]
+}

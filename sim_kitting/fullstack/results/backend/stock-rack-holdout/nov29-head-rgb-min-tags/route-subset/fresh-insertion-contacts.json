@@ -1,0 +1,84 @@
+{
+  "scope": "Scorer-only reconstruction at 10 Hz in insert, using 0.5 mm contact separation tolerance. Samples indicate where surfaces touched, not a unique causal diagnosis.",
+  "runs": [
+    {
+      "run": "stock-nofloor45-bj-2071254244-head-rgb-s08",
+      "phases": {
+        "localize": 0.0,
+        "walk_to_source": 0.32,
+        "reach_pre": 3.68,
+        "enter": 5.14,
+        "reach": 8.14,
+        "close": 9.8,
+        "lift": 11.06,
+        "extract": 12.08,
+        "inspect_load": 15.4,
+        "carry": 15.42,
+        "orient_payload": 20.999,
+        "orientation_unobserved": 24.779
+      }
+    },
+    {
+      "run": "stock-route-sparse-bk-2071254244-head-rgb-s08",
+      "phases": {
+        "localize": 0.0,
+        "walk_to_source": 0.32,
+        "reach_pre": 3.8,
+        "enter": 5.26,
+        "reach": 8.26,
+        "close": 9.92,
+        "lift": 11.18,
+        "extract": 12.2,
+        "inspect_load": 15.52,
+        "carry": 15.54,
+        "orient_payload": 21.199,
+        "preinsert": 24.159,
+        "insert": 25.819,
+        "lower": 76.844,
+        "open": 77.864,
+        "withdraw": 78.823,
+        "verify_placement": 81.941,
+        "placement_unverified_by_camera": 84.96
+      },
+      "insertion": {
+        "sample_frames": 511,
+        "first": {
+          "t": 25.819,
+          "part_xyz_m": [
+            -0.1177,
+            1.771,
+            1.0249
+          ]
+        },
+        "last": {
+          "t": 76.824,
+          "part_xyz_m": [
+            -0.0428,
+            2.0034,
+            0.5701
+          ]
+        },
+        "part_in_contact_frames": {
+          "right hand/arm": 505,
+          "destination rack": 81
+        },
+        "most_frequent_contact_pairs": {
+          "right_hand_thumb_2_link": 505,
+          "right_hand_middle_1_link": 505,
+          "right_hand_index_1_link": 504,
+          "right_hand_middle_1_link -> target_cell08_divider-1": 173,
+          "right_hand_middle_0_link -> target_cell08_divider-1": 162,
+          "right_hand_index_0_link -> target_cell08_divider-1": 118,
+          "target_cell08_divider-1": 70,
+          "right_hand_index_1_link -> target_cell08_divider-1": 32,
+          "target_cell07_shelf": 9,
+          "right_hand_middle_0_link": 2,
+          "target_woven_apron": 2,
+          "target_cell13_shelf": 2,
+          "right_wrist_yaw_link -> target_cell08_divider-1": 1,
+          "right_hand_thumb_2_link -> target_cell08_divider-1": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "run": "door-withdraw-edge-bj-2338871477-head-rgbd-s07",
+  "trajectory_sha256": "1236e95138ebb966a55320933efbda406755b574948b9da42429af27497f017b",
+  "views": {
+    "wide": {
+      "sha256": "edc949144f7604aa457a2a20ad7a8764f4f3620ae9f7e9ca0305124f1a0a53a1",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "robot": {
+      "sha256": "731d9ce115b573f330abcc8b71af28e5c19b7c6578514e1547a6a71d8e56c392",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "source": {
+      "sha256": "c0921d96f1c4ed63398278d2b10b1891b6b12d63f6ab09edc3707bbd696d4d45",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "destination": {
+      "sha256": "a280ad9e86847d84be77f9b31bf03bd07eaec7f4651aafaef0a8348b59c471dd",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "eye": {
+      "sha256": "44b98a9981b9c10b5e4bea3ba7405a9d131170876a5d74f942d92e5607e49d10",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "head": {
+      "sha256": "35b0b6fd1855c0e18028cae5bab3ded2ddec9b10ebdc43601d02483d5c9ee3ff",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "grip": {
+      "sha256": "246c24b3ecb8d34b124a3f1fd121067901e52b2d9a9df01f074cfcdcb426811c",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "policy-head": {
+      "sha256": "2dc9e65fc51c5b2c922a40f5cd3f8036ced3a390ac473fa285d7f7c0ecfa6fdf",
+      "duration_s": 29.84,
+      "frames": 746,
+      "http": 206,
+      "near_end_frame_decoded": true
+    }
+  }
+}

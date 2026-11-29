@@ -1,0 +1,21 @@
+{
+  "control": "stock-nofloor45-bj",
+  "candidate": "stock-route-sparse-bk",
+  "training": [
+    4219627971,
+    589420883
+  ],
+  "cases": [
+    {
+      "seed": 2554518947,
+      "selection": "outcome known, images excluded from selection"
+    },
+    {
+      "seed": 2071254244,
+      "selection": "new prospective seed, both layouts"
+    }
+  ],
+  "fresh_derivation": "First 4 bytes SHA-256 as unsigned big-endian: Reel to Real D08 rack-and-wall marker subset independent seed 1",
+  "layout_selection": "Use only original flat 45-tag head RGB sensor captures for the first two successful D08 training seeds. Detect fixed IDs in every unmodified frame and solve smallest set preserving two fixed marker detections when originally two or more were visible, one when only one was visible. Zero-marker frames add no constraint. First minimize cardinality; remaining ties use a fixed preference for lower numeric ID, independent of outcomes. No depth, part tags, floor tags or third-seed images.",
+  "acceptance": "A physical full-source S08 to D08 placement counted by the same scorer after robot release. Report interventions and drops on all starts, successful cycle times separately. This bound applies only to the tested route."
+}

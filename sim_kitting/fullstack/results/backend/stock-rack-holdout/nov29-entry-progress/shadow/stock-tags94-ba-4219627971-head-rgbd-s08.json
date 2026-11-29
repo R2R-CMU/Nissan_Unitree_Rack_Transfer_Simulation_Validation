@@ -1,0 +1,31 @@
+{
+  "run": "stock-tags94-ba-4219627971-head-rgbd-s08",
+  "verified_replay": {
+    "passed": true,
+    "ticks": 1775,
+    "checked_exposures": 265,
+    "max_command_delta": 0.0,
+    "terminal_phase": "finished",
+    "seconds": 35.47981643676758,
+    "robot_bus_sha256": "78de7c57a9d17b6a47d65ff3d3b7a53170b9f6860b386a199b797adc1ddf7540",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "placed": 1,
+  "drops": 0,
+  "needed_help": 0,
+  "stop": "released_part_seen_in_requested_pocket",
+  "elapsed_s": 35.48,
+  "alarms": []
+}

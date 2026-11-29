@@ -1,0 +1,81 @@
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _door_shapes():
+        """Read the calibrated outline once from the part drawing."""
+        drawing = ET.Element('worldbody')
+        make_workpiece(drawing, 'drawing', 'back_door_finisher', 0.)
+        shapes = []
+        for geom in drawing.find('body').findall('geom'):
+            if geom.get('contype') == '2':
+                xyz = np.fromstring(geom.get('pos'), sep=' ')
+                size = np.fromstring(geom.get('size'), sep=' ')
+                yaw = float(geom.get('euler', '0 0 0').split()[-1])
+                shapes.append((xyz, size, rz(yaw), geom.get('type') == 'sphere'))
+        return shapes
+
+    def _door_rear_clearance(self, pose):
+        from .compact_cell import MOUTH_X
+        center, rotation = pose
+        axis = self._in_map(center + rotation[:,0]) - self._in_map(center)
+        second = self._in_map(center + rotation[:,1]) - self._in_map(center)
+        third = self._in_map(center + rotation[:,2]) - self._in_map(center)
+        outward = np.array([axis[0], second[0], third[0]])
+        deepest = max(outward @ xyz + (size[0] if sphere else abs(outward @ yaw) @ size)
+                      for xyz, size, yaw, sphere in self._door_shapes())
+        return float(MOUTH_X - self._in_map(center)[0] - deepest)
+
+    def _begin_door_withdrawal(self):
+        self.cmd = self.nav.command('source', self.source_slot, goal_offset_x=-.295)
+        self._read_navigation_pose()
+        wrist = self.data.site('grasp_center')
+        self.door_source_start = self._in_map(wrist.xpos).copy()
+        self.door_source_axes = wrist.xmat.reshape(3,3).copy()
+        self.door_source_previous = None
+        self.door_source_accepted = False
+        self.events.append(dict(t=round(self.clock,3), event='straighten_before_leaving_source'))
+        super()._goto('inspect_load')
+
+    def _withdraw_door(self):
+        # Only the known approach direction is free while any trim remains inside.
+        age = self.stage_age
+        travel = .20 * smooth(min(1., age/3.2))
+        self.cmd = self.nav.command('source', self.source_slot, goal_offset_x=-.295-.75*travel)
+        self._read_navigation_pose()
+        if self.nav.lost:
+            self.cmd[:] = 0.
+            self._leg(self.cmd)
+            self._fail('source_withdrawal_localization_lost')
+            return
+        self._leg(self.cmd)
+        target = self.door_source_start - np.array([travel, 0., 0.])
+        self.target_hand = target
+        seed = self.targetq[self.arm_a]
+        solution = self._ik(self._in_native(target), self.door_source_axes, seed)
+        self.targetq[self.arm_a] = seed + np.clip(solution-seed, -.065, .065)
+        self.targetq[self.fing_a] = self.closure * self.hand_shut
+        frame = self.camera_frames.get('head')
+        if frame is not None and self._bilateral():
+            pose = self._inspect_held()
+            if pose is None:
+                pose = self._painted_door_pose()
+            wrist = self.data.site('grasp_center')
+            if pose is not None and np.linalg.norm(pose[0]-wrist.xpos) < .095:
+                gap = self._door_rear_clearance(pose)
+                anchor = wrist.xmat.reshape(3,3).T @ (pose[0]-wrist.xpos)
+                orientation = wrist.xmat.reshape(3,3).T @ pose[1]
+                previous = self.door_source_previous
+                self.door_source_previous = (frame.timestamp, gap, anchor.copy(), orientation.copy())
+                certified = (previous is not None and .035 <= frame.timestamp-previous[0] <= .35
+                             and min(gap, previous[1]) >= .015 and np.linalg.norm(anchor-previous[2]) <= .012
+                             and np.trace(orientation.T @ previous[3]) >= 2.965)
+                self.events.append(dict(t=round(self.clock,3),event='door_source_edge', clearance_mm=round(1000*gap,2),
+                                        pull_mm=round(1000*travel,1),certified=bool(certified)))
+                if certified:
+                    self.door_source_accepted = True
+                    self.seen_lift = self.clock
+                    self.deferred_lift = False
+                    super()._goto('carry')
+                    return
+        if age >= 5.:
+            self._fail('door_clearance_unverified')
+

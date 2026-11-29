@@ -1,0 +1,18 @@
+{
+  "run": "stock-tags94-ba-3420235617-head-rgbd-shipment",
+  "total_in_original": 8085,
+  "identical_prefix_ticks": 2557,
+  "first_difference": {
+    "tick": 2557,
+    "seconds": 51.146148681640625,
+    "source": 9,
+    "phase_before": "reach_pre",
+    "baseline_phase": "reach_pre",
+    "candidate_phase": "reach_pre",
+    "max_abs_delta": {
+      "command": 1.3280767579847317,
+      "kp": 0.0,
+      "kd": 0.0
+    }
+  }
+}

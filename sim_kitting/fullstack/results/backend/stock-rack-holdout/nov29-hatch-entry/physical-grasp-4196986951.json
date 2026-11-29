@@ -1,0 +1,114 @@
+{
+  "enter": {
+    "frames": 150,
+    "from_s": 50.14574432373047,
+    "to_s": 53.126949310302734,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "reach": {
+    "frames": 83,
+    "from_s": 53.14695739746094,
+    "to_s": 54.787620544433594,
+    "thumb_on_target": 12,
+    "index_or_middle_on_target": 33,
+    "opposed_on_target": 12,
+    "most_frequent_rack_contacts": [
+      [
+        "right_wrist_pitch_link",
+        "source_cell04_shelf",
+        18
+      ],
+      [
+        "right_hand_middle_1_link",
+        "source_cell09_shelf",
+        15
+      ],
+      [
+        "right_wrist_yaw_link",
+        "source_cell04_shelf",
+        2
+      ]
+    ]
+  },
+  "close": {
+    "frames": 63,
+    "from_s": 54.8076286315918,
+    "to_s": 56.04813003540039,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  },
+  "retry_open": {
+    "frames": 60,
+    "from_s": 56.068138122558594,
+    "to_s": 57.24861526489258,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": [
+      [
+        "right_hand_middle_1_link",
+        "source_cell09_shelf",
+        16
+      ],
+      [
+        "right_wrist_yaw_link",
+        "source_cell04_shelf",
+        10
+      ],
+      [
+        "right_hand_index_1_link",
+        "source_cell09_shelf",
+        8
+      ],
+      [
+        "right_hand_index_1_link",
+        "source_cell09_divider-1",
+        3
+      ]
+    ]
+  },
+  "retry_backout": {
+    "frames": 140,
+    "from_s": 57.26862335205078,
+    "to_s": 60.049747467041016,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": [
+      [
+        "right_hand_middle_1_link",
+        "source_cell09_shelf",
+        4
+      ],
+      [
+        "right_hand_thumb_2_link",
+        "source_cell10_divider-1",
+        3
+      ],
+      [
+        "right_hand_index_1_link",
+        "source_cell09_shelf",
+        3
+      ],
+      [
+        "right_hand_index_1_link",
+        "source_cell04_shelf",
+        3
+      ]
+    ]
+  },
+  "imu_tilt_limit": {
+    "frames": 1,
+    "from_s": 60.06975555419922,
+    "to_s": 60.06975555419922,
+    "thumb_on_target": 0,
+    "index_or_middle_on_target": 0,
+    "opposed_on_target": 0,
+    "most_frequent_rack_contacts": []
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "run": "stock-tags94-ba-3420235617-head-rgbd-shipment",
+  "verified_replay": {
+    "passed": true,
+    "ticks": 8085,
+    "checked_exposures": 1201,
+    "max_command_delta": 0.0,
+    "terminal_phase": "sensor_execution_timeout",
+    "seconds": 161.63768005371094,
+    "robot_bus_sha256": "d8f3739c58f73da77040a224b87301773e9f5a2ec09fa5ce494598bfdbb32546",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "placed": 1,
+  "drops": 0,
+  "needed_help": 1,
+  "stop": "sensor_execution_timeout",
+  "elapsed_s": 161.638,
+  "alarms": [
+    {
+      "order": 2,
+      "t": 61.09,
+      "event": "source_entry_no_progress",
+      "observed_advance_mm": 4.1,
+      "window_seconds": 6.002,
+      "driving_with_recent_fix": 13
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "baseline": "stock-hatch-level-bk",
+  "candidate": "stock-hatch-pinch-bm",
+  "seeds": [
+    4196986951,
+    3420235617
+  ],
+  "parent": "../nov29-persistent-orders/protocol.json",
+  "prior": "../nov29-hatch-approach/README.md",
+  "change": "Use head color/depth and fingertip forward kinematics. Track the requested part before and during reach. For a pose seen in the last second, correct the target from the measured pad midpoint, limited to 45 mm per axis and smooth the correction. When thumb and opposing pad bracket the projected pickup boss, hold the measured wrist position and attitude and start closing immediately. If alignment cannot be verified in 3 s of final reach, ask for help. Keep the subsequent grip and visual-lift tests.",
+  "evidence": "Offline recorded wrist and finger mesh envelopes on stock S09 from both baseline shipments, every 100th 50 Hz enter sample. Advance model 35 mm into S09. This geometric screen is used for selecting an approach posture only. It does not include IK feasibility or physical gait/contacts. Candidate uses no recorded or simulated world state.",
+  "endpoints": "Physical unaided placements, drops, interventions, phase at stop, full shipment time, first B-pillar retention, wrist hits on the front edge of the above shelf, finger hits on the supporting shelf, exact sensor-only replay and 8 full videos per order. Two starts selected previously; these are design cases rather than independent holdouts.",
+  "compared_with": "level palm + unchanged timed closure",
+  "basis": "On both starts level-palm entry reached the final grasp. For the first, opposed physical contacts occurred for 12/83 reach ticks but disappeared for all 63 close ticks. The second had no opposed contacts during two closes. Head and fingertip encoder replay found a measurable 3D pad-to-grasp offset and stale head observations late in the reach.",
+  "preflight": "Archived bus replay caught an invalid method lookup on the staging build bl. The corrected candidate bm calls the same pure sensor method explicitly from the policy class. Staging stopped before any run."
+}

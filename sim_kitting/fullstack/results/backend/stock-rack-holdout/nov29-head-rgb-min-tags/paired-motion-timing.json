@@ -1,0 +1,40 @@
+{
+  "method": "First motor-bus or base-state difference above 1 mrad or 1 mm on the two actual physical runs, compared with first fixed-bus controller divergence. A difference in trajectories can supply different later sensor readings. The study does not identify the source of dynamics variation.",
+  "cases": [
+    {
+      "seed": 4219627971,
+      "recorded_stream_map_first_changed_s": 16.74,
+      "first_joint_difference_over_1_mrad_s": 3.18,
+      "first_target_difference_over_1_mrad_s": 1.44,
+      "first_base_xy_difference_over_1mm_s": 3.74
+    },
+    {
+      "seed": 589420883,
+      "recorded_stream_map_first_changed_s": 15.74,
+      "first_joint_difference_over_1_mrad_s": 1.1,
+      "first_target_difference_over_1_mrad_s": 1.08,
+      "first_base_xy_difference_over_1mm_s": 3.44
+    },
+    {
+      "seed": 351510092,
+      "recorded_stream_map_first_changed_s": null,
+      "first_joint_difference_over_1_mrad_s": 1.38,
+      "first_target_difference_over_1_mrad_s": 1.24,
+      "first_base_xy_difference_over_1mm_s": 1.76
+    },
+    {
+      "seed": 4195496235,
+      "recorded_stream_map_first_changed_s": null,
+      "first_joint_difference_over_1_mrad_s": 1.2,
+      "first_target_difference_over_1_mrad_s": 0.98,
+      "first_base_xy_difference_over_1mm_s": 1.6
+    },
+    {
+      "seed": 2554518947,
+      "recorded_stream_map_first_changed_s": 15.62,
+      "first_joint_difference_over_1_mrad_s": 4.3,
+      "first_target_difference_over_1_mrad_s": 2.24,
+      "first_base_xy_difference_over_1mm_s": 7.7801
+    }
+  ]
+}

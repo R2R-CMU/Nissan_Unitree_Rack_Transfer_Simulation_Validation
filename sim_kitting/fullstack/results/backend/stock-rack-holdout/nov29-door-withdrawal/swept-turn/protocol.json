@@ -1,0 +1,9 @@
+{
+ "candidate":"door-swept-turn-bk", "control":"door-withdraw-edge-bj", "profile":"head-rgbd",
+ "cases":[{"source":4,"destination":5,"seed":2528961609},{"source":7,"destination":7,"seed":2338871477}],
+ "selection":"Same two failure-selected original rack orders as the previous withdrawal experiment. Compare to their archived straight-withdrawal full orders. Do not replace failed attempts. The option is experimental.",
+ "change":"After two head images certify extraction, freeze the current arm grasp posture relative to the robot, take real backward steps until all yaw angles of the held fixture drawing clear the source rack by 120 mm, and turn to the aisle while holding the base at the measured staging point. Then hand off to the normal destination route. Use head observations plus robot-only joint/inertial feedback. Stop if that bounded motion loses localization or grip evidence.",
+ "primary":"Independent placement, floor contact/drop, interventions, duration from full cold start. Separately check straight and turning clearance, rack recontacts and camera evidence.",
+ "restore":"Run both candidate and prior controller from the first withdrawal on original S07, using the same prefix as the previous study, and extend to terminal state or 45 seconds. Optionally restore S04 for a short source check; it was already prevented from turning in the preceding study.",
+ "media":"All eight full videos and independent motor replay for every new full order."
+}

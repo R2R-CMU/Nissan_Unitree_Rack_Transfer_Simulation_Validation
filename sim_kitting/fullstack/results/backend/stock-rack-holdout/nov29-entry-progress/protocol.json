@@ -1,0 +1,13 @@
+{
+  "question": "Can the existing head camera and leg sensors recognize a blocked source entry soon enough to stop pushing, while preserving completed transfers?",
+  "candidate": "stock-entry-progress-bk",
+  "control": "stock-tags94-ba",
+  "profile": "head-rgbd",
+  "seeds": [4196986951, 3420235617],
+  "study_time_utc": "2026-11-29T03:18Z",
+  "design_data": "The first baseline shipment identified the source-entry stall. Both original shipment outcomes were known when proposing this change.",
+  "criterion": "While entering any source cell, sample the controller's rack-relative base x at 2 Hz. After at least eight seconds in this phase and six seconds of observations, require ten of thirteen samples with a forward command of at least 0.14 m/s and a visual localization fix at most 0.4 s old. Request assistance if the median last three x minus median first three x advances less than 18 mm. Do not diagnose a collision based on this signal.",
+  "endpoints": "Paired full continuous orders without resets. Measure whether hatch entry still needs help, time spent before help, successful D08 cycle time and drop/intervention denominators. This tests earlier detection, not an improvement in completion. Check prior uninterrupted full-source sensor logs from all 15 tagged rack cells plus two further successful D08 starts for false stops. Retain each original outcome even when a detector would have fired earlier.",
+  "hardware": "One head RGB-D device, encoders and IMU. Same 94 AprilTags, parts and original stock rack.",
+  "inputs": "No external cameras or contacts. The new check uses estimated base progress, the policy's prior command, current controller phase, and age of last head-camera map fix."
+}

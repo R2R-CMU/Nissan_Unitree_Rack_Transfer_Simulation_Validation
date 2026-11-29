@@ -1,0 +1,6 @@
+{
+  "scope": "Physical mechanism test only. Never count these continuations as orders, training episodes, replacements or additional independent successes.",
+  "case_selection": "Use the archived 94-tag stock S04 and S07 runs that reached the first transition from source extract. Restore 0.16 s before the end of their first extract, before either tested controller has a different withdrawal policy. Replay the original sensor bus to this point, asserting command/status/phase identity.",
+  "branches": ["door-triangle-depth-bi", "door-withdraw-edge-bj"],
+  "end": "First carry, terminal help or 10 simulated seconds. Independent scorer records physical rear-edge distance at first carry, contacts and measured encoder/camera evidence. Identical checkpoint and omitted solver warm-start for both replay branches."
+}

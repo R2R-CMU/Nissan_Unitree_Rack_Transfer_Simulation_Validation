@@ -1,0 +1,32 @@
+{
+  "label": "default-2",
+  "device": "NVIDIA GeForce RTX 5090",
+  "mode": 0,
+  "inputs": {
+    "command": "44986f7d9d58d8ed7e4d3ba0ab48d464ca856753e7bc84b900546bb23cd0acdb",
+    "kp": "60d82b54600ad31c03cb45c41197f22a39da9d80beec79b4fd2bd53305f163cc",
+    "kd": "f2d7b8772e82c1053f79fc17f20bb17ada55881f6f2f9e8d7a210f32435027af"
+  },
+  "initial": {
+    "qpos": "c0ebec3afd9684d049f2c049b54b9cd50862191228e6b1d7c8ca3c906f2f3d91",
+    "qvel": "26db3650737ff56859b16a6bf7d73f839000c3bf1aa84ab4675601961f7ccd54",
+    "ctrl": "7c7f15ed27de2f3a51d1da31356b27ea1be15370faa3caab96606e5390ebbd0e"
+  },
+  "traces": {
+    "qpos": "96575810249c081f7ed1c1c0b98f18de9684ce96be831a6c026d82fabea634ce",
+    "qvel": "cd086b4eb1a697841397484cab5b9f19ab3564e70ecd789542abf486e9aeb3a2",
+    "ctrl": "d7e03a1aea115e8e8d73d6323c4a7b44b0829ba890fae4e3c24df64a7d8e3469"
+  },
+  "steps": 1250,
+  "ticks": 250,
+  "simulated_seconds": 5.000009536743164,
+  "step_wall_s": 1.9954192881123163,
+  "setup_s": 2.3471932579996064,
+  "contact_ticks": 250,
+  "max_contacts": 306,
+  "max_constraints": 1236,
+  "overflow": 0,
+  "warp": "1.19.0",
+  "mujoco_warp": "4.0.1",
+  "mujoco": "4.0.1"
+}

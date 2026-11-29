@@ -1,0 +1,193 @@
+{
+  "run": "stock-hatch-pinch-bm-3420235617-head-rgbd-shipment",
+  "summary": {
+    "frames_with_opposing_contact": 15,
+    "tested_every_motor_ticks": 5,
+    "best_gaps_mm": [
+      -11.4,
+      -13.4,
+      -13.4,
+      -11.6,
+      -10.4,
+      -10.5,
+      -10.9,
+      -11.4,
+      -13.6,
+      1.7,
+      8.6,
+      8.6,
+      8.8,
+      10.0,
+      56.3
+    ],
+    "frames_reaching_contact_0_5mm": 9
+  },
+  "samples": [
+    {
+      "t": 52.327,
+      "baseline_mm": 31.4,
+      "best_mm": -11.4,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -15.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 52.627,
+      "baseline_mm": 38.1,
+      "best_mm": -13.4,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 52.727,
+      "baseline_mm": 39.2,
+      "best_mm": -13.4,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 52.827,
+      "baseline_mm": 41.5,
+      "best_mm": -11.6,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 52.927,
+      "baseline_mm": 42.2,
+      "best_mm": -10.4,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.027,
+      "baseline_mm": 42.1,
+      "best_mm": -10.5,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.127,
+      "baseline_mm": 41.5,
+      "best_mm": -10.9,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.227,
+      "baseline_mm": 41.1,
+      "best_mm": -11.4,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.327,
+      "baseline_mm": 39.1,
+      "best_mm": -13.6,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.527,
+      "baseline_mm": 55.4,
+      "best_mm": 1.7,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.727,
+      "baseline_mm": 62.7,
+      "best_mm": 8.6,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.827,
+      "baseline_mm": 61.4,
+      "best_mm": 8.6,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 53.927,
+      "baseline_mm": 61.5,
+      "best_mm": 8.8,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 54.027,
+      "baseline_mm": 61.2,
+      "best_mm": 10.0,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    },
+    {
+      "t": 54.528,
+      "baseline_mm": 114.0,
+      "best_mm": 56.3,
+      "delta_joint_deg": [
+        0.0,
+        -30.0,
+        -30.0
+      ],
+      "any_on_thumb_side": true
+    }
+  ],
+  "scope": "Static geometric bound, recorded wrist and other fingers fixed. Three thumb joints independently varied over +/-30 degrees in 15 degree steps. Candidate poses have no motor dynamics or self/environment collision checks."
+}

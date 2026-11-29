@@ -1,0 +1,34 @@
+--- stock/physics.py
++++ level/physics.py
+@@ -524,6 +524,20 @@
+                 self._goto('finished')
+         self._leg(self.cmd)
+         self.target_hand=np.array(hand)
++        hand_frame = self.rot
++        finger_target = self.closure
++        if self.part_type == 'upper_hatch_finisher' and self.source_slot >= 5 and phase in ('reach_pre','enter','reach'):
++            # Keep the palm level and partly fold the fingers until the last reach.
++            blend = smooth(min(self.stage_age / 1.0, 1.0)) if phase == 'reach' else 0.0
++            grasp_quat = np.empty(4)
++            mujoco.mju_mat2Quat(grasp_quat, self.rot.reshape(9))
++            if grasp_quat[0] < 0.0:
++                grasp_quat *= -1.0
++            quat = blend * grasp_quat + (1.0-blend) * np.array([1.,0.,0.,0.])
++            mat = np.empty(9)
++            mujoco.mju_quat2Mat(mat, quat / np.linalg.norm(quat))
++            hand_frame = mat.reshape(3,3)
++            finger_target = .35 * (1.0-blend)
+         if self.phase=='orient_payload' and phase!='orient_payload':
+             self.targetq[self.arm_a]=self.turn_j0
+         elif phase=='orient_payload' and self.phase=='preinsert':
+@@ -533,8 +547,8 @@
+             u=smooth(min(self.stage_age/2.4,1.))
+             self.targetq[self.arm_a]=(1-u)*self.turn_j0+u*self.turn_j1
+         else:
+-            self.targetq[self.arm_a]=self._ik(self._in_native(self.target_hand),rz(-self.map_yaw)@self.rot,self.targetq[self.arm_a])
+-        self.targetq[self.fing_a]=self.closure*self.hand_shut
++            self.targetq[self.arm_a]=self._ik(self._in_native(self.target_hand),rz(-self.map_yaw)@hand_frame,self.targetq[self.arm_a])
++        self.targetq[self.fing_a]=finger_target*self.hand_shut
+ 
+     def _contacts(self):
+         m,d=self.model,self.data

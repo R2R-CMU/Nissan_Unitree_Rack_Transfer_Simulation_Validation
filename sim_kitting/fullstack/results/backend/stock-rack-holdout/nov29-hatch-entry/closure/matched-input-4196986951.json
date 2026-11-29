@@ -1,0 +1,18 @@
+{
+  "run": "stock-hatch-level-bk-4196986951-head-rgbd-shipment",
+  "total_in_original": 3004,
+  "identical_prefix_ticks": 2658,
+  "first_difference": {
+    "tick": 2658,
+    "seconds": 53.16696548461914,
+    "source": 9,
+    "phase_before": "reach",
+    "baseline_phase": "reach",
+    "candidate_phase": "reach",
+    "max_abs_delta": {
+      "command": 0.02876003198332089,
+      "kp": 0.0,
+      "kd": 0.0
+    }
+  }
+}

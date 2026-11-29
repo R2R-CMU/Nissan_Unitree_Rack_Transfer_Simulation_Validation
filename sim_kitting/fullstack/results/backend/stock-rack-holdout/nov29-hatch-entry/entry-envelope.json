@@ -1,0 +1,44 @@
+{
+  "stock": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.009174311926605505,
+    "median_margin_mm": -55.72,
+    "p10_margin_mm": -69.48
+  },
+  "height_only": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.009174311926605505,
+    "median_margin_mm": -31.85,
+    "p10_margin_mm": -36.76
+  },
+  "level_open": {
+    "sampled_poses": 110,
+    "clear_fraction": 0.6,
+    "median_margin_mm": 7.39,
+    "p10_margin_mm": -7.89
+  },
+  "level_folded": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.5963302752293578,
+    "median_margin_mm": 7.36,
+    "p10_margin_mm": -7.91
+  },
+  "level_folded_mid": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.981651376146789,
+    "median_margin_mm": 19.36,
+    "p10_margin_mm": 4.09
+  },
+  "half_level_folded": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.01834862385321101,
+    "median_margin_mm": -10.5,
+    "p10_margin_mm": -20.9
+  },
+  "three_quarter_folded": {
+    "sampled_poses": 109,
+    "clear_fraction": 0.24770642201834864,
+    "median_margin_mm": -1.03,
+    "p10_margin_mm": -14.37
+  }
+}

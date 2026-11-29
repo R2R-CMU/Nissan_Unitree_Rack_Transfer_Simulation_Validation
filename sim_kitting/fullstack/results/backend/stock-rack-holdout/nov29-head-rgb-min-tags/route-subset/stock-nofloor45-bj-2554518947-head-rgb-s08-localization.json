@@ -1,0 +1,221 @@
+{
+  "run": "stock-nofloor45-bj-2554518947-head-rgb-s08",
+  "trajectory_sha256": "160c40bc467bd5c7d8af5da1df556c77a42e2210d635bc37b15dc70a9d549c0e",
+  "method": "Matched exact recorded head RGB bytes and timestamps, counted onboard accepted horizontal pose corrections by policy phase at start of tick. Motor replay verified independently including dark-camera interlock.",
+  "phases": {
+    "localize": {
+      "head_frames": 3,
+      "accepted_fixes": 3,
+      "seen_markers": [
+        106,
+        107,
+        108,
+        305,
+        307,
+        310,
+        312
+      ]
+    },
+    "walk_to_source": {
+      "head_frames": 22,
+      "accepted_fixes": 22,
+      "seen_markers": [
+        106,
+        107,
+        108,
+        109,
+        305,
+        307,
+        310,
+        312
+      ]
+    },
+    "reach_pre": {
+      "head_frames": 11,
+      "accepted_fixes": 11,
+      "seen_markers": [
+        107,
+        108,
+        109,
+        110,
+        307,
+        312
+      ]
+    },
+    "enter": {
+      "head_frames": 25,
+      "accepted_fixes": 25,
+      "seen_markers": [
+        108,
+        109,
+        110,
+        302,
+        307,
+        312
+      ]
+    },
+    "reach": {
+      "head_frames": 12,
+      "accepted_fixes": 12,
+      "seen_markers": [
+        302,
+        307,
+        312
+      ]
+    },
+    "close": {
+      "head_frames": 9,
+      "accepted_fixes": 9,
+      "seen_markers": [
+        302,
+        307
+      ]
+    },
+    "lift": {
+      "head_frames": 8,
+      "accepted_fixes": 8,
+      "seen_markers": [
+        302,
+        307
+      ]
+    },
+    "extract": {
+      "head_frames": 23,
+      "accepted_fixes": 23,
+      "seen_markers": [
+        108,
+        109,
+        110,
+        302,
+        307,
+        312
+      ]
+    },
+    "inspect_load": {
+      "head_frames": 1,
+      "accepted_fixes": 1,
+      "seen_markers": [
+        108,
+        109,
+        110,
+        307,
+        312
+      ]
+    },
+    "carry": {
+      "head_frames": 45,
+      "accepted_fixes": 45,
+      "seen_markers": [
+        108,
+        109,
+        110,
+        196,
+        197,
+        198,
+        199,
+        200,
+        307,
+        309,
+        312,
+        314,
+        337,
+        342,
+        344
+      ]
+    },
+    "orient_payload": {
+      "head_frames": 21,
+      "accepted_fixes": 21,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        200,
+        337,
+        339,
+        342,
+        344
+      ]
+    },
+    "preinsert": {
+      "head_frames": 12,
+      "accepted_fixes": 12,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        200,
+        337,
+        339,
+        342,
+        344
+      ]
+    },
+    "insert": {
+      "head_frames": 26,
+      "accepted_fixes": 26,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        200,
+        337,
+        339,
+        342,
+        344
+      ]
+    },
+    "lower": {
+      "head_frames": 7,
+      "accepted_fixes": 7,
+      "seen_markers": [
+        337,
+        339
+      ]
+    },
+    "open": {
+      "head_frames": 7,
+      "accepted_fixes": 4,
+      "seen_markers": [
+        337,
+        339
+      ]
+    },
+    "withdraw": {
+      "head_frames": 25,
+      "accepted_fixes": 21,
+      "seen_markers": [
+        197,
+        198,
+        199,
+        200,
+        337,
+        339,
+        342,
+        344
+      ]
+    }
+  },
+  "sensor_replay": {
+    "passed": true,
+    "ticks": 1731,
+    "checked_exposures": 257,
+    "max_command_delta": 0.0,
+    "terminal_phase": "finished",
+    "seconds": 34.59946060180664,
+    "robot_bus_sha256": "2770eaaa7af30ff4fd2d80601e5b151ba499b14666ef670a794d4ef6814e8f0f",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  }
+}

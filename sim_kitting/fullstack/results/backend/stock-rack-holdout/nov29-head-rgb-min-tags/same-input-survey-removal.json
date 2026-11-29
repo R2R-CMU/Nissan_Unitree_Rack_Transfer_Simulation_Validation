@@ -1,0 +1,42 @@
+{
+  "method": "The 45-tag map/controller received every original 49-tag RGB frame and motor-bus measurement. Printed floor tags remained visible in these archived inputs but could not enter its survey-constrained pose fit. An actual physical replay with the printed floor tags removed is separately reported.",
+  "cases": [
+    {
+      "run": "stock-noparttag-bb-4219627971-head-rgb-s08",
+      "all_reference_actions_identical": false,
+      "previous_ticks_identical": 837,
+      "first_changed_time": 16.74,
+      "reference_phase": "carry",
+      "changed": "command",
+      "max_abs_delta_at_first_difference": 0.020376877306547192
+    },
+    {
+      "run": "stock-noparttag-bb-589420883-head-rgb-s08",
+      "all_reference_actions_identical": false,
+      "previous_ticks_identical": 787,
+      "first_changed_time": 15.74,
+      "reference_phase": "carry",
+      "changed": "command",
+      "max_abs_delta_at_first_difference": 0.0062382267089167165
+    },
+    {
+      "run": "stock-noparttag-bb-351510092-head-rgb-s01",
+      "all_reference_actions_identical": true,
+      "ticks": 613
+    },
+    {
+      "run": "stock-noparttag-bb-4195496235-head-rgb-s03",
+      "all_reference_actions_identical": true,
+      "ticks": 918
+    },
+    {
+      "run": "stock-noparttag-bb-2554518947-head-rgb-s08",
+      "all_reference_actions_identical": false,
+      "previous_ticks_identical": 781,
+      "first_changed_time": 15.62,
+      "reference_phase": "carry",
+      "changed": "command",
+      "max_abs_delta_at_first_difference": 0.005426010037735185
+    }
+  ]
+}

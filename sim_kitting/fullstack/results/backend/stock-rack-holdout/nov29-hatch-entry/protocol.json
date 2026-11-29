@@ -1,0 +1,14 @@
+{
+  "baseline": "stock-tags94-ba",
+  "candidate": "stock-hatch-level-bk",
+  "seeds": [
+    4196986951,
+    3420235617
+  ],
+  "parent": "../nov29-persistent-orders/protocol.json",
+  "prior": "../nov29-hatch-approach/README.md",
+  "change": "For upper hatch trim on shelves with an opening above the part, enter with the hand level in the calibrated rack map and fingers at 35% of the normal grasp posture. Keep the stock +48 mm pickup approach height. Over the first 1.0 s of the final reach, progressively return to the observed grasp attitude and reopen the fingers. Keep the original grasp force, optics, base navigation and SONIC gait.",
+  "evidence": "Offline recorded wrist and finger mesh envelopes on stock S09 from both baseline shipments, every 100th 50 Hz enter sample. Advance model 35 mm into S09. This geometric screen is used for selecting an approach posture only. It does not include IK feasibility or physical gait/contacts. Candidate uses no recorded or simulated world state.",
+  "endpoints": "Physical unaided placements, drops, interventions, phase at stop, full shipment time, first B-pillar retention, wrist hits on the front edge of the above shelf, finger hits on the supporting shelf, exact sensor-only replay and 8 full videos per order. Two starts selected previously; these are design cases rather than independent holdouts.",
+  "preflight": "The staging check found an unavailable quaternion helper in the first build (bj). It was stopped during qualification, before any transfer. The corrected build (bk) uses the native MuJoCo matrix-to-quaternion routine for the same declared orientation."
+}

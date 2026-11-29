@@ -1,0 +1,84 @@
+{
+  "run": "door-withdraw-edge-bj-2338871477-head-rgbd-s07",
+  "samples": [
+    {
+      "t": 15.0,
+      "straight_gap_mm": -15.67,
+      "pelvis_to_rack_mm": 517.68,
+      "furthest_corner_radius_mm": 543.36,
+      "clearance_full_yaw_at_fixed_base_mm": -25.68
+    },
+    {
+      "t": 15.14,
+      "straight_gap_mm": -8.33,
+      "pelvis_to_rack_mm": 522.14,
+      "furthest_corner_radius_mm": 540.67,
+      "clearance_full_yaw_at_fixed_base_mm": -18.53
+    },
+    {
+      "t": 15.28,
+      "straight_gap_mm": -5.42,
+      "pelvis_to_rack_mm": 526.33,
+      "furthest_corner_radius_mm": 546.62,
+      "clearance_full_yaw_at_fixed_base_mm": -20.29
+    },
+    {
+      "t": 15.42,
+      "straight_gap_mm": -2.77,
+      "pelvis_to_rack_mm": 535.52,
+      "furthest_corner_radius_mm": 556.9,
+      "clearance_full_yaw_at_fixed_base_mm": -21.38
+    },
+    {
+      "t": 15.56,
+      "straight_gap_mm": 2.5,
+      "pelvis_to_rack_mm": 541.2,
+      "furthest_corner_radius_mm": 555.3,
+      "clearance_full_yaw_at_fixed_base_mm": -14.1
+    },
+    {
+      "t": 15.7,
+      "straight_gap_mm": 11.73,
+      "pelvis_to_rack_mm": 548.87,
+      "furthest_corner_radius_mm": 546.97,
+      "clearance_full_yaw_at_fixed_base_mm": 1.9
+    },
+    {
+      "t": 15.84,
+      "straight_gap_mm": 18.19,
+      "pelvis_to_rack_mm": 552.22,
+      "furthest_corner_radius_mm": 541.38,
+      "clearance_full_yaw_at_fixed_base_mm": 10.84
+    },
+    {
+      "t": 15.98,
+      "straight_gap_mm": 27.65,
+      "pelvis_to_rack_mm": 551.34,
+      "furthest_corner_radius_mm": 533.81,
+      "clearance_full_yaw_at_fixed_base_mm": 17.53
+    }
+  ],
+  "replay": {
+    "passed": true,
+    "ticks": 1494,
+    "checked_exposures": 236,
+    "max_command_delta": 0.0,
+    "terminal_phase": "load_observation_missing",
+    "seconds": 29.858566284179688,
+    "robot_bus_sha256": "46e1852740227aa0b040f2a54f254de5f18b5a07c41da7b060853ace980cd97b",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "assumption": "Reported yaw envelope assumes the current grasp and a fixed pelvis center. Walking and subsequent changes in arm posture require additional clearance. The proxy outline, head part pose, joint encoders and head-aided odometry are used."
+}
