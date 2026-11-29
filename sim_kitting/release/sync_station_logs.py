@@ -28,6 +28,7 @@ import tarfile
 import tempfile
 import time
 import zipfile
+import zlib
 
 REPOSITORY = "R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation"
 URL = f"https://github.com/{REPOSITORY}.git"
@@ -38,16 +39,28 @@ CACHE = Path.home()/".local/share/r2r-validation-archives"
 CHECKOUT = Path.home()/".local/share/r2r-validation-publication"
 STATE = Path.home()/".local/state/r2r-kitting"
 CHUNK = 128 * 1024**2
+GZIP_LOG_LIMIT = 64 * 1024**2
+GZIP_LOG_SUFFIXES = (".json.gz", ".jsonl.gz")
 TEXT = {".log",".json",".jsonl",".ndjson",".tsv",".csv",".txt",".out",".err",".xml",".yaml",".yml",".toml",".md",".js",".cjs",".html",".css",".sh",".command",".py",".service",".sha256",".patch"}
 IMAGE = {".png",".jpg",".jpeg",".webp"}
 SIGNALS = {".npy",".npz"}
 DB = {".db",".sqlite",".sqlite3"}
 SKIP = {"venv",".venv",".git",".cache","__pycache__","node_modules","site-packages","robot","vendor","third_party","third-party","blender","ffmpeg","weights","models",".sonic-models","__MACOSX","dist"}
-TEMP_PREFIX = re.compile(r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-|top-(?:integrated|notch|rails)-d03-[0-9]+(?:\.json)?$)")
-EXPERIMENT_DIR = re.compile(r"history-station|top-view|repeat-latest|release-read|physical-warp|^r2r-(?:ab-src|ah-src|top-stance-test|d03-clip|assisted-upper-experiment-v[0-9]+)$|^top-(?:integrated|notch|rails)-d03-[0-9]+$")
+TEMP_PREFIX = re.compile(
+    r"^(?:r2r[-_]|onboard[-_]|station-[a-f0-9]{12,}[-_]"
+    r"|[a-z][a-z0-9-]{1,60}-[0-9]{3,10}-head-(?:wrist-)?rgbd?-(?:s[0-9]{2}|shipment)-"
+    r"|top-(?:integrated|notch|rails)-d03-[0-9]+(?:\.json)?$"
+    r"|(?:derived-hatch-original|hatch-withdraw|source-footing|stock-footing)-.+\.(?:log|json)$)"
+)
+EXPERIMENT_DIR = re.compile(
+    r"history-station|top-view|repeat-latest|release-read|physical-warp"
+    r"|^r2r-(?:ab-src|ah-src|top-stance-test|d03-clip|assisted-upper-experiment-v[0-9]+"
+    r"|d02-aq[0-9]*-study|native-upper-render-v[0-9]+|pocket-guide-study|stock-supports-[a-z]{2}-evidence)$"
+    r"|^top-(?:integrated|notch|rails)-d03-[0-9]+$"
+)
 EXPERIMENT_MARKERS = {"onboard-score.json","paired-outcomes.json","full-source.log","run-comparison.json","trajectory.npz","robot-bus.npz"}
 CODE_DIR = {"fullstack","operator_ui","physics","locomotion","commissioning","evaluation","release","demonstrations"}
-SECRET = re.compile(rb"(?i)(?:gh[pousr]_[a-z0-9_]{24,}|github_pat_[a-z0-9_]{30,}|AKIA[0-9A-Z]{16}|(?:sk-(?:proj-|ant-)?)[a-z0-9_\-]{24,}|xox[baprs]-[a-z0-9-]{18,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|(?:authorization|proxy-authorization)\s*[=:]\s*['\"]?(?:bearer|basic)\s+[a-z0-9._~+/=-]{12,}|https?://[^\s/@:]+:[^\s/@]+@)")
+SECRET = re.compile(rb"(?i)(?:gh[pousr]_[a-z0-9_]{24,}|github_pat_[a-z0-9_]{30,}|AKIA[0-9A-Z]{16}|(?:sk-(?:proj-|ant-)?)[a-z0-9_\-]{24,}|xox[baprs]-[a-z0-9-]{18,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|(?:authorization|proxy-authorization)['\"]?\s*[=:]\s*['\"]?(?:bearer|basic)\s+[a-z0-9._~+/=-]{12,}|https?://[^\s/@:]+:[^\s/@]+@)")
 ASSIGN = re.compile(rb"""(?ix)(["']?(?:password|client_secret|access_token|refresh_token|api_key|aws_secret_access_key|private_key|gh_token|github_token)["']?\s*[:=]\s*["'])([^"'\s]{12,})(["'])""")
 META = {"filter":"team validation source paths and supported data formats only","time_basis":"UTC","sensor_images":"single stills only","signals":"numeric NPY arrays and screened fixed-width text labels; no pickled or object arrays"}
 
@@ -82,16 +95,58 @@ def sane_name(text):
     return all(c.isprintable() for c in text) and not any(c in text for c in ("\n","\r","\x00","\\",".."))
 
 
-def guarded_text(content):
+def guarded_credentials(content):
     if SECRET.search(content):
         raise ValueError("credential-pattern")
     for match in ASSIGN.finditer(content):
         value=match.group(2)
         if any(s in value for s in (b"$", b"{", b"}", b"<", b">", b"os.",b"getenv",b"REDACT",b"example",b"Placeholder")):continue
         raise ValueError("credential-assignment")
+
+
+def guarded_text(content):
+    guarded_credentials(content)
     if b"data:video/" in content.lower():
         raise ValueError("embedded-video")
     if b"\0" in content:raise ValueError("binary-not-text")
+
+
+def evidence_suffix(path):
+    if path.name.lower().endswith(GZIP_LOG_SUFFIXES):
+        return path.with_suffix("").suffix.lower()
+    if path.name == "log":
+        return ".log"
+    return path.suffix.lower()
+
+
+def screened_gzip_text(content):
+    # The archived object keeps its original gzip header, which can include
+    # a filename and comment. Screen those bytes as well as the decoded text.
+    if not content.startswith(b"\x1f\x8b"):
+        raise ValueError("invalid-gzip-log")
+    guarded_credentials(content)
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(content)) as stream:
+            plain = stream.read(GZIP_LOG_LIMIT + 1)
+    except (OSError, EOFError, zlib.error):
+        raise ValueError("invalid-gzip-log") from None
+    if len(plain) > GZIP_LOG_LIMIT:
+        raise ValueError("oversized-gzip-log")
+    try:
+        plain.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("invalid-utf8-gzip-log") from None
+    guarded_text(plain)
+    return plain
+
+
+def validate_capture(path, content):
+    if path.name.lower().endswith(GZIP_LOG_SUFFIXES):
+        screened_gzip_text(content)
+    elif path.suffix.lower() in IMAGE | SIGNALS:
+        validate_binary(content, path.suffix.lower())
+    else:
+        guarded_text(content)
 
 
 def numeric_header(handle):
@@ -141,7 +196,7 @@ def paths_under(root):
 
 
 def category(p,rel,tree=True):
-    name=p.name.lower();suffix=p.suffix.lower()
+    name=p.name.lower();suffix=evidence_suffix(p)
     if name.startswith("r2r-validation-collector") or name.startswith("r2r-validation-publisher"):return None
     if name.startswith("license") or name.endswith("-license") or name=="notice":return "license"
     if name in {"stop","live.stop","watch-grip","watch-robot","watch-source","watch-eye","watch-destination","watch-wide"}:return "control-marker"
@@ -149,10 +204,14 @@ def category(p,rel,tree=True):
     if suffix in DB:return "database"
     if suffix not in TEXT|IMAGE|SIGNALS:return None
     if any(k in name for k in ("credential","passwd","password","private-key",".env",".pem")):return None
-    if name in {"walk_weights.npz","weights.npz"} or any(k in name for k in ("model_weights","checkpoint","safetensors")):return None
+    if name in {"walk_weights.npz","weights.npz"} or any(k in name for k in ("model_weights","safetensors")):return None
+    if "checkpoint" in name and name != "receiver_checkpoint.py":
+        if suffix not in {".json", ".jsonl"} or any(k in name for k in ("model", "weights")):
+            return None
     if tree and "sim_kitting" in rel:
         start=rel.index("sim_kitting"); tail=rel[start+1:]
         if "results" in tail:return "measurements"
+        if name.endswith(GZIP_LOG_SUFFIXES):return None
         if tail[:2]==("physics","verification") and suffix in {".csv",".jpg",".png",".json"}:return "measurements"
         if tail[:2] in (("fullstack","tags"),("fullstack","cell_labels"),("physics","labels")) and suffix in IMAGE:return "simulation-label"
         if tail and tail[0]=="media":return "evidence" if suffix in IMAGE or suffix==".json" else None
@@ -286,18 +345,23 @@ def want_readable(row):
     if row["class"]=="database":return True
     if row["class"] in ("team-source","diagnostic-source","license","sensor-or-evidence"):return False
     path=Path(row["path"]);name=path.name.lower()
-    if path.suffix.lower() in (".log",".out",".err",".jsonl",".ndjson"):return True
-    if path.suffix.lower() not in (".json",".txt",".tsv",".csv"):return False
-    if "recordings-final" in path.parts or name.endswith(".render.json"):return False
+    suffix=evidence_suffix(path)
+    if suffix in (".log",".out",".err",".jsonl",".ndjson"):return True
+    if suffix not in (".json",".txt",".tsv",".csv"):return False
+    if "recordings-final" in path.parts or name.endswith((".render.json", ".render.json.gz")):return False
+    if name.endswith(GZIP_LOG_SUFFIXES):return True
     if ".operator-runs" in path.parts and path.suffix==".json":return True
     if name in ("progress.json","summary.json","work-order.json","onboard-score.json","events.json","score.json","status.json"):return True
-    if any(t in name for t in ("score","result","trials","checkpoint-progress","controller","worker","journal","diagnostic","audit","kpi","incident")):
+    if any(t in name for t in ("score","result","trials","checkpoint","controller","worker","journal","diagnostic","audit","kpi","incident")):
         return row["bytes"]<=2_000_000
     return row["path"].startswith(("temporary/","journal/")) and row["bytes"]<=2_000_000
 
 
 def write_readable(base,row,content):
     dest=base/row["path"]
+    if dest.name.lower().endswith(GZIP_LOG_SUFFIXES):
+        content=screened_gzip_text(content)
+        dest=dest.with_name(dest.name+".txt")
     if row["class"]=="database":
         with tempfile.TemporaryDirectory() as d:
             db=Path(d)/"copy.sqlite3";db.write_bytes(content)
@@ -353,8 +417,7 @@ def collect(snapshot):
                 elif kind=="database":content=sqlite_snapshot(p,work);mtime=p.stat().st_mtime_ns
                 else:
                     content,mtime=consistent_read(p)
-                    if p.suffix.lower() in TEXT or kind in ("license","control-marker","team-source"):guarded_text(content)
-                    elif p.suffix.lower() in IMAGE|SIGNALS:validate_binary(content,p.suffix.lower())
+                    validate_capture(p,content)
                 if content is not None:sha=digest(content);size=len(content)
                 location=lookup.get(sha)
                 if location is None:
@@ -406,8 +469,8 @@ def supplement(snapshot):
         if logical in known or (logical not in wanted and kind not in ("license","control-marker") and not logical.startswith("temporary/")):continue
         try:
             content,mtime=consistent_read(path)
-            if kind in ("license","control-marker") or path.suffix.lower() in TEXT:guarded_text(content)
-            else:validate_binary(content,path.suffix.lower())
+            if kind=="database":continue
+            validate_capture(path,content)
         except (FileNotFoundError,ValueError,zipfile.BadZipFile):continue
         sha=digest(content)
         if sha not in seen:seen[sha]=shards.put(sha,content)
