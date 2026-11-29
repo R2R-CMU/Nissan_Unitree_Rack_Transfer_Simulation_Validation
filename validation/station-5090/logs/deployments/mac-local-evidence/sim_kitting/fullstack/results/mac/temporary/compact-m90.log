@@ -1,0 +1,16 @@
+  0.000  1/3  part_08  walk_to_source
+  3.400  1/3  part_08  reach_pre
+  4.860  1/3  part_08  enter
+  7.860  1/3  part_08  reach
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/physics/vision.py:127: RuntimeWarning: divide by zero encountered in matmul
+  points=tool+(points-tool)@view_rotation.T
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/physics/vision.py:127: RuntimeWarning: overflow encountered in matmul
+  points=tool+(points-tool)@view_rotation.T
+/Users/shichen/Documents/ChatGPT/Nissan-humanoid-Reel2Real/sim_kitting/physics/vision.py:127: RuntimeWarning: invalid value encountered in matmul
+  points=tool+(points-tool)@view_rotation.T
+  9.520  1/3  part_08  close
+ 10.780  1/3  part_08  lift
+ 11.780  1/3  part_08  retry_open
+ 12.580  1/3  part_08  holding_for_operator
+ 13.560  1/3  part_08  localization_lost
+Batch: 0 of 3 operator_required

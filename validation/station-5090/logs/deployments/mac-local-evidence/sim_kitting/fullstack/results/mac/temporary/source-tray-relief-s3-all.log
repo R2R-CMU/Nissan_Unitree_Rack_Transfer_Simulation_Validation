@@ -1,0 +1,85 @@
+  0.000  1/15  part_08  walk_to_source
+  3.380  1/15  part_08  reach_pre
+  4.840  1/15  part_08  enter
+  7.840  1/15  part_08  reach
+  9.500  1/15  part_08  close
+ 10.760  1/15  part_08  lift
+ 11.760  1/15  part_08  extract
+ 15.060  1/15  part_08  carry
+ 21.780  1/15  part_08  orient_payload
+ 24.740  1/15  part_08  preinsert
+ 26.400  1/15  part_08  insert
+ 30.060  1/15  part_08  lower
+ 31.060  1/15  part_08  open
+ 32.020  1/15  part_08  withdraw
+ 35.100  1/15  part_08  return_to_aisle
+ 37.300  2/15  part_09  walk_to_source
+ 48.160  2/15  part_09  reach_pre
+ 49.620  2/15  part_09  enter
+ 52.620  2/15  part_09  reach
+ 54.280  2/15  part_09  close
+ 55.540  2/15  part_09  lift
+ 56.540  2/15  part_09  extract
+ 59.840  2/15  part_09  carry
+ 66.300  2/15  part_09  orient_payload
+ 69.260  2/15  part_09  preinsert
+ 70.920  2/15  part_09  insert
+ 76.520  2/15  part_09  lower
+ 77.520  2/15  part_09  open
+ 78.480  2/15  part_09  withdraw
+ 81.560  2/15  part_09  return_to_aisle
+ 83.980  3/15  part_07  walk_to_source
+ 97.680  3/15  part_07  reach_pre
+ 99.140  3/15  part_07  enter
+102.140  3/15  part_07  reach
+103.800  3/15  part_07  close
+105.060  3/15  part_07  lift
+106.060  3/15  part_07  extract
+109.360  3/15  part_07  carry
+117.920  3/15  part_07  orient_payload
+126.800  3/15  part_07  preinsert
+128.460  3/15  part_07  insert
+132.120  3/15  part_07  lower
+133.120  3/15  part_07  open
+134.080  3/15  part_07  withdraw
+137.160  3/15  part_07  return_to_aisle
+139.360  4/15  part_05  walk_to_source
+148.960  4/15  part_05  reach_pre
+150.420  4/15  part_05  enter
+153.420  4/15  part_05  reach
+155.080  4/15  part_05  close
+156.340  4/15  part_05  lift
+157.340  4/15  part_05  extract
+160.640  4/15  part_05  carry
+166.640  4/15  part_05  orient_payload
+169.600  4/15  part_05  preinsert
+171.260  4/15  part_05  insert
+174.920  4/15  part_05  lower
+175.920  4/15  part_05  open
+176.880  4/15  part_05  withdraw
+179.960  4/15  part_05  return_to_aisle
+182.160  5/15  part_02  walk_to_source
+196.880  5/15  part_02  reach_pre
+198.340  5/15  part_02  enter
+201.340  5/15  part_02  reach
+203.000  5/15  part_02  close
+204.260  5/15  part_02  lift
+205.260  5/15  part_02  extract
+208.560  5/15  part_02  carry
+217.040  5/15  part_02  orient_payload
+220.000  5/15  part_02  preinsert
+221.660  5/15  part_02  insert
+225.320  5/15  part_02  lower
+226.320  5/15  part_02  open
+227.280  5/15  part_02  withdraw
+230.360  5/15  part_02  return_to_aisle
+232.560  6/15  part_04  walk_to_source
+244.860  6/15  part_04  reach_pre
+246.320  6/15  part_04  enter
+249.320  6/15  part_04  reach
+250.980  6/15  part_04  close
+252.240  6/15  part_04  lift
+253.240  6/15  part_04  extract
+254.720  6/15  part_04  holding_for_operator
+255.340  6/15  part_04  dropped
+Batch: 5 of 15 failed

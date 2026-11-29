@@ -1,0 +1,769 @@
+{
+  "success": false,
+  "status": "failed",
+  "final_phase": "dropped",
+  "t": 77.72,
+  "orders": [
+    {
+      "source": 7,
+      "target": 7,
+      "unit": "part_08",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 8,
+      "target": 8,
+      "unit": "part_09",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 6,
+      "target": 6,
+      "unit": "part_07",
+      "family": "back_door_finisher"
+    }
+  ],
+  "orders_requested": 3,
+  "orders_attempted": 2,
+  "completed": 1,
+  "correctly_occupied_targets": 1,
+  "seed": 5,
+  "source_occupied": 13,
+  "target_occupied": 1,
+  "active": "part_09",
+  "grip_fixture": "plain",
+  "source_cells": 15,
+  "target_cells": 15,
+  "full_physics_worlds": 1,
+  "physics_resets": 0,
+  "gait_resets": 0,
+  "inventory": {
+    "source": [
+      "part_01",
+      "part_02",
+      "part_03",
+      "part_04",
+      "part_05",
+      "part_06",
+      "part_07",
+      null,
+      null,
+      "part_10",
+      "part_11",
+      "part_12",
+      "part_13",
+      "part_14",
+      "part_15"
+    ],
+    "target": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "part_08",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "parts": [
+      {
+        "unit": "part_01",
+        "family": "back_door_finisher",
+        "station": "source",
+        "cell": 0,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.3618249419749614,
+          -0.6175364738903212,
+          1.1139801413103032
+        ]
+      },
+      {
+        "unit": "part_02",
+        "family": "lh_upper_b_pillar",
+        "station": "source",
+        "cell": 1,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.35870974434487995,
+          -0.3135684568941373,
+          1.1129778315629493
+        ]
+      },
+      {
+        "unit": "part_03",
+        "family": "upper_hatch_finisher",
+        "station": "source",
+        "cell": 2,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.35945644520668235,
+          -0.003627472188070912,
+          1.1139758956713472
+        ]
+      },
+      {
+        "unit": "part_04",
+        "family": "back_door_finisher",
+        "station": "source",
+        "cell": 3,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.36298995899980346,
+          0.31121901771715293,
+          1.1139800667746853
+        ]
+      },
+      {
+        "unit": "part_05",
+        "family": "lh_upper_b_pillar",
+        "station": "source",
+        "cell": 4,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.35960462362571105,
+          0.6237934528239075,
+          1.1129778315629493
+        ]
+      },
+      {
+        "unit": "part_06",
+        "family": "upper_hatch_finisher",
+        "station": "source",
+        "cell": 5,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.3620707644638342,
+          -0.6208503118358921,
+          0.9199758956713484
+        ]
+      },
+      {
+        "unit": "part_07",
+        "family": "back_door_finisher",
+        "station": "source",
+        "cell": 6,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.36105503936983013,
+          -0.3135135941777084,
+          0.9199800667746839
+        ]
+      },
+      {
+        "unit": "part_08",
+        "family": "lh_upper_b_pillar",
+        "station": "target",
+        "cell": 7,
+        "support_confirmed": true,
+        "xyz_m": [
+          -0.11653740716703549,
+          2.0715323237645134,
+          0.9244225488048161
+        ]
+      },
+      {
+        "unit": "part_09",
+        "family": "upper_hatch_finisher",
+        "station": null,
+        "cell": null,
+        "support_confirmed": false,
+        "xyz_m": [
+          -0.3338082475335803,
+          1.7128505498365665,
+          0.04075543791661884
+        ]
+      },
+      {
+        "unit": "part_10",
+        "family": "back_door_finisher",
+        "station": "source",
+        "cell": 9,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.3623675900950065,
+          0.6229776828007738,
+          0.919980066774684
+        ]
+      },
+      {
+        "unit": "part_11",
+        "family": "lh_upper_b_pillar",
+        "station": "source",
+        "cell": 10,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.3612399038774446,
+          -0.6239903372883168,
+          0.7249778315629505
+        ]
+      },
+      {
+        "unit": "part_12",
+        "family": "upper_hatch_finisher",
+        "station": "source",
+        "cell": 11,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.35962546207957596,
+          -0.3123635773714169,
+          0.7259758956713485
+        ]
+      },
+      {
+        "unit": "part_13",
+        "family": "back_door_finisher",
+        "station": "source",
+        "cell": 12,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.3618321906507372,
+          -0.0014682938058906082,
+          0.7259800667746813
+        ]
+      },
+      {
+        "unit": "part_14",
+        "family": "lh_upper_b_pillar",
+        "station": "source",
+        "cell": 13,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.36118600350391855,
+          0.309588337836467,
+          0.7249778315629504
+        ]
+      },
+      {
+        "unit": "part_15",
+        "family": "upper_hatch_finisher",
+        "station": "source",
+        "cell": 14,
+        "support_confirmed": true,
+        "xyz_m": [
+          0.35841831353320175,
+          0.6185688093905944,
+          0.7259758956713483
+        ]
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "final_orientation_error_deg": 3.0395905497845654,
+      "final_edge_tilt_from_vertical_deg": 1.1964257668573435,
+      "final_part_angular_speed_rad_s": 0.008920013330429934,
+      "edge_seating_test": {
+        "max_pose_error_deg": 20.0,
+        "max_edge_tilt_deg": 15.0,
+        "max_rest_angular_rad_s": 0.15
+      },
+      "success": true,
+      "clean_success": true,
+      "requested_transport_m": 2.1119141469172473,
+      "robot_fixture_contacts": [
+        [
+          "right_hand_middle_1_link",
+          "target_cell08_dunnage1"
+        ],
+        [
+          "right_wrist_yaw_link",
+          "source_cell08_shelf"
+        ]
+      ],
+      "peak_single_contact_forces": [
+        {
+          "body": "right_hand_middle_1_link",
+          "fixture": "target_cell08_dunnage1",
+          "phase": "open",
+          "t": 31.2,
+          "force_n": 12.066293058112187
+        },
+        {
+          "body": "right_wrist_yaw_link",
+          "fixture": "source_cell08_shelf",
+          "phase": "reach",
+          "t": 9.2,
+          "force_n": 24.260065712072723
+        }
+      ],
+      "status": "complete",
+      "final_phase": "finished",
+      "t": 35.24,
+      "part": "lh_upper_b_pillar",
+      "part_xyz_m": [
+        -0.12250379782600035,
+        2.0722098732185987,
+        0.9252188637082078
+      ],
+      "error_m": 0.012590570044985127,
+      "part_rest_speed_m_s": 0.0004554315280679857,
+      "final_pads_released": true,
+      "target_shelf_contact": true,
+      "part_dropped": false,
+      "minimum_pelvis_m": 0.7601956576152323,
+      "foot_landings": [
+        45,
+        45
+      ],
+      "max_part_lift_m": 0.08401207168664326,
+      "max_loaded_y_distance_m": null,
+      "max_loaded_horizontal_displacement_m": 2.125123446751229,
+      "carry_observations_with_pad": 343,
+      "carry_observations": 343,
+      "source_slot": 1,
+      "target_slot": 1,
+      "seed": 5,
+      "events": [
+        {
+          "t": 3.36,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 4.82,
+          "phase": "enter"
+        },
+        {
+          "t": 7.82,
+          "phase": "reach"
+        },
+        {
+          "t": 9.48,
+          "phase": "close"
+        },
+        {
+          "t": 10.74,
+          "phase": "lift"
+        },
+        {
+          "t": 11.74,
+          "event": "lift_verified",
+          "method": "rack optics",
+          "measured_rise_m": 0.03064
+        },
+        {
+          "t": 11.74,
+          "phase": "extract"
+        },
+        {
+          "t": 15.04,
+          "phase": "carry"
+        },
+        {
+          "t": 21.9,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 24.86,
+          "event": "measured_placement_orientation",
+          "error_deg": 5.67
+        },
+        {
+          "t": 24.86,
+          "phase": "preinsert"
+        },
+        {
+          "t": 26.52,
+          "phase": "insert"
+        },
+        {
+          "t": 30.18,
+          "phase": "lower"
+        },
+        {
+          "t": 31.18,
+          "phase": "open"
+        },
+        {
+          "t": 32.14,
+          "phase": "withdraw"
+        },
+        {
+          "t": 35.24,
+          "phase": "finished"
+        }
+      ],
+      "backend": "MuJoCo native",
+      "gait": "Unitree RL Gym G1 recurrent policy",
+      "loaded_foot_landings": [
+        13,
+        12
+      ],
+      "passage": {
+        "source_initially_inside": true,
+        "source_access": "front",
+        "tote_front_wall_samples": 0,
+        "minimum_above_tote_front_mm": null,
+        "source_cross_samples": 70,
+        "source_exit_s": 13.860000000001298,
+        "max_center_rise_before_exit_mm": 35.21394360293717,
+        "source_min_edge_clearance_mm": 12.082575046357015,
+        "target_cross_samples": 103,
+        "target_entry_s": 28.619999999995017,
+        "target_min_edge_clearance_mm": 39.84450982556457,
+        "minimum_edge_mm_per_side": {
+          "source": {
+            "left": 62.63345115953012,
+            "right": 96.6031626447677,
+            "lip": 12.082575046357015,
+            "roof": 51.94391461865266
+          },
+          "target": {
+            "left": 39.84450982556457,
+            "right": 59.996104667521074,
+            "lip": 58.669252000737806,
+            "roof": 115.58984507867076
+          }
+        },
+        "panel_contacts_before_release": [],
+        "panel_contacts_after_release": [],
+        "release": {
+          "sim_s": 31.179999999993598,
+          "fully_inside": true,
+          "front_depth_mm": 71.9045699365689
+        },
+        "cleared_both_openings": true
+      },
+      "navigation": {
+        "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+        "optical_fixes": 244,
+        "camera_frames": 252,
+        "lateral_pose_p95_m": 0.04902608061678443
+      },
+      "grasp_retries": 0,
+      "lift_proof": true,
+      "maximum_measured_lift_m": 0.030640223056003224,
+      "operator_request": null,
+      "fault": null,
+      "fault_triggered": false,
+      "order_duration_s": 35.2399999999971,
+      "slot_source": 7,
+      "slot_target": 7,
+      "unit_id": "part_08",
+      "wrist_depth_observations": {
+        "fixes": 0,
+        "last_fix_s": -1.0,
+        "last_orientation_error_deg": null,
+        "feedback_enabled": false
+      }
+    },
+    {
+      "final_orientation_error_deg": 48.28815441432424,
+      "final_edge_tilt_from_vertical_deg": 42.93881668732517,
+      "final_part_angular_speed_rad_s": 10.07352039024395,
+      "edge_seating_test": {
+        "max_pose_error_deg": 20.0,
+        "max_edge_tilt_deg": 15.0,
+        "max_rest_angular_rad_s": 0.15
+      },
+      "success": false,
+      "clean_success": false,
+      "requested_transport_m": 1.9177439678845938,
+      "robot_fixture_contacts": [
+        [
+          "right_hand_index_1_link",
+          "target_cell09_dunnage1"
+        ],
+        [
+          "right_hand_index_1_link",
+          "target_cell10_divider-1"
+        ],
+        [
+          "right_hand_thumb_2_link",
+          "target_cell09_shelf"
+        ]
+      ],
+      "peak_single_contact_forces": [
+        {
+          "body": "right_hand_index_1_link",
+          "fixture": "target_cell09_dunnage1",
+          "phase": "insert",
+          "t": 74.86,
+          "force_n": 13.02674164689676
+        },
+        {
+          "body": "right_hand_index_1_link",
+          "fixture": "target_cell10_divider-1",
+          "phase": "open",
+          "t": 77.08,
+          "force_n": 198.9164045825151
+        },
+        {
+          "body": "right_hand_thumb_2_link",
+          "fixture": "target_cell09_shelf",
+          "phase": "open",
+          "t": 77.02,
+          "force_n": 129.32404055495485
+        }
+      ],
+      "status": "failed",
+      "final_phase": "dropped",
+      "t": 77.72,
+      "part": "upper_hatch_finisher",
+      "part_xyz_m": [
+        -0.3338082475335803,
+        1.7128505498365665,
+        0.04075543791661884
+      ],
+      "error_m": 0.933566313102791,
+      "part_rest_speed_m_s": 0.95483189408703,
+      "final_pads_released": true,
+      "target_shelf_contact": false,
+      "part_dropped": true,
+      "minimum_pelvis_m": 0.7588968122056824,
+      "foot_landings": [
+        51,
+        50
+      ],
+      "max_part_lift_m": 0.07268058051604775,
+      "max_loaded_y_distance_m": null,
+      "max_loaded_horizontal_displacement_m": 1.8963116439527503,
+      "carry_observations_with_pad": 324,
+      "carry_observations": 324,
+      "source_slot": 2,
+      "target_slot": 2,
+      "seed": 5,
+      "events": [
+        {
+          "t": 37.44,
+          "phase": "walk_to_source"
+        },
+        {
+          "t": 48.18,
+          "phase": "reach_pre"
+        },
+        {
+          "t": 49.64,
+          "phase": "enter"
+        },
+        {
+          "t": 52.64,
+          "phase": "reach"
+        },
+        {
+          "t": 54.3,
+          "phase": "close"
+        },
+        {
+          "t": 55.56,
+          "phase": "lift"
+        },
+        {
+          "t": 56.56,
+          "event": "lift_verified",
+          "method": "rack optics",
+          "measured_rise_m": 0.02936
+        },
+        {
+          "t": 56.56,
+          "phase": "extract"
+        },
+        {
+          "t": 59.86,
+          "phase": "carry"
+        },
+        {
+          "t": 66.34,
+          "phase": "orient_payload"
+        },
+        {
+          "t": 69.3,
+          "event": "measured_placement_orientation",
+          "error_deg": 7.88
+        },
+        {
+          "t": 69.3,
+          "phase": "preinsert"
+        },
+        {
+          "t": 70.96,
+          "phase": "insert"
+        },
+        {
+          "t": 75.3,
+          "phase": "lower"
+        },
+        {
+          "t": 76.3,
+          "phase": "open"
+        },
+        {
+          "t": 77.26,
+          "phase": "withdraw"
+        },
+        {
+          "t": 77.72,
+          "phase": "dropped"
+        }
+      ],
+      "backend": "MuJoCo native",
+      "gait": "Unitree RL Gym G1 recurrent policy",
+      "loaded_foot_landings": [
+        12,
+        12
+      ],
+      "passage": {
+        "source_initially_inside": true,
+        "source_access": "front",
+        "tote_front_wall_samples": 0,
+        "minimum_above_tote_front_mm": null,
+        "source_cross_samples": 42,
+        "source_exit_s": 58.10000000002504,
+        "max_center_rise_before_exit_mm": 42.551417844321925,
+        "source_min_edge_clearance_mm": 26.216277229128725,
+        "target_cross_samples": 280,
+        "target_entry_s": 73.38000000001038,
+        "target_min_edge_clearance_mm": -323.3170862634045,
+        "minimum_edge_mm_per_side": {
+          "source": {
+            "left": 57.34836530599713,
+            "right": 26.216277229128725,
+            "lip": 33.70372578518788,
+            "roof": 41.97262584473549
+          },
+          "target": {
+            "left": 29.603659665389344,
+            "right": 51.57178689554082,
+            "lip": -323.3170862634045,
+            "roof": 110.86979616939297
+          }
+        },
+        "panel_contacts_before_release": [],
+        "panel_contacts_after_release": [],
+        "release": {
+          "sim_s": 76.30000000000358,
+          "fully_inside": true,
+          "front_depth_mm": 0.6138564143158831
+        },
+        "cleared_both_openings": false
+      },
+      "navigation": {
+        "mode": "AprilTag RGB, stance-foot odometry and surveyed map",
+        "optical_fixes": 537,
+        "camera_frames": 556,
+        "lateral_pose_p95_m": 0.0277625502791395
+      },
+      "grasp_retries": 0,
+      "lift_proof": true,
+      "maximum_measured_lift_m": 0.02935967399444761,
+      "operator_request": null,
+      "fault": null,
+      "fault_triggered": false,
+      "order_duration_s": 40.28000000000048,
+      "slot_source": 8,
+      "slot_target": 8,
+      "unit_id": "part_09",
+      "wrist_depth_observations": {
+        "fixes": 60,
+        "last_fix_s": 76.30000000000358,
+        "last_orientation_error_deg": 13.87261353513596,
+        "feedback_enabled": false
+      }
+    }
+  ],
+  "batch_events": [
+    {
+      "t": 35.2399999999971,
+      "type": "deposited",
+      "unit": "part_08",
+      "target": 7
+    }
+  ],
+  "maximum_unrequested_part_displacement_m": {
+    "part_01": 0.0029119947063212808,
+    "part_02": 0.002912818652115676,
+    "part_03": 0.002913537209594646,
+    "part_04": 0.0029119947063212808,
+    "part_05": 0.002912818652115676,
+    "part_06": 0.0029135372095948674,
+    "part_07": 0.002911994706321725,
+    "part_08": 0.0,
+    "part_09": 0.0029135372095948674,
+    "part_10": 0.002911994706321725,
+    "part_11": 0.002912818652115454,
+    "part_12": 0.0029135372095948674,
+    "part_13": 0.0029119947063215032,
+    "part_14": 0.002912818652115454,
+    "part_15": 0.0029135372095948674
+  },
+  "optical_fixes": 537,
+  "families": [
+    "back_door_finisher",
+    "lh_upper_b_pillar",
+    "upper_hatch_finisher"
+  ],
+  "all_foot_landings": [
+    98,
+    98
+  ],
+  "ik_branch_recoveries": 125,
+  "hand_stock_contact_audit": {
+    "samples": 38860,
+    "sample_rate_hz": 500,
+    "left_by_unit": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "right_by_unit": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      11068,
+      11364,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "layout": "compact perpendicular racks",
+  "source_grid": [
+    3,
+    5
+  ],
+  "destination_grid": [
+    3,
+    5
+  ],
+  "rack_angle_deg": 90,
+  "commanded_part_roll_deg": -90,
+  "hatch_pre_roll_yaw_deg": -90,
+  "manipulation_hand": "right",
+  "final_pocket_checks": [
+    {
+      "unit": "part_08",
+      "cell": 7,
+      "orientation_error_deg": 1.192,
+      "edge_tilt_deg": 0.248,
+      "sole_occupant": true,
+      "upright": true
+    }
+  ],
+  "verified_upright_targets": 1
+}

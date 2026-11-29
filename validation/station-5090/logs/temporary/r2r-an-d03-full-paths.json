@@ -1,0 +1,553 @@
+{
+  "scope": "Offline 1 mm kinematic probes of archived closed-hand poses with fixed torso, finger angles and held-part transform. Kinematic feasibility excludes collisions. Contacts are reconstructed distances between the actual physical geoms. No dynamics, online sensing or motor tests.",
+  "runs": [
+    {
+      "run": "source-footing-an-1059548187-head-rgbd-s03",
+      "recorded_time": 37.5606575012207,
+      "original_open_time": 37.580665588378906,
+      "initial_distance_inward_lateral_height_mm": [
+        -27.34,
+        2.17,
+        68.21
+      ],
+      "initial_angle_error_deg": 14.87,
+      "initial_contacts": [
+        [
+          "right_knee_link",
+          "target_woven_apron",
+          0.31
+        ],
+        [
+          "right_knee_link",
+          "target_woven_apron",
+          0.23
+        ],
+        [
+          "right_hand_thumb_1_link",
+          "target_cell03_shelf",
+          0.35
+        ]
+      ],
+      "paths": {
+        "down": {
+          "first_half_mm_workpiece": {
+            "stage": "lower",
+            "fraction": 0.159,
+            "drop_mm": 10.87,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "pairs": [
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                1.44
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.66
+              ]
+            ]
+          },
+          "first_half_mm_robot": {
+            "stage": "lower",
+            "fraction": 0.014,
+            "drop_mm": 0.99,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                1.29
+              ]
+            ]
+          },
+          "first_2mm_robot": {
+            "stage": "lower",
+            "fraction": 0.029,
+            "drop_mm": 1.98,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                2.25
+              ]
+            ]
+          },
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ],
+              [
+                "pad_thumb",
+                "target_cell03_shelf",
+                4.02
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                7.33
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                7.42
+              ],
+              [
+                "pad_index",
+                "target_cell03_shelf",
+                7.96
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                7.3
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                7.3
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_shelf",
+                5.58
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_shelf",
+                5.33
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_shelf",
+                0.78
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                2.02
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 0.002,
+          "largest_wrist_error_deg": 0.0
+        },
+        "center_then_down": {
+          "first_half_mm_workpiece": {
+            "stage": "lower",
+            "fraction": 0.087,
+            "drop_mm": 5.93,
+            "wrist_error_mm": 0.003,
+            "wrist_error_deg": 0.0,
+            "pairs": [
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.92
+              ]
+            ]
+          },
+          "first_half_mm_robot": {
+            "stage": "adjust",
+            "fraction": 0.036,
+            "drop_mm": 0.0,
+            "wrist_error_mm": 0.012,
+            "wrist_error_deg": 0.001,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                0.61
+              ]
+            ]
+          },
+          "first_2mm_robot": {
+            "stage": "adjust",
+            "fraction": 0.25,
+            "drop_mm": 0.0,
+            "wrist_error_mm": 0.013,
+            "wrist_error_deg": 0.001,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                2.21
+              ]
+            ]
+          },
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ],
+              [
+                "pad_thumb",
+                "target_cell03_shelf",
+                4.02
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                7.53
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                7.62
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                7.53
+              ],
+              [
+                "right_hand_index_0_link",
+                "target_cell03_shelf",
+                23.75
+              ],
+              [
+                "right_hand_index_0_link",
+                "target_cell03_shelf",
+                23.75
+              ],
+              [
+                "pad_index",
+                "target_cell03_shelf",
+                7.96
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                7.3
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                7.3
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_shelf",
+                5.58
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_shelf",
+                3.56
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage0",
+                2.46
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage0",
+                0.35
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                24.49
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                27.58
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                29.26
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                25.99
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 0.025,
+          "largest_wrist_error_deg": 0.002
+        },
+        "align_then_down": {
+          "first_half_mm_workpiece": {
+            "stage": "lower",
+            "fraction": 0.087,
+            "drop_mm": 5.93,
+            "wrist_error_mm": 0.018,
+            "wrist_error_deg": 0.002,
+            "pairs": [
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.82
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.82
+              ]
+            ]
+          },
+          "first_half_mm_robot": {
+            "stage": "lower",
+            "fraction": 0.058,
+            "drop_mm": 3.95,
+            "wrist_error_mm": 0.022,
+            "wrist_error_deg": 0.002,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                0.55
+              ]
+            ]
+          },
+          "first_2mm_robot": {
+            "stage": "lower",
+            "fraction": 0.087,
+            "drop_mm": 5.93,
+            "wrist_error_mm": 0.018,
+            "wrist_error_deg": 0.002,
+            "pairs": [
+              [
+                "right_hand_thumb_1_link",
+                "target_cell03_shelf",
+                2.51
+              ]
+            ]
+          },
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.001,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ],
+              [
+                "pad_thumb",
+                "target_cell03_shelf",
+                8.53
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                11.63
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                11.63
+              ],
+              [
+                "right_hand_thumb_2_link",
+                "target_cell03_shelf",
+                11.61
+              ],
+              [
+                "right_hand_index_0_link",
+                "target_cell03_shelf",
+                4.65
+              ],
+              [
+                "right_hand_index_0_link",
+                "target_cell03_shelf",
+                4.65
+              ],
+              [
+                "pad_index",
+                "target_cell03_shelf",
+                4.17
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                1.49
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                1.48
+              ],
+              [
+                "right_hand_index_1_link",
+                "target_cell03_shelf",
+                1.43
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                30.7
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                30.7
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                30.7
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                30.7
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 0.07,
+          "largest_wrist_error_deg": 0.01
+        },
+        "raise_8mm_then_-35.0_-5.0_10.0": {
+          "first_half_mm_workpiece": {
+            "stage": "lower",
+            "fraction": 0.403,
+            "drop_mm": 22.68,
+            "wrist_error_mm": 3.744,
+            "wrist_error_deg": 2.909,
+            "pairs": [
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                1.07
+              ]
+            ]
+          },
+          "first_half_mm_robot": null,
+          "first_2mm_robot": null,
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ],
+              [
+                "part_03_grasp_face",
+                "target_cell03_dunnage1",
+                0.35
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 22.712,
+          "largest_wrist_error_deg": 5.912
+        },
+        "raise_8mm_then_-45.0_0.0_0.0": {
+          "first_half_mm_workpiece": null,
+          "first_half_mm_robot": null,
+          "first_2mm_robot": null,
+          "at_requested_height": {
+            "stage": "lower",
+            "fraction": 1.0,
+            "drop_mm": 68.21,
+            "wrist_error_mm": 0.002,
+            "wrist_error_deg": 0.0,
+            "overlap": [
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.31
+              ],
+              [
+                "right_knee_link",
+                "target_woven_apron",
+                0.23
+              ]
+            ]
+          },
+          "largest_wrist_error_mm": 0.011,
+          "largest_wrist_error_deg": 0.003
+        }
+      },
+      "actual_terminal": {
+        "source": 3,
+        "destination": 3,
+        "family": "upper_hatch_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 45.004,
+        "stop": "placement_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            -0.0005976566781540826,
+            0.008696648395287523
+          ],
+          "yaw_deg": -4.272199931762155,
+          "xyz_m": [
+            0.3594023433218459,
+            0.008696648395287523,
+            1.116
+          ]
+        },
+        "position_error_mm": 1520.32,
+        "angular_error_deg": 177.69,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.1792,
+        "unsupported_descent_m": 0.79
+      },
+      "last_orientation_event": {
+        "t": 31.258,
+        "event": "measured_placement_orientation",
+        "error_deg": 3.07,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 28.299
+      }
+    }
+  ]
+}

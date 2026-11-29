@@ -1,0 +1,1386 @@
+{
+  "fixture": "original long guides and continuous shelf",
+  "scope": "Paired diagnostic restored 20 ms before lowering on the stock receiver. Robot motor, IMU and image bus prefix reproduced to below 1e-7. Both independent Warp restarts use identical free-body generalized positions, velocities and controls. Solver warmstart from archived source is unavailable. Reporting ends on success or requested operator intervention.",
+  "limit_seconds": 15,
+  "backend": "MuJoCo Warp",
+  "rack": false,
+  "restored_tick": 1828,
+  "restored_time": 36.56025314331055,
+  "source_trace_sha256": "32d98af6f9aaeb8c5409f1df69faf9b00e7b6177299a34972a952032b54d724d",
+  "accepted": null,
+  "checks": [
+    {
+      "t": 36.58,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 84.94,
+      "angle": 2.51,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12083027511835098,
+        2.1059396266937256,
+        1.284354329109192
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2844
+    },
+    {
+      "t": 36.62,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 86.13,
+      "angle": 2.32,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12512558698654175,
+        2.107116937637329,
+        1.2852590084075928
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2853
+    },
+    {
+      "t": 36.66,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 87.07,
+      "angle": 2.34,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.1279304474592209,
+        2.1070966720581055,
+        1.28599214553833
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.286
+    },
+    {
+      "t": 36.7,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 86.41,
+      "angle": 2.12,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.1311134397983551,
+        2.10597825050354,
+        1.2851083278656006
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2851
+    },
+    {
+      "t": 36.74,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 84.46,
+      "angle": 2.04,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.1345342993736267,
+        2.1044907569885254,
+        1.2827703952789307
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2828
+    },
+    {
+      "t": 36.78,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 82.1,
+      "angle": 1.89,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.13655425608158112,
+        2.1038618087768555,
+        1.2800259590148926
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.28
+    },
+    {
+      "t": 36.82,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 78.59,
+      "angle": 1.68,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.13900598883628845,
+        2.103266716003418,
+        1.2759093046188354
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2759
+    },
+    {
+      "t": 36.86,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 76.63,
+      "angle": 1.78,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.14152102172374725,
+        2.102478265762329,
+        1.2732566595077515
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2733
+    },
+    {
+      "t": 36.9,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 70.54,
+      "angle": 1.72,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.13540349900722504,
+        2.1047651767730713,
+        1.268281102180481
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2683
+    },
+    {
+      "t": 36.94,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 64.19,
+      "angle": 2.04,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "target_cart",
+          "target_cell03_dunnage1"
+        ],
+        [
+          "target_cart",
+          "target_cell03_dunnage1"
+        ]
+      ],
+      "part_xyz": [
+        -0.12853427231311798,
+        2.106468915939331,
+        1.2627489566802979
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2627
+    },
+    {
+      "t": 36.98,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 64.0,
+      "angle": 3.94,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "target_cart",
+          "target_cell03_dunnage1"
+        ]
+      ],
+      "part_xyz": [
+        -0.12922817468643188,
+        2.105680227279663,
+        1.2625917196273804
+      ],
+      "encoder_fingertips": false,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2626
+    },
+    {
+      "t": 37.02,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 65.2,
+      "angle": 5.01,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12881407141685486,
+        2.1036629676818848,
+        1.264142394065857
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2641
+    },
+    {
+      "t": 37.06,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 66.95,
+      "angle": 6.32,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12883704900741577,
+        2.1011199951171875,
+        1.2661701440811157
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2662
+    },
+    {
+      "t": 37.1,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 68.49,
+      "angle": 7.89,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12863178551197052,
+        2.0984723567962646,
+        1.2679033279418945
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2679
+    },
+    {
+      "t": 37.14,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 70.35,
+      "angle": 9.45,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12718281149864197,
+        2.094902992248535,
+        1.26997709274292
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.27
+    },
+    {
+      "t": 37.181,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 72.32,
+      "angle": 11.4,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12648369371891022,
+        2.0910489559173584,
+        1.2718603610992432
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2719
+    },
+    {
+      "t": 37.221,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 74.08,
+      "angle": 13.21,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.1257549226284027,
+        2.086448907852173,
+        1.2732387781143188
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2732
+    },
+    {
+      "t": 37.261,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 77.44,
+      "angle": 15.82,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12322845309972763,
+        2.078643560409546,
+        1.2754039764404297
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2754
+    },
+    {
+      "t": 37.301,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 79.66,
+      "angle": 15.22,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.123184435069561,
+        2.0701591968536377,
+        1.2752825021743774
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2753
+    },
+    {
+      "t": 37.341,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 79.9,
+      "angle": 17.32,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12656167149543762,
+        2.0706863403320312,
+        1.2754967212677002
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2755
+    },
+    {
+      "t": 37.381,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 75.75,
+      "angle": 12.53,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12253543734550476,
+        2.0739264488220215,
+        1.2724162340164185
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2724
+    },
+    {
+      "t": 37.421,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 74.01,
+      "angle": 10.58,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.11850409209728241,
+        2.0742709636688232,
+        1.270735502243042
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2707
+    },
+    {
+      "t": 37.461,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 73.84,
+      "angle": 10.12,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.11649059504270554,
+        2.072824239730835,
+        1.270017385482788
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.27
+    },
+    {
+      "t": 37.501,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 74.56,
+      "angle": 12.74,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.1164705827832222,
+        2.0703628063201904,
+        1.2699276208877563
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2699
+    },
+    {
+      "t": 37.541,
+      "phase": "lower",
+      "source": 3,
+      "target_mm": 73.45,
+      "angle": 14.94,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12014678120613098,
+        2.0690345764160156,
+        1.268317461013794
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2683
+    },
+    {
+      "t": 37.581,
+      "phase": "release_held_above_receiver",
+      "source": 3,
+      "target_mm": 72.97,
+      "angle": 14.35,
+      "evidence": 0,
+      "held": true,
+      "finger_links": [
+        "right_hand_middle_1_link",
+        "right_hand_thumb_2_link"
+      ],
+      "hand_rack": [],
+      "part_touch": [
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_thumb_2_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          "pad_middle"
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ],
+        [
+          "right_hand_middle_1_link",
+          ""
+        ]
+      ],
+      "part_xyz": [
+        -0.12529635429382324,
+        2.0686872005462646,
+        1.267453670501709
+      ],
+      "encoder_fingertips": true,
+      "raw_wrist_residual_mm": [],
+      "floor": false,
+      "height": 1.2675
+    }
+  ],
+  "decisions": [
+    {
+      "index": 0,
+      "source": 2,
+      "target": 2,
+      "phase": "lower",
+      "reason": "release_held_above_receiver",
+      "t": 37.580665588378906,
+      "duration_s": 37.580665588378906,
+      "measured_success": false
+    }
+  ],
+  "phase": "release_held_above_receiver",
+  "preopen_measurements": [
+    {
+      "t": 36.62,
+      "palm_z_mm": 83.3,
+      "trim_xyz_mm": [
+        1.8,
+        10.5,
+        86.1
+      ],
+      "angle_deg": 1.02,
+      "grip_image_age_s": 8.322,
+      "finger_change_rad": 0.01,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 36.74,
+      "palm_z_mm": 80.5,
+      "trim_xyz_mm": [
+        -3.3,
+        20.1,
+        83.6
+      ],
+      "angle_deg": 1.54,
+      "grip_image_age_s": 8.442,
+      "finger_change_rad": 0.01,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 36.86,
+      "palm_z_mm": 69.8,
+      "trim_xyz_mm": [
+        -4.6,
+        25.9,
+        73.3
+      ],
+      "angle_deg": 2.41,
+      "grip_image_age_s": 8.562,
+      "finger_change_rad": 0.012,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 36.98,
+      "palm_z_mm": 55.1,
+      "trim_xyz_mm": [
+        -1.6,
+        12.8,
+        58.4
+      ],
+      "angle_deg": 2.33,
+      "grip_image_age_s": 8.682,
+      "finger_change_rad": 0.048,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 37.1,
+      "palm_z_mm": 56.3,
+      "trim_xyz_mm": [
+        -8.4,
+        12.0,
+        59.9
+      ],
+      "angle_deg": 5.5,
+      "grip_image_age_s": 8.802,
+      "finger_change_rad": 0.095,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 37.221,
+      "palm_z_mm": 54.1,
+      "trim_xyz_mm": [
+        -16.1,
+        8.6,
+        57.6
+      ],
+      "angle_deg": 8.79,
+      "grip_image_age_s": 8.922,
+      "finger_change_rad": 0.192,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 37.341,
+      "palm_z_mm": 52.4,
+      "trim_xyz_mm": [
+        -26.7,
+        9.1,
+        57.0
+      ],
+      "angle_deg": 14.89,
+      "grip_image_age_s": 9.042,
+      "finger_change_rad": 0.263,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 37.461,
+      "palm_z_mm": 54.3,
+      "trim_xyz_mm": [
+        -29.2,
+        0.7,
+        56.1
+      ],
+      "angle_deg": 14.44,
+      "grip_image_age_s": 9.162,
+      "finger_change_rad": 0.194,
+      "too_high": true,
+      "near": false
+    },
+    {
+      "t": 37.581,
+      "palm_z_mm": 52.6,
+      "trim_xyz_mm": [
+        -37.9,
+        9.3,
+        56.9
+      ],
+      "angle_deg": 15.55,
+      "grip_image_age_s": 9.282,
+      "finger_change_rad": 0.139,
+      "too_high": true,
+      "near": false
+    }
+  ],
+  "final_closure": 1.0,
+  "trigger_release": null,
+  "prefixes_reproduced": 1829,
+  "work_order_source_hash": "13c64dad48353146419ce81d62cc8b1a830f9fc3587621400cf77b6c5f554ec1",
+  "root_state_sha256": "c23d49d644f190cc127b5e0e1f54b580b864868bbc6f927fd79af7a749115d82",
+  "floor_ticks": 0,
+  "last_physical_thumb_and_second_finger": 37.580665588378906,
+  "last_physical_observation": {
+    "held": true,
+    "finger_links": [
+      "right_hand_middle_1_link",
+      "right_hand_thumb_2_link"
+    ],
+    "hand_rack": [],
+    "part_touch": [
+      [
+        "right_hand_thumb_2_link",
+        ""
+      ],
+      [
+        "right_hand_thumb_2_link",
+        ""
+      ],
+      [
+        "right_hand_thumb_2_link",
+        ""
+      ],
+      [
+        "right_hand_middle_1_link",
+        "pad_middle"
+      ],
+      [
+        "right_hand_middle_1_link",
+        ""
+      ],
+      [
+        "right_hand_middle_1_link",
+        ""
+      ]
+    ],
+    "part_xyz": [
+      -0.12529635429382324,
+      2.0686872005462646,
+      1.267453670501709
+    ],
+    "encoder_fingertips": true,
+    "raw_wrist_residual_mm": [],
+    "floor": false,
+    "height": 1.2675
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "last_requested_part_read_s": 31.49844741821289,
+  "part_readings": 110,
+  "motor_identical_upstream_ticks": 1702,
+  "preinsert_observations": [
+    {
+      "t": 34.159,
+      "phase": "preinsert",
+      "clearance_mm": -245.5,
+      "lateral_mm": -99.5,
+      "angle_deg": 3.1,
+      "head_serial_age_s": 2.661,
+      "finger_contact_proxy": true,
+      "head_range": -0.206,
+      "inspection": true
+    },
+    {
+      "t": 34.399,
+      "phase": "preinsert",
+      "clearance_mm": -182.1,
+      "lateral_mm": -68.4,
+      "angle_deg": 3.2,
+      "head_serial_age_s": 2.901,
+      "finger_contact_proxy": true,
+      "head_range": -0.208,
+      "inspection": true
+    },
+    {
+      "t": 34.639,
+      "phase": "preinsert",
+      "clearance_mm": -92.0,
+      "lateral_mm": -62.2,
+      "angle_deg": 2.3,
+      "head_serial_age_s": 3.141,
+      "finger_contact_proxy": true,
+      "head_range": -0.214,
+      "inspection": true
+    },
+    {
+      "t": 34.88,
+      "phase": "preinsert",
+      "clearance_mm": 10.0,
+      "lateral_mm": -42.1,
+      "angle_deg": 1.5,
+      "head_serial_age_s": 3.381,
+      "finger_contact_proxy": true,
+      "head_range": -0.209,
+      "inspection": true
+    },
+    {
+      "t": 35.12,
+      "phase": "preinsert",
+      "clearance_mm": 36.6,
+      "lateral_mm": 24.3,
+      "angle_deg": 11.0,
+      "head_serial_age_s": 3.621,
+      "finger_contact_proxy": true,
+      "head_range": -0.206,
+      "inspection": true
+    },
+    {
+      "t": 35.36,
+      "phase": "preinsert",
+      "clearance_mm": 66.7,
+      "lateral_mm": 82.1,
+      "angle_deg": 18.3,
+      "head_serial_age_s": 3.861,
+      "finger_contact_proxy": false,
+      "head_range": -0.202,
+      "inspection": true
+    },
+    {
+      "t": 35.6,
+      "phase": "preinsert",
+      "clearance_mm": 38.3,
+      "lateral_mm": 23.3,
+      "angle_deg": 12.8,
+      "head_serial_age_s": 4.101,
+      "finger_contact_proxy": false,
+      "head_range": -0.193,
+      "inspection": true
+    }
+  ]
+}

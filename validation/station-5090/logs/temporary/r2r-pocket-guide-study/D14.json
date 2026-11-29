@@ -1,0 +1,2944 @@
+{
+  "destination": 14,
+  "source": 14,
+  "family": "lh_upper_b_pillar",
+  "run": "stock-pilot-am-2853246167-head-rgbd-s14",
+  "scene_sha256": "dc8ff1766f07c8b01bae1c3887875bff2bd756ace2c09ef463612b9f525b18df",
+  "nominal": {
+    "original": {
+      "support": [
+        "dunnage1",
+        "shelf"
+      ],
+      "max_overlap_mm": 3.33027,
+      "overlap_shapes": [
+        "target_cell14_dunnage1"
+      ],
+      "zero_overlap_at_0_01mm": false
+    },
+    "short": {
+      "support": [
+        "dunnage1",
+        "shelf"
+      ],
+      "max_overlap_mm": 3.33027,
+      "overlap_shapes": [
+        "target_cell14_dunnage1"
+      ],
+      "zero_overlap_at_0_01mm": false
+    },
+    "absent": {
+      "support": [
+        "shelf"
+      ],
+      "max_overlap_mm": 0.0,
+      "overlap_shapes": [],
+      "zero_overlap_at_0_01mm": true
+    }
+  },
+  "total": 41,
+  "common_valid": 41,
+  "cases": [
+    {
+      "i": 0,
+      "dx_mm": 0.0,
+      "dy_mm": 0.0,
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "requested_release_mm": 15.0,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 15.0,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.14,
+          "angle_deg": 8.67,
+          "tilt_deg": 0.26,
+          "speed_m_s": 8e-05,
+          "angular_rad_s": 0.00044,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.14,
+          "angle_deg": 8.67,
+          "tilt_deg": 0.26,
+          "speed_m_s": 8e-05,
+          "angular_rad_s": 0.00044,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.92,
+          "angle_deg": 7.83,
+          "tilt_deg": 0.67,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 1,
+      "dx_mm": -13.17,
+      "dy_mm": -2.2,
+      "rotation_deg": [
+        -3.33,
+        3.54,
+        -7.25
+      ],
+      "requested_release_mm": 19.9,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 71.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 75.09,
+          "angle_deg": 48.64,
+          "tilt_deg": 1.62,
+          "speed_m_s": 0.00527,
+          "angular_rad_s": 0.15872,
+          "rest": false,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 33.89,
+          "angle_deg": 12.24,
+          "tilt_deg": 0.06,
+          "speed_m_s": 0.0002,
+          "angular_rad_s": 0.00295,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 74.88,
+          "angle_deg": 48.05,
+          "tilt_deg": 1.4,
+          "speed_m_s": 0.0036,
+          "angular_rad_s": 0.05935,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 2,
+      "dx_mm": -9.2,
+      "dy_mm": -8.8,
+      "rotation_deg": [
+        1.94,
+        2.5,
+        -6.54
+      ],
+      "requested_release_mm": 20.4,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 72.4,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 30.42,
+          "angle_deg": 11.28,
+          "tilt_deg": 0.1,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00035,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 29.6,
+          "angle_deg": 11.07,
+          "tilt_deg": 0.07,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00044,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [],
+          "position_mm": 71.37,
+          "angle_deg": 55.85,
+          "tilt_deg": 1.02,
+          "speed_m_s": 0.06047,
+          "angular_rad_s": 2.19862,
+          "rest": false,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 3,
+      "dx_mm": 8.78,
+      "dy_mm": -8.9,
+      "rotation_deg": [
+        3.58,
+        2.07,
+        5.97
+      ],
+      "requested_release_mm": 20.8,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 40.8,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.21,
+          "angle_deg": 7.76,
+          "tilt_deg": 0.04,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 0.00013,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.21,
+          "angle_deg": 7.76,
+          "tilt_deg": 0.04,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 0.00013,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.87,
+          "angle_deg": 10.11,
+          "tilt_deg": 0.88,
+          "speed_m_s": 0.0025,
+          "angular_rad_s": 0.0674,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 4,
+      "dx_mm": 2.91,
+      "dy_mm": 1.36,
+      "rotation_deg": [
+        3.77,
+        4.8,
+        2.06
+      ],
+      "requested_release_mm": 22.7,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 48.7,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.87,
+          "angle_deg": 8.29,
+          "tilt_deg": 0.11,
+          "speed_m_s": 0.00021,
+          "angular_rad_s": 0.00287,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.43,
+          "angle_deg": 9.33,
+          "tilt_deg": 0.53,
+          "speed_m_s": 0.0032,
+          "angular_rad_s": 0.08658,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.27,
+          "angle_deg": 8.37,
+          "tilt_deg": 1.28,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.0005,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 5,
+      "dx_mm": -2.27,
+      "dy_mm": 7.09,
+      "rotation_deg": [
+        2.0,
+        4.93,
+        2.83
+      ],
+      "requested_release_mm": 27.6,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 61.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.21,
+          "angle_deg": 8.63,
+          "tilt_deg": 0.21,
+          "speed_m_s": 8e-05,
+          "angular_rad_s": 0.00043,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 23.09,
+          "angle_deg": 11.69,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00116,
+          "angular_rad_s": 0.02263,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 27.96,
+          "angle_deg": 8.4,
+          "tilt_deg": 1.86,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00054,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 6,
+      "dx_mm": 5.44,
+      "dy_mm": 0.47,
+      "rotation_deg": [
+        0.98,
+        0.94,
+        0.55
+      ],
+      "requested_release_mm": 17.5,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 19.5,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.22,
+          "angle_deg": 8.37,
+          "tilt_deg": 0.27,
+          "speed_m_s": 0.00072,
+          "angular_rad_s": 0.01407,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.22,
+          "angle_deg": 8.37,
+          "tilt_deg": 0.27,
+          "speed_m_s": 0.00072,
+          "angular_rad_s": 0.01407,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 19.71,
+          "angle_deg": 7.8,
+          "tilt_deg": 0.27,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00056,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 7,
+      "dx_mm": 4.52,
+      "dy_mm": -6.53,
+      "rotation_deg": [
+        0.02,
+        2.35,
+        5.77
+      ],
+      "requested_release_mm": 22.3,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 40.3,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.46,
+          "angle_deg": 8.22,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00033,
+          "angular_rad_s": 0.00734,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.58,
+          "angle_deg": 7.84,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00278,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 21.42,
+          "angle_deg": 9.65,
+          "tilt_deg": 0.97,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00045,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 8,
+      "dx_mm": 4.6,
+      "dy_mm": 12.15,
+      "rotation_deg": [
+        -0.99,
+        0.33,
+        -2.52
+      ],
+      "requested_release_mm": 27.9,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 27.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 19.3,
+          "angle_deg": 9.64,
+          "tilt_deg": 0.04,
+          "speed_m_s": 0.00021,
+          "angular_rad_s": 0.00977,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.72,
+          "angle_deg": 10.27,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00151,
+          "angular_rad_s": 0.03469,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.09,
+          "angle_deg": 8.33,
+          "tilt_deg": 0.05,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00055,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 9,
+      "dx_mm": -7.61,
+      "dy_mm": -3.68,
+      "rotation_deg": [
+        4.15,
+        -0.51,
+        -6.4
+      ],
+      "requested_release_mm": 16.0,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 46.0,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 24.0,
+          "angle_deg": 9.08,
+          "tilt_deg": 0.35,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00087,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 24.27,
+          "angle_deg": 9.62,
+          "tilt_deg": 0.01,
+          "speed_m_s": 4e-05,
+          "angular_rad_s": 0.00168,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.66,
+          "angle_deg": 9.26,
+          "tilt_deg": 1.07,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00057,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 10,
+      "dx_mm": -9.63,
+      "dy_mm": 5.52,
+      "rotation_deg": [
+        -4.94,
+        4.63,
+        3.14
+      ],
+      "requested_release_mm": 22.6,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 48.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 24.51,
+          "angle_deg": 8.93,
+          "tilt_deg": 0.54,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00029,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 25.33,
+          "angle_deg": 9.56,
+          "tilt_deg": 0.25,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00095,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 74.82,
+          "angle_deg": 48.07,
+          "tilt_deg": 1.16,
+          "speed_m_s": 0.00439,
+          "angular_rad_s": 0.04857,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 11,
+      "dx_mm": 4.12,
+      "dy_mm": 7.27,
+      "rotation_deg": [
+        2.87,
+        -0.29,
+        -0.19
+      ],
+      "requested_release_mm": 24.1,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 32.1,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.29,
+          "angle_deg": 8.26,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00059,
+          "angular_rad_s": 0.00892,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 21.97,
+          "angle_deg": 12.14,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00035,
+          "angular_rad_s": 0.01028,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 22.01,
+          "angle_deg": 7.88,
+          "tilt_deg": 0.35,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00053,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 12,
+      "dx_mm": 3.51,
+      "dy_mm": 6.09,
+      "rotation_deg": [
+        3.03,
+        4.92,
+        4.54
+      ],
+      "requested_release_mm": 19.7,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 71.7,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.57,
+          "angle_deg": 8.34,
+          "tilt_deg": 0.03,
+          "speed_m_s": 9e-05,
+          "angular_rad_s": 0.00057,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.76,
+          "angle_deg": 10.06,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00354,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.71,
+          "angle_deg": 10.13,
+          "tilt_deg": 1.58,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00048,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 13,
+      "dx_mm": -11.48,
+      "dy_mm": 12.58,
+      "rotation_deg": [
+        -0.7,
+        -3.45,
+        -7.32
+      ],
+      "requested_release_mm": 23.1,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 23.1,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 28.98,
+          "angle_deg": 11.8,
+          "tilt_deg": 0.56,
+          "speed_m_s": 0.0004,
+          "angular_rad_s": 0.01384,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 30.52,
+          "angle_deg": 12.44,
+          "tilt_deg": 0.78,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00214,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 28.34,
+          "angle_deg": 10.94,
+          "tilt_deg": 0.93,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00059,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 14,
+      "dx_mm": -5.52,
+      "dy_mm": -0.72,
+      "rotation_deg": [
+        -1.21,
+        4.66,
+        -3.31
+      ],
+      "requested_release_mm": 19.5,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 39.5,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 26.61,
+          "angle_deg": 9.9,
+          "tilt_deg": 0.21,
+          "speed_m_s": 4e-05,
+          "angular_rad_s": 0.00074,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 26.66,
+          "angle_deg": 9.89,
+          "tilt_deg": 0.22,
+          "speed_m_s": 4e-05,
+          "angular_rad_s": 0.0007,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 27.53,
+          "angle_deg": 9.0,
+          "tilt_deg": 1.56,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00059,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 15,
+      "dx_mm": -4.14,
+      "dy_mm": 4.7,
+      "rotation_deg": [
+        -2.13,
+        2.29,
+        7.24
+      ],
+      "requested_release_mm": 32.4,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 66.4,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.9,
+          "angle_deg": 9.81,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.00036,
+          "angular_rad_s": 0.01197,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.09,
+          "angle_deg": 24.87,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 25.03,
+          "angle_deg": 9.83,
+          "tilt_deg": 1.87,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.0005,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 16,
+      "dx_mm": 12.92,
+      "dy_mm": 8.58,
+      "rotation_deg": [
+        2.39,
+        4.62,
+        2.77
+      ],
+      "requested_release_mm": 28.9,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 60.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 23.06,
+          "angle_deg": 8.38,
+          "tilt_deg": 0.03,
+          "speed_m_s": 8e-05,
+          "angular_rad_s": 0.00055,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.25,
+          "angle_deg": 17.94,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00145,
+          "angular_rad_s": 0.04163,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 22.25,
+          "angle_deg": 8.35,
+          "tilt_deg": 0.44,
+          "speed_m_s": 0.0011,
+          "angular_rad_s": 0.02676,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 17,
+      "dx_mm": 6.34,
+      "dy_mm": -7.62,
+      "rotation_deg": [
+        4.2,
+        -1.99,
+        -4.72
+      ],
+      "requested_release_mm": 30.4,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 40.4,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.86,
+          "angle_deg": 7.96,
+          "tilt_deg": 0.04,
+          "speed_m_s": 0.00015,
+          "angular_rad_s": 0.00096,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.86,
+          "angle_deg": 7.96,
+          "tilt_deg": 0.04,
+          "speed_m_s": 0.00015,
+          "angular_rad_s": 0.00096,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 19.79,
+          "angle_deg": 8.89,
+          "tilt_deg": 0.01,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00083,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 18,
+      "dx_mm": -9.19,
+      "dy_mm": -11.33,
+      "rotation_deg": [
+        0.2,
+        -2.79,
+        0.87
+      ],
+      "requested_release_mm": 14.8,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 14.8,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.74,
+          "angle_deg": 12.3,
+          "tilt_deg": 8.4,
+          "speed_m_s": 0.00089,
+          "angular_rad_s": 0.0219,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 27.31,
+          "angle_deg": 10.11,
+          "tilt_deg": 0.49,
+          "speed_m_s": 0.00012,
+          "angular_rad_s": 0.00165,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 26.13,
+          "angle_deg": 7.93,
+          "tilt_deg": 1.43,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00053,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 19,
+      "dx_mm": 9.66,
+      "dy_mm": 13.05,
+      "rotation_deg": [
+        -0.55,
+        -3.17,
+        -0.87
+      ],
+      "requested_release_mm": 12.9,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 28.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.5,
+          "angle_deg": 12.01,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00636,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 24.65,
+          "angle_deg": 10.88,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00371,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.03,
+          "angle_deg": 7.76,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 20,
+      "dx_mm": -7.66,
+      "dy_mm": 8.27,
+      "rotation_deg": [
+        -3.37,
+        -4.84,
+        -0.42
+      ],
+      "requested_release_mm": 26.1,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 26.1,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.15,
+          "angle_deg": 8.91,
+          "tilt_deg": 0.13,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00052,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.79,
+          "angle_deg": 9.57,
+          "tilt_deg": 0.44,
+          "speed_m_s": 0.00012,
+          "angular_rad_s": 0.00076,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.2,
+          "angle_deg": 7.87,
+          "tilt_deg": 0.95,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00051,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 21,
+      "dx_mm": 8.66,
+      "dy_mm": -2.16,
+      "rotation_deg": [
+        3.98,
+        -0.14,
+        -0.44
+      ],
+      "requested_release_mm": 16.9,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 16.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.59,
+          "angle_deg": 8.1,
+          "tilt_deg": 0.03,
+          "speed_m_s": 0.00012,
+          "angular_rad_s": 0.00078,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.59,
+          "angle_deg": 8.1,
+          "tilt_deg": 0.03,
+          "speed_m_s": 0.00012,
+          "angular_rad_s": 0.00078,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 19.36,
+          "angle_deg": 7.79,
+          "tilt_deg": 0.09,
+          "speed_m_s": 0.00256,
+          "angular_rad_s": 0.03088,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 22,
+      "dx_mm": 0.69,
+      "dy_mm": -1.71,
+      "rotation_deg": [
+        -1.25,
+        0.3,
+        -0.36
+      ],
+      "requested_release_mm": 10.9,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 10.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.11,
+          "angle_deg": 8.41,
+          "tilt_deg": 0.09,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00042,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.11,
+          "angle_deg": 8.41,
+          "tilt_deg": 0.09,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00042,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.72,
+          "angle_deg": 7.89,
+          "tilt_deg": 0.54,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 23,
+      "dx_mm": 12.42,
+      "dy_mm": -13.97,
+      "rotation_deg": [
+        3.53,
+        -1.32,
+        -7.79
+      ],
+      "requested_release_mm": 17.9,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 63.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 16.32,
+          "angle_deg": 15.77,
+          "tilt_deg": 11.73,
+          "speed_m_s": 0.00068,
+          "angular_rad_s": 0.01901,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 20.6,
+          "angle_deg": 31.5,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00024,
+          "angular_rad_s": 0.01162,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.27,
+          "angle_deg": 10.81,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 24,
+      "dx_mm": 13.34,
+      "dy_mm": 11.59,
+      "rotation_deg": [
+        -2.34,
+        3.96,
+        -2.17
+      ],
+      "requested_release_mm": 34.6,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 34.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 20.36,
+          "angle_deg": 9.74,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00024,
+          "angular_rad_s": 0.00737,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.3,
+          "angle_deg": 9.87,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00348,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 22.65,
+          "angle_deg": 8.22,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00138,
+          "angular_rad_s": 0.03601,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 25,
+      "dx_mm": 10.85,
+      "dy_mm": 9.75,
+      "rotation_deg": [
+        4.46,
+        -3.89,
+        6.89
+      ],
+      "requested_release_mm": 22.9,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 56.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 23.79,
+          "angle_deg": 8.45,
+          "tilt_deg": 0.03,
+          "speed_m_s": 8e-05,
+          "angular_rad_s": 0.0005,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 29.28,
+          "angle_deg": 8.83,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.00018,
+          "angular_rad_s": 0.00172,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.0,
+          "angle_deg": 10.73,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 26,
+      "dx_mm": -13.72,
+      "dy_mm": 13.13,
+      "rotation_deg": [
+        -3.22,
+        -1.9,
+        0.11
+      ],
+      "requested_release_mm": 20.1,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 34.1,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.58,
+          "angle_deg": 9.29,
+          "tilt_deg": 0.31,
+          "speed_m_s": 7e-05,
+          "angular_rad_s": 0.00354,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 27.79,
+          "angle_deg": 11.89,
+          "tilt_deg": 0.91,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00248,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 30.53,
+          "angle_deg": 8.04,
+          "tilt_deg": 1.83,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00057,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 27,
+      "dx_mm": -10.09,
+      "dy_mm": -4.76,
+      "rotation_deg": [
+        -0.57,
+        -4.4,
+        1.41
+      ],
+      "requested_release_mm": 14.9,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 14.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 23.55,
+          "angle_deg": 8.96,
+          "tilt_deg": 0.33,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00084,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 23.25,
+          "angle_deg": 8.47,
+          "tilt_deg": 0.65,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00047,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.27,
+          "angle_deg": 7.98,
+          "tilt_deg": 1.42,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00052,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 28,
+      "dx_mm": 7.92,
+      "dy_mm": 12.0,
+      "rotation_deg": [
+        1.09,
+        -2.64,
+        -7.89
+      ],
+      "requested_release_mm": 14.6,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 16.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 19.27,
+          "angle_deg": 9.81,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.00137,
+          "angular_rad_s": 0.03055,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.56,
+          "angle_deg": 11.16,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00083,
+          "angular_rad_s": 0.01423,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.7,
+          "angle_deg": 11.1,
+          "tilt_deg": 0.01,
+          "speed_m_s": 0.00064,
+          "angular_rad_s": 0.01571,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 29,
+      "dx_mm": -12.11,
+      "dy_mm": -4.65,
+      "rotation_deg": [
+        0.54,
+        1.11,
+        -5.86
+      ],
+      "requested_release_mm": 14.7,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 56.7,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 29.75,
+          "angle_deg": 9.17,
+          "tilt_deg": 1.32,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00031,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 29.75,
+          "angle_deg": 9.17,
+          "tilt_deg": 1.32,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00031,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 74.86,
+          "angle_deg": 47.56,
+          "tilt_deg": 0.43,
+          "speed_m_s": 0.00327,
+          "angular_rad_s": 0.17238,
+          "rest": false,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        }
+      }
+    },
+    {
+      "i": 30,
+      "dx_mm": -7.36,
+      "dy_mm": 0.26,
+      "rotation_deg": [
+        -4.57,
+        -0.68,
+        1.16
+      ],
+      "requested_release_mm": 31.6,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 31.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.35,
+          "angle_deg": 8.82,
+          "tilt_deg": 0.18,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00146,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.35,
+          "angle_deg": 8.82,
+          "tilt_deg": 0.18,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00146,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.71,
+          "angle_deg": 7.89,
+          "tilt_deg": 1.27,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00053,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 31,
+      "dx_mm": 8.3,
+      "dy_mm": -10.6,
+      "rotation_deg": [
+        -0.59,
+        0.94,
+        -3.64
+      ],
+      "requested_release_mm": 21.7,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 55.7,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.62,
+          "angle_deg": 10.85,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.00033,
+          "angular_rad_s": 0.00714,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.89,
+          "angle_deg": 8.56,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00066,
+          "angular_rad_s": 0.00995,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 21.59,
+          "angle_deg": 8.91,
+          "tilt_deg": 0.16,
+          "speed_m_s": 4e-05,
+          "angular_rad_s": 0.00029,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 32,
+      "dx_mm": -9.52,
+      "dy_mm": 3.77,
+      "rotation_deg": [
+        1.72,
+        -3.36,
+        3.77
+      ],
+      "requested_release_mm": 26.0,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 40.0,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.85,
+          "angle_deg": 8.49,
+          "tilt_deg": 0.07,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00036,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.28,
+          "angle_deg": 9.59,
+          "tilt_deg": 0.59,
+          "speed_m_s": 0.00048,
+          "angular_rad_s": 0.00704,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 25.18,
+          "angle_deg": 8.9,
+          "tilt_deg": 1.71,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00051,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 33,
+      "dx_mm": -1.31,
+      "dy_mm": -11.7,
+      "rotation_deg": [
+        -4.28,
+        1.57,
+        3.68
+      ],
+      "requested_release_mm": 12.8,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 12.8,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 10.87,
+          "angle_deg": 17.3,
+          "tilt_deg": 16.69,
+          "speed_m_s": 0.00052,
+          "angular_rad_s": 0.0131,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 24.27,
+          "angle_deg": 10.43,
+          "tilt_deg": 0.58,
+          "speed_m_s": 0.00408,
+          "angular_rad_s": 0.03452,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 25.68,
+          "angle_deg": 8.23,
+          "tilt_deg": 1.08,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 34,
+      "dx_mm": -5.64,
+      "dy_mm": -10.63,
+      "rotation_deg": [
+        2.04,
+        -4.74,
+        6.57
+      ],
+      "requested_release_mm": 31.2,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 31.2,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 21.43,
+          "angle_deg": 12.47,
+          "tilt_deg": 0.53,
+          "speed_m_s": 0.00229,
+          "angular_rad_s": 0.0707,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.86,
+          "angle_deg": 8.81,
+          "tilt_deg": 0.2,
+          "speed_m_s": 0.00298,
+          "angular_rad_s": 0.04838,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 23.37,
+          "angle_deg": 11.42,
+          "tilt_deg": 1.5,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00045,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 35,
+      "dx_mm": 4.25,
+      "dy_mm": 11.16,
+      "rotation_deg": [
+        -1.15,
+        4.73,
+        -1.49
+      ],
+      "requested_release_mm": 33.4,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 39.4,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 20.14,
+          "angle_deg": 8.69,
+          "tilt_deg": 0.28,
+          "speed_m_s": 0.00012,
+          "angular_rad_s": 0.00102,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.32,
+          "angle_deg": 10.81,
+          "tilt_deg": 0.88,
+          "speed_m_s": 0.0048,
+          "angular_rad_s": 0.04153,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 24.47,
+          "angle_deg": 8.27,
+          "tilt_deg": 0.54,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00051,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 36,
+      "dx_mm": 1.0,
+      "dy_mm": 13.49,
+      "rotation_deg": [
+        -3.44,
+        -4.07,
+        1.28
+      ],
+      "requested_release_mm": 27.6,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 35.6,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.72,
+          "angle_deg": 11.72,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00034,
+          "angular_rad_s": 0.00639,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 22.41,
+          "angle_deg": 11.22,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.00085,
+          "angular_rad_s": 0.02267,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 22.65,
+          "angle_deg": 7.84,
+          "tilt_deg": 0.25,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00056,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 37,
+      "dx_mm": 4.99,
+      "dy_mm": 10.18,
+      "rotation_deg": [
+        -2.1,
+        -3.99,
+        -4.13
+      ],
+      "requested_release_mm": 27.9,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 27.9,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.58,
+          "angle_deg": 8.63,
+          "tilt_deg": 0.3,
+          "speed_m_s": 0.00581,
+          "angular_rad_s": 0.14117,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.93,
+          "angle_deg": 8.99,
+          "tilt_deg": 0.47,
+          "speed_m_s": 0.00273,
+          "angular_rad_s": 0.05023,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 21.35,
+          "angle_deg": 8.93,
+          "tilt_deg": 0.12,
+          "speed_m_s": 3e-05,
+          "angular_rad_s": 0.00017,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 38,
+      "dx_mm": -13.88,
+      "dy_mm": -6.48,
+      "rotation_deg": [
+        0.75,
+        -3.46,
+        1.44
+      ],
+      "requested_release_mm": 17.7,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 17.7,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 25.42,
+          "angle_deg": 9.02,
+          "tilt_deg": 0.65,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00029,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 27.06,
+          "angle_deg": 8.92,
+          "tilt_deg": 1.15,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00034,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 27.35,
+          "angle_deg": 8.1,
+          "tilt_deg": 1.92,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00056,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 39,
+      "dx_mm": 8.99,
+      "dy_mm": -6.71,
+      "rotation_deg": [
+        -1.96,
+        2.43,
+        1.88
+      ],
+      "requested_release_mm": 15.1,
+      "requested_free": {
+        "original": true,
+        "short": true,
+        "absent": true
+      },
+      "release_height_mm": 15.1,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 17.43,
+          "angle_deg": 7.9,
+          "tilt_deg": 2.56,
+          "speed_m_s": 0.00095,
+          "angular_rad_s": 0.02516,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "dunnage1",
+            "shelf"
+          ],
+          "position_mm": 19.81,
+          "angle_deg": 8.35,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.00026,
+          "angular_rad_s": 0.00261,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.79,
+          "angle_deg": 7.84,
+          "tilt_deg": 0.14,
+          "speed_m_s": 5e-05,
+          "angular_rad_s": 0.00111,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    },
+    {
+      "i": 40,
+      "dx_mm": 6.13,
+      "dy_mm": -10.35,
+      "rotation_deg": [
+        1.54,
+        3.3,
+        -7.98
+      ],
+      "requested_release_mm": 19.2,
+      "requested_free": {
+        "original": false,
+        "short": false,
+        "absent": true
+      },
+      "release_height_mm": 75.2,
+      "common_free": true,
+      "outcomes": {
+        "original": {
+          "support": [],
+          "position_mm": 721.6,
+          "angle_deg": 8.95,
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": true,
+          "floor_any": true,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "short": {
+          "support": [
+            "dunnage0",
+            "shelf"
+          ],
+          "position_mm": 19.91,
+          "angle_deg": 30.16,
+          "tilt_deg": 0.01,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.0042,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "absent": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.82,
+          "angle_deg": 11.37,
+          "tilt_deg": 0.16,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 0.00013,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2260 @@
+[
+  {
+    "destination": 1,
+    "family": "back_door_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.6465552129020504,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.514,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.464,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.33,
+          "angle_deg": 35.64,
+          "tilt_deg": 0.19,
+          "speed_m_s": 0.00636,
+          "angular_rad_s": 0.14137,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.514,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.464,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.44,
+          "angle_deg": 35.72,
+          "tilt_deg": 0.34,
+          "speed_m_s": 0.00395,
+          "angular_rad_s": 0.05521,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 2,
+    "family": "lh_upper_b_pillar",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 3.3302674058382817,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.289,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.239,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.3302674058382817,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.289,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.239,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.1275702593849246e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.79,
+          "angle_deg": 7.83,
+          "tilt_deg": 0.63,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 3,
+    "family": "upper_hatch_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 30.699999999999825,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.064,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.014,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.064,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.014,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 4,
+    "family": "back_door_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.64655521290179,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.161,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.211,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.33,
+          "angle_deg": 35.64,
+          "tilt_deg": 0.19,
+          "speed_m_s": 0.00636,
+          "angular_rad_s": 0.14137,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.161,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.211,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.44,
+          "angle_deg": 35.72,
+          "tilt_deg": 0.34,
+          "speed_m_s": 0.00395,
+          "angular_rad_s": 0.05521,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 5,
+    "family": "back_door_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.646555212901894,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.386,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.436,
+              1.213
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.33,
+          "angle_deg": 35.64,
+          "tilt_deg": 0.19,
+          "speed_m_s": 0.00636,
+          "angular_rad_s": 0.14137,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.386,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.436,
+              1.213
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.0408340855860843e-14,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.44,
+          "angle_deg": 35.72,
+          "tilt_deg": 0.34,
+          "speed_m_s": 0.00395,
+          "angular_rad_s": 0.05521,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              1.1755
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 6,
+    "family": "lh_upper_b_pillar",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 3.330267405838398,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.514,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.464,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.330267405838398,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.514,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.464,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.2377932840100812e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.79,
+          "angle_deg": 7.83,
+          "tilt_deg": 0.63,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 7,
+    "family": "back_door_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.64655521290196,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.289,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.239,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.25,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              -0.2,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.434752482434078e-13,
+        "outcome": {
+          "support": [
+            "saddle0",
+            "saddle1",
+            "shelf"
+          ],
+          "position_mm": 3.15,
+          "angle_deg": 1.08,
+          "tilt_deg": 0.01,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 1e-05,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.289,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.239,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.25,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              -0.2,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 3.434752482434078e-13,
+        "outcome": {
+          "support": [
+            "saddle0",
+            "saddle1",
+            "shelf"
+          ],
+          "position_mm": 3.15,
+          "angle_deg": 1.08,
+          "tilt_deg": 0.01,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 1e-05,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.25,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              -0.2,
+              0.8897
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.0167
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 8,
+    "family": "lh_upper_b_pillar",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 3.3302674058382817,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.064,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.014,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.3302674058382817,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.064,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.014,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.2377932840100812e-13,
+        "outcome": {
+          "support": [
+            "saddle0",
+            "saddle1",
+            "shelf"
+          ],
+          "position_mm": 3.0,
+          "angle_deg": 1.14,
+          "tilt_deg": 0.0,
+          "speed_m_s": 1e-05,
+          "angular_rad_s": 2e-05,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "saddle0",
+            "center": [
+              0.362,
+              -0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          },
+          {
+            "name": "saddle1",
+            "center": [
+              0.362,
+              0.025,
+              0.882
+            ],
+            "half_size": [
+              0.014,
+              0.012,
+              0.009
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 9,
+    "family": "upper_hatch_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.161,
+              0.947
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.211,
+              0.947
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.161,
+              0.947
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.211,
+              0.947
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 10,
+    "family": "upper_hatch_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 30.699999999999825,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.386,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.436,
+              0.905
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.386,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.436,
+              0.905
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.637896009448473e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.8675
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 11,
+    "family": "lh_upper_b_pillar",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 3.330267405838358,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.514,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.464,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.330267405838358,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.514,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.464,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.1275702593849246e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.79,
+          "angle_deg": 7.83,
+          "tilt_deg": 0.63,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 12,
+    "family": "upper_hatch_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 30.699999999999825,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.289,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.239,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 1.5276729848233165e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.289,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.239,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.5276729848233165e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              -0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 13,
+    "family": "back_door_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 2.646555212901884,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              -0.064,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              -0.014,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 2.3245294578089215e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.33,
+          "angle_deg": 35.64,
+          "tilt_deg": 0.19,
+          "speed_m_s": 0.00636,
+          "angular_rad_s": 0.14137,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": false,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              -0.064,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              -0.014,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 2.3245294578089215e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 52.44,
+          "angle_deg": 35.72,
+          "tilt_deg": 0.34,
+          "speed_m_s": 0.00395,
+          "angular_rad_s": 0.05521,
+          "rest": true,
+          "pose_tolerance": false,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": false
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.0,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 14,
+    "family": "lh_upper_b_pillar",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 3.3302674058381516,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.161,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.211,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 3.3302674058381516,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.161,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.211,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.1275702593849246e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 20.79,
+          "angle_deg": 7.83,
+          "tilt_deg": 0.63,
+          "speed_m_s": 6e-05,
+          "angular_rad_s": 0.00049,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.225,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "destination": 15,
+    "family": "upper_hatch_finisher",
+    "variants": {
+      "original": {
+        "max_overlap_mm": 30.699999999999825,
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.467,
+              0.386,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.467,
+              0.436,
+              0.597
+            ],
+            "half_size": [
+              0.072,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "short": {
+        "max_overlap_mm": 1.5276729848233165e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          },
+          {
+            "name": "dunnage0",
+            "center": [
+              0.4974,
+              0.386,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          },
+          {
+            "name": "dunnage1",
+            "center": [
+              0.4974,
+              0.436,
+              0.597
+            ],
+            "half_size": [
+              0.0416,
+              0.0035,
+              0.032
+            ]
+          }
+        ]
+      },
+      "absent": {
+        "max_overlap_mm": 1.5276729848233165e-13,
+        "outcome": {
+          "support": [
+            "shelf"
+          ],
+          "position_mm": 0.04,
+          "angle_deg": 0.02,
+          "tilt_deg": 0.02,
+          "speed_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "rest": true,
+          "pose_tolerance": true,
+          "floor": false,
+          "floor_any": false,
+          "stable_supported": true,
+          "pass_pose_and_support": true
+        },
+        "rack_supports": [
+          {
+            "name": "shelf",
+            "center": [
+              0.495,
+              0.45,
+              0.5595
+            ],
+            "half_size": [
+              0.145,
+              0.1125,
+              0.0055
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

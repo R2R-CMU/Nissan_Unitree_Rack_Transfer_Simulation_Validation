@@ -1,0 +1,2426 @@
+{
+  "source": "stock-pilot-am-2105861093-head-rgbd-s04",
+  "backend": "MuJoCo Warp",
+  "fixture": "unmodified AM stock",
+  "full_source_attempt": false,
+  "initial_t": 29.39859962463379,
+  "matched_ticks": 1471,
+  "max_prefix_delta": 0.0,
+  "source_trajectory_sha256": "48b8524b69790ecb4a0868843eb3c28b04e611aec0dc3407c11e2c308706e5a6",
+  "initial_state_sha256": "369bcea30da736994d6f484f783e73ede2ffdf4fa9395287684bc88d61a7e53d",
+  "completed_orders": [
+    {
+      "index": 0,
+      "source": 3,
+      "target": 4,
+      "phase": "hold_for_localization",
+      "reason": "head_localization_lost",
+      "t": 44.32339096069336,
+      "duration_s": 44.32339096069336,
+      "measured_success": false
+    }
+  ],
+  "notes": [],
+  "first_gap": {
+    "t": 36.84,
+    "phase": "insert",
+    "digits": [],
+    "palm_mm": 40.7,
+    "center_mm": 339.6,
+    "z": 1.2656,
+    "floor": false,
+    "finger_kp": 4.2
+  },
+  "last_opposed": {
+    "t": 36.82,
+    "phase": "insert",
+    "digits": [
+      "middle",
+      "thumb"
+    ],
+    "palm_mm": 38.5,
+    "center_mm": 329.7,
+    "z": 1.2553,
+    "floor": false,
+    "finger_kp": 4.2
+  },
+  "first_floor": {
+    "t": 37.481,
+    "phase": "insert",
+    "digits": [],
+    "palm_mm": 1103.7,
+    "center_mm": 1218.2,
+    "z": 0.1688,
+    "floor": true,
+    "finger_kp": 4.2
+  },
+  "terminal": {
+    "t": 44.323,
+    "phase": "head_localization_lost",
+    "digits": [],
+    "palm_mm": 1358.2,
+    "center_mm": 1292.6,
+    "z": 0.0462,
+    "floor": true,
+    "finger_kp": 4.2
+  },
+  "last_sample": {
+    "t": 45.124,
+    "phase": "head_localization_lost",
+    "digits": [],
+    "palm_mm": 1244.6,
+    "center_mm": 1292.6,
+    "z": 0.0462,
+    "floor": true,
+    "finger_kp": 4.2
+  },
+  "data": [
+    {
+      "t": 29.419,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.3,
+      "center_mm": 439.6,
+      "z": 0.9573,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.499,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.2,
+      "center_mm": 435.3,
+      "z": 0.9644,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.579,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.2,
+      "center_mm": 427.1,
+      "z": 0.9767,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.659,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.2,
+      "center_mm": 418.8,
+      "z": 0.9945,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.739,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.1,
+      "center_mm": 403.8,
+      "z": 1.0171,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.819,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.0,
+      "center_mm": 389.7,
+      "z": 1.0362,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.899,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.9,
+      "center_mm": 371.2,
+      "z": 1.0632,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 29.979,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.7,
+      "center_mm": 353.0,
+      "z": 1.0957,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.059,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.1,
+      "center_mm": 335.4,
+      "z": 1.1316,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.139,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.5,
+      "center_mm": 318.5,
+      "z": 1.1821,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.219,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.1,
+      "center_mm": 316.4,
+      "z": 1.2128,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.299,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.8,
+      "center_mm": 329.0,
+      "z": 1.2313,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.379,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.6,
+      "center_mm": 350.5,
+      "z": 1.2452,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.459,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.6,
+      "center_mm": 377.4,
+      "z": 1.2421,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.539,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.7,
+      "center_mm": 388.7,
+      "z": 1.2521,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.619,
+      "phase": "preinsert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.2,
+      "center_mm": 391.4,
+      "z": 1.2503,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.699,
+      "phase": "preinsert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.9,
+      "center_mm": 393.4,
+      "z": 1.2436,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.778,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.8,
+      "center_mm": 397.5,
+      "z": 1.2279,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.858,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.6,
+      "center_mm": 405.8,
+      "z": 1.2089,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 30.938,
+      "phase": "preinsert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.3,
+      "center_mm": 413.8,
+      "z": 1.2108,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.018,
+      "phase": "preinsert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.5,
+      "center_mm": 409.7,
+      "z": 1.2293,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.078,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.3,
+      "center_mm": 407.9,
+      "z": 1.2359,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.098,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.3,
+      "center_mm": 409.7,
+      "z": 1.2334,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.178,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.1,
+      "center_mm": 413.0,
+      "z": 1.229,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.258,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.1,
+      "center_mm": 413.8,
+      "z": 1.2401,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.338,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.0,
+      "center_mm": 413.7,
+      "z": 1.2665,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.418,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.9,
+      "center_mm": 414.9,
+      "z": 1.2631,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.498,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.9,
+      "center_mm": 418.3,
+      "z": 1.2493,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.578,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 426.9,
+      "z": 1.2228,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.658,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 440.9,
+      "z": 1.209,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.738,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 448.3,
+      "z": 1.2053,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.818,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.9,
+      "center_mm": 446.9,
+      "z": 1.2149,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.898,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 446.4,
+      "z": 1.2275,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 31.978,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 443.7,
+      "z": 1.2387,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.058,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 441.2,
+      "z": 1.2623,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.138,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 438.0,
+      "z": 1.2695,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.218,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 434.6,
+      "z": 1.259,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.299,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 430.5,
+      "z": 1.2479,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.379,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 427.2,
+      "z": 1.2286,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.459,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 435.2,
+      "z": 1.1914,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.539,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.7,
+      "center_mm": 443.0,
+      "z": 1.1965,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.619,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 444.5,
+      "z": 1.2091,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.699,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.8,
+      "center_mm": 436.7,
+      "z": 1.2275,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.779,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 29.9,
+      "center_mm": 427.8,
+      "z": 1.2425,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.859,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.0,
+      "center_mm": 418.8,
+      "z": 1.2579,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 32.939,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.0,
+      "center_mm": 411.6,
+      "z": 1.2681,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.019,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.0,
+      "center_mm": 403.9,
+      "z": 1.2634,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.099,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.1,
+      "center_mm": 394.6,
+      "z": 1.2554,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.179,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.2,
+      "center_mm": 385.8,
+      "z": 1.2372,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.259,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.3,
+      "center_mm": 385.9,
+      "z": 1.1961,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.339,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.4,
+      "center_mm": 399.8,
+      "z": 1.173,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.419,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.3,
+      "center_mm": 396.6,
+      "z": 1.1991,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.499,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.4,
+      "center_mm": 388.7,
+      "z": 1.2268,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.579,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.6,
+      "center_mm": 376.5,
+      "z": 1.2414,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.659,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.7,
+      "center_mm": 368.0,
+      "z": 1.2521,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.739,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 30.9,
+      "center_mm": 359.5,
+      "z": 1.2588,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.819,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.0,
+      "center_mm": 350.4,
+      "z": 1.2542,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.899,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.2,
+      "center_mm": 339.3,
+      "z": 1.2439,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 33.979,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.4,
+      "center_mm": 331.9,
+      "z": 1.2222,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.059,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.5,
+      "center_mm": 336.8,
+      "z": 1.1963,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.139,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.5,
+      "center_mm": 351.7,
+      "z": 1.1791,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.219,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.8,
+      "center_mm": 352.1,
+      "z": 1.1851,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.299,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.1,
+      "center_mm": 340.8,
+      "z": 1.2095,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.379,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.3,
+      "center_mm": 327.6,
+      "z": 1.2238,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.459,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.7,
+      "center_mm": 321.3,
+      "z": 1.2353,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.539,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.5,
+      "center_mm": 317.4,
+      "z": 1.2578,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.619,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.5,
+      "center_mm": 312.5,
+      "z": 1.2653,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.7,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.5,
+      "center_mm": 305.1,
+      "z": 1.2579,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.78,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.3,
+      "center_mm": 297.9,
+      "z": 1.2371,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.86,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.4,
+      "center_mm": 298.7,
+      "z": 1.2039,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 34.94,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.3,
+      "center_mm": 310.1,
+      "z": 1.1828,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.02,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.1,
+      "center_mm": 310.4,
+      "z": 1.19,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.1,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.0,
+      "center_mm": 302.7,
+      "z": 1.2113,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.18,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.8,
+      "center_mm": 298.3,
+      "z": 1.2368,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.26,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.9,
+      "center_mm": 305.9,
+      "z": 1.2699,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.34,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 31.8,
+      "center_mm": 316.7,
+      "z": 1.2957,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.42,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.0,
+      "center_mm": 321.5,
+      "z": 1.3057,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.5,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.3,
+      "center_mm": 314.9,
+      "z": 1.3019,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.58,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.5,
+      "center_mm": 299.4,
+      "z": 1.2903,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.66,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 32.7,
+      "center_mm": 279.0,
+      "z": 1.2673,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.74,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.6,
+      "center_mm": 271.3,
+      "z": 1.2167,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.82,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.5,
+      "center_mm": 279.6,
+      "z": 1.1978,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.9,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 33.7,
+      "center_mm": 283.1,
+      "z": 1.2132,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 35.98,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 34.1,
+      "center_mm": 296.0,
+      "z": 1.2387,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.06,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 34.5,
+      "center_mm": 324.5,
+      "z": 1.2764,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.14,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 35.1,
+      "center_mm": 346.5,
+      "z": 1.2996,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.22,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 35.5,
+      "center_mm": 354.9,
+      "z": 1.3066,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.3,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 36.1,
+      "center_mm": 349.2,
+      "z": 1.304,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.38,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 37.1,
+      "center_mm": 332.6,
+      "z": 1.2934,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.46,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 35.8,
+      "center_mm": 306.0,
+      "z": 1.2725,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.54,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 36.4,
+      "center_mm": 291.0,
+      "z": 1.2244,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.62,
+      "phase": "insert",
+      "digits": [
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 37.3,
+      "center_mm": 300.2,
+      "z": 1.1923,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.7,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 37.2,
+      "center_mm": 303.7,
+      "z": 1.2094,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.78,
+      "phase": "insert",
+      "digits": [
+        "index",
+        "middle",
+        "thumb"
+      ],
+      "palm_mm": 37.8,
+      "center_mm": 315.9,
+      "z": 1.2371,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.86,
+      "phase": "insert",
+      "digits": [
+        "middle"
+      ],
+      "palm_mm": 41.3,
+      "center_mm": 347.6,
+      "z": 1.2709,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 36.94,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 82.4,
+      "center_mm": 393.3,
+      "z": 1.2522,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.02,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 178.2,
+      "center_mm": 446.0,
+      "z": 1.171,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.1,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 329.9,
+      "center_mm": 532.4,
+      "z": 1.0276,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.181,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 537.4,
+      "center_mm": 679.5,
+      "z": 0.8221,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.261,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 697.8,
+      "center_mm": 818.5,
+      "z": 0.6445,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.341,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 775.5,
+      "center_mm": 916.9,
+      "z": 0.5152,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.421,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 938.9,
+      "center_mm": 1083.8,
+      "z": 0.319,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.501,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1098.8,
+      "center_mm": 1208.4,
+      "z": 0.1761,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.581,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1125.6,
+      "center_mm": 1192.1,
+      "z": 0.1823,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.661,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1188.1,
+      "center_mm": 1198.8,
+      "z": 0.165,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.741,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1266.9,
+      "center_mm": 1236.0,
+      "z": 0.1165,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.821,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1361.0,
+      "center_mm": 1306.5,
+      "z": 0.0377,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.901,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1363.3,
+      "center_mm": 1306.8,
+      "z": 0.0324,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 37.981,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1361.4,
+      "center_mm": 1314.0,
+      "z": 0.0228,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.061,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1335.6,
+      "center_mm": 1309.2,
+      "z": 0.0266,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.141,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1280.9,
+      "center_mm": 1302.0,
+      "z": 0.0329,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.221,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1244.1,
+      "center_mm": 1298.1,
+      "z": 0.0352,
+      "floor": false,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.301,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1251.2,
+      "center_mm": 1283.6,
+      "z": 0.0509,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.381,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1295.8,
+      "center_mm": 1289.6,
+      "z": 0.0492,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.461,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1342.5,
+      "center_mm": 1291.8,
+      "z": 0.0484,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.541,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1364.3,
+      "center_mm": 1292.6,
+      "z": 0.0458,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.621,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1371.4,
+      "center_mm": 1292.5,
+      "z": 0.0459,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.701,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1365.9,
+      "center_mm": 1292.4,
+      "z": 0.0471,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.781,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1349.8,
+      "center_mm": 1292.6,
+      "z": 0.046,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.861,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1327.5,
+      "center_mm": 1292.6,
+      "z": 0.0464,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 38.941,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1288.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.021,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1250.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.101,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1264.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.181,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1301.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.261,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1333.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.341,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1355.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.421,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1364.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.501,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1361.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.581,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1347.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.662,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1324.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.742,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1280.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.822,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1248.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.902,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1260.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 39.982,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1289.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.062,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1323.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.142,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1347.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.222,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1355.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.302,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1350.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.382,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1333.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.462,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1302.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.542,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1239.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.622,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1223.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.702,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1243.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.782,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1280.3,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.862,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1316.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 40.942,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1335.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.022,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1339.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.102,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1331.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.182,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1311.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.262,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1256.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.342,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1211.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.422,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1213.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.502,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1236.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.582,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1267.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.662,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1303.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.742,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1335.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.822,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1341.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.902,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1335.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 41.982,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1319.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.062,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1262.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.143,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1214.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.223,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1217.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.303,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1237.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.383,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1264.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.463,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1298.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.543,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1324.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.623,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1335.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.703,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1329.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.783,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1312.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.863,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1271.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 42.943,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1236.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.023,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1243.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.103,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1265.5,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.183,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1292.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.263,
+      "phase": "insert",
+      "digits": [],
+      "palm_mm": 1330.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.323,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1343.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.343,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1340.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.423,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1334.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.503,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1322.6,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.583,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1301.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.663,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1262.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.743,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1244.3,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.823,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1252.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.903,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1273.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 43.983,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1302.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.063,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1343.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.143,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1365.0,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.223,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1369.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.303,
+      "phase": "hold_for_localization",
+      "digits": [],
+      "palm_mm": 1361.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.323,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1358.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.383,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1344.8,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.463,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1315.3,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.543,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1278.4,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.624,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1245.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.704,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1239.3,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.784,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1255.1,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.864,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1265.2,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 44.944,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1262.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 45.024,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1254.9,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    },
+    {
+      "t": 45.104,
+      "phase": "head_localization_lost",
+      "digits": [],
+      "palm_mm": 1246.7,
+      "center_mm": 1292.6,
+      "z": 0.0462,
+      "floor": true,
+      "finger_kp": 4.2
+    }
+  ],
+  "scope": "Continuation through first terminal decision plus 0.80 s, or 25 s maximum. Archived solver warmstart unavailable; both branches start from equal plant and controller state."
+}

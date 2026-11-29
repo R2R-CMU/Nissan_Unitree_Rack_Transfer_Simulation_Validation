@@ -1,0 +1,32 @@
+2026-11-28T18:35:58.453808-05:00 systemd[2045]: Started r2r-color-ap1-films.service - /home/r2r/.local/share/r2r-blender-4.5/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort stock-head-color-ap1 --expected 3 --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python --reuse-scene.
+2026-11-28T18:35:58.524436-05:00 python[1658047]: usage: onboard_movies.py [-h] [--cohort COHORT] [--exclude [EXCLUDE ...]]
+2026-11-28T18:35:58.524436-05:00 python[1658047]:                          [--expected EXPECTED]
+2026-11-28T18:35:58.524436-05:00 python[1658047]:                          [--idle-exit-seconds IDLE_EXIT_SECONDS] --blender
+2026-11-28T18:35:58.524436-05:00 python[1658047]:                          BLENDER
+2026-11-28T18:35:58.524436-05:00 python[1658047]:                          root
+2026-11-28T18:35:58.525055-05:00 python[1658047]: onboard_movies.py: error: unrecognized arguments: --reuse-scene
+2026-11-28T18:35:58.534449-05:00 systemd[2045]: r2r-color-ap1-films.service: Main process exited, code=exited, status=2/INVALIDARGUMENT
+2026-11-28T18:35:58.534641-05:00 systemd[2045]: r2r-color-ap1-films.service: Failed with result 'exit-code'.
+2026-11-28T18:36:24.046811-05:00 systemd[2045]: Started r2r-color-ap1-films.service - /home/r2r/.local/share/r2r-blender-4.5/bin/python -u -m sim_kitting.fullstack.onboard_movies sim_kitting/fullstack/results/onboard --cohort stock-head-color-ap1 --expected 3 --blender /home/r2r/.local/share/r2r-blender-4.5/bin/python --reuse-scene.
+2026-11-28T18:36:24.242072-05:00 python[1659037]: Exporting stock-head-color-ap1-2946971498-head-rgb-s02
+2026-11-28T18:36:27.461519-05:00 python[1659037]: Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+2026-11-28T18:36:33.629069-05:00 python[1659037]: 1/680 frames per camera
+2026-11-28T18:36:50.680223-05:00 python[1659037]: 251/680 frames per camera
+2026-11-28T18:37:07.421271-05:00 python[1659037]: 501/680 frames per camera
+2026-11-28T18:37:22.372470-05:00 python[1659037]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 27.2, "frames_per_view": 680, "wall_seconds": 57.47, "terminal": "head_localization_lost"}
+2026-11-28T18:37:22.400543-05:00 python[1659037]: Verified stock-head-color-ap1-2946971498-head-rgb-s02 680 frames/view
+2026-11-28T18:37:22.409760-05:00 python[1659037]: Exporting stock-head-color-ap1-64420181-head-rgb-s03
+2026-11-28T18:37:23.000356-05:00 python[1659037]: 1/1076 frames per camera
+2026-11-28T18:37:47.081884-05:00 python[1659037]: 251/1076 frames per camera
+2026-11-28T18:38:12.267788-05:00 python[1659037]: 501/1076 frames per camera
+2026-11-28T18:38:44.040707-05:00 python[1659037]: 751/1076 frames per camera
+2026-11-28T18:39:12.240914-05:00 python[1659037]: 1001/1076 frames per camera
+2026-11-28T18:39:21.041656-05:00 python[1659037]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 43.04, "frames_per_view": 1076, "wall_seconds": 118.62, "terminal": "placement_unverified_by_camera"}
+2026-11-28T18:39:21.092760-05:00 python[1659037]: Verified stock-head-color-ap1-64420181-head-rgb-s03 1076 frames/view
+2026-11-28T18:39:21.109055-05:00 python[1659037]: Exporting stock-head-color-ap1-2105861093-head-rgb-s04
+2026-11-28T18:39:21.653633-05:00 python[1659037]: 1/624 frames per camera
+2026-11-28T18:39:50.612426-05:00 python[1659037]: 251/624 frames per camera
+2026-11-28T18:40:10.838471-05:00 python[1659037]: 501/624 frames per camera
+2026-11-28T18:40:21.030404-05:00 python[1659037]: {"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 24.96, "frames_per_view": 624, "wall_seconds": 59.91, "terminal": "head_localization_lost"}
+2026-11-28T18:40:21.057844-05:00 python[1659037]: Verified stock-head-color-ap1-2105861093-head-rgb-s04 624 frames/view
+2026-11-28T18:40:21.380545-05:00 systemd[2045]: r2r-color-ap1-films.service: Consumed 8min 53.709s CPU time.
