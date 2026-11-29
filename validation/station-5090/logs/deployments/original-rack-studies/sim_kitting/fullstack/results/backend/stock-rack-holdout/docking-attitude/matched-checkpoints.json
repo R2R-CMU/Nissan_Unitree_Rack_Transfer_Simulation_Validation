@@ -1,0 +1,134 @@
+[
+  {
+    "source": "stock-pilot-am-2946971498-head-rgbd-s02",
+    "condition": "stock",
+    "state_sha256": "27af2fb04d6df573afd34ce85117a4293ab483501139ff75f6fd7ab183ae2df2",
+    "replay_ticks": 1702,
+    "max_control_error": 0.0,
+    "terminal": false,
+    "phase": "insert",
+    "closest_mm": 53.1516641319912,
+    "floor": false,
+    "slot": true,
+    "saw_opposition_at_end": true,
+    "elapsed_s": 48.002,
+    "median_tilt_error_deg": 4.31,
+    "closest": {
+      "t": 54.888,
+      "offset_mm": [
+        -35.48,
+        39.53,
+        1.91
+      ],
+      "angle_deg": 13.65
+    },
+    "corrections": 0,
+    "end_offset_mm": [
+      -193.45,
+      16.9,
+      -37.15
+    ],
+    "end_angle_deg": 20.21,
+    "end_base_x": -0.1676,
+    "detail": "2946971498-stock.json.gz"
+  },
+  {
+    "source": "stock-pilot-am-2946971498-head-rgbd-s02",
+    "condition": "head-corrected",
+    "state_sha256": "27af2fb04d6df573afd34ce85117a4293ab483501139ff75f6fd7ab183ae2df2",
+    "replay_ticks": 1702,
+    "max_control_error": 0.0,
+    "terminal": false,
+    "phase": "insert",
+    "closest_mm": 35.45413092997768,
+    "floor": false,
+    "slot": true,
+    "saw_opposition_at_end": true,
+    "elapsed_s": 48.002,
+    "median_tilt_error_deg": 0.29,
+    "closest": {
+      "t": 41.162,
+      "offset_mm": [
+        -11.92,
+        0.13,
+        33.39
+      ],
+      "angle_deg": 15.38
+    },
+    "corrections": 376,
+    "end_offset_mm": [
+      -27.28,
+      107.86,
+      -7.18
+    ],
+    "end_angle_deg": 22.95,
+    "end_base_x": -0.0088,
+    "detail": "2946971498-head-corrected.json.gz"
+  },
+  {
+    "source": "stock-pilot-am-3039155846-head-rgbd-s02",
+    "condition": "stock",
+    "state_sha256": "00b66b6d5d151a3bcceb20958168cba52da0923c38d05b37e9036b9ffd586740",
+    "replay_ticks": 1536,
+    "max_control_error": 0.0,
+    "terminal": true,
+    "phase": "head_localization_lost",
+    "closest_mm": 125.57287366306467,
+    "floor": false,
+    "slot": true,
+    "saw_opposition_at_end": true,
+    "elapsed_s": 29.631,
+    "median_tilt_error_deg": 4.02,
+    "closest": {
+      "t": 38.121,
+      "offset_mm": [
+        -117.01,
+        -7.88,
+        44.89
+      ],
+      "angle_deg": 22.83
+    },
+    "corrections": 0,
+    "end_offset_mm": [
+      -7489.44,
+      833.14,
+      -69.53
+    ],
+    "end_angle_deg": 56.81,
+    "end_base_x": -6.9554,
+    "detail": "3039155846-stock.json.gz"
+  },
+  {
+    "source": "stock-pilot-am-3039155846-head-rgbd-s02",
+    "condition": "head-corrected",
+    "state_sha256": "00b66b6d5d151a3bcceb20958168cba52da0923c38d05b37e9036b9ffd586740",
+    "replay_ticks": 1536,
+    "max_control_error": 0.0,
+    "terminal": false,
+    "phase": "insert",
+    "closest_mm": 33.146295418945385,
+    "floor": false,
+    "slot": true,
+    "saw_opposition_at_end": false,
+    "elapsed_s": 48.004,
+    "median_tilt_error_deg": 0.29,
+    "closest": {
+      "t": 51.646,
+      "offset_mm": [
+        -23.52,
+        22.92,
+        4.49
+      ],
+      "angle_deg": 38.94
+    },
+    "corrections": 328,
+    "end_offset_mm": [
+      -57.59,
+      78.47,
+      29.14
+    ],
+    "end_angle_deg": 29.98,
+    "end_base_x": 0.0347,
+    "detail": "3039155846-head-corrected.json.gz"
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "closest": {
+    "time_s": 35.5,
+    "phase": "insert",
+    "distance_mm": 124.5,
+    "part_minus_goal_xyz_mm": [
+      10.5,
+      -124.0,
+      3.8
+    ],
+    "orientation_error_deg": 52.91,
+    "digit_contacts": [
+      "index",
+      "thumb"
+    ],
+    "receiver_contact": [
+      "target_cell05_divider-1"
+    ],
+    "floor": false
+  },
+  "first_receiver_contact": {
+    "time_s": 34.019,
+    "phase": "insert",
+    "distance_mm": 250.2,
+    "part_minus_goal_xyz_mm": [
+      169.0,
+      -183.1,
+      -22.7
+    ],
+    "orientation_error_deg": 68.54,
+    "digit_contacts": [
+      "index",
+      "thumb"
+    ],
+    "receiver_contact": [
+      "target_cell04_shelf",
+      "target_cell04_shelf"
+    ],
+    "floor": false
+  },
+  "receiver_contact_samples": 434,
+  "last": {
+    "time_s": 54.407,
+    "phase": "insert",
+    "distance_mm": 258.8,
+    "part_minus_goal_xyz_mm": [
+      189.8,
+      -174.6,
+      22.0
+    ],
+    "orientation_error_deg": 66.72,
+    "digit_contacts": [
+      "middle",
+      "thumb"
+    ],
+    "receiver_contact": [],
+    "floor": false
+  },
+  "frames": 1250
+}

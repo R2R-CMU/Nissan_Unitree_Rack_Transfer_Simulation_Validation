@@ -1,0 +1,28 @@
+{
+  "full_source_run": "door-rate-bc-2105861093-head-rgbd-s04",
+  "scope": "One second of independent MuJoCo Warp after manually restoring the recorded terminal plant, holding its final motor targets. Outside the official trial interval. Solver warmstart was not archived.",
+  "original_last": {
+    "t": 43.843,
+    "part_z_m": 1.203,
+    "floor": false,
+    "contact_bodies": [
+      "target_cart"
+    ]
+  },
+  "first_floor": {
+    "t": 44.363,
+    "part_z_m": 0.031,
+    "floor": true,
+    "contact_bodies": [
+      "world"
+    ]
+  },
+  "final": {
+    "t": 44.844,
+    "part_z_m": 0.048,
+    "floor": true,
+    "contact_bodies": [
+      "world"
+    ]
+  }
+}

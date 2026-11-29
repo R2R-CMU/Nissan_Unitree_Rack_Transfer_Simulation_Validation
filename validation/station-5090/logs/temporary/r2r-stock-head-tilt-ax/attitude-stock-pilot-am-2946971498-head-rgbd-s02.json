@@ -1,0 +1,29 @@
+{
+  "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+  "receipt": {
+    "passed": true,
+    "ticks": 3308,
+    "checked_exposures": 519,
+    "max_command_delta": 0.0,
+    "terminal_phase": "head_localization_lost",
+    "seconds": 66.15016174316406,
+    "robot_bus_sha256": "2cc8852f2ae376dc6d5f6b824f2b712065b1bae67e5e22ef5f627f7e9c119f7a",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "corrections": [],
+  "enabled_phases_samples": 1554,
+  "median_abs_attitude_error_deg": 4.404587471685183,
+  "p95_attitude_error_deg": 7.4250097485096145
+}

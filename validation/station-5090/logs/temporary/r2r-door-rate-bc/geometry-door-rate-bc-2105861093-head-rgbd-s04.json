@@ -1,0 +1,58 @@
+{
+  "closest": {
+    "time_s": 38.461,
+    "phase": "insert",
+    "distance_mm": 137.7,
+    "part_minus_goal_xyz_mm": [
+      83.6,
+      -106.5,
+      24.8
+    ],
+    "orientation_error_deg": 62.93,
+    "digit_contacts": [
+      "middle",
+      "thumb"
+    ],
+    "receiver_contact": [],
+    "floor": false
+  },
+  "first_receiver_contact": {
+    "time_s": 35.56,
+    "phase": "insert",
+    "distance_mm": 212.5,
+    "part_minus_goal_xyz_mm": [
+      128.0,
+      -169.6,
+      -3.6
+    ],
+    "orientation_error_deg": 61.37,
+    "digit_contacts": [
+      "index",
+      "thumb"
+    ],
+    "receiver_contact": [
+      "target_cell04_shelf",
+      "target_cell04_shelf",
+      "target_cell04_shelf"
+    ],
+    "floor": false
+  },
+  "receiver_contact_samples": 185,
+  "last": {
+    "time_s": 43.843,
+    "phase": "load_lost_from_hand_encoders",
+    "distance_mm": 215.8,
+    "part_minus_goal_xyz_mm": [
+      198.9,
+      -70.9,
+      -44.1
+    ],
+    "orientation_error_deg": 98.38,
+    "digit_contacts": [],
+    "receiver_contact": [
+      "target_cell10_divider-1"
+    ],
+    "floor": false
+  },
+  "frames": 2193
+}

@@ -1,0 +1,27 @@
+{
+  "run": "stock-pilot-am-2946971498-head-rgbd-s02",
+  "matching_stock_ticks_before_first_correction": 1702,
+  "last_time_s": 34.01922607421875,
+  "first_correction": {
+    "t": 34.03923416137695,
+    "tags": [
+      196,
+      197,
+      198,
+      199,
+      200,
+      335,
+      336,
+      337,
+      338,
+      340,
+      341,
+      342,
+      343,
+      344
+    ],
+    "difference_deg": 0.678179802353072,
+    "correction_deg": 0.23736293082357515
+  },
+  "motor_commands_and_gains_matched_at_every_preceding_tick": true
+}

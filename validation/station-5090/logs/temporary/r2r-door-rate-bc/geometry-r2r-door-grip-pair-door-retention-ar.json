@@ -1,0 +1,36 @@
+{
+  "closest": {
+    "time_s": 38.161,
+    "phase": "insert",
+    "distance_mm": 284.6,
+    "part_minus_goal_xyz_mm": [
+      -60.1,
+      -277.1,
+      -24.2
+    ],
+    "orientation_error_deg": 51.96,
+    "digit_contacts": [
+      "middle",
+      "thumb"
+    ],
+    "receiver_contact": [],
+    "floor": false
+  },
+  "first_receiver_contact": null,
+  "receiver_contact_samples": 0,
+  "last": {
+    "time_s": 41.762,
+    "phase": "load_lost_from_hand_encoders",
+    "distance_mm": 1326.0,
+    "part_minus_goal_xyz_mm": [
+      -249.3,
+      -433.4,
+      -1228.2
+    ],
+    "orientation_error_deg": 147.39,
+    "digit_contacts": [],
+    "receiver_contact": [],
+    "floor": true
+  },
+  "frames": 618
+}

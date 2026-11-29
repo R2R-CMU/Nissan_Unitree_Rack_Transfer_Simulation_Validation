@@ -1,0 +1,143 @@
+{
+  "run": "stock-pilot-am-64420181-head-rgbd-s03",
+  "replay": {
+    "passed": true,
+    "ticks": 2200,
+    "checked_exposures": 373,
+    "max_command_delta": 0.0,
+    "terminal_phase": "imu_tilt_limit",
+    "seconds": 43.983253479003906,
+    "robot_bus_sha256": "f852e23c043f374926fcd7bd6e7ecf6ca115bff869bfc7b04a380fda27a0d0d1",
+    "dark_camera_replay": {
+      "stop": "head_localization_unavailable",
+      "seconds": 3.019975423812866,
+      "tag_fixes": 0
+    },
+    "replay_inputs": [
+      "robot calibration",
+      "work order",
+      "joint encoders",
+      "gyro",
+      "accelerometer",
+      "timestamped camera frames"
+    ]
+  },
+  "windows": {
+    "close": {
+      "from_s": 9.660029411315918,
+      "to_s": 10.899940537048339,
+      "ticks": 63,
+      "optical_comparisons": 0,
+      "estimate_tilt_median_deg": 0.71,
+      "camera_tilt_median_deg": null,
+      "min_foot_contact_ticks": 63,
+      "ground_contact_samples": 71,
+      "contact_speed_median_mps": 0.002,
+      "pelvis_motion_m": -0.0308,
+      "same_foot_touchdown_step_m": [
+        -0.003
+      ],
+      "rack_contact_ticks": 0,
+      "contacts": {}
+    },
+    "inspect_load": {
+      "from_s": 17.299476623535156,
+      "to_s": 17.919432686401368,
+      "ticks": 32,
+      "optical_comparisons": 0,
+      "estimate_tilt_median_deg": 1.27,
+      "camera_tilt_median_deg": null,
+      "min_foot_contact_ticks": 32,
+      "ground_contact_samples": 35,
+      "contact_speed_median_mps": 0.002,
+      "pelvis_motion_m": 0.0529,
+      "same_foot_touchdown_step_m": [],
+      "rack_contact_ticks": 0,
+      "contacts": {}
+    },
+    "carry": {
+      "from_s": 17.939430236816406,
+      "to_s": 28.378674553466798,
+      "ticks": 523,
+      "optical_comparisons": 0,
+      "estimate_tilt_median_deg": 1.91,
+      "camera_tilt_median_deg": null,
+      "min_foot_contact_ticks": 521,
+      "ground_contact_samples": 629,
+      "contact_speed_median_mps": 0.003,
+      "pelvis_motion_m": 1.2695,
+      "same_foot_touchdown_step_m": [
+        0.075,
+        0.265,
+        0.264,
+        -0.025,
+        0.266,
+        -0.036,
+        0.037,
+        -0.003,
+        -0.01,
+        -0.015,
+        0.058,
+        0.13,
+        0.067,
+        0.147,
+        0.293,
+        0.149,
+        0.076,
+        -0.004,
+        0.088,
+        0.404,
+        -0.013,
+        -0.002,
+        -0.008,
+        -0.015,
+        -0.018,
+        0.178,
+        0.049
+      ],
+      "rack_contact_ticks": 0,
+      "contacts": {}
+    },
+    "preinsert": {
+      "from_s": 31.358457565307617,
+      "to_s": 32.99881462915039,
+      "ticks": 83,
+      "optical_comparisons": 0,
+      "estimate_tilt_median_deg": 0.85,
+      "camera_tilt_median_deg": null,
+      "min_foot_contact_ticks": 83,
+      "ground_contact_samples": 96,
+      "contact_speed_median_mps": 0.002,
+      "pelvis_motion_m": -0.0161,
+      "same_foot_touchdown_step_m": [
+        -0.002,
+        -0.012
+      ],
+      "rack_contact_ticks": 0,
+      "contacts": {}
+    },
+    "insert": {
+      "from_s": 33.018821716308594,
+      "to_s": 36.66029457910156,
+      "ticks": 183,
+      "optical_comparisons": 0,
+      "estimate_tilt_median_deg": 0.76,
+      "camera_tilt_median_deg": null,
+      "min_foot_contact_ticks": 183,
+      "ground_contact_samples": 209,
+      "contact_speed_median_mps": 0.002,
+      "pelvis_motion_m": 0.2473,
+      "same_foot_touchdown_step_m": [
+        0.048,
+        0.089,
+        0.099,
+        0.02,
+        0.072,
+        0.1,
+        0.087
+      ],
+      "rack_contact_ticks": 0,
+      "contacts": {}
+    }
+  }
+}

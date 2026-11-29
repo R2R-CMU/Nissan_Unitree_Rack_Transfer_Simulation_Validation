@@ -1,0 +1,12 @@
+{"passed": true, "ticks": 932, "checked_exposures": 155, "max_command_delta": 0.0, "terminal_phase": "load_observation_missing", "seconds": 18.619380950927734, "robot_bus_sha256": "d145ceff6c70172bcfcb1412b5c30149aee13f8b003cf21e5cb8e39d89e2654c", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Verified stock-pilot-am-351510092-head-rgbd-s01 load_observation_missing
+{"passed": true, "ticks": 1200, "checked_exposures": 189, "max_command_delta": 0.0, "terminal_phase": "no_pinch", "seconds": 23.978992462158203, "robot_bus_sha256": "6719174ab2438f4c4ece0df16fd090c9185f5571bef92ce51fffea34d511be29", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Verified stock-pilot-am-4086911384-head-rgbd-s13 no_pinch
+{"passed": true, "ticks": 1451, "checked_exposures": 230, "max_command_delta": 0.0, "terminal_phase": "orientation_unobserved", "seconds": 28.998628616333008, "robot_bus_sha256": "675827407cb46148aeeca7e839c0818a0965b0154c4f7b62d969c7dc10eef6dc", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Verified stock-pilot-am-4195496235-head-rgbd-s03 orientation_unobserved
+{"passed": true, "ticks": 3444, "checked_exposures": 538, "max_command_delta": 0.0, "terminal_phase": "head_localization_lost", "seconds": 68.86866760253906, "robot_bus_sha256": "9ba2da4b706b8a1c4cc1f409d1bad9244226e7f91d423a3b8bf5e944ae81b614", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+Verified stock-pilot-am-3039155846-head-rgbd-s02 head_localization_lost
+Verified stock-pilot-am-351510092-head-rgbd-s01 load_observation_missing
+Verified stock-pilot-am-4086911384-head-rgbd-s13 no_pinch
+Verified stock-pilot-am-4195496235-head-rgbd-s03 orientation_unobserved
+Verified stock-pilot-am-3039155846-head-rgbd-s02 head_localization_lost

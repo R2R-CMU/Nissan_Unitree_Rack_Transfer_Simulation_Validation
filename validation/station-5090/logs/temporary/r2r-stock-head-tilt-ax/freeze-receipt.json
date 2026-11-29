@@ -1,0 +1,17 @@
+{
+  "base": "onboard-frozen-stock-pilot-am",
+  "candidate": "onboard-frozen-stock-head-tilt-ax",
+  "function_sha256": "105fb2d4b1e6a43346d9ad46f565a9a205d0376a16bb9f4dc1307d2420bb6d73",
+  "inputs": [
+    "raw head RGB",
+    "head depth",
+    "surveyed rack marker coordinates",
+    "calibrated robot kinematics",
+    "IMU pose estimate"
+  ],
+  "methods": [
+    "match both recorded full-source starts",
+    "live actuator-only plant",
+    "repeat normal empty-world replay"
+  ]
+}

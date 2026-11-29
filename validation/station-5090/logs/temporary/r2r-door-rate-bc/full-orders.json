@@ -1,0 +1,512 @@
+{
+  "stock-pilot-am-2105861093-head-rgbd-s04": {
+    "run_id": "stock-pilot-am-2105861093-head-rgbd-s04",
+    "seed": 2105861093,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 51.946,
+    "wall_seconds": 82.019,
+    "real_time_factor": 0.633,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 4.024,
+        "p95": 11.051,
+        "samples": 2598
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 51.946,
+        "stop": "head_localization_lost",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.00470174784005984,
+            -0.004807356349672394
+          ],
+          "yaw_deg": 10.928222514887338,
+          "xyz_m": [
+            0.3647017478400598,
+            0.3051926436503276,
+            1.116
+          ]
+        },
+        "position_error_mm": 1225.42,
+        "angular_error_deg": 172.14,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.1972,
+        "unsupported_descent_m": 1.0596
+      }
+    ],
+    "stop": "head_localization_lost",
+    "replay": {
+      "passed": true,
+      "ticks": 2598,
+      "checked_exposures": 402,
+      "max_command_delta": 0.0,
+      "terminal_phase": "head_localization_lost",
+      "seconds": 51.94647216796875,
+      "robot_bus_sha256": "afed2926e308a76143acc3eac8595c560d0f4a322c74de0d8e39707c0b18702e",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=stock-pilot-am-2105861093-head-rgbd-s04&camera=grip"
+  },
+  "stock-door-control-3729651088-head-rgbd-s04": {
+    "run_id": "stock-door-control-3729651088-head-rgbd-s04",
+    "seed": 3729651088,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 0,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 19.379,
+    "wall_seconds": 31.219,
+    "real_time_factor": 0.621,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.565,
+        "p95": 15.65,
+        "samples": 970
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 19.379,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.003680034655014347,
+            0.004803146833397859
+          ],
+          "yaw_deg": -10.72973653294829,
+          "xyz_m": [
+            0.3636800346550143,
+            0.31480314683339783,
+            1.116
+          ]
+        },
+        "position_error_mm": 2043.76,
+        "angular_error_deg": 119.93,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.055,
+        "unsupported_descent_m": 0.0019
+      }
+    ],
+    "stop": "load_observation_missing",
+    "replay": {
+      "passed": true,
+      "ticks": 970,
+      "checked_exposures": 160,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 19.37932586669922,
+      "robot_bus_sha256": "522ab7ae3056efdfa937eb968a05a513b397520a11f8f466d9184b5d5e26cd26",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=stock-door-control-3729651088-head-rgbd-s04&camera=grip"
+  },
+  "door-retention-ar-2105861093-head-rgbd-s04": {
+    "run_id": "door-retention-ar-2105861093-head-rgbd-s04",
+    "seed": 2105861093,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 0,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 32.779,
+    "wall_seconds": 38.497,
+    "real_time_factor": 0.851,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.473,
+        "p95": 9.684,
+        "samples": 1640
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 32.779,
+        "stop": "lift_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.00470174784005984,
+            -0.004807356349672394
+          ],
+          "yaw_deg": 10.928222514887338,
+          "xyz_m": [
+            0.3647017478400598,
+            0.3051926436503276,
+            1.116
+          ]
+        },
+        "position_error_mm": 2103.5,
+        "angular_error_deg": 104.49,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0431,
+        "unsupported_descent_m": 0.0184
+      }
+    ],
+    "stop": "lift_unverified_by_camera",
+    "replay": {
+      "passed": true,
+      "ticks": 1640,
+      "checked_exposures": 298,
+      "max_command_delta": 0.0,
+      "terminal_phase": "lift_unverified_by_camera",
+      "seconds": 32.778724670410156,
+      "robot_bus_sha256": "1e6016c12e01a8a487b96eb48339c7e27ab346c325601be0ef8e29e6445d2baa",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=door-retention-ar-2105861093-head-rgbd-s04&camera=grip"
+  },
+  "door-retention-ar-3729651088-head-rgbd-s04": {
+    "run_id": "door-retention-ar-3729651088-head-rgbd-s04",
+    "seed": 3729651088,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 0,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 19.499,
+    "wall_seconds": 31.777,
+    "real_time_factor": 0.614,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 3.515,
+        "p95": 16.298,
+        "samples": 976
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 19.499,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.003680034655014347,
+            0.004803146833397859
+          ],
+          "yaw_deg": -10.72973653294829,
+          "xyz_m": [
+            0.3636800346550143,
+            0.31480314683339783,
+            1.116
+          ]
+        },
+        "position_error_mm": 1888.19,
+        "angular_error_deg": 148.79,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0729,
+        "unsupported_descent_m": 0.0026
+      }
+    ],
+    "stop": "load_observation_missing",
+    "replay": {
+      "passed": true,
+      "ticks": 976,
+      "checked_exposures": 161,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 19.499317169189453,
+      "robot_bus_sha256": "fbbc7ceae6d0badb0940169ad24faa6d2e93b079cc44a60d4d47f8d616fea349",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=door-retention-ar-3729651088-head-rgbd-s04&camera=grip"
+  },
+  "door-rate-bc-2105861093-head-rgbd-s04": {
+    "run_id": "door-rate-bc-2105861093-head-rgbd-s04",
+    "seed": 2105861093,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 0,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 43.843,
+    "wall_seconds": 40.942,
+    "real_time_factor": 1.071,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 2.241,
+        "p95": 8.758,
+        "samples": 2193
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": false,
+        "operator_intervention": true,
+        "cycle_seconds": 43.843,
+        "stop": "load_lost_from_hand_encoders",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.00470174784005984,
+            -0.004807356349672394
+          ],
+          "yaw_deg": 10.928222514887338,
+          "xyz_m": [
+            0.3647017478400598,
+            0.3051926436503276,
+            1.116
+          ]
+        },
+        "position_error_mm": 215.76,
+        "angular_error_deg": 98.38,
+        "rest_speed_m_s": 0.43571,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.2184,
+        "unsupported_descent_m": 0.013
+      }
+    ],
+    "stop": "load_lost_from_hand_encoders",
+    "replay": {
+      "passed": true,
+      "ticks": 2193,
+      "checked_exposures": 335,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_lost_from_hand_encoders",
+      "seconds": 43.843196868896484,
+      "robot_bus_sha256": "22181457ca317fbbda9279eb1d794b1bbfe1d6f948e384f2641581c2cb7f13ca",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=door-rate-bc-2105861093-head-rgbd-s04&camera=grip"
+  },
+  "door-rate-bc-3729651088-head-rgbd-s04": {
+    "run_id": "door-rate-bc-3729651088-head-rgbd-s04",
+    "seed": 3729651088,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 13.3,
+    "wall_seconds": 8.008,
+    "real_time_factor": 1.661,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 0.855,
+        "p95": 8.05,
+        "samples": 666
+      }
+    },
+    "by_order": [
+      {
+        "source": 4,
+        "destination": 5,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 13.3,
+        "stop": "lift_unverified_by_camera",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.003680034655014347,
+            0.004803146833397859
+          ],
+          "yaw_deg": -10.72973653294829,
+          "xyz_m": [
+            0.3636800346550143,
+            0.31480314683339783,
+            1.116
+          ]
+        },
+        "position_error_mm": 2018.24,
+        "angular_error_deg": 90.54,
+        "rest_speed_m_s": 0.01919,
+        "in_assigned_pocket": false,
+        "physically_released": false,
+        "robot_requested_help": true,
+        "lift_m": 0.0539,
+        "unsupported_descent_m": 0.0322
+      }
+    ],
+    "stop": "lift_unverified_by_camera",
+    "replay": {
+      "passed": true,
+      "ticks": 666,
+      "checked_exposures": 117,
+      "max_command_delta": 0.0,
+      "terminal_phase": "lift_unverified_by_camera",
+      "seconds": 13.299765586853027,
+      "robot_bus_sha256": "48951e43b1c1824dede7a612e634f4270fe9c341b53d5c56b1bd35a031f301a7",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "url": "http://100.122.29.80:8770/history?run=door-rate-bc-3729651088-head-rgbd-s04&camera=grip"
+  }
+}

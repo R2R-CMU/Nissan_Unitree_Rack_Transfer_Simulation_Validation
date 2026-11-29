@@ -1,0 +1,21 @@
+{
+  "t": 16.725032806396484,
+  "branch_sim_start": 28.378673553466797,
+  "absolute_sim_end": 45.10370635986328,
+  "final_phase": "placement_unverified_by_camera",
+  "completed": 0,
+  "orders_requested": 1,
+  "orders": [
+    {
+      "source": 2,
+      "target": 2,
+      "unit": "part_03",
+      "family": "upper_hatch_finisher"
+    }
+  ],
+  "backend": "MuJoCo Warp",
+  "controller": {
+    "gait": "sonic-aisle"
+  },
+  "scope": "Restored D03 diagnostic: recording begins with the hatch already in the right hand; two receiving guides removed."
+}
