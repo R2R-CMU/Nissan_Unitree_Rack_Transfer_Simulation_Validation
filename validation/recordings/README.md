@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**666 trials · 6,077 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**682 trials · 6,173 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-29 01:58:32 | [stock-tags94-ba-2826597556-head-rgbd-s10](browse/trials/stock-tags94-ba-2826597556-head-rgbd-s10-dc7c586c5226dd16.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:55:44 | [stock-tags94-ba-748496053-head-rgbd-s15](browse/trials/stock-tags94-ba-748496053-head-rgbd-s15-78ed668c1612a474.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:55:20 | [stock-tags94-ba-2692072022-head-rgbd-s11](browse/trials/stock-tags94-ba-2692072022-head-rgbd-s11-6f4a9d708a4ccd27.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:55:02 | [stock-tags94-ba-1455550702-head-rgbd-s12](browse/trials/stock-tags94-ba-1455550702-head-rgbd-s12-86d0a4e536dd5caf.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:54:12 | [stock-tags94-ba-2427138255-head-rgbd-s09](browse/trials/stock-tags94-ba-2427138255-head-rgbd-s09-461efc6f020db0b2.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:54:02 | [stock-tags94-ba-4097399136-head-rgbd-s06](browse/trials/stock-tags94-ba-4097399136-head-rgbd-s06-48a73fd637288d70.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:53:18 | [stock-tags94-ba-745151753-head-rgbd-s05](browse/trials/stock-tags94-ba-745151753-head-rgbd-s05-9a48af80c4524f17.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:52:37 | [stock-tags94-ba-2338871477-head-rgbd-s07](browse/trials/stock-tags94-ba-2338871477-head-rgbd-s07-fc1662a752c68eaa.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:52:15 | [stock-tags94-ba-4086911384-head-rgbd-s13](browse/trials/stock-tags94-ba-4086911384-head-rgbd-s13-89bd5f44451b487c.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:51:46 | [stock-tags94-ba-2528961609-head-rgbd-s04](browse/trials/stock-tags94-ba-2528961609-head-rgbd-s04-194b4b38df08dac0.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:51:36 | [stock-tags94-ba-3039155846-head-rgbd-s02](browse/trials/stock-tags94-ba-3039155846-head-rgbd-s02-6cebaa68a1e69671.md) | 5090 | 8 | 8 |
-| 2026-11-29 01:50:14 | [stock-tags94-ba-4195496235-head-rgbd-s03](browse/trials/stock-tags94-ba-4195496235-head-rgbd-s03-5620f512af002d9c.md) | 5090 | 8 | 8 |
+| 2026-11-29 02:18:31 | [stock-tags94-ba-589420883-head-rgbd-s08](browse/trials/stock-tags94-ba-589420883-head-rgbd-s08-9dd0d0c2f3fc766f.md) | 5090 | 1 | 1 |
+| 2026-11-29 02:17:59 | [stock-wristdark94-bb-4195496235-head-rgbd-s03](browse/trials/stock-wristdark94-bb-4195496235-head-rgbd-s03-8a6f847fa9794e6c.md) | 5090 | 8 | 8 |
+| 2026-11-29 02:17:48 | [stock-noparttag-bb-3039155846-head-rgbd-s02](browse/trials/stock-noparttag-bb-3039155846-head-rgbd-s02-1c5f4e79c4295240.md) | 5090 | 1 | 1 |
+| 2026-11-29 02:17:17 | [stock-noparttag-bb-589420883-head-rgbd-s08](browse/trials/stock-noparttag-bb-589420883-head-rgbd-s08-1f12164c97c590e1.md) | 5090 | 1 | 1 |
+| 2026-11-29 02:16:55 | [stock-wristdark94-bb-2081721030-head-rgbd-s08](browse/trials/stock-wristdark94-bb-2081721030-head-rgbd-s08-0ebd015a10ebc04d.md) | 5090 | 8 | 8 |
+| 2026-11-29 02:15:57 | [stock-wristdark94-bb-3964273196-head-rgbd-s14](browse/trials/stock-wristdark94-bb-3964273196-head-rgbd-s14-2d313956b8d35182.md) | 5090 | 8 | 8 |
+| 2026-11-29 02:15:28 | [stock-noparttag-bb-4219627971-head-rgbd-s08](browse/trials/stock-noparttag-bb-4219627971-head-rgbd-s08-db28cd57f0d3ee65.md) | 5090 | 1 | 1 |
+| 2026-11-29 02:15:05 | [stock-tags94-ba-4195496235-head-wrist-rgbd-s03](browse/trials/stock-tags94-ba-4195496235-head-wrist-rgbd-s03-2cc3569fe463e938.md) | 5090 | 9 | 9 |
+| 2026-11-29 02:14:37 | [stock-tags94-ba-2081721030-head-wrist-rgbd-s08](browse/trials/stock-tags94-ba-2081721030-head-wrist-rgbd-s08-223052780cca337c.md) | 5090 | 9 | 9 |
+| 2026-11-29 02:14:14 | [stock-noparttag-bb-4195496235-head-rgbd-s03](browse/trials/stock-noparttag-bb-4195496235-head-rgbd-s03-c4c62b9d4c7d38a9.md) | 5090 | 8 | 8 |
+| 2026-11-29 02:13:39 | [stock-tags94-ba-3964273196-head-wrist-rgbd-s14](browse/trials/stock-tags94-ba-3964273196-head-wrist-rgbd-s14-88fc6686310fc1a5.md) | 5090 | 9 | 9 |
+| 2026-11-29 02:13:35 | [stock-noparttag-bb-351510092-head-rgbd-s01](browse/trials/stock-noparttag-bb-351510092-head-rgbd-s01-c9022c5f542333b3.md) | 5090 | 8 | 8 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 666 | 6,077 |
+| [2026-11](browse/months/2026-11.md) | 682 | 6,173 |
