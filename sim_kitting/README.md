@@ -10,6 +10,8 @@ For the all-cell sensor comparison, the upper-hatch transfer and the limits of e
 
 On the original rack, the G1 seated 2 of 30 parts unaided across two sets of starting poses. Both were B-pillar trims. The second set includes all 15 cells and eight camera views per run. [Read the scorecard and watch the trials](fullstack/results/backend/stock-rack-holdout/nov29-full-rack/README.md).
 
+On the same 15 starting poses, the G1 seated 2/15 parts with 136 printed tags and 1/15 with 94. Both layouts completed D08, in 37.88 and 37.76 seconds respectively. [Compare each route and camera on the team station](http://100.122.29.80:8770/onboard#tag-layouts) · [Paired results and trial logs](fullstack/results/backend/stock-rack-holdout/nov29-all-cell-tag-comparison/README.md).
+
 Find past trials by date and camera in the [GitHub recording catalog](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/recordings/validation/recordings). Each entry identifies the original video inside its download. The [validation archive](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/validation-logs/validation/station-5090) holds the corresponding station logs and scores.
 
 ## Earlier simulator-assisted whole-body trials
