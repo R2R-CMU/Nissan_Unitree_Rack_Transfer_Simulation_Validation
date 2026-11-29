@@ -70,6 +70,9 @@ def publish(repo):
     receipt=repo/'.git/workspace-snapshot.json'
     old=json.loads(receipt.read_text()) if receipt.is_file() else {}
     files=source_files()
+    review = PROJECT / 'output/pdf/G1-whole-rack-simulation-review.pdf'
+    if review.is_file() and not review.is_symlink():
+        files[review.relative_to(PROJECT).as_posix()] = review
     # MuJoCo also writes diagnostics in the working directory of the launcher.
     workspace_log = PROJECT / 'MUJOCO_LOG.TXT'
     if workspace_log.is_file() and not workspace_log.is_symlink():

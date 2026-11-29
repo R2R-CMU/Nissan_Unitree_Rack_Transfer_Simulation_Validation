@@ -34,6 +34,29 @@ SENSOR_REPORT = re.compile(
     r'station-[a-f0-9]{32})-(?:hatch-flow-(?:sensors|judge)|top-camera-diagnostic|'
     r'top-remount-[0-9_.-]+)\.json'
 )
+LEGACY_SUMMARIES = re.compile(r'r2r-(?:freeze-[0-9]+|qualification-final|full-suite-a)')
+LEGACY_UI = re.compile(
+    r'r2r-(?:ui-kit-evidence(?:-final)?|release-ui|ui-results-final|'
+    r'industrial-tuned[0-9]+-media|profile-modality-final[0-9]+-media)'
+)
+UI_SCREENSHOTS = {'operator-running.png','manager-complete.png'}
+PROJECT_IMPORT = re.compile(rb'(?:\bfrom\s+|\bimport\s+|-m\s+)sim_kitting\.(?:fullstack|physics|locomotion|operator_ui)\b')
+
+
+def legacy_summary(path):
+    return path.name == 'log' and bool(LEGACY_SUMMARIES.fullmatch(path.parent.name))
+
+
+def legacy_screenshot(path):
+    return path.name in UI_SCREENSHOTS and bool(LEGACY_UI.fullmatch(path.parent.name))
+
+
+def simulator_script(path):
+    if not path.name.startswith('r2r-') or path.suffix not in {'.py','.sh'}:
+        return False
+    with path.open('rb') as stream:
+        source=stream.read(1024*1024+1)
+    return len(source)<=1024*1024 and bool(PROJECT_IMPORT.search(source))
 
 
 def legacy_batch(folder):
@@ -69,7 +92,7 @@ def trials(root):
         except FileNotFoundError:
             continue
         if path.is_file():
-            if archive.evidence_suffix(path) in TYPES:
+            if archive.evidence_suffix(path) in TYPES or simulator_script(path):
                 yield path
             continue
         for folder, dirs, names in os.walk(path):
@@ -81,18 +104,23 @@ def trials(root):
                 continue
             # Older comparison scripts wrote their metrics directly into the
             # experiment folder, often alongside separate per-trial folders.
-            if here == path and LEGACY_TRIAL.fullmatch(path.name):
+            if here == path and (LEGACY_TRIAL.fullmatch(path.name) or LEGACY_SUMMARIES.fullmatch(path.name)
+                                 or LEGACY_UI.fullmatch(path.name)):
                 for name in sorted(names):
                     candidate = here/name
-                    if archive.sane_name(name) and candidate.is_file() and not candidate.is_symlink():
+                    if (archive.sane_name(name) and candidate.is_file() and not candidate.is_symlink()
+                            and (LEGACY_TRIAL.fullmatch(path.name) or legacy_summary(candidate)
+                                 or legacy_screenshot(candidate) or name=='history.sqlite3')):
                         yield candidate
+            elif here == path and 'history.sqlite3' in names:
+                yield here/'history.sqlite3'
             if len(here.relative_to(path).parts)>=3:
                 dirs.clear()
 
 
-def local_database(path, work):
+def local_database(path, work, operator_history=False):
     try:
-        return archive.sqlite_snapshot(path,work)
+        data=archive.sqlite_snapshot(path,work)
     except sqlite3.OperationalError:
         # macOS may deny creation of a shared-memory file for a closed WAL
         # database opened read-only. Only copy a stable, checkpointed main file.
@@ -106,7 +134,18 @@ def local_database(path, work):
         source.write_bytes(data)
         with closing(sqlite3.connect(source)) as staged:
             staged.execute("pragma journal_mode=delete").fetchone()
-        return archive.sqlite_snapshot(source,work)
+        data=archive.sqlite_snapshot(source,work)
+    if operator_history:
+        # Old operator stations predate the parts catalog. Their run and event
+        # schemas identify the simulator and can be checked on the WAL-inclusive copy.
+        required={'runs': {'id','started','ended','part','job','status','seconds','snapshot'},
+                  'events': {'id','timestamp','run_id','kind','message'}}
+        with closing(sqlite3.connect((work/'database.sqlite3').as_uri()+'?mode=ro',uri=True)) as copied:
+            for table,columns in required.items():
+                actual={row[1] for row in copied.execute(f'pragma table_info({table})')}
+                if not columns <= actual:
+                    raise ValueError('unrecognized operator history schema')
+    return data
 
 
 def collect():
@@ -127,8 +166,9 @@ def collect():
                 suffix=archive.evidence_suffix(p)
                 if p.is_symlink() or p.stat().st_uid!=os.getuid() or any(PRIVATE.search(n) for n in rel.parts):
                     continue
-                if suffix not in TYPES and not (suffix in archive.IMAGE and 'sensors' in rel.parts) and not (
-                        suffix=='.sqlite3' and prefix=='station' and p.name=='history.sqlite3') and p.name not in ('scene.xml','receiver_checkpoint.py'):
+                if suffix not in TYPES and not (suffix in archive.IMAGE and ('sensors' in rel.parts or legacy_screenshot(p))) and not (
+                        prefix!='station' and len(rel.parts)==1 and simulator_script(p)) and p.name not in (
+                        'history.sqlite3','scene.xml','receiver_checkpoint.py'):
                     continue
                 if not archive.category(p,rel.parts,False):
                     continue
@@ -139,7 +179,7 @@ def collect():
                     dest=folder/key
                     if (identity!=previous.get(key) or not dest.exists() or suffix=='.sqlite3'):
                         if suffix=='.sqlite3':
-                            data=local_database(p,Path(work))
+                            data=local_database(p,Path(work),operator_history=p.name=='history.sqlite3')
                         else:
                             data,stamp=archive.consistent_read(p)
                             identity=[len(data),stamp]

@@ -103,6 +103,11 @@ def project_areas(root):
 
 
 def discover(project=PROJECT, state=STATE, tmp_roots=None):
+    if __package__:
+        from .recording_sources import CELL_CAMERA_EXPORT
+    else:
+        from recording_sources import CELL_CAMERA_EXPORT
+
     for p in project_areas(project / "sim_kitting"):
         yield "workspace/" + p.relative_to(project).as_posix(), p
     # The on-board UI writes directly to this hidden workspace directory.
@@ -122,6 +127,11 @@ def discover(project=PROJECT, state=STATE, tmp_roots=None):
     for number, root in enumerate(dict.fromkeys(r.resolve() for r in roots)):
         if not root.is_dir():
             continue
+        prefix = "temporary/" if number == 0 else "user-temporary/"
+        for p in sorted(root.glob("nissan_*")):
+            if (CELL_CAMERA_EXPORT.fullmatch(p.name) and not p.is_symlink()
+                    and p.is_file() and p.stat().st_uid == os.getuid()):
+                yield prefix + p.name, p
         for p in sorted(root.glob("r2r-*")):
             if p.is_symlink() or not p.is_dir() or p.stat().st_uid != os.getuid():
                 continue
@@ -139,8 +149,7 @@ def discover(project=PROJECT, state=STATE, tmp_roots=None):
                 continue
             for f in paths:
                 yield (
-                    ("temporary/" if number == 0 else "user-temporary/")
-                    + f.relative_to(root).as_posix(),
+                    prefix + f.relative_to(root).as_posix(),
                     f,
                 )
 

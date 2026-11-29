@@ -24,9 +24,11 @@ class RecordingMirrorTest(unittest.TestCase):
                 'state/whole-body/run/film.mp4',
                 'temp/r2r-blender/compact/proof.mp4',
                 'temp/r2r-hatch-presentation/film-eye.mp4',
+                'temp/nissan_d08_wide.mp4',
             ]
             excluded = [
                 'temp/personal.mov',
+                'temp/nissan_d08_unrelated.mp4',
                 'temp/r2r-sim-reference/v2d.mp4',
                 'temp/r2r-upstream-ui.year/video/ego.mp4',
                 'temp/r2r-blender/reference/movie.mp4',

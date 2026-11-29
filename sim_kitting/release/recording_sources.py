@@ -134,6 +134,10 @@ D03_CLIPS = {
     "top-shelf-comparison": "Side by side: original shelf and thumb recess",
     "confirmed-placement": "Side by side: original shelf and confirmed placement",
 }
+CELL_CAMERA_EXPORT = re.compile(
+    r"nissan_(d(?:0[1-9]|1[0-5]))_(wide|robot|destination|source|grip|eye|head|policy-head|policy-wrist)\.mp4",
+    re.I,
+)
 DEMO_CLIPS = {
     "a_pillar_trim": "A-pillar trim",
     "air_duct": "Air duct",
@@ -159,6 +163,9 @@ def identify(logical_path):
     stem = path.stem
     parts = path.parts[:-1]
     lower = stem.lower()
+    cell_export = CELL_CAMERA_EXPORT.fullmatch(path.name)
+    if cell_export:
+        return f"{cell_export[1].upper()} rack transfer export", cell_export[2].lower()
     if (
         path.parent.name in {"receiver-comparison", "r2r-d03-clip"}
         and lower in D03_CLIPS

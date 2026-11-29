@@ -184,7 +184,10 @@ def collect(root, tag, prior):
     for host, logical, path, expected, mtime in candidates(discovery_gaps):
         try:
             before = signature(path)
-            if time.time_ns() - before[3] < 10_000_000_000:
+            # Mirroring an old Mac movie can create a fresh station file. The
+            # original modification time describes when its recorder last wrote.
+            source_mtime_ns = before[3] if mtime is None else int(mtime * 1e9)
+            if time.time_ns() - source_mtime_ns < 10_000_000_000:
                 deferred.append([host, logical, "recently written"])
                 continue
             key = host + "/" + logical
