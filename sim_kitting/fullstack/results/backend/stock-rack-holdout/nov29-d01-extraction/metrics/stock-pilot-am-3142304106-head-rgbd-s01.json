@@ -1,0 +1,83 @@
+{
+  "run": "stock-pilot-am-3142304106-head-rgbd-s01",
+  "arm_joint_order": [
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "last_opposed": {
+    "t": 14.239697456359863,
+    "phase": "extract",
+    "z_m": 1.14618980884552,
+    "speed_m_s": 0.23135912412398496,
+    "opposed": true,
+    "digits": [
+      "middle",
+      "thumb"
+    ],
+    "floor": false
+  },
+  "first_floor": {
+    "t": 15.399613380432129,
+    "phase": "extract",
+    "z_m": 0.02775092050433159,
+    "speed_m_s": 2.161566870733667,
+    "opposed": false,
+    "digits": [],
+    "floor": true
+  },
+  "final": {
+    "t": 20.01927947998047,
+    "phase": "load_observation_missing",
+    "z_m": 0.046985603868961334,
+    "speed_m_s": 0.0,
+    "opposed": false,
+    "digits": [],
+    "floor": true
+  },
+  "last_grip_subsequent_140ms_peak_speed_m_s": 0.7521801873811085,
+  "highest_z_m": 1.1863231658935547,
+  "max_arm_target_rate_in_extraction_rad_s": [
+    27.37218505659199,
+    24.448206786051237,
+    21.284292398824796,
+    37.3134672134547,
+    8.31309933908088,
+    36.80853094089204,
+    39.404981582072466
+  ],
+  "largest_extraction_step": {
+    "time": 14.159703254699707,
+    "delta_rad": [
+      0.5474040228240338,
+      -0.18919894152757832,
+      -0.21004914211520376,
+      0.6296526743655917,
+      0.013475516796607856,
+      0.5660421702733625,
+      0.788042510772762
+    ],
+    "arm_velocity_rad_s": [
+      0.320780873298645,
+      10.21256160736084,
+      -3.370732307434082,
+      -14.458139419555664,
+      -0.4080143868923187,
+      -4.564361572265625,
+      -4.084010124206543
+    ]
+  },
+  "max_measured_arm_speed_in_extraction": [
+    11.469866752624512,
+    10.21256160736084,
+    10.21902847290039,
+    14.458139419555664,
+    5.791746139526367,
+    4.57382869720459,
+    7.10183048248291
+  ]
+}

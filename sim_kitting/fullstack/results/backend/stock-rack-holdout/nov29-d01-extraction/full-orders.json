@@ -1,0 +1,346 @@
+{
+  "stock-pilot-am-351510092-head-rgbd-s01": {
+    "run_id": "stock-pilot-am-351510092-head-rgbd-s01",
+    "kind": "lane",
+    "seed": 351510092,
+    "requested": 1,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 18.619,
+    "wall_seconds": 10.325,
+    "real_time_factor": 1.803,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 3.409,
+        "p95": 7.202,
+        "samples": 932
+      }
+    },
+    "by_order": [
+      {
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 18.619,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0036146156552186916,
+            -0.011310838870207621
+          ],
+          "yaw_deg": -3.712524149272557,
+          "xyz_m": [
+            0.3636146156552187,
+            -0.6313108388702077,
+            1.116
+          ]
+        },
+        "position_error_mm": 6248.53,
+        "angular_error_deg": 178.28,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.9573,
+        "unsupported_descent_m": 2.0338
+      }
+    ],
+    "stop": "load_observation_missing",
+    "sensor_replay": {
+      "passed": true,
+      "ticks": 932,
+      "checked_exposures": 155,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 18.619380950927734,
+      "robot_bus_sha256": "d145ceff6c70172bcfcb1412b5c30149aee13f8b003cf21e5cb8e39d89e2654c",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  "stock-pilot-am-3142304106-head-rgbd-s01": {
+    "run_id": "stock-pilot-am-3142304106-head-rgbd-s01",
+    "kind": "lane",
+    "seed": 3142304106,
+    "requested": 1,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 20.019,
+    "wall_seconds": 33.191,
+    "real_time_factor": 0.603,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.624,
+        "p95": 11.906,
+        "samples": 1002
+      }
+    },
+    "by_order": [
+      {
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 20.019,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0029668445820717707,
+            -0.011827273667336635
+          ],
+          "yaw_deg": -5.4025054546795745,
+          "xyz_m": [
+            0.36296684458207173,
+            -0.6318272736673366,
+            1.116
+          ]
+        },
+        "position_error_mm": 3203.66,
+        "angular_error_deg": 122.02,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0721,
+        "unsupported_descent_m": 0.899
+      }
+    ],
+    "stop": "load_observation_missing",
+    "sensor_replay": {
+      "passed": true,
+      "ticks": 1002,
+      "checked_exposures": 165,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 20.01927947998047,
+      "robot_bus_sha256": "8fa374e76e6eeaee4fdbd0b4929c39cfabec2ef8e3c7a7b726e4c24cca29886f",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  "extraction-be-351510092-head-rgbd-s01": {
+    "run_id": "extraction-be-351510092-head-rgbd-s01",
+    "kind": "lane",
+    "seed": 351510092,
+    "requested": 1,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 18.399,
+    "wall_seconds": 20.5,
+    "real_time_factor": 0.898,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.329,
+        "p95": 18.842,
+        "samples": 921
+      }
+    },
+    "by_order": [
+      {
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 18.399,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0036146156552186916,
+            -0.011310838870207621
+          ],
+          "yaw_deg": -3.712524149272557,
+          "xyz_m": [
+            0.3636146156552187,
+            -0.6313108388702077,
+            1.116
+          ]
+        },
+        "position_error_mm": 3098.82,
+        "angular_error_deg": 166.68,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0859,
+        "unsupported_descent_m": 1.0853
+      }
+    ],
+    "stop": "load_observation_missing",
+    "sensor_replay": {
+      "passed": true,
+      "ticks": 921,
+      "checked_exposures": 153,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 18.399396896362305,
+      "robot_bus_sha256": "f274f560c2ec844e99bab279f6b6ca7f0dc22f89df02d5b1ba9061c7f2a86e61",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  },
+  "extraction-be-3142304106-head-rgbd-s01": {
+    "run_id": "extraction-be-3142304106-head-rgbd-s01",
+    "kind": "lane",
+    "seed": 3142304106,
+    "requested": 1,
+    "attempted": 1,
+    "accepted": 0,
+    "drops": 1,
+    "completed_without_help": 0,
+    "operator_interventions": 1,
+    "sim_seconds": 20.019,
+    "wall_seconds": 42.878,
+    "real_time_factor": 0.467,
+    "training_episodes": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 3.708,
+        "p95": 11.725,
+        "samples": 1002
+      }
+    },
+    "by_order": [
+      {
+        "source": 1,
+        "destination": 1,
+        "family": "back_door_finisher",
+        "attempted": true,
+        "accepted": false,
+        "drop": true,
+        "operator_intervention": true,
+        "cycle_seconds": 20.019,
+        "stop": "load_observation_missing",
+        "initial_pose": {
+          "offset_xy_m": [
+            0.0029668445820717707,
+            -0.011827273667336635
+          ],
+          "yaw_deg": -5.4025054546795745,
+          "xyz_m": [
+            0.36296684458207173,
+            -0.6318272736673366,
+            1.116
+          ]
+        },
+        "position_error_mm": 2970.73,
+        "angular_error_deg": 100.2,
+        "rest_speed_m_s": 0.0,
+        "in_assigned_pocket": false,
+        "physically_released": true,
+        "robot_requested_help": true,
+        "lift_m": 0.0853,
+        "unsupported_descent_m": 1.095
+      }
+    ],
+    "stop": "load_observation_missing",
+    "sensor_replay": {
+      "passed": true,
+      "ticks": 1002,
+      "checked_exposures": 165,
+      "max_command_delta": 0.0,
+      "terminal_phase": "load_observation_missing",
+      "seconds": 20.01927947998047,
+      "robot_bus_sha256": "07c291001a4f8d00994bccd505318588a7282af3195017cb04af5ee134698e74",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    }
+  }
+}

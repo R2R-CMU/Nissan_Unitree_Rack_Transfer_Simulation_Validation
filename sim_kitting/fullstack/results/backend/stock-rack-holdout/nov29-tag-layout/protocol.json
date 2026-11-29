@@ -1,0 +1,11 @@
+{
+  "scope": "One pair of visual layouts, stock mechanical rack, full physical pickup-to-seat orders",
+  "existing_controls": "stock-pilot-am",
+  "new_controls": "stock-tags136-ba",
+  "new_reduced": "stock-tags94-ba",
+  "conditions": "136 vs 94 printed AprilTag 36h11 IDs. One G1 head RGB-D camera, joint and IMU sensors throughout.",
+  "plan": "Remove the side-facing serial stickers on each of the 15 parts (ordinal 2 and 3 of 5). Remove the source and destination pocket shoulder stickers in physical columns 2 and 4 across three rows. Keep all structural members, drop-in fixtures, parts, actuators, substep and seeded starts. Retain all 26 rack-frame ID decals, 4 floor decals and the corner-wall sign. Printed text pocket labels, colored features and the calibrated nominal map remain.",
+  "starting_sources": [[1,3142304106,"back_door_finisher"],[2,2946971498,"lh_upper_b_pillar"],[3,64420181,"upper_hatch_finisher"]],
+  "comparison": "Selected in advance. Existing full orders and one fresh full-source repeat of each arm. Report all failures, randomized poses shared for each pair, original fingerprints, source trajectory digests and any numerical repeatability differences.",
+  "hardware": "RTX 5090 Warp physics and camera rendering, CPU control, slot 0 offline. Slot 3 reserved for the team."
+}
