@@ -75,7 +75,7 @@ def trials(root):
         for folder, dirs, names in os.walk(path):
             here=Path(folder)
             dirs[:]=[n for n in dirs if n not in SKIP and not n.startswith('.') and not (here/n).is_symlink()]
-            if set(names) & MARKERS:
+            if set(names) & MARKERS or ('protocol.json' in names and archive.has_g1_study_protocol(here)):
                 yield from archive.paths_under(here)
                 dirs.clear()
                 continue

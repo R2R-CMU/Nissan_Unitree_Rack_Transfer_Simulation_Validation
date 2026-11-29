@@ -264,6 +264,30 @@ def sqlite_snapshot(path,work):
     return copy.read_bytes()
 
 
+def has_g1_study_protocol(folder):
+    """Recognize a team experiment before its first trial produces a score."""
+    path = folder / "protocol.json"
+    if path.is_symlink() or not path.is_file():
+        return False
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(65537)
+        if len(raw) > 65536:
+            return False
+        plan = json.loads(raw)
+    except (OSError, ValueError):
+        return False
+    if not isinstance(plan, dict):
+        return False
+    orders = plan.get("orders")
+    if plan.get("profile") in ("head-rgb", "head-rgbd", "head-wrist-rgbd") and isinstance(orders, list) and orders:
+        return all(isinstance(order, dict) and "source" in order and "seed" in order for order in orders)
+    robot = plan.get("robot")
+    seeds = plan.get("seeds")
+    return (isinstance(robot, str) and re.search(r"\bG1\b", robot, re.I) is not None
+            and isinstance(seeds, list) and bool(seeds) and all(type(seed) is int for seed in seeds))
+
+
 def candidates():
     for deployment in sorted(DATA.iterdir()):
         if not deployment.is_dir() or deployment.is_symlink():continue
@@ -280,7 +304,7 @@ def candidates():
         except FileNotFoundError:continue
         if owner!=os.getuid():continue
         if p.is_dir() and not EXPERIMENT_DIR.search(p.name):
-            if not any((p/name).is_file() for name in EXPERIMENT_MARKERS):continue
+            if not any((p/name).is_file() for name in EXPERIMENT_MARKERS) and not has_g1_study_protocol(p):continue
         for f in paths_under(p) if p.is_dir() else [p]:
             if not f.is_file():continue
             rel=f.relative_to("/tmp");kind=category(f,rel.parts)
