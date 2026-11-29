@@ -70,6 +70,10 @@ def publish(repo):
     receipt=repo/'.git/workspace-snapshot.json'
     old=json.loads(receipt.read_text()) if receipt.is_file() else {}
     files=source_files()
+    # MuJoCo also writes diagnostics in the working directory of the launcher.
+    workspace_log = PROJECT / 'MUJOCO_LOG.TXT'
+    if workspace_log.is_file() and not workspace_log.is_symlink():
+        files[workspace_log.name] = workspace_log
     for extra in (PROJECT/'sim_kitting').rglob('MUJOCO_LOG.TXT'):
         if not any(p.startswith('.') for p in extra.relative_to(PROJECT).parts):
             files[str(extra.relative_to(PROJECT))]=extra
