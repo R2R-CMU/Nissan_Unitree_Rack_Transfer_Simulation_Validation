@@ -1,0 +1,2202 @@
+[
+  {
+    "run": "stock-tags94-ba-3964273196-head-rgbd-s14",
+    "profile": "head-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      14,
+      14
+    ],
+    "seed": 3964273196,
+    "start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 373,
+      "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": false,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.027,
+          -0.013,
+          -0.052
+        ],
+        "quaternion": [
+          0.4826517853441819,
+          0.7539653837540367,
+          -0.3753131532235098,
+          -0.2402571356320729
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 195,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "b135acfa135d144a6fd13d538d8b1568da37641775793dca0d7bca60107bcd82",
+        "first_s": 0.0,
+        "last_s": 26.21883,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 13,
+        "target": 13,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_14"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "no_pinch",
+    "complete": 0,
+    "drops": 0,
+    "interventions": 1,
+    "sim_seconds": 26.339,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 14,
+      "destination": 14,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 26.339,
+      "stop": "no_pinch",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.006689212725618484,
+          0.003973472334411338
+        ],
+        "yaw_deg": 10.235122706085114,
+        "xyz_m": [
+          0.3666892127256185,
+          0.3139734723344113,
+          0.727
+        ]
+      },
+      "position_error_mm": 1882.97,
+      "angular_error_deg": 52.5,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.0121,
+      "unsupported_descent_m": 0.0038
+    },
+    "part_pose_counts": {
+      "head_part": 44,
+      "head_printed serial": 40,
+      "head_coloured marks": 4
+    },
+    "accepted_head_fixes": 137,
+    "sonic_calls": 0,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.1,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.56,
+        "phase": "enter"
+      },
+      {
+        "t": 7.56,
+        "phase": "reach"
+      },
+      {
+        "t": 9.22,
+        "phase": "close"
+      },
+      {
+        "t": 10.48,
+        "event": "retry_grasp"
+      },
+      {
+        "t": 10.48,
+        "phase": "retry_open"
+      },
+      {
+        "t": 11.7,
+        "phase": "retry_backout"
+      },
+      {
+        "t": 14.52,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 18.939,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 20.399,
+        "phase": "enter"
+      },
+      {
+        "t": 23.419,
+        "phase": "reach"
+      },
+      {
+        "t": 25.079,
+        "phase": "close"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 3.816,
+        "p95": 11.892,
+        "samples": 1318
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1318,
+      "checked_exposures": 195,
+      "max_command_delta": 0.0,
+      "terminal_phase": "no_pinch",
+      "seconds": 26.338821411132812,
+      "robot_bus_sha256": "4d754d1a335a3ed85c14ab573161ae9777e7602c6f1845d7d50cdbd5d9d6db94",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "head_only"
+  },
+  {
+    "run": "stock-wristdark94-bb-3964273196-head-rgbd-s14",
+    "profile": "head-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      14,
+      14
+    ],
+    "seed": 3964273196,
+    "start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 196,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "f99082cf0c805800975bafe19823b7733f2b3028c511378aac483c5ada7132b0",
+        "first_s": 0.0,
+        "last_s": 26.21883,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 13,
+        "target": 13,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_14"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "no_pinch",
+    "complete": 0,
+    "drops": 0,
+    "interventions": 1,
+    "sim_seconds": 26.339,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 14,
+      "destination": 14,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 26.339,
+      "stop": "no_pinch",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.006689212725618484,
+          0.003973472334411338
+        ],
+        "yaw_deg": 10.235122706085114,
+        "xyz_m": [
+          0.3666892127256185,
+          0.3139734723344113,
+          0.727
+        ]
+      },
+      "position_error_mm": 1967.14,
+      "angular_error_deg": 96.6,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.01,
+      "unsupported_descent_m": 0.0067
+    },
+    "part_pose_counts": {
+      "head_part": 38,
+      "head_printed serial": 37,
+      "head_coloured marks": 1
+    },
+    "accepted_head_fixes": 137,
+    "sonic_calls": 0,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.14,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.6,
+        "phase": "enter"
+      },
+      {
+        "t": 7.6,
+        "phase": "reach"
+      },
+      {
+        "t": 9.26,
+        "phase": "close"
+      },
+      {
+        "t": 10.52,
+        "event": "retry_grasp"
+      },
+      {
+        "t": 10.52,
+        "phase": "retry_open"
+      },
+      {
+        "t": 11.74,
+        "phase": "retry_backout"
+      },
+      {
+        "t": 14.56,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 18.939,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 20.399,
+        "phase": "enter"
+      },
+      {
+        "t": 23.419,
+        "phase": "reach"
+      },
+      {
+        "t": 25.079,
+        "phase": "close"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 7.071,
+        "p95": 15.072,
+        "samples": 1318
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1318,
+      "checked_exposures": 196,
+      "max_command_delta": 0.0,
+      "terminal_phase": "no_pinch",
+      "seconds": 26.338821411132812,
+      "robot_bus_sha256": "9ccfd9476d991ae46cd21c4ccc0117603c0a7891f5ba9b4334f9bbcfd5a1a5b5",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "wrist_disabled"
+  },
+  {
+    "run": "stock-tags94-ba-3964273196-head-wrist-rgbd-s14",
+    "profile": "head-wrist-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      14,
+      14
+    ],
+    "seed": 3964273196,
+    "start_sha256": "e6171ff04172ba87d77730d226eef0525a083d7389abb3abc09f13aae05315a6",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 287,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "54be9b8e72876b1d7ad8fa04b6beaede158b71b4278e6b4bd254d0ef13aae433",
+        "first_s": 0.0,
+        "last_s": 38.000835,
+        "median_interval_s": 0.1399899999999974
+      },
+      "wrist": {
+        "exposures": 220,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "4210cb4a245839894d8d08b62bc9b788e41dda884a9859ccfb49fe02ac7ba27d",
+        "first_s": 0.36,
+        "last_s": 38.000835,
+        "median_interval_s": 0.1399899999999974
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 13,
+        "target": 13,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_14"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "placement_unverified_by_camera",
+    "complete": 0,
+    "drops": 1,
+    "interventions": 1,
+    "sim_seconds": 38.101,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 14,
+      "destination": 14,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 38.101,
+      "stop": "placement_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          0.006689212725618484,
+          0.003973472334411338
+        ],
+        "yaw_deg": 10.235122706085114,
+        "xyz_m": [
+          0.3666892127256185,
+          0.3139734723344113,
+          0.727
+        ]
+      },
+      "position_error_mm": 97.48,
+      "angular_error_deg": 63.48,
+      "rest_speed_m_s": 0.00021,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.2766,
+      "unsupported_descent_m": 0.0647
+    },
+    "part_pose_counts": {
+      "head_part": 24,
+      "head_printed serial": 22,
+      "wrist_part": 26,
+      "wrist_printed serial": 26,
+      "head_coloured marks": 2
+    },
+    "accepted_head_fixes": 238,
+    "sonic_calls": 186,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.08,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.54,
+        "phase": "enter"
+      },
+      {
+        "t": 7.54,
+        "phase": "reach"
+      },
+      {
+        "t": 9.2,
+        "phase": "close"
+      },
+      {
+        "t": 10.46,
+        "phase": "lift"
+      },
+      {
+        "t": 11.48,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.48,
+        "phase": "extract"
+      },
+      {
+        "t": 14.8,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 14.82,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 14.82,
+        "phase": "carry"
+      },
+      {
+        "t": 21.639,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 24.599,
+        "event": "measured_placement_orientation",
+        "error_deg": 7.49,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 21.639
+      },
+      {
+        "t": 24.599,
+        "phase": "preinsert"
+      },
+      {
+        "t": 26.259,
+        "phase": "insert"
+      },
+      {
+        "t": 30.019,
+        "phase": "lower"
+      },
+      {
+        "t": 31.038,
+        "phase": "open"
+      },
+      {
+        "t": 31.998,
+        "phase": "withdraw"
+      },
+      {
+        "t": 35.1,
+        "phase": "finished"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 3.035,
+        "p95": 16.996,
+        "samples": 1906
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1906,
+      "checked_exposures": 507,
+      "max_command_delta": 0.0,
+      "terminal_phase": "placement_unverified_by_camera",
+      "seconds": 38.10087585449219,
+      "robot_bus_sha256": "7d3098ab983ac6fff6c562286aab6bd3ea1e75f65c7d522eff527d6971e81449",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "wrist_masked_replay": {
+      "run": "stock-tags94-ba-3964273196-head-wrist-rgbd-s14",
+      "exact_all_sensor_replay": 0.0,
+      "independently_decoded": {
+        "head": 287,
+        "wrist": 220
+      },
+      "replayed_motor_ticks": 1906,
+      "first_difference": {
+        "time_s": 5.960054397583008,
+        "original_phase": "enter",
+        "missing_wrist_phase": "enter",
+        "motor": "right_elbow_joint",
+        "command_delta_rad": 0.07880660128623251,
+        "tick": 298
+      },
+      "largest_command_delta_rad": 0.18220609403681443,
+      "counts": {
+        "different_motor_ticks": 784
+      },
+      "interpretation": "Recorded-state replay only. After first different action the logged physical path need not match the newly commanded trajectory."
+    },
+    "condition": "wrist_enabled"
+  },
+  {
+    "run": "stock-tags94-ba-2081721030-head-rgbd-s08",
+    "profile": "head-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      8,
+      8
+    ],
+    "seed": 2081721030,
+    "start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 373,
+      "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": false,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.027,
+          -0.013,
+          -0.052
+        ],
+        "quaternion": [
+          0.4826517853441819,
+          0.7539653837540367,
+          -0.3753131532235098,
+          -0.2402571356320729
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 284,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "1f3695e6c226af8c6d12cacba6653ed7afd3ef08a236ea83cb6d8ff4720a64de",
+        "first_s": 0.0,
+        "last_s": 37.720722,
+        "median_interval_s": 0.1399899999999974
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 7,
+        "target": 7,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_08"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "released_part_seen_in_requested_pocket",
+    "complete": 1,
+    "drops": 0,
+    "interventions": 0,
+    "sim_seconds": 37.761,
+    "success_cycle_s": 37.761,
+    "ground_truth_score": {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 37.761,
+      "stop": "placed",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.004483869441101978,
+          0.006661024811477317
+        ],
+        "yaw_deg": 8.342144085732631,
+        "xyz_m": [
+          0.355516130558898,
+          0.006661024811477317,
+          0.921
+        ]
+      },
+      "position_error_mm": 8.9,
+      "angular_error_deg": 3.1,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1028,
+      "unsupported_descent_m": 0.0
+    },
+    "part_pose_counts": {
+      "head_part": 28,
+      "head_printed serial": 26,
+      "head_coloured marks": 2
+    },
+    "accepted_head_fixes": 279,
+    "sonic_calls": 188,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.18,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.64,
+        "phase": "enter"
+      },
+      {
+        "t": 7.64,
+        "phase": "reach"
+      },
+      {
+        "t": 9.3,
+        "phase": "close"
+      },
+      {
+        "t": 10.56,
+        "phase": "lift"
+      },
+      {
+        "t": 11.58,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.58,
+        "phase": "extract"
+      },
+      {
+        "t": 14.9,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 14.92,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 14.92,
+        "phase": "carry"
+      },
+      {
+        "t": 24.399,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 27.359,
+        "event": "measured_placement_orientation",
+        "error_deg": 5.51,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 24.399
+      },
+      {
+        "t": 27.359,
+        "phase": "preinsert"
+      },
+      {
+        "t": 29.019,
+        "phase": "insert"
+      },
+      {
+        "t": 32.679,
+        "phase": "lower"
+      },
+      {
+        "t": 33.679,
+        "phase": "open"
+      },
+      {
+        "t": 34.639,
+        "phase": "withdraw"
+      },
+      {
+        "t": 37.741,
+        "phase": "finished"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.508,
+        "p95": 9.084,
+        "samples": 1889
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1889,
+      "checked_exposures": 284,
+      "max_command_delta": 0.0,
+      "terminal_phase": "finished",
+      "seconds": 37.760738372802734,
+      "robot_bus_sha256": "5583744b744d161e8d5dee0523a61d421f9f444546baf497ed03d2655595474a",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "head_only"
+  },
+  {
+    "run": "stock-wristdark94-bb-2081721030-head-rgbd-s08",
+    "profile": "head-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      8,
+      8
+    ],
+    "seed": 2081721030,
+    "start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 262,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "7c4b7586f072af87a82923e400b50ea15d7787970e97abca8146a96fe3392e4a",
+        "first_s": 0.0,
+        "last_s": 35.099663,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 7,
+        "target": 7,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_08"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "released_part_seen_in_requested_pocket",
+    "complete": 1,
+    "drops": 0,
+    "interventions": 0,
+    "sim_seconds": 35.1,
+    "success_cycle_s": 35.1,
+    "ground_truth_score": {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 35.1,
+      "stop": "placed",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.004483869441101978,
+          0.006661024811477317
+        ],
+        "yaw_deg": 8.342144085732631,
+        "xyz_m": [
+          0.355516130558898,
+          0.006661024811477317,
+          0.921
+        ]
+      },
+      "position_error_mm": 3.02,
+      "angular_error_deg": 2.67,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1289,
+      "unsupported_descent_m": 0.0
+    },
+    "part_pose_counts": {
+      "head_part": 28,
+      "head_printed serial": 23,
+      "head_coloured marks": 2,
+      "head_coloured marks + depth": 3
+    },
+    "accepted_head_fixes": 255,
+    "sonic_calls": 206,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.18,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.64,
+        "phase": "enter"
+      },
+      {
+        "t": 7.64,
+        "phase": "reach"
+      },
+      {
+        "t": 9.3,
+        "phase": "close"
+      },
+      {
+        "t": 10.56,
+        "phase": "lift"
+      },
+      {
+        "t": 11.58,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.58,
+        "phase": "extract"
+      },
+      {
+        "t": 14.9,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 14.92,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 14.92,
+        "phase": "carry"
+      },
+      {
+        "t": 21.199,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 24.159,
+        "event": "measured_placement_orientation",
+        "error_deg": 6.89,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 21.199
+      },
+      {
+        "t": 24.159,
+        "phase": "preinsert"
+      },
+      {
+        "t": 25.819,
+        "phase": "insert"
+      },
+      {
+        "t": 29.479,
+        "phase": "lower"
+      },
+      {
+        "t": 30.499,
+        "phase": "open"
+      },
+      {
+        "t": 31.458,
+        "phase": "withdraw"
+      },
+      {
+        "t": 34.559,
+        "phase": "finished"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.548,
+        "p95": 9.373,
+        "samples": 1756
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1756,
+      "checked_exposures": 262,
+      "max_command_delta": 0.0,
+      "terminal_phase": "finished",
+      "seconds": 35.09966278076172,
+      "robot_bus_sha256": "9350410c3d4748b873148073423090d06e3af99bd42dfc35afcc63235026d5bf",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "wrist_disabled"
+  },
+  {
+    "run": "stock-tags94-ba-2081721030-head-wrist-rgbd-s08",
+    "profile": "head-wrist-rgbd",
+    "family": "lh_upper_b_pillar",
+    "slots": [
+      8,
+      8
+    ],
+    "seed": 2081721030,
+    "start_sha256": "c347ff800004e756992c33c8bbb1b1786aa56af5877d00d19727adf9cb720f59",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 266,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "34198b88dbe7d39e9e950e782b2d1a7ed7b62397450a7cec62c1a867523338a4",
+        "first_s": 0.0,
+        "last_s": 35.519833,
+        "median_interval_s": 0.13998999999999917
+      },
+      "wrist": {
+        "exposures": 200,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "1b6aa19063b652743c195fc4a0bb23fdae33bf80d2517afc557075ade3d7bfcb",
+        "first_s": 0.36,
+        "last_s": 35.519833,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 7,
+        "target": 7,
+        "family": "lh_upper_b_pillar",
+        "serial": "part_08"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "released_part_seen_in_requested_pocket",
+    "complete": 1,
+    "drops": 0,
+    "interventions": 0,
+    "sim_seconds": 35.52,
+    "success_cycle_s": 35.52,
+    "ground_truth_score": {
+      "source": 8,
+      "destination": 8,
+      "family": "lh_upper_b_pillar",
+      "attempted": true,
+      "accepted": true,
+      "drop": false,
+      "operator_intervention": false,
+      "cycle_seconds": 35.52,
+      "stop": "placed",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.004483869441101978,
+          0.006661024811477317
+        ],
+        "yaw_deg": 8.342144085732631,
+        "xyz_m": [
+          0.355516130558898,
+          0.006661024811477317,
+          0.921
+        ]
+      },
+      "position_error_mm": 15.68,
+      "angular_error_deg": 2.9,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": true,
+      "physically_released": true,
+      "robot_requested_help": false,
+      "lift_m": 0.1065,
+      "unsupported_descent_m": 0.0048
+    },
+    "part_pose_counts": {
+      "head_part": 24,
+      "head_printed serial": 22,
+      "wrist_part": 8,
+      "wrist_printed serial": 8,
+      "head_coloured marks": 2
+    },
+    "accepted_head_fixes": 260,
+    "sonic_calls": 165,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.18,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.64,
+        "phase": "enter"
+      },
+      {
+        "t": 7.64,
+        "phase": "reach"
+      },
+      {
+        "t": 9.3,
+        "phase": "close"
+      },
+      {
+        "t": 10.56,
+        "phase": "lift"
+      },
+      {
+        "t": 11.58,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.58,
+        "phase": "extract"
+      },
+      {
+        "t": 14.9,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 14.92,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 14.92,
+        "phase": "carry"
+      },
+      {
+        "t": 21.259,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 24.219,
+        "event": "measured_placement_orientation",
+        "error_deg": 7.57,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 21.259
+      },
+      {
+        "t": 24.219,
+        "phase": "preinsert"
+      },
+      {
+        "t": 25.879,
+        "phase": "insert"
+      },
+      {
+        "t": 29.539,
+        "phase": "lower"
+      },
+      {
+        "t": 30.559,
+        "phase": "open"
+      },
+      {
+        "t": 31.518,
+        "phase": "withdraw"
+      },
+      {
+        "t": 34.619,
+        "phase": "finished"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.516,
+        "p95": 8.911,
+        "samples": 1777
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1777,
+      "checked_exposures": 466,
+      "max_command_delta": 0.0,
+      "terminal_phase": "finished",
+      "seconds": 35.519832611083984,
+      "robot_bus_sha256": "d7faf8a39d575aa138fef8c7d4f79e94d47233467b6e34e60069ed5d54b92397",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "wrist_masked_replay": {
+      "run": "stock-tags94-ba-2081721030-head-wrist-rgbd-s08",
+      "exact_all_sensor_replay": 0.0,
+      "independently_decoded": {
+        "head": 266,
+        "wrist": 200
+      },
+      "replayed_motor_ticks": 1777,
+      "first_difference": null,
+      "largest_command_delta_rad": 0.0,
+      "counts": {},
+      "interpretation": "Recorded-state replay only. After first different action the logged physical path need not match the newly commanded trajectory."
+    },
+    "condition": "wrist_enabled"
+  },
+  {
+    "run": "stock-tags94-ba-4195496235-head-rgbd-s03",
+    "profile": "head-rgbd",
+    "family": "upper_hatch_finisher",
+    "slots": [
+      3,
+      3
+    ],
+    "seed": 4195496235,
+    "start_sha256": "b8287d5de1819f713f1c125bec26c0bd7675cd50ed1f4c9b861faa5e0d881502",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 373,
+      "sha256": "514a6fe207726dd7d20c6bae27d9900f17525cbc4a3e8c839efe0e985aec67dc"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": false,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.027,
+          -0.013,
+          -0.052
+        ],
+        "quaternion": [
+          0.4826517853441819,
+          0.7539653837540367,
+          -0.3753131532235098,
+          -0.2402571356320729
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 132,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "b5d4e5824a6ff70540227b363db77656e024f3a73233dfe622c1193ba4a1a138",
+        "first_s": 0.0,
+        "last_s": 17.379471,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 2,
+        "target": 2,
+        "family": "upper_hatch_finisher",
+        "serial": "part_03"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "source_withdrawal_incomplete",
+    "complete": 0,
+    "drops": 1,
+    "interventions": 1,
+    "sim_seconds": 17.399,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 17.399,
+      "stop": "source_withdrawal_incomplete",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 2607.26,
+      "angular_error_deg": 145.45,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.0787,
+      "unsupported_descent_m": 1.0334
+    },
+    "part_pose_counts": {
+      "head_part": 1,
+      "head_printed serial": 1
+    },
+    "accepted_head_fixes": 128,
+    "sonic_calls": 0,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 2.98,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.44,
+        "phase": "enter"
+      },
+      {
+        "t": 7.44,
+        "phase": "reach"
+      },
+      {
+        "t": 9.1,
+        "phase": "close"
+      },
+      {
+        "t": 10.36,
+        "phase": "lift"
+      },
+      {
+        "t": 11.38,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.38,
+        "phase": "extract"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.608,
+        "p95": 14.229,
+        "samples": 871
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 871,
+      "checked_exposures": 132,
+      "max_command_delta": 0.0,
+      "terminal_phase": "source_withdrawal_incomplete",
+      "seconds": 17.39946937561035,
+      "robot_bus_sha256": "689c988c2a06c3b632881e137ee2f90c81310efaba819282ea95f543ae0938cb",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "head_only"
+  },
+  {
+    "run": "stock-wristdark94-bb-4195496235-head-rgbd-s03",
+    "profile": "head-rgbd",
+    "family": "upper_hatch_finisher",
+    "slots": [
+      3,
+      3
+    ],
+    "seed": 4195496235,
+    "start_sha256": "b8287d5de1819f713f1c125bec26c0bd7675cd50ed1f4c9b861faa5e0d881502",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 347,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "67bfc6148b4bd33ce2954d8b63d61aa4c549f8539b8cb821fc8ca677697ff00b",
+        "first_s": 0.0,
+        "last_s": 38.400997,
+        "median_interval_s": 0.13998899999999992
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 2,
+        "target": 2,
+        "family": "upper_hatch_finisher",
+        "serial": "part_03"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "placement_unverified_by_camera",
+    "complete": 0,
+    "drops": 1,
+    "interventions": 1,
+    "sim_seconds": 38.421,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": true,
+      "operator_intervention": true,
+      "cycle_seconds": 38.421,
+      "stop": "placement_unverified_by_camera",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 1212.02,
+      "angular_error_deg": 45.34,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.162,
+      "unsupported_descent_m": 0.8822
+    },
+    "part_pose_counts": {
+      "head_part": 3,
+      "head_printed serial": 3
+    },
+    "accepted_head_fixes": 335,
+    "sonic_calls": 152,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 3.06,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.52,
+        "phase": "enter"
+      },
+      {
+        "t": 7.52,
+        "phase": "reach"
+      },
+      {
+        "t": 9.18,
+        "phase": "close"
+      },
+      {
+        "t": 10.44,
+        "phase": "lift"
+      },
+      {
+        "t": 11.46,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.46,
+        "phase": "extract"
+      },
+      {
+        "t": 15.74,
+        "phase": "inspect_load"
+      },
+      {
+        "t": 16.48,
+        "event": "camera_confirmed_at_inspection_pose"
+      },
+      {
+        "t": 16.48,
+        "phase": "carry"
+      },
+      {
+        "t": 21.699,
+        "phase": "orient_payload"
+      },
+      {
+        "t": 24.659,
+        "event": "measured_placement_orientation",
+        "error_deg": 6.42,
+        "measurement": "encoder propagation from last image",
+        "last_image_s": 21.699
+      },
+      {
+        "t": 24.659,
+        "phase": "preinsert"
+      },
+      {
+        "t": 26.319,
+        "phase": "insert"
+      },
+      {
+        "t": 29.979,
+        "phase": "lower"
+      },
+      {
+        "t": 30.998,
+        "phase": "open"
+      },
+      {
+        "t": 31.958,
+        "phase": "withdraw"
+      },
+      {
+        "t": 35.06,
+        "phase": "finished"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.591,
+        "p95": 14.719,
+        "samples": 1922
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 1922,
+      "checked_exposures": 347,
+      "max_command_delta": 0.0,
+      "terminal_phase": "placement_unverified_by_camera",
+      "seconds": 38.42100524902344,
+      "robot_bus_sha256": "645cdc8c51ead0a83f809c01f8ba5aae0a54f78990963e947aae22eac004e1b3",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "condition": "wrist_disabled"
+  },
+  {
+    "run": "stock-tags94-ba-4195496235-head-wrist-rgbd-s03",
+    "profile": "head-wrist-rgbd",
+    "family": "upper_hatch_finisher",
+    "slots": [
+      3,
+      3
+    ],
+    "seed": 4195496235,
+    "start_sha256": "b8287d5de1819f713f1c125bec26c0bd7675cd50ed1f4c9b861faa5e0d881502",
+    "physics": {
+      "nq": 155,
+      "nv": 139,
+      "nu": 43,
+      "contact_geoms": 375,
+      "sha256": "01109b5899d04f9a92c9f56e3be5d078701dfe153f213aaafe33d9e3d197a40c"
+    },
+    "tag_ids_sha256": "96586b0ea33e5881a0125b82bde8172e272da43474376fe172995eac41decfda",
+    "sim_timestep": 0.004,
+    "motor_interval_median_s": 0.019998550415039062,
+    "wrist_link_mass_kg": 0.457415,
+    "mounted": true,
+    "camera_calibration": {
+      "g1_head_rgb": {
+        "body": "torso_link",
+        "position_m": [
+          0.0576235,
+          0.01753,
+          0.42987
+        ],
+        "quaternion": [
+          0.6592524821011074,
+          0.25570718574871737,
+          -0.25570718574871737,
+          -0.6592524821011074
+        ],
+        "fovy": 42.0
+      },
+      "grasp_face_depth": {
+        "body": "right_wrist_yaw_link",
+        "position_m": [
+          0.037,
+          0.015,
+          0.065
+        ],
+        "quaternion": [
+          0.7383560204715258,
+          0.3973658534045522,
+          -0.25823737378949574,
+          -0.4798377062714308
+        ],
+        "fovy": 62.0
+      }
+    },
+    "optics": {
+      "head": {
+        "exposures": 131,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "8e260f514ff6fd92d40d43e0bba17f400ea377b428e1660cc537c75d5d314413",
+        "first_s": 0.0,
+        "last_s": 17.299477,
+        "median_interval_s": 0.13998999999999917
+      },
+      "wrist": {
+        "exposures": 118,
+        "shape_hw": [
+          [
+            360,
+            640
+          ]
+        ],
+        "sha256": "d30f2915bd7840a65da592512e3c2bccb49472e6a98defb7c04b181d3dc445c9",
+        "first_s": 0.36,
+        "last_s": 17.299477,
+        "median_interval_s": 0.13998999999999917
+      }
+    },
+    "controller_options": {
+      "inspection_recovery": true,
+      "serial_stock": true,
+      "hatch_flange_clearance": false,
+      "top_receiver_recess": true,
+      "original_d03_receiver": true
+    },
+    "gait": "sonic-aisle",
+    "work_order": [
+      {
+        "source": 2,
+        "target": 2,
+        "family": "upper_hatch_finisher",
+        "serial": "part_03"
+      }
+    ],
+    "qualifier": "Verified",
+    "stop": "source_withdrawal_view_lost",
+    "complete": 0,
+    "drops": 0,
+    "interventions": 1,
+    "sim_seconds": 17.319,
+    "success_cycle_s": null,
+    "ground_truth_score": {
+      "source": 3,
+      "destination": 3,
+      "family": "upper_hatch_finisher",
+      "attempted": true,
+      "accepted": false,
+      "drop": false,
+      "operator_intervention": true,
+      "cycle_seconds": 17.319,
+      "stop": "source_withdrawal_view_lost",
+      "initial_pose": {
+        "offset_xy_m": [
+          -0.006368424291686635,
+          -0.007951335530206754
+        ],
+        "yaw_deg": -11.80558810064501,
+        "xyz_m": [
+          0.35363157570831333,
+          -0.007951335530206754,
+          1.116
+        ]
+      },
+      "position_error_mm": 2199.25,
+      "angular_error_deg": 90.01,
+      "rest_speed_m_s": 0.0,
+      "in_assigned_pocket": false,
+      "physically_released": true,
+      "robot_requested_help": true,
+      "lift_m": 0.078,
+      "unsupported_descent_m": 0.0119
+    },
+    "part_pose_counts": {
+      "head_part": 1,
+      "head_printed serial": 1
+    },
+    "accepted_head_fixes": 121,
+    "sonic_calls": 0,
+    "events": [
+      {
+        "t": 0.32,
+        "phase": "walk_to_source"
+      },
+      {
+        "t": 2.9,
+        "phase": "reach_pre"
+      },
+      {
+        "t": 4.36,
+        "phase": "enter"
+      },
+      {
+        "t": 7.36,
+        "phase": "reach"
+      },
+      {
+        "t": 9.02,
+        "phase": "close"
+      },
+      {
+        "t": 10.28,
+        "phase": "lift"
+      },
+      {
+        "t": 11.3,
+        "event": "retract_to_inspect_grasp"
+      },
+      {
+        "t": 11.3,
+        "phase": "extract"
+      }
+    ],
+    "training": {
+      "human_video": 0,
+      "teleoperation": 0,
+      "simulation": 0
+    },
+    "hardware": {
+      "physics_device": "NVIDIA GeForce RTX 5090",
+      "inference_device": "Intel(R) Core(TM) i9-14900K",
+      "vision_device": "OpenCV on CPU, simulated camera images rendered on RTX 5090",
+      "jetson_orin_benchmarked": false,
+      "policy_update_ms": {
+        "median": 1.566,
+        "p95": 13.144,
+        "samples": 867
+      }
+    },
+    "replay": {
+      "passed": true,
+      "ticks": 867,
+      "checked_exposures": 249,
+      "max_command_delta": 0.0,
+      "terminal_phase": "source_withdrawal_view_lost",
+      "seconds": 17.319475173950195,
+      "robot_bus_sha256": "b4b9f78192fc771c1f18ce2200c06051673256018e12c60b4e353a3cdeb1b046",
+      "dark_camera_replay": {
+        "stop": "head_localization_unavailable",
+        "seconds": 3.019975423812866,
+        "tag_fixes": 0
+      },
+      "replay_inputs": [
+        "robot calibration",
+        "work order",
+        "joint encoders",
+        "gyro",
+        "accelerometer",
+        "timestamped camera frames"
+      ]
+    },
+    "wrist_masked_replay": {
+      "run": "stock-tags94-ba-4195496235-head-wrist-rgbd-s03",
+      "exact_all_sensor_replay": 0.0,
+      "independently_decoded": {
+        "head": 131,
+        "wrist": 118
+      },
+      "replayed_motor_ticks": 867,
+      "first_difference": null,
+      "largest_command_delta_rad": 0.0,
+      "counts": {},
+      "interpretation": "Recorded-state replay only. After first different action the logged physical path need not match the newly commanded trajectory."
+    },
+    "condition": "wrist_enabled"
+  }
+]
