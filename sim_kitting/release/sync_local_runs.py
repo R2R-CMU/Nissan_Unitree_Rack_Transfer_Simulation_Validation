@@ -54,8 +54,11 @@ def legacy_screenshot(path):
 def simulator_script(path):
     if not path.name.startswith('r2r-') or path.suffix not in {'.py','.sh'}:
         return False
-    with path.open('rb') as stream:
-        source=stream.read(1024*1024+1)
+    try:
+        with path.open('rb') as stream:
+            source=stream.read(1024*1024+1)
+    except FileNotFoundError:
+        return False
     return len(source)<=1024*1024 and bool(PROJECT_IMPORT.search(source))
 
 
@@ -104,16 +107,14 @@ def trials(root):
                 continue
             # Older comparison scripts wrote their metrics directly into the
             # experiment folder, often alongside separate per-trial folders.
-            if here == path and (LEGACY_TRIAL.fullmatch(path.name) or LEGACY_SUMMARIES.fullmatch(path.name)
-                                 or LEGACY_UI.fullmatch(path.name)):
+            if here == path:
+                known_trial = LEGACY_TRIAL.fullmatch(path.name)
                 for name in sorted(names):
                     candidate = here/name
-                    if (archive.sane_name(name) and candidate.is_file() and not candidate.is_symlink()
-                            and (LEGACY_TRIAL.fullmatch(path.name) or legacy_summary(candidate)
-                                 or legacy_screenshot(candidate) or name=='history.sqlite3')):
+                    if not (known_trial or name=='history.sqlite3' or legacy_summary(candidate) or legacy_screenshot(candidate)):
+                        continue
+                    if archive.sane_name(name) and candidate.is_file() and not candidate.is_symlink():
                         yield candidate
-            elif here == path and 'history.sqlite3' in names:
-                yield here/'history.sqlite3'
             if len(here.relative_to(path).parts)>=3:
                 dirs.clear()
 
