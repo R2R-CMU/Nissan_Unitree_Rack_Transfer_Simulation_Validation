@@ -8,6 +8,8 @@ For a complete B-pillar transfer, switch between **Controller head camera** and 
 
 For the all-cell sensor comparison, the upper-hatch transfer and the limits of each result, see the [onboard camera trial results](fullstack/results/onboard/README.md).
 
+Find past trials by date and camera in the [GitHub recording catalog](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/recordings/validation/recordings). Each entry identifies the original video inside its download. The [validation archive](https://github.com/R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation/tree/codex/validation-logs/validation/station-5090) holds the corresponding station logs and scores.
+
 ## Earlier simulator-assisted whole-body trials
 
 **[Open the whole-body Operator station](http://127.0.0.1:8765/whole-body#operator)** or use **Open Simulator.command**. In the whole-body experiments, the feet, arms and freely moving parts share one physics scene. See the [whole-body guide](fullstack/README.md), [rack-to-rack evidence](fullstack/RESULTS.md) and [Blender recording](media/rack-order.mp4).
