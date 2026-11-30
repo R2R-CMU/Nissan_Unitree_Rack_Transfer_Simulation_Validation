@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**1,780 trials · 8,730 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**1,802 trials · 8,763 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-30 15:25:23 | [stock-doorpinch-cv-1849860302-head-rgbd-shipment](browse/trials/stock-doorpinch-cv-1849860302-head-rgbd-shipment-8cd77a1bf8c5dfa8.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:24:55 | [stock-wristchain-cx-2288445856-head-wrist-rgbd-s13](browse/trials/stock-wristchain-cx-2288445856-head-wrist-rgbd-s13-116572bc58718dc6.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:24:49 | [stock-wristchain-cx-1166202113-head-wrist-rgbd-s09](browse/trials/stock-wristchain-cx-1166202113-head-wrist-rgbd-s09-5b2064ef1d54e40b.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:24:34 | [stock-doorpinch-cv-1601549877-head-rgbd-shipment](browse/trials/stock-doorpinch-cv-1601549877-head-rgbd-shipment-865fd5911f840048.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:23:29 | [stock-wristchain-cx-1849860302-head-wrist-rgbd-shipment](browse/trials/stock-wristchain-cx-1849860302-head-wrist-rgbd-shipment-4cf7deebc86ace1e.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:23:00 | [stock-doorpinch-cv-1036876561-head-rgbd-s09](browse/trials/stock-doorpinch-cv-1036876561-head-rgbd-s09-96e9ecc276041a3b.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:22:35 | [stock-doorpinch-cv-1625159221-head-rgbd-s10](browse/trials/stock-doorpinch-cv-1625159221-head-rgbd-s10-5f73f40529ad8bf6.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:22:33 | [stock-wristchain-cx-1036876561-head-wrist-rgbd-s09](browse/trials/stock-wristchain-cx-1036876561-head-wrist-rgbd-s09-f76b30cc0aadb771.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:22:04 | [stock-wristchain-cx-4153848234-head-wrist-rgbd-shipment](browse/trials/stock-wristchain-cx-4153848234-head-wrist-rgbd-shipment-8881edcf3f978240.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:22:01 | [stock-doorpinch-cv-1166202113-head-rgbd-s09](browse/trials/stock-doorpinch-cv-1166202113-head-rgbd-s09-6f81977326ae1274.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:21:17 | [stock-doorpinch-cv-2726951853-head-rgbd-shipment](browse/trials/stock-doorpinch-cv-2726951853-head-rgbd-shipment-f63b11a68041eca9.md) | 5090 | 1 | 1 |
-| 2026-11-30 15:20:51 | [stock-doorpinch-cv-722705979-head-rgbd-s05](browse/trials/stock-doorpinch-cv-722705979-head-rgbd-s05-0f71240d62084fdd.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:36:41 | [stock-doorpinch-cv-1498281691-head-rgbd-s15](browse/trials/stock-doorpinch-cv-1498281691-head-rgbd-s15-4798ef2fcc5d1c30.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:36:27 | [stock-wristchain-cx-3669755775-head-wrist-rgbd-s14](browse/trials/stock-wristchain-cx-3669755775-head-wrist-rgbd-s14-20dc1d21deb6d879.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:35:57 | [stock-wristchain-cx-1498281691-head-wrist-rgbd-s15](browse/trials/stock-wristchain-cx-1498281691-head-wrist-rgbd-s15-ca468ede33780a45.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:35:01 | [stock-doorpinch-cv-3669755775-head-rgbd-s14](browse/trials/stock-doorpinch-cv-3669755775-head-rgbd-s14-31d17b22ba8c6680.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:34:49 | [stock-doorpinch-cv-3240612315-head-rgbd-s11](browse/trials/stock-doorpinch-cv-3240612315-head-rgbd-s11-bdcb1bbf551ed618.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:34:13 | [stock-wristchain-cx-3240612315-head-wrist-rgbd-s11](browse/trials/stock-wristchain-cx-3240612315-head-wrist-rgbd-s11-31531921a8226f18.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:34:08 | [stock-wristchain-cx-2756564431-head-wrist-rgbd-s10](browse/trials/stock-wristchain-cx-2756564431-head-wrist-rgbd-s10-8d50e221d8be4611.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:33:04 | [stock-doorpinch-cv-3028190193-head-rgbd-s07](browse/trials/stock-doorpinch-cv-3028190193-head-rgbd-s07-499236ccedffa8e2.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:32:59 | [stock-doorpinch-cv-2756564431-head-rgbd-s10](browse/trials/stock-doorpinch-cv-2756564431-head-rgbd-s10-492d0ab08edad331.md) | 5090 | 1 | 1 |
+| 2026-11-30 15:32:23 | [stock-wristchain-cx-205504549-head-wrist-rgbd-s06](browse/trials/stock-wristchain-cx-205504549-head-wrist-rgbd-s06-7b3af3af26a1109d.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:32:16 | [stock-wristchain-cx-3028190193-head-wrist-rgbd-s07](browse/trials/stock-wristchain-cx-3028190193-head-wrist-rgbd-s07-2ad98f8958c99b39.md) | 5090 | 2 | 2 |
+| 2026-11-30 15:30:47 | [stock-doorpinch-cv-205504549-head-rgbd-s06](browse/trials/stock-doorpinch-cv-205504549-head-rgbd-s06-272132832dd144d2.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 1,780 | 8,730 |
+| [2026-11](browse/months/2026-11.md) | 1,802 | 8,763 |
