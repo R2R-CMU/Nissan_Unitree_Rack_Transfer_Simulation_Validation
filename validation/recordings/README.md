@@ -2,12 +2,13 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**1,802 trials · 8,763 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**1,803 trials · 8,772 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-11-30 16:06:05 | [station-963067f91c0a4be58530d49a47d4436f](browse/trials/station-963067f91c0a4be58530d49a47d4436f-202fcc8b0a6fa055.md) | 5090 | 9 | 9 |
 | 2026-11-30 15:36:41 | [stock-doorpinch-cv-1498281691-head-rgbd-s15](browse/trials/stock-doorpinch-cv-1498281691-head-rgbd-s15-4798ef2fcc5d1c30.md) | 5090 | 1 | 1 |
 | 2026-11-30 15:36:27 | [stock-wristchain-cx-3669755775-head-wrist-rgbd-s14](browse/trials/stock-wristchain-cx-3669755775-head-wrist-rgbd-s14-20dc1d21deb6d879.md) | 5090 | 2 | 2 |
 | 2026-11-30 15:35:57 | [stock-wristchain-cx-1498281691-head-wrist-rgbd-s15](browse/trials/stock-wristchain-cx-1498281691-head-wrist-rgbd-s15-ca468ede33780a45.md) | 5090 | 2 | 2 |
@@ -19,10 +20,9 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-11-30 15:32:59 | [stock-doorpinch-cv-2756564431-head-rgbd-s10](browse/trials/stock-doorpinch-cv-2756564431-head-rgbd-s10-492d0ab08edad331.md) | 5090 | 1 | 1 |
 | 2026-11-30 15:32:23 | [stock-wristchain-cx-205504549-head-wrist-rgbd-s06](browse/trials/stock-wristchain-cx-205504549-head-wrist-rgbd-s06-7b3af3af26a1109d.md) | 5090 | 2 | 2 |
 | 2026-11-30 15:32:16 | [stock-wristchain-cx-3028190193-head-wrist-rgbd-s07](browse/trials/stock-wristchain-cx-3028190193-head-wrist-rgbd-s07-2ad98f8958c99b39.md) | 5090 | 2 | 2 |
-| 2026-11-30 15:30:47 | [stock-doorpinch-cv-205504549-head-rgbd-s06](browse/trials/stock-doorpinch-cv-205504549-head-rgbd-s06-272132832dd144d2.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 1,802 | 8,763 |
+| [2026-11](browse/months/2026-11.md) | 1,803 | 8,772 |
