@@ -605,6 +605,16 @@
         "phase": "extract"
       },
       "max_motor_delta_rad": 3.991462,
+      "maximum_within_extract_motor_difference": {
+        "s": 14.0,
+        "axis": "right_shoulder_yaw_joint",
+        "rad": 3.9914615378767246
+      },
+      "maximum_recorded_within_extract_arm_step": {
+        "s": 14.86,
+        "axis": "right_wrist_yaw_joint",
+        "rad": 3.2271447048629875
+      },
       "peak_change_to_cartesian_setpoint_mm": 10.0,
       "changed_goal_calls": {
         "extract": 166
@@ -616,6 +626,12 @@
       "using_candidate_on_own_bus": true,
       "first_motor_change_vs_recording": null,
       "max_motor_delta_rad": 0.0,
+      "maximum_within_extract_motor_difference": null,
+      "maximum_recorded_within_extract_arm_step": {
+        "s": 13.62,
+        "axis": "right_shoulder_pitch_joint",
+        "rad": 3.5025263162551052
+      },
       "peak_change_to_cartesian_setpoint_mm": 10.0,
       "changed_goal_calls": {
         "extract": 166
@@ -630,6 +646,16 @@
         "phase": "extract"
       },
       "max_motor_delta_rad": 2.032703,
+      "maximum_within_extract_motor_difference": {
+        "s": 13.1,
+        "axis": "right_elbow_joint",
+        "rad": 2.0327027152813386
+      },
+      "maximum_recorded_within_extract_arm_step": {
+        "s": 11.8,
+        "axis": "right_wrist_roll_joint",
+        "rad": 3.742693083112619
+      },
       "peak_change_to_cartesian_setpoint_mm": 10.0,
       "changed_goal_calls": {
         "extract": 166
@@ -641,11 +667,51 @@
       "using_candidate_on_own_bus": true,
       "first_motor_change_vs_recording": null,
       "max_motor_delta_rad": 0.0,
+      "maximum_within_extract_motor_difference": null,
+      "maximum_recorded_within_extract_arm_step": {
+        "s": 11.78,
+        "axis": "right_elbow_joint",
+        "rad": 0.23141546636121724
+      },
       "peak_change_to_cartesian_setpoint_mm": 10.0,
       "changed_goal_calls": {
         "extract": 166
       },
       "different_extraction_motor_packets": 0
+    }
+  ],
+  "measured_joint_tracking": [
+    {
+      "run": "stock-hatch-floor-ref-br-1455550702-head-rgb-s12",
+      "axis": "right_wrist_yaw_joint",
+      "t": 14.86,
+      "requested_step_deg": 184.9,
+      "measured_step_deg": 0.6,
+      "dt_ms": 20.0
+    },
+    {
+      "run": "stock-hatch-floor10-br-1455550702-head-rgb-s12",
+      "axis": "right_shoulder_pitch_joint",
+      "t": 13.62,
+      "requested_step_deg": 200.7,
+      "measured_step_deg": 1.1,
+      "dt_ms": 20.0
+    },
+    {
+      "run": "stock-hatch-floor-ref-br-3441150543-head-rgb-s12",
+      "axis": "right_wrist_roll_joint",
+      "t": 11.8,
+      "requested_step_deg": 214.4,
+      "measured_step_deg": 0.2,
+      "dt_ms": 20.0
+    },
+    {
+      "run": "stock-hatch-floor10-br-3441150543-head-rgb-s12",
+      "axis": "right_elbow_joint",
+      "t": 11.78,
+      "requested_step_deg": 13.3,
+      "measured_step_deg": 0.8,
+      "dt_ms": 20.0
     }
   ]
 }
