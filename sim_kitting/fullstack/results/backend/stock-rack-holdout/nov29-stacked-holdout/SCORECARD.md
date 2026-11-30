@@ -137,3 +137,32 @@ Failure budget over those 90 stack attempts (`nov30-receiver-holdout/failure-bud
 Failures are spread over every phase. The shared factor under test next is that the robot steps in place through all
 hand work; `stock-stand-ch` uses the SONIC tracker's standing mode in those phases (pilots only so far).
 The user approved further fixture changes and wider GPU use on 2026-11-30.
+
+## Update 2026-11-30 03:50 EST — the stack moved failures downstream; carry losses are exposure on long sideways walks
+
+Failure budget by where each attempt ended (scorer-side), original system (60 attempts: the control arms of
+`nov29-stacked-holdout` and `nov29-whole-body-reach`) against the stack (90 attempts):
+
+| Where it ended | Original, n=60 | Stack, n=90 |
+|---|---|---|
+| Lost at source | 24 | 11 |
+| Lost in carry or wrist turn | 1 | 11 (B-pillar 7, back door 2, hatch 2) |
+| Lost during insertion | 11 | 11 |
+| Released but not seated | 6 | 25 |
+| Still held at a stop | 14 | 16 |
+| Seated | 4 | 16 |
+
+The stack roughly halved source losses and quadrupled seated placements, but total drops stayed near 45 % because parts
+that now leave the source are lost later. In all 11 carry losses the waist command was quiet at the moment of loss;
+those runs carried for a median 18.6 s and 3.9 m against 6.7 s and 1.3 m in seated runs. The navigator turns the robot
+to face the destination rack and walks it sideways along the aisle with lateral and yaw commands at their limits; the
+far-column cells S02 and S11 travel 4.5–5.4 m that way. The original system rarely got a part far enough to be exposed
+to this.
+
+Standing with the feet planted (SONIC tracker standing mode): during source grasp it cut true pelvis speed from
+170–205 mm/s to 36–53 mm/s and height bounce from 9–10 mm to under 1 mm; held through destination hand work it fell
+over (`stock-standblock-ci`: 1 of 6 seated, 2 tilt-limit stops, 4 drops) and is dropped.
+
+Running: `nov30-stand-source-holdout` (60 per arm, lost-at-source primary) and `nov30-pillar-carry-holdout`
+(B-pillar finger gain 1.0 → 1.6, 40 per arm, carry losses primary). Registration times are corrected in
+`REGISTRATION-TIMES.md`.
