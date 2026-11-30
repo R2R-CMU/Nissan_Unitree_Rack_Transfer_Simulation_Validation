@@ -13,7 +13,7 @@
       "scope": "Fixed execution trials. Pretraining for the supplied gait policies is outside this count."
     },
     "inference_compute": {
-      "short_label": "Core i9-14900K \u00b7 Orin untested",
+      "short_label": "Core i9-14900K · Orin untested",
       "runtime": "SONIC uses ONNX Runtime CPU. The Unitree gait uses NumPy on the workstation CPU.",
       "gpu_role": "MuJoCo Warp physics and live rendering",
       "jetson_orin_agx_tested": false,
@@ -193,7 +193,7 @@
   },
   "cohorts": {
     "crossed_poses": {
-      "label": "Three parts \u00b7 varied starts",
+      "label": "Three parts · varied starts",
       "expected_cases": 12,
       "requested": 12,
       "unattempted": 0,
@@ -846,7 +846,7 @@
       }
     },
     "pillar": {
-      "label": "B-pillar \u00b7 six stock positions",
+      "label": "B-pillar · six stock positions",
       "expected_cases": 6,
       "requested": 6,
       "unattempted": 0,
@@ -1178,7 +1178,7 @@
       }
     },
     "door_demo": {
-      "label": "Back-door prototype \u00b7 S07 to D07",
+      "label": "Back-door prototype · S07 to D07",
       "expected_cases": 3,
       "requested": 3,
       "unattempted": 0,
@@ -1317,7 +1317,7 @@
       }
     },
     "fingers": {
-      "label": "Finger clearance \u00b7 varied B-pillar starts",
+      "label": "Finger clearance · varied B-pillar starts",
       "expected_cases": 4,
       "requested": 4,
       "unattempted": 0,
@@ -1551,7 +1551,7 @@
       }
     },
     "shelves": {
-      "label": "All 15 lanes \u00b7 independent starts",
+      "label": "All 15 lanes · independent starts",
       "expected_cases": 15,
       "requested": 15,
       "unattempted": 0,
@@ -1977,7 +1977,7 @@
       }
     },
     "continuous": {
-      "label": "Fixed thumb cover \u00b7 continuous order",
+      "label": "Fixed thumb cover · continuous order",
       "expected_cases": 3,
       "requested": 3,
       "unattempted": 1,
@@ -2080,7 +2080,7 @@
       }
     },
     "mixed_retry": {
-      "label": "Fixed cover with wrist retry \u00b7 continuous order",
+      "label": "Fixed cover with wrist retry · continuous order",
       "expected_cases": 3,
       "requested": 3,
       "unattempted": 2,
@@ -2141,6 +2141,96 @@
       "stops": {
         "dropped": 1
       }
+    },
+    "current_best_combined_holdout": {
+      "label": "Current best · stock-combined2-cq · 60 transfers",
+      "expected_cases": 60,
+      "requested": 60,
+      "unattempted": 0,
+      "attempted": 60,
+      "accepted": 13,
+      "drops": 11,
+      "intervention_required": 47,
+      "robot_help_requests": 46,
+      "accepted_median_s": 39.0,
+      "seated": 20,
+      "extra_rows": [
+        [
+          "Robot help requests",
+          "46 / 60 (recorded by the arm summary; 47 transfers were not unaided)"
+        ],
+        [
+          "Physically seated",
+          "20 / 60 (33%) · 95% CI 0.22–0.47"
+        ],
+        [
+          "Unaided cycle",
+          "median 39.0 s · range 33.3–64.5 s · n = 13"
+        ],
+        [
+          "Unaided per simulated hour",
+          "18.6 incl. failures"
+        ],
+        [
+          "Seated by family, of 20 each",
+          "B-pillar 10 · hatch 8 · back door 2"
+        ],
+        [
+          "Unaided by family, of 20 each",
+          "B-pillar 7 · hatch 5 · back door 1"
+        ],
+        [
+          "Seated by destination row, of 20 each",
+          "top 7 · middle 9 · bottom 4"
+        ],
+        [
+          "Unaided by destination row, of 20 each",
+          "top 0 · middle 9 · bottom 4"
+        ],
+        [
+          "Continuous 15-part orders",
+          "0 of 4 completed · parts attempted 2, 2, 5, 2"
+        ],
+        [
+          "Caveat",
+          "Simulated · proxy parts and racks · idealized sensors · not a Nissan acceptance result"
+        ],
+        [
+          "Top row",
+          "7 top-row seated parts cannot be confirmed by the head camera"
+        ]
+      ]
+    },
+    "original_system_two_holdouts": {
+      "label": "Original system · stock-noparttag-bb · 60 transfers (two holdouts)",
+      "expected_cases": 60,
+      "requested": 60,
+      "unattempted": 0,
+      "attempted": 60,
+      "accepted": 4,
+      "drops": 26,
+      "intervention_required": 56,
+      "robot_help_requests": 56,
+      "accepted_median_s": 40.5,
+      "seated": 4,
+      "extra_rows": [
+        [
+          "Physically seated",
+          "4 / 60 (7%) · holdouts 1/30 and 3/30"
+        ],
+        [
+          "Unaided cycle",
+          "median 40.5 s · n = 4 (derived from source rows)"
+        ],
+        [
+          "Holdout drops",
+          "11/30 and 15/30"
+        ],
+        [
+          "Caveat",
+          "Simulated · proxy parts and racks · idealized sensors · not a Nissan acceptance result"
+        ]
+      ]
     }
   },
   "cycle_time_experiment": {
@@ -2185,6 +2275,17 @@
           "phase": "finished"
         }
       }
+    ]
+  },
+  "current_study": {
+    "as_of": "2026-11-30",
+    "status": "Simulated · proxy parts and racks · idealized sensors · not a Nissan acceptance result. Nissan gave KPI categories but no numeric targets.",
+    "sensors": "Idealized: no encoder or IMU noise, zero camera latency. Top-row release cannot be confirmed by the head camera; top-row seated parts are counted as seated, not unaided.",
+    "sources": [
+      "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov30-combined-holdout/results.json",
+      "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-stacked-holdout/results.json",
+      "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-whole-body-reach/results.json",
+      "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov30-continued-orders"
     ]
   }
 }
