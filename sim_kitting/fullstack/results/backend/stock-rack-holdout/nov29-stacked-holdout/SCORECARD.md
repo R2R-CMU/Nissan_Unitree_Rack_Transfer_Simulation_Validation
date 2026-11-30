@@ -372,3 +372,59 @@ controller-camera recordings. Its control path contains no SONIC tracker calls.
 **Direction agreed with the user (2026-11-30):** cameras fixed to the racks are preferred over a wrist camera; both are
 acceptable; optimise reliability first, then execution time. Next: destination-rack cameras for the release check on
 all rows, then for guiding insertion; source-rack cameras for the pick; continuing an order after a failed part.
+
+## Update 2026-11-30 18:30 EST — three-arm rack-fit holdout (final): no overall gain
+
+**`nov30-rack-fit-holdout`** — 60 fresh-seed transfers per arm, same seeds in every arm, profile head + wrist RGB-D,
+180 of 180 trials run, no crashes, sensor replay bit-exact 180 of 180. Registered contrasts: rack − control is the
+rack effect, candidate − rack the controller effect, candidate − control the system effect.
+
+| n = 60 per arm | Control: `wristchain-cx`, 308 mm rack | Rack: same controller, 250 mm rack | Candidate: `rackfit-dj`, 250 mm rack |
+|---|---|---|---|
+| Seated | 32 (95 % CI 0.41–0.65) | 33 (0.42–0.68) | 32 (0.40–0.66) |
+| Unaided | 27 (0.33–0.58) | 32 (0.40–0.66) | 29 (0.35–0.62) |
+| Drops | 13 | 10 | 11 |
+| Help requests | 33 | 28 | 31 |
+| B-pillar seated / unaided (of 20) | 16 / 16 | 17 / 17 | 16 / 16 |
+| Back door (of 20) | 7 / 7 | 12 / 11 | 8 / 6 |
+| Hatch (of 20) | 9 / 4 | 4 / 4 | 8 / 7 |
+| Top-row back door seated (of 12, primary) | 1 | 8 | 6 |
+| Middle + bottom-row back door seated (of 8) | 6 | 4 | 2 |
+| Hatch seated by row: top / middle / bottom (of 4 / 8 / 8) | 3 / 6 / 0 | 0 / 4 / 0 | 2 / 6 / 0 |
+| Hatch twisted in the hand after extract (> 18°, of 20; registered mechanism metric) | 6 | 7 | 2 |
+| Hatch `orientation_not_reached` stops | 6 | 7 | 2 |
+| Controller confirmed, scorer not seated | 1 | 1 | 0 |
+| Seated, not confirmed | 5 | 1 | 3 |
+| Unaided cycle, simulated s (median) | 37.0 | 38.9 | 38.4 |
+
+**Reading.** Seated counts are equal across arms; neither the 250 mm rack nor the candidate is adopted, and
+`wristchain-cx` stays on the station.
+- *Rack effect:* top-row back door 1 of 12 → 8 of 12 (and 6 of 12 in the candidate arm). On the middle and bottom
+  rows the back door fell from 6 of 8 to 4 and 2 of 8; in every traced failure there the wrist touches the shelf
+  above during insertion (239 mm clear height instead of 297 mm). The 250 mm rack is a trade, not a gain.
+- *Controller effect:* the hatch twist in the hand fell from 13 of 40 to 2 of 20 with `hatch_side_aim`, and the
+  `orientation_not_reached` stops match one for one. Hatch seated counts (9, 4, 8) are within noise of each other;
+  the same controller on the same rack seated 4 of 20 hatches in the previous holdout and 9 of 20 here.
+- *Bottom-row hatch:* 0 of 24 across the three arms.
+- *Confirmed but not seated (2 of 180):* a B-pillar that fell 67 mm from the open hand into its seat (scorer's drop
+  rule), and a back door resting 18° off (controller tolerance 20° total angle; scorer tilt limit 15°).
+
+**Run-to-run noise.** For B-pillar and back door the rack and candidate arms run identical code on identical seeds
+(every candidate change is gated on the hatch). Their outcomes disagree in 13 of 40 pairs (9 seated only in the rack
+arm, 4 only in the candidate arm). Single-run outcomes are therefore not reproducible at the level a 3–12 run pilot
+or a 20-per-family cell can resolve. From here: about 20 runs on the targeted cells before forking a cohort, and
+about 60 per arm on the targeted cells to confirm, with the mechanism metric primary.
+
+**Pilot claims that did not replicate** (stated to the user earlier, now withdrawn): "hatch on the top and middle
+rows from about 40 % to 9 of 12" — control seated 9 of 12 on those rows here, candidate 8 of 12; "250 mm rack:
+6 of 12 seated in pilots, top-row back door 2 of 3" as evidence of an overall gain.
+
+**Rack-mounted cameras (pilots only; `stock-rackcam3-dl`, profile `head-rack-rgbd`).** One RGB-D camera
+(1280×720, 58° vertical) in the rear upper corner of each destination pocket, 245 mm behind the seat point, with a
+42×42×23 mm collision housing; no wrist camera. Mount chosen from the measured swept volume of arm, hand and held
+part (`swept.py`) and offline locator accuracy (`mountscan.py`: 0.4–0.5 mm, 0.0–0.1°). 7 pilots: 5 seated, all 5
+confirmed by the rack camera (part measured on 127 of 128 frames), including a top-row hatch, back door and
+B-pillar; one dropped part not confirmed (0 of 44 frames); one run stopped before the destination; no contact with
+any housing; replay exact. A first mount at the front of the pocket ceiling (`rackcam2-dk`) was struck by the wrist
+on every insertion and is dropped. Offline (`insertscan.py`) the same camera measures the held part to about 1 mm
+and 1° over the last 40–65 mm of insertion and through lowering. Not modelled: mounting error, noise, latency.
