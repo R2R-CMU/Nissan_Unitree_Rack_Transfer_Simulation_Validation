@@ -1,0 +1,13 @@
+--- /home/r2r/.local/state/r2r-claude-lead/onboard_station_recipes.py.before-20261129	2026-11-28 17:22:43.512375150 -0500
++++ latency-g7xzu7oS/sim_kitting/fullstack/onboard_station_recipes.py	2026-11-29 23:45:22.796374804 -0500
+@@ -23,6 +23,10 @@
+                               '7ab6edb6154ea6ff4681c738d03c772047d213170da5898b04fbe456387691bb'),
+     'hatch-aj': StationRecipe('Upper hatch finisher · recessed receiver', 'onboard-station-hatch-aj',
+                               'b088602ee0c0dd7f8a0351b3fc3788ff7532d6852fddeb9dd2051b02de61dc18'),
++    # Experimental, Nov 29 holdout candidate: waist+arm reach, held-load and placement gaze,
++    # lower top-row entry, receiving inserts in all 15 pockets. Not a validated release.
++    'placegaze-bz': StationRecipe('Experimental · whole-body reach, gaze, inserts in all 15 pockets', 'onboard-station-placegaze-bz',
++                                  '7a5948d126b25406b8e621f0d53020bf31efbec8c203d4727ffa688a6ff8b49b'),
+ }
+ 
+ 

@@ -1,7 +1,7 @@
 # Nov 29 evening: reach, gaze, receiving inserts and top-row entry (interim record)
 
-Status at 2026-11-29 23:45 EST. The final holdout in this folder was still running when this was written; treat every
-number as interim until `results.json` and `results-table.md` are added. Nothing here is a Nissan acceptance result:
+Status at 2026-11-30 00:30 EST. The holdout, the reach comparison and the shipments are final; see `SCORECARD.md`,
+`results.json` and `results-table.md`. Nothing here is a Nissan acceptance result:
 parts, racks, inserts, tags and part markings are team proxies, sensors are idealized (no encoder/IMU noise, zero camera
 latency), and the workstation was shared, so wall-clock times are not clean.
 
@@ -17,8 +17,8 @@ every launch; `AMENDMENT-1.md` records early stops.
 | `nov29-whole-body-reach` | `stock-noparttag-bb` → `stock-wbreach-bt` (waist + arm local IK) | Complete, 30 per arm: control 3/30 seated, 15 drops; candidate 5/30 seated (4 unaided), 10 drops. |
 | `nov29-held-load-gaze` | `stock-wbreach2-bu` → `stock-wbgaze-bv` (torso gaze at the held part) | Stopped for cause at 8 per arm (cohorts superseded). |
 | `nov29-full-receiving-inserts` | `stock-wbgaze-bv` → `stock-fullinserts-bw` (inserts in all 15 pockets) | Stopped for cause at 8 / 7 runs. `settle-test.txt`: pilot rack holds the scored pose in 7 of 15 pockets, full inserts in 15 of 15. |
-| `nov29-top-row-entry` | development pilots only (`stock-toprow-bx`, `stock-toprow2-by`, `stock-placegaze-bz`) | 12 disclosed pilots on throwaway seeds, `pilots.jsonl`. Not holdout evidence. |
-| `nov29-stacked-holdout` | `stock-noparttag-bb` → `stock-placegaze-bz` (all of the above stacked) | Running. At 23 of 30 pairs: control 1/23 seated, 9 drops; candidate 4/23 seated, 13 drops. |
+| `nov29-top-row-entry` | development pilots only (`stock-toprow-bx`, `stock-toprow2-by`, `stock-placegaze-bz`) | Disclosed pilots on throwaway seeds, `pilots.jsonl` (also `stock-doorgrip-ca`, `stock-handtrim-cb`). Not holdout evidence. |
+| `nov29-stacked-holdout` | `stock-noparttag-bb` → `stock-placegaze-bz` (all of the above stacked) | Complete, 30 per arm: control 1/30 seated, 11 drops; candidate 5/30 seated (5 unaided), 14 drops. Not a statistically reliable difference. |
 | `nov29-stacked-shipments` | same arms, continuous 15-part orders, 3 seeds | Complete: each arm seated 2 of 45 requested parts; every order stopped at part 1 or 2. |
 
 ## What the evidence supports so far
