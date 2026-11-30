@@ -294,3 +294,34 @@ statistically firm. Removing the SONIC blend does not cost cycle time in this ce
 **Replication.** `stock-combined2-cq` has now been run on two independent fresh seed sets: 20/60 seated, 13 unaided,
 11 drops (`nov30-combined-holdout`) and 19/60, 13, 14 (`nov30-gait-holdout`). Pooled: 39/120 seated (32.5 %),
 26/120 unaided (21.7 %), 25/120 drops (20.8 %). The original system: 4/60 seated, 4/60 unaided, 26/60 drops.
+
+## Update 2026-11-30 10:05 EST — back-door grip holdout (final); first confirmed top-row placements in pilots
+
+**`nov30-door-pinch-holdout`** — back-door source cells only, 8 fresh seeds per cell per arm, `head-rgbd`, both arms
+carrying with the Unitree walker only. Control `stock-unitreegait-ct` (flange grasp shared with the hatch); candidate
+`stock-doorpinch-cv` (B-pillar finger posture, pick offset and wrist orientation; finger gain 1.6).
+
+| n = 40 per arm | Flange grasp | B-pillar-style grip |
+|---|---|---|
+| Seated | 6 (95 % CI 0.06–0.30) | 17 (0.27–0.59) |
+| Unaided | 5 | 13 (0.19–0.49) |
+| Drops | 11 | 14 (0.21–0.52) |
+| Seated but help requested | 1 | 4 |
+| Seated / unaided by cell S01→D01 | 1 / 0 of 8 | 4 / 0 of 8 |
+| S04→D05 | 0 / 0 | 0 / 0 |
+| S07→D07 | 1 / 1 | 7 / 7 |
+| S10→D13 | 4 / 4 | 6 / 6 |
+| S13→D04 | 0 / 0 | 0 / 0 |
+| Unaided cycle, simulated s (median, range, n) | — | 41.2 (33.9–43.4, n=13) |
+
+The grip change lifts back-door seating from 15 % to 43 % (two-sided Fisher exact about 0.01). It does not reduce
+drops, and two cells remain at zero in both arms: both place into top-row pockets D04 and D05. Candidate failure
+budget: released but not seated 12, lost in insertion 5, lost at source 3, held at a stop 3.
+
+**Wrist camera for the top-row release check (development pilots, throwaway seeds).** A wrist RGB-D camera
+registering itself to the rack from its own depth succeeded on 2 of about 50 attempts (`stock-wristcheck-cw`).
+Carrying the head camera's rack registration of the same instant to the wrist camera through the encoder kinematics
+between the two cameras (`stock-wristchain-cx`) gave 23–44 registrations per run and the first camera-confirmed
+top-row placements of the project: a B-pillar at D02 (40.9 s) and a back door at D04 (36.8 s); 2 of 3 seated top-row
+parts confirmed. The fresh-seed test is `nov30-wrist-holdout` (running; arms use different sensor profiles and the
+added device is stated in its protocol).

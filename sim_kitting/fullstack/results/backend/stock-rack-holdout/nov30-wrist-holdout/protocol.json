@@ -1,0 +1,399 @@
+{
+  "question": "On fresh seeds across all 15 cells, does adding one wrist RGB-D camera for the top-row release check raise unaided placements, and what is its effect on seated placements and drops?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-rgbd",
+  "profiles": {
+    "control": "head-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "sensor_cost": "Candidate adds one device: a wrist-mounted RGB-D camera on the right wrist (existing wrist_mount.py: 12 g case + 3 g bracket, 640x360, depth valid 0.07-0.50 m), in addition to the single head RGB-D camera both arms use. Sensors are idealized in both arms.",
+  "arms": {
+    "control": "stock-doorpinch-cv",
+    "candidate": "stock-wristchain-cx"
+  },
+  "not_single_factor": "Hardware: + wrist camera (its mass is in the plant). Controller: on top-row destinations the open hand stays facing the pocket after release instead of swinging aside; the wrist frame is registered to the rack either from its own depth at sign pixels or, when no sign is in view, by carrying the head camera registration of the same instant across the encoder kinematics between the two cameras. With the head-wrist profile the existing part-pose routine also tries the wrist frame after the head frame in every phase, as that profile has always done. Both arms: B-pillar-style back-door grip, Unitree walker only (no SONIC), receiving inserts in all pockets, recessed hatch receivers.",
+  "design_evidence": "nov30-combined-holdout and nov30-gait-holdout: 0 of 17 parts seated on the top row were confirmed by the head camera; all 13+ seated on other rows in the candidate arm of the first were. Camera geometry: head camera pitched 47.6 deg down with 42 deg vertical field cannot see a top-row pocket at the waist pitch limit. Pilots (throwaway seeds): wrist camera registering itself from depth succeeded on 2 of about 50 attempts (stock-wristcheck-cw, 1 seated top-row part, unconfirmed); with chained registration (stock-wristchain-cx) 23-44 chained registrations per run and 2 of 3 seated top-row parts confirmed unaided (a B-pillar and a back door).",
+  "primary_outcomes": [
+    "unaided placements per attempted part",
+    "unaided placements on top-row destinations"
+  ],
+  "secondary_outcomes": [
+    "physically seated",
+    "drops",
+    "seated but help requested",
+    "lost at source or in carry (to detect any cost of the wrist camera)"
+  ],
+  "sample_size": "60 per arm (four fresh seeds per source cell)",
+  "known_limits": [
+    "Sensors idealized: no noise, zero latency, rendered images.",
+    "Proxy parts, racks, inserts and receivers; 49 AprilTag 36h11 signs.",
+    "Neither arm runs the SONIC tracker.",
+    "Top-row hatch (D03) uses its own existing inspection path and is not expected to change."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "analysis": "all 60 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson intervals; no exclusion; nonzero return codes checked for lock collisions, otherwise the partial folder is kept aside and the case relaunched",
+  "gpu": "four lanes (leases 0-3)",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 1045486396,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 734766897,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 2450809806,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 2815557769,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 2625902334,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 1471451889,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 4157835896,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 394661262,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 3954921412,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 1718757998,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 2058314930,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 611674898,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 1090143276,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 3157251894,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 1364212248,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 3386144908,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 2039205527,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 1147641558,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 3981438862,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 253784359,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 285464736,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 3779320845,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 3167031757,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 1319151664,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 3643540784,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 2510022742,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 1397868085,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 1966907185,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 3498003900,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 1174287178,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-2/S15"
+    },
+    {
+      "block": 3,
+      "source": 1,
+      "seed": 296993071,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S01"
+    },
+    {
+      "block": 3,
+      "source": 2,
+      "seed": 3806603376,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S02"
+    },
+    {
+      "block": 3,
+      "source": 3,
+      "seed": 2986176936,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S03"
+    },
+    {
+      "block": 3,
+      "source": 4,
+      "seed": 2663099724,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S04"
+    },
+    {
+      "block": 3,
+      "source": 5,
+      "seed": 3443377508,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S05"
+    },
+    {
+      "block": 3,
+      "source": 6,
+      "seed": 4209993310,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S06"
+    },
+    {
+      "block": 3,
+      "source": 7,
+      "seed": 1992047334,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S07"
+    },
+    {
+      "block": 3,
+      "source": 8,
+      "seed": 2635057204,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S08"
+    },
+    {
+      "block": 3,
+      "source": 9,
+      "seed": 1166202113,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S09"
+    },
+    {
+      "block": 3,
+      "source": 10,
+      "seed": 1625159221,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S10"
+    },
+    {
+      "block": 3,
+      "source": 11,
+      "seed": 2309928360,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S11"
+    },
+    {
+      "block": 3,
+      "source": 12,
+      "seed": 2488609923,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S12"
+    },
+    {
+      "block": 3,
+      "source": 13,
+      "seed": 730849665,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S13"
+    },
+    {
+      "block": 3,
+      "source": 14,
+      "seed": 314603233,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S14"
+    },
+    {
+      "block": 3,
+      "source": 15,
+      "seed": 9289493,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-3/S15"
+    },
+    {
+      "block": 4,
+      "source": 1,
+      "seed": 3479611695,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S01"
+    },
+    {
+      "block": 4,
+      "source": 2,
+      "seed": 2278964719,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S02"
+    },
+    {
+      "block": 4,
+      "source": 3,
+      "seed": 3573864056,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S03"
+    },
+    {
+      "block": 4,
+      "source": 4,
+      "seed": 1302482656,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S04"
+    },
+    {
+      "block": 4,
+      "source": 5,
+      "seed": 722705979,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S05"
+    },
+    {
+      "block": 4,
+      "source": 6,
+      "seed": 205504549,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S06"
+    },
+    {
+      "block": 4,
+      "source": 7,
+      "seed": 3028190193,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S07"
+    },
+    {
+      "block": 4,
+      "source": 8,
+      "seed": 1419791582,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S08"
+    },
+    {
+      "block": 4,
+      "source": 9,
+      "seed": 1036876561,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S09"
+    },
+    {
+      "block": 4,
+      "source": 10,
+      "seed": 2756564431,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S10"
+    },
+    {
+      "block": 4,
+      "source": 11,
+      "seed": 3240612315,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S11"
+    },
+    {
+      "block": 4,
+      "source": 12,
+      "seed": 1308962673,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S12"
+    },
+    {
+      "block": 4,
+      "source": 13,
+      "seed": 2288445856,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S13"
+    },
+    {
+      "block": 4,
+      "source": 14,
+      "seed": 3669755775,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S14"
+    },
+    {
+      "block": 4,
+      "source": 15,
+      "seed": 1498281691,
+      "label": "reel-to-real/claude-lead/wrist-holdout/2026-11-30/block-4/S15"
+    }
+  ]
+}
