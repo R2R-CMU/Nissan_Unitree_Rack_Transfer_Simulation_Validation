@@ -284,3 +284,5 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 49.15 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 0.87 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 2.40 ms  (cached)
+{"run_id": "stock-combined2-cq-723700873-head-rgbd-shipment", "profile": "head-rgbd", "attempted": 2, "accepted": 1, "drops": 1, "stop": "imu_tilt_limit", "sim_seconds": 67.689}
+{"passed": true, "ticks": 3385, "checked_exposures": 529, "max_command_delta": 0.0, "terminal_phase": "imu_tilt_limit", "seconds": 67.68931579589844, "robot_bus_sha256": "f602ef8688d3405985759b0a2593b577bcf396b80b10b443d52db2cc3e6764b6", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
