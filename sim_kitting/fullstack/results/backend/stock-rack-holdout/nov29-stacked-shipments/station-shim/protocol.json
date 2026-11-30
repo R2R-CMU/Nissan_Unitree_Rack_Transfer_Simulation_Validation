@@ -1,0 +1,26 @@
+{
+  "control": "stock-noparttag-bb",
+  "candidate": "stock-placegaze-bz",
+  "profile": "head-rgb",
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 708811823,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 3417549715,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 1354272820,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-3"
+    }
+  ],
+  "registered_protocol": "../protocol.json"
+}

@@ -1,0 +1,34 @@
+{
+  "Back door": {
+    "lost in carry/turn": 2,
+    "lost at source (grasp/lift/extract)": 8,
+    "seated, unaided": 4,
+    "released but not seated": 6,
+    "lost during insertion": 6,
+    "still held, camera/localization stop": 4
+  },
+  "ALL": {
+    "lost in carry/turn": 11,
+    "seated, robot asked for help": 3,
+    "lost at source (grasp/lift/extract)": 11,
+    "released but not seated": 25,
+    "seated, unaided": 13,
+    "lost during insertion": 11,
+    "still held, camera/localization stop": 16
+  },
+  "B-pillar": {
+    "lost in carry/turn": 7,
+    "released but not seated": 9,
+    "seated, unaided": 9,
+    "still held, camera/localization stop": 3,
+    "lost during insertion": 2
+  },
+  "Hatch": {
+    "seated, robot asked for help": 3,
+    "released but not seated": 10,
+    "lost in carry/turn": 2,
+    "still held, camera/localization stop": 9,
+    "lost at source (grasp/lift/extract)": 3,
+    "lost during insertion": 3
+  }
+}

@@ -103,3 +103,37 @@ No order in either arm got past its second part. Each arm: 4 parts attempted of 
   transfers need.
 - **Not attempted:** sensor/tag minimization, perturbation studies, 2 kg payload, Jetson timing, seven-view films for
   research runs, operator/developer UI changes.
+
+## Update 2026-11-30 03:00 EST — receiver holdout and failure budget
+
+`nov30-receiver-holdout` (final, 30 fresh-seed transfers per arm, all cells): control `stock-placegaze-bz` vs candidate
+`stock-clearview-cf` (back-door finger gain 2.2, recessed thumb-opening receiver in every hatch pocket, two-stage
+clear-view withdrawal).
+
+| n = 30 per arm | `stock-placegaze-bz` | `stock-clearview-cf` |
+|---|---|---|
+| Seated | 5/30 (0.06–0.35) | 6/30 (0.08–0.39) |
+| Unaided | 4/30 | 4/30 |
+| Drops | 13/30 (0.26–0.63) | 13/30 (0.26–0.63) |
+| Seated but help requested | 1 | 2 |
+| Seated by family (B-pillar / back door / hatch) | 2 / 2 / 1 | 3 / 1 / 2 |
+| Unaided cycle, simulated s (median, range, n) | 35.8 (33.6–48.3, n=4) | 39.0 (35.2–58.3, n=4) |
+
+No measurable difference. The development pilots of these changes (8 of 15 seated) did not carry over to fresh seeds.
+Pooled over all holdouts so far: original system 4/60 seated; reach + gaze + inserts stack and its successor 16/90.
+
+Failure budget over those 90 stack attempts (`nov30-receiver-holdout/failure-budget.json`, scorer-side):
+
+| Where the attempt ended | B-pillar | Back door | Hatch | All |
+|---|---|---|---|---|
+| Seated, unaided | 9 | 4 | 0 | 13 |
+| Seated, robot asked for help | 0 | 0 | 3 | 3 |
+| Released but not seated | 9 | 6 | 10 | 25 |
+| Still held, camera or localization stop | 3 | 4 | 9 | 16 |
+| Lost at source (grasp, lift, extract) | 0 | 8 | 3 | 11 |
+| Lost in carry or wrist turn | 7 | 2 | 2 | 11 |
+| Lost during insertion | 2 | 6 | 3 | 11 |
+
+Failures are spread over every phase. The shared factor under test next is that the robot steps in place through all
+hand work; `stock-stand-ch` uses the SONIC tracker's standing mode in those phases (pilots only so far).
+The user approved further fixture changes and wider GPU use on 2026-11-30.
