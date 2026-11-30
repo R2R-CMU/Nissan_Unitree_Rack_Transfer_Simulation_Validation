@@ -2157,3 +2157,4 @@ Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d loa
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 2.97 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 5.47 ms  (cached)
 {"run_id": "stock-placegaze-bz-77619057-head-rgb-s14", "profile": "head-rgb", "attempted": 1, "accepted": 0, "drops": 0, "stop": "placement_unverified_by_camera", "sim_seconds": 38.901}
+{"passed": true, "ticks": 1946, "checked_exposures": 296, "max_command_delta": 0.0, "terminal_phase": "placement_unverified_by_camera", "seconds": 38.90119934082031, "robot_bus_sha256": "f89eb8b9f708109dc6f151128d80d4961caac7d5b3cb0029e371f19afde1ddf7", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
