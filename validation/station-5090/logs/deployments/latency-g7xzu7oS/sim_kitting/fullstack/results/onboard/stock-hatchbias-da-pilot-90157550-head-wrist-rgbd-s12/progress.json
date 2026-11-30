@@ -1,7 +1,5 @@
 {
-  "phase": "insert",
-  "sim_seconds": 63.011,
-  "source": 12,
-  "destination": 12,
-  "status": "running"
+  "phase": "sensor_execution_timeout",
+  "sim_seconds": 120.001,
+  "status": "operator_required"
 }
