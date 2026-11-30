@@ -55,7 +55,7 @@ fixes the hatch; whether more pinch stiffness or a different grasp point fixes t
   and its marks are not visible from that angle. Hatch confirmation needs a different cue or sensor.
 - All of the above are development pilots on throwaway seeds. The fresh-seed test is `nov30-receiver-holdout`.
 
-## 2026-11-30 12:30 EST — where the best cohort still fails (nov30-wrist-holdout, candidate arm, 60 runs)
+## 2026-11-30 11:45 EST — where the best cohort still fails (nov30-wrist-holdout, candidate arm, 60 runs)
 
 All measurements below are scorer-side, from recorded plant states; none is fed to the controller. Scripts in this
 folder: `pivot.py`, `orient2.py`, `turnlimit.py`, `turnfeas.py`, `pickyaw.py`, `lowertrace.py`, `hits.py`.
@@ -91,3 +91,30 @@ confirmed. A hatch tipped 25° and a back door dropped at D01 were not confirmed
 the destination. No seated hatch or top-row part has been confirmed by a rack camera yet. Independent review found
 three defects in this cohort (audit does not feed a rack frame; hand-clearance test mixes rack and odometry frames;
 top-row hatch loses its dedicated checks) — to be fixed in the successor before any holdout.
+
+## 2026-11-30 13:15 EST — hatch: grasp swivel fixed in pilots; bottom-row hatch is out of reach
+
+**Staged finger closure (`stock-hatchclose-cz`, dropped).** Index and middle fingers close first, thumb after.
+10 hatch pilots: 2 seated, 3 still swivelled 26–47°. The trace shows the swivel starts before the thumb arrives: the
+middle finger meets the part alone and pushes it (`closeyaw.py`).
+
+**Where the hand lands decides the swivel.** Across 57 hatch grasps from three holdout arms, with the part less than
+6 mm toward +y of the grasp centre (hand frame) 15 of 33 swivelled 19–36°; from 7 mm up, 0 of 17 on the middle and
+bottom source rows.
+
+**Side aim (`stock-hatchbias-da`, option `hatch_side_aim`, staged closure off).** The grasp-centring target moves
+10 mm in the part's lateral direction (+8 mm → −2 mm). 12 hatch pilots from S06, S09, S12, S15: part-in-hand yaw at
+lift −2° to 13° in all 12 (0 swivels). Outcomes: middle-row destinations (D09, D10) 4 of 6 seated, 3 unaided; in the
+other 2 the part was within 2–15° of seated at release and was dragged out as the hand withdrew. Bottom-row
+destinations (D12, D15) 0 of 6: the hand stays about 190 mm above the seat with waist pitch, wrist roll and wrist yaw
+on their limits until the timeout. One of those six ended with the controller reporting the part seen in the pocket
+while it was tilted 44° and 89 mm high — a false confirmation by the controller; the scorer counted it not seated.
+
+**Bottom-row hatch placement is outside the arm's envelope with this grasp.** Hatch seated by destination over six
+holdout arms: D03 13/24, D09 12/24, D10 9/24, D12 4/24, D15 0/24. An offline multi-start IK (right arm + waist within
+the controller's waist limits, pelvis as recorded) cannot reach the bottom-row seat pose with the hatch flat: best
+35–38° / 84–92 mm; standing 100–300 mm further back or ±200 mm sideways does not bring both below 10° and 30 mm.
+The pelvis is about 0.19 m above that seat and the walker has no crouch.
+
+**Top-row back door.** `entryheight.py`: during the insert stroke the part is 17–63 mm above its seat (front saddle
+33 mm) with shoulder roll at −129° or elbow at 83°; the arm is at its upper reach limit there.
