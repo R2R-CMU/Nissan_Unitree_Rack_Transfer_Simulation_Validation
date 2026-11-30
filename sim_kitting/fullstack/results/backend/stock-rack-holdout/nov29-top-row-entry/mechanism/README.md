@@ -54,3 +54,40 @@ fixes the hatch; whether more pinch stiffness or a different grasp point fixes t
   (36.7 s), but the seated hatch is still unconfirmed: it sits at the top edge of the image at the waist pitch limit
   and its marks are not visible from that angle. Hatch confirmation needs a different cue or sensor.
 - All of the above are development pilots on throwaway seeds. The fresh-seed test is `nov30-receiver-holdout`.
+
+## 2026-11-30 12:30 EST — where the best cohort still fails (nov30-wrist-holdout, candidate arm, 60 runs)
+
+All measurements below are scorer-side, from recorded plant states; none is fed to the controller. Scripts in this
+folder: `pivot.py`, `orient2.py`, `turnlimit.py`, `turnfeas.py`, `pickyaw.py`, `lowertrace.py`, `hits.py`.
+
+**By family:** B-pillar 17/20 seated; back door 8/20 (7 released but not seated, 4 lost in insertion, 1 in carry);
+hatch 4/20 (9 stopped while holding, 5 released not seated, 1 insertion, 1 source).
+
+**Hatch — the part swivels about 33° in the pinch while the fingers close.** (`pickyaw.py`)
+The hand is aligned with the part to within 0–5° when closing starts. By the start of lift the part has yawed
+25–35° in the hand in 8 of 19 runs (one further run 16–20°); in the rest it stays within ±10°. Every one of the
+7 `orientation_not_reached` stops is one of those 8 runs. In those runs the camera's reading of the part's
+orientation is correct to 0.2–1.3° (`orient2.py`), the required turn is 119–158° instead of 104–121°, and the turn
+ends 35–69° short about the rack's lateral axis with wrist yaw on its −92° limit (`turnlimit.py`). The same stops
+appear in the head-only arm under other names (orientation unobserved, load observation missing). Across the last
+five holdout arms 37 of 100 hatch attempts ended with the robot holding the part at a stop. No hatch-path code
+differs between `unitreegait-ct` and `doorpinch-cv` (independently confirmed), so the lower hatch count in this
+holdout (4–5 of 20 against 8–9) is not explained by a code change; Fisher p ≈ 0.5.
+An unconstrained arm+waist IK search reaches the required orientation (`turnfeas.py`), but only with waist yaw of
+7–140°, so the practical fix is the grasp closure, not the turn.
+
+**Back door — the part is knocked out of the hand's grip pose during the insert stroke.** (`pivot.py`,
+`lowertrace.py`, `hits.py`) In-hand rotation is small up to the start of insert (2–11° in the unseated runs).
+Top row (D01, D04, D05): the part enters only 13–62 mm above its seat (seated runs on other rows: 62–91 mm; the two
+seated D04 runs: 41–45 mm), first touches the pocket's front saddle (`saddle0`, then `saddle1`) 160–180 mm short of
+depth, and tips 30–100° before or instead of reaching depth. Bottom row D13 failures: the part arrives at depth
+already tipped 41–48°, after touching `saddle1` or the neighbouring divider.
+
+**B-pillar:** three failures, no common mechanism identified.
+
+**Rack-camera pilots (`stock-rackcam-cy`, old mount 63 mm in front of the pocket, no housing body):** 7 runs.
+B-pillar and back door on the middle and bottom rows: part measured on 24/24, 26/26 and 25/25 rack frames and
+confirmed. A hatch tipped 25° and a back door dropped at D01 were not confirmed (correct). Two runs stopped before
+the destination. No seated hatch or top-row part has been confirmed by a rack camera yet. Independent review found
+three defects in this cohort (audit does not feed a rack frame; hand-clearance test mixes rack and odometry frames;
+top-row hatch loses its dedicated checks) — to be fixed in the successor before any holdout.
