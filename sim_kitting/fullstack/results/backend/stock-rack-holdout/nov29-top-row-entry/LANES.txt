@@ -1,3 +1,5 @@
 Development pilots use GPU lease 2 (second lane) from 22:20 EST so they do not wait behind the registered protocols on lease 3.
 From 00:54 EST Nov 30 development pilots use lease 3; lease 2 is held by the film renderer (non-blocking lease polling starved the pilots behind it).
 2026-11-30 03:13 EST: stock-standblock-ci pilot S08 (seed 3876712917) crashed at GPU workcell initialization with a Warp 'Failed to load CUDA module' error (infrastructure, no physics stepped, no score). Log kept as pilot11.log; the same case was relaunched.
+From 04:30 EST Nov 30 development pilots use lease 0 (shared with nov30-pillar-carry-holdout); leases 1-3 run nov30-stand-source-holdout.
+From 05:25 EST Nov 30 development pilots use lease 2.

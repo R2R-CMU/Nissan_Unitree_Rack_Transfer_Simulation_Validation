@@ -166,3 +166,44 @@ over (`stock-standblock-ci`: 1 of 6 seated, 2 tilt-limit stops, 4 drops) and is 
 Running: `nov30-stand-source-holdout` (60 per arm, lost-at-source primary) and `nov30-pillar-carry-holdout`
 (B-pillar finger gain 1.0 → 1.6, 40 per arm, carry losses primary). Registration times are corrected in
 `REGISTRATION-TIMES.md`.
+
+## Update 2026-11-30 06:15 EST — two more holdouts, release-check measurement, depth channel
+
+**`nov30-stand-source-holdout` (final, 60 per arm, all cells).** Standing with planted feet during the source grasp:
+control `stock-clearview-cf` 21/60 seated (0.23–0.48), 7 unaided, 13 drops; candidate `stock-standsource-cj` 17/60
+seated, 4 unaided, 18 drops. Lost at source (the preregistered outcome): 8 vs 5. No benefit; dropped.
+By family the control seated B-pillar 8/20, back door 2/20, hatch 11/20: the recessed hatch receiver holds up on fresh
+seeds (0/10 before it), but none of the 11 seated hatches was confirmed by the camera.
+
+**`nov30-pillar-carry-holdout` (final, 40 per arm, B-pillar cells only).** B-pillar finger gain 1.0 → 1.6:
+
+| n = 40 per arm | gain 1.0 (`stock-clearview-cf`) | gain 1.6 (`stock-pillargrip-ck`) |
+|---|---|---|
+| Seated | 8 (0.09–0.36) | 23 (0.41–0.73) |
+| Unaided | 5 | 13 |
+| Drops | 10 | 8 |
+| Lost in carry or wrist turn (preregistered primary) | 4 | 3 |
+| Still held at a camera stop | 18 | 7 |
+| Seated by source cell S02/S05/S08/S11/S14 | 0/3/4/0/1 of 8 | 4/5/7/1/6 of 8 |
+
+The preregistered primary outcome barely moved. The gain came from the camera-stop row: with the weak pinch the part
+rotates in the hand beyond the window the vision routine searches, and the robot stops while holding it. One trial
+logged a nonzero return code; it was a lock collision between two workers and the run is scored.
+
+**Release-check measurement** (independent review, CPU replays against ground truth): camera pose error at the pocket
+is a median 14–22 mm from robot FK with the dead-reckoned base, 10–17 mm from sign outlines in the same exposure
+(outliers to 162 mm), and 1.6–2.4 mm (max 9) when the camera is registered to the rack from depth at the sign pixels.
+The existing "three consecutive measurements within 6 mm" rule cannot pass on the first two. `stock-combined2-cq`
+registers from depth throughout the release check, freezes the reach solver's waist contribution while the open hand
+swings out of view, and applies the hand-clearance test in the same frame. This uses the depth channel of the one
+head camera (profile `head-rgbd`); the colour-only profile is no longer the working configuration.
+Offline rule validation over 28 `cq` runs (`rulereplay.py`): 11 seated, 6 confirmed by the existing rule including 3
+hatches; 4 of the 5 unconfirmed are top-row parts with no in-tolerance measurement at all (the camera cannot see the
+top row); a longer-window rule would have recovered 1 with 0 false accepts and is not adopted.
+
+**Dropped after testing:** standing through destination hand work (fell), source-side standing (no benefit),
+sign-outline camera pose (no better than FK), encoder hand trim, over-receiver hatch entry, stop-lower-slide.
+
+**Running:** `nov30-combined-holdout` (60 per arm, `stock-clearview-cf` vs `stock-combined2-cq`, both `head-rgbd`) and
+`nov30-continued-orders` (four continuous 15-part orders per arm; the candidate records a help request and continues
+when only the release confirmation is missing).

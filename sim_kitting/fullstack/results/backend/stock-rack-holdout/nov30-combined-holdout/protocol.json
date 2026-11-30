@@ -1,0 +1,394 @@
+{
+  "question": "On fresh seeds across all 15 cells, with the head camera depth channel available to both arms, does the combined cohort raise unaided placements and seated placements and lower drops relative to the current control?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-rgbd",
+  "sensor_note": "Both arms run the head-rgbd profile: the same single head camera (Intel RealSense D435-class RGB-D on the G1) with its aligned depth channel, 640x360. No device is added relative to head-rgb. An existing wrapper passes depth to the controller only during the release check; the candidate additionally reads depth during withdrawal for rack registration.",
+  "arms": {
+    "control": "stock-clearview-cf",
+    "candidate": "stock-combined2-cq"
+  },
+  "not_single_factor": "Candidate = control plus: (1) B-pillar finger gain 1.6 (nov30-pillar-carry-holdout: 23/40 seated against 8/40); (2) release measurement in a rack frame registered from depth at the sign pixels in the same exposure, with the hand-clearance test in that frame; (3) reach-solver waist contribution frozen while the open hand swings out of view; (4) gaze starting on the final carry leg within 0.35 m of the dock; (5) guard against cutting the D03 receiver twice (no effect with current settings).",
+  "design_evidence": "nov29-top-row-entry/pilots.jsonl and mechanism/README.md; independent review with CPU replays against ground truth: camera pose error at the pocket median 14-22 mm from robot FK, 10-17 mm from sign outlines (outliers to 162 mm), 1.6-2.4 mm from depth registration. Pilots of stock-combined2-cq: 3 of 6 seated, both seated B-pillars confirmed unaided.",
+  "expected_limits": [
+    "Seated hatch parts are expected to end with a help request: their marks are not visible once seated.",
+    "Top-row release confirmation is limited by the camera pitch.",
+    "Back-door pivot in the pinch is not addressed."
+  ],
+  "primary_outcomes": [
+    "unaided placements per attempted part",
+    "physically seated",
+    "drops",
+    "seated but help requested"
+  ],
+  "sample_size": "60 per arm (four fresh seeds per source cell)",
+  "known_limits": [
+    "Sensors idealized: no encoder/IMU/depth noise, zero camera latency, rendered images.",
+    "Proxy parts, racks, inserts and receivers; 49 AprilTag 36h11 signs."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "analysis": "all 60 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson intervals; no exclusion; a trial logged with a nonzero return code is checked: if another worker scored the same folder it is a lock collision, otherwise the partial folder is kept aside and the case relaunched",
+  "gpu": "four lanes (leases 0-3), cases split by index; station orders take priority; shared machine, simulated time primary",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 416925896,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 3722215184,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 1540621595,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 631744911,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 12205869,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 2888297087,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 1100446880,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 3667267544,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 948010922,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 3624913699,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 2405690217,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 4032740564,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 1359667519,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 2675126245,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 123350475,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 994704857,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 1987499570,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 3685137029,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 3034871878,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 2023698488,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 1854049547,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 2921235881,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 3132894697,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 329281643,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 518082946,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 2197619887,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 857185587,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 2707463539,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 2287760194,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 1500707178,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-2/S15"
+    },
+    {
+      "block": 3,
+      "source": 1,
+      "seed": 2699199101,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S01"
+    },
+    {
+      "block": 3,
+      "source": 2,
+      "seed": 3906500253,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S02"
+    },
+    {
+      "block": 3,
+      "source": 3,
+      "seed": 91802083,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S03"
+    },
+    {
+      "block": 3,
+      "source": 4,
+      "seed": 1885968621,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S04"
+    },
+    {
+      "block": 3,
+      "source": 5,
+      "seed": 1832255422,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S05"
+    },
+    {
+      "block": 3,
+      "source": 6,
+      "seed": 636181277,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S06"
+    },
+    {
+      "block": 3,
+      "source": 7,
+      "seed": 619239236,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S07"
+    },
+    {
+      "block": 3,
+      "source": 8,
+      "seed": 3495870364,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S08"
+    },
+    {
+      "block": 3,
+      "source": 9,
+      "seed": 449473362,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S09"
+    },
+    {
+      "block": 3,
+      "source": 10,
+      "seed": 2190271183,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S10"
+    },
+    {
+      "block": 3,
+      "source": 11,
+      "seed": 1326881096,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S11"
+    },
+    {
+      "block": 3,
+      "source": 12,
+      "seed": 3477448685,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S12"
+    },
+    {
+      "block": 3,
+      "source": 13,
+      "seed": 2192753007,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S13"
+    },
+    {
+      "block": 3,
+      "source": 14,
+      "seed": 2865848200,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S14"
+    },
+    {
+      "block": 3,
+      "source": 15,
+      "seed": 2751432057,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-3/S15"
+    },
+    {
+      "block": 4,
+      "source": 1,
+      "seed": 3499003728,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S01"
+    },
+    {
+      "block": 4,
+      "source": 2,
+      "seed": 148859223,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S02"
+    },
+    {
+      "block": 4,
+      "source": 3,
+      "seed": 2510931118,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S03"
+    },
+    {
+      "block": 4,
+      "source": 4,
+      "seed": 2312879983,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S04"
+    },
+    {
+      "block": 4,
+      "source": 5,
+      "seed": 219856204,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S05"
+    },
+    {
+      "block": 4,
+      "source": 6,
+      "seed": 3740930776,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S06"
+    },
+    {
+      "block": 4,
+      "source": 7,
+      "seed": 3365345067,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S07"
+    },
+    {
+      "block": 4,
+      "source": 8,
+      "seed": 2699607647,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S08"
+    },
+    {
+      "block": 4,
+      "source": 9,
+      "seed": 3265277152,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S09"
+    },
+    {
+      "block": 4,
+      "source": 10,
+      "seed": 1180039033,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S10"
+    },
+    {
+      "block": 4,
+      "source": 11,
+      "seed": 4061504762,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S11"
+    },
+    {
+      "block": 4,
+      "source": 12,
+      "seed": 2224481557,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S12"
+    },
+    {
+      "block": 4,
+      "source": 13,
+      "seed": 3055519958,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S13"
+    },
+    {
+      "block": 4,
+      "source": 14,
+      "seed": 1548834397,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S14"
+    },
+    {
+      "block": 4,
+      "source": 15,
+      "seed": 1605657073,
+      "label": "reel-to-real/claude-lead/combined-holdout/2026-11-30/block-4/S15"
+    }
+  ]
+}
