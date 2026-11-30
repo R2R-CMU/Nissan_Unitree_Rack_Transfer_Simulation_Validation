@@ -1,0 +1,210 @@
+{
+  "question": "On fresh seeds across all 15 cells, does the receiver/grip/withdrawal cohort seat more hatch and back-door parts than the previous stacked candidate, and what happens to drops and unaided placements?",
+  "registered": "2026-11-30T01:50-05:00, before any trial of either arm on these seeds",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-placegaze-bz",
+    "candidate": "stock-clearview-cf"
+  },
+  "not_single_factor": "Candidate = control plus three stacked changes: (1) back-door finger gain 2.2 (stock-doorgrip-ca); (2) workcell change: the existing recessed receiver with a 72 x 71 mm thumb opening in every hatch pocket instead of none (stock-hatchrecess-ce); (3) two-stage withdrawal that swings the open hand down and aside before the release check (stock-clearview-cf). Both arms have receiving inserts in all 15 pockets.",
+  "design_evidence": "nov29-top-row-entry/mechanism/README.md and pilots.jsonl. Mechanism gates on development pilots: hatch seated 3 of 5 with the recessed receiver (0 of 10 in the previous holdout); back door seated 1 of 4 at gain 2.2 with mixed pivot (9 and 35 deg). Disproved and dropped before this protocol: hand trim (stock-handtrim-cb), over-receiver entry (stock-hatchentry-cc), stop-lower-slide (stock-hatchseat-cd).",
+  "design_seeds": "All candidate runs of nov29-stacked-holdout were examined during development and are design seeds; none is reused here.",
+  "expected_limit": "Seated hatch parts are expected to end with a robot help request: at the waist pitch limit the placed hatch sits at the top edge of the head image without visible marks (stock-clearview-cf pilot 2747395228, head-00285.png).",
+  "known_limits": [
+    "Sensors idealized: no encoder/IMU noise, zero camera latency, rendered images.",
+    "Proxy parts (85-99 g) with painted dots, raised datum posts and serial labels; proxy racks, inserts and receivers; 49 AprilTag 36h11 signs."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "repeats": "two fresh seeds per source cell per arm; MuJoCo Warp is not bitwise repeatable",
+  "primary_outcomes": [
+    "physically seated, overall and by family",
+    "drops per attempted part",
+    "unaided placements",
+    "seated but help requested"
+  ],
+  "analysis": "all 30 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson 95% intervals; no exclusion of any launched run",
+  "gpu": "up to two lanes (leases 2 and 3), cases split by index parity; station orders take priority; shared machine, simulated time primary",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 1768326696,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 1242832434,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 1229947733,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 3673058214,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 4106280549,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 939002575,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 1861928189,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 2571607473,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 3694002849,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 2919112606,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 1360651620,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 3577939054,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 1086278950,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 3843609339,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 3335112144,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 2649251570,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 214534981,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 515907644,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 3321120908,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 2331787767,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 435467130,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 3172400319,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 601458511,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 3825352787,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 2184743324,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 2655541162,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 3786494480,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 236519652,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 1771322412,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 2062586297,
+      "label": "reel-to-real/claude-lead/receiver-holdout/2026-11-30/block-2/S15"
+    }
+  ]
+}

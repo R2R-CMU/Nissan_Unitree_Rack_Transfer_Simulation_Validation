@@ -32,3 +32,25 @@ receiver walls that are taller (about 105 mm) than the 80 mm entry lift. An enco
 ## Not established
 Whether a receiver-aware approach (higher entry, then lower until supported), a wider receiver, or a different grasp
 fixes the hatch; whether more pinch stiffness or a different grasp point fixes the back-door pivot.
+
+## Addendum, 2026-11-30 01:55 EST — hatch seating resolved in pilots, confirmation not
+
+- **Receiver geometry** (read from `scene.xml`, D09): two walls tilted 21 deg span depth -1..143 mm and height 24..86 mm
+  with a 20 mm slot for the part's 14 mm bow; the grasp block (depth +-30, height +-19 mm) finishes under one wall
+  with 5 mm vertical clearance. Lowering at full depth cannot work; the standard sequence only seats when the hand
+  happens to stop about 30 mm short.
+- **The thumb is the blocker.** Robot-versus-rack contacts during lowering show `thumb_1`/`thumb_2` on the pocket shelf in
+  seated and failed runs alike. The thumb wraps under the hatch, the hand stops 40-60 mm above its command, and the
+  part is dropped about 5 cm into the receiver. Whether it seats is then chance.
+- **Two sequence changes that do not remove that contact failed and are dropped:** entering above the receiver walls
+  (`stock-hatchentry-cc`, 0 of 4) and stop-lower-slide (`stock-hatchseat-cd`, 0 of 2 that reached placement).
+- **Fixture change that does:** the team's existing recessed receiver with a 72 x 71 mm thumb opening
+  (`onboard_top_receiver.hatch_top_receiver`, until now D03 only in the station's hatch recipe), applied to every hatch
+  pocket (`stock-hatchrecess-ce`). Scorer-side settle test: 5 of 5 stable in all five hatch pockets. Pilots: 3 of 5
+  seated (D09 10 mm / 4 deg, D10 26 mm / 0.6 deg, top-row D03 9 mm / 3 deg), one in-pocket at 28 deg, one timeout.
+- **Release confirmation:** in those seated runs the robot's open hand stood between camera and pocket
+  (`stock-hatchrecess-ce-pilot-287523004`, `head-00281.png`). A two-stage withdrawal that swings the hand down and aside
+  (`stock-clearview-cf`) clears the view (`pilot-2747395228`, `head-00285.png`) and the back door then placed unaided
+  (36.7 s), but the seated hatch is still unconfirmed: it sits at the top edge of the image at the waist pitch limit
+  and its marks are not visible from that angle. Hatch confirmation needs a different cue or sensor.
+- All of the above are development pilots on throwaway seeds. The fresh-seed test is `nov30-receiver-holdout`.

@@ -1,1 +1,2 @@
 Development pilots use GPU lease 2 (second lane) from 22:20 EST so they do not wait behind the registered protocols on lease 3.
+From 00:54 EST Nov 30 development pilots use lease 3; lease 2 is held by the film renderer (non-blocking lease polling starved the pilots behind it).
