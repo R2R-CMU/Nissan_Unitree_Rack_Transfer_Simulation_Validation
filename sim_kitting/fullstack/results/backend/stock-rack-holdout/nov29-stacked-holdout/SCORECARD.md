@@ -207,3 +207,47 @@ sign-outline camera pose (no better than FK), encoder hand trim, over-receiver h
 **Running:** `nov30-combined-holdout` (60 per arm, `stock-clearview-cf` vs `stock-combined2-cq`, both `head-rgbd`) and
 `nov30-continued-orders` (four continuous 15-part orders per arm; the candidate records a help request and continues
 when only the release confirmation is missing).
+
+## Update 2026-11-30 07:20 EST — combined holdout and continued orders (final)
+
+**`nov30-combined-holdout`** — 60 fresh-seed transfers per arm, all 15 cells, both arms on the single head RGB-D camera
+(`head-rgbd`). Control `stock-clearview-cf`; candidate `stock-combined2-cq` (B-pillar finger gain 1.6, depth-registered
+release measurement, waist frozen during the clear-view swing, gaze from the final approach leg).
+
+| n = 60 per arm | Control | Candidate |
+|---|---|---|
+| Seated | 12 (95 % CI 0.11–0.32) | 20 (0.22–0.47) |
+| Unaided | 7 (0.05–0.23) | 13 (0.12–0.34) |
+| Drops | 18 (0.19–0.43) | 11 (0.10–0.30) |
+| Robot help requests | 53 | 46 |
+| Seated but help requested | 5 | 7 |
+| Seated / unaided by family: B-pillar | 8 / 7 of 20 | 10 / 7 of 20 |
+| Seated / unaided by family: hatch | 4 / 0 of 20 | 8 / 5 of 20 |
+| Seated / unaided by family: back door | 0 / 0 of 20 | 2 / 1 of 20 |
+| Seated / unaided by destination row: top | 2 / 0 of 20 | 7 / 0 of 20 |
+| Seated / unaided by destination row: middle | 6 / 3 of 20 | 9 / 9 of 20 |
+| Seated / unaided by destination row: bottom | 4 / 4 of 20 | 4 / 4 of 20 |
+| Unaided cycle, simulated s (median, range, n) | — | 39.0 (33.3–64.5, n=13) |
+| Unaided parts per simulated hour incl. failures | — | 18.6 |
+| Sensor replay bit-exact | 60/60 | 60/60 |
+
+Every direction is favourable, and no single difference is statistically firm at this size (two-sided Fisher exact
+roughly 0.15 for seated, 0.2 for unaided and for drops). Two things stand out in the candidate arm: every part seated
+on the middle and bottom rows was confirmed by the camera (13 of 13), including the first unaided hatch placements in
+any holdout (5), while none of the 7 parts seated on the top row was confirmed; and the back door remains at 2 of 20.
+Candidate failure budget: still held at a stop 13, released but not seated 12, lost at source 8, lost in insertion 4,
+lost in carry or turn 3.
+
+Across the night's fresh-seed holdouts: original system 4/60 seated and 4/60 unaided; this cohort 20/60 and 13/60.
+
+**`nov30-continued-orders`** — four continuous 15-part orders per arm (one world, no resets), `head-rgbd`.
+`stock-combined2-cq`: parts attempted 2, 2, 5, 2; seated 8 of 11 attempted; best order placed four consecutive parts
+unaided (B-pillar, hatch, back door, B-pillar) before a localization stop on the fifth. `stock-continue-cr` (continue
+with a help request when only the release confirmation is missing): attempted 1, 3, 2, 2; seated 4 of 8; the continue
+path was never exercised because each order ended on a different kind of stop. Completed 15-part orders: 0 of 8.
+
+**Pilots only, not adopted:** re-presenting a held part to the camera before asking for help
+(`stock-represent-cs`): 2 of 10 seated on hatch-heavy cells and the recovery fired once without rescuing the part.
+
+**Largest remaining losses:** top-row release confirmation (7 seated parts unconfirmed; the torso-fixed camera cannot
+see the pocket), back-door handling (2 of 20), and stops while the part is still held (13).
