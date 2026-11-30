@@ -1,0 +1,20 @@
+{
+  "orders": [
+    {
+      "source": 8,
+      "target": 8,
+      "family": "upper_hatch_finisher",
+      "serial": "part_09"
+    }
+  ],
+  "profile": "head-rgb",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true
+  }
+}
