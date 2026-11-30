@@ -1,0 +1,207 @@
+{
+  "question": "With the corrected waist+arm reach solver in both arms, does turning the torso camera toward the held load for load checks change false load stops, drops, physically seated and unaided placements across all 15 cells?",
+  "registered": "2026-11-29T22:05-05:00, before any trial of either arm on these seeds",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-wbreach2-bu",
+    "candidate": "stock-wbgaze-bv"
+  },
+  "single_factor": "held_load_gaze=true: new onboard_gaze.py (waist yaw/pitch servo from robot FK, active in inspect_load and at the docked carry load check); onboard_control.py, onboard_replay.py, onboard_trials.py, onboard-settings.json change only to install, replay, fingerprint and report it.",
+  "control_definition": "stock-wbreach2-bu = stock-wbreach-bt plus three review fixes to onboard_whole_body.py: no-regress step acceptance (stops +-0.08 rad chatter on unreachable poses), waist limits that include the gaze offset, re-posture escape limited to walk_to_source/return_to_aisle. It has not run physics before this protocol; its comparison with stock-noparttag-bb is indirect, through nov29-whole-body-reach.",
+  "design_evidence": "Head frames at two false load stops (stock-face-nine-br-4196986951 shipment order 2; stock-wbreach-bt-2673194143-s02) show the held part cropped at the lower-right image corner. FK check: waist yaw of about -0.35 rad centres the hand.",
+  "pilot": "One disclosed wiring pilot of the candidate: stock-wbgaze-bv-pilot-913861964-head-rgb-s02 (throwaway seed, not a registered case): load check passed with gaze, part lost at top-row insertion.",
+  "known_gap": "Top-row destinations (D01-D05): insertion pose is beyond reach from the current dock position; not addressed by either arm.",
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "repeats": "two fresh seeds per source cell per arm; MuJoCo Warp is not bitwise repeatable, so same-seed pairs share initial conditions only",
+  "primary_outcomes": [
+    "robot help requests with the part still physically held (false load stops)",
+    "drops per attempted part",
+    "physically seated",
+    "unaided placements"
+  ],
+  "analysis": "all 30 cases per arm reported with per-cell rows and scorer-side physical diagnosis; no exclusion of any launched run",
+  "gpu": "one lane, lease 3, station orders take priority; shared machine, simulated time is primary",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 18342011,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 2585934250,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 2056847631,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 2453246630,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 2771276143,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 2130097763,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 1789451338,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 1433917799,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 2239258384,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 2950728463,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 618273546,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 2272887824,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 1983124525,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 4019396634,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 1265478520,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 1583915665,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 38950995,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 874180403,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 1914725929,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 251455395,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 3760376622,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 862109132,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 1401904209,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 3936106556,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 3970262152,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 2966764700,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 1662631260,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 2324069959,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 3544135046,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 2319480543,
+      "label": "reel-to-real/claude-lead/held-load-gaze/2026-11-29/block-2/S15"
+    }
+  ]
+}

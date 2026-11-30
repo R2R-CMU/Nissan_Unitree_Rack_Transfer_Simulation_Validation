@@ -1,0 +1,48 @@
+{
+  "question": "In continuous 15-part work orders (one physical world, no reset of robot, parts or inventory between transfers), how many parts does each system place before its first stop, and how many are physically seated, dropped or unattempted?",
+  "registered": "2026-11-29T23:00-05:00, before any shipment of either arm on these seeds",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-noparttag-bb",
+    "candidate": "stock-placegaze-bz"
+  },
+  "not_single_factor": "The candidate differs from control in controller modules (onboard_whole_body.py, onboard_gaze.py, onboard_top_entry.py and their installation) AND in the physical workcell (fixture_set shipment: part-specific receiving inserts in all 15 destination pockets instead of D07-D09). The control rack can hold the scored pose in only 7 of 15 pockets (nov29-full-receiving-inserts/settle-test.txt), so control seated placements are bounded at 7 of 15 cells regardless of controller. Per-factor attribution is not available from this protocol.",
+  "known_limits": [
+    "Top-row release confirmation: the torso-fixed head camera cannot view a top-row pocket even at the waist pitch limit; seated top-row parts are expected to end with a robot help request.",
+    "Sensors are idealized: no encoder/IMU noise, zero camera latency, rendered images.",
+    "Proxy parts (85-99 g) with painted dots and raised datum features; proxy racks and inserts; 49 AprilTag 36h11 signs.",
+    "Any robot help request ends the order in the existing controller; unattempted parts are counted. The first top-row destination is the 6th transfer (S04->D05), where release confirmation is expected to fail."
+  ],
+  "sequence": "existing work order: S08,S09,S07,S05,S06,S04,S11,S12,S10,S02,S03,S01,S14,S15,S13 to D08,D09,D07,D06,D10,D05,D11,D12,D13,D02,D03,D01,D14,D15,D04",
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label",
+  "primary_outcomes": [
+    "parts physically seated per order",
+    "parts placed unaided before the first stop",
+    "drops",
+    "unattempted parts",
+    "simulated time to stop"
+  ],
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "two lanes (leases 2 and 3), cases split by index parity, arms alternated; station orders take priority; machine shared with ~16 unrelated teammate GPU jobs, so wall time is contaminated and simulated time is primary",
+  "lease": 2,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 708811823,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 3417549715,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 1354272820,
+      "label": "reel-to-real/claude-lead/stacked-shipments/2026-11-29/order-3"
+    }
+  ]
+}

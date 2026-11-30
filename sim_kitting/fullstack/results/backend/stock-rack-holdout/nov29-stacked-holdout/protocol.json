@@ -1,0 +1,209 @@
+{
+  "question": "On fresh seeds across all 15 cells, how does the stacked candidate (waist+arm reach solver, held-load and placement gaze, lower top-row entry, receiving inserts in all 15 pockets) compare with the original 49-sign head-RGB system on drops, physically seated placements, unaided placements and cycle time?",
+  "registered": "2026-11-29T22:55-05:00, before any trial of either arm on these seeds",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-noparttag-bb",
+    "candidate": "stock-placegaze-bz"
+  },
+  "not_single_factor": "The candidate differs from control in controller modules (onboard_whole_body.py, onboard_gaze.py, onboard_top_entry.py and their installation) AND in the physical workcell (fixture_set shipment: part-specific receiving inserts in all 15 destination pockets instead of D07-D09). The control rack can hold the scored pose in only 7 of 15 pockets (nov29-full-receiving-inserts/settle-test.txt), so control seated placements are bounded at 7 of 15 cells regardless of controller. Per-factor attribution is not available from this protocol.",
+  "development_record": "Candidate developed on archived runs, CPU replays, and 13 disclosed development pilots on throwaway seeds (nov29-held-load-gaze/pilot.py, nov29-top-row-entry/pilots.jsonl). stock-placegaze-bz pilots: 3 of 5 seated, 1 unaided, 1 drop. None of the seeds below was used.",
+  "known_limits": [
+    "Top-row release confirmation: the torso-fixed head camera cannot view a top-row pocket even at the waist pitch limit; seated top-row parts are expected to end with a robot help request.",
+    "Sensors are idealized: no encoder/IMU noise, zero camera latency, rendered images.",
+    "Proxy parts (85-99 g) with painted dots and raised datum features; proxy racks and inserts; 49 AprilTag 36h11 signs."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "repeats": "two fresh seeds per source cell per arm; MuJoCo Warp is not bitwise repeatable, so same-seed pairs share initial conditions only",
+  "primary_outcomes": [
+    "drops per attempted part",
+    "physically seated (scorer accepted)",
+    "unaided placements (seated and no robot help request)",
+    "simulated cycle time on unaided placements"
+  ],
+  "analysis": "all 30 cases per arm with per-cell rows, scorer-side physical diagnosis, exact binomial (Clopper-Pearson) 95% intervals; no exclusion of any launched run",
+  "gpu": "two lanes (leases 2 and 3), cases split by index parity, arms alternated; station orders take priority; machine shared with ~16 unrelated teammate GPU jobs, so wall time is contaminated and simulated time is primary",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 102410689,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 3382983011,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 1870680879,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 4260328925,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 211935152,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 3776221551,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 147205788,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 590735727,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 2375302795,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 2377845990,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 785424912,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 924958522,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 459324714,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 3662422408,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 2647096605,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 1746046535,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 1867731983,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 3427571696,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 267399736,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 2936924662,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 4239503935,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 2155127169,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 2297970113,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 2691880207,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 923017868,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 4208710853,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 4154894105,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 1737625185,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 77619057,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 2476051101,
+      "label": "reel-to-real/claude-lead/stacked-holdout/2026-11-29/block-2/S15"
+    }
+  ]
+}
