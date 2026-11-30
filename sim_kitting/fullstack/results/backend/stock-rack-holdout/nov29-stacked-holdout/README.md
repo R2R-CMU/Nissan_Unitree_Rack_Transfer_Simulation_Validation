@@ -27,6 +27,5 @@ every launch; `AMENDMENT-1.md` records early stops.
   losses at the source rack but did not, by itself, raise seated placements by a measurable amount.
 - Held parts were cropped at the corner of the head image during load checks; a torso gaze servo passed those checks in pilots.
 - The pilot rack cannot hold the scored seated pose in 8 of 15 destination pockets, independent of the robot.
-- Open problems: hatch and back-door parts are lost at insertion or release (in the traced case the part stayed ~47 mm
-  above its seat and came back out with the hand); the torso-fixed head camera cannot confirm a top-row placement; any
-  robot help request ends a continuous order.
+- Open problems are listed with their evidence in `SCORECARD.md`: hatch release, back-door pivot in the pinch, top-row
+  placement, and the fact that any robot help request ends a continuous order.
