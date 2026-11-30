@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**849 trials · 7,255 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**861 trials · 7,267 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-30 03:02:15 | [stock-wbreach-bt-1858507784-head-rgb-s01](browse/trials/stock-wbreach-bt-1858507784-head-rgb-s01-36f73803c005a80a.md) | 5090 | 1 | 1 |
-| 2026-11-30 03:00:56 | [stock-wbreach2-bu-18342011-head-rgb-s01](browse/trials/stock-wbreach2-bu-18342011-head-rgb-s01-dd02d32c364ac3a3.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:58:47 | [stock-wbreach-bt-3741341815-head-rgb-s15](browse/trials/stock-wbreach-bt-3741341815-head-rgb-s15-b3cc95651a9b676b.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:56:44 | [stock-noparttag-bb-3741341815-head-rgb-s15](browse/trials/stock-noparttag-bb-3741341815-head-rgb-s15-e005ada9a2034317.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:55:33 | [stock-noparttag-bb-2894002710-head-rgb-s14](browse/trials/stock-noparttag-bb-2894002710-head-rgb-s14-9c30039a76029e7f.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:54:56 | [stock-wbgaze-bv-pilot-913861964-head-rgb-s02](browse/trials/stock-wbgaze-bv-pilot-913861964-head-rgb-s02-c25fda469abfb6bb.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:53:02 | [stock-wbreach-bt-2894002710-head-rgb-s14](browse/trials/stock-wbreach-bt-2894002710-head-rgb-s14-122eee1530a19c84.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:51:49 | [stock-wbreach-bt-3194225042-head-rgb-s13](browse/trials/stock-wbreach-bt-3194225042-head-rgb-s13-bb483c6d92f8f311.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:50:35 | [stock-noparttag-bb-3194225042-head-rgb-s13](browse/trials/stock-noparttag-bb-3194225042-head-rgb-s13-07edcfc573c8bb01.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:49:38 | [stock-noparttag-bb-3395915536-head-rgb-s12](browse/trials/stock-noparttag-bb-3395915536-head-rgb-s12-715519b09d760492.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:48:34 | [stock-wbreach-bt-3395915536-head-rgb-s12](browse/trials/stock-wbreach-bt-3395915536-head-rgb-s12-79b9b99bf1da56da.md) | 5090 | 1 | 1 |
-| 2026-11-30 02:46:34 | [stock-wbreach-bt-3281468078-head-rgb-s11](browse/trials/stock-wbreach-bt-3281468078-head-rgb-s11-14277b85ad4bf067.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:16:56 | [stock-toprow-bx-pilot-247778341-head-rgb-s03](browse/trials/stock-toprow-bx-pilot-247778341-head-rgb-s03-bddafddeea0b5e27.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:15:52 | [stock-noparttag-bb-4033597742-head-rgb-s03](browse/trials/stock-noparttag-bb-4033597742-head-rgb-s03-70a4347abcd5ccc0.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:15:13 | [stock-wbgaze-bv-2056847631-head-rgb-s03](browse/trials/stock-wbgaze-bv-2056847631-head-rgb-s03-cbddce202507be20.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:13:59 | [stock-wbreach-bt-4033597742-head-rgb-s03](browse/trials/stock-wbreach-bt-4033597742-head-rgb-s03-064abf95cbe798dc.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:12:39 | [stock-toprow-bx-pilot-3002359051-head-rgb-s02](browse/trials/stock-toprow-bx-pilot-3002359051-head-rgb-s02-e9f6b8018b629a09.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:11:07 | [stock-wbreach2-bu-2056847631-head-rgb-s03](browse/trials/stock-wbreach2-bu-2056847631-head-rgb-s03-f246033447b5c804.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:09:45 | [stock-wbreach-bt-4066879217-head-rgb-s02](browse/trials/stock-wbreach-bt-4066879217-head-rgb-s02-aeb6089a65ae968b.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:08:24 | [stock-wbreach2-bu-2585934250-head-rgb-s02](browse/trials/stock-wbreach2-bu-2585934250-head-rgb-s02-00738739014d9c09.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:07:28 | [stock-noparttag-bb-4066879217-head-rgb-s02](browse/trials/stock-noparttag-bb-4066879217-head-rgb-s02-c268c7388085f946.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:06:49 | [stock-wbgaze-bv-2585934250-head-rgb-s02](browse/trials/stock-wbgaze-bv-2585934250-head-rgb-s02-377073e622b9c3a9.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:05:44 | [stock-noparttag-bb-1858507784-head-rgb-s01](browse/trials/stock-noparttag-bb-1858507784-head-rgb-s01-5b59019fcf5bfb23.md) | 5090 | 1 | 1 |
+| 2026-11-30 03:03:44 | [stock-wbgaze-bv-18342011-head-rgb-s01](browse/trials/stock-wbgaze-bv-18342011-head-rgb-s01-b823098a34d5afb0.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 849 | 7,255 |
+| [2026-11](browse/months/2026-11.md) | 861 | 7,267 |
