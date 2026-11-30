@@ -325,3 +325,50 @@ between the two cameras (`stock-wristchain-cx`) gave 23–44 registrations per r
 top-row placements of the project: a B-pillar at D02 (40.9 s) and a back door at D04 (36.8 s); 2 of 3 seated top-row
 parts confirmed. The fresh-seed test is `nov30-wrist-holdout` (running; arms use different sensor profiles and the
 added device is stated in its protocol).
+
+## Update 2026-11-30 11:30 EST — wrist-camera holdout and continuous orders (final); station recipe
+
+**`nov30-wrist-holdout`** — 60 fresh-seed transfers per arm, all cells. Control `stock-doorpinch-cv` on `head-rgbd`
+(one head RGB-D camera); candidate `stock-wristchain-cx` on `head-wrist-rgbd` (adds one wrist RGB-D camera, 12 g case +
+3 g bracket, used for the top-row release check with rack registration chained from the head camera through encoder
+kinematics). Both arms: B-pillar-style grip for B-pillar and back door, Unitree walker only (no SONIC), receiving
+inserts in all pockets, recessed hatch receivers.
+
+| n = 60 per arm | Head camera only | Head + wrist camera |
+|---|---|---|
+| Seated | 28 (95 % CI 0.34–0.60) | 29 (0.35–0.62) |
+| Unaided | 21 (0.23–0.48) | 28 (0.34–0.60) |
+| Drops | 10 (0.08–0.29) | 10 (0.08–0.29) |
+| Robot help requests | 39 | 32 |
+| Seated but help requested | 7 | 1 |
+| Seated / unaided by family (of 20): B-pillar | 14 / 12 | 17 / 17 |
+| hatch | 5 / 2 | 4 / 3 |
+| back door | 9 / 7 | 8 / 8 |
+| Seated / unaided by destination row (of 20): top | 7 / 1 | 6 / 5 |
+| middle | 15 / 14 | 15 / 15 |
+| bottom | 6 / 6 | 8 / 8 |
+| Unaided cycle, simulated s (median, range, n) | 35.9 (33.7–44.8, n=21) | 39.4 (33.1–49.8, n=28) |
+| Unaided parts per simulated hour incl. failures | 30.5 | 37.4 |
+| Sensor replay bit-exact | 60/60 | 60/60 |
+
+The added camera leaves seating and drops unchanged and converts seated parts into confirmed ones: top-row unaided
+1 → 5 of 20, overall unaided 35 % → 47 %. Its unaided cycles are about 3.5 s longer at the median. Hatch seating was
+lower in both arms (5 and 4 of 20) than in the three earlier holdouts of comparable cohorts (8, 9 and 8 of 20); the
+cause is not established. Failure budget in both arms: released but not seated 13, held at a stop 10–11, lost in
+insertion 3–6, lost at source 1–4, lost in carry 1.
+
+**`nov30-orders-best`** — six continuous 15-part orders per arm (one world, no resets; any help request ends the
+order). Head only: parts placed unaided before the stop 4, 2, 3, 1, 1, 0 (11 of 17 attempted seated, 1 drop).
+Head + wrist: 1, 3, 2, 1, 1, 0 (8 of 14, 4 drops). Completed orders: 0 of 12; none passed its fifth part.
+
+**Station.** `stock-wristchain-cx` is installed as the recipe `wristchain-cx` ("best cohort, head + wrist RGB-D"); the
+service was restarted while idle. A real order through the station (S07 back door, fresh seed) placed unaided in
+40.86 simulated s, 1.3 mm from the scored seat, audit status Verified, with seven rendered views and the head and wrist
+controller-camera recordings. Its control path contains no SONIC tracker calls.
+
+**Across the night, fresh seeds, all cells:** original system 4/60 seated, 4/60 unaided, 26/60 drops; best cohort
+29/60, 28/60, 10/60.
+
+**Direction agreed with the user (2026-11-30):** cameras fixed to the racks are preferred over a wrist camera; both are
+acceptable; optimise reliability first, then execution time. Next: destination-rack cameras for the release check on
+all rows, then for guiding insertion; source-rack cameras for the pick; continuing an order after a failed part.
