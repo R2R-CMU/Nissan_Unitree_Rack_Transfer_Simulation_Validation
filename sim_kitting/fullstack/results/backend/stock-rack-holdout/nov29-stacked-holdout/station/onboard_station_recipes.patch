@@ -1,6 +1,6 @@
 --- /home/r2r/.local/state/r2r-claude-lead/onboard_station_recipes.py.before-20261129	2026-11-28 17:22:43.512375150 -0500
-+++ latency-g7xzu7oS/sim_kitting/fullstack/onboard_station_recipes.py	2026-11-29 23:45:22.796374804 -0500
-@@ -23,6 +23,10 @@
++++ latency-g7xzu7oS/sim_kitting/fullstack/onboard_station_recipes.py	2026-11-30 07:20:04.131135787 -0500
+@@ -23,6 +23,14 @@
                                '7ab6edb6154ea6ff4681c738d03c772047d213170da5898b04fbe456387691bb'),
      'hatch-aj': StationRecipe('Upper hatch finisher · recessed receiver', 'onboard-station-hatch-aj',
                                'b088602ee0c0dd7f8a0351b3fc3788ff7532d6852fddeb9dd2051b02de61dc18'),
@@ -8,6 +8,10 @@
 +    # lower top-row entry, receiving inserts in all 15 pockets. Not a validated release.
 +    'placegaze-bz': StationRecipe('Experimental · whole-body reach, gaze, inserts in all 15 pockets', 'onboard-station-placegaze-bz',
 +                                  '7a5948d126b25406b8e621f0d53020bf31efbec8c203d4727ffa688a6ff8b49b'),
++    # Experimental, Nov 30 combined holdout candidate (20/60 seated, 13/60 unaided on fresh seeds).
++    # Run with the head RGB-D profile: the release check registers the camera to the rack from depth.
++    'combined2-cq': StationRecipe('Experimental · combined cohort, head RGB-D release check', 'onboard-station-combined2-cq',
++                                  '3ccbc4869c9e9d3e15155fc1445ac0d0aaa8162c71aff6650c3a2e086c9df6a3'),
  }
  
  

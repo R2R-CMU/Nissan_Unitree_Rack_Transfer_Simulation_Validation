@@ -251,3 +251,19 @@ path was never exercised because each order ended on a different kind of stop. C
 
 **Largest remaining losses:** top-row release confirmation (7 seated parts unconfirmed; the torso-fixed camera cannot
 see the pocket), back-door handling (2 of 20), and stops while the part is still held (13).
+
+## Update 2026-11-30 07:40 EST — station recipe for the combined cohort; bottom-row localization losses
+
+- **Station.** `stock-combined2-cq` is installed as the experimental recipe `combined2-cq` ("combined cohort, head RGB-D
+  release check"); the service was restarted while idle (user-approved) and all pages return 200. A real order through
+  the station on the depth profile (S09 hatch, fresh seed) ran with audit status Verified and rendered its seven views,
+  and failed: the robot hit the tilt limit at 18.8 simulated seconds. Real-time factor was 1.58 with the GPU otherwise
+  idle. Live stream 15.6 fps to two viewers.
+- **Localization-lost stops cluster on bottom-row cells.** Of the 11 `head_localization_lost` stops in
+  `nov30-combined-holdout` (4 control, 7 candidate), 8 are S11, S12 or S15 during the carry and 3 are bottom-row
+  sources at insertion; the gaze servo was inactive in all but two. In a CPU replay of one (S12→D12) the controller's
+  position estimate moves steadily in the opposite direction to a saturated lateral command while only 0–1 signs are
+  in view, then no sign is seen for 2.5 s. Whether the walk or the single-sign pose estimate is at fault is not
+  established. Seated by destination row in the candidate arm: top 7/20, middle 9/20, bottom 4/20.
+- **Back door** (2 of 20 in the candidate arm) fails at every stage: 6 at the source, 4 during insertion, 4 released
+  but not seated, 4 stops while held.

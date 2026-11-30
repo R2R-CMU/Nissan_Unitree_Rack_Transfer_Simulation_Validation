@@ -1,0 +1,16 @@
+{"t": 0.03, "event": "submitted", "state": {"slug": "station-6888166c5dd24c0aad18c52b22030825", "profile": "head-rgbd", "seed": 3506427619, "source": 9, "status": "queued", "started": 1796041222.324286, "recipe": "combined2-cq", "recipe_label": "Experimental \u00b7 combined cohort, head RGB-D release check", "observer": true}}
+{"t": 0.03, "event": "status", "status": "queued", "progress": {}}
+{"t": 0.53, "event": "status", "status": "running", "progress": {}}
+{"t": 1.54, "event": "status", "status": "running", "progress": {"phase": "Initializing the GPU workcell", "sim_seconds": 0}}
+{"t": 7.06, "event": "status", "status": "running", "progress": {"phase": "walk_to_source", "sim_seconds": 0.32, "source": 9, "destination": 9, "status": "running"}}
+{"t": 8.56, "event": "status", "status": "running", "progress": {"phase": "reach_pre", "sim_seconds": 3.16, "source": 9, "destination": 9, "status": "running"}}
+{"t": 9.06, "event": "status", "status": "running", "progress": {"phase": "enter", "sim_seconds": 4.62, "source": 9, "destination": 9, "status": "running"}}
+{"t": 10.57, "event": "status", "status": "running", "progress": {"phase": "reach", "sim_seconds": 7.62, "source": 9, "destination": 9, "status": "running"}}
+{"t": 11.57, "event": "status", "status": "running", "progress": {"phase": "close", "sim_seconds": 9.28, "source": 9, "destination": 9, "status": "running"}}
+{"t": 12.58, "event": "status", "status": "running", "progress": {"phase": "lift", "sim_seconds": 11.0, "source": 9, "destination": 9, "status": "running"}}
+{"t": 13.08, "event": "status", "status": "running", "progress": {"phase": "extract", "sim_seconds": 11.56, "source": 9, "destination": 9, "status": "running"}}
+{"t": 15.09, "event": "status", "status": "running", "progress": {"phase": "carry", "sim_seconds": 14.9, "source": 9, "destination": 9, "status": "running"}}
+{"t": 18.6, "event": "status", "status": "running", "progress": {"phase": "imu_tilt_limit", "sim_seconds": 18.759, "source": 9, "destination": 9, "status": "operator_required"}}
+{"t": 21.61, "event": "status", "status": "rendering", "progress": {"phase": "imu_tilt_limit", "sim_seconds": 18.759, "status": "operator_required"}}
+{"t": 50.42, "event": "status", "status": "finished", "progress": {"phase": "imu_tilt_limit", "sim_seconds": 18.759, "status": "operator_required"}}
+{"t": 52.43, "event": "viewer_streams", "streams": {"wide": {"frames": 200, "span_s": 12.74, "fps": 15.62, "median_gap_ms": 50.6, "max_gap_ms": 2733.7}, "robot": {"frames": 200, "span_s": 12.74, "fps": 15.62, "median_gap_ms": 50.7, "max_gap_ms": 2736.2}}, "slug": "station-6888166c5dd24c0aad18c52b22030825", "seed": 3506427619}
