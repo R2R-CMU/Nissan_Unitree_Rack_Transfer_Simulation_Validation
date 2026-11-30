@@ -86,13 +86,19 @@ No order in either arm got past its second part. Each arm: 4 parts attempted of 
 
 ## Open problems (measured, unresolved)
 
-- **Hatch (0/10):** grip is rigid and orientation good, but the hand lands 15–20 mm off laterally (roughly half
-  localization bias, half arm tracking error); the part rides the V-receiver wall, cannot be lowered, and is dragged
-  out on withdrawal. An encoder-based hand trim did not help in its first three pilots.
-- **Back door (1/10):** the part pivots 35–45° inside the two-finger pinch after the wrist turn while the controller
-  propagates its earlier camera measurement by encoders. A stiffer pinch gave 1 unaided placement in 4 pilots.
-- **Top row (0/10):** the torso-fixed head camera cannot see a top-row pocket even at the waist pitch limit, so release
-  cannot be confirmed; an added sensor (wrist or rack-mounted camera) is the likely requirement.
+- **Hatch (0/10):** grip is rigid and orientation good to release. In every traced failure the lowering move does not
+  lower: the hand stays 35-60 mm above its command with the part touching the V-receiver from the end of insertion, and
+  a finger is still on the part during withdrawal, which drags it out. The one traced seated run was just as high at
+  release, so height alone does not separate success from failure. A 15-20 mm lateral miss was measured, but the seated
+  run was further off laterally than a failed one, so it is an unsupported hypothesis; an encoder-based hand trim built
+  on it went 0 of 4 in pilots and is dropped. Whether the fingers fail to open or hook on the pull-back is not yet known.
+- **Back door (1/10):** the part pivots 35-45 deg inside the two-finger pinch after the wrist turn while the controller
+  propagates its earlier camera measurement by encoders. A stiffer pinch gave 1 unaided placement in 4 pilots, which is
+  within run-to-run noise (the same control cohort scored 3/30 and 1/30 on two fresh seed sets).
+- **Top row (0/10):** in the holdout all ten top-row parts were physically lost at insertion or release; none was
+  seated-but-unconfirmed. Separately, in development pilots three top-row parts did seat and were then not confirmed,
+  and the head frames show the torso-fixed camera pointed away from the pocket; that confirmation limit is pilot
+  evidence only.
 - **Continuous orders:** any help request ends the order; per-transfer reliability is far below what 15 consecutive
   transfers need.
 - **Not attempted:** sensor/tag minimization, perturbation studies, 2 kg payload, Jetson timing, seven-view films for
