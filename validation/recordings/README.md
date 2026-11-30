@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,089 trials · 9,330 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,103 trials · 9,357 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-30 22:53:21 | [stock-lowentry-dm-pilot-2756303339-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-2756303339-head-wrist-rgbd-s07-3e05ce067d5c3c83.md) | 5090 | 1 | 1 |
-| 2026-11-30 22:51:36 | [stock-lowentry-dm-pilot-2388764939-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-2388764939-head-wrist-rgbd-s07-d7f6e679344334d7.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:36:17 | [stock-wristchain-cx-1040644314-head-wrist-rgbd-s13](browse/trials/stock-wristchain-cx-1040644314-head-wrist-rgbd-s13-6c95616ff0de8db1.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:34:27 | [stock-cxmidrack-di-1040644314-head-wrist-rgbd-s13](browse/trials/stock-cxmidrack-di-1040644314-head-wrist-rgbd-s13-5c01894025af7e38.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:32:11 | [stock-rackfit-dj-1040644314-head-wrist-rgbd-s13](browse/trials/stock-rackfit-dj-1040644314-head-wrist-rgbd-s13-fd42fdbf18e0f600.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:30:22 | [stock-wristchain-cx-1222075558-head-wrist-rgbd-s09](browse/trials/stock-wristchain-cx-1222075558-head-wrist-rgbd-s09-e78d4ddfba77f7db.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:28:59 | [stock-cxmidrack-di-1222075558-head-wrist-rgbd-s09](browse/trials/stock-cxmidrack-di-1222075558-head-wrist-rgbd-s09-74c91770e04eb8be.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:28:02 | [stock-rackfit-dj-1222075558-head-wrist-rgbd-s09](browse/trials/stock-rackfit-dj-1222075558-head-wrist-rgbd-s09-f10626cde88fd37c.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:27:05 | [stock-wristchain-cx-1791828829-head-wrist-rgbd-s05](browse/trials/stock-wristchain-cx-1791828829-head-wrist-rgbd-s05-6f174b7b9e59352a.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:26:08 | [stock-cxmidrack-di-1791828829-head-wrist-rgbd-s05](browse/trials/stock-cxmidrack-di-1791828829-head-wrist-rgbd-s05-aa3cd1fcfe064c94.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:25:12 | [stock-rackfit-dj-1791828829-head-wrist-rgbd-s05](browse/trials/stock-rackfit-dj-1791828829-head-wrist-rgbd-s05-4b02797c00e0fa21.md) | 5090 | 2 | 2 |
-| 2026-11-30 22:24:15 | [stock-wristchain-cx-790704761-head-wrist-rgbd-s01](browse/trials/stock-wristchain-cx-790704761-head-wrist-rgbd-s01-1593e91acbfd608b.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:22:04 | [stock-lowentry-dm-pilot-2427139255-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-2427139255-head-wrist-rgbd-s07-1c8ade8c9543d006.md) | 5090 | 1 | 1 |
+| 2026-11-30 23:19:52 | [stock-lowentry-dm-pilot-415233436-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-415233436-head-wrist-rgbd-s10-e83e5615b29d9511.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:18:28 | [stock-lowentry-dm-pilot-946813927-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-946813927-head-wrist-rgbd-s07-983fa19cb753e727.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:16:13 | [stock-lowentry-dm-pilot-2761896997-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-2761896997-head-wrist-rgbd-s10-0c05f631eefa5c3b.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:14:50 | [stock-lowentry-dm-pilot-1237750054-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-1237750054-head-wrist-rgbd-s10-e64864c0f334ebdf.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:12:37 | [stock-rackguide-dn-pilot-2051762966-head-rack-rgbd-s04](browse/trials/stock-rackguide-dn-pilot-2051762966-head-rack-rgbd-s04-9c3365800f9970e5.md) | 5090 | 1 | 1 |
+| 2026-11-30 23:10:23 | [stock-lowentry-dm-pilot-4202942851-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-4202942851-head-wrist-rgbd-s07-5ee8d24e6211997f.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:07:11 | [stock-lowentry-dm-pilot-4146938532-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-4146938532-head-wrist-rgbd-s07-227919375a0c3051.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:04:53 | [stock-lowentry-dm-pilot-354892672-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-354892672-head-wrist-rgbd-s10-428a65ac0ecf857f.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:03:28 | [stock-lowentry-dm-pilot-958904324-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-958904324-head-wrist-rgbd-s10-2ac43669ccaf5ae9.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:01:40 | [stock-lowentry-dm-pilot-2377968755-head-wrist-rgbd-s07](browse/trials/stock-lowentry-dm-pilot-2377968755-head-wrist-rgbd-s07-c4bd4fe65eb39a55.md) | 5090 | 2 | 2 |
+| 2026-11-30 23:00:17 | [stock-lowentry-dm-pilot-2857624744-head-wrist-rgbd-s10](browse/trials/stock-lowentry-dm-pilot-2857624744-head-wrist-rgbd-s10-c9887ea25f3fb19f.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 2,089 | 9,330 |
+| [2026-11](browse/months/2026-11.md) | 2,103 | 9,357 |
