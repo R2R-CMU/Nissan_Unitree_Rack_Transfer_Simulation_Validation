@@ -1,0 +1,20 @@
+{
+  "orders": [
+    {
+      "source": 0,
+      "target": 0,
+      "family": "back_door_finisher",
+      "serial": "part_01"
+    }
+  ],
+  "profile": "head-rgb",
+  "gait": "sonic-aisle",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true
+  }
+}
