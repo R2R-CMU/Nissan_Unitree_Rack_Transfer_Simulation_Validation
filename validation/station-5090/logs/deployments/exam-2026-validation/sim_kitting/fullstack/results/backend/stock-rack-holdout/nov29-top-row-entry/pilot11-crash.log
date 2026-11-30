@@ -1,0 +1,95 @@
+Verified camera profiles: head-rgb, head-rgbd, head-wrist-rgbd
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (31 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.19.0
+Module mujoco_warp._src.smooth 368b5b3 load on device 'cuda:0' took 3.56 ms  (cached)
+Module _small_cholesky_factorize_block__locals__kernel_76d25309 797032f load on device 'cuda:0' took 2.46 ms  (cached)
+Module _tile_cholesky_factorize_block__locals__kernel_67e45cc0 4c12f86 load on device 'cuda:0' took 24.19 ms  (cached)
+Module _nxn_broadphase__locals__kernel_4d36c97d 4d36c97 load on device 'cuda:0' took 2.60 ms  (cached)
+Module _nxn_broadphase__locals__kernel_4d36c97d 07a5a77 load on device 'cuda:0' took 2.11 ms  (cached)
+Warp CUDA error 2: out of memory (in function cuda_load_module_image, /builds/omniverse/warp/warp/native/warp.cu:5604)
+Warp CUDA error: Loading module failed
+Module ccd_kernel_builder__locals__ccd_kernel_42549147 4254914 load on device 'cuda:0' took 3.36 ms  (error)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/onboard_trials.py", line 239, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/onboard_trials.py", line 235, in main
+    row=run(args.run_dir,args.profile,args.seed,args.source,args.cohort)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/onboard_trials.py", line 107, in run
+    engine=factory_engine(job)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/factory_cycle.py", line 31, in factory_engine
+    engine = make_cycle(job, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/warp_cycle.py", line 162, in __init__
+    mjw.step1(m, d)
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/diff.py", line 200, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/warp_util.py", line 123, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/forward.py", line 3569, in step1
+    fwd_position(m, d, factorize=not smooth.skip_qacc_smooth(m, d))
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/warp_util.py", line 123, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/forward.py", line 2684, in fwd_position
+    collision_driver.collision(m, d)
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/warp_util.py", line 123, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/collision_driver.py", line 1209, in collision
+    _narrowphase(m, d, ctx)
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/collision_driver.py", line 1147, in _narrowphase
+    convex_narrowphase(m, d, ctx, convex_pairs)
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/warp_util.py", line 123, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/collision_convex.py", line 1456, in convex_narrowphase
+    ccd_grid = _ccd_grid_size(ccd_k, d.naconmax, d.ncollision.device)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/mujoco_warp/_src/collision_convex.py", line 1248, in _ccd_grid_size
+    block_size, min_grid_size = wp.get_suggested_block_size(kernel, device)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/warp/_src/context.py", line 12624, in get_suggested_block_size
+    module_exec = kernel.module.load(device)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/venv/lib/python3.12/site-packages/warp/_src/context.py", line 5290, in load
+    raise Exception(f"Failed to load CUDA module '{self.name}' ({module_load_diagnostics})")
+Exception: Failed to load CUDA module 'ccd_kernel_builder__locals__ccd_kernel_42549147' (device='cuda:0', block_dim=64, module_hash=4254914)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/onboard_replay.py", line 119, in <module>
+    result=replay(args.run_dir)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-standblock-ci/sim_kitting/fullstack/onboard_replay.py", line 58, in replay
+    recipe=json.loads((folder/'work-order.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-standblock-ci-pilot-3876712917-head-rgb-s08/work-order.json'
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-top-row-entry/pilot.py", line 16, in <module>
+    s=json.loads((target/'onboard-score.json').read_text()); o=s['by_order'][0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-standblock-ci-pilot-3876712917-head-rgb-s08/onboard-score.json'
