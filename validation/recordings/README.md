@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**807 trials · 7,206 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**829 trials · 7,235 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-29 08:03:10 | [d7fea6fb30ae43c7966733b360ed0799](browse/trials/d7fea6fb30ae43c7966733b360ed0799-7ac3613812752af1.md) | 5090 | 7 | 7 |
-| 2026-11-29 05:11:50 | [stock-hatch-floor10-br-3441150543-head-rgb-s12](browse/trials/stock-hatch-floor10-br-3441150543-head-rgb-s12-5f19457f3cfb55eb.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:11:39 | [stock-hatch-floor-ref-br-3441150543-head-rgb-s12](browse/trials/stock-hatch-floor-ref-br-3441150543-head-rgb-s12-ac53a38f1d833b77.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:10:44 | [stock-hatch-floor10-br-1455550702-head-rgb-s12](browse/trials/stock-hatch-floor10-br-1455550702-head-rgb-s12-77c3cd53c908a421.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:09:45 | [stock-hatch-floor-ref-br-1455550702-head-rgb-s12](browse/trials/stock-hatch-floor-ref-br-1455550702-head-rgb-s12-2f08dd4b53f9ae04.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:07:48 | [stock-face-nine-br-4196986951-head-rgb-shipment](browse/trials/stock-face-nine-br-4196986951-head-rgb-shipment-bd0306bac335b63a.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:05:34 | [stock-face-nine-br-3420235617-head-rgb-shipment](browse/trials/stock-face-nine-br-3420235617-head-rgb-shipment-759b4ec4810bf038.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:01:03 | [stock-face-nine-br-1337048517-head-rgb-s08](browse/trials/stock-face-nine-br-1337048517-head-rgb-s08-bdda86c7d54304a7.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:00:42 | [stock-surface-cues-bn-3964273196-head-rgb-s14](browse/trials/stock-surface-cues-bn-3964273196-head-rgb-s14-d52d96296a03fdaf.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:00:39 | [stock-surface-cues-bn-2692072022-head-rgb-s11](browse/trials/stock-surface-cues-bn-2692072022-head-rgb-s11-5eeed1ef1b6da1f0.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:00:24 | [stock-route-sparse-bk-3964273196-head-rgb-s14](browse/trials/stock-route-sparse-bk-3964273196-head-rgb-s14-7ecb4edd336befa9.md) | 5090 | 8 | 8 |
-| 2026-11-29 05:00:08 | [stock-route-sparse-bk-2692072022-head-rgb-s11](browse/trials/stock-route-sparse-bk-2692072022-head-rgb-s11-ca6bf1239f894704.md) | 5090 | 8 | 8 |
+| 2026-11-30 02:35:30 | [stock-wbreach-bt-591278594-head-rgb-s05](browse/trials/stock-wbreach-bt-591278594-head-rgb-s05-af14208a2c8f5751.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:34:12 | [stock-wbreach-bt-1867881400-head-rgb-s04](browse/trials/stock-wbreach-bt-1867881400-head-rgb-s04-d55f241ce2ac9e5c.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:33:11 | [stock-wbreach-bt-2763481563-head-rgb-s03](browse/trials/stock-wbreach-bt-2763481563-head-rgb-s03-c1f27480fe80468b.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:31:41 | [stock-wbreach-bt-2673194143-head-rgb-s02](browse/trials/stock-wbreach-bt-2673194143-head-rgb-s02-a902de5cf314bc91.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:30:32 | [stock-wbreach-bt-245356490-head-rgb-s01](browse/trials/stock-wbreach-bt-245356490-head-rgb-s01-326bbef237898efa.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:24:08 | [stock-noparttag-bb-107223229-head-rgb-s08](browse/trials/stock-noparttag-bb-107223229-head-rgb-s08-a641dea87730ccf9.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:23:15 | [stock-armrate-bs-107223229-head-rgb-s08](browse/trials/stock-armrate-bs-107223229-head-rgb-s08-b6ef5f4d90ad3809.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:21:55 | [stock-armrate-bs-1738910657-head-rgb-s07](browse/trials/stock-armrate-bs-1738910657-head-rgb-s07-097d2eff44cc7ba6.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:20:52 | [stock-noparttag-bb-1738910657-head-rgb-s07](browse/trials/stock-noparttag-bb-1738910657-head-rgb-s07-b8d79bc1dc6fab90.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:19:17 | [stock-noparttag-bb-2233174104-head-rgb-s06](browse/trials/stock-noparttag-bb-2233174104-head-rgb-s06-c46c780a97eedfbb.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:17:34 | [stock-armrate-bs-2233174104-head-rgb-s06](browse/trials/stock-armrate-bs-2233174104-head-rgb-s06-a5d5255710884943.md) | 5090 | 1 | 1 |
+| 2026-11-30 02:15:39 | [stock-armrate-bs-591278594-head-rgb-s05](browse/trials/stock-armrate-bs-591278594-head-rgb-s05-189ed68a1440d5a2.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 807 | 7,206 |
+| [2026-11](browse/months/2026-11.md) | 829 | 7,235 |
