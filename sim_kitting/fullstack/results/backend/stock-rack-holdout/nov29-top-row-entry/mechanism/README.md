@@ -118,3 +118,51 @@ The pelvis is about 0.19 m above that seat and the walker has no crouch.
 
 **Top-row back door.** `entryheight.py`: during the insert stroke the part is 17–63 mm above its seat (front saddle
 33 mm) with shoulder roll at −129° or elbow at 83°; the arm is at its upper reach limit there.
+
+## 2026-11-30 13:35 EST — top-row saddle ramps (`stock-saddleramp-db`): dropped
+
+Fixture trial: a 45 mm lead-in plate from the pocket floor to the top of each top-row saddle (option
+`top_saddle_ramp`, built on `hatchbias-da`). 6 top-row back-door pilots (D01, D04, D05 twice): 1 seated, 1 drop.
+The part does ride the ramps, but then stops 130–140 mm short of depth against the pocket's V guide plate
+(`dunnage1`) or a divider: during the stroke the hand wanders 40–90 mm sideways (true hand lateral offset from the
+seat between −24 and +91 mm) and the part's web misses the 50 mm guide mouth. The front lip was one symptom; the
+cause is that the arm cannot hold a lateral position at that height. The ramp is not adopted.
+
+## 2026-11-30 14:05 EST — destination row pitch 194 mm (`stock-evenrack-dc`): dropped
+
+Destination rows at the source rack's 194 mm pitch (1.067 / 0.873 / 0.679 m), built on `hatchbias-da`. 12 pilots over
+all rows and families: 0 seated, 8 drops. On every row the hand, which travels about 100 mm above the seat during
+insertion, meets the shelf of the pocket above and the insert phase never completes (it has no recovery and runs to
+the 120 s timeout). The pitch is too small for this insertion path; not a reach result.
+
+## 2026-11-30 15:45 EST — corrections to the 13:15 entry, and pilots on the 250 mm destination rack
+
+**Correction 1 — side aim reduces the hatch swivel; it does not remove it.** Over all 44 hatch pilots run with
+`hatch_side_aim` (`da`, `dc`–`dh`), 7 swivelled more than 18° (16 %), against 15 of 50 (30 %) in the holdout arms
+without it. The first 12 (`da`) happened to show none. Six of the seven are from the bottom source row (S12, S15:
+6 of 16); the other rows show 1 of 28. The part's lateral offset in the hand at closing still ranges from −4 to
++13 mm, so the aim is not being achieved precisely, and on the bottom source row the hand also arrives 10–12 mm
+short in depth. All `orientation_not_reached` stops in these pilots (5) are among the 7 swivels.
+
+**Correction 2 — the "false confirmation" was not a wrong measurement.** In `da` pilot S12→D12 the hatch was resting
+on the open fingers 89 mm above its seat during withdrawal, then fell into the seat while the check was running and
+came to rest 30 mm and 12° from the scored pose. The controller's rule (≤45 mm, ≤20°, three stable sightings) was
+met by a correct measurement. The scorer rejected the placement because the part descended more than 30 mm after
+release (its drop rule). Over 76 recent pilots: controller-confirmed and scorer-seated 18; confirmed but not seated
+1 (this one); seated but unconfirmed 8; neither 49.
+
+**Correction 3 — "outside the arm's envelope" was too strong for the bottom-row hatch.** D12 seated 4 of 24 on the
+308 mm rack, and the IK search used one reference hand orientation. The supported statement: bottom-row hatch
+placement seated 4 of 48 on the 308 mm rack and 0 of 10 pilots on the 250 mm rack.
+
+**250 mm destination row pitch (`stock-midrack-dd` and successors; rows at 1.123 / 0.873 / 0.623 m).** 12 pilots on
+`dd` over all rows: 6 seated and confirmed (B-pillar 3/3, back door 3/5 with top row 2/3, hatch 0/4).
+**Hatch release (`stillopen-de`, `levelout-df`).** While the fingers open, the hand's 25 mm retreat drags the hatch
+40–55 mm toward the mouth; on the way out the rising path lifts the part on the open index and middle fingers, which
+lie under the flange. `de` holds the hand still during opening; `df` also backs out level for 120 mm before rising.
+Top- and middle-row hatch pilots: `de` 5 of 6 seated (1 confirmed), `df` 4 of 6 seated (3 confirmed). Seated hatches
+rest 5–37 mm from the scored pose against the 45–50 mm limit. Bottom row 0 of 6.
+**Top-row hatch check (`hatchview-dg` dropped, `hatchwrist-dh` kept).** The head camera's dedicated top-row hatch
+inspection confirmed 0 of 8 seated parts; swinging the hand aside (`dg`) did not change that (0 of 2). `dh` uses
+the rack-registered wrist-camera check that the other two families use on that row: 2 of 2 seated parts confirmed,
+1 drop not confirmed.

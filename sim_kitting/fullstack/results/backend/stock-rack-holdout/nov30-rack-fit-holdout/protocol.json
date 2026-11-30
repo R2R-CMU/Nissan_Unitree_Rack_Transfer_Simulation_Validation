@@ -1,0 +1,422 @@
+{
+  "question": "On fresh seeds over all 15 cells, how do (a) a 250 mm destination row pitch and (b) the hatch grasp/release changes affect seated and unaided placements, drops and help requests?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "rack": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-wristchain-cx",
+    "rack": "stock-cxmidrack-di",
+    "candidate": "stock-rackfit-dj"
+  },
+  "arm_definitions": {
+    "control": "Current best controller on the original proxy destination rack (308 mm row pitch; rows at 1.181/0.873/0.565 m). Headline baseline.",
+    "rack": "The same controller, byte-identical except compact_cell.py and compact_visuals.py: destination row pitch 250 mm (rows at 1.123/0.873/0.623 m), in-pocket top-row signs at 1.26 m instead of 1.32 m, top-rail signs at 1.64 m instead of 1.67 m.",
+    "candidate": "The 250 mm rack plus controller changes: hatch grasp aimed 10 mm laterally (hatch_side_aim); hand held still while the flange grasp opens and backed out level 120 mm before rising (still_flange_release); top-row hatch release checked by the rack-registered wrist camera with placement gaze instead of the dedicated head-camera inspection."
+  },
+  "contrasts": {
+    "rack_effect": "rack minus control",
+    "controller_effect": "candidate minus rack",
+    "system_effect": "candidate minus control"
+  },
+  "primary_cells": [
+    "hatch, all rows (20 per arm)",
+    "top-row back door: S01->D01, S04->D05, S13->D04 (12 per arm)"
+  ],
+  "regression_guard": [
+    "B-pillar (20 per arm)",
+    "middle- and bottom-row back door (8 per arm)"
+  ],
+  "primary_outcomes": [
+    "physically seated (scorer)",
+    "unaided (seated and no help request)",
+    "drops",
+    "help requests"
+  ],
+  "secondary_outcomes": [
+    "controller-confirmed versus scorer-seated table per arm (false confirmations reported)",
+    "hatch part-in-hand yaw at lift (scorer-side)",
+    "position and angular error of seated parts",
+    "unaided cycle time"
+  ],
+  "disclosed_changes_to_checks": "In the candidate the top-row hatch release is confirmed by the generic rule used for the other families on that row (within 45 mm and 20 deg of the pocket pose, more than 130 mm from the hand, three stable sightings, rack-registered wrist or head depth frame). The dedicated head-camera inspection it replaces additionally required the printed serial, a 0.22 m base-drift abort and a 2.2 s limit; it confirmed 0 of 8 seated top-row hatches in pilots. The scorer is unchanged in every arm.",
+  "known_limits": [
+    "Pilots on the 250 mm rack: bottom-row hatch (D12, D15) seated 0 of about 10; expect little change there.",
+    "hatch_side_aim reduced the in-hand swivel from 15/50 to 7/44 in pilots, not to zero; 6 of the 7 from the bottom source row.",
+    "The 250 mm pitch was chosen on pilots after a 194 mm pitch failed (hand met the shelf above); it is a proxy-fixture assumption, not a Nissan dimension.",
+    "The candidate relies on one wrist RGB-D camera in addition to the head camera; rack-mounted cameras are not in this study.",
+    "Sensors idealized (no noise, no latency); proxy parts 85-99 g; 49 signs; receiving inserts in all pockets; recessed hatch receivers.",
+    "One continuous-order claim is not tested here."
+  ],
+  "design_seeds_excluded": "All pilot seeds listed in nov29-top-row-entry/pilots.jsonl are design data.",
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label",
+  "sample_size": "60 per arm (4 blocks x 15 sources), same seeds in every arm",
+  "analysis": "Every launched trial reported; crashes relaunched once and logged; counts with 95% Wilson intervals; no exclusions.",
+  "gpu": "leases 0-3, station orders have priority",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 3687844603,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 936028800,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 3976044575,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 1785299406,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 4218957221,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 3514617356,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 3886481409,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 2305168210,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 1708058409,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 3056905696,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 23766936,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 3865991356,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 2584342095,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 1068325722,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 1324005873,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 3838819842,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 316970752,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 3199441582,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 4114425695,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 665978097,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 4097889567,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 3783797519,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 2771945638,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 677640665,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 3810449723,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 1155117641,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 1703793908,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 3145663521,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 630396124,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 2676239997,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-2/S15"
+    },
+    {
+      "block": 3,
+      "source": 1,
+      "seed": 633056186,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S01"
+    },
+    {
+      "block": 3,
+      "source": 2,
+      "seed": 4063515309,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S02"
+    },
+    {
+      "block": 3,
+      "source": 3,
+      "seed": 1881118254,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S03"
+    },
+    {
+      "block": 3,
+      "source": 4,
+      "seed": 1946156345,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S04"
+    },
+    {
+      "block": 3,
+      "source": 5,
+      "seed": 2707043860,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S05"
+    },
+    {
+      "block": 3,
+      "source": 6,
+      "seed": 2586834617,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S06"
+    },
+    {
+      "block": 3,
+      "source": 7,
+      "seed": 532485135,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S07"
+    },
+    {
+      "block": 3,
+      "source": 8,
+      "seed": 3640595715,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S08"
+    },
+    {
+      "block": 3,
+      "source": 9,
+      "seed": 62623644,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S09"
+    },
+    {
+      "block": 3,
+      "source": 10,
+      "seed": 3442756058,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S10"
+    },
+    {
+      "block": 3,
+      "source": 11,
+      "seed": 1231814722,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S11"
+    },
+    {
+      "block": 3,
+      "source": 12,
+      "seed": 2689710860,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S12"
+    },
+    {
+      "block": 3,
+      "source": 13,
+      "seed": 309395622,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S13"
+    },
+    {
+      "block": 3,
+      "source": 14,
+      "seed": 1212179144,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S14"
+    },
+    {
+      "block": 3,
+      "source": 15,
+      "seed": 2226892492,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-3/S15"
+    },
+    {
+      "block": 4,
+      "source": 1,
+      "seed": 790704761,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S01"
+    },
+    {
+      "block": 4,
+      "source": 2,
+      "seed": 1778113266,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S02"
+    },
+    {
+      "block": 4,
+      "source": 3,
+      "seed": 1063231285,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S03"
+    },
+    {
+      "block": 4,
+      "source": 4,
+      "seed": 3125347468,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S04"
+    },
+    {
+      "block": 4,
+      "source": 5,
+      "seed": 1791828829,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S05"
+    },
+    {
+      "block": 4,
+      "source": 6,
+      "seed": 227217578,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S06"
+    },
+    {
+      "block": 4,
+      "source": 7,
+      "seed": 299186546,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S07"
+    },
+    {
+      "block": 4,
+      "source": 8,
+      "seed": 1405930827,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S08"
+    },
+    {
+      "block": 4,
+      "source": 9,
+      "seed": 1222075558,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S09"
+    },
+    {
+      "block": 4,
+      "source": 10,
+      "seed": 3218592407,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S10"
+    },
+    {
+      "block": 4,
+      "source": 11,
+      "seed": 2825545452,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S11"
+    },
+    {
+      "block": 4,
+      "source": 12,
+      "seed": 2204523160,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S12"
+    },
+    {
+      "block": 4,
+      "source": 13,
+      "seed": 1040644314,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S13"
+    },
+    {
+      "block": 4,
+      "source": 14,
+      "seed": 1496704419,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S14"
+    },
+    {
+      "block": 4,
+      "source": 15,
+      "seed": 121225929,
+      "label": "reel-to-real/claude-lead/rack-fit-holdout/2026-11-30/block-4/S15"
+    }
+  ]
+}
