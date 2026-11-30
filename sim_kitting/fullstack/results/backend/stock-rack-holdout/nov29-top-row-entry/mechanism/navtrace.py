@@ -1,0 +1,32 @@
+"""Replay a whole-body cohort run on CPU and print base pose (controller estimate, rack frame) and place target through placement phases."""
+import sys,json
+from pathlib import Path
+import numpy as np, mujoco
+from sim_kitting.fullstack import onboard_replay as R
+from sim_kitting.fullstack.onboard_state import MotorSample
+from sim_kitting.fullstack.onboard_recovery import InspectionPolicy
+from sim_kitting.fullstack.onboard_trials import HERE
+from sim_kitting.fullstack.nissan_parts import register_nissan_parts
+from sim_kitting.fullstack.onboard_whole_body import enable_whole_body_reach
+folder=Path(sys.argv[1]); register_nissan_parts(); recipe=json.loads((folder/'work-order.json').read_text())
+model=mujoco.MjModel.from_xml_path(str(folder/'robot-calibration.xml'))
+p=InspectionPolicy(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'])
+reach=enable_whole_body_reach(p)
+from sim_kitting.fullstack.onboard_top_empty import enable_top_inspection
+enable_top_inspection(p)
+from sim_kitting.fullstack.onboard_hatch_source import enable_source_pinch
+from sim_kitting.fullstack.onboard_hatch_withdrawal import enable_hatch_withdrawal
+enable_hatch_withdrawal(p,enable_source_pinch(p))
+if recipe['options'].get('held_load_gaze'):
+    from sim_kitting.fullstack.onboard_gaze import enable_held_load_gaze; enable_held_load_gaze(p)
+reach.watch_output()
+image_dir=folder/'sensors'; exposures={(r['camera'],r['t']):r for r in json.loads((image_dir/'exposures.json').read_text())}
+bus=dict(np.load(folder/'robot-bus.npz')); np.set_printoptions(precision=3,suppress=True,linewidth=200)
+last=None
+for i,t in enumerate(bus['time']):
+    frames={k:R.camera_frame(image_dir,exposures[k,bus[k][i]]) for k in ('head','wrist') if bus[k][i]>=0}
+    p.update(MotorSample(t,*(bus[k][i] for k in ('position','velocity','gyro','acceleration'))),frames)
+    if p.phase in ('carry','orient_payload','preinsert','insert','lower','open') and (last is None or t-last>=float(sys.argv[2]) or p.phase!=lastp):
+        last=t; lastp=p.phase
+        tool=p._in_map(p.data.site_xpos[p.tool_id]); th=p.target_hand
+        print(f'{t:6.2f} {p.phase:14s} base(rack x,y,z) {p.pose_estimate} map_yaw {np.rad2deg(p.map_yaw):6.1f} cmd {p.cmd} at_goal {int(p.nav.at_goal)} dest {p.dest} place {getattr(p,"place",None)} target_hand {th} tool {tool} waist {p.targetq[reach.waist_a]}')
