@@ -1,7 +1,5 @@
 {
-  "phase": "carry",
-  "sim_seconds": 28.999,
-  "source": 1,
-  "destination": 1,
-  "status": "running"
+  "phase": "sensor_execution_timeout",
+  "sim_seconds": 120.001,
+  "status": "operator_required"
 }
