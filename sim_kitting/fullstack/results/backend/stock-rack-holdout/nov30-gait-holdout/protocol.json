@@ -1,0 +1,393 @@
+{
+  "question": "Does carrying with the Unitree walker alone, without blending the SONIC tracker into the mid-carry, reduce localization-lost stops and carry losses, and what does it do to seated placements, drops and cycle time?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-rgbd",
+  "arms": {
+    "control": "stock-combined2-cq",
+    "candidate": "stock-unitreegait-ct"
+  },
+  "single_factor": "onboard_trials.run default gait 'sonic-aisle' -> 'unitree' (existing option of the stack). Every other file byte-identical.",
+  "design_evidence": "nov30-combined-holdout: 11 head_localization_lost stops, 8 of them S11/S12/S15 during the carry, in both arms. CPU replay of one (S12->D12, candidate) against the plant trajectory: the base estimate stays within 10 cm of truth while signs are visible; the true base speed reaches 0.58 m/s mid-carry (twist commands are capped at 0.30), the robot overshoots and then moves about 1 m past the end of the destination rack against a saturated lateral command until no sign is in view.",
+  "primary_outcomes": [
+    "head_localization_lost stops per attempted part",
+    "parts lost in carry or wrist turn (scorer-side)"
+  ],
+  "secondary_outcomes": [
+    "physically seated",
+    "unaided",
+    "drops",
+    "carry duration",
+    "simulated cycle time of unaided placements"
+  ],
+  "sample_size": "60 per arm (four fresh seeds per source cell)",
+  "known_limits": [
+    "Sensors idealized; proxy parts and fixtures; 49 signs.",
+    "The candidate removes the SONIC tracker from the executed control path entirely; its results must not be described as SONIC locomotion."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "analysis": "all 60 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson intervals; no exclusion; nonzero return codes checked for lock collisions, otherwise the partial folder is kept aside and the case relaunched",
+  "gpu": "four lanes (leases 0-3)",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 3855921828,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 1697769097,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 4251321800,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 1089426279,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 3061584090,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 2973212268,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 3559420143,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 376532527,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 2947023085,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 1509353270,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 1135430295,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 2569699246,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 4221038173,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 3152995103,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 1073062357,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 949840557,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 1063947294,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 4198260386,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 3242071902,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 2416799632,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 1620614592,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 2895775611,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 4056371646,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 812890500,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 1396433121,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 3723780527,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 948525806,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 744333922,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 2071730116,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 3357397462,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-2/S15"
+    },
+    {
+      "block": 3,
+      "source": 1,
+      "seed": 1789138359,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S01"
+    },
+    {
+      "block": 3,
+      "source": 2,
+      "seed": 2220070692,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S02"
+    },
+    {
+      "block": 3,
+      "source": 3,
+      "seed": 1422232500,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S03"
+    },
+    {
+      "block": 3,
+      "source": 4,
+      "seed": 2627237805,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S04"
+    },
+    {
+      "block": 3,
+      "source": 5,
+      "seed": 1098488209,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S05"
+    },
+    {
+      "block": 3,
+      "source": 6,
+      "seed": 1760733913,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S06"
+    },
+    {
+      "block": 3,
+      "source": 7,
+      "seed": 3613435834,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S07"
+    },
+    {
+      "block": 3,
+      "source": 8,
+      "seed": 1565642012,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S08"
+    },
+    {
+      "block": 3,
+      "source": 9,
+      "seed": 293311204,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S09"
+    },
+    {
+      "block": 3,
+      "source": 10,
+      "seed": 3029642976,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S10"
+    },
+    {
+      "block": 3,
+      "source": 11,
+      "seed": 2068309523,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S11"
+    },
+    {
+      "block": 3,
+      "source": 12,
+      "seed": 327541619,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S12"
+    },
+    {
+      "block": 3,
+      "source": 13,
+      "seed": 2358386396,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S13"
+    },
+    {
+      "block": 3,
+      "source": 14,
+      "seed": 1433026117,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S14"
+    },
+    {
+      "block": 3,
+      "source": 15,
+      "seed": 3662944497,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-3/S15"
+    },
+    {
+      "block": 4,
+      "source": 1,
+      "seed": 2558528600,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S01"
+    },
+    {
+      "block": 4,
+      "source": 2,
+      "seed": 946318472,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S02"
+    },
+    {
+      "block": 4,
+      "source": 3,
+      "seed": 1153805214,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S03"
+    },
+    {
+      "block": 4,
+      "source": 4,
+      "seed": 4203520885,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S04"
+    },
+    {
+      "block": 4,
+      "source": 5,
+      "seed": 3203349932,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S05"
+    },
+    {
+      "block": 4,
+      "source": 6,
+      "seed": 1157350417,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S06"
+    },
+    {
+      "block": 4,
+      "source": 7,
+      "seed": 506042988,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S07"
+    },
+    {
+      "block": 4,
+      "source": 8,
+      "seed": 1343900804,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S08"
+    },
+    {
+      "block": 4,
+      "source": 9,
+      "seed": 2231499847,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S09"
+    },
+    {
+      "block": 4,
+      "source": 10,
+      "seed": 1454396961,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S10"
+    },
+    {
+      "block": 4,
+      "source": 11,
+      "seed": 692549636,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S11"
+    },
+    {
+      "block": 4,
+      "source": 12,
+      "seed": 255930537,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S12"
+    },
+    {
+      "block": 4,
+      "source": 13,
+      "seed": 1463501799,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S13"
+    },
+    {
+      "block": 4,
+      "source": 14,
+      "seed": 293977486,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S14"
+    },
+    {
+      "block": 4,
+      "source": 15,
+      "seed": 1845513538,
+      "label": "reel-to-real/claude-lead/gait-holdout/2026-11-30/block-4/S15"
+    }
+  ]
+}

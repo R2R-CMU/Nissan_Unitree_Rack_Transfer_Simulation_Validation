@@ -267,3 +267,30 @@ see the pocket), back-door handling (2 of 20), and stops while the part is still
   established. Seated by destination row in the candidate arm: top 7/20, middle 9/20, bottom 4/20.
 - **Back door** (2 of 20 in the candidate arm) fails at every stage: 6 at the source, 4 during insertion, 4 released
   but not seated, 4 stops while held.
+
+## Update 2026-11-30 08:30 EST — gait holdout (final) and replication of the current best cohort
+
+**`nov30-gait-holdout`** — 60 fresh-seed transfers per arm, all cells, `head-rgbd`. Control `stock-combined2-cq`
+(Unitree walker with the SONIC tracker blended into the mid-carry); candidate `stock-unitreegait-ct` (Unitree walker
+only; the SONIC tracker is not in the executed control path).
+
+| n = 60 per arm | SONIC-blended carry | Unitree walker only |
+|---|---|---|
+| Seated | 19 (95 % CI 0.20–0.45) | 24 (0.28–0.54) |
+| Unaided | 13 | 15 (0.15–0.38) |
+| Drops | 14 | 14 |
+| `head_localization_lost` stops (preregistered) | 4 | 3 |
+| Lost in carry or wrist turn (preregistered) | 4 | 0 |
+| Tilt-limit stops | 1 | 0 |
+| Carry duration, simulated s (median / 90th pct / max) | 10.6 / 18.3 / 79.2 | 9.4 / 13.4 / 17.5 |
+| Unaided cycle, simulated s (median, range, n) | — | 34.9 (33.4–45.7, n=15) |
+| Unaided parts per simulated hour incl. failures | — | 22.9 |
+| Seated / unaided by family (of 20): B-pillar, hatch, back door | 8/7, 9/6, 2/0 | 13/12, 8/1, 3/2 |
+
+Localization-lost stops did not change. Carry losses went from 4 to 0 and the long, wandering carries disappeared
+(maximum 79 s → 17.5 s); seated and unaided are slightly higher and drops are equal. None of these differences is
+statistically firm. Removing the SONIC blend does not cost cycle time in this cell.
+
+**Replication.** `stock-combined2-cq` has now been run on two independent fresh seed sets: 20/60 seated, 13 unaided,
+11 drops (`nov30-combined-holdout`) and 19/60, 13, 14 (`nov30-gait-holdout`). Pooled: 39/120 seated (32.5 %),
+26/120 unaided (21.7 %), 25/120 drops (20.8 %). The original system: 4/60 seated, 4/60 unaided, 26/60 drops.
