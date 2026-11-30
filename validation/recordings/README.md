@@ -2,27 +2,27 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,025 trials · 9,203 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,078 trials · 9,309 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-11-30 21:54:47 | [stock-rackfit-dj-1063231285-head-wrist-rgbd-s03](browse/trials/stock-rackfit-dj-1063231285-head-wrist-rgbd-s03-d552a1d8f66cef5e.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:54:16 | [stock-rackfit-dj-62623644-head-wrist-rgbd-s09](browse/trials/stock-rackfit-dj-62623644-head-wrist-rgbd-s09-2188168dc91565cd.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:54:10 | [stock-rackfit-dj-1231814722-head-wrist-rgbd-s11](browse/trials/stock-rackfit-dj-1231814722-head-wrist-rgbd-s11-8b3afa68dc4392ee.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:53:32 | [stock-rackcam3-dl-pilot-3965671351-head-rack-rgbd-s14](browse/trials/stock-rackcam3-dl-pilot-3965671351-head-rack-rgbd-s14-8bb771cb552a4590.md) | 5090 | 1 | 1 |
-| 2026-11-30 21:53:12 | [stock-wristchain-cx-1212179144-head-wrist-rgbd-s14](browse/trials/stock-wristchain-cx-1212179144-head-wrist-rgbd-s14-0e5c92a80d96e2b1.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:52:40 | [stock-wristchain-cx-1155117641-head-wrist-rgbd-s11](browse/trials/stock-wristchain-cx-1155117641-head-wrist-rgbd-s11-461731c46e047137.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:52:35 | [stock-cxmidrack-di-1231814722-head-wrist-rgbd-s11](browse/trials/stock-cxmidrack-di-1231814722-head-wrist-rgbd-s11-18f4a54a03dcee9f.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:52:03 | [stock-cxmidrack-di-62623644-head-wrist-rgbd-s09](browse/trials/stock-cxmidrack-di-62623644-head-wrist-rgbd-s09-f147410159371f86.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:51:32 | [stock-cxmidrack-di-1212179144-head-wrist-rgbd-s14](browse/trials/stock-cxmidrack-di-1212179144-head-wrist-rgbd-s14-74d06a03d32dbe78.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:50:34 | [stock-wristchain-cx-62623644-head-wrist-rgbd-s09](browse/trials/stock-wristchain-cx-62623644-head-wrist-rgbd-s09-16093814dc3d484b.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:50:29 | [stock-wristchain-cx-1231814722-head-wrist-rgbd-s11](browse/trials/stock-wristchain-cx-1231814722-head-wrist-rgbd-s11-fc404d23b1302567.md) | 5090 | 2 | 2 |
-| 2026-11-30 21:50:18 | [stock-rackcam3-dl-pilot-3388432114-head-rack-rgbd-s01](browse/trials/stock-rackcam3-dl-pilot-3388432114-head-rack-rgbd-s01-66c2ecba7526239b.md) | 5090 | 1 | 1 |
+| 2026-11-30 22:24:15 | [stock-wristchain-cx-790704761-head-wrist-rgbd-s01](browse/trials/stock-wristchain-cx-790704761-head-wrist-rgbd-s01-1593e91acbfd608b.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:22:50 | [stock-cxmidrack-di-790704761-head-wrist-rgbd-s01](browse/trials/stock-cxmidrack-di-790704761-head-wrist-rgbd-s01-a82031b8dea7d432.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:22:16 | [stock-rackfit-dj-1496704419-head-wrist-rgbd-s14](browse/trials/stock-rackfit-dj-1496704419-head-wrist-rgbd-s14-91ccc4bb7d674852.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:21:19 | [stock-rackfit-dj-790704761-head-wrist-rgbd-s01](browse/trials/stock-rackfit-dj-790704761-head-wrist-rgbd-s01-a4384e490a8814a4.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:21:12 | [stock-cxmidrack-di-1496704419-head-wrist-rgbd-s14](browse/trials/stock-cxmidrack-di-1496704419-head-wrist-rgbd-s14-f2510c77b714e7b7.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:19:49 | [stock-wristchain-cx-2689710860-head-wrist-rgbd-s12](browse/trials/stock-wristchain-cx-2689710860-head-wrist-rgbd-s12-60e532276b819398.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:19:44 | [stock-wristchain-cx-1496704419-head-wrist-rgbd-s14](browse/trials/stock-wristchain-cx-1496704419-head-wrist-rgbd-s14-f3c1aa0a3828ad7a.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:18:48 | [stock-rackfit-dj-2204523160-head-wrist-rgbd-s12](browse/trials/stock-rackfit-dj-2204523160-head-wrist-rgbd-s12-714970cc3a48bbd0.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:18:42 | [stock-cxmidrack-di-2689710860-head-wrist-rgbd-s12](browse/trials/stock-cxmidrack-di-2689710860-head-wrist-rgbd-s12-b9b0c060724b81ec.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:18:36 | [stock-rackfit-dj-3218592407-head-wrist-rgbd-s10](browse/trials/stock-rackfit-dj-3218592407-head-wrist-rgbd-s10-ea6bc8fcb9268d13.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:17:39 | [stock-wristchain-cx-121225929-head-wrist-rgbd-s15](browse/trials/stock-wristchain-cx-121225929-head-wrist-rgbd-s15-aa6169d60e8ac07e.md) | 5090 | 2 | 2 |
+| 2026-11-30 22:17:33 | [stock-cxmidrack-di-3218592407-head-wrist-rgbd-s10](browse/trials/stock-cxmidrack-di-3218592407-head-wrist-rgbd-s10-177a7e2f4b9284b1.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-11](browse/months/2026-11.md) | 2,025 | 9,203 |
+| [2026-11](browse/months/2026-11.md) | 2,078 | 9,309 |
