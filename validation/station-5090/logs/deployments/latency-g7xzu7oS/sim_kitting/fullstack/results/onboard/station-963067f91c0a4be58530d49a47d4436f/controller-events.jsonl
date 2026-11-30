@@ -1,0 +1,20 @@
+{"phase":"Initializing the GPU workcell","sim_seconds":0,"source_stream":"progress","seq":1,"kind":"phase","wall_time":1796054630.4785433}
+{"phase":"localize","sim_seconds":0.0,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":2,"kind":"phase","wall_time":1796054637.9790876}
+{"phase":"walk_to_source","sim_seconds":0.32,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":3,"kind":"phase","wall_time":1796054638.3229647}
+{"phase":"reach_pre","sim_seconds":3.16,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":4,"kind":"phase","wall_time":1796054641.399675}
+{"phase":"enter","sim_seconds":4.62,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":5,"kind":"phase","wall_time":1796054642.8319857}
+{"phase":"reach","sim_seconds":7.62,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":6,"kind":"phase","wall_time":1796054646.1129298}
+{"phase":"close","sim_seconds":9.28,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":7,"kind":"phase","wall_time":1796054647.8806221}
+{"phase":"lift","sim_seconds":10.54,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":8,"kind":"phase","wall_time":1796054649.5874465}
+{"phase":"extract","sim_seconds":11.56,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":9,"kind":"phase","wall_time":1796054650.9839232}
+{"phase":"inspect_load","sim_seconds":14.88,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":10,"kind":"phase","wall_time":1796054655.2665465}
+{"phase":"carry","sim_seconds":14.9,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":11,"kind":"phase","wall_time":1796054655.3788142}
+{"phase":"orient_payload","sim_seconds":24.699,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":12,"kind":"phase","wall_time":1796054668.2657812}
+{"phase":"preinsert","sim_seconds":27.659,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":13,"kind":"phase","wall_time":1796054672.0065808}
+{"phase":"insert","sim_seconds":29.319,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":14,"kind":"phase","wall_time":1796054673.9235985}
+{"phase":"lower","sim_seconds":32.979,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":15,"kind":"phase","wall_time":1796054678.2368128}
+{"phase":"open","sim_seconds":33.979,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":16,"kind":"phase","wall_time":1796054679.5838015}
+{"phase":"withdraw","sim_seconds":34.94,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":17,"kind":"phase","wall_time":1796054680.6865168}
+{"phase":"verify_placement","sim_seconds":38.041,"source":7,"destination":7,"status":"running","source_stream":"progress","seq":18,"kind":"phase","wall_time":1796054685.9433591}
+{"phase":"finished","sim_seconds":40.862,"source":7,"destination":7,"status":"complete","source_stream":"progress","seq":19,"kind":"phase","wall_time":1796054690.3999126}
+{"phase":"released_part_seen_in_requested_pocket","sim_seconds":40.862,"status":"complete","source_stream":"progress","seq":20,"kind":"phase","wall_time":1796054696.6266453}

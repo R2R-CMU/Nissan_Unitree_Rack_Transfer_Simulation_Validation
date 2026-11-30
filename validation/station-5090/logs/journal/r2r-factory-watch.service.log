@@ -673,3 +673,8 @@
 2026-11-30T07:20:16.170151-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1h 57min 59.041s CPU time, 49.7M memory peak, 0B memory swap peak.
 2026-11-30T07:20:16.197775-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
 2026-11-30T07:20:16.405099-05:00 python[3896999]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-11-30T11:03:42.305088-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-11-30T11:03:42.329557-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-30T11:03:42.329584-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1h 17min 2.931s CPU time.
+2026-11-30T11:03:42.347417-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-11-30T11:03:42.683349-05:00 python[4112168]: Robot Line Assistant: http://127.0.0.1:8770/#operator
