@@ -440,3 +440,5 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 50.91 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 8.34 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 4.09 ms  (cached)
+{"run_id": "stock-carryon3-dx-2299945885-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 4, "drops": 3, "stop": "source_observation_missing", "sim_seconds": 850.022}
+{"passed": true, "ticks": 42395, "checked_exposures": 11831, "max_command_delta": 0.0, "terminal_phase": "source_observation_missing", "seconds": 850.0215454101562, "robot_bus_sha256": "31f038e3caf2949db596dec85ff4e8e39fd872973cdb0d52c0388ec5bac17f75", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
