@@ -367,3 +367,5 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 35.16 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 0.64 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 0.59 ms  (cached)
+{"run_id": "stock-turnfirst-ec-walk-3313694460-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 2, "accepted": 2, "drops": 0, "stop": "released_part_seen_in_requested_pocket", "sim_seconds": 111.025}
+{"run": "stock-turnfirst-ec-walk-3313694460-head-wrist-rgbd-shipment", "sources": "5,6", "attempted": 2, "accepted": 2, "stop": "released_part_seen_in_requested_pocket", "sim_s": 111.025, "runaway": false, "max_tilt": 9.1, "final": [-0.95, 1.33, 0.77]}
