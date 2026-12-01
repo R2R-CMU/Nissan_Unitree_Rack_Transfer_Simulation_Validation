@@ -1,0 +1,36 @@
+{
+  "orders": [
+    {
+      "source": 4,
+      "target": 5,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_05"
+    },
+    {
+      "source": 5,
+      "target": 9,
+      "family": "upper_hatch_finisher",
+      "serial": "part_06"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "velocity_frame_fix": true,
+    "rack_relative_release": true
+  }
+}
