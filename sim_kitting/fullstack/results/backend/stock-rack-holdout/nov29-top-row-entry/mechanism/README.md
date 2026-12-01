@@ -312,3 +312,40 @@ Scorer-side comparison of the path into D07 (5 order runs that reached insertion
 So the failing signature is the same in both settings (part turned in the hand before insertion, base stalls short
 and slides); it occurred in 3 of 5 order runs against 1 of 4 single runs. Why it is more frequent inside an order is
 not established.
+
+## 2026-12-01 10:24 EST — walker identification: torso posture is what breaks the walker
+
+**Method (`walkid_pilot.py`, cohorts `stock-walkid-e*`; development only).** In the first walk of a single-part
+run the navigator's request is replaced by a script of steps (4–6 s each, 2–3 s of zero request between), the robot
+never docks, and the true pelvis motion is compared with the request. `legtrace.py` confirms the walker receives
+exactly one request per tick, the one the controller prints.
+
+**Upright torso (arm in the carry pose, held still or re-solved every tick; or arm out to the side).** Forward and
+backward 0.1–0.3 m/s, sideways 0.2 m/s, turning 0.3 rad/s, forward+sideways and forward+turning are followed within
+0.01–0.07 m/s, peak lean 4–7°, drift under a zero request 0.02 m/s (worst 0.10). Sideways+turning and all three
+together are unreliable and depend on what the robot was doing before (from standing a forward+left+turn request
+does not start at all; in other instances it is followed, or the sideways speed doubles).
+
+**Torso not upright (same script, 2 runs each):**
+
+| posture held | drift under zero request | forward 0.2 m/s asked | backward 0.3 m/s asked | peak lean | run ended |
+|---|---|---|---|---|---|
+| upright, carry pose | 0.02 m/s | 0.20 | −0.31 | 4–7° | completed 84 s script |
+| arm out to the side, torso upright | 0.02 m/s | 0.19 | −0.30 | 4–6° | completed |
+| torso turned 30° and pitched 15° back (as when watching a held part) | **0.27 m/s backwards** (worst 0.90) | **0.03** | **−0.55** | 7–9° | signs lost after 33 s |
+| arm extended low, torso 25° forward and 15° rolled (as when reaching into a low pocket) | **0.14 m/s forwards** (worst 0.63) | **0.01** | −0.18 | 11–14° | signs lost after 40 s |
+
+The walker is Unitree's legs-only recurrent controller; it has no knowledge of the waist. Leaning or turning the
+torso shifts the centre of mass and the walker steps after it. This accounts for the backward runaways while the
+torso is pitched back to watch the load or look up at a shelf, for the forward request that produces no forward
+travel, and for the base sliding during hand work with the torso leaning.
+
+**Navigator-side attempts made before this was known (all on the harness / development orders):** turn-before-
+travel with homing (`turnfirst-ec/ed`: 2 of 9 and 4 of 26 left the cell against 2 of 30 baseline); holding the arm
+joints still while walking (`stillarm-ee/ef`: 0 of 32 on the harness, but 3 of 4 full orders ended with the robot
+leaving the cell or falling); request envelope turn-or-travel (`envelope-ek`: a pure turn drifts backwards
+0.13–0.25 m/s mid-order; `envelope2-el` keeps the forward request while turning: 0 of 14 on the harness, 3 of 4
+full orders left the cell or fell, now around the destination rack). None adopted.
+
+**Next (`stock-torso-en`):** scale every waist target to zero while the robot is asked to move in a walking phase
+and restore it when the request is small; phases with the hand at a rack are unchanged.
