@@ -469,3 +469,56 @@ walks backwards against a forward request. The walker is Unitree's legs-only rec
 moving arm and waist. Six attempted cures (gentler empty-walk request, tucked arm, command governor, progress
 watchdog, upright torso while walking, speed-estimate fix with or without a gentler carry) were each no better or
 worse than the baseline on the harness and are not adopted. Cause not established.
+
+## Update 2026-12-01 16:43 EST — keeping the torso upright while walking (registered three-arm orders)
+
+**Cause found (walker identification, development runs; `nov29-top-row-entry/mechanism/README.md`).** The walker is
+Unitree's legs-only controller. With scripted walk requests it follows forward, backward, sideways and turning
+requests within 0.01–0.07 m/s when the torso is upright. With the waist turned 30° and pitched 15° back (as when
+watching a held part or looking up at a shelf) it drifts backwards at 0.27 m/s under a zero request and gives
+0.03 m/s for a 0.2 m/s forward request; with the torso leaning 25° forward it drifts forwards. Position and
+attitude estimates were not at fault.
+
+**`dec01-orders-upright-torso`** — continuous 15-part orders, the same eight fresh seeds in each arm, head + wrist
+RGB-D, original rack, scorer unchanged. Control `stock-carryon3-dx` (the carry-on cohort of the previous study).
+Upright A `stock-upright4-es` and Upright B `stock-upright3-er` add one module that scales every waist target to
+zero while the robot is asked to walk between racks and restores it otherwise; they differ in when the torso is
+restored (A keeps it upright through camera waits and holds, B restores it whenever the robot is not asked to
+travel). 24 of 24 orders have a result; sensor replay exact 24 of 24.
+*Amendment:* eight launches crashed before any simulation step with a GPU out-of-memory error (another user's jobs
+held 29–31 of 32.6 GB); per the registered rule they were relaunched once with the same seeds
+(`AMENDMENTS.md`; the crashed folders are kept).
+
+| 8 orders per arm | Control | Upright A | Upright B |
+|---|---|---|---|
+| Orders that reached the last part | 1 | 3 | 1 |
+| Ended with the robot fallen or outside the cell | 6 | 2 | 3 |
+| Ended with the signs lost inside the cell | 1 | 3 | 4 |
+| Parts attempted (of 120) | 47 | 96 | 72 |
+| Parts placed unaided | 17 | 35 | 28 |
+| Seated but help requested | 3 | 1 | 7 |
+| Drops | 15 | 32 | 20 |
+| Help requests | 29 | 61 | 43 |
+| Simulated time, s | 2420 | 4880 | 3964 |
+| Unaided parts per simulated hour | 25.3 | 25.8 | 25.4 |
+| Parts attempted per order, by seed | 4, 2, 2, 6, 8, 15, 5, 5 | 15, 15, 8, 14, 8, 10, 15, 11 | 14, 8, 15, 8, 6, 8, 2, 11 |
+| Unaided per order, by seed | 2, 0, 1, 2, 4, 4, 1, 3 | 6, 7, 4, 2, 4, 3, 5, 4 | 3, 2, 6, 4, 3, 4, 1, 5 |
+
+**Reading.**
+- Upright A attempts about twice as many parts per order as the control (96 against 47; more on 6 of 8 seeds, equal
+  on 1, fewer on 1; median difference +7 parts) and places about twice as many unaided (35 against 17). Three of
+  its eight orders reached the last part against one. With eight orders per arm the count of orders reaching the
+  last part does not separate the arms on its own (3 against 1); the per-seed parts attempted do.
+- Falls and leaving the cell fall from 6 of 8 to 2 of 8 (A) and 3 of 8 (B); they are not eliminated.
+- What ends upright orders is now mostly losing the signs while standing inside the cell, typically at the eighth
+  part (the first bottom-row hatch), where the torso leans furthest during hand work and the walker, which steps in
+  place, drifts. Hand work with a leaning torso is not addressed by this change.
+- The unaided rate per attempted part (36 %, 36 %, 39 %) and per simulated hour (25–26) is the same in all arms: the
+  change makes orders longer, not placements better.
+- Upright A is at least as good as Upright B on every outcome and is the variant carried forward for orders.
+- No order placed all fifteen parts. Best order: 7 unaided of 15 (Upright A).
+
+**Not adopted along the way (development harness and orders):** gentler empty-walk request alone, command governor,
+walker-memory watchdog, upright torso only on the approach, speed-estimate fix at rack changes, turn-before-travel,
+holding the arm joints still, turn-or-travel request envelope, fixed leg stance (the robot tips 17–20° within
+2.5 s of holding the legs at the standing pose).
