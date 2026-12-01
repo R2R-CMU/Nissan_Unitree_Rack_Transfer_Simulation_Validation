@@ -166,3 +166,27 @@ rest 5–37 mm from the scored pose against the 45–50 mm limit. Bottom row 0 o
 inspection confirmed 0 of 8 seated parts; swinging the hand aside (`dg`) did not change that (0 of 2). `dh` uses
 the rack-registered wrist-camera check that the other two families use on that row: 2 of 2 seated parts confirmed,
 1 drop not confirmed.
+
+## 2026-11-30 20:03 EST — pelvis sway during insertion; three more nulls
+
+**Sway (`sway.py`, rack-fit holdout control and rack arms, 100 runs with an insert phase).** The insertion stroke
+is produced by the base walking in about 290 mm while the arm holds the hand ahead of it, so the walker is stepping
+throughout. Pelvis lateral excursion (detrended, peak to peak) is about 40 mm on every row. Hand lateral excursion:
+bottom row 23–25 mm (correlation with the pelvis about 0), middle row 30–36 mm, top row 41–60 mm (correlation 0.5).
+Runs that did not seat: hand 59 mm (control arm) against 32 mm for runs that seated. The pocket's V guide is ±25 mm.
+
+**Sway lead (`stock-swaylead-dp`, on `wristchain-cx`, original rack; dropped).** The arm solver is given the
+target as seen from where the base will be 80 ms ahead (odometry velocity). 19 top-row pilots: hand lateral excursion
+median 38 mm (18 runs; range 19–63) against 44–60 mm without it; pelvis excursion rose to 60 mm. Seated 4 of 19
+(back door 1 of 12 — the same 1 of 12 as the control arm of the holdout on this rack). No gain in seating.
+
+**Camera-guided insertion (`stock-rackguide-dn`, 250 mm rack, rack cameras; not adopted).** Translation-only
+correction of the placement target from the pocket camera's view of the held part (10–24 mm lateral corrections
+applied). 20 back-door pilots: 10 seated (top row 8 of 13, lower rows 2 of 7), against 20 of 40 unguided on the same
+rack and cells in the holdout. Seated parts rest closer to the scored pose (2–16 mm, one at 33 mm). No gain in the
+seated count; a steady-offset correction does not address a 1.25 Hz sway. Review fixes are in `rackguide2-do`
+(housing moved clear of the rack walls, 30 mm authority with outlier rejection, audit with a positive control:
+empty pocket rejected, seated part accepted on three exposures).
+
+**Lower back-door entry on the 250 mm rack (`stock-lowentry-dm`; not adopted).** Entry height 48 mm instead of
+80 mm on the middle and bottom rows: 12 of 27 seated against 6 of 16 without it — within noise.
