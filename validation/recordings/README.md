@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,150 trials · 9,422 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,174 trials · 9,454 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-01 00:50:55 | [stock-swaylead-dp-pilot-1345885483-head-wrist-rgbd-s13](browse/trials/stock-swaylead-dp-pilot-1345885483-head-wrist-rgbd-s13-e17f9578a777f7ac.md) | 5090 | 1 | 1 |
-| 2026-12-01 00:50:36 | [stock-swaylead-dp-pilot-539040649-head-wrist-rgbd-s13](browse/trials/stock-swaylead-dp-pilot-539040649-head-wrist-rgbd-s13-b7c99af2d34e2625.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:49:38 | [stock-swaylead-dp-pilot-3458634575-head-wrist-rgbd-s01](browse/trials/stock-swaylead-dp-pilot-3458634575-head-wrist-rgbd-s01-8bce8841bf3fc057.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:48:39 | [stock-swaylead-dp-pilot-130745737-head-wrist-rgbd-s04](browse/trials/stock-swaylead-dp-pilot-130745737-head-wrist-rgbd-s04-c5d6e55072372d60.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:47:42 | [stock-swaylead-dp-pilot-1810877256-head-wrist-rgbd-s02](browse/trials/stock-swaylead-dp-pilot-1810877256-head-wrist-rgbd-s02-884c99e31504919c.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:46:04 | [stock-rackcam3-dl-pilot-3380178851-head-rack-rgbd-s01](browse/trials/stock-rackcam3-dl-pilot-3380178851-head-rack-rgbd-s01-af7cbbe70ab9d293.md) | 5090 | 1 | 1 |
-| 2026-12-01 00:45:26 | [stock-swaylead-dp-pilot-585567969-head-wrist-rgbd-s04](browse/trials/stock-swaylead-dp-pilot-585567969-head-wrist-rgbd-s04-8624195d01e857a2.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:43:52 | [stock-rackcam3-dl-pilot-2735229726-head-rack-rgbd-s13](browse/trials/stock-rackcam3-dl-pilot-2735229726-head-rack-rgbd-s13-a45c53ed04066dbc.md) | 5090 | 1 | 1 |
-| 2026-12-01 00:43:36 | [stock-swaylead-dp-pilot-2682298494-head-wrist-rgbd-s01](browse/trials/stock-swaylead-dp-pilot-2682298494-head-wrist-rgbd-s01-ef97f972ef97ea66.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:40:26 | [stock-rackguide-dn-pilot-419855465-head-rack-rgbd-s10](browse/trials/stock-rackguide-dn-pilot-419855465-head-rack-rgbd-s10-7a69465d34db808c.md) | 5090 | 1 | 1 |
-| 2026-12-01 00:40:21 | [stock-swaylead-dp-pilot-1763432622-head-wrist-rgbd-s04](browse/trials/stock-swaylead-dp-pilot-1763432622-head-wrist-rgbd-s04-deae7ef92bc4dbbd.md) | 5090 | 2 | 2 |
-| 2026-12-01 00:37:18 | [stock-rackcam3-dl-pilot-2720439466-head-rack-rgbd-s13](browse/trials/stock-rackcam3-dl-pilot-2720439466-head-rack-rgbd-s13-e8cd734b3ec91291.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:06:32 | [stock-rackcam3-dl-pilot-3291089848-head-rack-rgbd-s10](browse/trials/stock-rackcam3-dl-pilot-3291089848-head-rack-rgbd-s10-e855084416e90168.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:05:53 | [stock-rackcam3-dl-pilot-2666055645-head-rack-rgbd-s07](browse/trials/stock-rackcam3-dl-pilot-2666055645-head-rack-rgbd-s07-237956fa0ec3e21a.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:05:05 | [stock-rackcam3-dl-pilot-3707803773-head-rack-rgbd-s01](browse/trials/stock-rackcam3-dl-pilot-3707803773-head-rack-rgbd-s01-920bbfa127a429c3.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:04:32 | [stock-rackcam3-dl-pilot-419855465-head-rack-rgbd-s10](browse/trials/stock-rackcam3-dl-pilot-419855465-head-rack-rgbd-s10-b392ffc279460bae.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:04:11 | [stock-rackcam3-dl-pilot-4156834026-head-rack-rgbd-s13](browse/trials/stock-rackcam3-dl-pilot-4156834026-head-rack-rgbd-s13-8117a0d1b9350471.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:03:42 | [stock-swaylead-dp-pilot-1746393869-head-wrist-rgbd-s03](browse/trials/stock-swaylead-dp-pilot-1746393869-head-wrist-rgbd-s03-ab525badb777cdc6.md) | 5090 | 2 | 2 |
+| 2026-12-01 01:02:52 | [stock-rackcam3-dl-pilot-2595092722-head-rack-rgbd-s07](browse/trials/stock-rackcam3-dl-pilot-2595092722-head-rack-rgbd-s07-c26f6e514773e11a.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:02:25 | [stock-rackcam3-dl-pilot-3419265777-head-rack-rgbd-s04](browse/trials/stock-rackcam3-dl-pilot-3419265777-head-rack-rgbd-s04-9ec4885dc8fac73d.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:01:52 | [stock-rackcam3-dl-pilot-1852521056-head-rack-rgbd-s01](browse/trials/stock-rackcam3-dl-pilot-1852521056-head-rack-rgbd-s01-b60b3495a64bdf56.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:01:20 | [stock-rackguide-dn-pilot-3291089848-head-rack-rgbd-s10](browse/trials/stock-rackguide-dn-pilot-3291089848-head-rack-rgbd-s10-4fdb8784b6717753.md) | 5090 | 1 | 1 |
+| 2026-12-01 01:01:02 | [stock-swaylead-dp-pilot-640956082-head-wrist-rgbd-s13](browse/trials/stock-swaylead-dp-pilot-640956082-head-wrist-rgbd-s13-c44fb337b1b269e0.md) | 5090 | 2 | 2 |
+| 2026-12-01 01:00:32 | [stock-swaylead-dp-pilot-2962955155-head-wrist-rgbd-s03](browse/trials/stock-swaylead-dp-pilot-2962955155-head-wrist-rgbd-s03-537bf10a358bce53.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 30 | 42 |
+| [2026-12](browse/months/2026-12.md) | 54 | 74 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
