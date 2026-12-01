@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,316 trials · 9,763 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,331 trials · 9,793 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-01 10:53:42 | [stock-walklab-dt-walk-1773081797-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-1773081797-head-wrist-rgbd-shipment-57edae0e877d284d.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:49:58 | [stock-walklab-dt-walk-155885077-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-155885077-head-wrist-rgbd-shipment-cf30e79ebcb013ba.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:45:20 | [stock-walklab-dt-walk-46894243-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-46894243-head-wrist-rgbd-shipment-5ff0a6b63fe2879c.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:40:13 | [stock-stillarm-ee-walk-1973890904-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-1973890904-head-wrist-rgbd-shipment-85c98fcd892862d5.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:36:28 | [stock-stillarm-ee-walk-755008582-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-755008582-head-wrist-rgbd-shipment-6700d6751c326386.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:32:19 | [stock-stillarm-ee-walk-2142342203-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-2142342203-head-wrist-rgbd-shipment-3e4dc847e5c2b495.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:28:36 | [stock-stillarm-ee-walk-899408534-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-899408534-head-wrist-rgbd-shipment-749fedfb83fdede3.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:25:17 | [stock-turnfirst-ec-walk-1710591706-head-wrist-rgbd-shipment](browse/trials/stock-turnfirst-ec-walk-1710591706-head-wrist-rgbd-shipment-bfd7b1676b3ea107.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:20:36 | [stock-turnfirst-ec-walk-460462081-head-wrist-rgbd-shipment](browse/trials/stock-turnfirst-ec-walk-460462081-head-wrist-rgbd-shipment-51c6605a2ae19db5.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:16:27 | [stock-turnfirst-ec-walk-3197631155-head-wrist-rgbd-shipment](browse/trials/stock-turnfirst-ec-walk-3197631155-head-wrist-rgbd-shipment-cf45e08129786faa.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:13:10 | [stock-turnfirst-ec-walk-1032671728-head-wrist-rgbd-shipment](browse/trials/stock-turnfirst-ec-walk-1032671728-head-wrist-rgbd-shipment-5d0aacff46bc5963.md) | 5090 | 2 | 2 |
-| 2026-12-01 10:11:40 | [stock-turnfirst-ec-walk-2012397240-head-wrist-rgbd-shipment](browse/trials/stock-turnfirst-ec-walk-2012397240-head-wrist-rgbd-shipment-24772d01506c4b9c.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:26:28 | [stock-stillarm-ef-walk-3170411723-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-3170411723-head-wrist-rgbd-shipment-c0c748c4946b20b9.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:26:15 | [stock-stillarm-ee-walk-3317250089-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-3317250089-head-wrist-rgbd-shipment-eec3f5a6ec92543a.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:22:31 | [stock-stillarm-ef-walk-1213834478-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-1213834478-head-wrist-rgbd-shipment-d0cafef419034a48.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:22:17 | [stock-stillarm-ee-walk-1400477397-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-1400477397-head-wrist-rgbd-shipment-b58f76d610f6eaef.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:21:37 | [stock-stillarm-ef-walk-3154167788-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-3154167788-head-wrist-rgbd-shipment-f1c42ba34c4e6f29.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:17:27 | [stock-stillarm-ee-walk-889534081-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-889534081-head-wrist-rgbd-shipment-a81862f2ca2429c0.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:16:47 | [stock-stillarm-ef-walk-3445353327-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-3445353327-head-wrist-rgbd-shipment-b5d46cfaca1dcd1c.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:16:32 | [stock-stillarm-ef-walk-1555939518-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-1555939518-head-wrist-rgbd-shipment-ca992de1ac2c6198.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:12:49 | [stock-walklab-dt-walk-996648369-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-996648369-head-wrist-rgbd-shipment-b5554aaeda715490.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:10:49 | [stock-stillarm-ef-walk-3999458913-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-3999458913-head-wrist-rgbd-shipment-eade17dc3666547a.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:10:36 | [stock-stillarm-ef-walk-2277095439-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ef-walk-2277095439-head-wrist-rgbd-shipment-09f54c3d448d3079.md) | 5090 | 2 | 2 |
+| 2026-12-01 11:10:22 | [stock-stillarm-ee-walk-380094133-head-wrist-rgbd-shipment](browse/trials/stock-stillarm-ee-walk-380094133-head-wrist-rgbd-shipment-f557634d8ccdf597.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 196 | 383 |
+| [2026-12](browse/months/2026-12.md) | 211 | 413 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
