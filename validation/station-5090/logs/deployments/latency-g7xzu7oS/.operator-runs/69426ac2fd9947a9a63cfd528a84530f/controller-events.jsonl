@@ -1,0 +1,14 @@
+{"kind":"phase","phase":"walk_to_source","sim_seconds":0.020000001415610313,"source_stream":"worker","wall_time":1796093106.4161289,"seq":1}
+{"kind":"controller","source_stream":"motion","sim_seconds":3.36,"event":"reach_pre","phase":"reach_pre","payload":{"t":3.36,"phase":"reach_pre"},"wall_time":1796093109.7577157,"seq":2}
+{"kind":"phase","phase":"reach_pre","sim_seconds":3.3799707889556885,"source_stream":"worker","wall_time":1796093109.7577212,"seq":3}
+{"kind":"controller","source_stream":"motion","sim_seconds":4.82,"event":"enter","phase":"enter","payload":{"t":4.82,"phase":"enter"},"wall_time":1796093111.2047472,"seq":4}
+{"kind":"phase","phase":"enter","sim_seconds":4.840002059936523,"source_stream":"worker","wall_time":1796093111.2047522,"seq":5}
+{"kind":"controller","source_stream":"motion","sim_seconds":7.82,"event":"reach","phase":"reach","payload":{"t":7.82,"phase":"reach"},"wall_time":1796093114.2250333,"seq":6}
+{"kind":"phase","phase":"reach","sim_seconds":7.840142250061035,"source_stream":"worker","wall_time":1796093114.2250373,"seq":7}
+{"kind":"controller","source_stream":"motion","sim_seconds":9.48,"event":"close","phase":"close","payload":{"t":9.48,"phase":"close"},"wall_time":1796093115.9762576,"seq":8}
+{"kind":"phase","phase":"close","sim_seconds":9.500041007995605,"source_stream":"worker","wall_time":1796093115.976262,"seq":9}
+{"kind":"controller","source_stream":"motion","sim_seconds":10.74,"event":"lift","phase":"lift","payload":{"t":10.74,"phase":"lift"},"wall_time":1796093117.8925664,"seq":10}
+{"kind":"phase","phase":"lift","sim_seconds":10.759949684143066,"source_stream":"worker","wall_time":1796093117.8925712,"seq":11}
+{"kind":"controller","source_stream":"motion","sim_seconds":11.74,"event":"lift_verified","phase":"extract","payload":{"t":11.74,"event":"lift_verified","method":"rack optics","measured_rise_m":0.02956},"wall_time":1796093119.4847655,"seq":12}
+{"kind":"controller","source_stream":"motion","sim_seconds":11.74,"event":"extract","phase":"extract","payload":{"t":11.74,"phase":"extract"},"wall_time":1796093119.4847686,"seq":13}
+{"kind":"phase","phase":"extract","sim_seconds":11.75987720489502,"source_stream":"worker","wall_time":1796093119.4847713,"seq":14}

@@ -1,0 +1,11 @@
+{"kind":"phase","phase":"walk_to_source","sim_seconds":0.020000001415610313,"source_stream":"worker","wall_time":1796093083.0308795,"seq":1}
+{"kind":"controller","source_stream":"motion","sim_seconds":3.36,"event":"reach_pre","phase":"reach_pre","payload":{"t":3.36,"phase":"reach_pre"},"wall_time":1796093086.4069035,"seq":2}
+{"kind":"phase","phase":"reach_pre","sim_seconds":3.3799707889556885,"source_stream":"worker","wall_time":1796093086.4069085,"seq":3}
+{"kind":"controller","source_stream":"motion","sim_seconds":4.82,"event":"enter","phase":"enter","payload":{"t":4.82,"phase":"enter"},"wall_time":1796093087.8203926,"seq":4}
+{"kind":"phase","phase":"enter","sim_seconds":4.840002059936523,"source_stream":"worker","wall_time":1796093087.8203976,"seq":5}
+{"kind":"controller","source_stream":"motion","sim_seconds":7.82,"event":"reach","phase":"reach","payload":{"t":7.82,"phase":"reach"},"wall_time":1796093090.8357904,"seq":6}
+{"kind":"phase","phase":"reach","sim_seconds":7.840142250061035,"source_stream":"worker","wall_time":1796093090.8357944,"seq":7}
+{"kind":"controller","source_stream":"motion","sim_seconds":9.48,"event":"close","phase":"close","payload":{"t":9.48,"phase":"close"},"wall_time":1796093092.5663035,"seq":8}
+{"kind":"phase","phase":"close","sim_seconds":9.500041007995605,"source_stream":"worker","wall_time":1796093092.5663068,"seq":9}
+{"kind":"controller","source_stream":"motion","sim_seconds":10.74,"event":"lift","phase":"lift","payload":{"t":10.74,"phase":"lift"},"wall_time":1796093094.410974,"seq":10}
+{"kind":"phase","phase":"lift","sim_seconds":10.759949684143066,"source_stream":"worker","wall_time":1796093094.410977,"seq":11}

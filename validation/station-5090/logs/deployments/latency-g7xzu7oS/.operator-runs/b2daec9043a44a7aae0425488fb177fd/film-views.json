@@ -1,0 +1,1068 @@
+{
+  "finite_marker_planes": true,
+  "workpiece_tag_textures": true,
+  "controller_confirmation_counter": true,
+  "reused_identical_scene": false,
+  "scene_sha256": "9333d5af98a28c51bdadb3f11f9689ac55f00cd47e9e369d91bc8212f947ed12",
+  "trajectory_sha256": "3d3f59d07e78eb6205e58dba4a7e764632fd14e8c6304aae07f18d6dbf1a4c51",
+  "trace_file": "trajectory.npz",
+  "physics_backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1",
+    "warp": "1.19.0",
+    "graph_capture": true,
+    "steps": 2735,
+    "max_contacts": 306,
+    "max_constraints": 1236,
+    "hand_contact_audit": {
+      "sample_period_steps": 1,
+      "force_threshold_n": 0.001,
+      "metric": "Loaded contact-point samples from each 4 ms solve. Includes all digits and the palm attached to wrist yaw.",
+      "left_contact_seen": false,
+      "parts": {
+        "part_01": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_02": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_03": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_04": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_05": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_06": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_07": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_08": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 1737,
+          "right_peak_normal_n": 22.573585510253906,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_09": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_10": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_11": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_12": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_13": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_14": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_15": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        }
+      }
+    },
+    "self_contact_audit": {
+      "sample_period_steps": 1,
+      "groups": {
+        "left_arm_to_trunk_or_hip": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        },
+        "right_arm_to_trunk_or_hip": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        },
+        "left_to_right_arm": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        }
+      }
+    },
+    "physical_contact_audit": {
+      "sample_period_steps": 5,
+      "samples": 547,
+      "bilateral_pinch_samples": 0,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {},
+      "robot_fixture_peak_normal_n": {
+        "right_wrist_yaw_link/source_cell08_shelf": 12.253643035888672
+      },
+      "per_workpiece_samples": {
+        "part_01": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_02": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_03": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_04": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_05": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_06": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_07": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_08": {
+          "bilateral": 50,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_09": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_10": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_11": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_12": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_13": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_14": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_15": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        }
+      },
+      "final_contacts_per_workpiece": {
+        "part_03": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_15": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_04": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_12": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_09": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_14": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_01": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_06": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_05": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_07": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_08": {
+          "pads": [
+            "pad_index",
+            "pad_middle",
+            "pad_thumb"
+          ],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_11": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_13": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_10": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_02": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        }
+      }
+    },
+    "wall_seconds": 15.245,
+    "solver_capacity": {
+      "profile": "full",
+      "contact_rows": 720,
+      "constraint_rows": 1920,
+      "overflow_flags": null
+    },
+    "integrator_api": "mujoco_warp.step1 + joint PD torque kernel + mujoco_warp.step2",
+    "torque_hz": 250,
+    "sensor_hz": 50,
+    "automatic_sleep": true,
+    "final_awake_dofs": 55,
+    "overflow": [
+      0
+    ]
+  },
+  "locomotion": "GEAR-SONIC in the aisle; Unitree at the racks",
+  "sampled_sim_time": [
+    0.0,
+    10.939936637878418
+  ],
+  "source_state_count": 548,
+  "frames": 273,
+  "frame_rate": 25,
+  "playback_speed": 1,
+  "encoded_seconds": 10.92,
+  "resolution": [
+    960,
+    602
+  ],
+  "phase_changes": [
+    {
+      "frame": 0,
+      "time": 0.0,
+      "phase": "walk_to_source",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 85,
+      "time": 3.399970531463623,
+      "phase": "reach_pre",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 121,
+      "time": 4.840002059936523,
+      "phase": "enter",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 196,
+      "time": 7.840142250061035,
+      "phase": "reach",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 238,
+      "time": 9.520039558410645,
+      "phase": "close",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 269,
+      "time": 10.759949684143066,
+      "phase": "lift",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    }
+  ],
+  "placed_at_end_of_run": 0,
+  "occupied_by_assigned_part": 0,
+  "plan_size": 1,
+  "final_phase": "lift",
+  "terminal_record": true,
+  "clearance": {
+    "arm_torso_contact_masks_enabled": true,
+    "sampled_check": null
+  },
+  "views": {
+    "wide": {
+      "file": "film-wide.mp4",
+      "sha256": "28539b1e2b3394a30bd527a8940b3cc4e8684d5fc977afffcf0d6d24f92001c7",
+      "bytes": 863571,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "robot": {
+      "file": "film-robot.mp4",
+      "sha256": "a41e4f804527d627e83369e7de022fd7cd630d124ee0ce3b2d4e3aa7c3720c8e",
+      "bytes": 3535836,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "mount": "Third-person chase, offset in the measured pelvis heading and height"
+    },
+    "source": {
+      "file": "film-source.mp4",
+      "sha256": "d9a2d5cefcc2d91ebdd23ae01986546fe4c4640eb52ae1581b6dc11ff01885b1",
+      "bytes": 1315525,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "destination": {
+      "file": "film-destination.mp4",
+      "sha256": "3a727767fc23425ce7ba20cd5679aa8138ad08c3f7148e29e3d9a4124dddefe9",
+      "bytes": 197909,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "eye": {
+      "file": "film-eye.mp4",
+      "sha256": "463db312ab3093183f86910ef4e57d6b07cda34e382051e46340d66fb78fc891",
+      "bytes": 1763849,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Captured onboard RGB with original AprilTag detections",
+      "optical": {
+        "source": "Captured onboard RGB with original AprilTag detections",
+        "replaced_capture": null,
+        "sensor": "dock_rgb",
+        "stock_visible": true,
+        "sensor_size": [
+          480,
+          360
+        ],
+        "device": null,
+        "time_alignment": "last original camera sample at or before movie time",
+        "capture_index_sha256": "8e5f8dc013ead9fd8499a3d5548c1664b9d9eb7c2adfb356d1596b2ff0f138ec",
+        "original_frames": 73,
+        "original_frames_displayed": 73,
+        "tag_changes": [
+          {
+            "frame": 0,
+            "t": 0.0,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 11,
+            "t": 0.44000017642974854,
+            "ids": [
+              101,
+              112,
+              114
+            ]
+          },
+          {
+            "frame": 14,
+            "t": 0.5600004196166992,
+            "ids": [
+              112,
+              114
+            ]
+          },
+          {
+            "frame": 18,
+            "t": 0.7200007438659668,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 33,
+            "t": 1.3199971914291382,
+            "ids": [
+              101,
+              102,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 37,
+            "t": 1.4799951314926147,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 53,
+            "t": 2.1199870109558105,
+            "ids": [
+              101,
+              102,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 57,
+            "t": 2.279984951019287,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 111,
+            "t": 4.439983367919922,
+            "ids": [
+              102,
+              103,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 115,
+            "t": 4.5999908447265625,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 129,
+            "t": 5.160017013549805,
+            "ids": [
+              102,
+              103,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 136,
+            "t": 5.440030097961426,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 146,
+            "t": 5.840048789978027,
+            "ids": [
+              112,
+              116
+            ]
+          },
+          {
+            "frame": 150,
+            "t": 6.000056266784668,
+            "ids": [
+              102,
+              103,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 153,
+            "t": 6.120061874389648,
+            "ids": [
+              102,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 157,
+            "t": 6.280069351196289,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 164,
+            "t": 6.56008243560791,
+            "ids": [
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 171,
+            "t": 6.840095520019531,
+            "ids": [
+              102,
+              103,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 174,
+            "t": 6.960101127624512,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 178,
+            "t": 7.120108604431152,
+            "ids": [
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 211,
+            "t": 8.440117835998535,
+            "ids": [
+              116
+            ]
+          },
+          {
+            "frame": 219,
+            "t": 8.76009464263916,
+            "ids": [
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 227,
+            "t": 9.080071449279785,
+            "ids": [
+              114
+            ]
+          },
+          {
+            "frame": 231,
+            "t": 9.240059852600098,
+            "ids": [
+              114,
+              116
+            ]
+          }
+        ]
+      }
+    },
+    "head": {
+      "file": "film-head.mp4",
+      "sha256": "32fc6a3cb0d5b435f7f14ec8f79e4cce6b354852acffbd984a27e469c46a2d97",
+      "bytes": 1599713,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "optical": {
+        "source": "Regenerated from the physical G1 D435 rigid mount and original qpos",
+        "sensor": "g1_head_rgb",
+        "parent_body": "torso_link",
+        "sensor_size": [
+          640,
+          360
+        ],
+        "vertical_fov_deg": 42.0,
+        "overlay": "none"
+      }
+    },
+    "grip": {
+      "file": "film-grip.mp4",
+      "sha256": "439dabca66858d2f503eb14c1f8627438af26243c924e492ac30c52757b3c4f2",
+      "bytes": 1088790,
+      "frames": 273,
+      "duration_s": 10.92,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "mount": "Tracking actual independent workpiece and right fingertips, through release"
+    }
+  },
+  "render_runtime": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "sampled_indices": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142,
+    144,
+    146,
+    148,
+    150,
+    152,
+    154,
+    156,
+    158,
+    160,
+    162,
+    164,
+    166,
+    168,
+    170,
+    172,
+    174,
+    176,
+    178,
+    180,
+    182,
+    184,
+    186,
+    188,
+    190,
+    192,
+    194,
+    196,
+    198,
+    200,
+    202,
+    204,
+    206,
+    208,
+    210,
+    212,
+    214,
+    216,
+    218,
+    220,
+    222,
+    224,
+    226,
+    228,
+    230,
+    232,
+    234,
+    236,
+    238,
+    240,
+    242,
+    244,
+    246,
+    248,
+    250,
+    252,
+    254,
+    256,
+    258,
+    260,
+    262,
+    264,
+    266,
+    268,
+    270,
+    272,
+    274,
+    276,
+    278,
+    280,
+    282,
+    284,
+    286,
+    288,
+    290,
+    292,
+    294,
+    296,
+    298,
+    300,
+    302,
+    304,
+    306,
+    308,
+    310,
+    312,
+    314,
+    316,
+    318,
+    320,
+    322,
+    324,
+    326,
+    328,
+    330,
+    332,
+    334,
+    336,
+    338,
+    340,
+    342,
+    344,
+    346,
+    348,
+    350,
+    352,
+    354,
+    356,
+    358,
+    360,
+    362,
+    364,
+    366,
+    368,
+    370,
+    372,
+    374,
+    376,
+    378,
+    380,
+    382,
+    384,
+    386,
+    388,
+    390,
+    392,
+    394,
+    396,
+    398,
+    400,
+    402,
+    404,
+    406,
+    408,
+    410,
+    412,
+    414,
+    416,
+    418,
+    420,
+    422,
+    424,
+    426,
+    428,
+    430,
+    432,
+    434,
+    436,
+    438,
+    440,
+    442,
+    444,
+    446,
+    448,
+    450,
+    452,
+    454,
+    456,
+    458,
+    460,
+    462,
+    464,
+    466,
+    468,
+    470,
+    472,
+    474,
+    476,
+    478,
+    480,
+    482,
+    484,
+    486,
+    488,
+    490,
+    492,
+    494,
+    496,
+    498,
+    500,
+    502,
+    504,
+    506,
+    508,
+    510,
+    512,
+    514,
+    516,
+    518,
+    520,
+    522,
+    524,
+    526,
+    528,
+    530,
+    532,
+    534,
+    536,
+    538,
+    540,
+    542,
+    547
+  ],
+  "render_wall_seconds": 97.08
+}
