@@ -71,3 +71,6 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 40.31 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 0.67 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 0.88 ms  (cached)
+{"run_id": "stock-upright5-et-pilot-4285130602-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 4, "drops": 9, "stop": "placement_unverified_by_camera", "sim_seconds": 839.044}
+{"passed": true, "ticks": 41850, "checked_exposures": 11394, "max_command_delta": 0.0, "terminal_phase": "placement_unverified_by_camera", "seconds": 839.0443725585938, "robot_bus_sha256": "c6aadbfcd1ab7681d569dd89e8e2a3edbe9f7a754b171668c987a382d085db9f", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+{"run": "stock-upright5-et-pilot-4285130602-head-wrist-rgbd-shipment", "attempted": 15, "accepted": 4, "unaided": 3, "drops": 9, "stop": "placement_unverified_by_camera", "sim_seconds": 839.044}
