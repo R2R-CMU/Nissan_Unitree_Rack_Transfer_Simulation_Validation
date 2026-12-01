@@ -6,20 +6,20 @@
       "attempted": 8,
       "seated": 1,
       "unaided": 1,
-      "seated_but_help_requested": 0,
+      "seated_but_help": 0,
       "drops": 3,
       "help_requests": 7,
       "parts_given_up": 7,
       "unattempted": 7,
       "stop": "head_localization_lost_after_giving_up_a_part",
-      "ended": "signs lost inside the cell",
-      "final_pelvis_m": [
+      "ended": "signs lost in the cell",
+      "final_pelvis": [
         -0.0,
         1.77,
         0.76
       ],
       "sim_seconds": 451.279,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 2,
@@ -27,20 +27,20 @@
       "attempted": 6,
       "seated": 5,
       "unaided": 4,
-      "seated_but_help_requested": 1,
+      "seated_but_help": 1,
       "drops": 1,
       "help_requests": 2,
       "parts_given_up": 2,
       "unattempted": 9,
       "stop": "head_localization_lost_after_giving_up_a_part",
       "ended": "robot left the cell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -1.33,
         3.91,
         0.75
       ],
       "sim_seconds": 355.391,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 3,
@@ -48,20 +48,20 @@
       "attempted": 5,
       "seated": 3,
       "unaided": 3,
-      "seated_but_help_requested": 0,
+      "seated_but_help": 0,
       "drops": 1,
       "help_requests": 2,
       "parts_given_up": 2,
       "unattempted": 10,
       "stop": "head_localization_lost_after_giving_up_a_part",
       "ended": "robot left the cell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -4.54,
         1.88,
         0.77
       ],
       "sim_seconds": 286.069,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 4,
@@ -69,20 +69,20 @@
       "attempted": 3,
       "seated": 0,
       "unaided": 0,
-      "seated_but_help_requested": 0,
+      "seated_but_help": 0,
       "drops": 1,
       "help_requests": 3,
       "parts_given_up": 3,
       "unattempted": 12,
       "stop": "head_localization_lost_after_giving_up_a_part",
       "ended": "robot left the cell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -3.58,
         2.97,
         0.78
       ],
       "sim_seconds": 167.375,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 5,
@@ -90,20 +90,20 @@
       "attempted": 7,
       "seated": 2,
       "unaided": 2,
-      "seated_but_help_requested": 0,
+      "seated_but_help": 0,
       "drops": 3,
       "help_requests": 5,
       "parts_given_up": 5,
       "unattempted": 8,
       "stop": "head_localization_lost_after_giving_up_a_part",
-      "ended": "signs lost inside the cell",
-      "final_pelvis_m": [
+      "ended": "signs lost in the cell",
+      "final_pelvis": [
         -1.12,
         -1.57,
         0.78
       ],
       "sim_seconds": 393.17,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 6,
@@ -111,20 +111,20 @@
       "attempted": 10,
       "seated": 4,
       "unaided": 3,
-      "seated_but_help_requested": 1,
+      "seated_but_help": 1,
       "drops": 3,
       "help_requests": 7,
       "parts_given_up": 7,
       "unattempted": 5,
       "stop": "imu_tilt_limit_after_giving_up_a_part",
       "ended": "robot fell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -7.86,
         4.92,
         0.33
       ],
       "sim_seconds": 531.502,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 7,
@@ -132,20 +132,20 @@
       "attempted": 10,
       "seated": 4,
       "unaided": 3,
-      "seated_but_help_requested": 1,
+      "seated_but_help": 1,
       "drops": 3,
       "help_requests": 7,
       "parts_given_up": 7,
       "unattempted": 5,
       "stop": "head_localization_lost_after_giving_up_a_part",
       "ended": "robot left the cell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -10.7,
         8.3,
         0.63
       ],
       "sim_seconds": 516.638,
-      "sensor_replay_exact": true
+      "replay": true
     },
     {
       "order": 8,
@@ -153,50 +153,29 @@
       "attempted": 11,
       "seated": 5,
       "unaided": 5,
-      "seated_but_help_requested": 0,
+      "seated_but_help": 0,
       "drops": 3,
       "help_requests": 5,
       "parts_given_up": 4,
       "unattempted": 4,
       "stop": "imu_tilt_limit",
       "ended": "robot fell",
-      "final_pelvis_m": [
+      "final_pelvis": [
         -3.64,
         2.88,
         0.47
       ],
       "sim_seconds": 572.712,
-      "sensor_replay_exact": true
+      "replay": true
     }
   ],
   "totals": {
-    "attempted": 60,
-    "seated": 24,
-    "unaided": 21,
-    "seated_but_help": 3,
-    "drops": 18,
-    "help_requests": 38,
-    "sim_seconds": 3274.136,
-    "unaided_per_sim_hour": 23.1
-  },
-  "by_family": {
-    "lh_upper_b_pillar": {
-      "n": 23,
-      "seated": 14,
-      "unaided": 14,
-      "drop": 4
-    },
-    "upper_hatch_finisher": {
-      "n": 20,
-      "seated": 6,
-      "unaided": 6,
-      "drop": 6
-    },
-    "back_door_finisher": {
-      "n": 17,
-      "seated": 4,
-      "unaided": 1,
-      "drop": 8
-    }
+    "att": 60,
+    "seat": 24,
+    "un": 21,
+    "drop": 18,
+    "help": 38,
+    "gu": 0,
+    "sim": 3274.136
   }
 }

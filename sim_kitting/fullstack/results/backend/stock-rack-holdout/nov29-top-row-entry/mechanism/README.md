@@ -293,3 +293,22 @@ been braking that start.
 to 95° at full yaw rate while the request was pinned at [0.2, −0.32]; it travelled 2.5 m in −x, left the planner's
 map (route unavailable → zero request), drifted at about 0.1 m/s under the zero request and lost the signs. Position
 error stayed under 0.1 m until then.
+
+## 2026-12-01 04:24 EST — inside orders the middle-row back door fails where single transfers succeed
+
+In `dec01-orders-carry-on` the third part of every order is the back door S07→D07. It was attempted in 8 orders:
+2 seated (both unconfirmed), 3 left tipped 24–63° in the pocket, 3 dropped or never reached insertion. The same
+transfer run on its own seated 15 of 16 in the holdouts. Unaided by position in the order: 5/8, 4/8, 0/8, 6/7, 2/7,
+0/6, 2/5, 0/4, 1/3, 1/3, 0/1.
+
+Scorer-side comparison of the path into D07 (5 order runs that reached insertion, 4 single transfers):
+- No contact between the hand or the held part and the parts already standing in the neighbouring pockets.
+- In the 2 order runs and 3 single runs that seated, the part is tilted 4–8° at the start of insert and the pelvis
+  has walked in to 305–332 mm from the seat when lowering starts.
+- In the 3 order runs and 1 single run that failed, the part is already tilted 16–23° at the start of insert (in-hand
+  yaw −11° to −15° against −16° to −19°), the pelvis is still about 400 mm from the seat when lowering starts, the
+  part is 26–36 mm short of depth and tilted 43–48°, and the pelvis then slides 50–150 mm sideways during lowering
+  and release.
+So the failing signature is the same in both settings (part turned in the hand before insertion, base stalls short
+and slides); it occurred in 3 of 5 order runs against 1 of 4 single runs. Why it is more frequent inside an order is
+not established.
