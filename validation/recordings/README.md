@@ -2,12 +2,15 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,461 trials · 10,053 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,464 trials · 10,059 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-12-01 19:26:58 | [stock-carryon3-dx-2240320838-head-wrist-rgbd-shipment](browse/trials/stock-carryon3-dx-2240320838-head-wrist-rgbd-shipment-e9175ae55adbe45b.md) | 5090 | 2 | 2 |
+| 2026-12-01 19:21:01 | [stock-upright4-es-1125238803-head-wrist-rgbd-shipment](browse/trials/stock-upright4-es-1125238803-head-wrist-rgbd-shipment-eab200f51a7a08be.md) | 5090 | 2 | 2 |
+| 2026-12-01 19:18:56 | [stock-upright4-es-2240320838-head-wrist-rgbd-shipment](browse/trials/stock-upright4-es-2240320838-head-wrist-rgbd-shipment-6c3d5ed20e81ac7d.md) | 5090 | 2 | 2 |
 | 2026-12-01 18:56:41 | [stock-upright4-es-1650149001-head-wrist-rgbd-shipment](browse/trials/stock-upright4-es-1650149001-head-wrist-rgbd-shipment-75244181512d4473.md) | 5090 | 2 | 2 |
 | 2026-12-01 18:40:24 | [stock-upright3-er-1125238803-head-wrist-rgbd-shipment](browse/trials/stock-upright3-er-1125238803-head-wrist-rgbd-shipment-7565e22a963fddd1.md) | 5090 | 2 | 2 |
 | 2026-12-01 18:38:30 | [stock-upright4-es-2536958300-head-wrist-rgbd-shipment](browse/trials/stock-upright4-es-2536958300-head-wrist-rgbd-shipment-c22e9b42e669a8a4.md) | 5090 | 2 | 2 |
@@ -17,13 +20,10 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-12-01 18:10:39 | [stock-carryon3-dx-2536958300-head-wrist-rgbd-shipment](browse/trials/stock-carryon3-dx-2536958300-head-wrist-rgbd-shipment-2d36cdb690bd7f78.md) | 5090 | 2 | 2 |
 | 2026-12-01 18:00:17 | [stock-upright3-er-pilot-3662945455-head-wrist-rgbd-shipment](browse/trials/stock-upright3-er-pilot-3662945455-head-wrist-rgbd-shipment-53ff2ecd49e04295.md) | 5090 | 2 | 2 |
 | 2026-12-01 17:57:58 | [stock-upright3-er-pilot-182024635-head-wrist-rgbd-shipment](browse/trials/stock-upright3-er-pilot-182024635-head-wrist-rgbd-shipment-cc9ef33135ec3fdd.md) | 5090 | 2 | 2 |
-| 2026-12-01 17:52:25 | [stock-upright3-er-pilot-492851062-head-wrist-rgbd-shipment](browse/trials/stock-upright3-er-pilot-492851062-head-wrist-rgbd-shipment-2a53aabfa26c24c3.md) | 5090 | 2 | 2 |
-| 2026-12-01 17:11:43 | [stock-walkid-eq-walkidreachstance-3896397441-head-wrist-rgbd-s08](browse/trials/stock-walkid-eq-walkidreachstance-3896397441-head-wrist-rgbd-836fec5cd47e33ec.md) | 5090 | 2 | 2 |
-| 2026-12-01 17:11:40 | [stock-walkid-eq-walkidreachstance-2187603403-head-wrist-rgbd-s08](browse/trials/stock-walkid-eq-walkidreachstance-2187603403-head-wrist-rgbd-724ed20e096113be.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 341 | 673 |
+| [2026-12](browse/months/2026-12.md) | 344 | 679 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
