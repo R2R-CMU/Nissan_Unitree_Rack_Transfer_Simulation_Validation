@@ -1,0 +1,89 @@
+{
+  "question": "With the controller allowed to give up a failed part and continue, how far do continuous 15-part work orders get (one physical world, no reset of robot, parts or inventory), and how many parts are seated, placed unaided, dropped, given up or never attempted?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "candidate": "stock-carryon3-dx"
+  },
+  "arm_definition": "stock-wristchain-cx (current best; original 308 mm destination rack; head + wrist RGB-D) plus: continue_after_failure (a failed part is recorded as a robot help request for that part, the hand opens, the robot leaves the rack and takes the next order; the tilt limit still ends the order) and calm_empty_walk (walk request limited to 0.20 m/s and 0.22 rad/s while walking empty to the source rack).",
+  "comparison": "No concurrent control arm. Reference: nov30-orders-best, where any help request ended the order (12 orders, none past its fifth part; 19 of 31 attempted parts seated).",
+  "scoring": "Scorer unchanged. A part given up counts as a robot help request and is never counted as placed unaided; a part never attempted is listed as unattempted.",
+  "primary_outcomes": [
+    "parts attempted per order (of 15)",
+    "parts placed unaided",
+    "parts physically seated",
+    "drops",
+    "parts given up",
+    "how each order ended: reached the last part / robot fell or left the cell / signs lost / other"
+  ],
+  "secondary_outcomes": [
+    "simulated time per order",
+    "unaided parts per simulated hour",
+    "final pelvis position (robot left the cell if outside x -1.6..1.2 m, y -1.6..3.2 m or pelvis below 0.6 m)"
+  ],
+  "known_limits": [
+    "Development orders on this cohort (throwaway seeds): 4 run, 1 reached the last part (7 unaided, 3 drops, 7 given up), 2 ended with the walker leaving the cell backwards, 1 with signs lost at the destination rack.",
+    "The walker fault (backward travel against a forward request during the empty walk) is unresolved; three attempted fixes made it worse and are not in this cohort.",
+    "Bottom-row hatch placement seated 0 of 24 in the last holdout, so at most 13 of 15 parts can be expected to seat.",
+    "The second round of review fixes in this cohort (closed-loop step-back, hand opening without signs, stop labels) had not been independently re-reviewed at registration; a review is requested in parallel and any counting defect it finds will be reported with the result.",
+    "Sensors idealized; proxy parts and fixtures; 49 signs."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label",
+  "sample_size": "eight orders",
+  "analysis": "every order reported with per-part rows; no exclusion; crashes relaunched once and logged",
+  "gpu": "leases 0-3; another user's jobs currently hold most of the GPU, research runs yield to them",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 1660211096,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 205607220,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 3014219717,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 3350274239,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 605505926,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1200964248,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 3021402831,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 2468395176,
+      "label": "reel-to-real/claude-lead/orders-carry-on/2026-12-01/order-8"
+    }
+  ]
+}

@@ -256,3 +256,23 @@ through a 220 s order and is 4° low at the moment of a runaway (`atttrace.py`);
 those against 2.2° with the torso upright (correlation −0.47), and mean forward speed is about zero in both. The
 walker is Unitree's legs-only recurrent controller; here the arm and waist move. Cause of the backward travel is not
 established.
+
+## 2026-12-01 01:43 EST — corrected carry-on cohort (`stock-carryon3-dx`): four development orders; registered orders launched
+
+A second independent review (which replayed two `carryon2-ds` orders) found that the open-loop step-back added
+there drove the robot 0.36–0.57 m backwards with lateral and yaw drift, to within 0.11 m of the other rack and into
+contact with its side panel in one run, and that `stow_empty_arm` was not a stow (the "rest pose" was the starting
+pose, which is the carry pose). `carryon3-dx` steps back only when the failure happened with the hand inside a
+pocket, closed-loop on odometry (0.25 m, or the edge of the planner's free space, or 2.5 s); opens the hand even
+when the signs are lost; labels a stop after a placement separately from one after giving up a part; and turns the
+sham stow off. Four development orders (throwaway seeds, replay exact):
+
+| parts attempted | seated | unaided | drops | given up | ended |
+|---|---|---|---|---|---|
+| 15 | 7 | 7 | 3 | 7 | reached the last part, 882 simulated s (first five parts unaided in a row) |
+| 8 | 5 | 5 | 3 | 3 | signs lost standing at the destination rack |
+| 6 | 3 | 2 | 1 | 4 | robot left the cell |
+| 5 | 4 | 4 | 1 | 1 | robot left the cell |
+
+Registered: `dec01-orders-carry-on` (eight orders on fresh seeds, this cohort, single arm, how each order ends is
+a primary outcome). A third review of the `dx` changes was requested in parallel.
