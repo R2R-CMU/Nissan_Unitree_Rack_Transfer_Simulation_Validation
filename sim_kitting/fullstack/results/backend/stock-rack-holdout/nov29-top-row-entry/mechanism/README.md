@@ -276,3 +276,20 @@ sham stow off. Four development orders (throwaway seeds, replay exact):
 
 Registered: `dec01-orders-carry-on` (eight orders on fresh seeds, this cohort, single arm, how each order ends is
 a primary outcome). A third review of the `dx` changes was requested in parallel.
+
+## 2026-12-01 03:23 EST — speed-estimate jump at rack changes; two more harness attempts; registered orders result
+
+**Measured bug (`vfilt.py`).** `physics.py` differences `pose_estimate`, which is expressed in the frame of the
+navigator's active rack. When the active rack changes (start of every carry and every walk to the source) the
+filtered speed jumps to about −4 m/s and decays over 0.8 s; the walk request is driven to [·, 0.32, 0.32] and then
+reverses. **Fixing only that made the harness worse** (`stock-framefix-dy`: 4 of 6 left the cell, peak pelvis speed
+median 1.08 m/s). Replay of a failing run: with the spike gone, the navigator's own request at the start of a carry
+is [0.13–0.21, 0.32, 0.32] and the robot's measured speed reaches 0.34–0.48 m/s within 1.5 s; the spurious spike had
+been braking that start.
+**Gentle envelope also during the carry** (`calmcarry-ea` without, `calmcarry-eb` with the speed-estimate fix):
+1 of 3 and 3 of 8 left the cell; 2 of 3 and 4 of 8 runs over 0.5 m/s. Not better than the baseline's 1 of 16 and
+3 of 16; remaining queued runs stopped.
+**Registered orders (`dec01-orders-carry-on`, order 4, `navtrace4.py`).** During a carry the robot turned from 0°
+to 95° at full yaw rate while the request was pinned at [0.2, −0.32]; it travelled 2.5 m in −x, left the planner's
+map (route unavailable → zero request), drifted at about 0.1 m/s under the zero request and lost the signs. Position
+error stayed under 0.1 m until then.

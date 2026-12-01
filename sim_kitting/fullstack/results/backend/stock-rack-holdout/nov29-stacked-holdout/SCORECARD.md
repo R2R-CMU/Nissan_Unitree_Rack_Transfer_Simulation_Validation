@@ -428,3 +428,44 @@ B-pillar; one dropped part not confirmed (0 of 44 frames); one run stopped befor
 any housing; replay exact. A first mount at the front of the pocket ceiling (`rackcam2-dk`) was struck by the wrist
 on every insertion and is dropped. Offline (`insertscan.py`) the same camera measures the held part to about 1 mm
 and 1° over the last 40–65 mm of insertion and through lowering. Not modelled: mounting error, noise, latency.
+
+## Update 2026-12-01 03:23 EST — continuous 15-part orders with carry-on (registered): 0 of 8 reached the last part
+
+**`dec01-orders-carry-on`** — eight continuous orders on fresh seeds, one physical world each, no reset of robot, parts
+or inventory. Cohort `stock-carryon3-dx`: the current best controller (`wristchain-cx`, original rack, head + wrist
+RGB-D) plus *carry-on* — a failed part is recorded as a robot help request for that part, the hand opens, the robot
+leaves the rack and takes the next order (the tilt limit still ends the order) — and a gentler walk request on the
+empty walk. Single arm, as registered. 8 of 8 orders run, no crashes, sensor replay exact 8 of 8. Scorer unchanged.
+
+| Order | Parts attempted | Placed unaided | Seated but help requested | Drops | Help requests | Never attempted | Ended | Simulated s |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 8 | 1 | 0 | 3 | 7 | 7 | signs lost inside the cell | 451 |
+| 2 | 6 | 4 | 1 | 1 | 2 | 9 | robot left the cell | 355 |
+| 3 | 5 | 3 | 0 | 1 | 2 | 10 | robot left the cell | 286 |
+| 4 | 3 | 0 | 0 | 1 | 3 | 12 | robot left the cell | 167 |
+| 5 | 7 | 2 | 0 | 3 | 5 | 8 | signs lost inside the cell | 393 |
+| 6 | 10 | 3 | 1 | 3 | 7 | 5 | robot fell | 532 |
+| 7 | 10 | 3 | 1 | 3 | 7 | 5 | robot left the cell | 517 |
+| 8 | 11 | 5 | 0 | 3 | 5 | 4 | robot fell | 573 |
+| **All** | **60 of 120** | **21** | **3** | **18** | **38** | **60** | **0 of 8 reached the last part** | **3274** |
+
+"Left the cell": final pelvis outside x −1.6..1.2 m, y −1.6..3.2 m. "Fell": pelvis below 0.6 m.
+By family, of parts attempted: B-pillar 14 of 23 unaided (4 drops); hatch 6 of 20 (6 drops); back door 1 of 17
+(8 drops; 3 more seated with a help request). 23.1 unaided parts per simulated hour over the time actually run.
+
+**Reading.** Carry-on lets an order continue past a failed part: orders reached 3–11 parts, against at most 5 when
+any help request ended the order (`nov30-orders-best`). No order reached its last part. Six of eight ended with the
+robot leaving the cell or falling, two with the signs lost inside the cell. The per-part unaided rate over attempted
+parts is 35 % (21 of 60), below the 45–47 % of single transfers; the back door in particular placed 1 of 17 unaided.
+Reporting notes from the post-registration review (`dec01-orders-carry-on/REVIEW.md`) are applied: unaided is the
+headline, seated-but-help-requested is shown separately, and how each order ended is taken from the final state.
+
+**The walking fault (open).** Development work on a short two-part harness (details and scripts in
+`nov29-top-row-entry/mechanism/README.md`): position and attitude estimates stay within centimetres and 1–2.5° of
+truth; at each change of rack the navigator's speed estimate jumps to about 4 m/s for 0.8 s because positions are
+differenced across two rack frames; at the start of a carry the navigator asks for full sideways speed and a
+full-rate turn together and the walker overshoots the request (0.34–0.48 m/s against 0.15–0.2 m/s); in other runs it
+walks backwards against a forward request. The walker is Unitree's legs-only recurrent controller driven with a
+moving arm and waist. Six attempted cures (gentler empty-walk request, tucked arm, command governor, progress
+watchdog, upright torso while walking, speed-estimate fix with or without a gentler carry) were each no better or
+worse than the baseline on the harness and are not adopted. Cause not established.
