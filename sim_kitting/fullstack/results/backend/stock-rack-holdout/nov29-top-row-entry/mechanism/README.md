@@ -232,3 +232,27 @@ pocket — the arm now holds its joint angles, and the robot steps back 0.3 m be
 localization the robot left without opening the hand. Also fixed: a finished order with skipped parts reported the
 stop "released_part_seen_in_requested_pocket"; it now reports `order_finished_with_N_parts_given_up`, the score
 carries `parts_given_up`, and a stop while leaving is reported with its own reason. Not yet re-reviewed.
+
+## 2026-12-01 00:23 EST — short harness for the walker fault; three attempted fixes made it worse
+
+**Harness (`walk_pilot.py`, cohort `stock-walklab-dt` = `carryon2-ds` plus a development-only order subset).**
+A two-part order (S05 then S06, about 95 simulated seconds) reproduces the order-to-order walk. "Left the cell" =
+final or minimum pelvis position outside the working area, or fallen. Tally with `walktally.py`.
+
+| cohort (each adds to the previous unless noted) | runs | left the cell | runs with pelvis speed > 0.5 m/s |
+|---|---|---|---|
+| `walklab-dt` baseline | 16 | 1 | 3 |
+| `governor-du`: final walk request ≤ 0.22 m/s, ≤ 0.25 rad/s, slew 0.6 m/s², 1 rad/s², all phases | 13 | 4 | 1 |
+| `watchdog-dv`: + pause 2 s and clear the walker's memory when travel opposes the request | 12 | 4 | 5 |
+| `uprightwalk-dw` (on `du`): + torso upright until 0.6 m from the dock | 5 | 4 | 1 |
+
+All three are dropped; the remaining queued runs were stopped. The governor removes the fast lurches but the robot
+then walks steadily backwards at about 0.15 m/s against a forward request until the signs are lost. Clearing the
+walker's memory does not stop that and adds lurches. Keeping the torso upright while walking did not help in 5 runs.
+
+**What was measured about the fault.** The controller's pitch and roll estimate stays within 1–2.5° of the truth
+through a 220 s order and is 4° low at the moment of a runaway (`atttrace.py`); position within 1–18 cm. During
+`walk_to_source` the torso is pitched 10–25° back in 278 of 491 one-second windows; pelvis back-lean is 4.0° in
+those against 2.2° with the torso upright (correlation −0.47), and mean forward speed is about zero in both. The
+walker is Unitree's legs-only recurrent controller; here the arm and waist move. Cause of the backward travel is not
+established.
