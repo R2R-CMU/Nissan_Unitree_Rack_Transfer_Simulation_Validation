@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,221 trials · 9,573 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,234 trials · 9,598 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-01 04:50:51 | [stock-watchdog-dv-walk-3910959809-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-3910959809-head-wrist-rgbd-shipment-0edaad48bbf7f118.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:48:25 | [stock-watchdog-dv-walk-182691608-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-182691608-head-wrist-rgbd-shipment-beb571d1a29da3c1.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:46:04 | [stock-watchdog-dv-walk-2112851275-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-2112851275-head-wrist-rgbd-shipment-3798c8cc23d243d3.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:43:12 | [stock-watchdog-dv-walk-2730701539-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-2730701539-head-wrist-rgbd-shipment-a5d2f90b6607b404.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:39:53 | [stock-walklab-dt-walk-2158830924-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-2158830924-head-wrist-rgbd-shipment-692fc48965bcd642.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:36:58 | [stock-walklab-dt-walk-3617951620-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-3617951620-head-wrist-rgbd-shipment-2e167852337cf895.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:33:37 | [stock-walklab-dt-walk-129525789-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-129525789-head-wrist-rgbd-shipment-e27f798abdf8f246.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:30:47 | [stock-walklab-dt-walk-3033375876-head-wrist-rgbd-shipment](browse/trials/stock-walklab-dt-walk-3033375876-head-wrist-rgbd-shipment-6cd1d159002cbc4d.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:27:05 | [stock-watchdog-dv-walk-1838548030-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-1838548030-head-wrist-rgbd-shipment-c2d86f4e1d2785e5.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:22:28 | [stock-watchdog-dv-walk-777433147-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-777433147-head-wrist-rgbd-shipment-04ed013fae5af153.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:18:46 | [stock-watchdog-dv-walk-1087547878-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-1087547878-head-wrist-rgbd-shipment-53392f7a3f6023f1.md) | 5090 | 2 | 2 |
-| 2026-12-01 04:14:37 | [stock-watchdog-dv-walk-1383065436-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-1383065436-head-wrist-rgbd-shipment-a3cba5771c70a7a7.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:22:10 | [stock-uprightwalk-dw-walk-4263607847-head-wrist-rgbd-shipment](browse/trials/stock-uprightwalk-dw-walk-4263607847-head-wrist-rgbd-shipmen-2231afa3e914ada9.md) | 5090 | 1 | 1 |
+| 2026-12-01 05:18:40 | [stock-uprightwalk-dw-walk-3064785221-head-wrist-rgbd-shipment](browse/trials/stock-uprightwalk-dw-walk-3064785221-head-wrist-rgbd-shipmen-352a74c49f247bf3.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:16:38 | [stock-uprightwalk-dw-walk-4113360058-head-wrist-rgbd-shipment](browse/trials/stock-uprightwalk-dw-walk-4113360058-head-wrist-rgbd-shipmen-4e903d49ac34ec62.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:15:11 | [stock-uprightwalk-dw-walk-842478429-head-wrist-rgbd-shipment](browse/trials/stock-uprightwalk-dw-walk-842478429-head-wrist-rgbd-shipment-9a88f7a6a490d3a2.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:13:10 | [stock-uprightwalk-dw-walk-633955970-head-wrist-rgbd-shipment](browse/trials/stock-uprightwalk-dw-walk-633955970-head-wrist-rgbd-shipment-46a080312a111030.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:10:15 | [stock-governor-du-walk-3267353422-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-3267353422-head-wrist-rgbd-shipment-bc77cbc6c7af76b4.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:08:17 | [stock-governor-du-walk-3432510566-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-3432510566-head-wrist-rgbd-shipment-59e1b1aa63f07b3e.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:06:47 | [stock-governor-du-walk-886896844-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-886896844-head-wrist-rgbd-shipment-000a5c8dc344b0a2.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:03:50 | [stock-governor-du-walk-390536083-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-390536083-head-wrist-rgbd-shipment-45e6eaf488e6127a.md) | 5090 | 2 | 2 |
+| 2026-12-01 05:01:51 | [stock-governor-du-walk-4061803992-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-4061803992-head-wrist-rgbd-shipment-387b187d4d5ed2fc.md) | 5090 | 2 | 2 |
+| 2026-12-01 04:59:24 | [stock-governor-du-walk-4131072066-head-wrist-rgbd-shipment](browse/trials/stock-governor-du-walk-4131072066-head-wrist-rgbd-shipment-8a1729d01024fa12.md) | 5090 | 2 | 2 |
+| 2026-12-01 04:56:07 | [stock-watchdog-dv-walk-2786331157-head-wrist-rgbd-shipment](browse/trials/stock-watchdog-dv-walk-2786331157-head-wrist-rgbd-shipment-1ff1a7e07d3b83fd.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 101 | 193 |
+| [2026-12](browse/months/2026-12.md) | 114 | 218 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
