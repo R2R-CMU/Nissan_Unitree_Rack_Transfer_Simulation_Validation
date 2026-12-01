@@ -71,3 +71,6 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 62.42 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 1.86 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1.09 ms  (cached)
+{"run_id": "stock-carryon2-ds-pilot-731657104-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 11, "accepted": 3, "drops": 4, "stop": "imu_tilt_limit", "sim_seconds": 648.223}
+{"passed": true, "ticks": 32376, "checked_exposures": 8707, "max_command_delta": 0.0, "terminal_phase": "imu_tilt_limit", "seconds": 648.2228393554688, "robot_bus_sha256": "720e5896793a1a156cd74be352cba1e7f00b3d9c0976b2c5350244f0199c4282", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+{"run": "stock-carryon2-ds-pilot-731657104-head-wrist-rgbd-shipment", "attempted": 11, "accepted": 3, "unaided": 3, "drops": 4, "stop": "imu_tilt_limit", "sim_seconds": 648.223}
