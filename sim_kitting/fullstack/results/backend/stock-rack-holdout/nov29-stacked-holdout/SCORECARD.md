@@ -522,3 +522,28 @@ held 29–31 of 32.6 GB); per the registered rule they were relaunched once with
 walker-memory watchdog, upright torso only on the approach, speed-estimate fix at rack changes, turn-before-travel,
 holding the arm joints still, turn-or-travel request envelope, fixed leg stance (the robot tips 17–20° within
 2.5 s of holding the legs at the standing pose).
+
+## Update 2026-12-01 17:29 EST — what ends upright orders, the cost of carry-on in drops, and one correction
+
+Scorer-side analysis of `dec01-orders-upright-torso` (no new runs).
+
+**Signs lost inside the cell = an insert phase with no time limit.** All seven upright orders that ended this way did
+so during `insert` at a bottom-row hatch pocket (D12 as part 8, or D15 as part 14), after 10.3–18.9 s in a phase
+that normally takes 3.65 s. In that time the pelvis moved 0.33–0.44 m net, while the summed per-tick odometry path
+that the blind-travel bound uses reached 1.5–3.0 m, because the robot steps in place. The order then ends on the
+localization bound. The bound itself is unchanged; the next cohort gives the part up after 7 s in `insert`.
+
+**Carry-on costs drops.** In Upright A, 32 of 96 attempted parts were dropped. 18 of those 32 were parts the robot
+was holding when it gave up (orientation not reached 9, load observation missing 7, others 2): giving up opens the
+hand where it is. The other 14 were released at the pocket and fell. Before carry-on the comparable figure was 5
+drops in 31 attempted parts (`nov30-orders-best`). Released parts lie in the aisle; in 4 of the 12 upright orders
+that ended early a foot or knee touched a part on the floor in the last seconds, including one of the five that
+ended with the robot outside the cell or fallen.
+
+**Correction.** The entry above lists "fixed leg stance (the robot tips 17–20° within 2.5 s of holding the legs at
+the standing pose)" among things that do not work. That test only showed that *switching from stepping to fixed
+joint targets mid-step* tips the robot; it tipped before any torso lean was applied, so it says nothing about
+standing with a leaning torso, and nothing about a proper standing controller.
+
+**Registered:** `dec01-orders-bounded-insert` — control `stock-upright4-es` against `stock-boundinsert-eu` (7 s limit
+on `insert`; torso also upright while waiting to recover the signs), eight orders per arm on fresh seeds.

@@ -1,0 +1,92 @@
+{
+  "question": "Do a time limit on the insert phase and an upright torso while waiting to recover the signs let more continuous 15-part orders reach their last part?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-upright4-es",
+    "candidate": "stock-boundinsert-eu"
+  },
+  "arm_definitions": {
+    "control": "Upright A of dec01-orders-upright-torso (3 of 8 orders reached the last part; 96 of 120 parts attempted).",
+    "candidate": "control plus (1) bounded_insert: the insert phase, which had no time limit and normally takes 3.65 s, gives the part up after 7 s (reason insert_not_completed, counted as a robot help request for that part); (2) the torso is also brought upright while the robot stands in hold_for_localization."
+  },
+  "evidence_for_the_change": "In dec01-orders-upright-torso every upright order that ended with the signs lost inside the cell (7 of 7) did so in the insert phase of a bottom-row hatch (D12 or D15) after 10.3-18.9 s in that phase; the pelvis had moved 0.33-0.44 m net while the summed per-tick odometry path, which the blind-travel bound uses, reached 1.5-3.0 m. Four development orders of the hold rule alone: 2 reached the last part.",
+  "scoring": "Scorer unchanged. A part given up counts as a robot help request and is never counted as placed unaided. No acceptance check and no localization bound is changed.",
+  "primary_outcomes": [
+    "orders that reach the last part (of 8 per arm)",
+    "parts attempted per order, by seed",
+    "orders ending with the signs lost inside the cell; robot fallen or outside the cell"
+  ],
+  "secondary_outcomes": [
+    "parts placed unaided, seated but help requested, drops (split into parts released when given up while held and others), help requests",
+    "simulated time",
+    "number of insert_not_completed give-ups and their cells"
+  ],
+  "known_limits": [
+    "The candidate changes two things at once; they are not separated here.",
+    "Bottom-row hatch placement seated 0 of 24 in the last single-transfer holdout; giving those parts up sooner does not place them.",
+    "Giving up a held part releases it; in the previous study 18 of 32 drops in this control arm were such releases, and released parts lie where the robot walks.",
+    "The candidate was sent for independent review at registration; findings will be reported with the result.",
+    "Another user's jobs may fill GPU memory; a crash before any simulation step is relaunched once and logged.",
+    "Sensors idealized; proxy parts and fixtures; 49 signs; head + wrist RGB-D."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 746399613,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 660507850,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 3553423163,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 965692611,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 1130182103,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 3187494885,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 994445261,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 1062974690,
+      "label": "reel-to-real/claude-lead/orders-bounded-insert/2026-12-01/order-8"
+    }
+  ]
+}
