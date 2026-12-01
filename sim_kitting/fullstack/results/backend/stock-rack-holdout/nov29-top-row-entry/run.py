@@ -1,3 +1,4 @@
+import os
 """Paired physical trials for a preregistered protocol. One polite GPU lane, station orders first.
 
 Usage: python3 run.py            (reads protocol.json beside this file)
@@ -11,7 +12,7 @@ study = Path(__file__).resolve().parent
 plan = json.loads((study/'protocol.json').read_text())
 deploy = Path.home()/'.local/share/reel-to-real'
 runs = deploy/'latency-g7xzu7oS/sim_kitting/fullstack/results/onboard'
-lease = Path.home()/'.cache/reel-to-real/onboard-gpu'/str(plan.get('lease', 3))
+lease = Path.home()/'.cache/reel-to-real/onboard-gpu'/os.environ.get('R2R_LEASE', str(plan.get('lease', 3)))
 tree = lambda cohort: deploy/('onboard-frozen-'+cohort)
 
 

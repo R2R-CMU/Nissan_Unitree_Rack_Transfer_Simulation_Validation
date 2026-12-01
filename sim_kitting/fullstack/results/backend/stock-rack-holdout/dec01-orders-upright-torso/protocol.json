@@ -1,0 +1,99 @@
+{
+  "question": "Does keeping the torso upright while the robot walks between racks let continuous 15-part work orders run to their last part, and how many parts are then placed unaided?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "upright_a": "head-wrist-rgbd",
+    "upright_b": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-carryon3-dx",
+    "upright_a": "stock-upright4-es",
+    "upright_b": "stock-upright3-er"
+  },
+  "arm_definitions": {
+    "control": "Carry-on cohort of dec01-orders-carry-on (0 of 8 orders reached the last part there).",
+    "upright_a": "control plus onboard_torso.py: in walking phases every waist target is scaled to zero while the walk request held by the controller (after its feedback terms) exceeds 0.08 m/s or 0.10 rad/s, and restored otherwise; the held-load gaze does not integrate while the torso is held upright.",
+    "upright_b": "control plus onboard_torso.py with the request actually passed to the walker this tick (zero during camera waits and holds) and a 0.25 rad/s turn threshold, so the torso is restored whenever the robot is not asked to travel; same gaze rule."
+  },
+  "why_two_candidates": "Development orders (throwaway seeds): first version of the upright rule 3 of 3 reached the last part; a version that also restored the torso during camera waits 1 of 4; upright_b 1 of 4 with one more in progress at registration. upright_a keeps the first version's rule plus the reviewed gaze fix. Four runs each cannot separate them; both are registered rather than choosing on that evidence.",
+  "contrasts": {
+    "primary": "each upright arm against control: orders that reach the last part; robot left the cell or fell",
+    "secondary": "upright_a against upright_b"
+  },
+  "scoring": "Scorer unchanged. A part given up counts as a robot help request and is never counted as placed unaided; unattempted parts are listed.",
+  "primary_outcomes": [
+    "orders that reach the last part (of 8 per arm)",
+    "orders ending with the robot outside the cell (x -1.6..1.2 m, y -1.6..3.2 m) or fallen (pelvis below 0.6 m)",
+    "parts attempted, placed unaided, seated but help requested, dropped, given up"
+  ],
+  "secondary_outcomes": [
+    "simulated time per order and per attempted part",
+    "unaided parts per simulated hour",
+    "ticks with the torso scaled (provenance)"
+  ],
+  "mechanism": "Walker identification runs (mechanism/README.md, 2026-12-01): the legs-only walker follows requests with the torso upright and drifts or stalls with the waist turned or pitched.",
+  "known_limits": [
+    "Hand work at the racks still leans the torso while the walker steps in place; drift there is not addressed.",
+    "Bottom-row hatch placement seated 0 of 24 in the last holdout; the middle-row back door seated 2 of 8 inside orders.",
+    "upright_a: an independent review found the torso can still be scaled at the moment a docked observation fires, and the waist sags slightly without its gravity term; upright_b addresses the first. Neither changes any acceptance check.",
+    "upright_b and the gaze rule in upright_a were not re-reviewed after the last edit.",
+    "Sensors idealized; proxy parts and fixtures; 49 signs; head + wrist RGB-D."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in every arm",
+  "sample_size": "eight orders per arm, 24 in all",
+  "analysis": "every order reported with per-part rows; no exclusion; a crash at start-up is relaunched once and logged",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 1650149001,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 2240320838,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 2536958300,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 1125238803,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 1680253504,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 2299945885,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 1970525394,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 2420437181,
+      "label": "reel-to-real/claude-lead/orders-upright-torso/2026-12-01/order-8"
+    }
+  ]
+}
