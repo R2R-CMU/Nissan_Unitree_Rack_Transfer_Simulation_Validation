@@ -190,3 +190,13 @@ empty pocket rejected, seated part accepted on three exposures).
 
 **Lower back-door entry on the 250 mm rack (`stock-lowentry-dm`; not adopted).** Entry height 48 mm instead of
 80 mm on the middle and bottom rows: 12 of 27 seated against 6 of 16 without it — within noise.
+
+## 2026-11-30 20:07 EST — correction: sway is not shown to cause the failures
+
+The previous entry compared hand wander between seated and unseated runs pooled over all cells (32 mm against
+59 mm in the control arm). `sway3.py` repeats it within each family-and-row cell and only up to the first contact
+between the held part and a fixture, so a jammed part cannot inflate the number. Within cells there is no consistent
+gap: top-row back door 49 mm seated against 55 mm unseated (control) and 42 against 38 (250 mm rack); lower rows
+about equal. The pooled gap came from cell mix: the cells that fail most (top-row back door, bottom-row hatch) are
+also where the arm is near its limits and wander is largest (55–63 mm for the bottom-row hatch). Top-row B-pillar
+and hatch wander 42–49 mm and still seat. Hand wander is a property of those cells, not an established cause.
