@@ -200,3 +200,35 @@ gap: top-row back door 49 mm seated against 55 mm unseated (control) and 42 agai
 about equal. The pooled gap came from cell mix: the cells that fail most (top-row back door, bottom-row hatch) are
 also where the arm is near its limits and wander is largest (55–63 mm for the bottom-row hatch). Top-row B-pillar
 and hatch wander 42–49 mm and still seat. Hand wander is a property of those cells, not an established cause.
+
+## 2026-11-30 22:23 EST — continuing after a failed part; the walker runaway that ends long orders (development runs only)
+
+**Carry-on (`stock-carryon-dq` → `calmwalk-dr` → `carryon2-ds`, all on `wristchain-cx`, original rack).** On a
+failure other than the tilt limit the controller records the failure for that order (the scorer counts it as a robot
+help request), opens the hand, leaves the rack and takes the next order. Nine full 15-part development orders
+(`order_pilot.py`, throwaway seeds, none registered):
+
+| cohort | orders | attempted parts | seated = unaided | ended by |
+|---|---|---|---|---|
+| `carryon-dq` | 3 | 6, 6, 5 | 2, 2, 2 | walker runaway ×3 (one was first logged as a skip loop; fixed) |
+| `calmwalk-dr` | 4 | 15, 7, 8, (1 stopped at part 8, score missing) | 6, 4, 4 | completed ×1; runaway ×1; signs lost at the destination rack ×2 |
+| `carryon2-ds` | 2 | 11, 10 | 3, 3 | runaway ×2 |
+
+One order (`calmwalk-dr`) ran all fifteen parts in one world: 6 seated and unaided, 4 drops, 9 given up, 894
+simulated seconds, sensor replay exact. This is the first order to reach its last part.
+
+**Walker runaway.** In most of these orders the run ends with the robot leaving the cell backwards at 1–2.7 m/s and
+falling. It starts during `walk_to_source` (5 of 6 onsets; one during `insert`), empty-handed, with no contact with
+anything. Localization is correct to 1–18 cm until the last second (`odomtrace.py`); the stop is reported as
+`head_localization_lost` only because the robot travels more than 1.5 m without a sign in view. The same ending
+occurred in 1 of 6 orders of `doorpinch-cv` before any of these changes. Before the runaway the walker is commanded
+0.3 m/s forwards, leans back 8–11° and moves backwards. Limiting the empty-walk command (`calm_empty_walk`:
+0.20 m/s, 0.22 rad/s) and bringing the arm to its rest pose for the empty walk (`stow_empty_arm`) did not remove
+it (1 of 4 and 2 of 2 orders). Cause not established.
+
+**Independent review of the carry-on code** found two bugs, fixed in `carryon2-ds`: when a part was given up at the
+source rack the arm target was read in the destination rack's frame (about 1.4 m off) while the hand was in the
+pocket — the arm now holds its joint angles, and the robot steps back 0.3 m before turning; and after a regained
+localization the robot left without opening the hand. Also fixed: a finished order with skipped parts reported the
+stop "released_part_seen_in_requested_pocket"; it now reports `order_finished_with_N_parts_given_up`, the score
+carries `parts_given_up`, and a stop while leaving is reported with its own reason. Not yet re-reviewed.
