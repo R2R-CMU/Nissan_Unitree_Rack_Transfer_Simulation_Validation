@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,563 trials · 10,301 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,586 trials · 10,352 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-02 04:26:53 | [stock-rowfam-ez-pilot-2979840337-head-wrist-rgbd-s13](browse/trials/stock-rowfam-ez-pilot-2979840337-head-wrist-rgbd-s13-1b6dfdafd06fe093.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:26:21 | [stock-rowfam-ez-pilot-1382102156-head-wrist-rgbd-s15](browse/trials/stock-rowfam-ez-pilot-1382102156-head-wrist-rgbd-s15-8fbfeb693a3710f3.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:24:57 | [stock-rowfam-ez-pilot-773626454-head-wrist-rgbd-s12](browse/trials/stock-rowfam-ez-pilot-773626454-head-wrist-rgbd-s12-dc4648c05b241149.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:24:23 | [stock-rowfam-ez-pilot-1011290823-head-wrist-rgbd-s14](browse/trials/stock-rowfam-ez-pilot-1011290823-head-wrist-rgbd-s14-3b5ae5fedd073531.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:10:25 | [stock-rowfam-ez-pilot-1407944743-head-wrist-rgbd-s11](browse/trials/stock-rowfam-ez-pilot-1407944743-head-wrist-rgbd-s11-03093952ebef69c9.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:09:55 | [stock-rowfam-ez-pilot-322764342-head-wrist-rgbd-s10](browse/trials/stock-rowfam-ez-pilot-322764342-head-wrist-rgbd-s10-1bf853e3af26d142.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:09:26 | [stock-rowfam-ez-pilot-2228998983-head-wrist-rgbd-s03](browse/trials/stock-rowfam-ez-pilot-2228998983-head-wrist-rgbd-s03-ffafa3731b2cd641.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:08:30 | [stock-rowfam-ez-pilot-445937089-head-wrist-rgbd-s05](browse/trials/stock-rowfam-ez-pilot-445937089-head-wrist-rgbd-s05-1b58043a17dc1e8b.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:08:00 | [stock-rowfam-ez-pilot-155920050-head-wrist-rgbd-s04](browse/trials/stock-rowfam-ez-pilot-155920050-head-wrist-rgbd-s04-b11aba4fa99edb40.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:07:30 | [stock-rowfam-ez-pilot-332563454-head-wrist-rgbd-s02](browse/trials/stock-rowfam-ez-pilot-332563454-head-wrist-rgbd-s02-aa467d4b4db1e0a0.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:07:26 | [stock-rowfam-ez-pilot-1326618303-head-wrist-rgbd-s06](browse/trials/stock-rowfam-ez-pilot-1326618303-head-wrist-rgbd-s06-cad3a73cba164da7.md) | 5090 | 2 | 2 |
-| 2026-12-02 04:06:30 | [stock-rowfam-ez-pilot-4211221474-head-wrist-rgbd-s01](browse/trials/stock-rowfam-ez-pilot-4211221474-head-wrist-rgbd-s01-21f380f2deca3681.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:30:36 | [stock-docklook-fb-pilot-3693051715-head-wrist-rgbd-s15](browse/trials/stock-docklook-fb-pilot-3693051715-head-wrist-rgbd-s15-fa7158baa1ea4337.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:30:01 | [stock-docklook-fb-pilot-3591599167-head-wrist-rgbd-s13](browse/trials/stock-docklook-fb-pilot-3591599167-head-wrist-rgbd-s13-9069d98c16cb5b22.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:28:09 | [stock-docklook-fb-pilot-626958636-head-wrist-rgbd-s10](browse/trials/stock-docklook-fb-pilot-626958636-head-wrist-rgbd-s10-09c1a5f9b6c4c471.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:28:04 | [stock-docklook-fb-pilot-2674751131-head-wrist-rgbd-s12](browse/trials/stock-docklook-fb-pilot-2674751131-head-wrist-rgbd-s12-dc0b9045b67e6b00.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:26:08 | [stock-docklook-fb-pilot-1741981137-head-wrist-rgbd-s01](browse/trials/stock-docklook-fb-pilot-1741981137-head-wrist-rgbd-s01-ede90170de806d76.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:25:35 | [stock-docklook-fb-pilot-1743424923-head-wrist-rgbd-s03](browse/trials/stock-docklook-fb-pilot-1743424923-head-wrist-rgbd-s03-9470060a61295274.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:24:09 | [stock-docklook-fb-pilot-1275038758-head-wrist-rgbd-s04](browse/trials/stock-docklook-fb-pilot-1275038758-head-wrist-rgbd-s04-4c08adbc235977b8.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:23:34 | [stock-docklook-fb-pilot-692353203-head-wrist-rgbd-s06](browse/trials/stock-docklook-fb-pilot-692353203-head-wrist-rgbd-s06-c36ee58cfc8cb12b.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:21:41 | [stock-docklook-fb-pilot-3222377567-head-wrist-rgbd-s07](browse/trials/stock-docklook-fb-pilot-3222377567-head-wrist-rgbd-s07-e5e3a3418df60b19.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:21:35 | [stock-docklook-fb-pilot-1334467611-head-wrist-rgbd-s09](browse/trials/stock-docklook-fb-pilot-1334467611-head-wrist-rgbd-s09-8a6251a1ba4fbf14.md) | 5090 | 2 | 2 |
+| 2026-12-02 06:14:59 | [87d595ac3cd84f598c192f478fb62e2f](browse/trials/87d595ac3cd84f598c192f478fb62e2f-de8eb0bdcdb7e944.md) | 5090 | 7 | 7 |
+| 2026-12-02 06:08:49 | [stock-srclook-fa-pilot-2466630097-head-wrist-rgbd-s02](browse/trials/stock-srclook-fa-pilot-2466630097-head-wrist-rgbd-s02-c1e478bf289bacfb.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 443 | 921 |
+| [2026-12](browse/months/2026-12.md) | 466 | 972 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
