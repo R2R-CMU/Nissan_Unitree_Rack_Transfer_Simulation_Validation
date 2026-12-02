@@ -1,0 +1,1110 @@
+{
+  "orders": [
+    {
+      "source": 7,
+      "target": 7,
+      "unit": "part_08",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 8,
+      "target": 8,
+      "unit": "part_09",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 6,
+      "target": 6,
+      "unit": "part_07",
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "unit": "part_05",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 5,
+      "target": 9,
+      "unit": "part_06",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "unit": "part_04",
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 10,
+      "target": 10,
+      "unit": "part_11",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 11,
+      "target": 11,
+      "unit": "part_12",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 9,
+      "target": 12,
+      "unit": "part_10",
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 1,
+      "target": 1,
+      "unit": "part_02",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 2,
+      "target": 2,
+      "unit": "part_03",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 0,
+      "target": 0,
+      "unit": "part_01",
+      "family": "back_door_finisher"
+    },
+    {
+      "source": 13,
+      "target": 13,
+      "unit": "part_14",
+      "family": "lh_upper_b_pillar"
+    },
+    {
+      "source": 14,
+      "target": 14,
+      "unit": "part_15",
+      "family": "upper_hatch_finisher"
+    },
+    {
+      "source": 12,
+      "target": 3,
+      "unit": "part_13",
+      "family": "back_door_finisher"
+    }
+  ],
+  "orders_requested": 15,
+  "orders_attempted": 14,
+  "completed": 6,
+  "correctly_occupied_targets": 10,
+  "layout": "compact perpendicular racks",
+  "t": 751.0859985351562,
+  "status": "operator_required",
+  "final_phase": "head_localization_lost_after_giving_up_a_part",
+  "success": false,
+  "completed_without_help": 5,
+  "physics": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1",
+    "warp": "1.19.0",
+    "graph_capture": true,
+    "steps": 187410,
+    "max_contacts": 306,
+    "max_constraints": 1236,
+    "hand_contact_audit": {
+      "sample_period_steps": 1,
+      "force_threshold_n": 0.001,
+      "metric": "Loaded contact-point samples from each 4 ms solve. Includes all digits and the palm attached to wrist yaw.",
+      "left_contact_seen": false,
+      "parts": {
+        "part_01": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40917,
+          "right_peak_normal_n": 32.65111541748047,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 35,
+          "destination_guide_contact_point_samples": 668,
+          "upward_pocket_support_point_samples": 699,
+          "upward_pocket_support_peak_normal_n": 13.153367042541504
+        },
+        "part_02": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 44583,
+          "right_peak_normal_n": 24.286718368530273,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 74,
+          "destination_guide_contact_point_samples": 487,
+          "upward_pocket_support_point_samples": 483,
+          "upward_pocket_support_peak_normal_n": 11.456470489501953
+        },
+        "part_03": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 35376,
+          "right_peak_normal_n": 26.965742111206055,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 143,
+          "destination_guide_contact_point_samples": 836,
+          "upward_pocket_support_point_samples": 778,
+          "upward_pocket_support_peak_normal_n": 16.43504524230957
+        },
+        "part_04": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 36335,
+          "right_peak_normal_n": 25.196136474609375,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 1184,
+          "upward_pocket_support_point_samples": 1184,
+          "upward_pocket_support_peak_normal_n": 33.349945068359375
+        },
+        "part_05": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 48065,
+          "right_peak_normal_n": 35.21393585205078,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 542,
+          "upward_pocket_support_point_samples": 306,
+          "upward_pocket_support_peak_normal_n": 6.553075790405273
+        },
+        "part_06": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40822,
+          "right_peak_normal_n": 56.373924255371094,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 178,
+          "destination_guide_contact_point_samples": 83,
+          "upward_pocket_support_point_samples": 261,
+          "upward_pocket_support_peak_normal_n": 4.569469451904297
+        },
+        "part_07": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40762,
+          "right_peak_normal_n": 109.10566711425781,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 5050,
+          "destination_guide_contact_point_samples": 350,
+          "upward_pocket_support_point_samples": 4082,
+          "upward_pocket_support_peak_normal_n": 23.9538516998291
+        },
+        "part_08": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 31199,
+          "right_peak_normal_n": 25.465206146240234,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 4625,
+          "destination_guide_contact_point_samples": 568,
+          "upward_pocket_support_point_samples": 598,
+          "upward_pocket_support_peak_normal_n": 21.01258087158203
+        },
+        "part_09": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 30160,
+          "right_peak_normal_n": 38.9730110168457,
+          "floor_contact_point_samples": 5590,
+          "destination_shelf_contact_point_samples": 83,
+          "destination_guide_contact_point_samples": 121,
+          "upward_pocket_support_point_samples": 153,
+          "upward_pocket_support_peak_normal_n": 6.865449905395508
+        },
+        "part_10": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 38537,
+          "right_peak_normal_n": 34.717769622802734,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 43,
+          "destination_guide_contact_point_samples": 3844,
+          "upward_pocket_support_point_samples": 3841,
+          "upward_pocket_support_peak_normal_n": 28.95224952697754
+        },
+        "part_11": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 55379,
+          "right_peak_normal_n": 28.930355072021484,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 88,
+          "destination_guide_contact_point_samples": 640,
+          "upward_pocket_support_point_samples": 495,
+          "upward_pocket_support_peak_normal_n": 7.3719162940979
+        },
+        "part_12": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 56650,
+          "right_peak_normal_n": 47.14801025390625,
+          "floor_contact_point_samples": 16736,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_13": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_14": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 42192,
+          "right_peak_normal_n": 76.84776306152344,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 1334,
+          "upward_pocket_support_point_samples": 1318,
+          "upward_pocket_support_peak_normal_n": 98.42620849609375
+        },
+        "part_15": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 36177,
+          "right_peak_normal_n": 34.72475814819336,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 282,
+          "destination_guide_contact_point_samples": 3424,
+          "upward_pocket_support_point_samples": 3175,
+          "upward_pocket_support_peak_normal_n": 35.35530471801758
+        }
+      }
+    },
+    "self_contact_audit": {
+      "sample_period_steps": 1,
+      "groups": {
+        "left_arm_to_trunk_or_hip": {
+          "point_samples": 94689,
+          "peak_normal_n": 82.66019439697266
+        },
+        "right_arm_to_trunk_or_hip": {
+          "point_samples": 35581,
+          "peak_normal_n": 356.69482421875
+        },
+        "left_to_right_arm": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        }
+      }
+    },
+    "physical_contact_audit": {
+      "sample_period_steps": 5,
+      "samples": 37482,
+      "bilateral_pinch_samples": 0,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {},
+      "robot_fixture_peak_normal_n": {
+        "right_wrist_yaw_link/source_cell08_shelf": 1.0930911302566528,
+        "right_wrist_yaw_link/source_cell03_shelf": 12.843591690063477,
+        "right_wrist_yaw_link/target_cell03_shelf_shoulder1": 21.09759521484375,
+        "right_hand_index_0_link/target_cell03_shelf_shoulder1": 11.427226066589355,
+        "right_hand_index_1_link/target_cell09_divider-1": 2.046090602874756,
+        "right_hand_index_0_link/target_cell09_divider-1": 16.06939125061035,
+        "right_hand_thumb_2_link/target_cell09_shelf_shoulder1": 6.380117893218994,
+        "right_wrist_yaw_link/source_cell07_shelf": 16.40615463256836,
+        "right_hand_middle_0_link/target_cell02_shelf": 35.2179069519043,
+        "right_hand_index_1_link/target_cell08_divider-1": 11.51648998260498,
+        "right_wrist_yaw_link/source_crossmember_0_1": 48.20591735839844,
+        "right_wrist_yaw_link/source_cell05_shelf": 14.949178695678711,
+        "right_elbow_link/source_cell05_shelf": 40.36228942871094,
+        "right_wrist_yaw_link/target_cell01_shelf": 13.046306610107422,
+        "right_hand_middle_1_link/target_cell06_dunnage1": 4.739506244659424,
+        "right_hand_index_1_link/source_cell01_shelf": 17.97731590270996,
+        "right_hand_index_0_link/target_cell10_shelf_shoulder1": 9.941875457763672,
+        "right_hand_thumb_2_link/target_cell10_shelf_shoulder1": 20.79729652404785,
+        "right_wrist_yaw_link/target_upright_0_1": 53.3441276550293,
+        "right_wrist_yaw_link/target_checker_plate_1": 52.7031135559082,
+        "right_hand_middle_1_link/target_cell05_dunnage1": 25.98758888244629,
+        "right_hip_yaw_link/target_upright_0_1": 36.843719482421875,
+        "torso_link/source_crossmember_0_1": 133.7881622314453,
+        "right_wrist_yaw_link/source_cell11_shelf": 16.24948501586914,
+        "right_wrist_yaw_link/target_cell06_shelf": 16.911808013916016,
+        "right_hand_middle_1_link/target_cell11_dunnage1": 4.743248462677002,
+        "right_wrist_yaw_link/target_cell08_shelf": 24.74201202392578,
+        "right_hand_index_1_link/target_cell13_dunnage1": 2.214412212371826,
+        "right_knee_link/target_woven_apron": 26.83844566345215,
+        "right_hand_middle_1_link/target_cell02_dunnage1": 9.669143676757812,
+        "right_hand_thumb_1_link/target_cell03_shelf_shoulder1": 12.185648918151855,
+        "right_hand_thumb_2_link/target_cell03_shelf_shoulder1": 5.307401657104492,
+        "right_hand_thumb_2_link/target_cell03_shelf": 18.100128173828125,
+        "right_hand_index_0_link/target_cell02_divider-1": 6.43313455581665,
+        "right_hand_index_1_link/target_cell02_divider-1": 8.357552528381348,
+        "torso_link/source_cell04_shelf": 77.10641479492188,
+        "torso_link/source_cell05_divider-1": 99.35176849365234,
+        "right_wrist_yaw_link/source_cell09_shelf": 138.106689453125,
+        "right_elbow_link/source_cell08_shelf": 50.81211471557617,
+        "right_wrist_yaw_link/target_cell09_shelf_shoulder1": 19.875761032104492,
+        "right_hand_index_1_link/target_cell15_divider-1": 28.231996536254883,
+        "left_knee_link/target_woven_apron": 23.69561767578125,
+        "torso_link/source_upright_0_1": 59.895423889160156,
+        "torso_link/target_upright_0_1": 279.0300598144531,
+        "right_elbow_link/target_upright_0_1": 66.62165069580078,
+        "right_wrist_yaw_link/target_cell15_divider1": 45.70600891113281,
+        "right_hand_thumb_2_link/target_cell15_shelf": 22.010684967041016,
+        "right_wrist_pitch_link/target_woven_apron": 67.8564682006836,
+        "right_shoulder_yaw_link/target_upright_0_1": 37.79716110229492,
+        "right_shoulder_pitch_link/target_upright_0_1": 123.52131652832031,
+        "torso_link/target_checker_plate_1": 110.28938293457031,
+        "right_hand_thumb_2_link/target_cell15_shelf_shoulder0": 33.278343200683594,
+        "right_wrist_roll_link/target_upright_0_1": 34.53046798706055,
+        "right_wrist_pitch_link/target_upright_0_1": 31.34108543395996,
+        "right_hand_thumb_2_link/target_woven_apron": 3.598330497741699
+      },
+      "per_workpiece_samples": {
+        "part_01": {
+          "bilateral": 1302,
+          "shelf": 8,
+          "floor": 0
+        },
+        "part_02": {
+          "bilateral": 1247,
+          "shelf": 15,
+          "floor": 0
+        },
+        "part_03": {
+          "bilateral": 35,
+          "shelf": 14,
+          "floor": 0
+        },
+        "part_04": {
+          "bilateral": 1184,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_05": {
+          "bilateral": 1343,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_06": {
+          "bilateral": 22,
+          "shelf": 12,
+          "floor": 0
+        },
+        "part_07": {
+          "bilateral": 1355,
+          "shelf": 705,
+          "floor": 0
+        },
+        "part_08": {
+          "bilateral": 1142,
+          "shelf": 473,
+          "floor": 0
+        },
+        "part_09": {
+          "bilateral": 30,
+          "shelf": 10,
+          "floor": 363
+        },
+        "part_10": {
+          "bilateral": 1114,
+          "shelf": 9,
+          "floor": 0
+        },
+        "part_11": {
+          "bilateral": 1519,
+          "shelf": 16,
+          "floor": 0
+        },
+        "part_12": {
+          "bilateral": 54,
+          "shelf": 0,
+          "floor": 785
+        },
+        "part_13": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_14": {
+          "bilateral": 1059,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_15": {
+          "bilateral": 189,
+          "shelf": 49,
+          "floor": 0
+        }
+      },
+      "final_contacts_per_workpiece": {
+        "part_12": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_01": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_05": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_02": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_07": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_13": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_10": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_15": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_09": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_04": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_03": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_11": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_08": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_14": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_06": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        }
+      }
+    },
+    "wall_seconds": 1136.116,
+    "solver_capacity": {
+      "profile": "full",
+      "contact_rows": 720,
+      "constraint_rows": 1920,
+      "overflow_flags": null
+    },
+    "integrator_api": "mujoco_warp.step1 + joint PD torque kernel + mujoco_warp.step2",
+    "torque_hz": 250,
+    "sensor_hz": 50
+  },
+  "backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1",
+    "warp": "1.19.0",
+    "graph_capture": true,
+    "steps": 187410,
+    "max_contacts": 306,
+    "max_constraints": 1236,
+    "hand_contact_audit": {
+      "sample_period_steps": 1,
+      "force_threshold_n": 0.001,
+      "metric": "Loaded contact-point samples from each 4 ms solve. Includes all digits and the palm attached to wrist yaw.",
+      "left_contact_seen": false,
+      "parts": {
+        "part_01": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40917,
+          "right_peak_normal_n": 32.65111541748047,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 35,
+          "destination_guide_contact_point_samples": 668,
+          "upward_pocket_support_point_samples": 699,
+          "upward_pocket_support_peak_normal_n": 13.153367042541504
+        },
+        "part_02": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 44583,
+          "right_peak_normal_n": 24.286718368530273,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 74,
+          "destination_guide_contact_point_samples": 487,
+          "upward_pocket_support_point_samples": 483,
+          "upward_pocket_support_peak_normal_n": 11.456470489501953
+        },
+        "part_03": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 35376,
+          "right_peak_normal_n": 26.965742111206055,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 143,
+          "destination_guide_contact_point_samples": 836,
+          "upward_pocket_support_point_samples": 778,
+          "upward_pocket_support_peak_normal_n": 16.43504524230957
+        },
+        "part_04": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 36335,
+          "right_peak_normal_n": 25.196136474609375,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 1184,
+          "upward_pocket_support_point_samples": 1184,
+          "upward_pocket_support_peak_normal_n": 33.349945068359375
+        },
+        "part_05": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 48065,
+          "right_peak_normal_n": 35.21393585205078,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 542,
+          "upward_pocket_support_point_samples": 306,
+          "upward_pocket_support_peak_normal_n": 6.553075790405273
+        },
+        "part_06": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40822,
+          "right_peak_normal_n": 56.373924255371094,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 178,
+          "destination_guide_contact_point_samples": 83,
+          "upward_pocket_support_point_samples": 261,
+          "upward_pocket_support_peak_normal_n": 4.569469451904297
+        },
+        "part_07": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 40762,
+          "right_peak_normal_n": 109.10566711425781,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 5050,
+          "destination_guide_contact_point_samples": 350,
+          "upward_pocket_support_point_samples": 4082,
+          "upward_pocket_support_peak_normal_n": 23.9538516998291
+        },
+        "part_08": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 31199,
+          "right_peak_normal_n": 25.465206146240234,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 4625,
+          "destination_guide_contact_point_samples": 568,
+          "upward_pocket_support_point_samples": 598,
+          "upward_pocket_support_peak_normal_n": 21.01258087158203
+        },
+        "part_09": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 30160,
+          "right_peak_normal_n": 38.9730110168457,
+          "floor_contact_point_samples": 5590,
+          "destination_shelf_contact_point_samples": 83,
+          "destination_guide_contact_point_samples": 121,
+          "upward_pocket_support_point_samples": 153,
+          "upward_pocket_support_peak_normal_n": 6.865449905395508
+        },
+        "part_10": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 38537,
+          "right_peak_normal_n": 34.717769622802734,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 43,
+          "destination_guide_contact_point_samples": 3844,
+          "upward_pocket_support_point_samples": 3841,
+          "upward_pocket_support_peak_normal_n": 28.95224952697754
+        },
+        "part_11": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 55379,
+          "right_peak_normal_n": 28.930355072021484,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 88,
+          "destination_guide_contact_point_samples": 640,
+          "upward_pocket_support_point_samples": 495,
+          "upward_pocket_support_peak_normal_n": 7.3719162940979
+        },
+        "part_12": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 56650,
+          "right_peak_normal_n": 47.14801025390625,
+          "floor_contact_point_samples": 16736,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_13": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_14": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 42192,
+          "right_peak_normal_n": 76.84776306152344,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 1334,
+          "upward_pocket_support_point_samples": 1318,
+          "upward_pocket_support_peak_normal_n": 98.42620849609375
+        },
+        "part_15": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 36177,
+          "right_peak_normal_n": 34.72475814819336,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 282,
+          "destination_guide_contact_point_samples": 3424,
+          "upward_pocket_support_point_samples": 3175,
+          "upward_pocket_support_peak_normal_n": 35.35530471801758
+        }
+      }
+    },
+    "self_contact_audit": {
+      "sample_period_steps": 1,
+      "groups": {
+        "left_arm_to_trunk_or_hip": {
+          "point_samples": 94689,
+          "peak_normal_n": 82.66019439697266
+        },
+        "right_arm_to_trunk_or_hip": {
+          "point_samples": 35581,
+          "peak_normal_n": 356.69482421875
+        },
+        "left_to_right_arm": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        }
+      }
+    },
+    "physical_contact_audit": {
+      "sample_period_steps": 5,
+      "samples": 37482,
+      "bilateral_pinch_samples": 0,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {},
+      "robot_fixture_peak_normal_n": {
+        "right_wrist_yaw_link/source_cell08_shelf": 1.0930911302566528,
+        "right_wrist_yaw_link/source_cell03_shelf": 12.843591690063477,
+        "right_wrist_yaw_link/target_cell03_shelf_shoulder1": 21.09759521484375,
+        "right_hand_index_0_link/target_cell03_shelf_shoulder1": 11.427226066589355,
+        "right_hand_index_1_link/target_cell09_divider-1": 2.046090602874756,
+        "right_hand_index_0_link/target_cell09_divider-1": 16.06939125061035,
+        "right_hand_thumb_2_link/target_cell09_shelf_shoulder1": 6.380117893218994,
+        "right_wrist_yaw_link/source_cell07_shelf": 16.40615463256836,
+        "right_hand_middle_0_link/target_cell02_shelf": 35.2179069519043,
+        "right_hand_index_1_link/target_cell08_divider-1": 11.51648998260498,
+        "right_wrist_yaw_link/source_crossmember_0_1": 48.20591735839844,
+        "right_wrist_yaw_link/source_cell05_shelf": 14.949178695678711,
+        "right_elbow_link/source_cell05_shelf": 40.36228942871094,
+        "right_wrist_yaw_link/target_cell01_shelf": 13.046306610107422,
+        "right_hand_middle_1_link/target_cell06_dunnage1": 4.739506244659424,
+        "right_hand_index_1_link/source_cell01_shelf": 17.97731590270996,
+        "right_hand_index_0_link/target_cell10_shelf_shoulder1": 9.941875457763672,
+        "right_hand_thumb_2_link/target_cell10_shelf_shoulder1": 20.79729652404785,
+        "right_wrist_yaw_link/target_upright_0_1": 53.3441276550293,
+        "right_wrist_yaw_link/target_checker_plate_1": 52.7031135559082,
+        "right_hand_middle_1_link/target_cell05_dunnage1": 25.98758888244629,
+        "right_hip_yaw_link/target_upright_0_1": 36.843719482421875,
+        "torso_link/source_crossmember_0_1": 133.7881622314453,
+        "right_wrist_yaw_link/source_cell11_shelf": 16.24948501586914,
+        "right_wrist_yaw_link/target_cell06_shelf": 16.911808013916016,
+        "right_hand_middle_1_link/target_cell11_dunnage1": 4.743248462677002,
+        "right_wrist_yaw_link/target_cell08_shelf": 24.74201202392578,
+        "right_hand_index_1_link/target_cell13_dunnage1": 2.214412212371826,
+        "right_knee_link/target_woven_apron": 26.83844566345215,
+        "right_hand_middle_1_link/target_cell02_dunnage1": 9.669143676757812,
+        "right_hand_thumb_1_link/target_cell03_shelf_shoulder1": 12.185648918151855,
+        "right_hand_thumb_2_link/target_cell03_shelf_shoulder1": 5.307401657104492,
+        "right_hand_thumb_2_link/target_cell03_shelf": 18.100128173828125,
+        "right_hand_index_0_link/target_cell02_divider-1": 6.43313455581665,
+        "right_hand_index_1_link/target_cell02_divider-1": 8.357552528381348,
+        "torso_link/source_cell04_shelf": 77.10641479492188,
+        "torso_link/source_cell05_divider-1": 99.35176849365234,
+        "right_wrist_yaw_link/source_cell09_shelf": 138.106689453125,
+        "right_elbow_link/source_cell08_shelf": 50.81211471557617,
+        "right_wrist_yaw_link/target_cell09_shelf_shoulder1": 19.875761032104492,
+        "right_hand_index_1_link/target_cell15_divider-1": 28.231996536254883,
+        "left_knee_link/target_woven_apron": 23.69561767578125,
+        "torso_link/source_upright_0_1": 59.895423889160156,
+        "torso_link/target_upright_0_1": 279.0300598144531,
+        "right_elbow_link/target_upright_0_1": 66.62165069580078,
+        "right_wrist_yaw_link/target_cell15_divider1": 45.70600891113281,
+        "right_hand_thumb_2_link/target_cell15_shelf": 22.010684967041016,
+        "right_wrist_pitch_link/target_woven_apron": 67.8564682006836,
+        "right_shoulder_yaw_link/target_upright_0_1": 37.79716110229492,
+        "right_shoulder_pitch_link/target_upright_0_1": 123.52131652832031,
+        "torso_link/target_checker_plate_1": 110.28938293457031,
+        "right_hand_thumb_2_link/target_cell15_shelf_shoulder0": 33.278343200683594,
+        "right_wrist_roll_link/target_upright_0_1": 34.53046798706055,
+        "right_wrist_pitch_link/target_upright_0_1": 31.34108543395996,
+        "right_hand_thumb_2_link/target_woven_apron": 3.598330497741699
+      },
+      "per_workpiece_samples": {
+        "part_01": {
+          "bilateral": 1302,
+          "shelf": 8,
+          "floor": 0
+        },
+        "part_02": {
+          "bilateral": 1247,
+          "shelf": 15,
+          "floor": 0
+        },
+        "part_03": {
+          "bilateral": 35,
+          "shelf": 14,
+          "floor": 0
+        },
+        "part_04": {
+          "bilateral": 1184,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_05": {
+          "bilateral": 1343,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_06": {
+          "bilateral": 22,
+          "shelf": 12,
+          "floor": 0
+        },
+        "part_07": {
+          "bilateral": 1355,
+          "shelf": 705,
+          "floor": 0
+        },
+        "part_08": {
+          "bilateral": 1142,
+          "shelf": 473,
+          "floor": 0
+        },
+        "part_09": {
+          "bilateral": 30,
+          "shelf": 10,
+          "floor": 363
+        },
+        "part_10": {
+          "bilateral": 1114,
+          "shelf": 9,
+          "floor": 0
+        },
+        "part_11": {
+          "bilateral": 1519,
+          "shelf": 16,
+          "floor": 0
+        },
+        "part_12": {
+          "bilateral": 54,
+          "shelf": 0,
+          "floor": 785
+        },
+        "part_13": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_14": {
+          "bilateral": 1059,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_15": {
+          "bilateral": 189,
+          "shelf": 49,
+          "floor": 0
+        }
+      },
+      "final_contacts_per_workpiece": {
+        "part_12": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_01": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_05": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_02": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_07": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_13": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_10": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_15": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_09": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_04": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_03": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_11": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_08": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_14": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_06": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        }
+      }
+    },
+    "wall_seconds": 1136.116,
+    "solver_capacity": {
+      "profile": "full",
+      "contact_rows": 720,
+      "constraint_rows": 1920,
+      "overflow_flags": null
+    },
+    "integrator_api": "mujoco_warp.step1 + joint PD torque kernel + mujoco_warp.step2",
+    "torque_hz": 250,
+    "sensor_hz": 50
+  },
+  "locomotion": "unitree",
+  "trajectory_sha256": "cf3625ce28d903283f5374d88682f6148faee9202d9f128d647154756aaac255",
+  "controller_decisions": [
+    {
+      "index": 0,
+      "source": 7,
+      "target": 7,
+      "phase": "insert",
+      "reason": "insert_not_completed",
+      "t": 33.0788459777832,
+      "duration_s": 33.0788459777832,
+      "measured_success": false
+    },
+    {
+      "index": 1,
+      "source": 8,
+      "target": 8,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 85.91929626464844,
+      "duration_s": 44.657142639160156,
+      "measured_success": false
+    },
+    {
+      "index": 2,
+      "source": 6,
+      "target": 6,
+      "phase": "insert",
+      "reason": "insert_not_completed",
+      "t": 135.09226989746094,
+      "duration_s": 44.515533447265625,
+      "measured_success": false
+    },
+    {
+      "index": 3,
+      "source": 4,
+      "target": 5,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 204.9938507080078,
+      "duration_s": 61.4862060546875,
+      "measured_success": true
+    },
+    {
+      "index": 4,
+      "source": 5,
+      "target": 9,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 264.90093994140625,
+      "duration_s": 56.58891296386719,
+      "measured_success": true
+    },
+    {
+      "index": 5,
+      "source": 3,
+      "target": 4,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 316.23272705078125,
+      "duration_s": 45.435028076171875,
+      "measured_success": false
+    },
+    {
+      "index": 6,
+      "source": 10,
+      "target": 10,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 377.51904296875,
+      "duration_s": 57.428436279296875,
+      "measured_success": true
+    },
+    {
+      "index": 7,
+      "source": 11,
+      "target": 11,
+      "phase": "orient_payload",
+      "reason": "orientation_not_reached",
+      "t": 428.2311706542969,
+      "duration_s": 48.49334716796875,
+      "measured_success": false
+    },
+    {
+      "index": 8,
+      "source": 9,
+      "target": 12,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 480.022705078125,
+      "duration_s": 46.234588623046875,
+      "measured_success": false
+    },
+    {
+      "index": 9,
+      "source": 1,
+      "target": 1,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 533.4559936523438,
+      "duration_s": 50.095123291015625,
+      "measured_success": true
+    },
+    {
+      "index": 10,
+      "source": 2,
+      "target": 2,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 588.7849731445312,
+      "duration_s": 51.119384765625,
+      "measured_success": false
+    },
+    {
+      "index": 11,
+      "source": 0,
+      "target": 0,
+      "phase": "verify_placement",
+      "reason": "released_part_seen_in_requested_pocket",
+      "t": 644.6376342773438,
+      "duration_s": 52.529296875,
+      "measured_success": true
+    },
+    {
+      "index": 12,
+      "source": 13,
+      "target": 13,
+      "phase": "verify_placement",
+      "reason": "placement_unverified_by_camera",
+      "t": 698.1941528320312,
+      "duration_s": 46.2451171875,
+      "measured_success": false
+    },
+    {
+      "index": 13,
+      "source": 14,
+      "target": 14,
+      "phase": "lower",
+      "reason": "release_position_not_reached",
+      "t": 741.6597290039062,
+      "duration_s": 40.1422119140625,
+      "measured_success": false
+    }
+  ]
+}
