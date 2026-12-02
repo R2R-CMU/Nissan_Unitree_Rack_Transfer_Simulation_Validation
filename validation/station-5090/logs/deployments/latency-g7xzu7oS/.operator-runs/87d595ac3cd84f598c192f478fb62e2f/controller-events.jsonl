@@ -1,0 +1,20 @@
+{"kind":"phase","phase":"walk_to_source","sim_seconds":0.020000001415610313,"source_stream":"worker","wall_time":1796192020.1000018,"seq":1}
+{"kind":"controller","source_stream":"motion","sim_seconds":3.36,"event":"reach_pre","phase":"reach_pre","payload":{"t":3.36,"phase":"reach_pre"},"wall_time":1796192023.477252,"seq":2}
+{"kind":"phase","phase":"reach_pre","sim_seconds":3.3799707889556885,"source_stream":"worker","wall_time":1796192023.477258,"seq":3}
+{"kind":"controller","source_stream":"motion","sim_seconds":4.82,"event":"enter","phase":"enter","payload":{"t":4.82,"phase":"enter"},"wall_time":1796192024.90218,"seq":4}
+{"kind":"phase","phase":"enter","sim_seconds":4.840002059936523,"source_stream":"worker","wall_time":1796192024.9021852,"seq":5}
+{"kind":"controller","source_stream":"motion","sim_seconds":7.82,"event":"reach","phase":"reach","payload":{"t":7.82,"phase":"reach"},"wall_time":1796192027.909772,"seq":6}
+{"kind":"phase","phase":"reach","sim_seconds":7.840142250061035,"source_stream":"worker","wall_time":1796192027.9097767,"seq":7}
+{"kind":"controller","source_stream":"motion","sim_seconds":9.48,"event":"close","phase":"close","payload":{"t":9.48,"phase":"close"},"wall_time":1796192029.581621,"seq":8}
+{"kind":"phase","phase":"close","sim_seconds":9.500041007995605,"source_stream":"worker","wall_time":1796192029.5816257,"seq":9}
+{"kind":"controller","source_stream":"motion","sim_seconds":10.74,"event":"lift","phase":"lift","payload":{"t":10.74,"phase":"lift"},"wall_time":1796192031.2679222,"seq":10}
+{"kind":"phase","phase":"lift","sim_seconds":10.759949684143066,"source_stream":"worker","wall_time":1796192031.2679253,"seq":11}
+{"kind":"controller","source_stream":"motion","sim_seconds":11.74,"event":"lift_verified","phase":"extract","payload":{"t":11.74,"event":"lift_verified","method":"mounted RGB-D images","measured_rise_m":0.0285},"wall_time":1796192032.7923546,"seq":12}
+{"kind":"controller","source_stream":"motion","sim_seconds":11.74,"event":"extract","phase":"extract","payload":{"t":11.74,"phase":"extract"},"wall_time":1796192032.7923563,"seq":13}
+{"kind":"phase","phase":"extract","sim_seconds":11.75987720489502,"source_stream":"worker","wall_time":1796192032.7923582,"seq":14}
+{"kind":"controller","source_stream":"motion","sim_seconds":15.04,"event":"carry","phase":"carry","payload":{"t":15.04,"phase":"carry"},"wall_time":1796192036.378652,"seq":15}
+{"kind":"phase","phase":"carry","sim_seconds":15.059638023376465,"source_stream":"worker","wall_time":1796192036.378655,"seq":16}
+{"kind":"controller","source_stream":"motion","sim_seconds":25.599,"event":"hold_for_localization","phase":"hold_for_localization","payload":{"t":25.599,"phase":"hold_for_localization"},"wall_time":1796192050.7213705,"seq":17}
+{"kind":"phase","phase":"hold_for_localization","sim_seconds":25.618873596191406,"source_stream":"worker","wall_time":1796192050.721373,"seq":18}
+{"kind":"phase","phase":"localization_lost","sim_seconds":26.59880256652832,"source_stream":"worker","wall_time":1796192051.7831721,"seq":19}
+{"kind":"controller","source_stream":"motion","sim_seconds":26.599,"event":"localization_lost","phase":"localization_lost","payload":{"t":26.599,"phase":"localization_lost"},"wall_time":1796192051.7831695,"seq":20}
