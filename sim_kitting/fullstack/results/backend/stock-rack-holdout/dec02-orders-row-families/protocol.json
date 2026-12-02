@@ -1,0 +1,100 @@
+{
+  "question": "In continuous 15-part orders: (1) does a destination rack with one family per row place more parts unaided than the mixed layout on the same rack and controller; (2) do the changes made since the current orders cohort, taken together, place more parts unaided?",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "mixed": "head-wrist-rgbd",
+    "rowfamily": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-boundinsert-eu",
+    "mixed": "stock-opentopmix-fj",
+    "rowfamily": "stock-opentop-fi"
+  },
+  "arm_definitions": {
+    "control": "Current orders cohort (candidate of dec01-orders-bounded-insert): original destination rack (rows 308 mm apart, top at 1.48 m), mixed layout.",
+    "mixed": "Destination rows 250 mm apart (1.123 / 0.873 / 0.623 m) with the rack top at 1.48 m; hatch side aim; still release; release check (hand opens only when the sensed hand is within 20 mm of the release point, 3 s limit); waist left alone while the hand is in a pocket; torso-upright rule driven by the request actually sent to the walker in walk_to_source and carry (thresholds .08 m/s, .25 rad/s) and torso restored while an observation of the current part is pending; top-row back-door entry lift 78 mm instead of 48 mm. Mixed destination layout.",
+    "rowfamily": "Identical to mixed except the destination assignment: back doors to the top row, hatches to the middle row, pillars to the bottom row. Source rack and order sequence unchanged."
+  },
+  "comparisons": {
+    "primary": "rowfamily against mixed: the assignment table is the only difference",
+    "secondary": "mixed against control: rack spacing, release check, torso-rule correction, entry lift and options inherited from the 250 mm rack line change together and are not separable here"
+  },
+  "scoring": "Scorer unchanged. A part given up counts as a robot help request and is never counted as placed unaided. No acceptance or localization check is loosened (independent review, 2026-12-01).",
+  "primary_outcomes": [
+    "parts placed unaided per order, paired by seed",
+    "parts attempted per order and how each order ended"
+  ],
+  "secondary_outcomes": [
+    "seated but help requested; drops split into released at the pocket / given up while held",
+    "seated and unaided counts by destination row and family",
+    "top-row source parts not seen (the control carries a known fault here: 11 of 28 in dec01-orders-bounded-insert)",
+    "release-check refusals and insertion-limit give-ups by cell",
+    "simulated time; unaided parts per simulated hour; cycle time of unaided placements"
+  ],
+  "known_limits": [
+    "The row-per-family layout changes the task: no hatch is ever placed on the bottom row and every back door goes to the top row. It is a proxy layout choice; Nissan's layout is unknown.",
+    "Independent review (2026-12-02) found nothing blocking, and notes that the held-part look at the destination dock is effectively inactive in all three arms (waist about 1-2 degrees from upright when the held part is inspected, against about 24 degrees before the upright rule); no arm is claimed to have it working.",
+    "Development evidence for the candidates: top-row back door 7 of 10 seated in single transfers with the open top and raised entry (1 of 10 without the open top); development orders of the predecessor cohorts ran to the last part in 2 of 4.",
+    "Eight orders per arm; the same control cohort placed 35 and 31 parts unaided in two earlier sets of eight.",
+    "Sensors idealized; proxy parts and fixtures; 49 signs; head + wrist RGB-D.",
+    "Another user's jobs fill most of the GPU memory; a crash before any simulation step is relaunched once and logged.",
+    "Development orders of the candidate cohorts before registration (one seed pair, not part of this study): rowfamily 9 and 7 unaided of 15, both ran to the last part; mixed 3 of 4 (robot tilted and left the cell) and 6 of 15."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in every arm",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 3745401041,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 2171874478,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 3429249315,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 3713631788,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 605787947,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1148631941,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 2552178964,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 852050708,
+      "label": "reel-to-real/claude-lead/orders-row-families/2026-12-02/order-8"
+    }
+  ],
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl."
+}

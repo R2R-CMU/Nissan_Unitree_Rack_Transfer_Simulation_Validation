@@ -494,3 +494,101 @@ follow the assignment; scorer unchanged). Head + wrist RGB-D, 250 mm rack.
 8 of 15 on one seed per cell: no better than the mixed layout's single-transfer average, and not a comparison. What
 it shows is that no cell is structurally out of reach in this layout; the mixed layout had four such cells inside
 orders. Not yet run as orders (disk), not reviewed.
+
+## 2026-12-02 00:44 EST — parts lost before insertion in orders (`heldatstop.py`, `sourcemiss.py`; scorer-side, 40 registered orders)
+
+Parts that never reached insertion, by the controller's stop reason, with the ground-truth state at that moment:
+
+| Reason | Family | n | Part truly in the hand | Read |
+|---|---|---|---|---|
+| Part not seen at the source | pillar 17, back door 15, hatch 1 | 33 | — (not picked) | 29 of 33 are top-row source cells S01, S02, S04, S05 (27 % of attempts there); the robot is docked as in successful cases (0.59 m, −10°) and the part has not moved |
+| Part not turned to its angle | hatch | 25 | 25 | the hatch is held, the wrist cannot bring it to the placement attitude; giving up drops it |
+| Part not turned to its angle | back door, pillar | 6 | 6 | same |
+| Part not seen in the hand | hatch | 15 | 1 | correct: the pinch failed or the part was lost |
+| Part not seen in the hand | pillar | 7 | 5 | mostly a missed observation |
+| Part not seen in the hand | back door | 5 | 1 | mostly correct |
+| Lift not confirmed by camera | hatch 4, back door 2 | 6 | 6 | missed observation |
+
+Two items carry most of it: **top-row source parts not seen (33)** and **held hatches that cannot be turned to
+their placement angle (25)**. Top-row source hatches are almost never missed (1 of 58 attempts at S03 and S06),
+and they are the only family with a dedicated top-row source look (`onboard_hatch_source.py`).
+
+## 2026-12-02 01:04 EST — "part not seen at the source" on the top row is a side effect of the upright-torso change
+
+Head-camera frames at the moment of failure show the view ending below the top source row (rows two and three
+and the lower signs fill the frame); in a matching success the top row is in view. Top-row pillar and back-door
+pickups that ended "part not seen at the source", by cohort, in registered orders:
+
+| Cohort | Torso while standing at the source | Attempts | Not seen |
+|---|---|---|---|
+| `stock-carryon3-dx` | never held upright | 27 | 0 |
+| `stock-upright3-er` | restored when the walker is not asked to travel | 19 | 0 |
+| `stock-upright4-es` | held upright while the navigator's request is above threshold | 52 | 18 |
+| `stock-boundinsert-eu` (same rule) | same | 28 | 11 |
+
+The rule in `stock-upright4-es` reads the navigator's request, which still trims position and heading at the dock,
+so the torso stayed upright and the head looked too low. This is a regression introduced by the cohort that was
+carried forward, costing about 1.5 parts per order. `stock-srclook-fa` (development): in `walk_to_source` the
+torso follows the request actually sent to the walker (zero during an observation wait), ignores heading trim
+below 0.25 rad/s, and is restored whenever an observation of the current part is pending.
+
+## 2026-12-02 02:28 EST — the held-part look was switched off by the upright-torso rule; docked look restored (`stock-docklook-fb`)
+
+Same fault as the source look, at the destination dock. In registered orders the largest waist angle at the moment
+the held part is inspected (end of `carry`) was about 1° in the upright cohorts against 10–29° in
+`stock-carryon3-dx` (`waistcheck.py`): the navigator's trimming request kept the torso upright at the dock, and the
+held-part gaze does not act while the torso is held upright. Hatches "not turned to their angle" per attempted
+hatch: 8 % (dx), 25 % (es), 12 % (er), 14 % (eu).
+
+`stock-docklook-fb` = `stock-srclook-fa` + the torso is restored from the first docked tick of `walk_to_source` or
+`carry` and stays restored for that visit; the part is inspected only once the torso has been fully restored for
+1.2 s. One single transfer per cell (row-per-family layout, 250 mm rack, development): 9 of 15 seated — hatch 5 of
+5, pillar 3 of 5, top-row back door 1 of 5; no part missed at the source; median seated cycle 43 s. Not yet run as
+orders at the time of writing; the torso is posed at every dock again, which is the posture in which the walker
+drifts, so orders are the test.
+
+## 2026-12-02 02:28 EST — top-row back door on the 250 mm rack enters below the guide rails (`railfront.py`)
+
+Ruled out first, by replaying from sensors: the controller's belief of where the part sits in the hand (0–2 mm, 3°
+from the truth, `inhandbelief.py`) and the hand's orientation against its command (≤ 3° during insertion,
+`handrot.py`). Entry height above the seated pose, lateral offset and roll at the start of insertion do not
+separate seated from failed runs either.
+
+Measured at the tick the part's leading end reaches the front of the pocket's guide rails (back doors, 250 mm
+rack, all development and holdout single transfers on disk):
+
+| Row | Outcome | n | Lowest point of the part relative to the rail tops | Part centre relative to the rail pair |
+|---|---|---|---|---|
+| Top | seated | 22 | −26 mm (−31 to −24) | −26 mm (−38 to −16) |
+| Top | not seated | 21 | −23 mm (−33 to −17) | −46 mm (−57 to −22) |
+| Middle | seated / not | 4 / 5 | +5 mm | −43 / −38 mm |
+| Bottom | seated / not | 2 / 5 | +7 / +4 mm | −38 / −51 mm |
+
+On the top row the part arrives about 25 mm below the rail tops in every run; on the other rows it passes above
+them. The top row uses a reduced entry lift (48 mm instead of 78 mm) that was set on the rack whose top row stood
+58 mm higher. Whether a top-row back door goes in therefore depends on where it meets the rails.
+`stock-topdoor-fd` (row-per-family) and `stock-topdoormix-fe` (mixed layout) raise the top-row back-door lift to
+78 mm; the hand then works 28 mm lower than it already did on the old rack and the part passes about 31 mm under
+the pocket roof. Untested at the time of writing.
+
+## 2026-12-02 03:23 EST — docked-look latch withdrawn after review; raised entry needs an open top (development)
+
+**Review of `stock-docklook-fb` (blocking, confirmed).** The latch read the previous phase's docked flag on the tick
+the phase changed, so from the second part of an order the torso stayed posed for whole walks; and holding the
+torso posed for 1.2 s at the destination dock let the robot wander 60–110 mm off it. Ten of its fifteen single
+transfers had run with the torso posed through the carry, so its "hatch 5 of 5" does not show the intended design.
+`stock-docklook-fb`, `-dockmixed-fc`, `-topdoor-fd`, `-topdoormix-fe` are not to be used.
+
+**`stock-dockreq-fg` / `stock-dockreqmix-fh`** — the latch and wait removed; the request-based rule of
+`stock-upright3-er` in `walk_to_source` and `carry` (torso upright while the walker is really asked to travel,
+restored at dock-level trimming); top-row back-door entry lift 78 mm.
+- Top-row back door, single transfers: 1 of 10 seated. The part clears the guide rails, but the wrist strikes
+  `target_crossmember_0_1`, the frame's front top crossmember (underside 1.363 m, 239 mm above the top shelf),
+  about 2 s into insertion (`wristgeom.py`). The rack top had been lowered from 1.48 m to 1.37 m with the rows.
+- Development orders (one seed pair): row-per-family 8 and 4 unaided of 15, both ran to the last part, neither left
+  the cell; mixed 5 of 11 (left the cell) and 3 of 7 (could not get back to the aisle within 60 s). No stay in
+  `walk_to_source` or `carry` longer than 22 s in any of the four.
+
+**`stock-opentop-fi` / `stock-opentopmix-fj`** — the destination rack's top restored to 1.48 m, rows still 250 mm
+apart. Top-row back door, single transfers: 7 of 10 seated (insertion limit 1, release not confirmed 1, part not
+seen in hand 1).
