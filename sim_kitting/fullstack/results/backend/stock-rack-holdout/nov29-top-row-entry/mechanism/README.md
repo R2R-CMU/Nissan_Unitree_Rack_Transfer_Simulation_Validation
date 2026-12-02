@@ -727,3 +727,91 @@ rack). Its better development numbers (30 unaided of 55 attempted, drops 11) are
 
 `stock-lookwait-fq` (development): a held part not seen at the destination dock is looked for for at least 2.5 s
 (up to 4 s) instead of 0.8 s (up to 2 s), time for the torso to come back from upright and the gaze to centre.
+
+## 2026-12-02 10:49 EST — what the development variants did and did not show (`three.py`), and the waist wind-up
+
+**Wording corrected.** Earlier entries said several variants gave "no gain" or that something "is not the limiter".
+Each variant targets an event that is a few percent of attempts, and four to seven development orders on unpaired
+seeds cannot confirm or reject an effect of that size on unaided counts; orders of the registered cohort alone
+range from 1 to 11 unaided. What can be said is whether each variant's own mechanism readout moved:
+
+| Variant | Mechanism readout | Moved? |
+|---|---|---|
+| `fk` wait for 10 mm | true release height | no (17 mm against 20 mm) — a real negative |
+| `fl` guarded descent | true release height of back doors in orders | yes, 19.7 → 6.5 mm; effect on seating not shown, not ruled out |
+| `fn` 25 mm dock tolerance | pillar stance at the source; turning in the hand during extraction | yes for pillars: −146 mm against −118 mm (single transfers −162), 5.9° against 10.1°; back door and hatch unchanged; n = 11 per family |
+| `fo`, `fp` place after give-up | parts kept off the floor | not tested: the change met two parts that were really in the hand |
+| `fq` longer look | held parts "not seen" | not moved: 3 of 4 misses were held parts, with the waist at 30–39° |
+
+**Waist wind-up.** In the registered cohort 6 of 10 "not seen in hand" stops at the destination were parts truly in
+the hand, 4 of those with the waist at 28–37°; in `fq` 3 of 3 at 30–39°. While the torso is held upright the motor
+target is scaled to zero downstream, but the reach solver keeps solving with the waist, so its waist command runs
+to the yaw limit (about −34°) during a loaded walk and the torso swings there when it is released at the dock,
+turning the head camera away from the hand. `stock-nowindup-fr` (development): while the torso is held upright the
+arm solves alone and the waist command returns to neutral. Readout: the waist angle at destination arrivals.
+
+**Hatches lost while leaving the source pocket:** 27 of 150 that were in the hand at the end of lift, in orders;
+only two hatch single transfers exist in this lineage, so the comparison with single transfers is not yet made.
+
+## 2026-12-02 12:15 EST — hatches lost on leaving the source pocket: an order-only fault tied to where the robot stands
+
+**Single transfers against orders** (row-per-family lineage, hatch in the hand at the end of lift): lost during
+extraction 0 of 22 in single transfers (20 new ones on `stock-opentop-fi`: 15 seated), 29 of 166 in orders.
+
+**By stance** (`hatchex.py`; where the hatch is to the side of the pelvis at lift; single transfers stand at −131 mm):
+
+| Side offset in orders | Lost during extraction |
+|---|---|
+| −110 mm or beyond (as in single transfers) | 1 of 27 |
+| −110 to −80 mm | 2 of 32 |
+| −80 to −40 mm | 7 of 51 |
+| nearer than −40 mm | 19 of 56 |
+
+By position in the order: the first hatch (part 2) 15 of 38, then 6 of 38, 3 of 35, 5 of 29, 0 of 26.
+
+**The robot knows.** Replayed from sensors (`srcbelief.py`, `srcbelief2.py`): its planar position estimate at the
+moment it closes the hand is within a few millimetres of the truth in orders and single transfers alike. Its own
+distance from its docking goal at that moment is 19 mm (16–24) in single transfers and 34–38 mm in orders, above
+the 44 mm docking tolerance in about a third of order picks (36 of 105), and the docked flag is false in half.
+The grasp simply proceeds on a timer. `stock-centred-fu` (development): the hand closes only once the robot is
+within 25 mm of its docking goal, waiting up to 3 s.
+
+## 2026-12-02 12:15 EST — release height re-measured after the hand has opened (`afteropen.py`); `stock-bundle-fs` blocked in review
+
+Review of `stock-bundle-fs` found that the open phase raised the hand back to the release height while the
+fingers opened, undoing the guarded descent; that guard state could survive into a later release and bypass the
+release check; that the stall rule always stopped at about the same depth; and that the 25 mm tolerance also
+applied at the aisle waypoint. `stock-bundle2-ft` corrects all four. `stock-bundle-fs` is not to be used.
+
+The earlier readout was taken when the hand starts to open. Measured when it has opened (`stock-opentop-fi`
+orders): pillars are at their rest height (0.0 mm, 2 of 32 above 12 mm) although released 24 mm above it, and
+seat 26 of 32; back doors are still 7.0 mm above rest, 14 of 38 above 12 mm, and seat 17 of 38. A pillar let go
+high simply drops into place; a back door often stays hung up. Release height is therefore not the pillar's
+problem, and the back door's is what it lands on.
+
+Also: `stock-nowindup-fr` reduced the torso swing after arrival (30° or more in 16 % of arrivals against 28 %) but
+not the torso angle at inspection (25° or more in 18 % against 15 %) nor held parts "not seen" (4 of 47 against 6
+of 120); it is left out of the bundle.
+
+## 2026-12-02 13:44 EST — gating the grasp on the stance does not fix the stance (`stock-centred-fu`, `-stance-fv`, `-stance2-fw`)
+
+- `stock-centred-fu` (close the hand once within 25 mm of the dock goal, wait up to 3 s): dock error at close 24 mm
+  against 34–38 mm; hatches lost at extraction 0 of 12. Review of its successor `stock-stance-fv` (blocking) showed
+  why that readout is weak: at the rack the dock error swings by 30–100 mm as the walker steps in place, the test
+  fired on a single tick, 5 of 13 full waits ended further off than they began, one full wait took an order to the
+  unseen-travel limit, and a cleared navigator route was read as zero error. `stock-stance-fv` is not to be used.
+- `stock-stance2-fw` (error averaged over 0.3 s under 30 mm; wait ends when the robot is moving unseen): 46 grasps,
+  26 ended steady (mean error 29 mm), 12 unseen (41 mm), 8 on time (56 mm). Hatch stance −62 mm (registered cohort
+  −77 mm, single transfers −131 mm) and hatches lost at extraction 3 of 15: neither readout moved. Four development
+  orders: 11, 7, 5 of 15–13 unaided and one ended at part 2.
+- Where the stance difference comes from (`yawlift.py`, 202 hatch picks in orders, 22 in single transfers): along
+  the rack the hatch is 141 mm from the pelvis in single transfers and 88 mm in orders, a 53 mm shift, larger
+  than the robot's own dock error on either side (19 mm and 34 mm); heading differs by about 1°. Hatches lost at
+  extraction by shift along the rack: within 15 mm 2 of 26; 15–40 mm 2 of 34; beyond 40 mm 29 of 138. The robot
+  reaches its dock from opposite sides in the two cases and settles short on the side it came from.
+- The navigator's integral trim is not saturated at the racks in orders (`srcbelief3.py`).
+
+What this leaves: the robot holds a rack position only to within about ±40 mm, because its only way of standing
+is to keep stepping, and the hatch pick does not tolerate that. A check on the grasp can pick a moment but not
+make the stance. The structural options are a standing controller for hand work, or a pick that tolerates the
+offset.

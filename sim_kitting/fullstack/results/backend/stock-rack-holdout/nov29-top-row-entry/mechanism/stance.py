@@ -1,53 +1,31 @@
-"""Offline: replay a whole-body cohort run, log reach requests in `insert`, and test base offsets that would make them reachable."""
-import sys,json
-from pathlib import Path
+import json,glob,os,collections
 import numpy as np, mujoco
-from sim_kitting.fullstack import onboard_replay as R
-from sim_kitting.fullstack.onboard_state import MotorSample
-from sim_kitting.fullstack.onboard_recovery import InspectionPolicy
-from sim_kitting.fullstack.onboard_trials import HERE
-from sim_kitting.fullstack.nissan_parts import register_nissan_parts
-from sim_kitting.fullstack.onboard_whole_body import enable_whole_body_reach, POSTURES
-folder=Path(sys.argv[1]); phases=sys.argv[2].split(',')
-register_nissan_parts(); recipe=json.loads((folder/'work-order.json').read_text())
-model=mujoco.MjModel.from_xml_path(str(folder/'robot-calibration.xml'))
-p=InspectionPolicy(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'])
-reach=enable_whole_body_reach(p); inner=reach.ik; log=[]
-def ik(xyz,yaw,seed=None):
-    q=inner(xyz,yaw,seed)
-    if p.phase in phases: log.append((p.clock,p.phase,np.array(xyz,float),np.array(yaw,float),p.data.qpos.copy(),reach.look.copy(),np.r_[p.targetq[reach.waist_a],q]))
-    return q
-p._ik=ik
-from sim_kitting.fullstack.onboard_top_empty import enable_top_inspection
-enable_top_inspection(p)
-from sim_kitting.fullstack.onboard_hatch_source import enable_source_pinch
-from sim_kitting.fullstack.onboard_hatch_withdrawal import enable_hatch_withdrawal
-enable_hatch_withdrawal(p,enable_source_pinch(p))
-if recipe['options'].get('held_load_gaze'):
-    from sim_kitting.fullstack.onboard_gaze import enable_held_load_gaze; enable_held_load_gaze(p)
-reach.watch_output()
-image_dir=folder/'sensors'; exposures={(r['camera'],r['t']):r for r in json.loads((image_dir/'exposures.json').read_text())}
-bus=dict(np.load(folder/'robot-bus.npz'))
-for i,t in enumerate(bus['time']):
-    frames={k:R.camera_frame(image_dir,exposures[k,bus[k][i]]) for k in ('head','wrist') if bus[k][i]>=0}
-    cmd=p.update(MotorSample(t,*(bus[k][i] for k in ('position','velocity','gyro','acceleration'))),frames)
-    assert np.max(np.abs(cmd-bus['command'][i]))<1e-7,t
-print(len(log),'requests in',phases)
-pel=model.body('pelvis').id
-for name,sel in (('first',log[len(log)//10]),('mid',log[len(log)//2]),('last',log[-1])):
-    t,ph,xyz,Rm,qpos,look,qsol=sel
-    p.data.qpos[:]=qpos; mujoco.mj_kinematics(model,p.data)
-    Rp=p.data.xmat[pel].reshape(3,3); fwd=Rp[:,0]*[1,1,0]; fwd/=np.linalg.norm(fwd); left=np.array([-fwd[1],fwd[0],0])
-    rel=Rp.T@(xyz-p.data.xpos[pel]); reach.look=look
-    print(f'-- {name} t={t:.2f} {ph} target in pelvis frame fwd/left/up {rel.round(3)}')
-    for dz in (0.,.03):
-      rows=[]
-      for dx in (0.,.03,.06,.09):
-        row=[]
-        for dy in (0.,-.04,-.08,-.12,-.16):
-            q0=qpos.copy(); q0[:3]+=dx*fwd+dy*left; q0[2]+=dz; p.data.qpos[:]=q0; p.kin.qpos[:]=q0; best=9
-            for posture in list(POSTURES)+[qsol[3:]]:
-                q,_,miss=reach._solve(xyz,Rm,np.r_[np.zeros(3),posture],np.full(10,np.inf),80); best=min(best,miss)
-            row.append(round(best*15,0))
-        rows.append(row)
-      print(f'   pelvis +{dz*1000:.0f}mm up: miss(mm-equivalent) rows=base forward 0/30/60/90 mm, cols=base right 0/40/80/120/160 mm'); [print('     ',r) for r in rows]
+R='/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/'
+rows=[]
+import sys
+for co in sys.argv[1:]:
+    for f in glob.glob(R+f'stock-{co}-*'):
+        if not os.path.exists(f+'/onboard-score.json') or not os.path.exists(f+'/trajectory.npz'): continue
+        ctx='order' if f.endswith('shipment') else 'single'
+        sc=json.load(open(f+'/onboard-score.json')); tr=np.load(f+'/trajectory.npz',allow_pickle=True); q=tr['qpos']; ph=np.array([str(v) for v in tr['phase']]); oi=tr['order_index']
+        m=mujoco.MjModel.from_xml_path(f+'/scene.xml'); d=mujoco.MjData(m); s=m.site('grasp_center').id
+        wq=[m.joint(n).qposadr[0] for n in ('waist_yaw_joint','waist_roll_joint','waist_pitch_joint')]
+        for n,o in enumerate(sc['by_order']):
+            if not o['attempted']: continue
+            fam=o['family'][:9]
+            idx=np.where(oi==n)[0]; li=idx[ph[idx]=='lift']; ex=idx[ph[idx]=='extract']
+            if not len(li) or not len(ex): continue
+            b=m.body('part_%02d'%o['source']).id
+            def S(i):
+                d.qpos[:]=q[i]; mujoco.mj_kinematics(m,d); return np.linalg.norm(d.xpos[b]-d.site_xpos[s]), d.xpos[b].copy(), d.site_xpos[s].copy()
+            d0,p0,h0=S(li[-1])
+            if d0>.08: continue
+            lost=S(ex[-1])[0]>.12; i=li[-1]; yaw=np.arctan2(2*(q[i,3]*q[i,6]+q[i,4]*q[i,5]),1-2*(q[i,5]**2+q[i,6]**2)); dv=p0[:2]-q[i,:2]
+            lat=(np.sin(-yaw)*dv[0]+np.cos(-yaw)*dv[1])*1000; fwd=(np.cos(-yaw)*dv[0]-np.sin(-yaw)*dv[1])*1000
+            # pelvis motion during extraction (how far and how straight the robot backs out)
+            j=ex[-1]; back=np.linalg.norm(q[j,:2]-q[ex[0],:2])*1000; turn=np.degrees(abs(np.arctan2(2*(q[j,3]*q[j,6]+q[j,4]*q[j,5]),1-2*(q[j,5]**2+q[j,6]**2))-yaw))
+            rows.append(dict(fam=fam,ctx=ctx,lost=lost,lat=lat,fwd=fwd,row=(o['source']-1)//5,pos=n+1,back=back,turn=turn,waist=np.abs(np.degrees(q[i][wq])).max(),grip=d0*1000))
+q3=lambda a:'%6.1f (%6.1f to %6.1f)'%(np.median(a),*np.percentile(a,[25,75])) if len(a) else '   -'
+for fam in ('upper_hat','lh_upper_','back_door'):
+    r=[x for x in rows if x['ctx']=='order' and x['fam']==fam]
+    if r: print('%-9s orders n=%3d | part to the side of the pelvis at lift %s mm | lost during extraction %d'%(fam,len(r),q3([x['lat'] for x in r]),sum(x['lost'] for x in r)))
