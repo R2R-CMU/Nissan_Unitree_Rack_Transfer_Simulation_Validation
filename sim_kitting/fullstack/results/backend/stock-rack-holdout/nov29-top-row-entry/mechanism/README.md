@@ -592,3 +592,76 @@ restored at dock-level trimming); top-row back-door entry lift 78 mm.
 **`stock-opentop-fi` / `stock-opentopmix-fj`** — the destination rack's top restored to 1.48 m, rows still 250 mm
 apart. Top-row back door, single transfers: 7 of 10 seated (insertion limit 1, release not confirmed 1, part not
 seen in hand 1).
+
+## 2026-12-02 06:03 EST — top-row back doors in the row-per-family orders are let go before the hand has come down
+
+`dec02-orders-row-families`, row-per-family arm: 34 top-row back doors attempted, 13 seated (9 confirmed), 12 left
+in the pocket tilted 20–97°, 4 released and fell.
+
+| Outcome | n | Height above rest when the hand opens | Sensed hand error logged at release | Part turned after the hand opened |
+|---|---|---|---|---|
+| seated | 13 | 10 mm (6–20) | 10.1 mm (7.6–14.3) | 8° |
+| tilted in pocket | 12 | 21 mm (15–27) | 18.2 mm (12.9–18.8) | 29° |
+| released and fell | 4 | 26 mm | 17.9 mm | 157° |
+
+Seated pillars and hatches in the same orders were released at a sensed error of 6–7 mm. The release check opened
+the hand at the first tick the error fell under 20 mm, which for the top row (a 78 mm descent) is while the hand is
+still coming down: 15 of the 16 tilted or fallen back doors were released above 10 mm sensed error, typically
+within 0.1 s of the check starting. `stock-settle-fk` (development): wait for 10 mm; the 20 mm rule applies only
+when the 3 s wait has run out. (The comment in that tree says "16 of 16"; the count is 15 of 16.)
+
+## 2026-12-02 07:17 EST — in orders the robot believes its hand is lower than it is; the error follows its body-tilt estimate
+
+**The gap is single transfers against orders.** Top-row back doors on the open-top rack (`fi`, `fk`, `fl` pooled):
+released and seated 22 of 26 in single transfers, 30 of 63 inside orders, from the first back door of an order on.
+
+**`stock-settle-fk` (wait for 10 mm of sensed error) did not help** and is dropped: in-order back doors seated 7 of 20
+(`fi`: 13 of 34). Every release was under 10 mm of *sensed* error, yet tilted parts were truly 19–25 mm above rest.
+
+**Where the height error comes from** (`zbelief.py`: orders replayed from sensors, belief against truth at each
+hand-open; 87 releases of `stock-opentop-fi`):
+
+| Releases | n | Believed hand height minus true | Pelvis pitch estimate error | Pelvis height estimate error |
+|---|---|---|---|---|
+| single transfers, seated | 7 | +0.2 mm | −0.08° | 1.5 mm |
+| orders, seated | 53 | −2.9 mm | 0.23° | ≈ 0–2 mm |
+| orders, tilted in pocket | 16 | −7.2 mm | 0.39° (up to 1.05°) | ≈ 0–2 mm |
+| orders, released and fell | 10 | −12.3 mm | 1.46° | ≈ 0–2 mm |
+
+Across all 87 releases the hand-height belief error correlates −0.86 with the pitch-estimate error (roll: −0.23).
+The robot's attitude comes from gyro integration with an accelerometer correction (`onboard_state.Odometry`); a
+pitch error of 1° moves the believed hand about 10 mm at this reach. The earlier statement that "the part shifts
+in the hand" was an inference and is withdrawn: in-hand motion is larger in orders than in single transfers (26°
+against 12°) but does not separate seated from tilted parts within orders.
+
+**What does not fix the estimate** (offline, `attgain.py`, `foottilt.py`): lowering the accelerometer gain makes the
+tilt error larger at every setting tried (0.15 to 0.02), and pure gyro integration drifts by tens of degrees over
+an order; the stance foot is itself about 0.9° from flat (median), so leg kinematics is no better a reference.
+
+**What does bring the release down: the guarded descent** (`stock-guarded-fl`, `openheight.py`). True height of the
+back door above its rest height when the hand opens:
+
+| Cohort | In orders | In single transfers |
+|---|---|---|
+| `stock-opentop-fi` | 19.7 mm (10.0–24.9), n=38 | 6.2 mm, n=8 |
+| `stock-settle-fk` | 17.1 mm (10.0–18.3), n=13 | 5.7 mm, n=8 |
+| `stock-guarded-fl` | 6.5 mm (−0.1–14.9), n=12 | 8.0 mm, n=10 |
+
+Seated counts for `fl` are still too few to judge (in orders 6 of 12 released; single transfers 8 of 10). Eight of
+its 22 guarded descents stopped within 5 mm, some probably on ramp lag rather than contact.
+
+## 2026-12-02 07:44 EST — guarded descent lowers the release but does not seat more back doors (development)
+
+Seven development orders of `stock-guarded-fl`: top-row back doors seated 10 of 26 (9 unaided), against 13 of 34 in
+the registered `stock-opentop-fi` orders — the same rate, although the part is now released at single-transfer
+height. Pillars 17 of 29 and hatches 14 of 28 in the same orders. Orders: 9, 10, 6, 3, 3, 4, 2 unaided; three of
+the seven ended early (tilt 1, signs lost 2). `stock-stallguard-fm` (stall-based contact test, pillars included):
+one order, 7 unaided; back doors 1 of 5 in the order and 3 of 5 in single transfers; all 15 guarded descents ended
+on a stall, after 0–25 mm.
+
+Release height is therefore not what limits the in-order back door. Checked and ruled out as well: a systematic
+offset between the commanded placement attitude and the resting attitude (mean about 5°, the same as for pillars;
+an apparent 14° came from comparing against a single reference run). Still open: why a back door that seats 22 of
+26 times in single transfers seats about 4 in 10 inside orders. Known differences inside orders: twice the in-hand
+rotation between lift and release (26° against 12°), a different grasp position in about half the picks, and the
+body-tilt estimate error above.
