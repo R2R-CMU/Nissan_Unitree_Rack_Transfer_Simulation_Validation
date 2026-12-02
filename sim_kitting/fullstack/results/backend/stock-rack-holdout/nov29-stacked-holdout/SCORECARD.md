@@ -590,3 +590,67 @@ candidate: `REVIEW.md` in the study.
 
 **Carried forward:** `stock-boundinsert-eu` as the orders cohort, with the reviewer's change (leave the waist where
 it is while the hand is in a pocket) to be made in its successor.
+
+## Update 2026-12-02 05:43 EST — one family per destination row on the open-top 250 mm rack (registered orders)
+
+**`dec02-orders-row-families`** — continuous 15-part orders, the same eight fresh seeds per arm, head + wrist RGB-D,
+scorer unchanged. 24 of 24 orders have a result; sensor replay exact 24 of 24; no crashed starts.
+- **Control** `stock-boundinsert-eu`: current orders cohort, original rack (rows 308 mm apart), mixed layout.
+- **Mixed** `stock-opentopmix-fj`: rows 250 mm apart with the rack top at 1.48 m; release check; corrected torso rule;
+  top-row back-door entry lift 78 mm; hatch side aim; still release. Mixed layout.
+- **Row per family** `stock-opentop-fi`: identical to Mixed except the destination assignment — back doors to the
+  top row, hatches to the middle, pillars to the bottom.
+Independent review of both candidates before registration: nothing blocking (see the mechanism notes).
+
+| 8 orders per arm | Control | Mixed | Row per family |
+|---|---|---|---|
+| Parts placed unaided (of 120) | 37 | 33 | **49** |
+| Unaided per order, by seed | 3, 8, 7, 5, 5, 4, 2, 3 | 3, 4, 7, 1, 2, 6, 5, 5 | 6, 8, 7, 11, 7, 5, 1, 4 |
+| Seated but help requested | 8 | 3 | 4 |
+| Parts attempted | 104 | 95 | 105 |
+| Orders that ran to the last part | 4 | 3 | 6 |
+| Ended with the robot fallen or outside the cell | 3 | 2 | 2 |
+| Drops | 31 | 36 | 31 |
+| — given up while the part was held | 26 | 26 | 21 |
+| — released at the pocket and fell | 5 | 10 | 10 |
+| Top-row source part not seen (pillar, back door) | 8 of 28 | 0 of 27 | 2 of 28 |
+| Simulated time, s | 5079 | 5150 | 5441 |
+| Unaided parts per simulated hour | 26.2 | 23.1 | 32.4 |
+| Cycle time of unaided placements, median s | 44.8 | 46.2 | 46.2 |
+
+Unaided / seated / attempted by destination row and family:
+
+| Row | Family | Control | Mixed | Row per family |
+|---|---|---|---|---|
+| Top | back door | 6 / 7 / 17 | 5 / 5 / 16 | 9 / 13 / 34 |
+| Top | pillar | 2 / 3 / 7 | 5 / 5 / 6 | — |
+| Top | hatch | 0 / 4 / 7 | 2 / 3 / 5 | — |
+| Middle | back door | 2 / 4 / 8 | 0 / 0 / 8 | — |
+| Middle | pillar | 8 / 8 / 16 | 11 / 11 / 16 | — |
+| Middle | hatch | 5 / 5 / 16 | 5 / 6 / 16 | 20 / 20 / 35 |
+| Bottom | back door | 4 / 4 / 7 | 0 / 0 / 6 | — |
+| Bottom | pillar | 10 / 10 / 13 | 5 / 5 / 12 | 20 / 20 / 36 |
+| Bottom | hatch | 0 / 0 / 13 | 0 / 1 / 10 | — |
+
+**Reading.**
+- **Primary (layout only), row per family against mixed:** 49 against 33 unaided; by seed more on 4, equal on 1,
+  fewer on 3 (differences +3, +4, 0, +10, +5, −1, −4, −1). The total favours the row layout but one seed carries
+  ten of the sixteen; eight orders do not settle it.
+- **Row per family against control:** more on 5 seeds, equal on 2, fewer on 1 (+12 in total). This comparison
+  bundles the layout with every other change.
+- **Secondary, mixed against control:** 33 against 37. The rack and controller changes taken together did **not**
+  help in the mixed layout. Back doors on the middle and bottom rows went from 6 of 15 unaided to 0 of 14 on the
+  new rack line, and bottom-row pillars from 10 of 13 to 5 of 12; the release check refused 9 placements there.
+  The row layout avoids those cells rather than fixing them.
+- The source-look correction holds in orders: top-row source parts not seen 0 of 27 and 2 of 28, against 8 of 28
+  in the control.
+- In the row layout the weakest row is the top-row back door (9 unaided, 13 seated of 34); hatches in the middle
+  row and pillars on the bottom row place 56–57 % unaided. Best order: 11 of 15 unaided with one drop.
+- Falls and exits are unchanged (2–3 of 8 in every arm). Most drops are still parts the robot was holding when it
+  gave up. No order placed all fifteen parts.
+- The row layout is a change to the task (no hatch ever goes to the bottom row), a proxy choice pending Nissan's
+  layout.
+
+**Carried forward:** `stock-opentop-fi` as the orders cohort. Open: top-row back door; middle/bottom back doors on
+the 250 mm rack line (needed only for mixed layouts); the held-part look at the destination dock (inactive in all
+arms); give-ups that drop the held part; falls and exits.
