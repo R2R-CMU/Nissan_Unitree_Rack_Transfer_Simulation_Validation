@@ -1,0 +1,18 @@
+== control stock-upright4-es {'orders': 8, 'reached_last': 1, 'left_or_fell': 3, 'attempted': 92, 'unaided': 31, 'seated_help': 5, 'drops': 32, 'help': 61, 'sim': 4785.708}
+   order 1: attempted  6 unaided  0 seated+help 0 drops 5 help  6 | signs lost inside the cell | 276 s | x?d x?d x?d x? x?d x?d
+   order 2: attempted 14 unaided  4 seated+help 2 drops 3 help 10 | robot fell | 645 s | S S? x? x? S x? x?d x?d S x? S? x? S x?d
+   order 3: attempted 11 unaided  5 seated+help 1 drops 5 help  6 | robot left the cell | 565 s | S x?d S S x?d x?d S x?d x?d S S?
+   order 4: attempted  7 unaided  4 seated+help 0 drops 2 help  3 | sensor_execution_timeout_after_giving_up | 472 s | S S S x? S x?d x?d
+   order 5: attempted 14 unaided  5 seated+help 0 drops 6 help  9 | signs lost inside the cell | 748 s | S x?d x?d x? S x?d S x?d S x? x?d x?d S x?
+   order 6: attempted 11 unaided  5 seated+help 1 drops 2 help  6 | robot fell | 610 s | S S S S S x? x?d x? x?d x? S?
+   order 7: attempted 15 unaided  2 seated+help 1 drops 7 help 13 | reached the last part | 819 s | x?d x?d x?d x?d S S? x? x? x? x?d x? x? S x?d x?d
+   order 8: attempted 14 unaided  6 seated+help 0 drops 2 help  8 | signs lost inside the cell | 652 s | S x?d S S x? x? S x?d S x? x? x? S x?
+== candidate stock-boundinsert-eu {'orders': 8, 'reached_last': 6, 'left_or_fell': 2, 'attempted': 106, 'unaided': 39, 'seated_help': 9, 'drops': 28, 'help': 67, 'sim': 5080.609}
+   order 1: attempted  5 unaided  1 seated+help 0 drops 3 help  4 | robot left the cell | 211 s | x?d x?d x?d S x?
+   order 2: attempted 15 unaided  6 seated+help 0 drops 3 help  9 | reached the last part | 656 s | S S S x? x? x? S x?d S x? x?d x? S x?d x?
+   order 3: attempted 15 unaided  5 seated+help 0 drops 6 help 10 | reached the last part | 684 s | S S S S x?d x? x?d x?d x?d x? x?d x? S x?d x?
+   order 4: attempted 15 unaided  8 seated+help 1 drops 2 help  7 | reached the last part | 716 s | S S S S S? S x? x? x?d S x? S S x?d x?
+   order 5: attempted 15 unaided  6 seated+help 2 drops 4 help  9 | reached the last part | 781 s | S S S S x?d x?d x?d x?d S x? S? S? S x? x?
+   order 6: attempted 15 unaided  4 seated+help 2 drops 4 help 11 | reached the last part | 761 s | S x? x?d S x?d S? x?d x? x? x?d S? x? S x? S
+   order 7: attempted 15 unaided  6 seated+help 2 drops 3 help  9 | reached the last part | 769 s | S x? S S S x?d S x? x?d S? S? x? S x?d x?
+   order 8: attempted 11 unaided  3 seated+help 2 drops 3 help  8 | robot left the cell | 503 s | S x?d x?d x? S? x? S x?d S x? S?

@@ -349,3 +349,97 @@ full orders left the cell or fell, now around the destination rack). None adopte
 
 **Next (`stock-torso-en`):** scale every waist target to zero while the robot is asked to move in a walking phase
 and restore it when the request is small; phases with the hand at a rack are unchanged.
+
+## 2026-12-01 19:17 EST — "release not confirmed" in orders is mostly a correct refusal: the part is in the pocket but tilted
+
+Scorer-side tally over the registered orders finished so far (`dec01-orders-upright-torso`, all arms, and
+`dec01-orders-bounded-insert` to date). 79 parts stopped with "placement unverified by camera":
+
+- 14 were physically seated (a missed confirmation);
+- 27 were dropped;
+- 38 were neither seated nor dropped. All 38 had been released; 33 lay in the assigned pocket and 5 outside it.
+  For the 33 in the pocket the scorer's position error was 6–102 mm (median 45) and the **orientation error
+  19–122° (median 33°)**. 18 of them are back doors, 10 pillars, 5 hatches.
+
+So in four of five cases the camera check is right to withhold confirmation, and the commonest shape of failure is
+a part left in the correct pocket at the wrong angle. One development order with rack cameras in place of the
+wrist camera (`stock-rackorders-ev`, head + rack cameras) agrees: its five unconfirmed placements were all
+unseated, and five more parts failed at the source for want of the wrist camera's view. Rack cameras do not raise
+placement by themselves; the part's orientation at release does.
+
+## 2026-12-01 19:23 EST — where crooked placements turn (`inhand.py`, scorer-side, registered orders to date)
+
+Rotation of the part relative to the hand from the end of lift to the start of release, how much of that had
+happened by the start of insertion, and rotation of the part in the world after release (medians, degrees):
+
+| Family | Outcome | n | In hand, lift → release | …of which by start of insertion | After release |
+|---|---|---|---|---|---|
+| Pillar | seated | 70 | 14 | 12 | 8 |
+| Pillar | in pocket, crooked | 11 | 37 | 32 | 28 |
+| Hatch | seated | 36 | 30 | 32 | 5 |
+| Hatch | in pocket, crooked | 5 | 36 | 23 | 28 |
+| Back door | seated | 27 | 26 | 18 | 6 |
+| Back door | in pocket, crooked | 18 | 41 | 20 | 39 |
+| Back door | dropped | 14 | 43 | 26 | 130 |
+
+- **Pillar:** crooked placements had already turned in the hand before insertion began (32° against 12°): a grasp or
+  carry problem.
+- **Back door:** crooked and seated placements are alike at the start of insertion (20° against 18°); the crooked
+  ones turn a further ~20° *during insertion* and ~39° after release: the part is being twisted against the
+  pocket as it goes in, and is let go unsupported.
+- Seated parts of every family move only 5–8° after release; crooked ones 28–39°. A part that is not resting on
+  the receiver when the hand opens is the common final step.
+
+## 2026-12-01 19:43 EST — the part's pose at the moment the hand opens (`releasepose.py`, scorer-side, registered orders to date)
+
+Relative to where seated parts of the same destination pocket come to rest (medians, quartiles in brackets):
+
+| Family | Outcome | n | Height above rest, mm | Horizontal offset, mm | Attitude off, deg |
+|---|---|---|---|---|---|
+| Pillar | seated | 70 | 21 (19–25) | 13 (9–18) | 6 (4–8) |
+| Pillar | crooked | 11 | 34 (30–41) | 15 (8–25) | 14 (7–15) |
+| Pillar | dropped | 7 | 14 (−43–43) | 65 (49–94) | 52 (46–83) |
+| Hatch | seated | 36 | 10 (4–15) | 10 (6–14) | 7 (3–10) |
+| Hatch | crooked | 4 | 20 (11–34) | 35 (26–45) | 27 (22–33) |
+| Hatch | dropped | 6 | 4 (1–5) | 11 (7–13) | 2 (2–2) |
+| Back door | seated | 27 | 8 (3–14) | 9 (7–11) | 8 (5–11) |
+| Back door | crooked | 15 | 22 (19–40) | 27 (19–39) | 30 (12–54) |
+| Back door | dropped | 14 | 6 (−76–20) | 67 (62–74) | 35 (20–64) |
+
+- The outcome is decided before the hand opens. Seated parts are released within about 10–20 mm and 8° of their
+  resting pose; crooked ones are 10–15 mm higher, up to three times further off sideways and 2–4 times further
+  off in attitude; dropped pillars and back doors are released about 65 mm away from the pocket position.
+- Dropped hatches are the exception: released in the right pose (4 mm, 11 mm, 2°) and lost afterwards — the
+  release drag already described for this family.
+- The `lower` phase is a fixed 1.0 s move followed by opening, with no test that the hand or part has arrived.
+
+## 2026-12-01 20:49 EST — the hand at release, and whether the controller knows (`releasesplit.py`, `sensedrelease.py`)
+
+Correction to the previous entry's wording: it measured the part, not the hand. Measured now.
+
+**True hand** (grasp point) when it starts to open, relative to where it is for seated placements of the same
+pocket (medians): seated 0 mm along the insertion direction, 6 sideways, 0 up; crooked pillars −13 / 14 / +12;
+crooked back doors −7 / 16 / +13; dropped pillars −29 / 38 / +13; dropped back doors −48 / 20 / −28. The part's
+shift within the hand since lift is 11–13 mm for seated parts, 16–25 mm for crooked ones.
+
+**The controller's own belief.** 25 finished registered orders were replayed from their recorded sensors alone
+(the frozen replay, with a logging hook; nothing written to the run folders). Sensed hand (forward kinematics
+from the encoders in the controller's map) minus its own release target at the moment it opens:
+
+| Family | Outcome | n | Sensed error, mm (quartiles) | Over 20 mm |
+|---|---|---|---|---|
+| Pillar | seated | 59 | 8 (6–11) | 1 |
+| Pillar | crooked | 9 | 12 (9–15) | 1 |
+| Pillar | dropped | 7 | 24 (21–32) | 6 |
+| Hatch | seated | 31 | 8 (6–11) | 2 |
+| Hatch | crooked | 4 | 39 (28–65) | 3 |
+| Hatch | dropped | 7 | 8 (7–10) | 1 |
+| Back door | seated | 23 | 9 (8–12) | 1 |
+| Back door | crooked | 14 | 30 (20–39) | 10 |
+| Back door | dropped | 14 | 29 (22–42) | 11 |
+
+The controller already has the information: a 20 mm test on its own hand error at release would have flagged 4 of
+113 seated parts, 14 of 27 crooked and 18 of 28 dropped. It does not catch crooked pillars (turned in the hand
+before insertion) or dropped hatches (released in the right pose, lost afterwards). The existing 42 mm test before
+`lower` plus a fixed 1.0 s lowering is too loose. `stock-arrive-ew` (development): open only when the sensed hand is
+within 16 mm of the release point, wait up to 4 s more, otherwise give the part up as not placed.

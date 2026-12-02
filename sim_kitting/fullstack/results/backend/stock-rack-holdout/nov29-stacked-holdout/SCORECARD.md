@@ -547,3 +547,46 @@ standing with a leaning torso, and nothing about a proper standing controller.
 
 **Registered:** `dec01-orders-bounded-insert` — control `stock-upright4-es` against `stock-boundinsert-eu` (7 s limit
 on `insert`; torso also upright while waiting to recover the signs), eight orders per arm on fresh seeds.
+
+## Update 2026-12-01 21:23 EST — a time limit on insertion (registered orders)
+
+**`dec01-orders-bounded-insert`** — continuous 15-part orders, the same eight fresh seeds per arm, head + wrist RGB-D,
+original rack, scorer unchanged. Control `stock-upright4-es`. Candidate `stock-boundinsert-eu`: the insert phase
+gives the part up after 7 s (it had no limit), and the torso is also brought upright while waiting to recover the
+signs. 16 of 16 orders have a result; sensor replay exact 16 of 16; no crashed starts. Independent review of the
+candidate: `REVIEW.md` in the study.
+
+| 8 orders per arm | Control | Candidate |
+|---|---|---|
+| Parts placed unaided (of 120) | 31 | 39 |
+| Unaided per order, by seed | 0, 4, 5, 4, 5, 5, 2, 6 | 1, 6, 5, 8, 6, 4, 6, 3 |
+| Seated but help requested | 5 | 9 |
+| Parts attempted | 92 | 106 |
+| Orders that reached the last part | 1 | 6 |
+| Ended with the signs lost inside the cell | 3 | 0 |
+| Ended with the robot fallen or outside the cell | 3 | 2 |
+| Drops | 32 | 28 |
+| — released at the pocket and fell | 9 | 6 |
+| — given up while the part was held | 23 | 22 |
+| Help requests | 61 | 67 |
+| Simulated time, s | 4786 | 5081 |
+| Unaided parts per simulated hour | 23.3 | 27.6 |
+
+**Reading.**
+- Unaided parts, paired by seed: the candidate placed more on 5 seeds, the same on 1 and fewer on 2 (+8 in total).
+  That is a modest difference that eight orders do not settle.
+- The change does what it was built for: no candidate order ended with the signs lost inside the cell (3 in the
+  control). "Reached the last part" rises largely because one way of ending an order was removed; it is not by
+  itself evidence of better placement.
+- The time limit fired 13 times: D04 back door 5 (the last part of the order), D12 hatch 3, D15 hatch 2, D02
+  pillar 1, D05 back door 1, D07 back door 1. None of those parts seated: 6 were dropped, 4 lay in the pocket
+  unseated, 3 elsewhere. The reviewer's concern about the back-out is consistent with this (six drops in thirteen
+  give-ups) but the run does not isolate it.
+- The same control cohort reached the last part in 3 of 8 orders in the previous study and 1 of 8 here, with 35
+  and 31 unaided: order-level counts move this much between sets of eight seeds.
+- Two candidate orders still ended with the robot outside the cell. No order placed all fifteen; best 8 unaided.
+- Most drops in both arms (22–23 of about 30) are parts the robot was holding when it gave up, not parts released
+  at a pocket.
+
+**Carried forward:** `stock-boundinsert-eu` as the orders cohort, with the reviewer's change (leave the waist where
+it is while the hand is in a pocket) to be made in its successor.
