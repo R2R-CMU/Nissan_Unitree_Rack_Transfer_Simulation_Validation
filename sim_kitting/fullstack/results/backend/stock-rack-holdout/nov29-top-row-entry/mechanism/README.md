@@ -443,3 +443,54 @@ The controller already has the information: a 20 mm test on its own hand error a
 before insertion) or dropped hatches (released in the right pose, lost afterwards). The existing 42 mm test before
 `lower` plus a fixed 1.0 s lowering is too loose. `stock-arrive-ew` (development): open only when the sensed hand is
 within 16 mm of the release point, wait up to 4 s more, otherwise give the part up as not placed.
+
+## 2026-12-01 22:04 EST — why the four zero-success cells never finish insertion (`insertstall.py`, `insertcontacts.py`)
+
+One single transfer per cell of `stock-arrive2-ex` (development, original rack): 5 of 15 seated. The four cells
+that never succeed inside orders (D05 and D04 top-row back door, D12 and D15 bottom-row hatch) all ended on the 7 s
+insertion limit. Replayed from sensors (the controller's own view) and checked against ground-truth contacts:
+
+| Cell | Controller's view at 3.6–6.9 s | Pelvis advance during insertion | What touches the destination rack |
+|---|---|---|---|
+| D05, D04 — back door, top row | hand 130–180 mm short of the pocket along the insertion direction; forward walk request saturated at 0.30 m/s | 0.10–0.12 m | the held part, from 2.0 s |
+| D12, D15 — hatch, bottom row | hand at the pocket horizontally but 55–100 mm above its commanded height (130–180 mm above the release point) | 0.33–0.39 m | the torso, from 3.2 s (and the held part at D15) |
+| D07, D08 — middle row (seated) | hand within 5–14 mm of its command throughout | 0.29 m | nothing |
+
+- **Top-row back door:** the part jams against the rack two seconds into insertion and the robot walks against it.
+  Consistent with the 250 mm rack result (top-row back door 1 of 12 → 8 of 12 seated).
+- **Bottom-row hatch:** the arm cannot reach down to the pocket; the robot leans until its torso rests on the rack.
+  The legs-only walker cannot crouch.
+
+Both are geometry limits of this robot posture against this proxy rack, not perception or timing faults.
+
+## 2026-12-01 22:43 EST — the four problem cells on the 250 mm destination rack (`stock-fitorders-ey`, development, 3 seeds per cell)
+
+`stock-fitorders-ey` = the orders controller with the release check (`stock-arrive2-ex`) on the 250 mm rack line
+(rows at 1.123 / 0.873 / 0.623 m instead of 1.181 / 0.873 / 0.565 m; hatch side aim; still release). Head + wrist RGB-D.
+
+| Cell | Seated | How the others ended |
+|---|---|---|
+| D05, D04 — back door, top row | 3 of 6 | insertion limit 2, released and fell 1 |
+| D12, D15 — hatch, bottom row | 0 of 6 | release position not reached 5, part not seen in hand 1 |
+
+- Top-row back door: 3 of 6 against 0 of 2 on the original rack in the same controller (and 0 of 19 inside orders).
+- Bottom-row hatch: insertion now completes, but the hand stays about 100 mm above the release point (sensed) while
+  the part rests on the rack; the release check refuses, correctly. Raising the row by 58 mm is not enough, and a
+  uniform three-row rack cannot raise it further without leaving too little room above the part (194 mm pitch
+  seated 0 of 12 for that reason).
+
+## 2026-12-01 23:42 EST — one family per destination row (`stock-rowfam-ez`, development, one seed per cell)
+
+`stock-rowfam-ez` = `stock-fitorders-ey` with the destination assignment changed so that back doors go to the top
+row, hatches to the middle row and pillars to the bottom row (source rack and order sequence unchanged; receivers
+follow the assignment; scorer unchanged). Head + wrist RGB-D, 250 mm rack.
+
+| Destination row | Family | Seated | How the others ended |
+|---|---|---|---|
+| Top | back door | 2 of 5 | release position not reached 1, insertion limit 1, release not confirmed 1 |
+| Middle | hatch | 4 of 5 | part not turned to its angle 1 |
+| Bottom | pillar | 2 of 5 | release not confirmed 2, part not seen in hand (dropped) 1 |
+
+8 of 15 on one seed per cell: no better than the mixed layout's single-transfer average, and not a comparison. What
+it shows is that no cell is structurally out of reach in this layout; the mixed layout had four such cells inside
+orders. Not yet run as orders (disk), not reviewed.
