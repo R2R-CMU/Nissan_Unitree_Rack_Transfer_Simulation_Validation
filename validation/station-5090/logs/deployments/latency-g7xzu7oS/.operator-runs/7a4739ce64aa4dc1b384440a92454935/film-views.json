@@ -1,0 +1,764 @@
+{
+  "finite_marker_planes": true,
+  "workpiece_tag_textures": true,
+  "controller_confirmation_counter": true,
+  "reused_identical_scene": false,
+  "scene_sha256": "9191e2546d2df87b3c9d700e4fe80db3bdf133e6f3f085ae5fab7fc30878b221",
+  "trajectory_sha256": "258fb13f8dd7b568733ef82a5a7a0bdd36507d1bb486d2c9fd31bb5ad70f73ab",
+  "trace_file": "trajectory.npz",
+  "physics_backend": {
+    "backend": "mujoco_warp.step",
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "mujoco": "4.0.1",
+    "mujoco_warp": "4.0.1",
+    "warp": "1.19.0",
+    "graph_capture": true,
+    "steps": 1255,
+    "max_contacts": 306,
+    "max_constraints": 1236,
+    "hand_contact_audit": {
+      "sample_period_steps": 1,
+      "force_threshold_n": 0.001,
+      "metric": "Loaded contact-point samples from each 4 ms solve. Includes all digits and the palm attached to wrist yaw.",
+      "left_contact_seen": false,
+      "parts": {
+        "part_01": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_02": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_03": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_04": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_05": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_06": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_07": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_08": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_09": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_10": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_11": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_12": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_13": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_14": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        },
+        "part_15": {
+          "left_contact_point_samples": 0,
+          "left_peak_normal_n": 0.0,
+          "right_contact_point_samples": 0,
+          "right_peak_normal_n": 0.0,
+          "floor_contact_point_samples": 0,
+          "destination_shelf_contact_point_samples": 0,
+          "destination_guide_contact_point_samples": 0,
+          "upward_pocket_support_point_samples": 0,
+          "upward_pocket_support_peak_normal_n": 0.0
+        }
+      }
+    },
+    "self_contact_audit": {
+      "sample_period_steps": 1,
+      "groups": {
+        "left_arm_to_trunk_or_hip": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        },
+        "right_arm_to_trunk_or_hip": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        },
+        "left_to_right_arm": {
+          "point_samples": 0,
+          "peak_normal_n": 0.0
+        }
+      }
+    },
+    "physical_contact_audit": {
+      "sample_period_steps": 5,
+      "samples": 251,
+      "bilateral_pinch_samples": 0,
+      "destination_support_samples": 0,
+      "part_floor_contact_samples": 0,
+      "final": {},
+      "robot_fixture_peak_normal_n": {},
+      "per_workpiece_samples": {
+        "part_01": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_02": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_03": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_04": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_05": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_06": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_07": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_08": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_09": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_10": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_11": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_12": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_13": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_14": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        },
+        "part_15": {
+          "bilateral": 0,
+          "shelf": 0,
+          "floor": 0
+        }
+      },
+      "final_contacts_per_workpiece": {
+        "part_05": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_14": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_03": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_01": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_11": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_07": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_06": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_08": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_09": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_13": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_15": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_04": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_12": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_10": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        },
+        "part_02": {
+          "pads": [],
+          "destination_support": false,
+          "floor_contact": false
+        }
+      }
+    },
+    "wall_seconds": 8.695,
+    "solver_capacity": {
+      "profile": "full",
+      "contact_rows": 720,
+      "constraint_rows": 1920,
+      "overflow_flags": null
+    },
+    "integrator_api": "mujoco_warp.step1 + joint PD torque kernel + mujoco_warp.step2",
+    "torque_hz": 250,
+    "sensor_hz": 50,
+    "automatic_sleep": true,
+    "final_awake_dofs": 49,
+    "overflow": [
+      0
+    ]
+  },
+  "locomotion": "GEAR-SONIC in the aisle; Unitree at the racks",
+  "sampled_sim_time": [
+    0.0,
+    5.020010471343994
+  ],
+  "source_state_count": 252,
+  "frames": 126,
+  "frame_rate": 25,
+  "playback_speed": 1,
+  "encoded_seconds": 5.04,
+  "resolution": [
+    960,
+    602
+  ],
+  "phase_changes": [
+    {
+      "frame": 0,
+      "time": 0.0,
+      "phase": "walk_to_source",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 85,
+      "time": 3.399970531463623,
+      "phase": "reach_pre",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    },
+    {
+      "frame": 121,
+      "time": 4.840002059936523,
+      "phase": "enter",
+      "order_index": 0,
+      "active_part": "part_08",
+      "source_slot": 7,
+      "target_slot": 7
+    }
+  ],
+  "placed_at_end_of_run": 0,
+  "occupied_by_assigned_part": 0,
+  "plan_size": 3,
+  "final_phase": "enter",
+  "terminal_record": true,
+  "clearance": {
+    "arm_torso_contact_masks_enabled": true,
+    "sampled_check": null
+  },
+  "views": {
+    "wide": {
+      "file": "film-wide.mp4",
+      "sha256": "7fbde6108b674ec362021e4aa074eb62ae105e1c5289847fb5ea26b0dd9d4bba",
+      "bytes": 419208,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "robot": {
+      "file": "film-robot.mp4",
+      "sha256": "57d317b702562dedc34cbbcddef7191b17e183e40f30f4c62bfd99b769c9335b",
+      "bytes": 1637142,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "mount": "Third-person chase, offset in the measured pelvis heading and height"
+    },
+    "source": {
+      "file": "film-source.mp4",
+      "sha256": "4da5d4f0661b3a04527952aa536f899855c51ac6511cff6ac7086d3368f8d05f",
+      "bytes": 625275,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "destination": {
+      "file": "film-destination.mp4",
+      "sha256": "6344582c6b7c9000e8c640cddec4b08d95892eb031260985cb40356c7a9ce445",
+      "bytes": 90822,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport"
+    },
+    "eye": {
+      "file": "film-eye.mp4",
+      "sha256": "73df11d237ed29904b786b5c4c7eac3063cdfee1f1faf732962d001a90158593",
+      "bytes": 920142,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Captured onboard RGB with original AprilTag detections",
+      "optical": {
+        "source": "Captured onboard RGB with original AprilTag detections",
+        "replaced_capture": null,
+        "sensor": "dock_rgb",
+        "stock_visible": true,
+        "sensor_size": [
+          480,
+          360
+        ],
+        "device": null,
+        "time_alignment": "last original camera sample at or before movie time",
+        "capture_index_sha256": "94948406efff62e6dc08553068c2408358f0f1c2540f726108f00ac3bfad0644",
+        "original_frames": 34,
+        "original_frames_displayed": 34,
+        "tag_changes": [
+          {
+            "frame": 0,
+            "t": 0.0,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 11,
+            "t": 0.44000017642974854,
+            "ids": [
+              101,
+              112,
+              114
+            ]
+          },
+          {
+            "frame": 14,
+            "t": 0.5600004196166992,
+            "ids": [
+              112,
+              114
+            ]
+          },
+          {
+            "frame": 18,
+            "t": 0.7200007438659668,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 33,
+            "t": 1.3199971914291382,
+            "ids": [
+              101,
+              102,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 37,
+            "t": 1.4799951314926147,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 53,
+            "t": 2.1199870109558105,
+            "ids": [
+              101,
+              102,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 57,
+            "t": 2.279984951019287,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 111,
+            "t": 4.439983367919922,
+            "ids": [
+              102,
+              103,
+              112,
+              114,
+              116
+            ]
+          },
+          {
+            "frame": 115,
+            "t": 4.5999908447265625,
+            "ids": [
+              112,
+              114,
+              116
+            ]
+          }
+        ]
+      }
+    },
+    "head": {
+      "file": "film-head.mp4",
+      "sha256": "8e13adca41a65cd4241bdeedf16ccf382842d7107133fa2deb19c486a0aa4040",
+      "bytes": 846067,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "MuJoCo EGL \u00b7 G1 D435 head RGB",
+      "optical": {
+        "source": "Regenerated from the physical G1 D435 rigid mount and original qpos",
+        "sensor": "g1_head_rgb",
+        "parent_body": "torso_link",
+        "sensor_size": [
+          640,
+          360
+        ],
+        "vertical_fov_deg": 42.0,
+        "overlay": "none"
+      }
+    },
+    "grip": {
+      "file": "film-grip.mp4",
+      "sha256": "5f1f92831cdf40f818294b0d625e5dc325e94325afa8203235c56765fdb6a156",
+      "bytes": 370620,
+      "frames": 126,
+      "duration_s": 5.04,
+      "renderer": "Blender 4.5.3 LTS \u00b7 EGL viewport",
+      "mount": "Tracking actual independent workpiece and right fingertips, through release"
+    }
+  },
+  "render_runtime": {
+    "host": "ishitas-workstation",
+    "type": "EGL",
+    "vendor": "NVIDIA Corporation",
+    "version": "4.3.0 NVIDIA 590.48.01",
+    "enabled_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 5090/PCIe/SSE2"
+      }
+    ]
+  },
+  "sampled_indices": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142,
+    144,
+    146,
+    148,
+    150,
+    152,
+    154,
+    156,
+    158,
+    160,
+    162,
+    164,
+    166,
+    168,
+    170,
+    172,
+    174,
+    176,
+    178,
+    180,
+    182,
+    184,
+    186,
+    188,
+    190,
+    192,
+    194,
+    196,
+    198,
+    200,
+    202,
+    204,
+    206,
+    208,
+    210,
+    212,
+    214,
+    216,
+    218,
+    220,
+    222,
+    224,
+    226,
+    228,
+    230,
+    232,
+    234,
+    236,
+    238,
+    240,
+    242,
+    244,
+    246,
+    248,
+    251
+  ],
+  "render_wall_seconds": 14.67
+}
