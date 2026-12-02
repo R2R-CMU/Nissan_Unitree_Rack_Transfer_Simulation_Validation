@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,648 trials · 10,476 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,664 trials · 10,508 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-02 10:38:30 | [stock-boundinsert-eu-1148631941-head-wrist-rgbd-shipment](browse/trials/stock-boundinsert-eu-1148631941-head-wrist-rgbd-shipment-b08e9eb5b129c9fa.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:35:03 | [stock-opentop-fi-605787947-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-605787947-head-wrist-rgbd-shipment-a292a643b8ddef5f.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:27:31 | [stock-opentopmix-fj-1148631941-head-wrist-rgbd-shipment](browse/trials/stock-opentopmix-fj-1148631941-head-wrist-rgbd-shipment-133780026e4f667e.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:25:10 | [stock-boundinsert-eu-852050708-head-wrist-rgbd-shipment](browse/trials/stock-boundinsert-eu-852050708-head-wrist-rgbd-shipment-29cf9eb4e9fbf9be.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:23:42 | [stock-opentop-fi-2552178964-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-2552178964-head-wrist-rgbd-shipment-a267a3a7a80483ff.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:22:45 | [stock-opentopmix-fj-605787947-head-wrist-rgbd-shipment](browse/trials/stock-opentopmix-fj-605787947-head-wrist-rgbd-shipment-c264e775014c637f.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:14:54 | [stock-opentopmix-fj-2552178964-head-wrist-rgbd-shipment](browse/trials/stock-opentopmix-fj-2552178964-head-wrist-rgbd-shipment-f1d53dc9419b49ff.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:12:57 | [stock-opentopmix-fj-852050708-head-wrist-rgbd-shipment](browse/trials/stock-opentopmix-fj-852050708-head-wrist-rgbd-shipment-21624fc0ae9c73dc.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:10:57 | [stock-boundinsert-eu-605787947-head-wrist-rgbd-shipment](browse/trials/stock-boundinsert-eu-605787947-head-wrist-rgbd-shipment-37f11c5432089d29.md) | 5090 | 2 | 2 |
-| 2026-12-02 10:08:28 | [stock-opentop-fi-1148631941-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1148631941-head-wrist-rgbd-shipment-82ef89747a003866.md) | 5090 | 2 | 2 |
-| 2026-12-02 09:54:56 | [stock-boundinsert-eu-2552178964-head-wrist-rgbd-shipment](browse/trials/stock-boundinsert-eu-2552178964-head-wrist-rgbd-shipment-4817de0fc7c39c4b.md) | 5090 | 2 | 2 |
-| 2026-12-02 09:52:18 | [stock-opentop-fi-852050708-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-852050708-head-wrist-rgbd-shipment-0326fe94c1fedcd7.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:16:55 | [stock-settle-fk-pilot-2671067516-head-wrist-rgbd-shipment](browse/trials/stock-settle-fk-pilot-2671067516-head-wrist-rgbd-shipment-dc7d79aece6a9a83.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:12:11 | [stock-settle-fk-pilot-2133815031-head-wrist-rgbd-s06](browse/trials/stock-settle-fk-pilot-2133815031-head-wrist-rgbd-s06-c621f75a245cc298.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:11:15 | [stock-settle-fk-pilot-709911745-head-wrist-rgbd-s02](browse/trials/stock-settle-fk-pilot-709911745-head-wrist-rgbd-s02-1100d4f9f2be56d3.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:11:11 | [stock-settle-fk-pilot-3550298614-head-wrist-rgbd-s07](browse/trials/stock-settle-fk-pilot-3550298614-head-wrist-rgbd-s07-91c3002561eaefb5.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:10:14 | [stock-settle-fk-pilot-1362379258-head-wrist-rgbd-s09](browse/trials/stock-settle-fk-pilot-1362379258-head-wrist-rgbd-s09-c7289bfb9e230b0a.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:10:10 | [stock-settle-fk-pilot-1149469582-head-wrist-rgbd-s04](browse/trials/stock-settle-fk-pilot-1149469582-head-wrist-rgbd-s04-831245fb0ce125d1.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:09:39 | [stock-settle-fk-pilot-3816434297-head-wrist-rgbd-s08](browse/trials/stock-settle-fk-pilot-3816434297-head-wrist-rgbd-s08-727c5ed8339808af.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:09:09 | [stock-settle-fk-pilot-201177735-head-wrist-rgbd-s01](browse/trials/stock-settle-fk-pilot-201177735-head-wrist-rgbd-s01-b6ad0aff04607fa0.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:08:40 | [stock-settle-fk-pilot-4234216094-head-wrist-rgbd-s13](browse/trials/stock-settle-fk-pilot-4234216094-head-wrist-rgbd-s13-bbee9cc7e8c16af8.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:08:09 | [stock-settle-fk-pilot-1833079142-head-wrist-rgbd-s07](browse/trials/stock-settle-fk-pilot-1833079142-head-wrist-rgbd-s07-6e61f896dfb7b253.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:07:38 | [stock-settle-fk-pilot-1589496922-head-wrist-rgbd-s10](browse/trials/stock-settle-fk-pilot-1589496922-head-wrist-rgbd-s10-39ef6a326e4642dd.md) | 5090 | 2 | 2 |
+| 2026-12-02 11:07:08 | [stock-settle-fk-pilot-2238775225-head-wrist-rgbd-s13](browse/trials/stock-settle-fk-pilot-2238775225-head-wrist-rgbd-s13-a17ce9ba1b37b5c7.md) | 5090 | 2 | 2 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 528 | 1,096 |
+| [2026-12](browse/months/2026-12.md) | 544 | 1,128 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
