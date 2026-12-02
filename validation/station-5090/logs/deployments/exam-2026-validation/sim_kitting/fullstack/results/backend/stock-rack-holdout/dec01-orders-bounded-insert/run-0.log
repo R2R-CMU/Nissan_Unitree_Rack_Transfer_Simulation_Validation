@@ -293,3 +293,4 @@ Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d loa
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 1.58 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 2.66 ms  (cached)
 {"run_id": "stock-boundinsert-eu-1130182103-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 8, "drops": 4, "stop": "insert_not_completed", "sim_seconds": 781.016}
+{"passed": true, "ticks": 38969, "checked_exposures": 10699, "max_command_delta": 0.0, "terminal_phase": "insert_not_completed", "seconds": 781.0164184570312, "robot_bus_sha256": "383bc919e1777df2097c29a1872bae9b634570f0cb797d70cd193760fafc950a", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
