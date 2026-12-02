@@ -678,3 +678,10 @@
 2026-11-30T11:03:42.329584-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1h 17min 2.931s CPU time.
 2026-11-30T11:03:42.347417-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
 2026-11-30T11:03:42.683349-05:00 python[4112168]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-12-02T10:51:43.993236-05:00 systemd[2045]: r2r-factory-watch.service: A process of this unit has been killed by the OOM killer.
+2026-12-02T10:51:43.994096-05:00 systemd[2045]: r2r-factory-watch.service: Main process exited, code=killed, status=9/KILL
+2026-12-02T10:51:43.994224-05:00 systemd[2045]: r2r-factory-watch.service: Failed with result 'oom-kill'.
+2026-12-02T10:51:44.030567-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1d 4h 53min 27.546s CPU time.
+2026-12-02T10:51:47.133602-05:00 systemd[2045]: r2r-factory-watch.service: Scheduled restart job, restart counter is at 1.
+2026-12-02T10:51:47.177788-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-12-02T10:52:11.567956-05:00 python[2057472]: Robot Line Assistant: http://127.0.0.1:8770/#operator
