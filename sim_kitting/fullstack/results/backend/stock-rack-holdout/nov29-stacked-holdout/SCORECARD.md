@@ -654,3 +654,49 @@ Unaided / seated / attempted by destination row and family:
 **Carried forward:** `stock-opentop-fi` as the orders cohort. Open: top-row back door; middle/bottom back doors on
 the 250 mm rack line (needed only for mixed layouts); the held-part look at the destination dock (inactive in all
 arms); give-ups that drop the held part; falls and exits.
+
+## Update 2026-12-02 17:23 EST — a minimum sideways request at the source dock (registered orders): stance moved a little, hatch losses did not fall
+
+**`dec02-orders-sidestep`** — continuous 15-part orders, the same eight fresh seeds per arm, head + wrist RGB-D,
+row-per-family layout on the 250 mm open-top rack, scorer unchanged. Control `stock-opentop-fi`. Candidate
+`stock-sidestep-fy`: at a source dock a sideways error over 20 mm is requested at 0.13 m/s at least. 16 of 16
+orders have a result; sensor replay exact 16 of 16; no crashed starts. Independent review before registration:
+nothing blocking.
+
+Primary outcomes were the mechanism readouts (ground truth from the recorded trajectories, outside the controller).
+
+| | Control | Candidate |
+|---|---|---|
+| **Part along the rack from the pelvis at lift, parts after the first** (first part: about −160 mm) | −129 mm (−153 to −89), n=107 | −136 mm (−162 to −102), n=93 |
+| — hatch | −116 mm | −130 mm |
+| — pillar | −108 mm | −132 mm |
+| — back door | −140 mm | −147 mm |
+| **Hatches in the hand at lift, lost during extraction** | 3 of 37 | 6 of 32 |
+| Parts placed unaided (of 120) | 52 | 54 |
+| Unaided per order, by seed | 4, 8, 5, 7, 6, 9, 6, 7 | 9, 8, 6, 8, 6, 2, 5, 10 |
+| Parts attempted | 120 | 105 |
+| Seated but help requested | 6 | 4 |
+| Drops | 29 | 31 |
+| Orders that ran to the last part | 8 | 6 |
+| Ended with the robot fallen, or the signs lost | 0 | 2 |
+| Unaided / seated / attempted — pillar | 23 / 23 / 40 | 26 / 26 / 35 |
+| — hatch | 19 / 20 / 40 | 16 / 18 / 35 |
+| — back door | 10 / 15 / 40 | 12 / 14 / 35 |
+| Top-row source part not seen | 1 of 32 | 0 of 28 |
+
+**Reading.**
+- The stance moved in the intended direction, by 7–24 mm depending on family — less than in the development
+  orders (about 14–24 mm) and well short of the first-part stance.
+- **Hatch losses at extraction did not fall** (6 of 32 against 3 of 37). The outcome the change was meant to
+  improve is not improved in this run. The control's own rate here (3 of 37) is also well below the 29 of 166
+  seen across the lineage, so that earlier figure overstated what was there to gain.
+- Unaided parts: more on 4 seeds, equal on 2, fewer on 2 (+2 in total); two candidate orders ended early (3 and 12
+  parts attempted), none of the control's did. Nothing here separates the arms.
+- The reviewer's two watch items: top-row source parts were not missed more often (0 of 28); the two early
+  endings (one tilt after a give-up, one loss of the signs) have not been attributed.
+- The control placed 52 of 120 unaided with all eight orders running to the last part, against 49 and six in the
+  previous study on other seeds.
+
+**Not adopted.** `stock-opentop-fi` remains the orders cohort. The dose-response between source stance and hatch
+loss in the pooled development data was real in those runs but did not carry into a controlled test of a change
+that shifts the stance by this much.

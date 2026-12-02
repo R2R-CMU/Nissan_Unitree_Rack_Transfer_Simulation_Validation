@@ -1,0 +1,18 @@
+== control stock-opentop-fi {'orders': 8, 'reached_last': 8, 'left_or_fell': 0, 'attempted': 120, 'unaided': 52, 'seated_help': 6, 'drops': 29, 'help': 68, 'sim': 6426.585}
+   order 1: attempted 15 unaided  4 seated+help 1 drops 6 help 11 | reached the last part | 767 s | S x?d S? x?d x? x?d x?d S x? x?d x? x? S S x?d
+   order 2: attempted 15 unaided  8 seated+help 0 drops 2 help  7 | reached the last part | 803 s | S S x? x?d S x? S S x?d x? S x? S S x?
+   order 3: attempted 15 unaided  5 seated+help 0 drops 4 help 10 | reached the last part | 814 s | x? x? S S S x? S x?d x? x? x?d S x?d x?d x?
+   order 4: attempted 15 unaided  7 seated+help 1 drops 3 help  8 | reached the last part | 742 s | S x? S x? x?d S S S x? S x?d S? x?d S x?
+   order 5: attempted 15 unaided  6 seated+help 1 drops 5 help  9 | reached the last part | 767 s | S x?d S? S x?d x? x?d x? x? x?d S S S S x?d
+   order 6: attempted 15 unaided  9 seated+help 1 drops 4 help  6 | reached the last part | 749 s | S x?d S? S S x?d x?d S x? S S S S x?d S
+   order 7: attempted 15 unaided  6 seated+help 0 drops 4 help  9 | reached the last part | 964 s | x?d x?d x? x? x? S x?d S S S S x?d S x? x?
+   order 8: attempted 15 unaided  7 seated+help 2 drops 1 help  8 | reached the last part | 821 s | S S S? S x? x? S x? S S S x? x? S? x?d
+== candidate stock-sidestep-fy {'orders': 8, 'reached_last': 6, 'left_or_fell': 1, 'attempted': 105, 'unaided': 54, 'seated_help': 4, 'drops': 31, 'help': 51, 'sim': 5277.391}
+   order 1: attempted 15 unaided  9 seated+help 0 drops 2 help  6 | reached the last part | 737 s | S S x?d S S S S S x? S x? x? S x?d x?
+   order 2: attempted 15 unaided  8 seated+help 1 drops 5 help  7 | reached the last part | 733 s | S x?d S? x?d x?d S S x?d x?d S S S S S x?
+   order 3: attempted 15 unaided  6 seated+help 2 drops 4 help  9 | reached the last part | 828 s | S S? S? x?d x? x? x?d S S S x?d x?d S S x?
+   order 4: attempted 15 unaided  8 seated+help 0 drops 6 help  7 | reached the last part | 758 s | S S x?d S x?d x?d S S x?d x? S S S x?d x?d
+   order 5: attempted 15 unaided  6 seated+help 0 drops 5 help  9 | reached the last part | 752 s | S x? x?d x?d S S S S x? x?d x?d S x? x?d x?
+   order 6: attempted  3 unaided  2 seated+help 0 drops 1 help  1 | signs lost inside the cell | 158 s | S S x?d
+   order 7: attempted 12 unaided  5 seated+help 1 drops 4 help  7 | robot fell | 594 s | x?d x?d S S S x?d S S? x?d S x? x?
+   order 8: attempted 15 unaided 10 seated+help 0 drops 4 help  5 | reached the last part | 717 s | S S S S x?d S x?d x?d x? S S S S x?d S
