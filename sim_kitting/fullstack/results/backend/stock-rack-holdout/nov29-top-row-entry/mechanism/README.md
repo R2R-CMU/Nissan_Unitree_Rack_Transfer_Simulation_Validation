@@ -665,3 +665,65 @@ an apparent 14° came from comparing against a single reference run). Still open
 26 times in single transfers seats about 4 in 10 inside orders. Known differences inside orders: twice the in-hand
 rotation between lift and release (26° against 12°), a different grasp position in about half the picks, and the
 body-tilt estimate error above.
+
+## 2026-12-02 08:03 EST — the pick, single transfers against orders (`pickcmp.py`; `fi`, `fk`, `fl`, `fm` pooled)
+
+| | Back door, singles (35) | Back door, orders (93) | Pillar, singles (7) | Pillar, orders (98) |
+|---|---|---|---|---|
+| Grasp point on the part (part frame) | 40 / −15 / 14 mm | 40 / −14 / 16 mm | 38 / −4 / 12 mm | 38 / −7 / 13 mm |
+| Part to the side of the pelvis at lift | −161 mm (−179 to −134) | −113 mm (−147 to −76) | −162 mm (−167 to −141) | −128 mm (−160 to −85) |
+| Part turned in the hand during extraction | 6° | 14° | 2° | 8° |
+| …during insertion | 7° | 17° | 4° | 5° |
+
+- The hand grips the part at the same place in orders as in single transfers; the earlier "different grasp
+  position" was the part's offset in the hand frame, not a different grip.
+- In orders the robot stands a median 35–50 mm further to one side at the source, with three times the spread.
+- For bottom-row pillars the stance matters: seated 29 of 34 when within 15 mm of the single-transfer stance, 32 of
+  55 otherwise. For top-row back doors it does not separate outcomes (25–47 % in every band).
+- `stock-tightdock-fn` (development): docked means within 25 mm instead of 44 mm.
+
+## 2026-12-02 09:23 EST — orders that end with the robot tilting over: it is standing on a dropped part (`falls.py`)
+
+All 31 finished orders of the row-per-family lineage (registered `fi` and development `fk`, `fl`, `fm`, `fn`, `fo`):
+8 ended on the tilt limit. In the 4 s before the body passed 25° of tilt:
+
+| Order | Phase when it tipped | Legs or feet touching |
+|---|---|---|
+| `fl` part 8 | withdraw | part 11 on the floor (foot, knee) |
+| `fi` part 11 | return to aisle, after giving a part up | part 9 on the floor |
+| `fo` part 5 | return to aisle, after giving a part up | part 6 — the part it had just let go |
+| `fo` part 11 | turning the held part | parts 5 and 10 on the floor |
+| `fk` part 14 | at the source rack | part 7 on the floor (knee, foot) |
+| `fo` part 6 | waiting to recover the signs, during insertion | nothing; pelvis speed 0.5 m/s, up to 2 m/s |
+| `fk` part 5 | waiting to recover the signs | nothing; pelvis speed 1.1 m/s, up to 2.7 m/s |
+| `fk` part 2 | waiting to recover the signs | nothing; pelvis speed 1.3 m/s, up to 2.9 m/s |
+
+Five of the eight are the robot standing on a part that an earlier give-up left on the floor. The other three are
+a different fault: the walker running away while the controller holds still to recover the signs.
+
+Also this cycle (development, not promoted): `stock-tightdock-fn` (25 mm dock tolerance) 7 and 8 unaided in two
+full orders, about 100 s longer each; `stock-placeanyway-fo` (place a held part in its pocket after an angle
+give-up) acted once in four orders and three of the four ended on the tilt limit after other kinds of give-up.
+`stock-nodrop-fp` extends it to "part not seen in the hand" at the destination dock.
+
+## 2026-12-02 10:04 EST — where dropped parts actually leave the hand (`lostwhen2.py`; 423 attempted parts, 113 drops)
+
+All finished orders of the row-per-family lineage (registered `fi`, development `fk` … `fp`). The phase in which the
+part's centre first moved more than 12 cm from the grasp point:
+
+| Where the part left the hand | Drops | Mostly |
+|---|---|---|
+| Hand opened on giving up | 35 | pillar "not seen in hand" at the destination dock 9; angle not reached 11; insertion limit 7 |
+| While being pulled out of the source pocket | 22 | hatch 20 |
+| Released at the pocket and fell | 20 | back door 10, hatch 7 |
+| While being turned to its placement angle | 9 | pillar 5 |
+| During the carry | 8 | |
+| Other (re-grasp, insertion, source inspection, holds) | 19 | |
+
+Corrections to earlier entries: "given up while held" was inferred from the stop reason; only 35 of the 113 drops
+are a hand opened on a part that was really in it, and `stock-nodrop-fp`'s six placements after a give-up saved
+none (four parts were already gone; two pillars were in the hand and still ended on the floor in front of the
+rack). Its better development numbers (30 unaided of 55 attempted, drops 11) are therefore not attributable to it.
+
+`stock-lookwait-fq` (development): a held part not seen at the destination dock is looked for for at least 2.5 s
+(up to 4 s) instead of 0.8 s (up to 2 s), time for the torso to come back from upright and the gaze to centre.
