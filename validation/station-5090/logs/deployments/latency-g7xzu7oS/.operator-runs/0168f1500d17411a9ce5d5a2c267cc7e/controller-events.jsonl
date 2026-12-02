@@ -3,3 +3,5 @@
 {"kind":"phase","phase":"reach_pre","sim_seconds":3.3799707889556885,"source_stream":"worker","wall_time":1796171093.5690293,"seq":3}
 {"kind":"controller","source_stream":"motion","sim_seconds":4.82,"event":"enter","phase":"enter","payload":{"t":4.82,"phase":"enter"},"wall_time":1796171094.9903347,"seq":4}
 {"kind":"phase","phase":"enter","sim_seconds":4.840002059936523,"source_stream":"worker","wall_time":1796171094.9903398,"seq":5}
+{"kind":"controller","source_stream":"motion","sim_seconds":7.82,"event":"reach","phase":"reach","payload":{"t":7.82,"phase":"reach"},"wall_time":1796172719.6249065,"seq":6}
+{"kind":"phase","phase":"reach","sim_seconds":7.840142250061035,"source_stream":"worker","wall_time":1796172719.6249175,"seq":7}
