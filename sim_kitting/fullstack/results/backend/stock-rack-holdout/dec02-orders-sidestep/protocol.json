@@ -1,0 +1,92 @@
+{
+  "question": "In continuous 15-part orders, does asking the walker for at least 0.13 m/s sideways when it stands more than 20 mm to the side of a source dock bring the robot to the stance from which it picks the first part of an order, and are fewer hatches then lost while leaving the source pocket?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-opentop-fi",
+    "candidate": "stock-sidestep-fy"
+  },
+  "arm_definitions": {
+    "control": "Current orders cohort (row-per-family arm of dec02-orders-row-families).",
+    "candidate": "control with one edit in compact_navigation.py: at a source dock, on the final route leg and within 0.2 m of the goal, a sideways error above 20 mm is requested at 0.13 m/s at least."
+  },
+  "evidence_for_the_change": "Scorer-side, recorded orders of this lineage: the first part of an order is picked with the part 165 mm from the pelvis along the rack (as in single transfers); later parts at 125 mm, an error the proportional request no longer corrects after the first part. Hatches in the hand at the end of lift were lost while leaving the source pocket 0 of 22 times in single transfers and 29 of 166 in orders (2 of 26 within 15 mm of the single-transfer stance, 2 of 34 at 15-40 mm, 29 of 138 beyond). Four development orders of the candidate: later parts at 139 mm, hatch 117 mm (before 93, single transfers 141); hatches lost at extraction 1 of 14.",
+  "scoring": "Scorer unchanged. Mechanism readouts are computed from recorded trajectories after the runs (ground truth, outside the controller).",
+  "primary_outcomes": [
+    "mechanism: position of the part along the rack from the pelvis at the end of lift, for parts after the first, by family (scripts shiftwhen.py, along.py in nov29-top-row-entry/mechanism)",
+    "mechanism: hatches in the hand at the end of lift that are lost during extraction",
+    "parts placed unaided per order, paired by seed"
+  ],
+  "secondary_outcomes": [
+    "parts attempted, seated but help requested, drops, how each order ended",
+    "top-row source parts not seen",
+    "simulated time and cycle time of unaided placements"
+  ],
+  "known_limits": [
+    "Independent review before registration: nothing blocking. Two suspected risks to watch: the request floor also acts while the hand is in the source pocket (close, lift, extract), and the torso is less fully restored for the source look inside the dock window.",
+    "The four development orders of the candidate placed 20 of 46 attempted parts unaided and two ended early; with four orders that says nothing either way.",
+    "A stronger setting (12 mm, 0.16 m/s) did not hold the stance through the lift and is not tested here.",
+    "Eight orders per arm cannot resolve a difference of about one part per order in unaided counts; the mechanism readouts are the test of the change.",
+    "Row-per-family destination layout, 250 mm open-top rack; sensors idealized; proxy parts and fixtures; 49 signs; head + wrist RGB-D.",
+    "Another user's jobs fill most of the GPU memory; a crash before any simulation step is relaunched once and logged. Evidence backup to GitHub is on hold (publisher fault); results stay on local disk until it resumes."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 622123159,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 728100212,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 4134604998,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 3615781750,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 1827305334,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1234413613,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 1632637280,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 2376884662,
+      "label": "reel-to-real/claude-lead/orders-sidestep/2026-12-02/order-8"
+    }
+  ]
+}

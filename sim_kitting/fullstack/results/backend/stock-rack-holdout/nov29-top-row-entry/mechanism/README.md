@@ -815,3 +815,43 @@ What this leaves: the robot holds a rack position only to within about ±40 mm, 
 is to keep stepping, and the hatch pick does not tolerate that. A check on the grasp can pick a moment but not
 make the stance. The structural options are a standing controller for hand work, or a pick that tolerates the
 offset.
+
+## 2026-12-02 14:45 EST — the stance difference is a sideways error the walker no longer corrects after the first part
+
+`stock-lineup-fx` (reach the point straight out from the dock within 30 mm before the final approach): the part's
+position along the rack at lift did not move toward the single-transfer value (hatch −74 mm, back door −98 mm;
+registered cohort −93 and −125; single transfers −141 and −152). The corner-cutting explanation is wrong.
+
+By source cell (`alongpos.py`): the first part of every order (S08) is picked from the single-transfer stance
+(−165 mm, quartiles −175 to −155, n=42); every later pick stands 10–77 mm further along the rack than the same
+cell in single transfers.
+
+By phase (`shiftwhen.py`, registered cohort): at the end of `walk_to_source` the robot stands in the same place
+for the first part and for later parts (−111 and −118 mm). During the 1.5 s of `reach_pre` the first part's robot
+moves 56 mm sideways onto its docking point (−167 mm) and stays there; for later parts it does not move (−115 mm)
+and is still about 50 mm off at the lift. The docking tolerance (44 mm) lets the robot be declared docked with
+that error either way; what differs is that the walker answers the navigator's small sideways request (about
+0.08 m/s) at the start of an order and not afterwards.
+
+`stock-sidestep-fy` (development): at a source dock a sideways error over 20 mm is requested at 0.13 m/s at least.
+
+## 2026-12-02 15:23 EST — a minimum sideways request moves the stance part of the way (`stock-sidestep-fy`, development)
+
+Four development orders, 44 picks after the first part. Part's position along the rack from the pelvis at lift:
+
+| | Registered cohort | `stock-sidestep-fy` | First part / single transfers |
+|---|---|---|---|
+| Later parts, all families | −125 mm | −139 mm | −156 to −165 mm |
+| Hatch | −93 mm | −117 mm (−126 to −109) | −141 mm |
+| Pillar | −125 mm | −141 mm | −165 mm |
+| Back door | −125 mm | −141 mm | −152 mm |
+
+Hatches lost on leaving the source pocket: 1 of 14 (registered cohort 5 of 44; whole lineage 29 of 166). The
+readout moved in the intended direction by 15–25 mm, about half the gap. `stock-sidestep2-fz` (development): the
+same with a 12 mm threshold and 0.16 m/s.
+
+## 2026-12-02 15:43 EST — the stronger side-step setting is not better (`stock-sidestep2-fz`, development)
+
+Two development orders, 26 picks after the first part: −143 mm at the end of `reach_pre` but −132 mm at the lift
+(quartiles −151 to −90, wider than before); hatch −98 mm. The 20 mm / 0.13 m/s setting of `stock-sidestep-fy`
+(−139 mm at the lift, hatch −117 mm) is the one taken to review.
