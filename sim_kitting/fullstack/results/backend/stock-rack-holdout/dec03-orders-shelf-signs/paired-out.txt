@@ -1,0 +1,40 @@
+2499749267 control 11/15 unaided, stop release_position_not_reached, sim 711 s | candidate 8/15 unaided, stop placement_unverified_by_camera, sim 762 s
+3518014120 control 10/15 unaided, stop order_finished_with_5_parts_given_up, sim 729 s | candidate 11/15 unaided, stop order_finished_with_4_parts_given_up, sim 698 s
+1373938591 control 9/15 unaided, stop placement_unverified_by_camera, sim 773 s | candidate 8/15 unaided, stop order_finished_with_7_parts_given_up, sim 797 s
+4091639023 control 7/15 unaided, stop placement_unverified_by_camera, sim 750 s | candidate 6/10 unaided, stop imu_tilt_limit_after_giving_up_a_part, sim 489 s
+3634087648 control 6/15 unaided, stop placement_unverified_by_camera, sim 765 s | candidate 6/9 unaided, stop sensor_execution_timeout_after_giving_up_a_part, sim 539 s
+4150717757 control 10/15 unaided, stop placement_unverified_by_camera, sim 769 s | candidate 7/15 unaided, stop order_finished_with_8_parts_given_up, sim 785 s
+3730974609 control 9/15 unaided, stop camera_timeout_load_observation_missing, sim 773 s | candidate 9/15 unaided, stop placement_unverified_by_camera, sim 761 s
+3585438031 control 11/15 unaided, stop placement_unverified_by_camera, sim 779 s | candidate 8/15 unaided, stop sensor_execution_timeout, sim 803 s
+
+Positions attempted in both arms: 109
+  back_door_finisher     n=36 unaided 18 v 19  drops 5 v 10
+  lh_upper_b_pillar      n=37 unaided 25 v 23  drops 6 v 7
+  upper_hatch_finisher   n=36 unaided 27 v 21  drops 7 v 11
+  all                    n=109 unaided 70 v 63
+
+Error at the first head-camera fix after hand-open, ALL positions with a logged hand-open (registered primary)
+  back_door_finisher     control   n=34 median  5.7 mm  p90 19.4  within 8 mm 20
+  back_door_finisher     candidate n=27 median  5.3 mm  p90 13.4  within 8 mm 21
+  lh_upper_b_pillar      control   n=33 median  6.1 mm  p90 11.1  within 8 mm 17
+  lh_upper_b_pillar      candidate n=30 median  4.0 mm  p90 14.5  within 8 mm 23
+  upper_hatch_finisher   control   n=34 median  4.4 mm  p90 13.2  within 8 mm 23
+  upper_hatch_finisher   candidate n=30 median  3.8 mm  p90  8.0  within 8 mm 26
+
+Same readout, positions with a hand-open in both arms (post-hoc secondary)
+  back_door_finisher     control   n=23 median  4.5 mm  p90 19.7  within 8 mm 14  >=2 signs 38%
+  back_door_finisher     candidate n=23 median  4.0 mm  p90 11.5  within 8 mm 19  >=2 signs 59%
+                         paired: within 8 mm only with signs 8, only without 3
+  lh_upper_b_pillar      control   n=26 median  5.8 mm  p90 10.9  within 8 mm 14  >=2 signs 23%
+  lh_upper_b_pillar      candidate n=26 median  4.0 mm  p90 15.4  within 8 mm 20  >=2 signs 62%
+                         paired: within 8 mm only with signs 8, only without 2
+  upper_hatch_finisher   control   n=27 median  4.9 mm  p90 15.2  within 8 mm 17  >=2 signs 37%
+  upper_hatch_finisher   candidate n=27 median  3.3 mm  p90  6.6  within 8 mm 25  >=2 signs 76%
+                         paired: within 8 mm only with signs 9, only without 1
+
+Back doors seated, of those that reached hand-open (all positions, not matched)
+  control   22 of 34 (within 8 mm 16/20, beyond 6/14); of physically released 22 of 39
+  candidate 19 of 27 (within 8 mm 17/21, beyond 2/6); of physically released 19 of 36
+
+Cycle time of unaided placements (s): control median 46.6 n=73 v candidate median 46.8 n=63
+Cycle time, positions unaided in both arms: 47.5 v 46.9

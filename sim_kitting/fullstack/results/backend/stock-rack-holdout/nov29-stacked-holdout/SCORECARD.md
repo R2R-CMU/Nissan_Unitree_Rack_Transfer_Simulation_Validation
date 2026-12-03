@@ -765,3 +765,9 @@ Control `stock-opentop-fi`, candidate `stock-posture3-gh`; the same eight fresh 
 
 Known limits as registered. The final form of the trim rule was reviewed after the runs (see the mechanism notes).
 
+
+## 2026-12-03 shelf signs (`dec03-orders-shelf-signs`): stock-posture3-gh v stock-shelfsigns2-gk, 8 orders each
+Mechanism confirmed in direction (estimate within 8 mm near hand-open: back doors 20/34 v 21/27, pillars 17/33 v
+23/30, hatches 23/34 v 26/30; signs in view about doubled; no seed the other way). Outcome not improved: unaided
+73/120 v 63/109 (70 v 63 on 109 positions attempted in both), orders 1/2/5, two candidate orders ended early in
+walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESULT.md`.

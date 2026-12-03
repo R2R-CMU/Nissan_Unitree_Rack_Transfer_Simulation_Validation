@@ -1,0 +1,92 @@
+{
+  "question": "In continuous 15-part orders, do six more shelf sign patches on the destination rack (one in every column) reduce the error of the robot's own position estimate at the moment the hand opens, and do more back doors then seat and more parts get placed unaided?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-posture3-gh",
+    "candidate": "stock-shelfsigns2-gk"
+  },
+  "arm_definitions": {
+    "control": "Current orders cohort (station recipe posture3-gh).",
+    "candidate": "control with one fixture change in onboard_vision._additional_tags(): the destination rack's 42 mm shelf patches (ids 330+slot) exist in every column; columns 1 and 3 had none (six more signs: 331, 333, 336, 338, 341, 343). Controller code, source rack and cameras are unchanged."
+  },
+  "evidence_for_the_change": "Sensor replays of the eight registered control orders of dec03-orders-posture-trim: a base-estimate error moves the hand one-to-one at release; back doors seated 13 of 17 times when the robot's position estimate was within 8 mm of the truth at hand-open and 1 of 17 otherwise; the chassis signs leave the head camera's view about 2 s before hand-open and in those 2 s two or more signs were in view in 24% of frames, none in 37%; re-weighting the fixes offline does not help. Development: a release gate on a fresh fix did not reduce the error (dropped). Four development orders of stock-shelfsigns-gj (the candidate plus five second-shoulder patches that review found hidden under a guide rail and that were detected in 5 of 4,515 frames): two or more signs in 69% of frames, estimate within 8 mm at hand-open for back doors 10 of 15 (control 17 of 34), hatches 15 of 17 (24 of 32), pillars 15 of 17 (19 of 34); back doors seated 9 of 15 released (14 of 34). The candidate itself (without the hidden patches) has no development orders.",
+  "scoring": "Scorer unchanged. The estimate error is measured after the runs by replaying each order from its sensors with a logging hook (fixq.py in this folder) and comparing the logged estimate with the recorded truth; other readouts from recorded trajectories (gbread.py).",
+  "primary_outcomes": [
+    "mechanism: error of the robot's planar position estimate at the first tick of open, by family (median, 90th percentile, share within 8 mm)",
+    "back doors seated, of those released at the destination",
+    "parts placed unaided per order, paired by seed",
+    "how each order ended"
+  ],
+  "secondary_outcomes": [
+    "unaided and drops on positions attempted in both arms, by family",
+    "signs in view in the 2 s before hand-open",
+    "seated share when the estimate is within 8 mm against beyond",
+    "simulated time and cycle time of unaided placements"
+  ],
+  "known_limits": [
+    "Independent review of the fixture change: the six column patches are visible, use unused ids of the detector's family and sit on fixed structure; the five second-shoulder patches were hidden and are not in the candidate.",
+    "This adds signs; the project's later goal is fewer. The study measures where signs matter.",
+    "Eight orders per arm cannot resolve a difference of about one part per order; the control's registered orders range from 4 to 10 unaided.",
+    "The control arm is run again on the new seeds (not reused from the previous study)."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 2499749267,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 3518014120,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 1373938591,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 4091639023,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 3634087648,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 4150717757,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 3730974609,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 3585438031,
+      "label": "reel-to-real/claude-lead/orders-shelf-signs/2026-12-03/order-8"
+    }
+  ]
+}
