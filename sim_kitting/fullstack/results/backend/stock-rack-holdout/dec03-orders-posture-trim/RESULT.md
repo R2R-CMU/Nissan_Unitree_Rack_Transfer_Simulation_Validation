@@ -27,3 +27,15 @@ Control `stock-opentop-fi`, candidate `stock-posture3-gh`; the same eight fresh 
 - **Where the failures are now.** Of the candidate's 59 parts not placed unaided, 38 were placements the camera did not confirm (control: 26 of 52), 8 a held part not observed.
 
 Known limits as registered. The final form of the trim rule was reviewed after the runs (see the mechanism notes).
+
+
+**By family, on the 101 positions attempted in both arms**
+
+| Family | Arm | Positions | Unaided | Seated, help asked | Unseated in the rack | Dropped |
+|---|---|---|---|---|---|---|
+| lh_upper_b_pillar | control | 34 | 24 | 0 | 5 | 5 |
+| lh_upper_b_pillar | candidate | 34 | 25 | 0 | 4 | 5 |
+| upper_hatch_finisher | control | 34 | 15 | 0 | 1 | 18 |
+| upper_hatch_finisher | candidate | 34 | 16 | 1 | 6 | 11 |
+| back_door_finisher | control | 33 | 10 | 4 | 10 | 9 |
+| back_door_finisher | candidate | 33 | 11 | 1 | 12 | 9 |

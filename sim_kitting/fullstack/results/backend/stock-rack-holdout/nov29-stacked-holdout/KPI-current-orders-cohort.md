@@ -32,3 +32,27 @@ By family (attempted / seated / unaided / drops): pillar 76 / 43 / 43 / 23; hatc
 **Not covered:** payloads near 2 kg, perturbations, sensor noise models, reduced sensor or sign sets, mixed
 destination layouts on this rack (a registered comparison found them worse: 33 of 120 unaided), real part
 geometry, on-robot timing.
+
+## Update 2026-12-03 13:03 EST — two orders cohorts side by side
+
+`stock-posture3-gh` is the current orders cohort (adopted 2026-12-03: both pick-side mechanisms confirmed, no placement gain shown). `stock-opentop-fi` is the previous one. Registered orders only, fresh seeds, every sensor replay exact.
+
+| | Previous (`stock-opentop-fi`) | Current (`stock-posture3-gh`) |
+|---|---|---|
+| Registered 15-part orders | 32 | 8 |
+| Parts attempted | 436 | 120 |
+| Placed unaided | 207 (47.5%; 95% interval 43–52%) | 61 (50.8%; 95% interval 42–60%) |
+| Robot help requests | 229 | 59 |
+| Drops | 118 (27.1%) | 29 (24.2%) |
+| Seated but help requested | 15 | 2 |
+| Orders that attempted all 15 parts | 27 of 32 | 8 of 8 |
+| Orders with all 15 unaided | 0 of 32 | 0 of 8 |
+| Unaided per order: range, median | 1–11, 7.0 | 4–10, 8.0 |
+| Unaided cycle time, median (simulated) | 46.9 s | 45.6 s |
+| Unaided parts per simulated hour | 32.6 | 36.1 |
+| Wall time per order, median | 1205 s | 1387 s |
+| Unaided / attempted: lh_upper_b_pillar | 92 / 147 | 28 / 40 |
+| Unaided / attempted: upper_hatch_finisher | 67 / 146 | 20 / 40 |
+| Unaided / attempted: back_door_finisher | 48 / 143 | 13 / 40 |
+
+The current cohort has one registered set of eight orders; its interval is wide and its totals include a set in which the previous cohort lost two orders early. On positions both attempted in that set the two are level (52 against 49 of 101).
