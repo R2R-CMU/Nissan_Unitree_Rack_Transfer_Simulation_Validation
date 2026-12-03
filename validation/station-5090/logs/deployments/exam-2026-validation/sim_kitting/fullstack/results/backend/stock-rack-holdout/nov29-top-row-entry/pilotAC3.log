@@ -1,0 +1,66 @@
+Verified camera profiles: head-rgb, head-rgbd, head-wrist-rgbd, head-rack-rgbd
+Warp CUDA error 2: out of memory (in function wp_cuda_device_get_memory_info, /builds/omniverse/warp/warp/native/warp.cu:2788)
+Warp CUDA error 201: invalid device context (in function wp_cuda_device_get_memory_info, /builds/omniverse/warp/warp/native/warp.cu:2791)
+Warp CUDA error 201: invalid device context (in function wp_cuda_device_get_memory_info, /builds/omniverse/warp/warp/native/warp.cu:2793)
+Warp 1.19.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.1
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA GeForce RTX 5090" (0 GiB, sm_120, mempool enabled)
+   Kernel cache:
+     /home/r2r/.cache/warp/1.19.0
+Warp CUDA error 2: out of memory (in function wp_cuda_device_get_primary_context, /builds/omniverse/warp/warp/native/warp.cu:2476)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/onboard_trials.py", line 245, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/onboard_trials.py", line 241, in main
+    row=run(args.run_dir,args.profile,args.seed,args.source,args.cohort)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/onboard_trials.py", line 108, in run
+    engine=factory_engine(job)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/factory_cycle.py", line 31, in factory_engine
+    engine = make_cycle(job, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/warp_cycle.py", line 57, in __init__
+    super().__init__(
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/warp_backend.py", line 105, in __init__
+    with wp.ScopedDevice(self.device):
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/venv/lib/python3.12/site-packages/warp/_src/utils.py", line 1647, in __enter__
+    self.device.context_guard.__enter__()
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/venv/lib/python3.12/site-packages/warp/_src/context.py", line 5626, in __enter__
+    runtime.core.wp_cuda_context_push_current(self.device.context)
+                                              ^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/venv/lib/python3.12/site-packages/warp/_src/context.py", line 6187, in context
+    raise RuntimeError(f"Failed to acquire primary context for device {self}")
+RuntimeError: Failed to acquire primary context for device cuda:0
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/onboard_replay.py", line 130, in <module>
+    result=replay(args.run_dir)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-lineup-fx/sim_kitting/fullstack/onboard_replay.py", line 58, in replay
+    recipe=json.loads((folder/'work-order.json').read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-lineup-fx-pilot-695126632-head-wrist-rgbd-shipment/work-order.json'
+Traceback (most recent call last):
+  File "/home/r2r/.local/share/reel-to-real/exam-2026-validation/sim_kitting/fullstack/results/backend/stock-rack-holdout/nov29-top-row-entry/order_pilot.py", line 14, in <module>
+    s=json.loads((target/'onboard-score.json').read_text())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/stock-lineup-fx-pilot-695126632-head-wrist-rgbd-shipment/onboard-score.json'
