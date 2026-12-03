@@ -2,12 +2,16 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,862 trials · 10,947 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,866 trials · 10,957 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-12-03 20:54:54 | [199dd014312c4d659e56386d04b5bcd1](browse/trials/199dd014312c4d659e56386d04b5bcd1-96cd24ac8df591c9.md) | 5090 | 7 | 7 |
+| 2026-12-03 20:49:02 | [stock-posture3-gh-3730974609-head-wrist-rgbd-shipment](browse/trials/stock-posture3-gh-3730974609-head-wrist-rgbd-shipment-cfc396fe1a9a46bc.md) | 5090 | 1 | 1 |
+| 2026-12-03 20:43:59 | [stock-posture3-gh-3634087648-head-wrist-rgbd-shipment](browse/trials/stock-posture3-gh-3634087648-head-wrist-rgbd-shipment-7b363f448cb1a03e.md) | 5090 | 1 | 1 |
+| 2026-12-03 20:41:46 | [stock-shelfsigns2-gk-4150717757-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-4150717757-head-wrist-rgbd-shipment-cf9e1a04083f7d08.md) | 5090 | 1 | 1 |
 | 2026-12-03 20:35:29 | [stock-shelfsigns2-gk-3585438031-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-3585438031-head-wrist-rgbd-shipment-7e93131b27cba70a.md) | 5090 | 1 | 1 |
 | 2026-12-03 20:09:55 | [stock-shelfsigns2-gk-1373938591-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-1373938591-head-wrist-rgbd-shipment-3b7befd11c3672de.md) | 5090 | 1 | 1 |
 | 2026-12-03 20:05:23 | [stock-shelfsigns2-gk-2499749267-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-2499749267-head-wrist-rgbd-shipment-491686cc2c90dac0.md) | 5090 | 1 | 1 |
@@ -16,14 +20,10 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-12-03 19:28:06 | [stock-posture3-gh-1373938591-head-wrist-rgbd-shipment](browse/trials/stock-posture3-gh-1373938591-head-wrist-rgbd-shipment-097d6eda5956b6c5.md) | 5090 | 1 | 1 |
 | 2026-12-03 19:24:19 | [stock-posture3-gh-2499749267-head-wrist-rgbd-shipment](browse/trials/stock-posture3-gh-2499749267-head-wrist-rgbd-shipment-d8288390e99d1027.md) | 5090 | 1 | 1 |
 | 2026-12-03 19:23:39 | [stock-shelfsigns2-gk-3518014120-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-3518014120-head-wrist-rgbd-shipment-0c6acd073848c080.md) | 5090 | 1 | 1 |
-| 2026-12-03 19:15:13 | [stock-shelfsigns2-gk-4091639023-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns2-gk-4091639023-head-wrist-rgbd-shipment-45aa41c0fb9a3892.md) | 5090 | 1 | 1 |
-| 2026-12-03 18:24:06 | [stock-shelfsigns-gj-pilot-1866104285-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns-gj-pilot-1866104285-head-wrist-rgbd-shipmen-8e5364d263c967c3.md) | 5090 | 1 | 1 |
-| 2026-12-03 18:21:49 | [stock-shelfsigns-gj-pilot-2654729371-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns-gj-pilot-2654729371-head-wrist-rgbd-shipmen-588314b2575309c0.md) | 5090 | 1 | 1 |
-| 2026-12-03 18:21:46 | [stock-shelfsigns-gj-pilot-1606468187-head-wrist-rgbd-shipment](browse/trials/stock-shelfsigns-gj-pilot-1606468187-head-wrist-rgbd-shipmen-426fe5b2fb5a0601.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 742 | 1,567 |
+| [2026-12](browse/months/2026-12.md) | 746 | 1,577 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
