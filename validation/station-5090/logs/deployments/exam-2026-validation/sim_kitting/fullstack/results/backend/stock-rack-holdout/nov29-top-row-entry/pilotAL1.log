@@ -70,3 +70,6 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 38.35 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 0.56 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 0.63 ms  (cached)
+{"run_id": "stock-freshfix-gi-pilot-3182981839-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 12, "accepted": 4, "drops": 7, "stop": "imu_tilt_limit_after_giving_up_a_part", "sim_seconds": 535.651}
+{"passed": true, "ticks": 26787, "checked_exposures": 7018, "max_command_delta": 0.0, "terminal_phase": "imu_tilt_limit", "seconds": 535.6514282226562, "robot_bus_sha256": "15a27f339cfca1c8850b34470fa375a03de6172796bb467d782fa4fe5e01f588", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+{"run": "stock-freshfix-gi-pilot-3182981839-head-wrist-rgbd-shipment", "attempted": 12, "accepted": 4, "unaided": 4, "drops": 7, "stop": "imu_tilt_limit_after_giving_up_a_part", "sim_seconds": 535.651}
