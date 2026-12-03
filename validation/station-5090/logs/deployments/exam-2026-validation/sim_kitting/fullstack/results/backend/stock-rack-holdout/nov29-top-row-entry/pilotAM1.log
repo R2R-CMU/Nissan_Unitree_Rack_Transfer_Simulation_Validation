@@ -70,3 +70,6 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 56.08 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 6.71 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 2.29 ms  (cached)
+{"run_id": "stock-shelfsigns-gj-pilot-1606468187-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 9, "drops": 2, "stop": "placement_unverified_by_camera", "sim_seconds": 774.954}
+{"passed": true, "ticks": 38668, "checked_exposures": 10380, "max_command_delta": 0.0, "terminal_phase": "placement_unverified_by_camera", "seconds": 774.9537963867188, "robot_bus_sha256": "de44e5a8fe81170a439229e2477dd2c867fdf27d2a05706da7beb565777a3970", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+{"run": "stock-shelfsigns-gj-pilot-1606468187-head-wrist-rgbd-shipment", "attempted": 15, "accepted": 9, "unaided": 9, "drops": 2, "stop": "placement_unverified_by_camera", "sim_seconds": 774.954}
