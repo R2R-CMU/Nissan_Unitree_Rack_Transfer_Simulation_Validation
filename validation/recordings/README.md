@@ -2,13 +2,13 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,845 trials · 10,923 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,845 trials · 10,930 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-03 15:21:50 | [station-d2e24137f6184d089798cb4123268319](browse/trials/station-d2e24137f6184d089798cb4123268319-c0fb31b540187447.md) | 5090 | 1 | 1 |
+| 2026-12-03 15:37:59 | [station-d2e24137f6184d089798cb4123268319](browse/trials/station-d2e24137f6184d089798cb4123268319-c0fb31b540187447.md) | 5090 | 8 | 8 |
 | 2026-12-03 14:56:17 | [stock-posture3-gh-2113781293-head-wrist-rgbd-shipment](browse/trials/stock-posture3-gh-2113781293-head-wrist-rgbd-shipment-a7a66b657d0b12dc.md) | 5090 | 1 | 1 |
 | 2026-12-03 14:54:51 | [stock-opentop-fi-1892103298-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1892103298-head-wrist-rgbd-shipment-8f3cfd4918a99a3f.md) | 5090 | 1 | 1 |
 | 2026-12-03 14:42:04 | [stock-opentop-fi-1925061810-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1925061810-head-wrist-rgbd-shipment-bf20b6d598063304.md) | 5090 | 1 | 1 |
@@ -25,5 +25,5 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 725 | 1,543 |
+| [2026-12](browse/months/2026-12.md) | 725 | 1,550 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
