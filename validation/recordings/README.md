@@ -2,12 +2,13 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,803 trials · 10,874 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,804 trials · 10,875 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-12-03 09:15:33 | [stock-opentop-fi-238512162-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-238512162-head-wrist-rgbd-shipment-fab0896786f12362.md) | 5090 | 1 | 1 |
 | 2026-12-03 08:55:43 | [stock-opentop-fi-1645557750-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1645557750-head-wrist-rgbd-shipment-386622aec85bb5af.md) | 5090 | 1 | 1 |
 | 2026-12-03 08:54:54 | [stock-armreset3-gd-1361123259-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-1361123259-head-wrist-rgbd-shipment-7af535d59e5a2f03.md) | 5090 | 1 | 1 |
 | 2026-12-03 08:53:54 | [stock-opentop-fi-2015904557-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-2015904557-head-wrist-rgbd-shipment-096a2b61c1165933.md) | 5090 | 1 | 1 |
@@ -19,11 +20,10 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-12-03 07:27:33 | [stock-armreset2-gc-pilot-3554299352-head-wrist-rgbd-shipment](browse/trials/stock-armreset2-gc-pilot-3554299352-head-wrist-rgbd-shipment-f7a3a1c38481641e.md) | 5090 | 1 | 1 |
 | 2026-12-03 07:27:07 | [stock-armreset2-gc-pilot-1173058101-head-wrist-rgbd-shipment](browse/trials/stock-armreset2-gc-pilot-1173058101-head-wrist-rgbd-shipment-6edc49a94a880a06.md) | 5090 | 1 | 1 |
 | 2026-12-03 07:26:14 | [stock-armreset2-gc-pilot-555148259-head-wrist-rgbd-shipment](browse/trials/stock-armreset2-gc-pilot-555148259-head-wrist-rgbd-shipment-30e102a09668816d.md) | 5090 | 1 | 1 |
-| 2026-12-03 07:25:39 | [stock-armreset2-gc-pilot-3645837995-head-wrist-rgbd-shipment](browse/trials/stock-armreset2-gc-pilot-3645837995-head-wrist-rgbd-shipment-13520c1d7c65f37e.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 683 | 1,494 |
+| [2026-12](browse/months/2026-12.md) | 684 | 1,495 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
