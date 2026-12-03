@@ -55,7 +55,8 @@ The pillar 90th percentile rose while its median and within-8 mm share improved.
   to 0.19 m); it stopped on a sensor timeout about 1.2 m outside its area.
 In both, as in the four walk-offs of the previous controller (`../nov29-top-row-entry/mechanism/failure-map/README.md`),
 the robot moved against the command its legs received (`physics._leg(self.cmd)`; the velocity integral is already in
-`cmd`) while its estimate was correct. The difference: the earlier four began while handling a part (two with the
+`cmd`, and so is a 0.77 x measured-velocity damping term, which by itself makes the command oppose any drift) while
+its estimate was correct. The difference: the earlier four began while handling a part (two with the
 part snagging on the source rack); these two began with the hand empty. The new sign ids were in 4 of 71 and 3 of 48
 sightings in the 10 s before divergence. No sign-specific mechanism was found, but the signs change the estimates and
 so the commands; with 0 walk-offs in 16 adopted-controller orders without the signs and 2 in 8 with them (p about

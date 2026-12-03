@@ -171,4 +171,35 @@ snagging on the rack from a balance stumble.
 So a part snagging in the source pocket on the way out explains two, possibly three, of the four; the fourth is a
 balance drift with the part free. Contact here is kinematic (overlap at sampled states), not measured force.
 
-Published copy: the raw row files (`all.json`, `slip.json`), the review scratch folder and the `wander-*.json` replay logs (about 15 MB) stay on the workstation under the same path; every script that produced them is here.
+## How often the walking policy moves against its command (`drift.py`; command logs from `wander.py` replays)
+Episode: true ground speed above 0.15 m/s pointing more than 90 degrees away from the commanded direction for at
+least 1 s.
+- Ordinary orders (8 control orders of `dec03-orders-shelf-signs`, adopted controller, all finished): 7 episodes, all
+  1.2-1.7 s and 0.2-0.5 m/s, then recovered; most during `verify_placement` (3, 4% of that phase's time), then carry 2.
+- The six walk-off orders: 15 episodes, the longest 2.8-5.5 s at 0.4-1.1 m/s (carry, empty walk to the source,
+  orient, inspect, verify).
+So short reversals are routine and self-correct; a walk-off is one that lasts past about 2.5 s and speeds up instead.
+Candidate fix to build and register: a drift watchdog in the controller, using only the robot's own estimate, that
+stops issuing motion and re-stands when the estimated velocity opposes the command for about 0.8 s, then re-plans
+from the current estimate.
+
+## Correction and premise checks (2026-12-03 17:40)
+"Moves against its command" needs a qualifier: the leg command is the navigator's request minus 0.77 x the robot's
+own measured velocity plus an integral trim, clipped per axis (physics.py around line 455). Once the robot drifts,
+the damping term alone makes the command oppose the motion, so opposition shows the gait failing to brake against a
+saturated command, not that it was asked to go the other way. Checks (`checks.py`, `onset.py`):
+- Heading estimate in the walk-off windows was within 6 degrees of truth (19 only in the unphysical end of
+  shelf-signs 4091639023), so the damping points the right way.
+- A zero leg command (holding for localization, or setting the part down) slowed four walk-offs to about 0.1 m/s
+  within 2 s but not 805464039 (0.45 m/s after 8 s) or shelf-signs 4091639023 (1-2 m/s): a re-stand alone is no fix.
+- The final planar command saturates (0.44 m/s, both axes at their clip) in 1-4% of walking ticks in every order and
+  about 1 s before most fast episodes, walk-off or not: saturation does not single out the walk-offs.
+Next: a reproducibility pilot of seed 4091639023 (`../../repro_pilot.py`) to see whether a walk-off recurs at the same
+point and can serve as a paired testbed for a fix.
+
+## Reproducibility pilot (2026-12-03 17:25)
+Seed 4091639023 re-run on the unchanged `stock-shelfsigns2-gk` tree (`stock-shelfsigns2-gk-repro-4091639023`, disclosed
+pilot, `../../repro_pilot.py`): all 15 parts attempted, 7 unaided, 3 drops, no walk-off. The two runs differ from the
+first control tick (state difference above 1e-9 at 0.02 s, above 1 mm at 3.1 s): GPU physics is not bit-reproducible,
+so a seed fixes the initial conditions and the scenario but not the trajectory. Walk-offs cannot be replayed on demand;
+testing a fix for them needs a provoked trial (a disturbance that reliably starts a drift) or many orders.

@@ -56,3 +56,9 @@ geometry, on-robot timing.
 | Unaided / attempted: back_door_finisher | 48 / 143 | 13 / 40 |
 
 The current cohort has one registered set of eight orders; its interval is wide and its totals include a set in which the previous cohort lost two orders early. On positions both attempted in that set the two are level (52 against 49 of 101).
+
+## Update 2026-12-03 17:30 EST — orders that end early (walk-offs)
+Six orders have ended early because the robot left its working area while its position estimate was correct: 4 of 32
+with `stock-opentop-fi`, 0 of 16 with `stock-posture3-gh`, and 2 of 8 with `stock-shelfsigns2-gk` (the adopted code
+plus six destination signs). Whether the signs played a part is not settled (0/16 v 2/8, p about 0.1). GPU physics is
+not bit-reproducible, so the same seed does not replay a walk-off (`nov29-top-row-entry/mechanism/failure-map/README.md`).
