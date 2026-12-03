@@ -1,0 +1,173 @@
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_control.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_control.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_control.py	2026-12-01 22:23:18.115123422 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
+@@ -69,6 +69,7 @@
+     _plan_payload_turn = RackJob._plan_payload_turn
+     _placement_from_observation = RackJob._placement_from_observation
+     _finger_targets = RackJob._finger_targets
++    _arm_reset_update = RackJob._arm_reset_update
+     _move_hand = RackJob._move_hand
+     _arm_arrived_early = RackJob._arm_arrived_early
+ 
+@@ -555,7 +556,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -592,6 +593,7 @@
+         self.policy.continue_after_failure=bool(continue_after_failure)
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
++        self.policy.reset_empty_arm=bool(reset_empty_arm)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+         self.policy.hatch_side_aim=bool(hatch_side_aim)
+         self.policy.still_flange_release=bool(still_flange_release)
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_replay.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_replay.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_replay.py	2026-12-01 22:23:18.115378252 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
+@@ -73,6 +73,7 @@
+     policy.continue_after_failure=bool(recipe['options'].get('continue_after_failure'))
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
++    policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+     policy.hatch_side_aim=bool(recipe['options'].get('hatch_side_aim'))
+     policy.still_flange_release=bool(recipe['options'].get('still_flange_release'))
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard-settings.json
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard-settings.json	2026-12-01 22:23:07.910159183 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
+@@ -14,6 +14,7 @@
+   "continue_after_failure": true,
+   "calm_empty_walk": true,
+   "stow_empty_arm": false,
++  "reset_empty_arm": true,
+   "upright_torso_walk": true,
+   "staged_flange_closure": false,
+   "hatch_side_aim": true,
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_trials.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_trials.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_trials.py	2026-12-01 22:23:18.115561498 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_whole_body.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_whole_body.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/onboard_whole_body.py	2026-11-30 05:36:32.196057310 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/onboard_whole_body.py	2026-12-03 01:58:32.885161158 -0500
+@@ -28,6 +28,9 @@
+ # With an empty hand away from the rack pockets, a stalled local solve may re-posture through joint space.
+ FREE_SPACE = ('walk_to_source', 'return_to_aisle')
+ POSTURES = np.array([[-.8, -.85, .65, .0, -.65, .45, .40], [.2, -.25, .0, 1.0, .0, .0, .0]])
++# (stock-armreset-gb) Largest command change in one 20 ms tick while the empty arm returns to its start
++# posture between parts: waist 0.75 rad/s, arm 1.5 rad/s.
++RESET_STEP = np.r_[np.full(3, .015), np.full(7, .03)]
+ 
+ 
+ class WholeBodyReach:
+@@ -58,6 +61,28 @@
+         seed = np.r_[p.targetq[self.waist_a], arm]
+         target = yaw if np.ndim(yaw) else np.array([[np.cos(yaw), -np.sin(yaw), 0.],
+                                                     [np.sin(yaw), np.cos(yaw), 0.], [0., 0., 1.]])
++        if getattr(p, 'arm_reset_active', False) and p.phase in FREE_SPACE:
++            # (stock-armreset-gb, -gc) The task policy asks for the start posture: waist neutral, arm as at the start
++            # of the run. This solver otherwise continues locally from wherever the last placement left the
++            # arm, so from the second part of an order the same hand poses are reached in other joint
++            # configurations than a single transfer uses (elbow anywhere from -38 to +120 degrees at the grasp
++            # in registered orders, against -20 on the first part). Move there through joint space at a
++            # bounded rate. The task policy asks only on ticks when the finger encoders read open and the
++            # rack map puts the pelvis at least 0.65 m from both racks.
++            moved = np.r_[np.zeros(3), p.stowed_arm]-seed
++            if np.abs(moved).max() < .02:
++                p.arm_reset_active = p.arm_reset_pending = False
++                if p.clock-p.arm_reset_from > .1:
++                    p.events.append(dict(t=round(p.clock, 3), event='arm_reset_done',
++                                         seconds=round(p.clock-p.arm_reset_from, 2)))
++            else:
++                q = seed+moved/max(1., np.max(np.abs(moved)/RESET_STEP))
++                self.reposture = None
++                self.calls += 1
++                self.peak_waist = np.maximum(self.peak_waist, np.abs(q[:3]))
++                self.peak_torso = np.maximum(self.peak_torso, np.abs(q[:3]+self.look))
++                p.targetq[self.waist_a] = q[:3]
++                return q[3:]
+         goal = self.reposture
+         if goal is not None and (p.phase not in FREE_SPACE or np.linalg.norm(xyz-goal[1]) > .03 or
+                                  np.abs(goal[0]-seed).max() < .02):
+diff -ru -x results -x __pycache__ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/physics.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/physics.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-opentop-fi/sim_kitting/fullstack/physics.py	2026-12-02 01:19:19.982271626 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-armreset3-gd/sim_kitting/fullstack/physics.py	2026-12-03 02:32:44.107245277 -0500
+@@ -441,6 +441,17 @@
+         if hasattr(self,'flange_servo'):self.flange_servo.update(self)
+         if phase=='walk_to_source':
+             hand=self._carried_pose()
++            if getattr(self,'reset_empty_arm',False) and self.nav is not None and hasattr(self.nav,'control_pose'):
++                # (stock-armreset3-gd) Keep the empty hand's orientation fixed to the body while walking to the
++                # source. It was fixed in the rack's frame: the hand position followed the pelvis but its
++                # orientation did not, so the arm twisted as the robot turned (53 degrees from the start posture
++                # at the end of this walk for later parts, 3 degrees for the first part, which starts facing
++                # the rack) and reached the grasp from another joint configuration.
++                local=rz(self.map_yaw)@d.body('pelvis').xmat.reshape(3,3)
++                yaw=float(np.arctan2(local[1,0],local[0,0]))
++                if getattr(self,'walk_yaw0',None) is None:
++                    self.walk_yaw0=yaw
++                self.rot=rz(yaw-self.walk_yaw0)
+             if docked and self.stage_age>2 and getattr(self,'look_ready',True):
+                 observed=self._observe_source()
+                 if not observed: self._fail('source_observation_missing');return
+@@ -604,6 +615,7 @@
+                 self._goto('finished')
+         self._leg(self.cmd)
+         self.target_hand=np.array(hand)
++        self._arm_reset_update(phase,goal)
+         if phase=='abandon_part' and self.phase in ('abandon_part','return_to_aisle'):
+             self.targetq[self.arm_a]=self.abandon_arm
+         elif (getattr(self,'stow_empty_arm',False) and phase=='walk_to_source' and self.phase=='walk_to_source'
+@@ -624,6 +636,39 @@
+             self.targetq[self.arm_a]=self._ik(self._in_native(self.target_hand),rz(-self.map_yaw)@self.rot,self.targetq[self.arm_a])
+         self.targetq[self.fing_a]=self._finger_targets()
+ 
++    def _arm_reset_update(self,phase,goal):
++        """(stock-armreset2-gc) Decide whether the reach solver returns the arm and waist to the start posture
++        on this tick.
++
++        One request per gap between two parts, raised 1.7 s into return_to_aisle (or on entering walk_to_source
++        if that phase was skipped). It acts only on ticks when the finger encoders read open and odometry with
++        the rack map puts the pelvis at least 0.65 m from both racks; otherwise it waits, and the normal solve
++        runs. The solver clears the request when the posture is reached."""
++        if not getattr(self,'reset_empty_arm',False) or self.stowed_arm is None:
++            return
++        handover=phase=='return_to_aisle' and self.phase=='walk_to_source'    # the tick the next part is selected
++        if not handover and not (phase in ('return_to_aisle','walk_to_source') and self.phase==phase):
++            self.arm_reset_active=False
++            return
++        if handover:
++            return
++        if phase=='return_to_aisle' and self.stage_age<1.7:
++            self.arm_reset_active=False
++            return
++        gap=getattr(self,'order_index',0)+(phase=='return_to_aisle')
++        if gap!=getattr(self,'arm_reset_gap',None):
++            self.arm_reset_gap=gap
++            self.arm_reset_pending=True
++            self.arm_reset_from=self.clock
++        fingers=np.abs(self.data.qpos[self.qadr[self.fing_a]])
++        hand_open=bool(self.closure<.05 and np.max(fingers)<.12)    # rad; open fingers read under 0.02
++        clear=False
++        if self.nav:
++            x,y=map(float,self.nav.pose[:2])
++            clear=all(np.hypot(max(left-x,0.,x-right),max(bottom-y,0.,y-top))>=.65
++                      for left,bottom,right,top in self.nav.map.boxes)
++        self.arm_reset_active=bool(self.arm_reset_pending and hand_open and clear)
++
+     def _finger_targets(self):
+         """Finger joint targets. With staged_flange_closure the index and middle fingers close first and the
+         thumb follows, so the thumb presses the flange against a backstop instead of swivelling it."""

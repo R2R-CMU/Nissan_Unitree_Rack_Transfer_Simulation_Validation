@@ -881,3 +881,12 @@ Four of the six failures were released in the pocket and came to rest 35–48° 
 hold the part upright. Dropped. The receiver has to do two things — catch a part that arrives 30–40 mm to one
 side, and hold it upright once it is in — and opening the same two plates trades one for the other. A lead-in
 above the original plates is the remaining fixture idea; not built.
+
+## 2026-12-03 05:46 EST — why later parts of an order differ from the first: arm configuration (confirmed), and it is not the stance cause
+
+- Single transfers of the current lineage seat 46 of 64; orders 111 of 225. By order position: first part 13 of 16 unaided; the hatch at position 2 6 of 16 with 8 drops (5 of 5 as a single transfer).
+- From the second part on the arm reaches the same hand poses in other joint configurations (`armref2.py`, `firstlater.py`, `armbranch.py`): largest joint difference from the per-pocket single-transfer reference at hand-close 53° median, within 15° in 1 of 162; first parts 8°.
+- Cause (`whenleave.py`, `physics.py` walk_to_source): the empty hand's position follows the pelvis but its commanded orientation stays fixed in the rack's frame, so the arm twists as the robot turns. A joint-space reset alone (`stock-armreset2-gc`) is undone during the walk. With the orientation fixed to the body (`stock-armreset3-gd`) the difference falls to 23° and the pelvis pitch spread on arrival halves.
+- Registered comparison (`dec03-orders-arm-posture/RESULT.md`): mechanism confirmed, placements equal, stance unchanged (49 → 41 mm against 13 mm on first parts). Not adopted.
+- Weak, unregistered: a back door seats 4 of 18 times when a neighbouring pocket holds an unseated part, 16 of 35 when no neighbour has been placed (`neighbours.py`).
+- Open: what holds the stance off after the first part. Next check: the walking trim (`velocity_integral`, `filtered_v` in `physics.py`) carried from part to part.

@@ -1,0 +1,92 @@
+{
+  "question": "In continuous 15-part orders, does keeping the empty hand's orientation fixed to the body while walking to the source, with a joint-space return of the waist and arm to the start posture between parts, bring the arm to the grasp in the joint configuration single transfers use, and do more parts then get placed unaided?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-opentop-fi",
+    "candidate": "stock-armreset3-gd"
+  },
+  "arm_definitions": {
+    "control": "Current orders cohort (two registered sets so far).",
+    "candidate": "control with option reset_empty_arm: (a) between parts, on ticks when the finger encoders read open and odometry with the rack map puts the pelvis at least 0.65 m from both racks, the reach solver moves waist and right arm through joint space to the start-of-run posture; (b) in walk_to_source the commanded hand orientation is fixed to the pelvis yaw, where the control leaves it fixed in the rack's frame. One option gates both, so this study cannot separate (a) from (b)."
+  },
+  "evidence_for_the_change": "Scorer-side, 16 registered control orders: at hand-close the arm is a median 53 degrees (largest joint difference) from the configuration single transfers use for the same source pocket for parts after the first (within 15 degrees in 1 of 162), 8 degrees for first parts; first parts were placed unaided 13 of 16 times, single transfers seat 46 of 64, orders 111 of 225. A reset alone (stock-armreset2-gc, 4 development orders) did not change the configuration at the grasp (median 43 degrees): the arm twists again during the walk because the hand orientation is fixed in the rack's frame. Four development orders of the candidate: median 22 degrees, within 15 degrees in 12 of 36; stance error against single transfers 37 mm (control 49); spread of true pelvis pitch at the end of the walk 1.4 degrees (control 2.8); 30 of 51 attempted parts unaided, 10 drops; one order ended at part 6 after 11 s without a rack sign in view.",
+  "scoring": "Scorer unchanged. Mechanism readouts are computed from recorded trajectories after the runs (ground truth, outside the controller) with gbread.py in this folder.",
+  "primary_outcomes": [
+    "mechanism: largest arm joint difference at hand-close from the single-transfer reference of the same source pocket, parts after the first (median; share within 15 degrees)",
+    "mechanism: sideways stance error at hand-close against single transfers, parts after the first",
+    "parts placed unaided per order, paired by seed"
+  ],
+  "secondary_outcomes": [
+    "parts attempted, seated but help requested, drops, how each order ended (in particular endings after rack signs were lost)",
+    "spread of true pelvis pitch at the end of the walk to the source",
+    "waist yaw at the end of carry; held part not observed (load_observation_missing)",
+    "arm-to-body contact while empty-handed between racks",
+    "simulated time and cycle time of unaided placements"
+  ],
+  "known_limits": [
+    "Independent review of the candidate before registration: no blocking defect. Noted: the reset can act only on about 0.35 m of the route between the racks and an interrupted reset is not logged; the joint-space path is not checked for self-clearance in the controller (an offline check on 211 recorded configurations and four development orders showed no contact).",
+    "Four development orders say little about placement counts; the control's registered orders range from 1 to 11 unaided.",
+    "Eight orders per arm cannot resolve a difference of about one part per order.",
+    "The single-transfer reference exists for 10 of the 15 source pockets with two or more runs; the other pockets are left out of the configuration and stance readouts."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 2015904557,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 1361123259,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 1645557750,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 238512162,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 3280814308,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1000131398,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 1437416326,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 1503292573,
+      "label": "reel-to-real/claude-lead/orders-arm-posture/2026-12-03/order-8"
+    }
+  ]
+}
