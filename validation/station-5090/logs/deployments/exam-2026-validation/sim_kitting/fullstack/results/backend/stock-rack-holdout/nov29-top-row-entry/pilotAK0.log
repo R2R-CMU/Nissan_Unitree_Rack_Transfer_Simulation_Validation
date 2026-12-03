@@ -70,3 +70,6 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 67.19 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 1.64 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1.56 ms  (cached)
+{"run_id": "stock-posture2-gg-pilot-1749412085-head-wrist-rgbd-shipment", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 8, "drops": 4, "stop": "placement_unverified_by_camera", "sim_seconds": 774.007}
+{"passed": true, "ticks": 38621, "checked_exposures": 10539, "max_command_delta": 0.0, "terminal_phase": "placement_unverified_by_camera", "seconds": 774.0071411132812, "robot_bus_sha256": "9b16fdf3827f5c091ae0fded5fb2f69f491a554b1a568f10eb8935a9dc15149a", "dark_camera_replay": {"stop": "head_localization_unavailable", "seconds": 3.019975423812866, "tag_fixes": 0}, "replay_inputs": ["robot calibration", "work order", "joint encoders", "gyro", "accelerometer", "timestamped camera frames"]}
+{"run": "stock-posture2-gg-pilot-1749412085-head-wrist-rgbd-shipment", "attempted": 15, "accepted": 8, "unaided": 8, "drops": 4, "stop": "placement_unverified_by_camera", "sim_seconds": 774.007}
