@@ -855,3 +855,29 @@ same with a 12 mm threshold and 0.16 m/s.
 Two development orders, 26 picks after the first part: −143 mm at the end of `reach_pre` but −132 mm at the lift
 (quartiles −151 to −90, wider than before); hatch −98 mm. The 20 mm / 0.13 m/s setting of `stock-sidestep-fy`
 (−139 mm at the lift, hatch −117 mm) is the one taken to review.
+
+## 2026-12-02 20:03 EST — where released top-row back doors come to rest (`doorland.py`; 16 registered orders of `stock-opentop-fi`)
+
+59 back doors were released at the top row and did not fall; 28 seated.
+
+| | Seated (28) | Not seated (31) |
+|---|---|---|
+| Sideways from the shelf centre | +1 mm (−1 to +6) | −6 mm (−43 to +28) |
+| Depth | −123 mm (−130 to −121) | −140 mm (−150 to −115) |
+| Roll | 0° (−4 to 0) | −7° (−30 to +29) |
+| Rests on | both guide rails and a saddle, 26 of 28 | one rail with the shelf or a divider, or neither rail, in most |
+
+A seated back door sits astride both rails of the pocket's V insert within a few millimetres sideways. The ones
+that do not seat have come down 30–40 mm to one side and lie against one rail, the shelf or a divider, rolled
+over. The receiver accepts a sideways error of only about ±10 mm; inside orders the release is that accurate about
+half the time. Candidates: a receiver that centres the part over a wider range (taller, more open guides), or a
+more accurate sideways release.
+
+## 2026-12-02 20:42 EST — a wider, more open V insert makes single transfers worse (`stock-widev-ga`, development)
+
+Back-door pockets with the guide plates 35 mm either side, 90 mm long, leaning 34° (mouth 120 mm instead of
+73 mm), entry 14 mm higher. Ten top-row back-door single transfers: 4 seated (the current cohort: 7 and 8 of 10).
+Four of the six failures were released in the pocket and came to rest 35–48° off; the more open plates no longer
+hold the part upright. Dropped. The receiver has to do two things — catch a part that arrives 30–40 mm to one
+side, and hold it upright once it is in — and opening the same two plates trades one for the other. A lead-in
+above the original plates is the remaining fixture idea; not built.
