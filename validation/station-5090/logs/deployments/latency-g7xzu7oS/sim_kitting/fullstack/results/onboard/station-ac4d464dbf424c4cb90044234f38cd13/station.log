@@ -71,3 +71,77 @@ Module _small_cholesky_factorize_solve_block__locals__kernel_bbb3b6d0 7e9304f lo
 Module _tile_cholesky_factorize_solve_block__locals__kernel_f882137d 331de5d load on device 'cuda:0' took 62.87 ms  (cached)
 Module _next_time_builder__locals___next_time_de44a9b2 de44a9b load on device 'cuda:0' took 1.41 ms  (cached)
 Module sim_kitting.fullstack.warp_backend c9d6b71 load on device 'cuda:0' took 1.32 ms  (cached)
+{"run_id": "station-ac4d464dbf424c4cb90044234f38cd13", "profile": "head-wrist-rgbd", "attempted": 15, "accepted": 7, "drops": 5, "stop": "placement_unverified_by_camera", "sim_seconds": 701.558}
+Blender device: {"host": "ishitas-workstation", "type": "OPTIX", "enabled_devices": [{"name": "NVIDIA GeForce RTX 5090", "identifier": "CUDA_NVIDIA GeForce RTX 5090_0000:01:00_OptiX"}], "nvidia_smi": ["NVIDIA GeForce RTX 5090, GPU-355df472-9529-da1a-441a-4465e8464353, 590.48.01"]}
+1/17539 frames per camera
+251/17539 frames per camera
+501/17539 frames per camera
+751/17539 frames per camera
+1001/17539 frames per camera
+1251/17539 frames per camera
+1501/17539 frames per camera
+1751/17539 frames per camera
+2001/17539 frames per camera
+2251/17539 frames per camera
+2501/17539 frames per camera
+2751/17539 frames per camera
+3001/17539 frames per camera
+3251/17539 frames per camera
+3501/17539 frames per camera
+3751/17539 frames per camera
+4001/17539 frames per camera
+4251/17539 frames per camera
+4501/17539 frames per camera
+4751/17539 frames per camera
+5001/17539 frames per camera
+5251/17539 frames per camera
+5501/17539 frames per camera
+5751/17539 frames per camera
+6001/17539 frames per camera
+6251/17539 frames per camera
+6501/17539 frames per camera
+6751/17539 frames per camera
+7001/17539 frames per camera
+7251/17539 frames per camera
+7501/17539 frames per camera
+7751/17539 frames per camera
+8001/17539 frames per camera
+8251/17539 frames per camera
+8501/17539 frames per camera
+8751/17539 frames per camera
+9001/17539 frames per camera
+9251/17539 frames per camera
+9501/17539 frames per camera
+9751/17539 frames per camera
+10001/17539 frames per camera
+10251/17539 frames per camera
+10501/17539 frames per camera
+10751/17539 frames per camera
+11001/17539 frames per camera
+11251/17539 frames per camera
+11501/17539 frames per camera
+11751/17539 frames per camera
+12001/17539 frames per camera
+12251/17539 frames per camera
+12501/17539 frames per camera
+12751/17539 frames per camera
+13001/17539 frames per camera
+13251/17539 frames per camera
+13501/17539 frames per camera
+13751/17539 frames per camera
+14001/17539 frames per camera
+14251/17539 frames per camera
+14501/17539 frames per camera
+14751/17539 frames per camera
+15001/17539 frames per camera
+15251/17539 frames per camera
+15501/17539 frames per camera
+15751/17539 frames per camera
+16001/17539 frames per camera
+16251/17539 frames per camera
+16501/17539 frames per camera
+16751/17539 frames per camera
+17001/17539 frames per camera
+17251/17539 frames per camera
+17501/17539 frames per camera
+{"views": ["wide", "robot", "source", "destination", "eye", "head", "grip"], "seconds": 701.56, "frames_per_view": 17539, "wall_seconds": 1023.85, "terminal": "placement_unverified_by_camera"}
