@@ -1,0 +1,92 @@
+{
+  "question": "In continuous 15-part orders, when the robot picks every part with the arm configuration and the stance it uses for the first part (body-fixed empty hand, arm reset between parts, and one reset of an opposing sideways walking trim on arrival at the source dock), are more parts placed unaided, and do orders end early more often?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-opentop-fi",
+    "candidate": "stock-posture3-gh"
+  },
+  "arm_definitions": {
+    "control": "Current orders cohort (three registered sets so far; also the station recipe opentop-fi).",
+    "candidate": "stock-armreset3-gd (candidate of dec03-orders-arm-posture: arm reset between parts and body-fixed hand orientation in walk_to_source) plus, in walk_to_source and at most once per part: within 0.12 m of the source dock on the last route point, the sideways walking trim is set to zero on the first tick it opposes the navigator's request (request above 5 mm/s). All behind the option reset_empty_arm."
+  },
+  "evidence_for_the_change": "dec03-orders-arm-posture confirmed the arm mechanism (49 to 23 degrees from the single-transfer configuration) without a gain in placements, and the stance stayed 41-49 mm off. Sensor replays of four registered control orders: the sideways trim is +0.10 m/s when the first part reaches the dock and a median -0.05 m/s for later parts, against a request of 0.03-0.07 m/s. Development orders (4 each): stock-posture2-gg (the candidate with the trim checked only on the first tick inside 0.12 m): arm 17 degrees, stance 28 mm, trim dropped on 21 of 52 parts, 26 of 52 unaided, 15 drops, one order ended at part 7 (rack signs out of view); torso yaw of 25 degrees or more at the end of carry in 21 of 50 parts (control 16 of 93). The candidate itself differs from gg by two review fixes (the reset waits for the first opposing tick; it is gated by the option) and has no development orders of its own.",
+  "scoring": "Scorer unchanged. Mechanism readouts are computed from recorded trajectories after the runs (ground truth, outside the controller) with gbread.py in this folder.",
+  "primary_outcomes": [
+    "parts placed unaided per order, paired by seed",
+    "how each order ended: orders that reach part 15, and the reason for every early ending",
+    "mechanism: sideways stance error at hand-close against single transfers, parts after the first; largest arm joint difference at hand-close from the single-transfer reference"
+  ],
+  "secondary_outcomes": [
+    "unaided and drops on the positions attempted in both arms",
+    "drops, seated but help requested, stop reasons by family",
+    "torso yaw at the end of carry; held part not observed",
+    "number of trim resets and the trim removed",
+    "simulated time and cycle time of unaided placements"
+  ],
+  "known_limits": [
+    "Independent reviews: the arm part had no blocking defect; the trim rule was reviewed twice and the candidate carries the fixes from both reviews, but the final form was not run before registration.",
+    "Four separate 4-order development sets of related candidates tonight placed 50-60% of attempted parts unaided against 45-52% for the control's registered sets; with this noise a null result is likely.",
+    "Eight orders per arm cannot resolve a difference of about one part per order.",
+    "The single-transfer reference exists for 10 of the 15 source pockets."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 4142332542,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 1942839293,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 3540767296,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 4174334149,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 805464039,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1892103298,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 2113781293,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 1925061810,
+      "label": "reel-to-real/claude-lead/orders-posture-trim/2026-12-03/order-8"
+    }
+  ]
+}

@@ -890,3 +890,11 @@ above the original plates is the remaining fixture idea; not built.
 - Registered comparison (`dec03-orders-arm-posture/RESULT.md`): mechanism confirmed, placements equal, stance unchanged (49 → 41 mm against 13 mm on first parts). Not adopted.
 - Weak, unregistered: a back door seats 4 of 18 times when a neighbouring pocket holds an unseated part, 16 of 35 when no neighbour has been placed (`neighbours.py`).
 - Open: what holds the stance off after the first part. Next check: the walking trim (`velocity_integral`, `filtered_v` in `physics.py`) carried from part to part.
+
+## 2026-12-03 10:07 EST — the stance error after the first part is leftover walking trim (confirmed); placements still equal
+
+- Sensor replays of four registered orders with a hook (`trim.py`): the controller's sideways walking trim (the clipped integral of earlier requests, `velocity_integral`) is +0.10 m/s when the first part reaches the source dock and a median −0.05 m/s for later parts, against a request of 0.03–0.07 m/s.
+- Dropping that trim once per part on arrival, when it opposes the request (`stock-posture3-gh`; earlier forms ge, gf, gg were corrected after two reviews), brings the stance error from 51 to 32 mm; with the arm changes the arm is 21° from the single-transfer configuration (93° in the control of that study).
+- Registered (`dec03-orders-posture-trim/RESULT.md`): both mechanisms confirmed, placements equal where both arms attempted (49 v 52 of 101; seated share identical). The pick now resembles a single transfer; the orders-versus-singles gap is therefore not on the pick side.
+- Torso yaw of 25° or more at the end of the carry is the held-part look, not a fault: parts carried that way were placed unaided as often as the rest (`waistcarry.py`).
+- Next checks (build nothing first): outcome split by family on matched positions; the robot's sideways offset from the destination pocket at hand-open for back doors, single transfers against orders, seated against not; then the trim on arrival at the destination dock.
