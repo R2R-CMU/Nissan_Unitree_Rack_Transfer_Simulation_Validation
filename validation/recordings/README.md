@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**2,808 trials · 10,879 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**2,814 trials · 10,885 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-12-03 10:27:30 | [stock-opentop-fi-1000131398-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1000131398-head-wrist-rgbd-shipment-fefd9b912825b660.md) | 5090 | 1 | 1 |
+| 2026-12-03 10:18:39 | [stock-armreset3-gd-3280814308-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-3280814308-head-wrist-rgbd-shipment-b35e920c51d2c132.md) | 5090 | 1 | 1 |
+| 2026-12-03 10:13:16 | [stock-opentop-fi-1503292573-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1503292573-head-wrist-rgbd-shipment-55b2cae2f52fe816.md) | 5090 | 1 | 1 |
+| 2026-12-03 10:12:37 | [stock-armreset3-gd-1000131398-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-1000131398-head-wrist-rgbd-shipment-e188a78eb80aff72.md) | 5090 | 1 | 1 |
+| 2026-12-03 10:11:17 | [stock-opentop-fi-1437416326-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1437416326-head-wrist-rgbd-shipment-2ee6f4d081940f05.md) | 5090 | 1 | 1 |
+| 2026-12-03 10:09:11 | [stock-opentop-fi-3280814308-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-3280814308-head-wrist-rgbd-shipment-d2ea8978712f62e6.md) | 5090 | 1 | 1 |
 | 2026-12-03 09:33:50 | [stock-armreset3-gd-1503292573-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-1503292573-head-wrist-rgbd-shipment-1ae5f31f66283e41.md) | 5090 | 1 | 1 |
 | 2026-12-03 09:33:45 | [stock-opentop-fi-1361123259-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1361123259-head-wrist-rgbd-shipment-9a64c28164e2d88a.md) | 5090 | 1 | 1 |
 | 2026-12-03 09:31:49 | [stock-armreset3-gd-1645557750-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-1645557750-head-wrist-rgbd-shipment-4d0a106990a5fd14.md) | 5090 | 1 | 1 |
 | 2026-12-03 09:30:05 | [stock-armreset3-gd-2015904557-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-2015904557-head-wrist-rgbd-shipment-a6abba6c486b450c.md) | 5090 | 1 | 1 |
 | 2026-12-03 09:15:33 | [stock-opentop-fi-238512162-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-238512162-head-wrist-rgbd-shipment-fab0896786f12362.md) | 5090 | 1 | 1 |
 | 2026-12-03 08:55:43 | [stock-opentop-fi-1645557750-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-1645557750-head-wrist-rgbd-shipment-386622aec85bb5af.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:54:54 | [stock-armreset3-gd-1361123259-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-1361123259-head-wrist-rgbd-shipment-7af535d59e5a2f03.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:53:54 | [stock-opentop-fi-2015904557-head-wrist-rgbd-shipment](browse/trials/stock-opentop-fi-2015904557-head-wrist-rgbd-shipment-096a2b61c1165933.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:43:05 | [stock-armreset3-gd-238512162-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-238512162-head-wrist-rgbd-shipment-e34daeec20c342fb.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:07:08 | [stock-armreset3-gd-pilot-456279938-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-pilot-456279938-head-wrist-rgbd-shipment-18d2e4ad095e959c.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:05:51 | [stock-armreset3-gd-pilot-815288931-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-pilot-815288931-head-wrist-rgbd-shipment-af8ce3d9f01f704c.md) | 5090 | 1 | 1 |
-| 2026-12-03 08:05:26 | [stock-armreset3-gd-pilot-1840059581-head-wrist-rgbd-shipment](browse/trials/stock-armreset3-gd-pilot-1840059581-head-wrist-rgbd-shipment-fe004c7a9e9b3f78.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 688 | 1,499 |
+| [2026-12](browse/months/2026-12.md) | 694 | 1,505 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
