@@ -35,3 +35,8 @@ What it shows:
   high control rate belongs to this batch, not to its seeds; single-transfer outcomes are not reproducible run to
   run (GPU physics), and only interleaved comparisons within one batch are valid. The cause of the batch shift is
   not identified.
+- Batch comparison on the same seeds 501-512 (`batch.txt`): before the carry the two control batches match (in-hand
+  rotation at end of lift 12-23 deg and extract 21-39 deg in both; carry starts at the same time and within about
+  4 cm of the same pelvis position). They separate during the carry (rotation past 45 deg in 3 of 12 v 6 of 12) and
+  at insertion (the rerun lost 3 more after a clean carry: insert_not_completed). Recorded as unexplained:
+  run-to-run divergence from the same start, larger than earlier batches suggested.

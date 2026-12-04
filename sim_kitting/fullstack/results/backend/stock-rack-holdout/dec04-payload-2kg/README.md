@@ -26,3 +26,6 @@ What this means: the simulated system as adopted does **not** handle a 2 kg payl
 finger force and friction as modelled) does not hold it. This is a statement about the simulation's proxy grasp, not
 about the G1 hardware or real parts, whose masses, materials and grasp features are not known here. Nothing
 in the controller was tuned for load. Not measured: intermediate masses, grip force limits, arm torque margins.
+
+Scorer's own counts (`onboard-score.json`): part dropped 16 of 18 at 2 kg, 0 of 18 at nominal mass (the remaining two
+2 kg parts were left held when the robot stopped).
