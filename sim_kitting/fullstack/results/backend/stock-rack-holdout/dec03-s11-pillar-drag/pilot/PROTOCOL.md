@@ -77,3 +77,26 @@ sources 1, 5, 8, 12, 15 (all five rack columns, three rows), seeds 461-466 each,
 Pass to orders if ALL: (1) candidate placed unaided summed over the 30 >= control - 3; (2) no source where the
 candidate places 3 or more fewer than control; (3) no candidate stop or fall during the departure (carry start
 to y 1.10); (4) median carry duration at most +3 s. Rotation > 45 deg reported per source.
+
+## Amendment 6 (2026-12-03 23:12 EST; new candidate `stock-pathleg-gr`, before any registered gr run)
+- gq is not adopted (guard failed). Post hoc at S01 it reached the corner 2-13 cm out because scaling the whole
+  command toward a far waypoint shrank the correction across the route about sixfold (`guard/RESULT.md`).
+- gr (option path_departure_speed, forked from the adopted gh): same gate as gq (carry, heading to the destination,
+  estimate short of y 1.10); the command is split along and across the current route segment (along speed
+  limited to 0.29 m/s, correction back onto the segment norm-clamped to 0.15 m/s), then scaled as a whole to the
+  body limits; the walker's final planar command is scaled as a whole on the same ticks (as gq). Two independent
+  reviews; fixes applied (segment reset per part and per carry).
+- Development runs, unregistered (`devgr/`, an earlier revision of gr without those fixes; single transfers,
+  seeds 461-466 at S01 and 431-436 at S11): at S01 the corner is reached at x -0.42..-0.47 (control -0.39..-0.47)
+  and the carry ends where the control's does; placed S01 3 of 6, S11 4 of 6. For reference, in the 16 adopted
+  orders S01 is placed unaided 3 of 16, so the control's 6 of 6 in the guard lanes was well above its order rate.
+- Registered test (both arms gh and gr, interleaved per seed, leases 0-3, fresh seeds):
+  - S11: seeds 501-524. Pass if gr rotation > 45 deg (last carry sample, as `confirm/confirm.py`) <= 6 of 24 and
+    at least 6 fewer than gh, AND placed unaided >= gh + 6.
+  - Guard, one source per column: S01 (col 0), S12 (col 1), S08 (col 2), S04 (col 3), S15 (col 4), seeds 531-542
+    (12 each). Pass if placed unaided summed over the 60 >= gh - 4, AND no source with gr <= gh - 5 of 12 (about
+    2 sd of a paired difference at this size).
+  - Both: no gr stop or fall during the departure (carry start to y 1.10); median carry duration at most +3 s (S11
+    and pooled guard separately).
+  - All must hold to go to a registered orders comparison. A failure is reported as such; no further amendment of
+    gr on these seeds.

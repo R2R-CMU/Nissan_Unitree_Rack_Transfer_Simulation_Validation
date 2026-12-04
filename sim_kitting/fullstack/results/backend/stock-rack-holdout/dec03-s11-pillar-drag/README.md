@@ -43,3 +43,9 @@ the robot gives the part up and it falls.
   sources **failed** (S01 6 v 3, S15 5 v 2 of 6; `pilot/guard/RESULT.md`). Post hoc at S01 the option changes the
   carry's path and the load trim the robot brings into insertion (no overlap between arms). Not adopted; no orders
   study registered (draft in `../dec03-orders-uniform-departure`).
+- Candidate `stock-pathleg-gr` keeps the route's cross-track correction (split along/across the route segment).
+  Registered test (Amendment 6, 168 runs): pillar over 45 deg in the hand 0 v 8 of 24 at S11, but placed 19 v 17
+  (bar +6) and guard 38 v 42 of 60 (at its bar): **not passed** (`pilot/a6/RESULT.md`). A rerun shows the control's
+  71% belongs to that batch, not its seeds (same seeds rerun: 3 of 12; `pilot/a6/diag.txt`); single transfers are
+  not reproducible run to run, so only interleaved comparisons within a batch count. The in-hand rotation is fixed;
+  a placement gain is not shown.

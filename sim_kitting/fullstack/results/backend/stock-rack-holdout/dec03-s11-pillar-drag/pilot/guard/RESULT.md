@@ -40,3 +40,8 @@ check) but is not shown to; the candidate is not re-tested as is.
   5-7 cm further out and about 0.8 s later). The redesign must make the route after the gate rejoin the
   control's approach, not narrow the gate (S01 and S11 share column 0 and route). The S05/S15 lateral figures are
   offset by a destination lookup in this script and are not interpretable.
+- Paths (`s01/path.txt`, truth): with the option the robot reaches the corner behind the supply rack 2-13 cm further
+  out into the aisle (world x -0.47..-0.54 at y 1.10, v -0.39..-0.47; the route's corner is at -0.36). After the
+  option stops acting it then takes 3.7-4.5 s from y 1.10 to 1.30 (control 0.8-1.1 s) in 5 of 6 runs, mostly
+  stepping sideways back toward the rack, while the sideways load trim runs to its limit (-0.100, `s01/trim.txt`),
+  and docks from the side. The failure to rejoin the route at the corner is the thing to fix.
