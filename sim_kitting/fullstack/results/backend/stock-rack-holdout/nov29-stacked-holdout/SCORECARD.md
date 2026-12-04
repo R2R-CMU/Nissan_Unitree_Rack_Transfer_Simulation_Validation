@@ -784,3 +784,16 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
   while lowering (small, uncertain), front-face sign posts (they collide with the robot and hatches), a flared V
   receiver (pilot: no benefit shown). Open levers: localization at the rack that placed parts cannot hide, and a
   receiver that captures doors 10-20 mm off-centre.
+
+## 2026-12-04 — S11 pillar drag and 2 kg payload (no controller change adopted)
+- `dec03-s11-pillar-drag`: part 7 (S11 pillar) is lost in 8 of 16 adopted orders because it is dragged along the
+  supply rack early in the carry and turns ~90 deg in the hand. Four candidates: srcexit-go rejected in review;
+  framereset-gp failed its pilot; uniformleg-gq passed a registered confirmation but failed the guard on other
+  sources; pathleg-gr (registered, 168 interleaved runs) removed the rotation (over 45 deg 0 v 8 of 24) but did not
+  meet the placement bar (19 v 17 of 24, bar +6; guard 38 v 42 of 60). Single transfers are not reproducible run
+  to run and the control's rate moved between batches (25-71%), so only interleaved comparisons count.
+- `dec04-payload-2kg`: with every part at 2.0 kg (proxies are 85-99 g) the adopted controller placed 0 of 18
+  single transfers (nominal, interleaved: 11 of 18); the part left the hand in carry or extraction every time.
+  The simulated proxy grasp does not hold 2 kg.
+- Placement check (`placement_unverified_by_camera`, 66 of 240 order positions): in 59 the part was really out of
+  place (median 62 mm, 54 deg; 20 on the floor); 7 were within the envelope of unaided placements.
