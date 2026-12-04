@@ -1,0 +1,91 @@
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_control.py	2026-12-03 19:03:18.137278613 -0500
+@@ -556,10 +556,11 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,flared_back_door_guides=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
++        self.flared_back_door_guides=flared_back_door_guides
+         self.sensor_profile = sensor_profile
+         self.hatch_flange_clearance = hatch_flange_clearance
+         self.serial_stock = serial_stock
+@@ -644,6 +645,9 @@
+             for slot,family in sorted(self.pocket_part_types.items()):
+                 if family=='upper_hatch_finisher' and not (already and slot==2):
+                     xml=hatch_top_receiver(xml,slot=slot,cutout=True)
++        if getattr(self,'flared_back_door_guides',False):
++            from .onboard_fixture import flare_back_door_guides
++            xml=flare_back_door_guides(xml,self.pocket_part_types)
+         if self.sensor_profile == 'head-wrist-rgbd':
+             from .wrist_mount import install_wrist_camera
+             xml = install_wrist_camera(xml)
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_fixture.py onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_fixture.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_fixture.py	2026-11-28 14:57:22.000000000 -0500
++++ onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_fixture.py	2026-12-03 19:03:18.137359410 -0500
+@@ -57,3 +57,37 @@
+                           euler=nums([roll,0,0]),friction='.42 .007 .001',solref='.016 1',
+                           contype='8',conaffinity='23',rgba='.29 .28 .27 1',group='0')
+     return ET.tostring(root,encoding='unicode')
++
++
++def flare_back_door_guides(xml, pocket_families):
++    """(stock-flarev-gn) Fixture change for back-door receiving pockets. The two V plates under the door's lower arm
++    were rolled 0.37 rad: 19 mm apart at the floor and 66 mm at their top, 63 mm up, so a door released more than
++    about 23 mm to one side met a plate edge or missed the V and was left tilted (dec03-backdoor-release README).
++    Keep each plate's bottom edge and top height (the top-row entry height is set to clear that top) and roll it
++    0.62 rad with a longer plate: the opening at the top becomes about 103 mm, the floor where the door rests is
++    unchanged. Only pockets that receive a back door."""
++    import math
++    root=ET.fromstring(xml)
++    cart=root.find(".//body[@name='target_cart']")
++    if cart is None:
++        raise ValueError('The receiving cart must exist before changing its guides.')
++    old_roll,old_half,old_center=.37,.032,.032
++    bottom=.025-old_half*math.sin(old_roll)          # mid-plane bottom edge, sideways from the V centreline
++    bottom_z=old_center-old_half*math.cos(old_roll)
++    top_z=old_center+old_half*math.cos(old_roll)
++    roll=.62
++    half=(top_z-bottom_z)/2/math.cos(roll)
++    offset=bottom+half*math.sin(roll)
++    for slot,family in pocket_families.items():
++        if family!='back_door_finisher':
++            continue
++        name=slot_name('target',slot)
++        _,y,z=cell('target',slot)
++        for k,side in enumerate((-1,1)):
++            geom=cart.find(f"geom[@name='{name}_dunnage{k}']")
++            if geom is None:
++                raise ValueError('Back-door pocket without its V plates: '+name)
++            geom.set('pos',nums([.467,y-.039+side*offset,z+(bottom_z+top_z)/2]))
++            geom.set('euler',nums([-side*roll,0,0]))
++            geom.set('size',nums([.072,.0035,half]))
++    return ET.tostring(root,encoding='unicode')
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard-settings.json	2026-12-03 19:03:18.136707185 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
++  "release_arrival_check": true,
++  "flared_back_door_guides": true
+ }
+\ No newline at end of file
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ onboard-frozen-stock-flarev-gn/sim_kitting/fullstack/onboard_trials.py	2026-12-03 19:03:18.136846940 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'flared_back_door_guides':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}

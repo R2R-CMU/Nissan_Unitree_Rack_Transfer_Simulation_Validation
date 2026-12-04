@@ -1,0 +1,75 @@
+# Back doors into the top destination row: why they end tilted (diagnosis, 2026-12-03, adopted controller `stock-posture3-gh`)
+Back doors into D1-D5 are the largest loss in the failure map (133 of 203 attempted lost across both cohorts; mostly
+left tilted in the pocket, median 44 degrees, or fallen). Data: the 16 adopted-controller 15-part orders (scorer-side
+truth from `trajectory.npz`), plus four sensor replays with a hook (`mechanism/stall.py`, all replay exactly).
+
+1. **When the tilt appears** (`mechanism/tilt.py`; tilt = angle from the mean seated pose in that pocket):
+   seated (n 36) 6 / 11 / 6 / 5 / 3 degrees at insert / lower / hand-open / withdraw / end; tilted (n 21) 7 / 13 / 22 /
+   31 / 44; fallen (n 19) 10 / 19 / 22 / 34 / fell. Seated doors straighten during lowering, the others do not, then
+   gain more while the hand opens and backs out.
+2. **Not the grip** (`mechanism/grip.py`, `s10.py`): every back door turns 20-30 degrees in the hand during lift and
+   pull-out, seated or not, and the controller measures and corrects that before the turn. Only S10 has extreme cases
+   (up to 58 degrees, then a 26-30 degree jump while inserting). D1 and D3 fail with a normal grip.
+3. **Where the door is at hand-open** (truth): lost doors sit 12-23 mm to one side along the rack (same sign in D1, D2,
+   D3, D5) and 22-28 mm higher than seated ones' 8-18 mm, and stay 16-27 mm up after the hand opens (seated: 0).
+   For D1 and D3 the in-hand pose is normal; the **hand** is off (-14 mm along the rack, +11-18 mm in depth).
+4. **The controller's belief** (shelf-sign study replays, control arm): at hand-open the robot's error about its own
+   hand is median 4.2 mm for seated v 9.4 mm for lost back doors, mostly base position (3.4 v 10.6 mm); heading adds
+   1.8 v 4.6 mm at the hand.
+5. **The release rule** (`release_arrival_check`: open at the first tick after 1 s of lowering when the sensed hand is
+   within 20 mm of the release point): sensed miss at hand-open for back doors, seated median 12.1 mm, lost 18.5 mm
+   (quartiles 17.7-19.2). Seated share by sensed miss: under 6 mm 4/6, 6-10 mm 9/9, 10-14 mm 8/10, 14-20 mm 15/41.
+6. **The hand at release** (`mechanism/stall/`): during lowering the commanded path arrives at 0.75 s, but the
+   real hand trails it by 20-30 mm in height at 1.0 s; during the open phase both the sensed and the true hand move
+   10-30 mm (standard deviation), partly by design (the hand backs off 25 mm while the fingers open). The rule opens on
+   the first tick under 20 mm, so misses just under 20 mm are selected by the rule itself. 12 of 17 top-row
+   back-door places in four orders had an arm joint within 0.05 rad of a limit (mostly the elbow fully bent), but
+   joint limits do not separate seated from lost (D4 seats with shoulder roll at its limit; hatches reach within
+   2-8 mm with the wrist yaw at its limit).
+7. **Per pocket** (sensed miss at hand-open, seated of placements): D1 under 14 mm 2/2, 14 mm or more 1/14; D2 6/6 v
+   5/9; D3 0/3 v 3/10; D4 11/12 v 3/3; D5 2/2 v 3/7. D1 hardly ever gets close, and D1 placements that waited longer
+   for the hand seated 0 of 9, so waiting is not the remedy there.
+8. **The controller's belief about its own hand** (`mechanism/decomp.py` on 16 sensor replays that log the estimated
+   base pose, all replay exactly; 68 back-door places; counterfactual FK with one estimated quantity at a time):
+   at hand-open the robot is wrong about its hand by median 9.5 mm (90th percentile 25) for seated doors and 22.5 mm
+   (44) for lost ones. From base position 5.8 v 16.0 mm; from body tilt (attitude error about 1 degree) 8.5 v 11.6 mm;
+   from heading 2.8 v 5.7 mm. By pocket (median total; base-position part): D1 15 (14), D2 9 (6), D3 34 (20), D4 8 (5),
+   D5 23 (18) mm, matching where doors are lost. The earlier planar readout at the first sign fix after hand-open
+   (shelf-sign study) missed most of this: the error that matters is the dead-reckoned one at hand-open, before that fix,
+   plus tilt.
+9. **Receiver geometry** (from the scene generator, `compact_cell.build_rack`; same for every row, D1 not different):
+   the back door's lower arm (an 18-22 mm strip) sits in a V of two 7 mm plates rolled 21 degrees (`_dunnage0/1`,
+   depth x 0.395-0.539), 20 mm apart at the floor and 67 mm apart at their top 63 mm up: about 0-2 mm sideways
+   clearance at the floor, and the part's angled return probably rests on one plate. Pocket dividers leave 62 mm per
+   side, so the V is the only sideways guide. Saddle posts 33.4 mm high, 3 mm below the grasp face. No chamfer or
+   lead-in at the pocket mouth. A door released 12-23 mm to one side and 22-28 mm up (item 3) meets a plate edge or
+   lands outside the V. Fixture option to test: flare the back-door V wider at the top while keeping its floor width
+   (the hatch cradle helper `onboard_fixture.install_wide_hatch_cradles` rolls its cheeks 0.52 rad); `TOP_ROW_ENTRY_LIFT`
+   (0.078 m for back doors, `onboard_top_entry.py`) is tied to the guide top height.
+
+## Pilot of a fixture fix (flared V guides): not adopted
+See `pilot/RESULT.md`: 9 v 14 of 24 seated on the three worst pairs as single transfers (within chance; no benefit
+shown). Post hoc, seated doors ended squarer; the lost ones were mostly released too deep, too shallow or too high, which a wider V does not fix.
+The single-transfer baseline (58%) is far above the same pairs in orders (21-33%), for S01 and S13 (11 of 16 v 6 of 32), so
+for those pairs the test bed did not reproduce the failure; time in the order, rack fill and pocket are confounded.
+
+## Where the base-position error comes from (2026-12-03 20:30; scorer-side, existing replays only)
+10. **Not accumulated time in the order.** Base-position error at hand-open by order position (`stall2` replays):
+    pillars and hatches placed late are as accurate as early ones (parts 13 and 14: 5.3 and 10.7 mm median); only
+    back doors at D5, D1, D3 (parts 9, 12, 15) are large (17.6, 13.3, 18.8 mm) against D2, D4 (parts 3, 6: 6.0,
+    4.5 mm).
+11. **Not missing sign fixes.** In the shelf-sign study's control-arm replays (`fixq-control`), every top-row back
+    door had a sign fix at or within 0.3 s of hand-open (two at 2.1-2.2 s) and about 40 fixes in the 6 s before.
+    The fixes themselves are noisier at D1, D3, D5: within-placement scatter 13-14 mm (sd) against 5-8 mm at D2, D4,
+    while each placement's mean fix offset is only 4-8 mm. Averaging the last 3 s of fixes against known motion would
+    give 4.1 / 4.0 / 7.9 mm at D1 / D3 / D5 instead of the estimate's 12.2 / 10.8 / 12.2 mm.
+12. **But a slower blend does not get there** (`mechanism/gain.py`, exact offline re-run of the estimator from the
+    logged estimate and fixes): blending each fix at 0.30, 0.15, 0.08 instead of 0.55 from insertion onward makes the
+    error at hand-open worse at every pocket (back doors median 5.7 -> 7.4 -> 9.4 -> 14.7 mm): the stepping-in-place
+    odometry between fixes drifts faster than averaging removes scatter. Remedies must make each fix less noisy at
+    D1/D3/D5, or keep the feet still at the rack.
+13. **Attitude bias** (`mechanism/attitude_filter.py`, offline re-run of the onboard complementary filter on the
+    recorded IMU stream reproduces the logged bias, roll +0.54 v +0.51 deg): estimated roll is +0.5 deg off in every
+    order (true roll -0.2 to -0.7; the estimate reads almost level), pitch +0.5 deg with more scatter, worth about 5 mm
+    at the hand each. Compensating the accelerometer for its 0.083 m offset from the pelvis halves the roll bias but
+    moves pitch to -0.4 deg; removing the magnitude gate makes roll worse. Cause not yet found.
