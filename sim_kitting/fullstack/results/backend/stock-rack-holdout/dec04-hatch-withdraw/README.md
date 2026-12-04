@@ -96,10 +96,27 @@ Back doors, orders, by release height above the cell reference at hand-open:
 
 **Conclusions (replace the earlier ones in this file):**
 - **Back doors:** the 25 mm back-off while the fingers open pulls the door out in at most 5 of 37 lost doors in
-  orders (and 1 of 13 in lanes). Release height is the dominant factor: 20 of 25 seated when released under 80 mm,
-  2 of 22 at 90 mm or more, which agrees with `../dec03-backdoor-release` (lost doors are released high, from the
+  orders (and 1 of 13 in lanes). Pooled over pockets, release height goes with the outcome: 20 of 25 seated when released under
+  80 mm, 2 of 22 at 90 mm or more. Not stratified by pocket here; the earlier study (item 22) found no height gap
+  within a pocket in single transfers, only in orders. See `../dec03-backdoor-release` (lost doors are released high, from the
   robot's error about its own hand). A still-hand release for back doors has a small ceiling; not built.
 - **Hatches:** in 10 of 18 lost hatches the part moves outward more than 20 mm while the fingers open and the hand
   does not move (it is commanded still for this grasp). The pull comes from the fingers as they open, or from the
   release state, not from the hand path. Not yet understood; parked.
 - The earlier plan to clear the fingers before backing away is superseded: few parts are lost in withdraw itself.
+
+## Hatches: the part moves outward while the fingers open (`mechanism/fingerpull2.py`, `fingerpull2.txt`)
+(Supersedes `fingerpull.py`, which counted contacts rather than ticks and classified from a top-three printout.)
+Per placement, share of 'open' ticks with the base of the middle finger (`right_hand_middle_0`) touching the part;
+the 40% threshold was chosen after seeing the rows.
+- On the part for at least 40% of 'open' ticks: 2 of 9 placed; under 40%: 46 of 57 placed.
+- Time course (four hooked losses, D06, D08, D08, D09): the part moves outward 20-41 mm exactly while the
+  middle-finger joints open (summed angle 1.3 -> 0.02 rad, 0.25-0.65 s into 'open'), with the hand commanded still.
+  middle_0 contact is often intermittent during that motion and continues after it, so which finger surface pushes
+  is not yet pinned down.
+- The part's pose in the hand at the first 'open' tick does not separate hooked from not hooked (grasp frame medians
+  within 6 mm, rotation 10.6 v 12.6 deg), so there is no pre-release readout from the grasp. Lost hatches that were not
+  hooked sit lower in the hand (z -33 v -18 mm) and more rotated (19.6 v 12.6 deg).
+- The ceiling for a fix to the opening motion is at most about 7-10 of 80 hatch placements in these orders.
+Test bed: 30 adopted-controller single transfers from S03, S06, S09 (D06, D08, D09 in orders) are running
+(`lanes/ctl.sh`, label `stock-posture3-gh-hatchbed`, seeds 601-610).
