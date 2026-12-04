@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**3,144 trials · 11,259 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**3,302 trials · 11,417 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-04 04:16:10 | [stock-pathleg-gr-a6-s11-503-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s11-503-head-wrist-rgbd-lane-95ad21d64c83e0cf.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:16:04 | [stock-pathleg-gr-a6-s11-501-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s11-501-head-wrist-rgbd-lane-733627af1a97b8e6.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:15:55 | [stock-pathleg-gr-a6-s11-504-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s11-504-head-wrist-rgbd-lane-bbbaf14e88119a1e.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:15:52 | [stock-pathleg-gr-a6-s11-502-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s11-502-head-wrist-rgbd-lane-46080e76dc4b9755.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:14:49 | [stock-posture3-gh-a6-s11-501-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s11-501-head-wrist-rgbd-lane-49773e1eb49407e0.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:14:44 | [stock-posture3-gh-a6-s11-504-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s11-504-head-wrist-rgbd-lane-6a26e688af7e4b41.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:14:40 | [stock-posture3-gh-a6-s11-503-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s11-503-head-wrist-rgbd-lane-4e7a961c688bdfd2.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:14:33 | [stock-posture3-gh-a6-s11-502-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s11-502-head-wrist-rgbd-lane-64653042fd6d9b92.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:10:25 | [stock-pathleg-gr-pilot-s11-436-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-pilot-s11-436-head-wrist-rgbd-lane-003faba9bc6b6666.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:09:46 | [stock-pathleg-gr-pilot-s1-463-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-pilot-s1-463-head-wrist-rgbd-lane-f0dc5966760fa118.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:09:45 | [stock-pathleg-gr-pilot-s11-435-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-pilot-s11-435-head-wrist-rgbd-lane-d315d9f430ee2dc5.md) | 5090 | 1 | 1 |
-| 2026-12-04 04:09:40 | [stock-pathleg-gr-pilot-s11-433-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-pilot-s11-433-head-wrist-rgbd-lane-c8e76de636915166.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:04:16 | [stock-posture3-gh-a6-s8-542-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s8-542-head-wrist-rgbd-lane-7f256c4294105898.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:03:57 | [stock-pathleg-gr-a6-s15-542-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s15-542-head-wrist-rgbd-lane-58b2e8829f42c487.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:03:45 | [stock-posture3-gh-a6-s4-542-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s4-542-head-wrist-rgbd-lane-5f85bce7bb0f4312.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:03:25 | [stock-pathleg-gr-a6-s4-541-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s4-541-head-wrist-rgbd-lane-41cc17e68990b75c.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:03:21 | [stock-pathleg-gr-a6-s12-542-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s12-542-head-wrist-rgbd-lane-222d65c88abdbea9.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:03:06 | [stock-posture3-gh-a6-s15-542-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s15-542-head-wrist-rgbd-lane-521cf7554ec3aa33.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:02:42 | [stock-pathleg-gr-a6-s15-541-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s15-541-head-wrist-rgbd-lane-f630a32a4bb1d6ea.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:02:29 | [stock-posture3-gh-a6-s4-541-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s4-541-head-wrist-rgbd-lane-106f9f5d1f261286.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:02:03 | [stock-posture3-gh-a6-s12-542-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s12-542-head-wrist-rgbd-lane-e0791f69cb0978b2.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:01:37 | [stock-pathleg-gr-a6-s1-542-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s1-542-head-wrist-rgbd-lane-5dca27f8728ef605.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:01:22 | [stock-posture3-gh-a6-s15-541-head-wrist-rgbd-lane](browse/trials/stock-posture3-gh-a6-s15-541-head-wrist-rgbd-lane-5fae53b432be9543.md) | 5090 | 1 | 1 |
+| 2026-12-04 05:01:20 | [stock-pathleg-gr-a6-s15-540-head-wrist-rgbd-lane](browse/trials/stock-pathleg-gr-a6-s15-540-head-wrist-rgbd-lane-3bf82a77a3d39e85.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 1,024 | 1,879 |
+| [2026-12](browse/months/2026-12.md) | 1,182 | 2,037 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
