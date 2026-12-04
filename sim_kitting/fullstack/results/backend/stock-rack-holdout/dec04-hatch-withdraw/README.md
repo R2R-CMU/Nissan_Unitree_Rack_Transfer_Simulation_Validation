@@ -120,3 +120,8 @@ the 40% threshold was chosen after seeing the rows.
 - The ceiling for a fix to the opening motion is at most about 7-10 of 80 hatch placements in these orders.
 Test bed: 30 adopted-controller single transfers from S03, S06, S09 (D06, D08, D09 in orders) are running
 (`lanes/ctl.sh`, label `stock-posture3-gh-hatchbed`, seeds 601-610).
+
+## Test bed: adopted-controller single transfers from S03, S06, S09 (`lanes/ctl.sh`; `mechanism/hatchbed.txt`)
+30 transfers (seeds 601-610): placed 21 of 30; 29 reached hand-open; the part moved outward more than 20 mm while
+the fingers opened in 6 of 29 (orders: 15 of 66), median depth change -3.8 mm. The pull occurs in single
+transfers at about the orders' rate. Candidate pilot registered in `pilot/PROTOCOL.md` (running).
