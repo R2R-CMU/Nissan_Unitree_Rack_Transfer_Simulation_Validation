@@ -771,3 +771,16 @@ Mechanism confirmed in direction (estimate within 8 mm near hand-open: back door
 23/30, hatches 23/34 v 26/30; signs in view about doubled; no seed the other way). Outcome not improved: unaided
 73/120 v 63/109 (70 v 63 on 109 positions attempted in both), orders 1/2/5, two candidate orders ended early in
 walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESULT.md`.
+
+## 2026-12-03 diagnosis only (no new controller adopted): push recovery and top-row back doors
+- `dec03-push-recovery`: pelvis pushes during carry. 80-120 N recovered; 160-200 N for 0.25 s fell about half the
+  time; a sustained 30 N for 3 s displaced the walker (1 runaway in 8). A breadcrumb-retrace candidate
+  (`stock-return2-gm`) was rejected. Runaways were too rare to compare candidates (2 of 26 provoked runs).
+- `dec03-backdoor-release` (items 1-25, offline replays and renders, two independent reviews): lost top-row back
+  doors are released about 12 mm high after landing on one V plate and riding up in the grip; the lateral miss at
+  hand-open is about 10 mm of localization and arm-tracking error before and during lowering. At D1/D3 the parts
+  already in the lower rows hide the in-rack signs (fixes during lowering 93 -> 55% at D1, 81 -> 36% at D3).
+  Ruled out or not supported: a later/height-gated release, holding the base while lowering, freezing the estimate
+  while lowering (small, uncertain), front-face sign posts (they collide with the robot and hatches), a flared V
+  receiver (pilot: no benefit shown). Open levers: localization at the rack that placed parts cannot hide, and a
+  receiver that captures doors 10-20 mm off-centre.
