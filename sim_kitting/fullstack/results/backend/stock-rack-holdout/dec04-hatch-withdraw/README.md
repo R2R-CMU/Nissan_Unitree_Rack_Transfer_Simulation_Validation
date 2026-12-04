@@ -23,8 +23,83 @@ end with `placement_unverified_by_camera` after the hand opened at the destinati
 - Lost hatches were released a little higher (median +31 v +26 mm); 5 of the 18 were not touched in withdraw and
   were lost with small displacement (14-24 mm) and large tilt; that group looks like a release/seating problem
   (as found for back doors), not a withdraw problem.
-- Ceiling for a withdraw-side fix: about 9 of 80 hatch placements in these orders.
+- ~~Ceiling for a withdraw-side fix: about 9 of 80~~ (withdrawn: from a superseded pass; the unified readout below
+  finds only 2 lost hatches leaving their spot in withdraw).
 
 Not yet done: the same readout for back doors and pillars (37 and 9 lost in withdraw); hatch lane test bed check;
 a candidate. Any candidate will be judged first on contact share and part displacement in withdraw (signal in
 every run), with placement as non-inferiority, interleaved, and a guard on the other families.
+
+## Same readout for the other families (`mechanism/hw3.py`, `hw3-*.txt`)
+| | back doors placed (31) | back doors lost (37) | pillars placed (55) | pillars lost (12) |
+|---|---|---|---|---|
+| height at hand-open, median | +76 mm | +90 mm | +71 mm | +75 mm |
+| finger/wrist on the part on the last tick of 'open' | 5 | 18 | 0 | 1 |
+| robot contact in withdraw | 19 | 35 | 5 | 2 |
+| part moved > 20 mm in withdraw | 13 | 31 | 38 | 10 |
+| ended on the floor | 0 | 8 | 0 | 0 |
+
+(Heights are relative to each cell's reference point, so compare within a family only.) Back doors show the same
+pattern as hatches, more strongly: the hand is still on the part as withdraw begins in about half of the lost back
+doors (18 of 37) against 5 of 31 placed. For back doors the earlier study (`../dec03-backdoor-release`) found that
+lost doors are released higher and touch a V plate before the hand opens, so contact at withdraw may be partly a
+consequence of a poor release rather than its cause. Pillars are not lost this way.
+
+## Single transfers (first pass, different sampling; superseded by the unified readout below) (`mechanism/hwlane.py`, `lane-*.txt`; adopted-controller lanes already on disk)
+- Hatches (sources 3, 6, 9, 12, 15; 32 that reached withdraw): robot contact with the part in withdraw in 7 of 9 lost
+  v 3 of 23 placed.
+- Back doors (sources 1, 4, 7, 10, 13; 60): 12 of 13 lost v 17 of 47 placed; part moved > 20 mm 7 v 2.
+Back doors reproduce in single transfers; hatches mostly do not (no lane hatch fell; finger on the part at the
+last open tick 2 of 32 lane runs v 21 of 66 in orders).
+
+## Unified readout: when does the part leave its spot? (`mechanism/leave.py`, `leave.txt`, `leave.json`)
+One script for orders and lanes. "Left its spot" = first tick after hand-open where the part is more than 30 mm from
+its position at hand-open; "touched" = robot contact with the part in the 0.2 s before. "Outward" = displacement
+toward the pocket mouth from hand-open to the end of withdraw.
+
+| | where lost/placed parts left their spot | outward > 20 mm |
+|---|---|---|
+| hatch, orders, placed (48) | stayed 40; in 'open' touched 6; in withdraw touched 2 | 5 |
+| hatch, orders, lost (18) | **in 'open' touched 9**, untouched 1; in withdraw touched 2; later 1; stayed 5 | 9 |
+| back door, orders, placed (31) | stayed 22; in 'open' 9 (all moved *deeper*, outward -43..+15 mm) | 0 |
+| back door, orders, lost (37) | **in 'open' touched 16**; in withdraw 12 (9 touched); stayed 8 | 12 |
+| back door, lanes, lost (13) / placed (47) | in 'open' 8 / 6; in withdraw 4 / 2 | 4 / 0 |
+
+Correction to the sections above: most parts that are lost after release leave their spot **while the fingers
+open**, before the robot backs away, not during withdraw. ("Left" uses a 30 mm
+threshold that includes the drop on release, and "touched" in 'open' includes the grasp itself; see the per-axis
+readout below, which supersedes this paragraph.)
+
+For back doors the controller backs the hand off 25 mm while the fingers open (`physics.py` 'open' branch:
+`self.place+[-.025,0,.003]`, by design; hatches with the flange grasp already keep the hand still, after a scorer
+trace showed that retreat drags the part 40-55 mm). 
+
+## Per-axis motion during 'open' (`mechanism/opendisp.py`, `opendisp.txt`): hand v part, first to last 'open' tick
+Target-local mm, x = into the pocket (negative = outward toward the mouth). Medians.
+
+| | hand x | part x | part moved outward > 20 mm | of those, hand also outward > 20 mm |
+|---|---|---|---|---|
+| hatch, orders, placed (48) | -1 | +7 | 5 | 0 |
+| hatch, orders, lost (18) | -4 | -20 | **10** | **0** |
+| back door, orders, placed (31) | -21 | +8 | 0 | - |
+| back door, orders, lost (37) | -30 | +4 | 5 | 5 |
+| back door, lanes, placed (47) / lost (13) | -11 / -13 | +5 / +8 | 0 / 2 | - / 1 |
+
+Back doors, orders, by release height above the cell reference at hand-open:
+
+| height | placements | placed | part outward > 20 mm in 'open' |
+|---|---|---|---|
+| under 80 mm | 25 | 20 | 0 |
+| 80-90 mm | 21 | 9 | 1 |
+| 90-100 mm | 19 | 1 | 4 |
+| 100 mm and over | 3 | 1 | 0 |
+
+**Conclusions (replace the earlier ones in this file):**
+- **Back doors:** the 25 mm back-off while the fingers open pulls the door out in at most 5 of 37 lost doors in
+  orders (and 1 of 13 in lanes). Release height is the dominant factor: 20 of 25 seated when released under 80 mm,
+  2 of 22 at 90 mm or more, which agrees with `../dec03-backdoor-release` (lost doors are released high, from the
+  robot's error about its own hand). A still-hand release for back doors has a small ceiling; not built.
+- **Hatches:** in 10 of 18 lost hatches the part moves outward more than 20 mm while the fingers open and the hand
+  does not move (it is commanded still for this grasp). The pull comes from the fingers as they open, or from the
+  release state, not from the hand path. Not yet understood; parked.
+- The earlier plan to clear the fingers before backing away is superseded: few parts are lost in withdraw itself.

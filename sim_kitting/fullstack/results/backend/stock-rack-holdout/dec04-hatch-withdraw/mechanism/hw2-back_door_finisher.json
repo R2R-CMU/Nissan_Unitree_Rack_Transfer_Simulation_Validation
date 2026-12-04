@@ -1,0 +1,1116 @@
+[
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 86.9848985671997,
+  "x_open": 20.16252517700201,
+  "y_open": 13.75241160392765,
+  "fingers": 0.0024713942329981364,
+  "touch_last_open": false,
+  "first": [
+   0.35980224609375,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 30.016386492566998,
+  "pos_mm": 5.58,
+  "ang": 2.61,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 81.96213436126709,
+  "x_open": 2.167406082153378,
+  "y_open": 11.66975378990176,
+  "fingers": 0.004281750370864756,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 27.843035507297195,
+  "pos_mm": 15.45,
+  "ang": 5.45,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 99.51331806182861,
+  "x_open": -38.775262832641545,
+  "y_open": 2.4442005157470637,
+  "fingers": 0.0036873415283480426,
+  "touch_last_open": false,
+  "first": [
+   0.51971435546875,
+   "right_hand_index_0_link"
+  ],
+  "disp": 43.88988642344612,
+  "pos_mm": 15.45,
+  "ang": 13.53,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 1,
+  "h_open": 74.3041296005249,
+  "x_open": 4.597845077514762,
+  "y_open": -5.641205310821517,
+  "fingers": 0.0010851972565433243,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 12.16542295257822,
+  "pos_mm": 16.16,
+  "ang": 5.96,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 91.42949771881104,
+  "x_open": 29.045763015747127,
+  "y_open": 0.03095448017123188,
+  "fingers": 0.0031211824498313945,
+  "touch_last_open": false,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 29.13013718711801,
+  "pos_mm": 42.6,
+  "ang": 53.44,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 4,
+  "h_open": 72.7237720489502,
+  "x_open": 1.639308929443417,
+  "y_open": 2.8352725505829124,
+  "fingers": 0.0017522924918011995,
+  "touch_last_open": false,
+  "first": [
+   0.2398681640625,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 38.31310843360844,
+  "pos_mm": 33.68,
+  "ang": 46.84,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 87.5942964553833,
+  "x_open": 39.692821502685604,
+  "y_open": 14.162616729736344,
+  "fingers": 0.0039293670997722074,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 47.94626304084523,
+  "pos_mm": 37.34,
+  "ang": 40.17,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 90.29379081726074,
+  "x_open": 66.5940666198731,
+  "y_open": 10.523040890693695,
+  "fingers": 0.0009411714336238219,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 56.01297755209054,
+  "pos_mm": 24.13,
+  "ang": 48.89,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 90.4476900100708,
+  "x_open": -3.7801837921142,
+  "y_open": 23.532513082027474,
+  "fingers": 0.0030012166553206043,
+  "touch_last_open": false,
+  "first": [
+   0.03997802734375,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 552.8693901215332,
+  "pos_mm": 1310.78,
+  "ang": 105.13,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 83.36820793151855,
+  "x_open": -6.399450302123966,
+  "y_open": 2.715079784393337,
+  "fingers": 0.002225426254881313,
+  "touch_last_open": false,
+  "first": [
+   0.03997802734375,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 22.477231153843206,
+  "pos_mm": 12.79,
+  "ang": 7.3,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 81.96678352355957,
+  "x_open": 4.057111740112362,
+  "y_open": 3.714905977249161,
+  "fingers": 0.002361978547924082,
+  "touch_last_open": false,
+  "first": [
+   0.201416015625,
+   "right_hand_thumb_1_link"
+  ],
+  "disp": 33.888634785350995,
+  "pos_mm": 30.53,
+  "ang": 23.43,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 88.66789531707764,
+  "x_open": 26.673021316528377,
+  "y_open": -24.539503157138796,
+  "fingers": 0.0025212884429492988,
+  "touch_last_open": true,
+  "first": [
+   0.040283203125,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 1313.0478818927966,
+  "pos_mm": 1288.3,
+  "ang": 154.57,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 87.07931232452393,
+  "x_open": 13.833942413330135,
+  "y_open": 14.666530787944831,
+  "fingers": 0.0025884844253596384,
+  "touch_last_open": false,
+  "first": [
+   0.51971435546875,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 28.47924940785008,
+  "pos_mm": 9.75,
+  "ang": 3.0,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 68.15543365478516,
+  "x_open": 1.188697814941464,
+  "y_open": 0.20229697227480692,
+  "fingers": 0.0009005752535813372,
+  "touch_last_open": false,
+  "first": [
+   0.0799560546875,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 13.96958446287384,
+  "pos_mm": 14.68,
+  "ang": 3.03,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 89.03196048736572,
+  "x_open": 18.618526458740238,
+  "y_open": 9.788267612457268,
+  "fingers": 0.004849855441079853,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 42.874009543200046,
+  "pos_mm": 30.93,
+  "ang": 52.3,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 99.10252285003662,
+  "x_open": 44.63404655456549,
+  "y_open": 34.04422283172609,
+  "fingers": 0.4613495609428355,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 19.278410181809907,
+  "pos_mm": 64.27,
+  "ang": 43.07,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 3,
+  "h_open": 69.55459308624268,
+  "x_open": -10.592041015624943,
+  "y_open": 2.592888772487666,
+  "fingers": 0.005111523048981326,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 8.596628879546557,
+  "pos_mm": 5.96,
+  "ang": 4.2,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 96.21002864837646,
+  "x_open": -15.578565597534123,
+  "y_open": 17.73016482591633,
+  "fingers": 0.0028276963544158207,
+  "touch_last_open": false,
+  "first": [
+   0.0,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 152.52767651009532,
+  "pos_mm": 1271.88,
+  "ang": 161.61,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 69.39664077758789,
+  "x_open": -1.5817260742186923,
+  "y_open": -3.440858125686619,
+  "fingers": 0.0009015859104692936,
+  "touch_last_open": false,
+  "first": [
+   0.3997802734375,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 5.35970867265775,
+  "pos_mm": 3.63,
+  "ang": 3.18,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 90.64963054656982,
+  "x_open": 3.328742980957089,
+  "y_open": -3.777809143066413,
+  "fingers": 0.04407648973392497,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_thumb_1_link"
+  ],
+  "disp": 18.97541854057952,
+  "pos_mm": 12.74,
+  "ang": 54.19,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 103.37498378753662,
+  "x_open": 38.97708892822271,
+  "y_open": 36.85687661170961,
+  "fingers": 0.5467752645945438,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 24.247668933331347,
+  "pos_mm": 59.2,
+  "ang": 41.29,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 85.71150493621826,
+  "x_open": 47.93638229370123,
+  "y_open": 19.833435416221647,
+  "fingers": 0.028128877669814756,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 1263.1476238182004,
+  "pos_mm": 1226.23,
+  "ang": 150.97,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 77.4472017288208,
+  "x_open": 3.781023025512753,
+  "y_open": 6.197694242000617,
+  "fingers": 0.003601766027713893,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 23.011873996764788,
+  "pos_mm": 8.17,
+  "ang": 3.33,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 67.32156467437744,
+  "x_open": -13.415155410766545,
+  "y_open": 2.5937545299530296,
+  "fingers": 0.00031574381409882335,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 6.35132301376168,
+  "pos_mm": 16.69,
+  "ang": 5.91,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 86.23638343811035,
+  "x_open": 21.74633979797369,
+  "y_open": 12.823807001113908,
+  "fingers": 0.0008289108791359467,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 46.73141073673282,
+  "pos_mm": 28.95,
+  "ang": 61.82,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 67.94240665435791,
+  "x_open": -0.3913021087645907,
+  "y_open": 5.890812277793922,
+  "fingers": 0.0014017451485415222,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 16.490863866949596,
+  "pos_mm": 14.12,
+  "ang": 2.95,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 69.8638219833374,
+  "x_open": 6.66755676269537,
+  "y_open": 0.09679675102236551,
+  "fingers": 0.0030606811851612292,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 5.12161302435339,
+  "pos_mm": 9.58,
+  "ang": 4.09,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 88.4405632019043,
+  "x_open": -42.98192024230951,
+  "y_open": 28.87936115264894,
+  "fingers": 0.0038790803009760566,
+  "touch_last_open": false,
+  "first": [
+   0.120849609375,
+   "right_hand_thumb_2_link"
+  ],
+  "disp": 1235.844487528471,
+  "pos_mm": 1229.1,
+  "ang": 98.81,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 3,
+  "h_open": 89.43107318878174,
+  "x_open": -6.1619853973388095,
+  "y_open": 8.777980804443384,
+  "fingers": 0.005211914578467258,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 32.40887288436418,
+  "pos_mm": 11.33,
+  "ang": 3.41,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 91.24782276153564,
+  "x_open": -53.23844909667963,
+  "y_open": -4.527848660945855,
+  "fingers": 0.0015650018403903232,
+  "touch_last_open": false,
+  "first": [
+   0.27984619140625,
+   "right_wrist_pitch_link"
+  ],
+  "disp": 1275.0025043464216,
+  "pos_mm": 1155.52,
+  "ang": 80.8,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 5,
+  "h_open": 79.68011093139648,
+  "x_open": 7.504405975341855,
+  "y_open": -0.06902933120728205,
+  "fingers": 0.8877182791129599,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 19.60849281367589,
+  "pos_mm": 4.75,
+  "ang": 5.96,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 79.31783390045166,
+  "x_open": -11.089382171630803,
+  "y_open": 27.478055953979506,
+  "fingers": 0.0031537796239717864,
+  "touch_last_open": false,
+  "first": [
+   0.72509765625,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 44.26126494568076,
+  "pos_mm": 70.09,
+  "ang": 33.05,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 96.11275386810303,
+  "x_open": -10.270652770996037,
+  "y_open": 26.60096168518069,
+  "fingers": 0.025761984590644715,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 102.62999144623113,
+  "pos_mm": 676.53,
+  "ang": 118.11,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 65.69233131408691,
+  "x_open": 3.1370544433594327,
+  "y_open": -1.6875830292701344,
+  "fingers": 0.0021754925364803057,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 15.603176193459811,
+  "pos_mm": 18.72,
+  "ang": 13.37,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 65.69292736053467,
+  "x_open": -0.5360221862792391,
+  "y_open": -0.773490667343113,
+  "fingers": 0.0015354231645687832,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 14.296970034916678,
+  "pos_mm": 14.05,
+  "ang": 3.66,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 5,
+  "h_open": 68.25771522521973,
+  "x_open": 9.722175598144588,
+  "y_open": 0.09476423263549139,
+  "fingers": 0.0027728698041755706,
+  "touch_last_open": false,
+  "first": [
+   0.03997802734375,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 6.689962944360914,
+  "pos_mm": 11.34,
+  "ang": 3.33,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 1,
+  "h_open": 66.56446647644043,
+  "x_open": 12.272777557373104,
+  "y_open": -0.12923598289488192,
+  "fingers": 0.001656510214388618,
+  "touch_last_open": false,
+  "first": [
+   0.201416015625,
+   "right_hand_thumb_1_link"
+  ],
+  "disp": 3.6593519792128464,
+  "pos_mm": 15.51,
+  "ang": 4.07,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 89.21411228179932,
+  "x_open": 19.345464706420955,
+  "y_open": 7.1302700042724885,
+  "fingers": 0.0020071083763468778,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_index_0_link"
+  ],
+  "disp": 41.166677060915326,
+  "pos_mm": 60.05,
+  "ang": 103.44,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 66.1324520111084,
+  "x_open": 4.651489257812558,
+  "y_open": -3.151383697986565,
+  "fingers": 0.0010715478674683254,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 9.416446401941677,
+  "pos_mm": 13.12,
+  "ang": 3.92,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 89.88049221038818,
+  "x_open": -8.651552200317326,
+  "y_open": 11.798082590103176,
+  "fingers": 0.0018914558058895636,
+  "touch_last_open": false,
+  "first": [
+   0.3997802734375,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 37.69473846589181,
+  "pos_mm": 14.4,
+  "ang": 4.86,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 87.05117893218994,
+  "x_open": 17.54397392272955,
+  "y_open": 16.091005802154555,
+  "fingers": 0.001784636431693798,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 1210.0057275683178,
+  "pos_mm": 1184.18,
+  "ang": 153.64,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 103.16910934448242,
+  "x_open": -10.01316070556635,
+  "y_open": 21.602724790573145,
+  "fingers": 0.0003039479101971665,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 22.70655955632624,
+  "pos_mm": 39.65,
+  "ang": 32.8,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 2,
+  "h_open": 96.40469741821289,
+  "x_open": 4.109802246093808,
+  "y_open": 14.91835296154026,
+  "fingers": 0.0006285004837991437,
+  "touch_last_open": false,
+  "first": [
+   0.0,
+   "right_hand_index_0_link"
+  ],
+  "disp": 8.133433680570771,
+  "pos_mm": 46.24,
+  "ang": 40.74,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 4,
+  "h_open": 74.68095016479492,
+  "x_open": 7.3282146453858,
+  "y_open": -0.5670201778411599,
+  "fingers": 0.0014912003111930971,
+  "touch_last_open": true,
+  "first": [
+   0.19989013671875,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 11.493199554445637,
+  "pos_mm": 8.52,
+  "ang": 5.4,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 96.75910663604736,
+  "x_open": -5.118427276611326,
+  "y_open": 9.745948314666741,
+  "fingers": 0.0006919293118698988,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 40.66863708785053,
+  "pos_mm": 16.95,
+  "ang": 54.33,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 1,
+  "h_open": 77.51181316375732,
+  "x_open": -24.670181274414006,
+  "y_open": 7.989482879638688,
+  "fingers": 0.006145590013147739,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_thumb_2_link"
+  ],
+  "disp": 26.685458442672928,
+  "pos_mm": 2.12,
+  "ang": 3.86,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 82.74593544006348,
+  "x_open": 9.452524185180721,
+  "y_open": 13.33126753568653,
+  "fingers": 0.034003808732450125,
+  "touch_last_open": false,
+  "first": [
+   0.43975830078125,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 22.380621683930144,
+  "pos_mm": 15.97,
+  "ang": 3.78,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 74.09920883178711,
+  "x_open": 0.26458740234380773,
+  "y_open": 6.0448932647705345,
+  "fingers": 0.001079499656043481,
+  "touch_last_open": false,
+  "first": [
+   0.27984619140625,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 18.030817096731802,
+  "pos_mm": 14.12,
+  "ang": 3.01,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 77.98018646240234,
+  "x_open": 1.2699985504150968,
+  "y_open": -22.526450157165534,
+  "fingers": 0.0004566918732962222,
+  "touch_last_open": false,
+  "first": [
+   0.03997802734375,
+   "right_hand_thumb_1_link"
+  ],
+  "disp": 21.034435524575034,
+  "pos_mm": 13.39,
+  "ang": 4.93,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 91.19906616210938,
+  "x_open": 17.8331756591798,
+  "y_open": -3.9940309524535977,
+  "fingers": 0.004803367542535852,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 43.131474324516624,
+  "pos_mm": 51.66,
+  "ang": 40.85,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 92.63732624053955,
+  "x_open": -5.981740951538028,
+  "y_open": 32.97996997833255,
+  "fingers": 0.046136128330545034,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 1189.6414244876921,
+  "pos_mm": 1168.74,
+  "ang": 169.19,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 68.4510726928711,
+  "x_open": 0.9281063079834562,
+  "y_open": 6.068776845932044,
+  "fingers": 0.0012799377127521439,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 14.032007018119684,
+  "pos_mm": 13.1,
+  "ang": 3.59,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 110.99472236633301,
+  "x_open": -25.94333648681635,
+  "y_open": 16.20590567588809,
+  "fingers": 0.001301518614127417,
+  "touch_last_open": false,
+  "first": [
+   0.159912109375,
+   "right_hand_index_0_link"
+  ],
+  "disp": 60.52118998070873,
+  "pos_mm": 22.02,
+  "ang": 11.36,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 5,
+  "h_open": 95.23740005493164,
+  "x_open": -3.984985351562498,
+  "y_open": 11.094920635223382,
+  "fingers": 0.00033808389628120494,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 76.9475063717026,
+  "pos_mm": 73.73,
+  "ang": 43.74,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 92.14523029327393,
+  "x_open": 25.192441940307674,
+  "y_open": 2.5919544696808017,
+  "fingers": 0.0018286177137269988,
+  "touch_last_open": false,
+  "first": [
+   0.120849609375,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 1331.549361645459,
+  "pos_mm": 1296.67,
+  "ang": 174.65,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 94.95237064361572,
+  "x_open": 23.18686485290533,
+  "y_open": 37.1813374757767,
+  "fingers": 0.0010745971376309171,
+  "touch_last_open": false,
+  "first": [
+   0.1611328125,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 47.866537378918714,
+  "pos_mm": 74.27,
+  "ang": 70.94,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 88.79819107055664,
+  "x_open": -3.555593490600528,
+  "y_open": 8.962261974811591,
+  "fingers": 0.006033701869455399,
+  "touch_last_open": false,
+  "first": [
+   0.479736328125,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 30.597254886655207,
+  "pos_mm": 9.9,
+  "ang": 4.74,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 90.13726902008057,
+  "x_open": -9.64861869812006,
+  "y_open": 13.111113309860256,
+  "fingers": 0.0027692790936271194,
+  "touch_last_open": false,
+  "first": [
+   0.51971435546875,
+   "right_hand_index_1_link"
+  ],
+  "disp": 36.688603986737185,
+  "pos_mm": 10.62,
+  "ang": 3.92,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 85.3672285079956,
+  "x_open": 6.314458847045956,
+  "y_open": 13.092892169952409,
+  "fingers": 0.0030874217991367914,
+  "touch_last_open": false,
+  "first": [
+   0.120849609375,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 20.689687806588566,
+  "pos_mm": 28.22,
+  "ang": 20.79,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": false,
+  "dst": 3,
+  "h_open": 91.2024040222168,
+  "x_open": -18.926439285278263,
+  "y_open": 24.995018839836145,
+  "fingers": 0.002015746673805552,
+  "touch_last_open": false,
+  "first": [
+   0.1611328125,
+   "right_hand_index_0_link"
+  ],
+  "disp": 54.49782750977575,
+  "pos_mm": 48.37,
+  "ang": 46.66,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 64.64185905456543,
+  "x_open": 3.0555152893066984,
+  "y_open": -0.44791817665096323,
+  "fingers": 0.0016718116303309216,
+  "touch_last_open": false,
+  "first": [
+   0.11993408203125,
+   "right_hand_thumb_1_link"
+  ],
+  "disp": 5.044572786938662,
+  "pos_mm": 7.79,
+  "ang": 1.71,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 75.92239570617676,
+  "x_open": 3.021421432495175,
+  "y_open": 8.680282831192043,
+  "fingers": 0.0026032091009255964,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 17.999145278680732,
+  "pos_mm": 15.11,
+  "ang": 4.02,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 5,
+  "h_open": 74.60417938232422,
+  "x_open": 2.9246234893799405,
+  "y_open": 3.209166526794427,
+  "fingers": 1.039723311560465,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_0_link"
+  ],
+  "disp": 14.64222740236795,
+  "pos_mm": 6.99,
+  "ang": 3.19,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 88.10069751739502,
+  "x_open": 49.42411422729498,
+  "y_open": 12.479768991470353,
+  "fingers": 0.03314920844422886,
+  "touch_last_open": false,
+  "first": [
+   0.443115234375,
+   "right_wrist_yaw_link"
+  ],
+  "disp": 863.177844397777,
+  "pos_mm": 1205.22,
+  "ang": 101.38,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 2,
+  "h_open": 86.16962623596191,
+  "x_open": -4.455862045288028,
+  "y_open": 5.949820876121558,
+  "fingers": 0.0014530369999192772,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 30.68792807178895,
+  "pos_mm": 17.0,
+  "ang": 8.53,
+  "stop": "placed"
+ },
+ {
+  "ok": true,
+  "dst": 4,
+  "h_open": 77.65069198608398,
+  "x_open": -1.5087699890136141,
+  "y_open": 5.1488268375396995,
+  "fingers": 0.0068649592794827186,
+  "touch_last_open": false,
+  "first": [
+   0.11993408203125,
+   "right_hand_index_0_link"
+  ],
+  "disp": 14.02378938575728,
+  "pos_mm": 6.26,
+  "ang": 3.79,
+  "stop": "placed"
+ },
+ {
+  "ok": false,
+  "dst": 1,
+  "h_open": 91.68925476074219,
+  "x_open": 34.00177001953131,
+  "y_open": 19.307540655136123,
+  "fingers": 0.4901549309397524,
+  "touch_last_open": true,
+  "first": [
+   0.0,
+   "right_hand_middle_1_link"
+  ],
+  "disp": 11.289516375792756,
+  "pos_mm": 53.81,
+  "ang": 38.2,
+  "stop": "placement_unverified_by_camera"
+ },
+ {
+  "ok": true,
+  "dst": 3,
+  "h_open": 82.44540882110596,
+  "x_open": 7.019701004028378,
+  "y_open": 11.691053509712246,
+  "fingers": 0.0009426836850252585,
+  "touch_last_open": false,
+  "first": null,
+  "disp": 22.517022210271126,
+  "pos_mm": 8.07,
+  "ang": 3.02,
+  "stop": "placed"
+ }
+]
