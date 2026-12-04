@@ -53,7 +53,7 @@ shown). Post hoc, seated doors ended squarer; the lost ones were mostly released
 The single-transfer baseline (58%) is far above the same pairs in orders (21-33%), for S01 and S13 (11 of 16 v 6 of 32), so
 for those pairs the test bed did not reproduce the failure; time in the order, rack fill and pocket are confounded.
 
-## Where the base-position error comes from (2026-12-03 20:30; scorer-side, existing replays only)
+## Where the base-position error comes from (2026-12-03 evening; scorer-side, existing replays only)
 10. **Not accumulated time in the order.** Base-position error at hand-open by order position (`stall2` replays):
     pillars and hatches placed late are as accurate as early ones (parts 13 and 14: 5.3 and 10.7 mm median); only
     back doors at D5, D1, D3 (parts 9, 12, 15) are large (17.6, 13.3, 18.8 mm) against D2, D4 (parts 3, 6: 6.0,
@@ -74,11 +74,12 @@ for those pairs the test bed did not reproduce the failure; time in the order, r
     at the hand each. Compensating the accelerometer for its 0.083 m offset from the pelvis halves the roll bias but
     moves pitch to -0.4 deg; removing the magnitude gate makes roll worse. Cause not yet found.
 
-## What limits localization at the rack (2026-12-03 21:00; existing replays only)
+## What limits localization at the rack (2026-12-03 evening; existing replays only)
 14. **Ceiling** (`mechanism/ceiling.py`): with perfect localization (each door shifted by the hand's sensed-minus-true
     error at hand-open), 9 of 32 lost doors would fall inside the 10-90% box where seated doors were released
-    (now 3); depth and lateral only, 14 (now 5). The box is coarse (it holds 18 of 36 seated doors). Better
-    localization could save roughly a third of the lost top-row doors, not most of them.
+    (now 3); depth and lateral only, 14 (now 5). So better localization might save up to about a
+    third of lost top-row doors, and that estimate is soft: the box holds only 18 of 36 seated doors and none of the
+    3 seated at D1. Height error also keeps doors out (with depth and lateral only, 14), which signs cannot fix.
 15. **Fix scatter is set by how many signs are in view, not by attitude** (`mechanism/fixatt/`, a replay hook on
     every head-camera fix, four orders, 5264 at-rack fixes). The solver holds the odometry roll and pitch fixed, but
     attitude error explains only 9-19% of the fix variance (5-6 mm per degree). By signs in view: one sign only, sd
@@ -96,10 +97,74 @@ for those pairs the test bed did not reproduce the failure; time in the order, r
     both sides: where the lane gap in seating exists (D1, D3) the lane hand error is lower; where it does not (D5),
     the error is high in both. In orders something makes D1/D3 localization worse; rack fill (neighbouring doors
     already placed at D2/D4 when D1/D3 are placed) is the leading suspect, to be checked against signs in view.
-18. **Rack fill covers the small in-rack signs** (fix-logging replay on the 16 S01/S13 pilot lanes v four orders):
-    signs in each at-rack fix at D1 / D3, lanes v orders: small signs (337-344, 52 mm, set 0.39 m deep on the middle
-    and bottom shelves) 1.91 v 1.43 and 2.00 v 0.74 per fix; large signs (196-200, low on the rack front) 1.99 v 2.64
-    and 1.77 v 2.16. In orders the top-row doors come after the middle and bottom rows are filled, and the parts in
-    those pockets cover the small signs; at D3 the commonest order fix is tag 339 alone. Remedy to test: signs the
-    head camera sees during top-row insertion and lowering that no placed part can cover (rack frame or top rail),
-    with an orders test. The added shelf signs of `stock-shelfsigns2-gk` should be checked for the same covering.
+18. **Rack fill hides the small in-rack signs during lowering at D1 and D3** (fix-logging replay on the 16 S01/S13 pilot
+    lanes v four orders, insertion, lowering and hand-open pooled): small signs (337-344, 52 mm, 0.39 m deep on the
+    middle and bottom shelves) per at-rack fix at D1 / D3, lanes v orders: 1.91 v 1.43 and 2.00 v 0.74. But large
+    signs rose in orders (1.99 v 2.64, 1.77 v 2.16), as did the share of fixes with three or more large signs, and the
+    share of one-sign fixes is about the same (29 v 27%, 24 v 31%); pooled over insertion, lowering and hand-open,
+    these counts do not show the orders' fixes to be worse. The phase-specific test below does show covering. The six
+    small signs added by `stock-shelfsigns2-gk` are of the same kind and could be covered the same way (not measured).
+    **Test** (`mechanism/tagscan/cover.py`, offline render of the head camera at every third control tick of
+    top-row lowering and hand-open, existing signs only, detections counted with and without the parts already in the
+    rack): orders D1 0.78 signs per instant as recorded v 1.55 with placed parts removed; D3 0.42 v 1.10; D2 1.65 v
+    1.64; D4 1.20 v 1.49; D5 1.10 v 1.09. Lanes (no other parts): D1 1.36, D3 1.59, D5 0.34 (D5 includes lane s10-301, where the door had
+    already fallen and the hand was empty, 63 of 324 instants). So during lowering and
+    hand-open, parts already placed hide about half the signs at D1 and D3, which is where orders fall behind lanes;
+    at D5 few signs are visible in either setting, matching D5 failing in both. In these phases, the large signs
+    are almost never seen (0-0.26 per instant).
+19. **Where a sign stays in the head camera's view at the top row** (`mechanism/tagscan/`, offline render, no
+    controller change): visual-only 50 mm test tags on the destination rack's front plane, the recorded full state
+    (robot, held door, parts already placed) set at head-camera instants of the four orders, head camera rendered as
+    on the robot. During insertion the camera sees the rack front from 0.45 to 0.95 m. During lowering and hand-open
+    (636 instants) it sees only a band from about 0.93 to 1.09 m, just below the top-row floor; the existing signs
+    give 1.0 detected sign per instant there. With the test grid, 95-100% of those instants see at least one test
+    tag and 81-100% (by pocket) see three or more; no single position is seen more than 36% of the time overall,
+    so the signs must be spread along the band. Caveat: that band is the front of the middle-row pockets' mouths,
+    so a real fixture must sit on structure (divider front edges, rails, side posts), which this scan has not yet
+    checked for clearance.
+20. **A buildable sign set: accurate but not buildable at the front** (`mechanism/tagscan/fixsub.py`, `clear.py`).
+    Fifteen 50 mm signs, three each on four posts at the column boundaries (rack y = +/-0.1125, +/-0.3375 m) and on a
+    bracket outside the rack (y = 0.68 m), at 0.93, 1.01 and 1.09 m, on the front plane. On re-rendered frames of
+    top-row lowering and hand-open (504 instants, four orders), the robot's own `localize` with the attitude it used
+    gives fixes at 98% of instants (now 89%), median planar error 0.3 mm and 90th percentile 4.0 mm (now 6.1 and
+    17.5 mm; D1 13.4 -> 0.3, D3 8.8 -> 0.7, D5 10.0 -> 0.4). This is ideal simulated imaging, so the real gain would
+    be smaller; and only instants with a logged robot fix within 0.15 s are included (504 of 636; D3 52 of 125),
+    which overstates the as-built fix rate. **But the four posts collide**: with each post added as a collision box and the eight control orders'
+    recorded states set, every one of the eight orders passes through a post: typically 9-16 mm (torso, wrist or
+    hand), up to 25-45 mm in one bottom-row pillar placement, and 7-29 mm by the wrist and hatches while inserting
+    middle-row hatches.
+    Nothing can stand on the front plane at that height. The bracket outside the rack is clear (nothing within 30 mm
+    in eight orders) but is seen only from D4 and D5.
+21. **Which parts hide the signs, in fixes** (`mechanism/tagscan/cover3.py`: the robot's `localize` on re-rendered
+    frames at every third control tick of top-row lowering and hand-open, all instants, with the true pelvis attitude
+    standing in for the odometry one, which item 15 shows matters little). With the recorded state v with the parts
+    already in the middle and bottom rows removed: D1 fix at 55% v 93% of instants (median/90th percentile error
+    8.3/37.4 v 6.1/13.7 mm); D3 36% v 81% (8.9/13.7 v 7.6/11.1 mm); D4 89% v 94%; D2 and D5 unchanged. Removing top-row
+    doors already placed changes nothing. So covering by lower-row parts mainly takes away fixes at D1 and D3
+    (more time on stepping odometry), and makes the remaining fixes somewhat worse at both. (`cover2.py`, which kept
+    only instants with a logged robot fix nearby, understated this: it dropped exactly the instants without a fix.)
+    No contact between the held door or the right hand and any other part at any sampled lowering or hand-open
+    instant (all five pockets, four orders): neighbouring doors do not touch the door being placed.
+22. **Height at release: partly lateral, partly localization; the release rule is not singled out**
+    (`mechanism/offsets.py`, `rest.py`; door offset from the pocket centre and door contacts with the rack at, 0.2 s
+    before and 0.3 s after the first tick of hand-open; 68 order and 21 lane placements, of which placements with the
+    door more than 100 mm from the pocket on any axis are dropped (4, including lane s10-301 where the door was
+    already on the floor)). Pooled, lost doors sit higher (orders 90.6 v 77.5 mm), but by pocket the gap is absent
+    in lanes (D3 75.1 v 75.4, D5 about 86 v 86), while in orders lost doors are also off by 10-14 mm laterally and
+    17-27 mm in depth at D1 and D3. Within a pocket, door height rises with lateral offset (0.58 mm per mm of
+    |lateral|, R^2 0.35 with pocket terms) and not with depth (slope 0.04, R^2 0.10). 0.2 s before hand-open 31 of
+    32 lost doors and 28 of 36 seated doors already touch a V plate, mostly one plate. Perfect localization would
+    remove about 5.5 mm of the lost doors' 13-14 mm height excess (offsets.py `fixed`), leaving about 8 mm; the
+    sensed hand is also about 3 mm higher above its goal at release for lost doors (descending at 30-37 mm/s in
+    every group). A later or height-gated release would push doors already resting on a plate further into the V,
+    so the release rule is not the lever these data point to. (An earlier version of this item reported height
+    following depth with R^2 0.85; that came entirely from the s10-301 row and was wrong.)
+23. **Lost doors are pushed up and back in the grip during lowering** (`mechanism/grip2.py`; door minus true grasp
+    point, rack frame, D1/D3/D5, medians). From the start of lowering to hand-open the door moves relative to the
+    hand: orders seated +1.7 mm deeper and +3.1 mm up, lost +6.7 and +11.7; lanes seated +2.0 and +5.6, lost +3.0 and
+    +7.5 (6 lost lanes, s10-301 dropped). At the start of insertion and of lowering the grip is the same in all groups (within 3 mm). Together with
+    item 22 (lost doors resting on one V plate before hand-open), the sequence these data suggest is: the door
+    arrives off-centre, lands on one plate, the hand keeps descending, the door rides up and back in the fingers, and
+    it is let go high (and, in orders, deep). The levers are where the door arrives laterally (localization; fixes at
+    D1/D3 are lost to covering, item 21) and how much off-centre the receiver captures. (The `hand_minus_goal` field
+    in the output mixes frames, since the logged goal is in the robot's map frame; it is not used.)

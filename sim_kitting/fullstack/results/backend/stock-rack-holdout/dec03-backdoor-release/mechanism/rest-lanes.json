@@ -1,0 +1,727 @@
+[
+{
+"run": "stock-posture3-gh-bdpilot-s1-303-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"open": {
+"door": [
+11.4,
+-7.0,
+65.2
+],
+"touch": [
+"cell01_dunnage0",
+"cell01_dunnage1",
+"cell01_saddle0"
+]
+},
+"pre": {
+"door": [
+14.5,
+-9.1,
+71.1
+],
+"touch": []
+},
+"post": {
+"door": [
+16.5,
+-5.5,
+69.6
+],
+"touch": [
+"cell01_dunnage1",
+"cell01_shelf"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-304-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"open": {
+"door": [
+-2.0,
+-4.1,
+65.9
+],
+"touch": [
+"cell01_dunnage0",
+"cell01_dunnage1"
+]
+},
+"pre": {
+"door": [
+-1.1,
+-6.2,
+68.6
+],
+"touch": [
+"cell01_dunnage0"
+]
+},
+"post": {
+"door": [
+1.1,
+2.5,
+69.2
+],
+"touch": [
+"cell01_dunnage0",
+"cell01_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-305-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"open": {
+"door": [
+6.0,
+12.5,
+84.9
+],
+"touch": []
+},
+"pre": {
+"door": [
+15.6,
+-1.9,
+89.7
+],
+"touch": [
+"cell01_dunnage1"
+]
+},
+"post": {
+"door": [
+10.5,
+11.5,
+71.1
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-306-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"open": {
+"door": [
+12.2,
+-4.6,
+71.5
+],
+"touch": [
+"cell01_dunnage0"
+]
+},
+"pre": {
+"door": [
+14.6,
+-1.5,
+74.7
+],
+"touch": [
+"cell01_dunnage0"
+]
+},
+"post": {
+"door": [
+9.5,
+-2.1,
+71.1
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-307-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"open": {
+"door": [
+20.5,
+16.3,
+83.2
+],
+"touch": [
+"cell01_dunnage1"
+]
+},
+"pre": {
+"door": [
+25.1,
+13.0,
+87.4
+],
+"touch": [
+"cell01_dunnage1"
+]
+},
+"post": {
+"door": [
+-17.5,
+36.8,
+92.8
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-301-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"open": {
+"door": [
+-419.9,
+-89.8,
+-1091.2
+],
+"touch": [
+"floor"
+]
+},
+"pre": {
+"door": [
+-397.7,
+-75.5,
+-1088.3
+],
+"touch": [
+"floor"
+]
+},
+"post": {
+"door": [
+-449.5,
+-103.3,
+-1085.3
+],
+"touch": [
+"floor"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-302-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"open": {
+"door": [
+24.8,
+4.0,
+90.8
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"pre": {
+"door": [
+26.8,
+-0.4,
+91.2
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"post": {
+"door": [
+32.3,
+2.0,
+92.1
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-303-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"open": {
+"door": [
+-44.1,
+-19.0,
+85.9
+],
+"touch": [
+"cell05_dunnage0"
+]
+},
+"pre": {
+"door": [
+-62.4,
+8.5,
+84.2
+],
+"touch": [
+"cell05_saddle0"
+]
+},
+"post": {
+"door": [
+-15.1,
+-17.7,
+94.8
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-304-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"open": {
+"door": [
+7.9,
+-5.6,
+74.8
+],
+"touch": [
+"cell05_dunnage0"
+]
+},
+"pre": {
+"door": [
+13.4,
+-6.2,
+88.3
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"post": {
+"door": [
+10.0,
+-12.9,
+76.0
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-305-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"open": {
+"door": [
+14.3,
+-22.7,
+83.1
+],
+"touch": [
+"cell05_dunnage0"
+]
+},
+"pre": {
+"door": [
+4.3,
+-9.0,
+81.5
+],
+"touch": []
+},
+"post": {
+"door": [
+17.1,
+-28.2,
+81.2
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-306-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"open": {
+"door": [
+10.7,
+-9.7,
+85.7
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"pre": {
+"door": [
+10.7,
+-8.4,
+85.5
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"post": {
+"door": [
+34.3,
+-23.2,
+89.5
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-307-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"open": {
+"door": [
+25.9,
+17.2,
+87.3
+],
+"touch": [
+"cell05_dunnage0",
+"cell05_dunnage1"
+]
+},
+"pre": {
+"door": [
+26.9,
+14.6,
+87.2
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"post": {
+"door": [
+24.9,
+16.0,
+87.2
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-308-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"open": {
+"door": [
+9.3,
+1.3,
+85.8
+],
+"touch": []
+},
+"pre": {
+"door": [
+15.2,
+1.9,
+89.4
+],
+"touch": [
+"cell05_dunnage1"
+]
+},
+"post": {
+"door": [
+14.1,
+-1.2,
+77.5
+],
+"touch": [
+"cell05_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-301-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+14.1,
+1.4,
+88.2
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"pre": {
+"door": [
+18.1,
+1.0,
+89.1
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"post": {
+"door": [
+16.7,
+0.4,
+88.7
+],
+"touch": [
+"cell03_dunnage0",
+"cell03_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-302-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": false,
+"open": {
+"door": [
+-4.3,
+27.0,
+85.5
+],
+"touch": [
+"cell03_dunnage1",
+"cell03_saddle1",
+"cell03_shelf"
+]
+},
+"pre": {
+"door": [
+-5.1,
+25.8,
+86.1
+],
+"touch": [
+"cell03_dunnage1",
+"cell03_saddle1",
+"cell03_shelf"
+]
+},
+"post": {
+"door": [
+2.0,
+23.6,
+92.0
+],
+"touch": [
+"cell03_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-303-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": false,
+"open": {
+"door": [
+8.4,
+1.6,
+65.3
+],
+"touch": [
+"cell03_dunnage0",
+"cell03_dunnage1",
+"cell03_saddle1"
+]
+},
+"pre": {
+"door": [
+6.9,
+-5.8,
+64.9
+],
+"touch": [
+"cell03_dunnage0",
+"cell03_dunnage1"
+]
+},
+"post": {
+"door": [
+4.2,
+0.6,
+65.9
+],
+"touch": [
+"cell03_saddle0",
+"cell03_saddle1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-304-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+5.3,
+6.7,
+76.0
+],
+"touch": []
+},
+"pre": {
+"door": [
+16.6,
+9.4,
+88.2
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"post": {
+"door": [
+16.1,
+2.0,
+70.6
+],
+"touch": [
+"cell03_dunnage1"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-305-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+4.7,
+2.0,
+81.1
+],
+"touch": []
+},
+"pre": {
+"door": [
+10.2,
+-6.2,
+86.1
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"post": {
+"door": [
+-2.0,
+11.1,
+91.7
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-306-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+-8.8,
+1.5,
+74.2
+],
+"touch": []
+},
+"pre": {
+"door": [
+-4.6,
+0.1,
+74.5
+],
+"touch": [
+"cell03_dunnage0"
+]
+},
+"post": {
+"door": [
+-4.7,
+20.9,
+71.5
+],
+"touch": []
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-307-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+-8.5,
+7.8,
+66.5
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"pre": {
+"door": [
+-5.7,
+1.8,
+69.7
+],
+"touch": [
+"cell03_dunnage1"
+]
+},
+"post": {
+"door": [
+1.5,
+-5.4,
+76.2
+],
+"touch": [
+"cell03_dunnage0"
+]
+}
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-308-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"open": {
+"door": [
+-3.9,
+1.1,
+67.7
+],
+"touch": [
+"cell03_dunnage0",
+"cell03_dunnage1"
+]
+},
+"pre": {
+"door": [
+-9.0,
+-11.6,
+66.3
+],
+"touch": [
+"cell03_dunnage0"
+]
+},
+"post": {
+"door": [
+5.2,
+8.9,
+77.0
+],
+"touch": [
+"cell03_dunnage0"
+]
+}
+}
+]

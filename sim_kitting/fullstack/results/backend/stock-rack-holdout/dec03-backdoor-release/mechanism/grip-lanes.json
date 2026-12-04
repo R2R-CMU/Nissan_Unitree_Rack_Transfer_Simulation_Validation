@@ -1,0 +1,632 @@
+[
+{
+"run": "stock-posture3-gh-bdpilot-s1-303-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"insert_door_minus_hand": [
+-38.9,
+-19.3,
+-5.4
+],
+"lower_door_minus_hand": [
+-39.2,
+-18.4,
+-8.3
+],
+"open_door_minus_hand": [
+-38.4,
+-18.5,
+-6.2
+],
+"hand_minus_goal": [
+2540.9,
+81.9,
+-1.6
+],
+"sensed_minus_goal": [
+-5.9,
+0.1,
+3.9
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-304-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"insert_door_minus_hand": [
+-39.5,
+-19.5,
+-8.9
+],
+"lower_door_minus_hand": [
+-40.2,
+-21.4,
+-8.7
+],
+"open_door_minus_hand": [
+-39.1,
+-21.3,
+-7.6
+],
+"hand_minus_goal": [
+2528.9,
+87.0,
+-1.0
+],
+"sensed_minus_goal": [
+-4.8,
+4.7,
+3.0
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-305-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"insert_door_minus_hand": [
+-11.0,
+-43.0,
+-8.3
+],
+"lower_door_minus_hand": [
+-10.7,
+-43.0,
+-12.4
+],
+"open_door_minus_hand": [
+-4.7,
+-42.5,
+4.3
+],
+"hand_minus_goal": [
+2478.9,
+99.2,
+5.1
+],
+"sensed_minus_goal": [
+12.4,
+-1.6,
+3.5
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-306-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"insert_door_minus_hand": [
+-40.2,
+-16.4,
+4.3
+],
+"lower_door_minus_hand": [
+-39.8,
+-17.5,
+3.9
+],
+"open_door_minus_hand": [
+-40.0,
+-17.2,
+4.3
+],
+"hand_minus_goal": [
+2546.5,
+81.4,
+2.3
+],
+"sensed_minus_goal": [
+-3.6,
+4.6,
+6.8
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s1-307-head-wrist-rgbd-lane",
+"dest": 1,
+"acc": true,
+"insert_door_minus_hand": [
+-14.2,
+-44.9,
+2.5
+],
+"lower_door_minus_hand": [
+-12.7,
+-45.6,
+0.2
+],
+"open_door_minus_hand": [
+-1.3,
+-42.0,
+14.3
+],
+"hand_minus_goal": [
+2488.5,
+104.0,
+4.5
+],
+"sensed_minus_goal": [
+11.0,
+1.0,
+12.6
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-301-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"insert_door_minus_hand": [
+-39.1,
+-20.5,
+-20.7
+],
+"lower_door_minus_hand": [
+-45.9,
+-24.7,
+-33.8
+],
+"open_door_minus_hand": [
+-457.9,
+-80.5,
+-1157.8
+],
+"hand_minus_goal": [
+1628.8,
+960.6,
+-17.9
+],
+"sensed_minus_goal": [
+-8.6,
+4.9,
+-15.2
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-302-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"insert_door_minus_hand": [
+-39.6,
+-15.5,
+-6.1
+],
+"lower_door_minus_hand": [
+-39.7,
+-15.9,
+-7.2
+],
+"open_door_minus_hand": [
+-37.5,
+-17.0,
+0.1
+],
+"hand_minus_goal": [
+1658.1,
+991.0,
+19.1
+],
+"sensed_minus_goal": [
+0.5,
+5.7,
+17.8
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-303-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"insert_door_minus_hand": [
+-40.0,
+-16.6,
+-18.3
+],
+"lower_door_minus_hand": [
+-37.5,
+-18.3,
+-22.7
+],
+"open_door_minus_hand": [
+-38.6,
+-15.4,
+-16.8
+],
+"hand_minus_goal": [
+1588.3,
+966.4,
+19.2
+],
+"sensed_minus_goal": [
+11.6,
+9.8,
+3.7
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-304-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"insert_door_minus_hand": [
+-40.0,
+-14.2,
+-18.0
+],
+"lower_door_minus_hand": [
+-39.8,
+-12.1,
+-21.6
+],
+"open_door_minus_hand": [
+-39.5,
+-16.0,
+-13.9
+],
+"hand_minus_goal": [
+1643.0,
+980.4,
+4.3
+],
+"sensed_minus_goal": [
+0.2,
+6.1,
+11.6
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-305-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"insert_door_minus_hand": [
+-40.1,
+-16.8,
+-15.2
+],
+"lower_door_minus_hand": [
+-38.8,
+-15.4,
+-20.1
+],
+"open_door_minus_hand": [
+-43.5,
+-14.3,
+-14.7
+],
+"hand_minus_goal": [
+1651.5,
+961.6,
+17.6
+],
+"sensed_minus_goal": [
+10.6,
+1.2,
+11.5
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-306-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"insert_door_minus_hand": [
+-38.6,
+-16.7,
+-30.7
+],
+"lower_door_minus_hand": [
+-35.7,
+-13.0,
+-35.2
+],
+"open_door_minus_hand": [
+-17.3,
+-18.6,
+-35.0
+],
+"hand_minus_goal": [
+1622.3,
+977.2,
+22.9
+],
+"sensed_minus_goal": [
+-8.7,
+7.6,
+15.2
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-307-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": false,
+"insert_door_minus_hand": [
+-20.4,
+-40.2,
+-13.8
+],
+"lower_door_minus_hand": [
+-20.6,
+-42.0,
+-16.9
+],
+"open_door_minus_hand": [
+-17.0,
+-43.4,
+-1.0
+],
+"hand_minus_goal": [
+1614.5,
+1013.4,
+8.5
+],
+"sensed_minus_goal": [
+14.8,
+1.4,
+8.5
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s10-308-head-wrist-rgbd-lane",
+"dest": 5,
+"acc": true,
+"insert_door_minus_hand": [
+-39.8,
+-15.6,
+-9.6
+],
+"lower_door_minus_hand": [
+-39.7,
+-15.9,
+-10.7
+],
+"open_door_minus_hand": [
+-36.0,
+-15.6,
+-3.5
+],
+"hand_minus_goal": [
+1640.4,
+986.7,
+13.7
+],
+"sensed_minus_goal": [
+2.7,
+2.9,
+17.5
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-301-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-39.2,
+-21.3,
+-13.1
+],
+"lower_door_minus_hand": [
+-39.8,
+-19.7,
+-15.4
+],
+"open_door_minus_hand": [
+-32.1,
+-25.1,
+-4.7
+],
+"hand_minus_goal": [
+2084.9,
+546.9,
+12.6
+],
+"sensed_minus_goal": [
+4.0,
+-5.4,
+18.0
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-302-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": false,
+"insert_door_minus_hand": [
+-38.7,
+-15.0,
+-30.2
+],
+"lower_door_minus_hand": [
+-32.0,
+-2.1,
+-36.4
+],
+"open_door_minus_hand": [
+-25.6,
+1.6,
+-32.3
+],
+"hand_minus_goal": [
+2067.2,
+543.9,
+21.7
+],
+"sensed_minus_goal": [
+-7.7,
+8.0,
+16.2
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-303-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": false,
+"insert_door_minus_hand": [
+-19.4,
+-46.0,
+14.9
+],
+"lower_door_minus_hand": [
+-18.9,
+-48.3,
+11.1
+],
+"open_door_minus_hand": [
+-16.5,
+-44.7,
+18.8
+],
+"hand_minus_goal": [
+2039.5,
+543.9,
+-7.5
+],
+"sensed_minus_goal": [
+-9.3,
+-9.1,
+-5.6
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-304-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-40.0,
+-12.0,
+-12.9
+],
+"lower_door_minus_hand": [
+-40.2,
+-12.0,
+-13.2
+],
+"open_door_minus_hand": [
+-37.2,
+-15.2,
+-6.8
+],
+"hand_minus_goal": [
+2090.1,
+541.8,
+3.8
+],
+"sensed_minus_goal": [
+12.6,
+-2.3,
+10.1
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-305-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-25.5,
+-39.1,
+-8.5
+],
+"lower_door_minus_hand": [
+-26.2,
+-40.3,
+-12.5
+],
+"open_door_minus_hand": [
+-19.6,
+-39.5,
+-5.6
+],
+"hand_minus_goal": [
+2048.9,
+550.6,
+11.9
+],
+"sensed_minus_goal": [
+0.6,
+6.4,
+10.4
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-306-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-15.2,
+-46.3,
+4.9
+],
+"lower_door_minus_hand": [
+-14.2,
+-46.8,
+4.5
+],
+"open_door_minus_hand": [
+-12.4,
+-43.5,
+8.2
+],
+"hand_minus_goal": [
+2018.3,
+540.1,
+2.8
+],
+"sensed_minus_goal": [
+-11.7,
+5.1,
+0.8
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-307-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-40.3,
+-15.6,
+3.3
+],
+"lower_door_minus_hand": [
+-40.4,
+-16.5,
+1.2
+],
+"open_door_minus_hand": [
+-38.1,
+-13.2,
+4.5
+],
+"hand_minus_goal": [
+2067.5,
+536.5,
+2.6
+],
+"sensed_minus_goal": [
+-13.3,
+-1.9,
+1.0
+]
+},
+{
+"run": "stock-posture3-gh-bdpilot-s13-308-head-wrist-rgbd-lane",
+"dest": 3,
+"acc": true,
+"insert_door_minus_hand": [
+-38.9,
+-21.9,
+-9.8
+],
+"lower_door_minus_hand": [
+-39.4,
+-21.0,
+-11.4
+],
+"open_door_minus_hand": [
+-38.9,
+-21.1,
+-7.6
+],
+"hand_minus_goal": [
+2073.7,
+542.5,
+-2.6
+],
+"sensed_minus_goal": [
+-7.5,
+0.5,
+-2.0
+]
+}
+]
