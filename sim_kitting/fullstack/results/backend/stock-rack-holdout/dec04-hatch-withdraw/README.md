@@ -128,6 +128,17 @@ transfers at about the orders' rate. Candidate pilot registered in `pilot/PROTOC
 
 ## Pilot result: `stock-openfollow-gs` not passed, not adopted (`pilot/RESULT.md`)
 Moving the hand 25 mm into the pocket while the fingers open cut pull-outs during 'open' from 12 to 1 of 35/33, but
-the median shift was +3.6 mm (bar 5) and unaided placements 24 v 28 (bar: at least 26). Post hoc, the candidate's lost
-hatches were pulled out later, during withdraw (7 of 9), so the fingers still carry the part when the hand backs out.
+the median shift was +3.6 mm (bar 5) and unaided placements 24 v 28 (bar: at least 26). Post hoc, 7 of the candidate's 9 lost
+hatches had moved out by the end of withdraw; the cause (fingers or a hand push during 'open') was not measured.
+Recommendation: park this line; no order-level run (losses after release 9 of 33 v 7 of 35, ceiling about 10 of 80).
 Any further variant needs a new tree, new seeds and a new registration; an order-level run is a user decision.
+
+## What our tests can resolve (`resolution.txt`)
+- Adopted controller, 16 orders: unaided parts per 15-part order mean 8.4, sd 2.0. Comparing N orders per arm, the
+  smallest difference in total unaided parts detectable with 80% power (5%, two-sided) is about 22 of 120 at N=8,
+  31 of 240 at N=16, 44 of 480 at N=32 (about 1.4-2.7 parts per order). About half an hour per order per lease.
+- Paired 36-per-arm single-transfer pilots: about 12 discordant pairs, detectable difference about 10 of 36. An
+  identical controller would fail a "control - 2" non-inferiority margin about 1 time in 5.
+- The ceilings of the fixes tried today are smaller than both: S11 pillar (`gr`) at most about 8 of 240 order
+  placements; hatch opening at most about 10 of 80. So single transfers can test a mechanism and catch gross harm,
+  and an order test of either fix could not show its placement effect at any affordable size.

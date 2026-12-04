@@ -802,4 +802,4 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
   pull the part with them (middle-finger base on the part for at least 40% of 'open': 2 of 9 placed v 46 of 57).
   Registered pilot of `stock-openfollow-gs` (hand moves 25 mm into the pocket while the fingers open), 36 v 36 single
   transfers: pull-outs during 'open' 12 -> 1, but placed 24 v 28 and median shift +3.6 mm (bar 5): **not passed**;
-  post hoc the pull moved to withdraw. Back doors: seating goes with release height (pooled), as in `dec03-backdoor-release`.
+  post hoc 7 of its 9 lost hatches had moved out by the end of withdraw (cause not measured). Line parked. Back doors: seating goes with release height (pooled), as in `dec03-backdoor-release`.

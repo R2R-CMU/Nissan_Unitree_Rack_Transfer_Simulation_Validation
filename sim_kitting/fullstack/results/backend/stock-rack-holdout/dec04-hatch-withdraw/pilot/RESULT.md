@@ -17,9 +17,10 @@ Correction to the protocol's preamble: the S06 development run's rack contact (4
 range then seen (19-33%); the column above counts any robot body, not only the hand.
 
 **Post hoc (`posthoc.txt`, `posthoc2.txt`, `../mechanism/pilotpost.py`; not part of the test):**
-- The pull was deferred, not removed. Candidate losses after release: 1 of 9 moved outward > 20 mm during 'open', but
+- Candidate losses after release: 1 of 9 moved outward > 20 mm during 'open', but
   7 of 9 had moved outward > 20 mm by the end of withdraw, and 8 of 9 were tilted > 10 deg. Control losses: 6 of 7
-  pulled out during 'open'.
+  pulled out during 'open'. Whether the candidate's fingers still carried those hatches out, or the deeper hand tilted
+  them during 'open', was not measured (no contact or tilt read at the last 'open' tick).
 - In single transfers a pull-out during 'open' is not always a loss: control placed 6 of 12 (pilot) and 4 of 6 (test
   bed) hatches that moved outward > 20 mm in 'open'.
 - Right hand and wrist on the target rack during 'open' (median share of ticks): control placed 17%, lost 0%;
