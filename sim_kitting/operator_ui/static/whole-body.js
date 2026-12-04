@@ -168,6 +168,10 @@ function showDeveloper(s){
  $('force-stats').replaceChildren(datum('Finger contacts',d?(d.pad_names.join(', ')||'None'):'—'),datum('Shelf supports part',d?(s.shelf?'Yes':'No'):'—'),datum('Left / right foot landings',s.footfalls?s.footfalls.join(' / '):'—'),datum('Peak commanded leg torque',d?d.max_leg_torque_nm+' N·m':'—'),datum('Peak robot–rack normal force',d&&(d.backend==='warp'||d.rack_peak_pair)?d.rack_peak_n+' N':'—'),datum('Peak contact pair',d?.rack_peak_pair||'—'));
  drawMap(d,s.order,s.batch);
  $('map').setAttribute('aria-label',s.batch?'Supplier cell '+(s.batch.active.source+1)+' to assembly cell '+(s.batch.active.target+1)+(p?'. Estimated robot position '+p.slice(0,2).map(x=>x.toFixed(2)).join(', ')+' metres.':'.'):'Map of the supplier cart and the assembly rack');
+ const ev=(s.events||[]).filter(e=>e&&e.phase&&Number.isFinite(Number(e.t)));
+ const clock=Number(s.seconds);
+ $('phase-timings').replaceChildren(...(ev.length?ev.map((e,i)=>{const li=document.createElement('li'),t=document.createElement('time'),n=ev[i+1],end=n?Number(n.t):(Number.isFinite(clock)?clock:NaN),dur=end-Number(e.t);
+  t.textContent=Number.isFinite(dur)&&dur>=0?dur.toFixed(2)+' s':'—';li.append(t,title(e.phase)+(!n&&!ended&&Number.isFinite(dur)?' (so far)':''));return li;}):[Object.assign(document.createElement('li'),{textContent:'—'})]));
  if(s.events?.length){$('events').replaceChildren(...s.events.slice().reverse().map(e=>{const li=document.createElement('li'),t=document.createElement('time');t.textContent=Number(e.t).toFixed(2)+' s';li.append(t,title(e.phase||e.event||e.type)+(e.reason?' · '+title(e.reason):''));return li;}));}
  else $('events').replaceChildren(document.createTextNode(ended?'Waiting for a work order.':'Waiting for the first transition.'));
 }
@@ -287,6 +291,7 @@ function showKpis(){
   ['New training episodes','0 teleoperation · 0 human video'],
   ['Inference device',compute.short_label||'Workstation CPU · Orin untested']
  ];
+ for(const r of c.extra_rows||[])rows.push(r);
  const box=$('kpi-values');box.replaceChildren();
  for(const [name,value] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;box.append(dt,dd);}
 }
