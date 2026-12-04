@@ -1,0 +1,634 @@
+{
+  "assets": [
+    {
+      "bytes": 130874200,
+      "name": "objects-0001.tar.zst",
+      "sha256": "f8841a2be1a179509891a338236e771cfeee80fc25f4cafa9b08724356fab0e3"
+    },
+    {
+      "bytes": 131967887,
+      "name": "objects-0002.tar.zst",
+      "sha256": "3a40264a94336d93222f4d8b9f2817155ab237bd135ae06485e3e0594ad25c7e"
+    },
+    {
+      "bytes": 131894241,
+      "name": "objects-0003.tar.zst",
+      "sha256": "7ff9ee0b7695bd90018eeb752cacdcaf7daa68b29121a0976b837358cb05b2aa"
+    },
+    {
+      "bytes": 132084363,
+      "name": "objects-0004.tar.zst",
+      "sha256": "91cba30f413052e364d7dae8674fb75e86c10a5f9162aa1b32967e40ce1f734b"
+    },
+    {
+      "bytes": 131815164,
+      "name": "objects-0005.tar.zst",
+      "sha256": "044a8b0bdcbf1b9ea6f9d64ba0e64545302f1fd7e90e521ba95cc569bd26ede0"
+    },
+    {
+      "bytes": 131689491,
+      "name": "objects-0006.tar.zst",
+      "sha256": "9624145ff30485b3a822de014f0c7d0c004288e702e9140987368ee5438cf67c"
+    },
+    {
+      "bytes": 132405043,
+      "name": "objects-0007.tar.zst",
+      "sha256": "63edb06b1551f6b47683c9385ccc39bfd6cff8ec73e0208529c35d185657cd0c"
+    },
+    {
+      "bytes": 131286207,
+      "name": "objects-0008.tar.zst",
+      "sha256": "df1199f0001e554f4fb1f4e614eda934aa7f18244512366229eea92eccc8de83"
+    },
+    {
+      "bytes": 131544295,
+      "name": "objects-0009.tar.zst",
+      "sha256": "6d60d8f2325cc64a2cc7084a47445587305904cf9b35f8daa7e0684cd830dea3"
+    },
+    {
+      "bytes": 131808049,
+      "name": "objects-0010.tar.zst",
+      "sha256": "6dc72de876b558e4af9704ea8cfa62a1af81528cb40c636e21016e3111b463f6"
+    },
+    {
+      "bytes": 131780206,
+      "name": "objects-0011.tar.zst",
+      "sha256": "8f2683689103eb65fe2ef0ae1b7a6e8d5bcaff5e1674dc0904e38a80416e5751"
+    },
+    {
+      "bytes": 131363993,
+      "name": "objects-0012.tar.zst",
+      "sha256": "5d728f4b28b0415a9c8b5c49576d23d22c8f0e24d7011784c0983fe717d83f74"
+    },
+    {
+      "bytes": 131536153,
+      "name": "objects-0013.tar.zst",
+      "sha256": "32688ea9f1d433e56ed95d1aced56771860b4515b6a0cc4aa0dd5b6c4921d0ce"
+    },
+    {
+      "bytes": 131179620,
+      "name": "objects-0014.tar.zst",
+      "sha256": "2c7337651aa7945b451c10a553a9af047e5eede9f1a48915441d39902d582a5f"
+    },
+    {
+      "bytes": 132070532,
+      "name": "objects-0015.tar.zst",
+      "sha256": "886466fb30b91e9a022da6373113708c922d8c097d481742609529ffe283ad81"
+    },
+    {
+      "bytes": 132090777,
+      "name": "objects-0016.tar.zst",
+      "sha256": "a4739a813cc6a9ba3d0f1f62605468fa0d3ab01efdb9b9bab348366d5cc78e6b"
+    },
+    {
+      "bytes": 131797706,
+      "name": "objects-0017.tar.zst",
+      "sha256": "8a40dd6d5aff20dbe539e1c86458d80488de50b881115ea591d85d04598c1749"
+    },
+    {
+      "bytes": 131529781,
+      "name": "objects-0018.tar.zst",
+      "sha256": "70fea93a78fb93022ef3ae9208f93621023235230b7c59c7f0c4be2f1c82ef09"
+    },
+    {
+      "bytes": 132093330,
+      "name": "objects-0019.tar.zst",
+      "sha256": "1e81a0b4bdf45b3cf066f821ab72eeede9986b01e0456458e5b92dd76ecced6a"
+    },
+    {
+      "bytes": 131785537,
+      "name": "objects-0020.tar.zst",
+      "sha256": "867c32ee2eaad814cc461d4a27a2e07d3acd5bf4ac33f38b6a3293595bec6e51"
+    },
+    {
+      "bytes": 131843876,
+      "name": "objects-0021.tar.zst",
+      "sha256": "a891f0ea3ac66e20daca8e720c780efe8abc9c1e805a6670674121d3fb260426"
+    },
+    {
+      "bytes": 131728830,
+      "name": "objects-0022.tar.zst",
+      "sha256": "cc2c6ae2a2ee42a36badea4bd3dcf4558a3116e6b69b2401218b23cc51746a9a"
+    },
+    {
+      "bytes": 131574405,
+      "name": "objects-0023.tar.zst",
+      "sha256": "7e859b3137bcfb2ab0fa7817dc1407259257acfe57de019753d175efe8b08cbc"
+    },
+    {
+      "bytes": 131996799,
+      "name": "objects-0024.tar.zst",
+      "sha256": "aac4d2d5fa7683c7942d00bc825e905b601881379ae26cb08d3ca9a413cf226c"
+    },
+    {
+      "bytes": 132186720,
+      "name": "objects-0025.tar.zst",
+      "sha256": "db319da944bc1ad95bcb30dacdb44e8e204ded77fa78f556af2edf96afcaa33f"
+    },
+    {
+      "bytes": 131728331,
+      "name": "objects-0026.tar.zst",
+      "sha256": "86432bbf083b69aecd693574e020e747630731bbad2df31ba52ce36cad0cf3cc"
+    },
+    {
+      "bytes": 131789540,
+      "name": "objects-0027.tar.zst",
+      "sha256": "ab02e134fc5625ea06229157508ecdc7c066cb82e6811bf765d582b18951f566"
+    },
+    {
+      "bytes": 131550899,
+      "name": "objects-0028.tar.zst",
+      "sha256": "09b6bb49a0208af3ea9a131c19329a969677f02031005a3739eaf42ff3e5c378"
+    },
+    {
+      "bytes": 130673874,
+      "name": "objects-0029.tar.zst",
+      "sha256": "f2877f6a76d0ebe7e5b7daf482131cc8729021a2ae65c6edc255e124c2877954"
+    },
+    {
+      "bytes": 132014667,
+      "name": "objects-0030.tar.zst",
+      "sha256": "e08ae635b8ccd08dfbf9935fbd9361461c9b1d24532aede44d5b59b465b05260"
+    },
+    {
+      "bytes": 131355438,
+      "name": "objects-0031.tar.zst",
+      "sha256": "ba0ecac3de5f74800138eba53c5cd430159203e7b2fc8a0674cb1c7d02e06b11"
+    },
+    {
+      "bytes": 131457744,
+      "name": "objects-0032.tar.zst",
+      "sha256": "d759e8f149d816f540af930f9e37de56a223b7fd70c37bfac2ed19465747c09a"
+    },
+    {
+      "bytes": 131756716,
+      "name": "objects-0033.tar.zst",
+      "sha256": "36fb2f86888e3ba309b04435fea57a4331810920c715a87ba7b0f627aa7ab71a"
+    },
+    {
+      "bytes": 131971240,
+      "name": "objects-0034.tar.zst",
+      "sha256": "ffc2dda98a4ee48fcfcf06063ca1dc4ad71fb6aadc8db17ea43a5cb88acb9bd0"
+    },
+    {
+      "bytes": 132109486,
+      "name": "objects-0035.tar.zst",
+      "sha256": "2323a7cda811e746af0326353e49866462c63eb3d625ce9a3883520fd12cd812"
+    },
+    {
+      "bytes": 131409299,
+      "name": "objects-0036.tar.zst",
+      "sha256": "03f89eecb6d9bce569e3f9fd270a0e88cdffa08701d2f77f4f63490415d9275c"
+    },
+    {
+      "bytes": 131443204,
+      "name": "objects-0037.tar.zst",
+      "sha256": "0d58ee7ee3d3424ddae1d4740a048b21ee5a5919d38971b3154562b162e0f290"
+    },
+    {
+      "bytes": 131820725,
+      "name": "objects-0038.tar.zst",
+      "sha256": "e220cbf1b5ed95c5b4612a5d1cadf85b0436d9509202dcf306ba64082d586f52"
+    },
+    {
+      "bytes": 131904310,
+      "name": "objects-0039.tar.zst",
+      "sha256": "289382aea76fd9f787c3f1f120451fdb16288f6540a6a9a3c730d088f6b324ab"
+    },
+    {
+      "bytes": 131668549,
+      "name": "objects-0040.tar.zst",
+      "sha256": "7e39a0ffde81af40e299170bc1897d359bc8f50ee992897daff083b0784f7a09"
+    },
+    {
+      "bytes": 131318539,
+      "name": "objects-0041.tar.zst",
+      "sha256": "4148d574e64188936c974a346fd3193d24aa2a72f81d89b6865178dcf3684769"
+    },
+    {
+      "bytes": 131309414,
+      "name": "objects-0042.tar.zst",
+      "sha256": "a283e258562439477296f7b4d1bbcd271451a7eb345ce18e7a934ec93a735a7b"
+    },
+    {
+      "bytes": 131749588,
+      "name": "objects-0043.tar.zst",
+      "sha256": "96b1cf518e75c805c011d9a42cb0b7877a5f3a0e3673d9c3e49dd5e0c51375ad"
+    },
+    {
+      "bytes": 131638147,
+      "name": "objects-0044.tar.zst",
+      "sha256": "eadcb6d74592214e1872e9414848992077798ca2b3e6002dcfd317e684f0e9ff"
+    },
+    {
+      "bytes": 131906384,
+      "name": "objects-0045.tar.zst",
+      "sha256": "4f2906d2b909e4605f63c59d8b42b45b3344e06033f743dc7945d492b38d7877"
+    },
+    {
+      "bytes": 131938268,
+      "name": "objects-0046.tar.zst",
+      "sha256": "5cfe276407770fdfbfc7b8d3908ac01688c30b018642f9fb41a39b5cf1b783e3"
+    },
+    {
+      "bytes": 132189033,
+      "name": "objects-0047.tar.zst",
+      "sha256": "38a07e9963f2c68ce3a5aa6bce468b963ad20e9427a0d3d9d344891bb1206c2e"
+    },
+    {
+      "bytes": 132082556,
+      "name": "objects-0048.tar.zst",
+      "sha256": "83c01ce199cef62f5b3cfe04a196a4ccdbb2e6c3928cccd12f2f973662151089"
+    },
+    {
+      "bytes": 131875577,
+      "name": "objects-0049.tar.zst",
+      "sha256": "472b9d5c6473c908cb652f08356be9ea1e23a11ffd9e35a2a332a5c0e3440b55"
+    },
+    {
+      "bytes": 131914388,
+      "name": "objects-0050.tar.zst",
+      "sha256": "df090a025dcadb4bae8ff17922d5bedd735f566af4937276f5bf16e413ffda85"
+    },
+    {
+      "bytes": 131777052,
+      "name": "objects-0051.tar.zst",
+      "sha256": "7b7b1110d1c7dc1bad85d08eab59f80d2a226a9b51a5faa1a79e24f4418f4f66"
+    },
+    {
+      "bytes": 131096276,
+      "name": "objects-0052.tar.zst",
+      "sha256": "4672884a10cebf6b23bbf87f9f19fdfc6a432bbed3e1eac219d9cd233e450f49"
+    },
+    {
+      "bytes": 131866210,
+      "name": "objects-0053.tar.zst",
+      "sha256": "54c0535767f1f1c2bed67fb78c2e8c126ddb09b61cab3f2978300f60007fa6fc"
+    },
+    {
+      "bytes": 131851749,
+      "name": "objects-0054.tar.zst",
+      "sha256": "de09d0c4e0e4ada4eb64354d55e7c14e641db3c71f05a5e192a8bdd5a134fde8"
+    },
+    {
+      "bytes": 131684276,
+      "name": "objects-0055.tar.zst",
+      "sha256": "2b9d80c05dbacc0a3a11a3a95658027eef2c1dfaa54fda4863723fbef5e0f722"
+    },
+    {
+      "bytes": 131803299,
+      "name": "objects-0056.tar.zst",
+      "sha256": "d2dfe89bbae9da77093ec00b4c3333e019b9a3d5c2b09469c2dd52f959289818"
+    },
+    {
+      "bytes": 132074437,
+      "name": "objects-0057.tar.zst",
+      "sha256": "a037f2d2fc490144c73c29ce775a457c504bfc3524016edf13db27fe3410be51"
+    },
+    {
+      "bytes": 131750642,
+      "name": "objects-0058.tar.zst",
+      "sha256": "56ed2bf196aeba5647bbc3c4dc1f77ce033fc3cf08d4a5f6f2a98d085fe542b7"
+    },
+    {
+      "bytes": 131646832,
+      "name": "objects-0059.tar.zst",
+      "sha256": "4a4e436894d0d330e491948e02358c8f92e7b7c668ec187c2d365f18e1a46e94"
+    },
+    {
+      "bytes": 131810661,
+      "name": "objects-0060.tar.zst",
+      "sha256": "3e4ac28e902549da30493dac41d8a509f847caf805cd0acd430d4afe8beaa795"
+    },
+    {
+      "bytes": 131755189,
+      "name": "objects-0061.tar.zst",
+      "sha256": "3e6dad2385546df61ae9415c1f980f6e5b1c221e4af68f5d231d95fd1767aa4b"
+    },
+    {
+      "bytes": 131916436,
+      "name": "objects-0062.tar.zst",
+      "sha256": "de9650f3c9e0dc2715e8e5b3f616057c19a7db725b08996a43201acb9e61a51c"
+    },
+    {
+      "bytes": 132152004,
+      "name": "objects-0063.tar.zst",
+      "sha256": "098f99d44d193202d1b375b44ecbf1995cd4223fd8b5df08c34bbd1f7a4f7829"
+    },
+    {
+      "bytes": 130564240,
+      "name": "objects-0064.tar.zst",
+      "sha256": "86002d046de9c51004946c6d69f0636c3bf4ca2087dae282fe5d1704c1ca003b"
+    },
+    {
+      "bytes": 131896269,
+      "name": "objects-0065.tar.zst",
+      "sha256": "16eb6fdc15ce41e55e9b9ed7db87f676c4440586c1d508e2ecc144c3e940e415"
+    },
+    {
+      "bytes": 132065234,
+      "name": "objects-0066.tar.zst",
+      "sha256": "f2319baba0f36ee99183d07aa48895f3736bebf53fd1f0544424c3672a9d0cc3"
+    },
+    {
+      "bytes": 131801805,
+      "name": "objects-0067.tar.zst",
+      "sha256": "2d35e4c3159ec063421d12c83d3f572502dcabe1e8dd07cb2d8574ca9f595c86"
+    },
+    {
+      "bytes": 126706878,
+      "name": "objects-0068.tar.zst",
+      "sha256": "cb0801948c2fcd67f4093c9f4f5ad82e12fee231bbc0dff7dcbadfdc3997042c"
+    }
+  ],
+  "capture": "One consistent read per file during this window; SQLite online backups. Files created later are covered by later snapshots.",
+  "changed_paths": 138857,
+  "classes": {
+    "control-marker": 98,
+    "database": 32,
+    "diagnostic-source": 488,
+    "evidence": 212,
+    "license": 493,
+    "measurements": 4533496,
+    "sensor-or-evidence": 19266,
+    "service-journal": 1,
+    "simulation-label": 61413,
+    "team-source": 44838
+  },
+  "deployment_trees": [
+    "dwell-21SZAP4P",
+    "exam-2026-validation",
+    "finger-exit-CXCpXfEd",
+    "holdout-qiqVVY8p",
+    "latency-g7xzu7oS",
+    "mac-local-evidence",
+    "onboard-flat-label-f",
+    "onboard-flat-replay-1506",
+    "onboard-frozen-b",
+    "onboard-frozen-backdoor-p",
+    "onboard-frozen-c",
+    "onboard-frozen-common-u",
+    "onboard-frozen-common-v",
+    "onboard-frozen-d",
+    "onboard-frozen-door-guide-r",
+    "onboard-frozen-door-head-inspect-bf",
+    "onboard-frozen-door-head-triangle-bg",
+    "onboard-frozen-door-m-guide",
+    "onboard-frozen-door-m-original",
+    "onboard-frozen-door-rate-bc",
+    "onboard-frozen-door-retention-ar",
+    "onboard-frozen-door-swept-turn-bk",
+    "onboard-frozen-door-triangle-depth-bi",
+    "onboard-frozen-door-triangle-hold-bh",
+    "onboard-frozen-door-withdraw-edge-bj",
+    "onboard-frozen-doorflat-r",
+    "onboard-frozen-e",
+    "onboard-frozen-extraction-be",
+    "onboard-frozen-f-narrow",
+    "onboard-frozen-f-wide",
+    "onboard-frozen-flat-g",
+    "onboard-frozen-grip-loss-bf",
+    "onboard-frozen-h",
+    "onboard-frozen-hatch-m",
+    "onboard-frozen-hatch-original-ak",
+    "onboard-frozen-hatch-pinch-ai",
+    "onboard-frozen-hatch-q",
+    "onboard-frozen-hatch-side-t",
+    "onboard-frozen-hatch-withdraw-aj",
+    "onboard-frozen-j",
+    "onboard-frozen-l-clear",
+    "onboard-frozen-lower-ar",
+    "onboard-frozen-metric-k",
+    "onboard-frozen-n-pace",
+    "onboard-frozen-no-rails-av",
+    "onboard-frozen-pillar-center-stance-bn",
+    "onboard-frozen-rack-servo-ah",
+    "onboard-frozen-rack-trim-bb",
+    "onboard-frozen-source-footing-an",
+    "onboard-frozen-source-w",
+    "onboard-frozen-stock-armrate-bs",
+    "onboard-frozen-stock-armreset-gb",
+    "onboard-frozen-stock-armreset2-gc",
+    "onboard-frozen-stock-armreset3-gd",
+    "onboard-frozen-stock-arrive-ew",
+    "onboard-frozen-stock-arrive2-ex",
+    "onboard-frozen-stock-boundinsert-eu",
+    "onboard-frozen-stock-bpillar-aq",
+    "onboard-frozen-stock-bpillar-aq2",
+    "onboard-frozen-stock-bundle-fs",
+    "onboard-frozen-stock-bundle2-ft",
+    "onboard-frozen-stock-calmcarry-ea",
+    "onboard-frozen-stock-calmcarry-eb",
+    "onboard-frozen-stock-calmwalk-dr",
+    "onboard-frozen-stock-carryon-dq",
+    "onboard-frozen-stock-carryon2-ds",
+    "onboard-frozen-stock-carryon3-dx",
+    "onboard-frozen-stock-centred-fu",
+    "onboard-frozen-stock-clearview-cf",
+    "onboard-frozen-stock-closecheck-cg",
+    "onboard-frozen-stock-combined-cp",
+    "onboard-frozen-stock-combined2-cq",
+    "onboard-frozen-stock-continue-cr",
+    "onboard-frozen-stock-cxmidrack-di",
+    "onboard-frozen-stock-depthsurvey-cn",
+    "onboard-frozen-stock-docklook-fb",
+    "onboard-frozen-stock-dockmixed-fc",
+    "onboard-frozen-stock-dockreq-fg",
+    "onboard-frozen-stock-dockreqmix-fh",
+    "onboard-frozen-stock-doorgrip-ca",
+    "onboard-frozen-stock-doorpinch-cv",
+    "onboard-frozen-stock-entry-progress-bk",
+    "onboard-frozen-stock-envelope-ek",
+    "onboard-frozen-stock-envelope2-el",
+    "onboard-frozen-stock-evenrack-dc",
+    "onboard-frozen-stock-face-eight-bp",
+    "onboard-frozen-stock-face-nine-br",
+    "onboard-frozen-stock-face-swap-bq",
+    "onboard-frozen-stock-fitorders-ey",
+    "onboard-frozen-stock-flarev-gn",
+    "onboard-frozen-stock-framefix-dy",
+    "onboard-frozen-stock-framereset-gp",
+    "onboard-frozen-stock-freshfix-gi",
+    "onboard-frozen-stock-fullinserts-bw",
+    "onboard-frozen-stock-governor-du",
+    "onboard-frozen-stock-guarded-fl",
+    "onboard-frozen-stock-handtrim-cb",
+    "onboard-frozen-stock-hatch-approach-bh",
+    "onboard-frozen-stock-hatch-floor-ref-br",
+    "onboard-frozen-stock-hatch-floor10-br",
+    "onboard-frozen-stock-hatch-level-bj",
+    "onboard-frozen-stock-hatch-level-bk",
+    "onboard-frozen-stock-hatch-pinch-bl",
+    "onboard-frozen-stock-hatch-pinch-bm",
+    "onboard-frozen-stock-hatch-preload-bq",
+    "onboard-frozen-stock-hatch-seat-bo",
+    "onboard-frozen-stock-hatch-thumb-bn",
+    "onboard-frozen-stock-hatchbias-da",
+    "onboard-frozen-stock-hatchclose-cz",
+    "onboard-frozen-stock-hatchentry-cc",
+    "onboard-frozen-stock-hatchhandoff-bd",
+    "onboard-frozen-stock-hatchrecess-ce",
+    "onboard-frozen-stock-hatchseat-cd",
+    "onboard-frozen-stock-hatchview-dg",
+    "onboard-frozen-stock-hatchwrist-bc",
+    "onboard-frozen-stock-hatchwrist-dh",
+    "onboard-frozen-stock-head-tilt-ax",
+    "onboard-frozen-stock-levelout-df",
+    "onboard-frozen-stock-lineup-fx",
+    "onboard-frozen-stock-lookwait-fq",
+    "onboard-frozen-stock-lowentry-dm",
+    "onboard-frozen-stock-midrack-dd",
+    "onboard-frozen-stock-nodrop-fp",
+    "onboard-frozen-stock-nofloor45-bj",
+    "onboard-frozen-stock-noparttag-bb",
+    "onboard-frozen-stock-nowindup-fr",
+    "onboard-frozen-stock-opentop-fi",
+    "onboard-frozen-stock-opentopmix-fj",
+    "onboard-frozen-stock-pillargrip-ck",
+    "onboard-frozen-stock-pilot-am",
+    "onboard-frozen-stock-placeanyway-fo",
+    "onboard-frozen-stock-placegaze-bz",
+    "onboard-frozen-stock-posture-gf",
+    "onboard-frozen-stock-posture2-gg",
+    "onboard-frozen-stock-posture3-gh",
+    "onboard-frozen-stock-rackcam-cy",
+    "onboard-frozen-stock-rackcam2-dk",
+    "onboard-frozen-stock-rackcam3-dl",
+    "onboard-frozen-stock-rackfit-dj",
+    "onboard-frozen-stock-rackguide-dn",
+    "onboard-frozen-stock-rackguide2-do",
+    "onboard-frozen-stock-rackorders-ev",
+    "onboard-frozen-stock-rackrelative-cm",
+    "onboard-frozen-stock-rackwide13-br",
+    "onboard-frozen-stock-release-ao",
+    "onboard-frozen-stock-represent-cs",
+    "onboard-frozen-stock-return-gl",
+    "onboard-frozen-stock-return2-gm",
+    "onboard-frozen-stock-route-single-bn",
+    "onboard-frozen-stock-route-sparse-bk",
+    "onboard-frozen-stock-route-zero-bn",
+    "onboard-frozen-stock-rowfam-ez",
+    "onboard-frozen-stock-saddleramp-db",
+    "onboard-frozen-stock-settle-fk",
+    "onboard-frozen-stock-shelfsigns-gj",
+    "onboard-frozen-stock-shelfsigns2-gk",
+    "onboard-frozen-stock-sidestep-fy",
+    "onboard-frozen-stock-sidestep2-fz",
+    "onboard-frozen-stock-srcexit-go",
+    "onboard-frozen-stock-srclook-fa",
+    "onboard-frozen-stock-stallguard-fm",
+    "onboard-frozen-stock-stance-fv",
+    "onboard-frozen-stock-stance2-fw",
+    "onboard-frozen-stock-stand-ch",
+    "onboard-frozen-stock-standblock-ci",
+    "onboard-frozen-stock-standsource-cj",
+    "onboard-frozen-stock-stillarm-ee",
+    "onboard-frozen-stock-stillarm-ef",
+    "onboard-frozen-stock-stillopen-de",
+    "onboard-frozen-stock-supports-aw",
+    "onboard-frozen-stock-surface-cues-bn",
+    "onboard-frozen-stock-swaylead-dp",
+    "onboard-frozen-stock-tags94-ba",
+    "onboard-frozen-stock-tightdock-fn",
+    "onboard-frozen-stock-topdoor-fd",
+    "onboard-frozen-stock-topdoormix-fe",
+    "onboard-frozen-stock-toprow-bx",
+    "onboard-frozen-stock-toprow2-by",
+    "onboard-frozen-stock-torso-en",
+    "onboard-frozen-stock-trimdock-ge",
+    "onboard-frozen-stock-turnfirst-ec",
+    "onboard-frozen-stock-turnfirst-ed",
+    "onboard-frozen-stock-uniformleg-gq",
+    "onboard-frozen-stock-unitreegait-ct",
+    "onboard-frozen-stock-upright-eo",
+    "onboard-frozen-stock-upright2-ep",
+    "onboard-frozen-stock-upright3-er",
+    "onboard-frozen-stock-upright4-es",
+    "onboard-frozen-stock-upright5-et",
+    "onboard-frozen-stock-uprightwalk-dw",
+    "onboard-frozen-stock-walkid-eg",
+    "onboard-frozen-stock-walkid-eh",
+    "onboard-frozen-stock-walkid-ei",
+    "onboard-frozen-stock-walkid-ej",
+    "onboard-frozen-stock-walkid-em",
+    "onboard-frozen-stock-walkid-eq",
+    "onboard-frozen-stock-walklab-dt",
+    "onboard-frozen-stock-watchdog-dv",
+    "onboard-frozen-stock-wbgaze-bv",
+    "onboard-frozen-stock-wbreach-bt",
+    "onboard-frozen-stock-wbreach2-bu",
+    "onboard-frozen-stock-widev-ga",
+    "onboard-frozen-stock-wristchain-cx",
+    "onboard-frozen-stock-wristcheck-cw",
+    "onboard-frozen-stock-wristdark94-bb",
+    "onboard-frozen-top-combined-ag",
+    "onboard-frozen-top-look-aa",
+    "onboard-frozen-top-look-aa-r1",
+    "onboard-frozen-top-look-ac",
+    "onboard-frozen-top-look-hatch-ae",
+    "onboard-frozen-top-look-hatch-af",
+    "onboard-frozen-top-look-z",
+    "onboard-frozen-top-receiver-ad",
+    "onboard-frozen-top-y",
+    "onboard-frozen-v1",
+    "onboard-frozen-wrist-paired-ab",
+    "onboard-hatch-check-l",
+    "onboard-hatch-check-u",
+    "onboard-hatch-check-v",
+    "onboard-integration-20261128-1455",
+    "onboard-lab-v1",
+    "onboard-metric-replay-1500",
+    "onboard-metric-verify-1500",
+    "onboard-replay-d",
+    "onboard-replay-l-1502",
+    "onboard-station-combined2-cq",
+    "onboard-station-common-u",
+    "onboard-station-d",
+    "onboard-station-d-observer",
+    "onboard-station-door-m",
+    "onboard-station-flat-g",
+    "onboard-station-hatch-aj",
+    "onboard-station-opentop-fi",
+    "onboard-station-placegaze-bz",
+    "onboard-station-posture3-gh",
+    "onboard-station-receiver-l",
+    "onboard-station-wristchain-cx",
+    "onboard-timing-d",
+    "original-rack-studies",
+    "pixel-audit-8kOzlgUf",
+    "shelf-QqAnjN4N",
+    "station-history-original-20261128",
+    "whole-body-IzIePlBJ"
+  ],
+  "exclusions_count": 82,
+  "finished_utc": "2026-12-04T04:08:13.850978+00:00",
+  "logical_bytes_by_class": {
+    "control-marker": 66,
+    "database": 1363968,
+    "diagnostic-source": 1711996,
+    "evidence": 20312397,
+    "license": 3052041,
+    "measurements": 323912474954,
+    "sensor-or-evidence": 697106624,
+    "service-journal": 3,
+    "simulation-label": 206657447,
+    "team-source": 354191244
+  },
+  "manifest_sha256": "41c3b40f18fc7f9b507365a84349c94730f662fce4964d27e781c6e3c98a1554",
+  "parent": "station-5090-20261204t031002z",
+  "paths": 4660337,
+  "policy": {
+    "filter": "team validation source paths and supported data formats only",
+    "sensor_images": "single stills only",
+    "signals": "numeric NPY arrays and screened fixed-width text labels; no pickled or object arrays",
+    "time_basis": "UTC"
+  },
+  "removed_paths": 0,
+  "repository": "R2R-CMU/Nissan_Unitree_Rack_Transfer_Simulation_Validation",
+  "run_prefixes": 3071,
+  "snapshot": "station-5090-20261204t035943z",
+  "source": "R2R-5090",
+  "started_utc": "2026-12-04T03:59:43.884273+00:00",
+  "unchanged": false,
+  "unique_objects": 6611991
+}
