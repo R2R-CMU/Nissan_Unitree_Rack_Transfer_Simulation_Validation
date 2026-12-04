@@ -164,7 +164,37 @@ for those pairs the test bed did not reproduce the failure; time in the order, r
     hand: orders seated +1.7 mm deeper and +3.1 mm up, lost +6.7 and +11.7; lanes seated +2.0 and +5.6, lost +3.0 and
     +7.5 (6 lost lanes, s10-301 dropped). At the start of insertion and of lowering the grip is the same in all groups (within 3 mm). Together with
     item 22 (lost doors resting on one V plate before hand-open), the sequence these data suggest is: the door
-    arrives off-centre, lands on one plate, the hand keeps descending, the door rides up and back in the fingers, and
-    it is let go high (and, in orders, deep). The levers are where the door arrives laterally (localization; fixes at
-    D1/D3 are lost to covering, item 21) and how much off-centre the receiver captures. (The `hand_minus_goal` field
-    in the output mixes frames, since the logged goal is in the robot's map frame; it is not used.)
+    lands on one plate early in lowering (the hand is already a median 11 mm off laterally when lowering starts and moves a
+    further 10-15 mm during lowering, items 24-25), the hand keeps descending, the door rides up and back in the fingers, and
+    it is let go high (and, in orders, deep). Seated doors touch a plate early too (item 24), so contact alone does not
+    decide the outcome. Open: what moves the hand sideways once the door is on a plate, and how far off-centre the
+    receiver captures; localization (fixes lost to covering at D1/D3, item 21) contributes but is not the main term. (The `hand_minus_goal` field
+    in grip2.py's output is wrong: the logged goal is already rack-local and grip2.py converted it again; not used.)
+24. **The hand moves sideways during lowering, seated and lost alike; continued walking does not explain it**
+    (`mechanism/truelat.py`, `baselat2.py`, `perplace.py`, `lowcmd/`; reviewed, `mechanism/review2/findings.txt`).
+    Per placement, the true grasp point's lateral change from lowering start to hand-open is about the same for
+    seated and lost doors at D1 in orders (median +14.2 mm, n=3, v +14.6, n=13; `baselat.txt`), so the drift does
+    not by itself separate outcomes. (Column medians in `truelat.txt`, e.g. seated D1 +0.5 -> +2.2, hide this.) The
+    commanded hand target does not move. The legs keep station-keeping through lowering and hand-open (a nonzero
+    walking command at every tick), but among placements that reached hand-open the sideways command barely differs
+    (orders D1/D3 lost 0.119 v seated 0.112 m/s, n=10/4; lanes 0.067 v 0.051, n=2/11; an earlier version quoted
+    larger gaps that came from placements whose hand never opened). The pelvis's lateral change averaged over a
+    full 0.8 s gait cycle does not predict the hand's (correlation 0.05, n=85). The door touches a V plate early in
+    lowering in every group (lost orders a median 0.2 s after lowering starts; 3 of 6 seated orders were already
+    touching when lowering began). Holding the base still while lowering is not supported by these data.
+25. **What moves the hand during lowering: partly the arm, partly changes in the position estimate; inconclusive**
+    (`mechanism/esterr.py`, `jumps.py`, `jumps2.py`, `plateforce.py`; reviewed). The robot's sensed hand itself moves
+    in its map during lowering (about half of the drift), and the rest follows changes in the estimate's error:
+    per placement, true hand lateral change against estimate-error change, correlation -0.55 (slope -0.81, n=85;
+    about 30% of the variance). In the eight control orders the estimate change in that window splits into
+    corrections at camera fixes (sd 11.9 mm, about 7 fixes) and foot-odometry error (sd 7.8 mm), which partly cancel.
+    Offline, dropping the fix corrections during lowering (assuming the hand follows them with a coupling k) changes
+    the lateral miss at hand-open (median/90th percentile, mm) from 10.3/23.5 to 11.7-12.0/24.8-25.2 over all 33
+    placements, from 16.3/24.9 to 12.7-13.1/25.4-27.9 at D1/D3, and from 16.7/26.4 to 13.8-16.1/21.2-22.1 for lost
+    D1/D3 doors (k 0.7-1.0); on these 33 placements the measured coupling is weaker (slope -0.18 to -0.56), so the
+    effect is small and uncertain. Recomputed plate contact forces did not explain the drift, but a CPU recomputation
+    does not reproduce the recorded door dynamics, so that is a weak check. The true hand is already a median 11 mm
+    off laterally when lowering starts. Summary: the lateral miss comes from about 10 mm of localization and arm
+    tracking error before and during lowering; no single controller change is clearly indicated. Remaining levers:
+    localization accuracy at the rack (items 15, 20, 21; front signs are not buildable) or a receiver that captures
+    doors 10-20 mm off-centre (the earlier flared-V pilot showed no benefit).

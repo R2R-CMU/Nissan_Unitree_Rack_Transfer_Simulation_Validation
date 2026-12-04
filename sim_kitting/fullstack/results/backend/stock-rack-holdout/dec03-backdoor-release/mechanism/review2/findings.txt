@@ -1,0 +1,7 @@
+Review of items 23-25 scripts (draft notes). Key:
+1 lowcmd2 lost groups include placements that never reached hand-open (order 2499749267#14; lanes s1-302, s1-308 release_position_not_reached). Restricted to placements with hand-open: orders D1/3 lost n=10 side 0.119 v seated 0.112 (path 227 v 171); lanes n=2 0.067 v 0.051 (path 195 v 160). Window is lower+open (~2.0-2.6 s), not "that second".
+2 jumps2 predicted == now + jump exactly (slope -1). On its 33 placements dh vs fixq tot corr -0.13 slope -0.18; vs stall-tick esterr change corr -0.40 slope -0.56. D1/3 lost median improves 16.7->13.8 (k=1), 14.9 (k=.81), 16.1 (k=.7).
+3 esterr position-only; hand-level incl yaw: corr -0.59 slope -0.70 (D1/3 -0.62/-0.71, D5 -0.82/-0.90).
+4 perplace contact left-censored: orders seated 3/6 already touching at lowering start.
+5 signed.py rest==0 identically; docstring wrong; no output saved; item 24 numbers from truelat.
+OK: frames (hand == FK(est base) exactly), tick alignment, baselat2 columns, plateforce sign (rest sum 0.97 N = m g), jumps decomposition, lat rotation.
