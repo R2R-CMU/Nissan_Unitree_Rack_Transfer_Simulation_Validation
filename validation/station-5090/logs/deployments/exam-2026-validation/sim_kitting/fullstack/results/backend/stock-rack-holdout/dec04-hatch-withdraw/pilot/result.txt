@@ -1,0 +1,7 @@
+arm n placed reached-open median-part-depth-change(mm) outward>20 hand-depth-change rack-touch
+control stock-posture3-gh: 36 28 35 +0.8 12 -5.0 12%
+candidate stock-openfollow-gs: 36 24 33 +4.4 1 +17.3 31%
+primary (candidate median >= control + 5 mm): FAIL
+outward>20 not higher: PASS
+placed >= control-2: FAIL
+OVERALL: NOT PASSED
