@@ -1,0 +1,78 @@
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py sim_kitting/fullstack/onboard_control.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ sim_kitting/fullstack/onboard_control.py	2026-12-03 21:47:13.721144741 -0500
+@@ -191,6 +191,21 @@
+     def _read_navigation_pose(self):
+         self.pose_estimate = local(self.nav.active_station, self.odometry.pos)
+         self.map_yaw = -self.nav.control_yaw_world
++        if getattr(self,'frame_change_reset',False):
++            # (stock-framereset-gp) The pose estimate is expressed in the frame of the rack being worked. When that
++            # frame changes (leaving the supply rack with a part, or leaving the destination empty-handed) the
++            # estimate jumps by about 2 m in one tick, and the walker's measured velocity (physics.py, filtered_v from
++            # pose_estimate - previous_xy) saw a spike of up to several m/s; the 0.77 x velocity damping then held
++            # the leg command on its limits for about 1.5 s at every carry start, pushing toward the supply rack from
++            # its end pockets (dec03-s11-pillar-drag). RackJob._read_navigation_pose already resets the velocity filter on a
++            # frame change; the onboard override did not. A change of frame is not a physical velocity. The body-frame
++            # load trim (velocity_integral) is left alone: it is integrated from the command, not from this estimate.
++            frame = self.nav.active_station
++            if getattr(self, 'control_frame_key', None) is not None and frame != self.control_frame_key:
++                self.previous_xy = self.pose_estimate[:2].copy()
++                self.filtered_v[:] = 0
++                self.events.append(dict(t=round(self.clock,3), event='frame_change_reset', frame=frame))
++            self.control_frame_key = frame
+ 
+     def _in_native(self,point):
+         return world(self.nav.active_station,point)
+@@ -556,7 +571,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,frame_change_reset=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -592,6 +607,7 @@
+         self.policy.clear_view_withdrawal=bool(clear_view_withdrawal)
+         self.policy.continue_after_failure=bool(continue_after_failure)
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
++        self.policy.frame_change_reset=bool(frame_change_reset)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
+         self.policy.reset_empty_arm=bool(reset_empty_arm)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py sim_kitting/fullstack/onboard_replay.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ sim_kitting/fullstack/onboard_replay.py	2026-12-03 21:43:37.611414067 -0500
+@@ -72,6 +72,7 @@
+     policy.clear_view_withdrawal=bool(recipe['options'].get('clear_view_withdrawal'))
+     policy.continue_after_failure=bool(recipe['options'].get('continue_after_failure'))
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
++    policy.frame_change_reset=bool(recipe['options'].get('frame_change_reset'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
+     policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json sim_kitting/fullstack/onboard-settings.json
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ sim_kitting/fullstack/onboard-settings.json	2026-12-03 21:43:37.611478178 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
+-}
+\ No newline at end of file
++  "release_arrival_check": true,
++  "frame_change_reset": true
++}
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py sim_kitting/fullstack/onboard_trials.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ sim_kitting/fullstack/onboard_trials.py	2026-12-03 21:43:37.611351476 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'frame_change_reset':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}

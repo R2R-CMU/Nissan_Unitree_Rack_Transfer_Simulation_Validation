@@ -1,0 +1,25 @@
+diff -ru '--exclude=results' '--exclude=__pycache__' /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/nissan_parts.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-payload2kg-pm/sim_kitting/fullstack/nissan_parts.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/nissan_parts.py	2026-11-28 01:21:53.000000000 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-payload2kg-pm/sim_kitting/fullstack/nissan_parts.py	2026-12-04 00:23:21.682314213 -0500
+@@ -1,4 +1,6 @@
+ """Three shipping-list part families, modeled as compact rigid test articles.
++# (stock-payload2kg-pm) MEASUREMENT TREE, not a controller candidate: every proxy part is set to 2.0 kg (project
++# material mentions a 2 kg payload requirement) with the adopted controller unchanged.
+ 
+ The photograph identifies a light ribbed pillar panel, a long bowed dark strip,
+ and an open curved back-door moulding. No scanned geometry or mass is supplied.
+@@ -8,11 +10,11 @@
+ 
+ NISSAN_PARTS={
+     'lh_upper_b_pillar':dict(label='Left upper B-pillar trim',profile='a_pillar_trim',
+-        half=(.017,.06,.046),mass=.094,color=(.84,.39,.12,1),shell=(.79,.78,.72,1)),
++        half=(.017,.06,.046),mass=2.0,color=(.84,.39,.12,1),shell=(.79,.78,.72,1)),
+     'upper_hatch_finisher':dict(label='Upper hatch finisher',profile='air_duct',
+-        half=(.019,.054,.047),mass=.085,color=(.04,.57,.60,1),shell=(.18,.19,.195,1)),
++        half=(.019,.054,.047),mass=2.0,color=(.04,.57,.60,1),shell=(.18,.19,.195,1)),
+     'back_door_finisher':dict(label='Back-door finisher assembly',profile='air_duct',
+-        half=(.019,.054,.047),mass=.099,color=(.30,.43,.82,1),shell=(.145,.15,.16,1))
++        half=(.019,.054,.047),mass=2.0,color=(.30,.43,.82,1),shell=(.145,.15,.16,1))
+ }
+ def register_nissan_parts():
+     for key,spec in NISSAN_PARTS.items():

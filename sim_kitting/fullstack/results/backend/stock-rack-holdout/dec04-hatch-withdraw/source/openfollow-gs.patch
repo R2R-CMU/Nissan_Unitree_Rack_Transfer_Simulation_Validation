@@ -1,0 +1,94 @@
+diff -ru -x __pycache__ -x results ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py sim_kitting/fullstack/onboard_control.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ sim_kitting/fullstack/onboard_control.py	2026-12-04 01:43:44.408217238 -0500
+@@ -556,7 +556,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,open_follow=False,rack_relative_release=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -597,6 +597,7 @@
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+         self.policy.hatch_side_aim=bool(hatch_side_aim)
+         self.policy.still_flange_release=bool(still_flange_release)
++        self.policy.open_follow=bool(open_follow)
+         self.policy.bounded_insert=bool(bounded_insert)
+         self.policy.release_arrival_check=bool(release_arrival_check)
+         self.policy.rack_relative_release=bool(rack_relative_release)
+diff -ru -x __pycache__ -x results ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py sim_kitting/fullstack/onboard_replay.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ sim_kitting/fullstack/onboard_replay.py	2026-12-04 01:43:44.408369180 -0500
+@@ -77,6 +77,7 @@
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+     policy.hatch_side_aim=bool(recipe['options'].get('hatch_side_aim'))
+     policy.still_flange_release=bool(recipe['options'].get('still_flange_release'))
++    policy.open_follow=bool(recipe['options'].get('open_follow'))
+     policy.bounded_insert=bool(recipe['options'].get('bounded_insert'))
+     policy.release_arrival_check=bool(recipe['options'].get('release_arrival_check'))
+     policy.rack_relative_release=bool(recipe['options'].get('rack_relative_release'))
+diff -ru -x __pycache__ -x results ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json sim_kitting/fullstack/onboard-settings.json
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ sim_kitting/fullstack/onboard-settings.json	2026-12-04 01:43:44.408924187 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
++  "release_arrival_check": true,
++  "open_follow": true
+ }
+\ No newline at end of file
+diff -ru -x __pycache__ -x results ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py sim_kitting/fullstack/onboard_trials.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ sim_kitting/fullstack/onboard_trials.py	2026-12-04 01:43:44.408720701 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'open_follow':False,'rack_relative_release':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+diff -ru -x __pycache__ -x results ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py sim_kitting/fullstack/physics.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py	2026-12-03 08:04:40.989838752 -0500
++++ sim_kitting/fullstack/physics.py	2026-12-04 01:45:39.319685549 -0500
+@@ -88,6 +88,9 @@
+     return ET.tostring(root,encoding='unicode')
+ 
+ 
++# (stock-openfollow-gs) hand travel into the pocket while the flange-grasp fingers open (m)
++OPEN_FOLLOW=.025
++
+ class RackJob:
+     """Executable joint-level policy; one shared physics state throughout the order."""
+     def __init__(self, part_type='air_duct', source_slot=1, target_slot=1, seed=0,
+@@ -599,7 +602,13 @@
+             # With the flange grasp the middle finger is still on the hatch while the fingers open; a hand that
+             # retreats 25 mm during that time drags the part 40-55 mm toward the pocket mouth (scorer-side traces).
+             still=getattr(self,'still_flange_release',False) and not getattr(self,'block_pinch',True)
+-            hand=self._move_hand(self.place+[0. if still else -.025,0,.003],.7)
++            # (stock-openfollow-gs) With the flange grasp held still, the opening middle and index fingertips sweep about
++            # 35 mm toward the pocket mouth and 40 mm up (scorer-side, 66 order placements); in lost hatches the part
++            # moved outward 20-41 mm exactly while the middle finger opened (dec04-hatch-withdraw). Move the hand into
++            # the pocket by OPEN_FOLLOW in step with the opening so the fingertips' depth changes less.
++            follow=OPEN_FOLLOW*smooth(min(1,self.stage_age/.65)) if still and getattr(self,'open_follow',False) else 0.
++            # (after review) add the follow outside _move_hand's own blend so it tracks the finger opening.
++            hand=self._move_hand(self.place+[0. if still else -.025,0,.003],.7)+np.array([follow,0.,0.])
+             self.closure=1-smooth(min(1,self.stage_age/.65))
+             if self.stage_age>.95: self._goto('withdraw')
+         elif phase=='withdraw':
+@@ -613,7 +622,9 @@
+                 # for 120 mm first, then rise.
+                 level=self.place+np.array([-.12,0.,.003])
+                 if self.stage_age<.7:
+-                    hand=self.place+np.array([0.,0.,.003])+smooth(self.stage_age/.7)*np.array([-.12,0.,0.])
++                    # (stock-openfollow-gs) start where 'open' left the hand (OPEN_FOLLOW deeper), end at the same level point.
++                    start=OPEN_FOLLOW if getattr(self,'open_follow',False) else 0.
++                    hand=self.place+np.array([start,0.,.003])+smooth(self.stage_age/.7)*np.array([-.12-start,0.,0.])
+                 else:
+                     hand=level+smooth((self.stage_age-.7)/.9)*(clear-level)
+             elif not getattr(self,'clear_view_withdrawal',False):

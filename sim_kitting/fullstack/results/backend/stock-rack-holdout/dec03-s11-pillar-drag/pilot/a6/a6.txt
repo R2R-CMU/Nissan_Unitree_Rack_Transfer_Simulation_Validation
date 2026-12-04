@@ -1,0 +1,9 @@
+S11 (24): placed gh 17 gr 19 | rotation>45 gh 8 gr 0 | departure stop/fall gh 0 gr 0 | carry median gh 15.6 gr 16.7
+Guard (60): placed gh 42 gr 38 | departure stop/fall gh 0 gr 0 | carry median gh 10.1 gr 10.9
+  S01 placed gh 7 gr 7 of 12 | rotation>45 gh 1 gr 0 | gr stops: {'release_position_not_reached': 2, 'placement_unverified_by_camera': 2, 'released_part_seen_in_requested_pocket': 1}
+  S12 placed gh 7 gr 5 of 12 | rotation>45 gh 4 gr 1 | gr stops: {'placement_unverified_by_camera': 2, 'orientation_not_reached': 4, 'camera_timeout_load_observation_missing': 1}
+  S08 placed gh 11 gr 9 of 12 | rotation>45 gh 0 gr 0 | gr stops: {'placement_unverified_by_camera': 2, 'camera_timeout_load_observation_missing': 1}
+  S04 placed gh 11 gr 10 of 12 | rotation>45 gh 0 gr 0 | gr stops: {'release_position_not_reached': 1, 'placement_unverified_by_camera': 1}
+  S15 placed gh 6 gr 7 of 12 | rotation>45 gh 0 gr 0 | gr stops: {'orientation_not_reached': 4, 'release_position_not_reached': 1}
+CRITERIA: S11 rotation True | S11 placed False | guard pooled True | guard per-source True | departure True | carry True
+NOT PASSED

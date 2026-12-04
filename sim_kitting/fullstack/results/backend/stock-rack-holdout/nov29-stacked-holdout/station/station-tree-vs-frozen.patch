@@ -1,0 +1,68 @@
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-placegaze-bz/sim_kitting/fullstack/onboard_observer_writer.py onboard-station-placegaze-bz/sim_kitting/fullstack/onboard_observer_writer.py
+--- onboard-frozen-stock-placegaze-bz/sim_kitting/fullstack/onboard_observer_writer.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-station-placegaze-bz/sim_kitting/fullstack/onboard_observer_writer.py	2026-11-29 23:44:32.116628508 -0500
+@@ -0,0 +1,32 @@
++"""One-way, latest-state output for an external spectator renderer."""
++import json
++import os
++from pathlib import Path
++import time
++
++
++class ObserverPose:
++    def __init__(self, run):
++        self.folder = Path(run) / "observer"
++        self.folder.mkdir(exist_ok=True)
++        self.path = self.folder / "pose.json"
++        self.pending = self.folder / ".pose.tmp"
++        self.next_wall = 0.0
++        self.last_phase = None
++        self.sequence = 0
++
++    def publish(self, sim_time, recorded_qpos, phase, unit, terminal=False):
++        now = time.monotonic()
++        if now < self.next_wall and phase == self.last_phase and not terminal:
++            return
++        self.next_wall, self.last_phase = now + 1 / 25, phase
++        self.sequence += 1
++        packet = dict(sequence=self.sequence, sim_s=sim_time, wall_s=time.time(),
++                      phase=phase, unit=unit, qpos=recorded_qpos.tolist(), terminal=terminal)
++        # Only the renderer reads this channel. Slow viewers skip intermediate poses.
++        try:
++            self.pending.write_text(json.dumps(packet, separators=(",", ":")))
++            os.replace(self.pending, self.path)
++        except OSError:
++            # The scored physics run remains independent of spectator availability.
++            pass
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-placegaze-bz/sim_kitting/fullstack/onboard_trials.py onboard-station-placegaze-bz/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-placegaze-bz/sim_kitting/fullstack/onboard_trials.py	2026-11-29 22:10:21.567712777 -0500
++++ onboard-station-placegaze-bz/sim_kitting/fullstack/onboard_trials.py	2026-11-29 23:44:32.136748207 -0500
+@@ -43,6 +43,7 @@
+               '../locomotion/walk_weights.npz')
+     policy += ('wrist_mount.py','onboard_recovery.py','onboard_lower_shelf.py','onboard_labels.py','onboard-settings.json',
+                'factory_cycle.py','robot_self_contact.py','onboard_fixture.py')
++    policy += ("onboard_observer_writer.py",)
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+@@ -86,6 +87,11 @@
+                 raise ValueError('This run identifier already holds a different experiment.')
+             return existing
+         interactive=(out/'station-request.json').is_file()
++        import os
++        observer = None
++        if interactive and os.environ.get("R2R_ONBOARD_OBSERVER") == "1":
++            from .onboard_observer_writer import ObserverPose
++            observer = ObserverPose(out)
+         if interactive:
+             cleanup.callback(enter_live_order('onboard-'+out.name))
+         seq=list(zip(SEQUENCE,TARGETS))
+@@ -153,6 +159,8 @@
+                                ('ctrl',job.data.ctrl.copy()),('phase',job.phase),('order_index',job.order_index),
+                                ('active_part',order['unit']),('source_slot',order['source']),('target_slot',order['target'])):
+                     values[name].append(v)
++                if observer is not None:
++                    observer.publish(t, values["qpos"][-1], job.phase, order["unit"], job.final_evaluated)
+                 if job.phase!=prev_phase or len(values['time'])%50==1:
+                     dump(out/'progress.json',dict(phase=job.phase,sim_seconds=round(t,3),
+                                                   source=order['source']+1,destination=order['target']+1,status=job.status))

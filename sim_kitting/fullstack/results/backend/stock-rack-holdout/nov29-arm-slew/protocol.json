@@ -1,0 +1,203 @@
+{
+  "question": "Does bounding the right-arm joint command slew to 0.05 rad per 20 ms tick change drops, physically seated placements and unaided placements across all 15 cells?",
+  "registered": "2026-11-29T21:00-05:00, before any trial of either arm on these seeds",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-noparttag-bb",
+    "candidate": "stock-armrate-bs"
+  },
+  "single_factor": "onboard_control.py: ARM_SLEW_PER_TICK limiter in OnboardPolicy.update; every other file byte-identical to control",
+  "design_evidence": "Chosen from archived buses of 149 head-rgb runs (140 contain >0.35 rad single-tick arm command steps) and a CPU replay of stock-noparttag-bb-2081721030-head-rgb-s08. No physics trial of the candidate preceded registration.",
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "repeats": "two fresh seeds per source cell per arm; MuJoCo Warp is not bitwise repeatable (nov29-warp-repeatability), so same-seed pairs share initial conditions but are not deterministic pairs",
+  "primary_outcomes": [
+    "drops per attempted part",
+    "physically seated (scorer accepted)",
+    "unaided placements (accepted and no robot help request)"
+  ],
+  "analysis": "report all 30 cases per arm with per-cell rows; exact McNemar/sign counts on same-seed pairs; no exclusion of any launched run",
+  "gpu": "one lane, lease 3, station orders take priority; machine shared with 16 unrelated teammate GPU jobs so wall time is contaminated and simulated time is primary",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 245356490,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 2673194143,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 3,
+      "seed": 2763481563,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S03"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 1867881400,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 591278594,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 6,
+      "seed": 2233174104,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S06"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 1738910657,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 107223229,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 9,
+      "seed": 532308265,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S09"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 1305559184,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 3281468078,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 12,
+      "seed": 3395915536,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S12"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 3194225042,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S13"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 2894002710,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S14"
+    },
+    {
+      "block": 1,
+      "source": 15,
+      "seed": 3741341815,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-1/S15"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 1858507784,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 4066879217,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 3,
+      "seed": 4033597742,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S03"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 3337154370,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 2587744600,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 6,
+      "seed": 1906110255,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S06"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 319880137,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 3730993036,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 9,
+      "seed": 3653619825,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S09"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 3295031394,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 3002212052,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 12,
+      "seed": 2676498532,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S12"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 3214802505,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S13"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 4080588221,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S14"
+    },
+    {
+      "block": 2,
+      "source": 15,
+      "seed": 3376223352,
+      "label": "reel-to-real/claude-lead/arm-slew/2026-11-29/block-2/S15"
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_control.py	2026-11-28 17:16:49.053530349 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_control.py	2026-11-29 22:10:21.567486264 -0500
+@@ -420,6 +420,7 @@
+         upper = np.ones(m.nu,dtype=bool)
+         upper[self.leg_a] = False
+         output[upper] += np.clip(nominal_bias[self.vadr[upper]]/self.kp[upper],-.18,.18)
++        self.unmodified_output = output.copy()
+         return output
+ 
+ 
+@@ -427,7 +428,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -435,7 +436,10 @@
+         self.hatch_flange_clearance = hatch_flange_clearance
+         self.serial_stock = serial_stock
+         self.inspection_recovery = inspection_recovery
+-        kwargs['fixture_set']='pilot'
++        # The pilot cart has part-specific receiving inserts in D07-D09 only. The
++        # full cart installs the same removable inserts in all fifteen pockets.
++        self.full_receiving_inserts=full_receiving_inserts
++        kwargs['fixture_set']='shipment' if full_receiving_inserts else 'pilot'
+         super().__init__(*args,**kwargs)
+         self.nav.close()
+         self.upper[:] = False
+@@ -452,6 +456,14 @@
+             policy=InspectionPolicy
+         self.policy = policy(calibration_model(self.xml),tuple(requested),gait,
+                              models or Path(__file__).parent/'.sonic-models',sensor_profile)
++        self.top_entry=None
++        if low_top_entry:
++            from .onboard_top_entry import enable_low_top_entry
++            self.top_entry=enable_low_top_entry(self.policy)
++        self.reach=None
++        if whole_body_reach:
++            from .onboard_whole_body import enable_whole_body_reach
++            self.reach=enable_whole_body_reach(self.policy)
+         if self.top_receiver_recess:
+             from .onboard_top_empty import enable_top_inspection
+             self.top_inspection=enable_top_inspection(self.policy)
+@@ -459,6 +471,11 @@
+             self.source_pinch=enable_source_pinch(self.policy)
+             from .onboard_hatch_withdrawal import enable_hatch_withdrawal
+             self.source_pull=enable_hatch_withdrawal(self.policy,self.source_pinch)
++        self.gaze=None
++        if held_load_gaze:
++            from .onboard_gaze import enable_held_load_gaze
++            self.gaze=enable_held_load_gaze(self.policy)
++        if self.reach:self.reach.watch_output()
+         self.nav = self.policy.nav
+         self.next_frame = 0.
+         self.attempt_log = self.policy.attempt_log
+@@ -526,6 +543,7 @@
+                     sonic_tracker_calls=self.policy.tracker.tracker.calls if self.policy.tracker else 0,
+                     proprioception=['joint encoder position and velocity','pelvis gyroscope','pelvis accelerometer'],
+                     motor_effort='calibrated robot-only model plus encoder PD',
++                    whole_body_reach=self.reach.evidence() if self.reach else None,held_load_gaze=self.gaze.evidence() if self.gaze else None,top_row_entry=self.top_entry,receiving_inserts='all 15 destination pockets' if self.full_receiving_inserts else 'D07-D09 only',
+                     robot_fk_bodies=self.policy.model.nbody,physical_bodies=self.model.nbody)
+ 
+     def close(self):
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_gaze.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_gaze.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_gaze.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_gaze.py	2026-11-29 22:28:02.206217289 -0500
+@@ -0,0 +1,89 @@
++"""Turn the torso-mounted head camera toward a held load before the controller inspects it.
++
++The head camera is fixed to the torso. At the docked carry pose and at the
++source inspection pose the right hand sits near the lower-right image corner,
++so a securely held part was cropped by the frame and the load check stopped
++the order. This servo uses robot FK only: it yaws and pitches the waist until
++the grasp centre lies near the image centre. The reach solver compensates the
++arm, so the hand holds its commanded pose while the camera turns.
++"""
++import numpy as np
++
++from .compact_cell import world
++
++AXES = ('waist_yaw_joint', 'waist_pitch_joint')
++LIMIT = np.array([[-.55, .55], [-.45, .30]])
++RATE = np.array([.016, .010])      # rad per 20 ms tick
++GAIN = .35
++DEADBAND = np.deg2rad(2.5)
++# Aim slightly beyond the palm, where the gripped trim extends.
++AIM_IN_TOOL = np.array([.03, 0., 0.])
++
++
++class HeldLoadGaze:
++    def __init__(self, policy):
++        m = policy.model
++        self.policy = policy
++        self.axes = np.array([m.actuator(n).id for n in AXES])
++        self.offset = np.zeros(2)
++        self.active_ticks = 0
++        self.held_ticks = 0
++        self.placement_ticks = 0
++        self.peak = np.zeros(2)
++        self.inner = policy.update
++        policy.update = self.update
++
++    def wanted(self):
++        p = self.policy
++        if p.status != 'running' and not p.pending_optics:
++            return False
++        if p.phase == 'inspect_load':
++            return True
++        waiting = any(key[2] == 'load_observation_missing' for key in p.pending_optics)
++        return p.phase == 'carry' and (p.nav.at_goal or waiting)
++
++    def placed(self):
++        """Look at the pocket where the released part should be, from the rack map and work order."""
++        p = self.policy
++        if p.status != 'running' or (p.target_slot < 5 and p.part_type == 'upper_hatch_finisher'):
++            return False    # the top-row hatch has its own waist inspection
++        return p.phase == 'verify_placement' or (p.phase == 'withdraw' and p.stage_age > 1.)
++
++    def update(self, sample, frames):
++        p = self.policy
++        out = self.inner(sample, frames)
++        step = -self.offset
++        if p.phase == 'orient_payload' and p.status == 'running':
++            # The wrist turn is a joint-space move planned with the torso where
++            # it is now. Hold the gaze so the hand stays in view and on plan.
++            step = np.zeros(2)
++            self.held_ticks += 1
++        elif self.wanted() or self.placed():
++            camera = p.data.cam('g1_head_rgb')
++            tool = p.data.site('grasp_center')
++            if self.placed():
++                aim = world('target', p.dest)
++                self.placement_ticks += 1
++            else:
++                aim = tool.xpos+tool.xmat.reshape(3, 3)@AIM_IN_TOOL
++            x, y, z = camera.xmat.reshape(3, 3).T@(aim-camera.xpos)
++            if z < -.05:
++                right, up = np.arctan2(x, -z), np.arctan2(y, -z)
++                # Positive waist yaw turns left; positive waist pitch leans forward and looks down.
++                error = np.array([-right, -up])
++                error[np.abs(error) < DEADBAND] = 0.
++                step = GAIN*error
++            self.active_ticks += 1
++        self.offset = np.clip(self.offset+np.clip(step, -RATE, RATE), LIMIT[:, 0], LIMIT[:, 1])
++        self.peak = np.maximum(self.peak, np.abs(self.offset))
++        out[self.axes] += self.offset
++        return out
++
++    def evidence(self):
++        return dict(joints=list(AXES), active_ticks=self.active_ticks, held_through_turn_ticks=self.held_ticks, placement_gaze_ticks=self.placement_ticks,
++                    peak_offset_rad=[round(float(v), 3) for v in self.peak],
++                    inputs='joint encoders and calibrated head-camera mount only')
++
++
++def enable_held_load_gaze(policy):
++    return HeldLoadGaze(policy)
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_recovery.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_recovery.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_recovery.py	2026-11-28 14:25:50.000000000 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_recovery.py	2026-11-30 00:04:47.804412852 -0500
+@@ -47,7 +47,9 @@
+         self.grasp_correction=np.zeros(3)
+         # Increase hand stiffness for the long, offset hatch strip. The motor
+         # torque limits remain the same for all part families.
+-        gain=1.5 if self.part_type=='upper_hatch_finisher' else 1.
++        # The back-door finisher pivots in a two-finger pinch once it is rolled for placement
++        # (12 deg in carry, 35-45 deg more after the wrist turn). Stiffen its pinch as well.
++        gain={'upper_hatch_finisher':1.5,'back_door_finisher':2.2}.get(self.part_type,1.)
+         self.kp[self.fing_a]=4.2*gain
+         self.kd[self.fing_a]=.052*np.sqrt(gain)
+ 
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_replay.py	2026-11-28 17:12:26.374566997 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_replay.py	2026-11-29 22:10:21.567625630 -0500
+@@ -66,12 +66,23 @@
+     else:
+         cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
+     policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'])
++    if recipe['options'].get('low_top_entry'):
++        from .onboard_top_entry import enable_low_top_entry
++        enable_low_top_entry(policy)
++    reach=None
++    if recipe['options'].get('whole_body_reach'):
++        from .onboard_whole_body import enable_whole_body_reach
++        reach=enable_whole_body_reach(policy)
+     if recipe['options'].get('top_receiver_recess'):
+         from .onboard_top_empty import enable_top_inspection
+         enable_top_inspection(policy)
+         from .onboard_hatch_source import enable_source_pinch
+         from .onboard_hatch_withdrawal import enable_hatch_withdrawal
+         enable_hatch_withdrawal(policy,enable_source_pinch(policy))
++    if recipe['options'].get('held_load_gaze'):
++        from .onboard_gaze import enable_held_load_gaze
++        enable_held_load_gaze(policy)
++    if reach:reach.watch_output()
+     image_dir=folder/'sensors'
+     exposures={(r['camera'],r['t']):r for r in json.loads((image_dir/'exposures.json').read_text())}
+     path=folder/'robot-bus.npz'
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard-settings.json	2026-11-28 17:36:06.797450075 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard-settings.json	2026-11-29 22:10:21.567817602 -0500
+@@ -3,5 +3,9 @@
+   "serial_stock": true,
+   "hatch_flange_clearance": false,
+   "top_receiver_recess": true,
+-  "original_d03_receiver": true
+-}
++  "original_d03_receiver": true,
++  "whole_body_reach": true,
++  "held_load_gaze": true,
++  "full_receiving_inserts": true,
++  "low_top_entry": true
++}
+\ No newline at end of file
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_top_entry.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_top_entry.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_top_entry.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_top_entry.py	2026-11-29 22:28:02.206040049 -0500
+@@ -0,0 +1,21 @@
++"""Lower insertion height for the top destination row.
++
++The standard insertion carries the part 80 mm above its final height. On the
++top row that asks the right hand to work about 0.57 m above the pelvis, beyond
++the G1's reach from the docked stance; the final place height is reachable.
++"""
++# Clear the receiving saddle of each family (back door 33 mm, B-pillar 18 mm) by 12 mm or more.
++TOP_ROW_ENTRY_LIFT = {'lh_upper_b_pillar': .030, 'back_door_finisher': .048, 'upper_hatch_finisher': .050}
++
++
++def enable_low_top_entry(policy):
++    select = policy._select
++
++    def choose():
++        select()
++        if policy.target_slot//5 == 0:
++            policy.entry_lift = TOP_ROW_ENTRY_LIFT[policy.part_type]
++    policy._select = choose
++    if policy.target_slot//5 == 0:
++        policy.entry_lift = TOP_ROW_ENTRY_LIFT[policy.part_type]
++    return dict(top_row_entry_lift_m=TOP_ROW_ENTRY_LIFT, other_rows='unchanged')
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_trials.py	2026-11-28 17:16:49.053600934 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_trials.py	2026-11-29 22:10:21.567712777 -0500
+@@ -28,14 +28,14 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+ 
+ 
+ def fingerprints():
+-    policy = ('onboard_hatch_withdrawal.py','onboard_hatch_source.py','onboard_top_empty.py','onboard_look_stance.py','onboard_top_receiver.py','onboard_control.py','onboard_state.py','onboard_part.py','onboard_vision.py',
++    policy = ('onboard_top_entry.py','onboard_gaze.py','onboard_whole_body.py','onboard_hatch_withdrawal.py','onboard_hatch_source.py','onboard_top_empty.py','onboard_look_stance.py','onboard_top_receiver.py','onboard_control.py','onboard_state.py','onboard_part.py','onboard_vision.py',
+               'physics.py','compact_job.py','compact_navigation.py','compact_cell.py','sonic_rack.py',
+               'sonic.py','sonic_transfer.py','nissan_parts.py','warp_cycle.py','warp_backend.py',
+               'onboard_trials.py','onboard_score.py','onboard_capture.py','head_camera.py','physics_flange.py',
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_whole_body.py onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_whole_body.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_whole_body.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-doorgrip-ca/sim_kitting/fullstack/onboard_whole_body.py	2026-11-29 22:28:02.206139419 -0500
+@@ -0,0 +1,184 @@
++"""Locally continuous reach over the G1 waist and right arm.
++
++The arm-only solver was asked for hand poses it cannot reach from the docked
++stance on the upper and lower shelves, and answered with joint-limit branch
++changes of several radians in one tick. This solver uses robot FK only. It adds
++the three waist motors, stays inside a per-tick trust region around the
++previous command, and returns the waist to neutral in the task null space.
++"""
++import mujoco
++import numpy as np
++
++WAIST = ('waist_yaw_joint', 'waist_roll_joint', 'waist_pitch_joint')
++# Commanded reach contribution, well inside the motor ranges (+-2.6, +-.52, +-.52 rad).
++WAIST_RANGE = np.array([[-.60, .60], [-.25, .25], [-.35, .45]])
++# Largest command change in one 20 ms tick: waist 1.25 rad/s, arm 4 rad/s.
++STEP = np.r_[np.full(3, .025), np.full(7, .08)]
++# Joint-space cost. The torso carries the camera and shifts balance, so it moves last.
++COST = np.r_[6., 10., 6., np.ones(7)]
++DAMPING = 2e-3
++POSTURE = .15
++ITERATIONS = 14
++# Task error used in one linearized step. Larger errors are approached, not solved, in a tick.
++ERROR_CLAMP = (.05, .35)
++JOINT_MARGIN = .03
++# Steps that stay within half a millimetre of the pose are always accepted, so the
++# null-space waist return is not frozen by second-order error.
++ACCEPT_FLOOR = .0005
++# With an empty hand away from the rack pockets, a stalled local solve may re-posture through joint space.
++FREE_SPACE = ('walk_to_source', 'return_to_aisle')
++POSTURES = np.array([[-.8, -.85, .65, .0, -.65, .45, .40], [.2, -.25, .0, 1.0, .0, .0, .0]])
++
++
++class WholeBodyReach:
++    def __init__(self, policy):
++        m = policy.model
++        self.policy = policy
++        self.waist_a = np.array([m.actuator(n).id for n in WAIST])
++        self.q = np.r_[policy.qadr[self.waist_a], policy.arm_q]
++        self.d = np.r_[policy.vadr[self.waist_a], policy.arm_d]
++        self.limits = np.vstack((WAIST_RANGE, policy.limits))
++        self.waist_joint = np.array([m.joint(n).range for n in WAIST])
++        # Waist motion that gaze behaviours added to the previous motor command.
++        self.look = np.zeros(3)
++        self.calls = 0
++        self.bounded = 0
++        self.escapes = 0
++        self.held = 0
++        self.short = 0
++        self.peak_torso = np.zeros(3)
++        self.reposture = None
++        self.peak_waist = np.zeros(3)
++        policy._ik = self.ik
++
++    def ik(self, xyz, yaw, seed_q=None):
++        p = self.policy
++        p.kin.qpos[:] = p.data.qpos
++        arm = p.data.qpos[p.arm_q] if seed_q is None else seed_q
++        seed = np.r_[p.targetq[self.waist_a], arm]
++        target = yaw if np.ndim(yaw) else np.array([[np.cos(yaw), -np.sin(yaw), 0.],
++                                                    [np.sin(yaw), np.cos(yaw), 0.], [0., 0., 1.]])
++        goal = self.reposture
++        if goal is not None and (p.phase not in FREE_SPACE or np.linalg.norm(xyz-goal[1]) > .03 or
++                                 np.abs(goal[0]-seed).max() < .02):
++            goal = self.reposture = None
++        if goal is None:
++            q, bounded, residual = self._solve(xyz, target, seed, STEP, ITERATIONS)
++            self.short += residual > 1.
++            if not bounded and residual > 1. and p.phase in FREE_SPACE:
++                # Converged short of the pose with room left in the trust region.
++                # Commit to a full solution found from a standard posture.
++                for posture in POSTURES:
++                    full, _, miss = self._solve(xyz, target, np.r_[np.zeros(3), posture], np.full(10, np.inf), 60)
++                    if miss < 1. and (goal is None or np.abs(full-seed).max() < np.abs(goal[0]-seed).max()):
++                        goal = self.reposture = (full, np.array(xyz, float))
++        if goal is not None:
++            moved = goal[0]-seed
++            q = seed+moved/max(1., np.max(np.abs(moved)/STEP))
++            self.escapes += 1
++            bounded = True
++        self.calls += 1
++        self.bounded += bounded
++        self.peak_waist = np.maximum(self.peak_waist, np.abs(q[:3]))
++        self.peak_torso = np.maximum(self.peak_torso, np.abs(q[:3]+self.look))
++        p.targetq[self.waist_a] = q[:3]
++        return q[3:]
++
++    def _solve(self, xyz, target, seed, step, iterations):
++        """Return joints, whether the trust region bound the step, and the pose miss (1 = 15 mm or 8 deg)."""
++        p = self.policy
++        m, k = p.model, p.kin
++        offset = np.r_[self.look, np.zeros(7)]
++        # The torso reaches q + look. Keep that sum inside the motor range.
++        limits = self.limits.copy()
++        limits[:3, 0] = np.maximum(WAIST_RANGE[:, 0], self.waist_joint[:, 0]+JOINT_MARGIN-self.look)
++        limits[:3, 1] = np.minimum(WAIST_RANGE[:, 1], self.waist_joint[:, 1]-JOINT_MARGIN-self.look)
++        limits[:3, 1] = np.maximum(limits[:3, 1], limits[:3, 0])
++        q = np.clip(seed, limits[:, 0], limits[:, 1]) if np.isfinite(step).all() else seed.copy()
++        q = seed+np.clip(q-seed, -step, step) if np.isfinite(step).all() else q
++        bounded = False
++        start = self._miss(xyz, target, seed, offset)
++        jpos = np.empty((3, m.nv))
++        jrot = np.empty_like(jpos)
++        identity = np.eye(len(q))
++        inverse_cost = 1/COST
++        for _ in range(iterations):
++            k.qpos[self.q] = q+offset
++            mujoco.mj_kinematics(m, k)
++            mujoco.mj_comPos(m, k)
++            rot = k.site_xmat[p.tool_id].reshape(3, 3)
++            delta = xyz-k.site_xpos[p.tool_id]
++            omega = np.cross(rot.T, target.T).sum(axis=0)*.5
++            mujoco.mj_jacSite(m, k, jpos, jrot, p.tool_id)
++            jac = np.vstack((jpos[:, self.d], .24*jrot[:, self.d]))
++            reach, turn = np.linalg.norm(delta), np.linalg.norm(omega)
++            err = np.r_[delta*min(1., ERROR_CLAMP[0]/max(reach, 1e-9)), .24*omega*min(1., ERROR_CLAMP[1]/max(turn, 1e-9))]
++            free = np.ones(len(q), bool)
++            for _ in range(3):
++                active = jac*free
++                weighted = active*inverse_cost
++                inverse = weighted.T@np.linalg.inv(active@weighted.T+DAMPING*np.eye(6))
++                rest = np.zeros(len(q))
++                rest[:3] = -POSTURE*q[:3]
++                dq = inverse@err+(identity-inverse@active)@(rest*free)
++                dq[~free] = 0.
++                blocked = free & (((q <= limits[:, 0]+.003) & (dq < 0)) | ((q >= limits[:, 1]-.003) & (dq > 0)))
++                if not blocked.any():
++                    break
++                free &= ~blocked
++            if np.linalg.norm(delta) < .0006 and np.linalg.norm(omega) < .01 and np.max(np.abs(dq)) < .002:
++                break
++            q = np.clip(q+dq, limits[:, 0]+.002, limits[:, 1]-.002)
++            moved = q-seed
++            ratio = np.max(np.abs(moved)/step)
++            if ratio > 1.:
++                q = seed+moved/ratio
++                bounded = True
++                break
++        miss = self._miss(xyz, target, q, offset)
++        if np.isfinite(step).all():
++            # Never trade a closer hand for a farther one. An unreachable pose
++            # then holds the nearest posture instead of hunting around it.
++            for _ in range(3):
++                if miss[0] <= max(start[0], ACCEPT_FLOOR)+1e-5:
++                    break
++                q = seed+.5*(q-seed)
++                miss = self._miss(xyz, target, q, offset)
++            else:
++                if miss[0] > max(start[0], ACCEPT_FLOOR)+1e-5:
++                    q = np.clip(seed, limits[:, 0], limits[:, 1])
++                    miss = self._miss(xyz, target, q, offset)
++                    self.held += 1
++        return q, bounded, miss[1]
++
++    def _miss(self, xyz, target, q, offset):
++        """Weighted task error, and the pose miss in units of 15 mm or 8 deg."""
++        p = self.policy
++        k = p.kin
++        k.qpos[self.q] = q+offset
++        mujoco.mj_kinematics(p.model, k)
++        rot = k.site_xmat[p.tool_id].reshape(3, 3)
++        distance = np.linalg.norm(xyz-k.site_xpos[p.tool_id])
++        angle = np.arccos(np.clip((np.trace(rot.T@target)-1)*.5, -1., 1.))
++        return float(np.hypot(distance, .24*angle)), max(distance/.015, angle/np.deg2rad(8.))
++
++    def watch_output(self):
++        """Install last, so every later waist addition is known to the next solve."""
++        p = self.policy
++        inner = p.update
++
++        def update(sample, frames):
++            out = inner(sample, frames)
++            self.look = out[self.waist_a]-p.unmodified_output[self.waist_a]
++            return out
++        p.update = update
++
++    def evidence(self):
++        return dict(joints=list(WAIST)+['right arm (7)'], calls=self.calls, trust_region_ticks=int(self.bounded), free_space_reposture_ticks=self.escapes, held_nearest_posture_ticks=self.held, ticks_short_of_pose=int(self.short),
++                    peak_torso_with_gaze_rad=[round(float(v), 3) for v in self.peak_torso],
++                    step_limit_rad_per_tick=dict(waist=.025, arm=.08),
++                    peak_waist_command_rad=[round(float(v), 3) for v in self.peak_waist])
++
++
++def enable_whole_body_reach(policy):
++    return WholeBodyReach(policy)

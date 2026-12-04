@@ -1,0 +1,271 @@
+{
+  "question": "Does gripping the back-door finisher with the B-pillar finger posture and pick offset, instead of the flange grasp it shared with the hatch, raise seated and unaided back-door placements?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-rgbd",
+  "arms": {
+    "control": "stock-unitreegait-ct",
+    "candidate": "stock-doorpinch-cv"
+  },
+  "single_factor": "Back-door finisher only: hand_shut = HAND_ANGLES and the B-pillar pick offset and wrist orientation instead of FLANGE_FINGERS/FLANGE_OFFSET/FLANGE_WRIST; finger gain 1.6 instead of 2.2 (onboard_control.py, onboard_recovery.py). Hatch and B-pillar handling unchanged. Both arms carry with the Unitree walker only.",
+  "design_evidence": "Back door seated 2/20, 2/20 and 3/20 in three holdouts with the flange grasp, failing at every stage; scorer-side traces show 35-45 deg of rotation in the pinch after the wrist turn. Part geometry from the scene: back door and B-pillar have near-identical grasp blocks (19x29.7x47 vs 17x33x46 mm half-extents), mass (99 vs 94 g) and centre-of-mass lever from the grasp point (42 mm); the hatch lever is 29 mm. Eight development pilots of the candidate on throwaway seeds: 5 seated, 4 unaided; in-hand rotation at the end of insertion 7-27 deg in the seated runs.",
+  "scope": "Back-door source cells only (S01, S04, S07, S10, S13), eight fresh seeds per cell per arm.",
+  "primary_outcomes": [
+    "physically seated back-door parts",
+    "unaided back-door placements"
+  ],
+  "secondary_outcomes": [
+    "drops",
+    "lost at source",
+    "in-hand rotation at the end of insertion (scorer-side)"
+  ],
+  "known_limits": [
+    "Sensors idealized; proxy parts and fixtures; 49 signs; single head RGB-D camera.",
+    "Neither arm runs the SONIC tracker."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "analysis": "all 40 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson intervals; no exclusion; nonzero return codes checked for lock collisions, otherwise the partial folder is kept aside and the case relaunched",
+  "gpu": "four lanes (leases 0-3)",
+  "lease": 3,
+  "cases": [
+    {
+      "block": 1,
+      "source": 1,
+      "seed": 871846374,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-1/S01"
+    },
+    {
+      "block": 1,
+      "source": 4,
+      "seed": 3998133713,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-1/S04"
+    },
+    {
+      "block": 1,
+      "source": 7,
+      "seed": 1129233916,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-1/S07"
+    },
+    {
+      "block": 1,
+      "source": 10,
+      "seed": 916957847,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-1/S10"
+    },
+    {
+      "block": 1,
+      "source": 13,
+      "seed": 1371275506,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-1/S13"
+    },
+    {
+      "block": 2,
+      "source": 1,
+      "seed": 1889893201,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-2/S01"
+    },
+    {
+      "block": 2,
+      "source": 4,
+      "seed": 425191488,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-2/S04"
+    },
+    {
+      "block": 2,
+      "source": 7,
+      "seed": 1804206274,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-2/S07"
+    },
+    {
+      "block": 2,
+      "source": 10,
+      "seed": 568703594,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-2/S10"
+    },
+    {
+      "block": 2,
+      "source": 13,
+      "seed": 3651308339,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-2/S13"
+    },
+    {
+      "block": 3,
+      "source": 1,
+      "seed": 2324857164,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-3/S01"
+    },
+    {
+      "block": 3,
+      "source": 4,
+      "seed": 3924277960,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-3/S04"
+    },
+    {
+      "block": 3,
+      "source": 7,
+      "seed": 2686354940,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-3/S07"
+    },
+    {
+      "block": 3,
+      "source": 10,
+      "seed": 1645552078,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-3/S10"
+    },
+    {
+      "block": 3,
+      "source": 13,
+      "seed": 2557661367,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-3/S13"
+    },
+    {
+      "block": 4,
+      "source": 1,
+      "seed": 1447574430,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-4/S01"
+    },
+    {
+      "block": 4,
+      "source": 4,
+      "seed": 1651319892,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-4/S04"
+    },
+    {
+      "block": 4,
+      "source": 7,
+      "seed": 594200592,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-4/S07"
+    },
+    {
+      "block": 4,
+      "source": 10,
+      "seed": 2500108000,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-4/S10"
+    },
+    {
+      "block": 4,
+      "source": 13,
+      "seed": 705318592,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-4/S13"
+    },
+    {
+      "block": 5,
+      "source": 1,
+      "seed": 162157804,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-5/S01"
+    },
+    {
+      "block": 5,
+      "source": 4,
+      "seed": 111709786,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-5/S04"
+    },
+    {
+      "block": 5,
+      "source": 7,
+      "seed": 3129142305,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-5/S07"
+    },
+    {
+      "block": 5,
+      "source": 10,
+      "seed": 3853993864,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-5/S10"
+    },
+    {
+      "block": 5,
+      "source": 13,
+      "seed": 1756689151,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-5/S13"
+    },
+    {
+      "block": 6,
+      "source": 1,
+      "seed": 708668525,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-6/S01"
+    },
+    {
+      "block": 6,
+      "source": 4,
+      "seed": 2324653905,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-6/S04"
+    },
+    {
+      "block": 6,
+      "source": 7,
+      "seed": 1015121932,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-6/S07"
+    },
+    {
+      "block": 6,
+      "source": 10,
+      "seed": 4114356879,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-6/S10"
+    },
+    {
+      "block": 6,
+      "source": 13,
+      "seed": 945710114,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-6/S13"
+    },
+    {
+      "block": 7,
+      "source": 1,
+      "seed": 3767474682,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-7/S01"
+    },
+    {
+      "block": 7,
+      "source": 4,
+      "seed": 2894464507,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-7/S04"
+    },
+    {
+      "block": 7,
+      "source": 7,
+      "seed": 398964036,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-7/S07"
+    },
+    {
+      "block": 7,
+      "source": 10,
+      "seed": 2551958116,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-7/S10"
+    },
+    {
+      "block": 7,
+      "source": 13,
+      "seed": 774691026,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-7/S13"
+    },
+    {
+      "block": 8,
+      "source": 1,
+      "seed": 1465154887,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-8/S01"
+    },
+    {
+      "block": 8,
+      "source": 4,
+      "seed": 193184690,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-8/S04"
+    },
+    {
+      "block": 8,
+      "source": 7,
+      "seed": 2140156435,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-8/S07"
+    },
+    {
+      "block": 8,
+      "source": 10,
+      "seed": 1250505904,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-8/S10"
+    },
+    {
+      "block": 8,
+      "source": 13,
+      "seed": 3959071724,
+      "label": "reel-to-real/claude-lead/door-pinch-holdout/2026-11-30/block-8/S13"
+    }
+  ]
+}

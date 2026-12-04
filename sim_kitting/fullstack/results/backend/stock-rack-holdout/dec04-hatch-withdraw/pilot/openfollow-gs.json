@@ -1,0 +1,317 @@
+[
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-621-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 29.783248901367188,
+  "hand_dx": 22.63447028081833,
+  "rack_touch": 0.3125
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-622-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 12.701034545898438,
+  "hand_dx": 21.412106238084316,
+  "rack_touch": 0.16666666666666666
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-623-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": -1.6541481018066406,
+  "hand_dx": 21.575991600227606,
+  "rack_touch": 0.08333333333333333
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-624-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 9.726285934448242,
+  "hand_dx": 18.630786874654248,
+  "rack_touch": 0.041666666666666664
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-625-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 7.751703262329102,
+  "hand_dx": 20.52893074712525,
+  "rack_touch": 0.0
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-626-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "load_observation_missing",
+  "reached_open": false
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-627-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 2.609729766845703,
+  "hand_dx": 15.34207597817172,
+  "rack_touch": 0.25
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-628-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": -3.853321075439453,
+  "hand_dx": 12.285129418839524,
+  "rack_touch": 0.125
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-629-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 7.15327262878418,
+  "hand_dx": 17.330130913636665,
+  "rack_touch": 0.25
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-630-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "camera_timeout_load_observation_missing",
+  "reached_open": false
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-631-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": 14.156341552734375,
+  "hand_dx": 4.482618989258391,
+  "rack_touch": 0.4791666666666667
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s3-632-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 14.59813117980957,
+  "hand_dx": 17.572487782827384,
+  "rack_touch": 0.3125
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-621-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 4.858255386352539,
+  "hand_dx": -23.478012574200235,
+  "rack_touch": 0.7083333333333334
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-622-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 0.30732154846191406,
+  "hand_dx": -19.025319742203894,
+  "rack_touch": 0.75
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-623-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 14.535665512084906,
+  "hand_dx": -5.5664391410568115,
+  "rack_touch": 0.5625
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-624-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -39.34478759765625,
+  "hand_dx": -15.741901754247944,
+  "rack_touch": 0.5833333333333334
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-625-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 3.2148361206055243,
+  "hand_dx": 20.759644426135093,
+  "rack_touch": 0.3125
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-626-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -6.012916564941406,
+  "hand_dx": 12.60931970453294,
+  "rack_touch": 0.2708333333333333
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-627-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 13.726234436035156,
+  "hand_dx": -14.523368528053027,
+  "rack_touch": 0.6666666666666666
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-628-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 11.273622512817328,
+  "hand_dx": 19.73404006043511,
+  "rack_touch": 0.3958333333333333
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-629-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 1.9342899322509766,
+  "hand_dx": 18.295347486055658,
+  "rack_touch": 0.4375
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-630-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 14.389038085937445,
+  "hand_dx": -11.351591285607476,
+  "rack_touch": 0.7291666666666666
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-631-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 3.4744739532470703,
+  "hand_dx": -40.932145734146715,
+  "rack_touch": 0.6041666666666666
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s6-632-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 10.405302047729437,
+  "hand_dx": 22.841953124416392,
+  "rack_touch": 0.4166666666666667
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-621-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -4.834413528442383,
+  "hand_dx": 19.332099753084808,
+  "rack_touch": 0.14583333333333334
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-622-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 24.138689041137695,
+  "hand_dx": 25.35520322202167,
+  "rack_touch": 0.3958333333333333
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-623-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -10.262250900268555,
+  "hand_dx": 14.149395843275236,
+  "rack_touch": 0.2708333333333333
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-624-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "camera_timeout_load_observation_missing",
+  "reached_open": false
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-625-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": 2.986431121826172,
+  "hand_dx": 24.11380867399915,
+  "rack_touch": 0.2916666666666667
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-626-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 18.658876419067383,
+  "hand_dx": 26.31265408186234,
+  "rack_touch": 0.1875
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-627-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -13.311624526977539,
+  "hand_dx": 17.297153900221574,
+  "rack_touch": 0.125
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-628-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 16.27802848815918,
+  "hand_dx": 19.988194043321972,
+  "rack_touch": 0.375
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-629-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": 4.441022872924805,
+  "hand_dx": 17.438967737181787,
+  "rack_touch": 0.2916666666666667
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-630-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -11.194705963134766,
+  "hand_dx": 10.574648441264767,
+  "rack_touch": 0.25
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-631-head-wrist-rgbd-lane",
+  "ok": false,
+  "stop": "placement_unverified_by_camera",
+  "reached_open": true,
+  "part_dx": -14.106273651123047,
+  "hand_dx": 8.348070970661592,
+  "rack_touch": 0.5
+ },
+ {
+  "run": "stock-openfollow-gs-ofpilot-s9-632-head-wrist-rgbd-lane",
+  "ok": true,
+  "stop": "placed",
+  "reached_open": true,
+  "part_dx": -4.662275314331055,
+  "hand_dx": -3.726311433242202,
+  "rack_touch": 0.22916666666666666
+ }
+]

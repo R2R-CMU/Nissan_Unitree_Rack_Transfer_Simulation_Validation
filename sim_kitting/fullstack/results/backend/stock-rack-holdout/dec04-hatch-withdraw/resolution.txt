@@ -1,0 +1,8 @@
+adopted orders: n=16, unaided per 15-part order mean 8.38 sd 1.96 (total 134 of 240)
+wall hours per order (scene.xml written -> score written), median 0.50 (n=16; includes GPU sharing)
+orders per arm  8: detectable difference in total unaided (80% power, 5% two-sided) about 22 parts of 120 (2.7 per order); hours on two leases about 4
+orders per arm 16: detectable difference in total unaided (80% power, 5% two-sided) about 31 parts of 240 (1.9 per order); hours on two leases about 8
+orders per arm 24: detectable difference in total unaided (80% power, 5% two-sided) about 38 parts of 360 (1.6 per order); hours on two leases about 12
+orders per arm 32: detectable difference in total unaided (80% power, 5% two-sided) about 44 parts of 480 (1.4 per order); hours on two leases about 16
+lane pilot 36 per arm, paired: discordant pairs 12 observed (control v control would be similar); sd of difference about sqrt(12)=3.5; detectable difference about 10 of 36
+identical controller failing a "control - 2" margin with 12 discordant pairs: P[Bin(12,.5)<=4] = 0.194

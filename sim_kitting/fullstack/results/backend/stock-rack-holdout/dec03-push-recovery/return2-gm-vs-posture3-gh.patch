@@ -1,0 +1,151 @@
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_control.py	2026-12-03 18:09:08.456549680 -0500
+@@ -495,12 +495,21 @@
+                     self.nav.last_fix=self.clock
+                     self.nav.fixes+=1
+                     self.path_since_fix=0.
++                    self.last_fix_xy=odom.pos[:2].copy()
++                    self.trail=[odom.pos[:2].copy()]
++                    self.fix_this_tick=True
+         d.qpos[:3],d.qpos[3:7] = odom.pos,odom.quat
+         mujoco.mj_kinematics(m,d)
+         mujoco.mj_comPos(m,d)
+         mujoco.mj_camlight(m,d)
+         self.nav.pose = np.r_[odom.pos[:2],np.arctan2(d.xmat[m.body('pelvis').id,3],d.xmat[m.body('pelvis').id,0])]
+         self.last_odom=odom.pos[:2].copy()
++        # (stock-return2-gm) Heading at the last fix, and the odometry path walked since it (every 0.1 m), so a robot
++        # that loses the signs can retrace its own steps and face the way it faced when it last saw one.
++        if getattr(self,'fix_this_tick',False):
++            self.last_fix_yaw=float(self.nav.pose[2]); self.fix_this_tick=False
++        elif getattr(self,'trail',None) and self.phase!='return_to_signs' and np.linalg.norm(odom.pos[:2]-self.trail[-1])>.10:
++            self.trail.append(odom.pos[:2].copy())
+         # At contact the rack lip can occlude the last tag while the feet hold
+         # station. Bound both blind travel and elapsed dead-reckoning time.
+         self.nav.lost = not self.nav.valid or self.clock-self.nav.last_fix>11. or self.path_since_fix>1.5
+@@ -556,7 +565,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,return_to_signs=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -594,6 +603,7 @@
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
+         self.policy.reset_empty_arm=bool(reset_empty_arm)
++        self.policy.return_to_signs=bool(return_to_signs)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+         self.policy.hatch_side_aim=bool(hatch_side_aim)
+         self.policy.still_flange_release=bool(still_flange_release)
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_replay.py	2026-12-03 18:03:48.394726660 -0500
+@@ -74,6 +74,7 @@
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
+     policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
++    policy.return_to_signs=bool(recipe['options'].get('return_to_signs'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+     policy.hatch_side_aim=bool(recipe['options'].get('hatch_side_aim'))
+     policy.still_flange_release=bool(recipe['options'].get('still_flange_release'))
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard-settings.json	2026-12-03 18:03:48.393893595 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
++  "release_arrival_check": true,
++  "return_to_signs": true
+ }
+\ No newline at end of file
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ onboard-frozen-stock-return2-gm/sim_kitting/fullstack/onboard_trials.py	2026-12-03 18:03:48.394107421 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'return_to_signs':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py onboard-frozen-stock-return2-gm/sim_kitting/fullstack/physics.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py	2026-12-03 08:04:40.989838752 -0500
++++ onboard-frozen-stock-return2-gm/sim_kitting/fullstack/physics.py	2026-12-03 18:09:08.456710078 -0500
+@@ -383,6 +383,40 @@
+         source=np.array([.025,self.source_y+.145])
+         dest=np.array([.025,self.target_y+.145])
+         phase=self.phase
++        if phase=='return_to_signs':
++            # (stock-return-gl, -gm) The signs went out of view while the robot's own odometry was still sound (in every
++            # recorded walk-off the estimate was within about 0.1 m of the truth when it left its area). Instead of
++            # standing still until the order is abandoned, retrace the odometry path walked since the last sign fix
++            # (the robot has just walked it, so it is clear), turn back to the heading it had at that fix, and resume
++            # the interrupted step at the next fix. Hand and grip stay as they were.
++            if self.nav.last_fix>self.phase_start:
++                self.events.append(dict(t=round(self.clock,3),event='signs_regained',after=round(self.stage_age,2),resume=self.return_resume))
++                # The velocity filter was frozen during the retrace; restart it so the resumed step does not see the
++                # whole retrace as one tick's motion. The integral trim (arm-load offset) is kept.
++                self._read_navigation_pose()
++                self.previous_xy=self.pose_estimate[:2].copy()
++                self.filtered_v[:]=0
++                if self.return_resume=='carry': self.resume_blend_until=self.clock+1.0
++                self._goto(self.return_resume)
++                return
++            trail=getattr(self,'trail',None) or []
++            pose=np.asarray(self.nav.pose,float)
++            while len(trail)>1 and np.linalg.norm(trail[-1]-pose[:2])<.06: trail.pop()
++            target=trail[-1] if trail else None
++            yaw_error=float(np.angle(np.exp(1j*(getattr(self,'last_fix_yaw',pose[2])-pose[2]))))
++            delta=np.zeros(2) if target is None else target-pose[:2]
++            if self.stage_age>15. or target is None or (len(trail)==1 and np.linalg.norm(delta)<.08 and abs(yaw_error)<.1 and self.stage_age>6.):
++                self.events.append(dict(t=round(self.clock,3),event='signs_not_regained',after=round(self.stage_age,2)))
++                self._goto('hold_for_localization')
++                self.cmd[:]=0.
++                self._leg(self.cmd)
++                return
++            body=rz(-pose[2])[:2,:2]@(1.2*delta)
++            n=np.linalg.norm(body)
++            if n>.15: body*=.15/n
++            self.cmd=np.r_[body,float(np.clip(1.0*yaw_error,-.2,.2))]
++            self._leg(self.cmd)
++            return
+         if phase=='hold_for_localization':
+             # Brake walking through the leg controller while keeping the last
+             # commanded arm pose and grip. Propagate contact dynamics for a second.
+@@ -416,6 +450,18 @@
+             docked=self.nav.at_goal
+             if self.nav.renderer is not None and (self.nav.lost or
+                 (self.nav.fixes==0 and d.time>1.)):
++                held=phase in ('carry','orient_payload','preinsert')
++                if (getattr(self,'return_to_signs',False) and self.nav.fixes>0 and getattr(self,'last_fix_xy',None) is not None
++                        and getattr(self,'return_used',None)!=self.order_index
++                        and (held or phase in ('walk_to_source','reach_pre','return_to_aisle'))):
++                    self.return_used=self.order_index
++                    self.return_resume='carry' if held else ('return_to_aisle' if phase=='return_to_aisle' else 'walk_to_source')
++                    self.events.append(dict(t=round(self.clock,3),event='signs_lost_walking_back',phase=phase,
++                                            distance=round(float(np.linalg.norm(np.asarray(self.last_fix_xy)-np.asarray(self.nav.pose[:2]))),3)))
++                    self._goto('return_to_signs')
++                    self.cmd[:]=0.
++                    self._leg(self.cmd)
++                    return
+                 self._goto('hold_for_localization')
+                 self.cmd[:]=0.
+                 self._leg(self.cmd)
+@@ -528,6 +574,10 @@
+             if self.stage_age>3.3: self._goto('carry')
+         elif phase=='carry':
+             hand=self._carried_pose()
++            if getattr(self,'resume_blend_until',-1.)>self.clock:
++                # (stock-return2-gm) Resumed after retracing to the signs, possibly from the middle of a turn or the
++                # pre-insert pose: blend the hand into the carry pose over 1 s instead of one tick.
++                hand=self._move_hand(hand,1.0)
+             if docked and self.stage_age>3 and getattr(self,'look_ready',True):
+                 pose=self._inspect_held()
+                 if not pose: self._fail('load_observation_missing');return

@@ -1,0 +1,84 @@
+diff -ru -x __pycache__ -x results onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_control.py	2026-12-04 03:02:52.022297250 -0500
+@@ -556,7 +556,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,brisk_empty_turn=False,rack_relative_release=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -592,6 +592,7 @@
+         self.policy.clear_view_withdrawal=bool(clear_view_withdrawal)
+         self.policy.continue_after_failure=bool(continue_after_failure)
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
++        self.policy.brisk_empty_turn=bool(brisk_empty_turn)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
+         self.policy.reset_empty_arm=bool(reset_empty_arm)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+diff -ru -x __pycache__ -x results onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_replay.py	2026-12-04 03:02:52.022356964 -0500
+@@ -72,6 +72,7 @@
+     policy.clear_view_withdrawal=bool(recipe['options'].get('clear_view_withdrawal'))
+     policy.continue_after_failure=bool(recipe['options'].get('continue_after_failure'))
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
++    policy.brisk_empty_turn=bool(recipe['options'].get('brisk_empty_turn'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
+     policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+diff -ru -x __pycache__ -x results onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard-settings.json	2026-12-04 03:02:52.022667140 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
++  "release_arrival_check": true,
++  "brisk_empty_turn": true
+ }
+\ No newline at end of file
+diff -ru -x __pycache__ -x results onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/onboard_trials.py	2026-12-04 03:02:52.022560594 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'brisk_empty_turn':False,'rack_relative_release':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+diff -ru -x __pycache__ -x results onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/physics.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py	2026-12-03 08:04:40.989838752 -0500
++++ onboard-frozen-stock-brisketurn-gt/sim_kitting/fullstack/physics.py	2026-12-04 03:02:52.022068600 -0500
+@@ -88,6 +88,9 @@
+     return ET.tostring(root,encoding='unicode')
+ 
+ 
++# (stock-brisketurn-gt) turn-rate cap for the empty walk (rad/s; calm_empty_walk uses 0.22)
++BRISK_TURN=.30
++
+ class RackJob:
+     """Executable joint-level policy; one shared physics state throughout the order."""
+     def __init__(self, part_type='air_duct', source_slot=1, target_slot=1, seed=0,
+@@ -411,7 +414,14 @@
+                 # request inside a gentler envelope; nothing is being carried, so the extra seconds cost little.
+                 planar=np.linalg.norm(self.cmd[:2])
+                 if planar>.20:self.cmd[:2]*=.20/planar
+-                self.cmd[2]=float(np.clip(self.cmd[2],-.22,.22))
++                if getattr(self,'brisk_empty_turn',False):
++                    # (stock-brisketurn-gt) Each empty walk to the supply rack turns about 90 deg; at the 0.22 rad/s cap
++                    # that turn alone takes about 7 s, with planar speed cut to 60% meanwhile (dec04-time-budget). Allow
++                    # 0.30 rad/s and keep the 60% planar cut, so the turn is faster but walking and turning still do not
++                    # both run at full rate. The planar cap of 0.20 m/s is unchanged.
++                    self.cmd[2]=float(np.clip(self.cmd[2],-BRISK_TURN,BRISK_TURN))
++                else:
++                    self.cmd[2]=float(np.clip(self.cmd[2],-.22,.22))
+                 if abs(self.cmd[2])>.12:self.cmd[:2]*=.6
+             docked=self.nav.at_goal
+             if self.nav.renderer is not None and (self.nav.lost or

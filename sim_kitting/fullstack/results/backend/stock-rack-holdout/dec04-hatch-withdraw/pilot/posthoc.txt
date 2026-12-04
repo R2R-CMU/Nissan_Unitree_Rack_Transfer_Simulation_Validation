@@ -1,0 +1,13 @@
+POST HOC (not part of the registered test). Stops among not-placed:
+posture3-gh [('placement_unverified_by_camera', 7), ('orientation_not_reached', 1)]
+openfollow-gs [('placement_unverified_by_camera', 9), ('camera_timeout_load_observation_missing', 2), ('load_observation_missing', 1)]
+pairs (same source:seed) control/candidate placed: Counter({(True, True): 20, (True, False): 8, (False, True): 4, (False, False): 4})
+ candidate lost s3-631- placement_unverified_by_came part +14 hand +4 rack 48% | control True placed
+ candidate lost s6-624- placement_unverified_by_came part -39 hand -16 rack 58% | control True placed
+ candidate lost s6-626- placement_unverified_by_came part -6 hand +13 rack 27% | control True placed
+ candidate lost s9-621- placement_unverified_by_came part -5 hand +19 rack 15% | control False placement_unverified
+ candidate lost s9-623- placement_unverified_by_came part -10 hand +14 rack 27% | control True placed
+ candidate lost s9-625- placement_unverified_by_came part +3 hand +24 rack 29% | control True placed
+ candidate lost s9-627- placement_unverified_by_came part -13 hand +17 rack 12% | control False placement_unverified
+ candidate lost s9-630- placement_unverified_by_came part -11 hand +11 rack 25% | control False orientation_not_reac
+ candidate lost s9-631- placement_unverified_by_came part -14 hand +8 rack 50% | control True placed

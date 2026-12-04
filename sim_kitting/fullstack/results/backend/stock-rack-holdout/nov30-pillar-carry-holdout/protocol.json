@@ -1,0 +1,268 @@
+{
+  "question": "Does a stiffer B-pillar pinch (finger gain 1.6 instead of 1.0) reduce B-pillars lost during the carry, and what does it do to seated placements?",
+  "registered_note": "See registered.sha256 modification time and launches for the actual order of events.",
+  "profile": "head-rgb",
+  "arms": {
+    "control": "stock-clearview-cf",
+    "candidate": "stock-pillargrip-ck"
+  },
+  "single_factor": "onboard_recovery.py: finger kp/kd gain for lh_upper_b_pillar 1.0 -> 1.6 (kd scaled by sqrt). Everything else byte-identical.",
+  "design_evidence": "Failure budget over 90 stack attempts (nov30-receiver-holdout/failure-budget.json): lost in carry/wrist turn B-pillar 7 of 30, back door 2 of 22 reaching carry, hatch 2 of 27 (hatch finger gain 1.5). Original system: 1 of 60. In all 11 carry losses the waist command was quiet at the loss; carry duration median 18.6 s and 3.9 m of travel against 6.7 s and 1.3 m in seated runs; the far-column cells S02 and S11 carry 4.5-5.4 m, mostly sideways with lateral and yaw commands at their limits.",
+  "scope": "B-pillar source cells only (S02, S05, S08, S11, S14), eight fresh seeds per cell per arm.",
+  "primary_outcome": "B-pillars lost in carry or wrist turn (scorer-side: not seated, not held at stop, opposed grip last seen in inspect_load/carry/orient_payload), per attempt that reached carry",
+  "secondary_outcomes": [
+    "physically seated",
+    "unaided",
+    "drops",
+    "released but not seated"
+  ],
+  "known_limits": [
+    "Sensors idealized; proxy parts and fixtures; 49 signs; inserts in all pockets and recessed hatch receivers in both arms."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; none appears in any existing run folder",
+  "analysis": "all 40 cases per arm, per-cell rows, scorer-side diagnosis, Clopper-Pearson intervals; no exclusion; infrastructure crashes before the first physics step are logged, the partial folder is kept aside, and the case is relaunched",
+  "gpu": "lease 0 while nov30-stand-source-holdout uses leases 1-3; more lanes when they free up",
+  "lease": 0,
+  "cases": [
+    {
+      "block": 1,
+      "source": 2,
+      "seed": 3212722738,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-1/S02"
+    },
+    {
+      "block": 1,
+      "source": 5,
+      "seed": 157877013,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-1/S05"
+    },
+    {
+      "block": 1,
+      "source": 8,
+      "seed": 1052556683,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-1/S08"
+    },
+    {
+      "block": 1,
+      "source": 11,
+      "seed": 4212611948,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-1/S11"
+    },
+    {
+      "block": 1,
+      "source": 14,
+      "seed": 3908311972,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-1/S14"
+    },
+    {
+      "block": 2,
+      "source": 2,
+      "seed": 1675501262,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-2/S02"
+    },
+    {
+      "block": 2,
+      "source": 5,
+      "seed": 1903981594,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-2/S05"
+    },
+    {
+      "block": 2,
+      "source": 8,
+      "seed": 864679273,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-2/S08"
+    },
+    {
+      "block": 2,
+      "source": 11,
+      "seed": 940318703,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-2/S11"
+    },
+    {
+      "block": 2,
+      "source": 14,
+      "seed": 3766672789,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-2/S14"
+    },
+    {
+      "block": 3,
+      "source": 2,
+      "seed": 936679882,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-3/S02"
+    },
+    {
+      "block": 3,
+      "source": 5,
+      "seed": 597096033,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-3/S05"
+    },
+    {
+      "block": 3,
+      "source": 8,
+      "seed": 888556328,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-3/S08"
+    },
+    {
+      "block": 3,
+      "source": 11,
+      "seed": 2262090747,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-3/S11"
+    },
+    {
+      "block": 3,
+      "source": 14,
+      "seed": 1080403402,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-3/S14"
+    },
+    {
+      "block": 4,
+      "source": 2,
+      "seed": 1970141736,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-4/S02"
+    },
+    {
+      "block": 4,
+      "source": 5,
+      "seed": 1274271916,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-4/S05"
+    },
+    {
+      "block": 4,
+      "source": 8,
+      "seed": 3187203091,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-4/S08"
+    },
+    {
+      "block": 4,
+      "source": 11,
+      "seed": 889658287,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-4/S11"
+    },
+    {
+      "block": 4,
+      "source": 14,
+      "seed": 2983293384,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-4/S14"
+    },
+    {
+      "block": 5,
+      "source": 2,
+      "seed": 1006580588,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-5/S02"
+    },
+    {
+      "block": 5,
+      "source": 5,
+      "seed": 2261409459,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-5/S05"
+    },
+    {
+      "block": 5,
+      "source": 8,
+      "seed": 447119766,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-5/S08"
+    },
+    {
+      "block": 5,
+      "source": 11,
+      "seed": 420693368,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-5/S11"
+    },
+    {
+      "block": 5,
+      "source": 14,
+      "seed": 812879003,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-5/S14"
+    },
+    {
+      "block": 6,
+      "source": 2,
+      "seed": 440841590,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-6/S02"
+    },
+    {
+      "block": 6,
+      "source": 5,
+      "seed": 3378397510,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-6/S05"
+    },
+    {
+      "block": 6,
+      "source": 8,
+      "seed": 129654255,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-6/S08"
+    },
+    {
+      "block": 6,
+      "source": 11,
+      "seed": 3055734229,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-6/S11"
+    },
+    {
+      "block": 6,
+      "source": 14,
+      "seed": 780522948,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-6/S14"
+    },
+    {
+      "block": 7,
+      "source": 2,
+      "seed": 1761691583,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-7/S02"
+    },
+    {
+      "block": 7,
+      "source": 5,
+      "seed": 1462371319,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-7/S05"
+    },
+    {
+      "block": 7,
+      "source": 8,
+      "seed": 3939778024,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-7/S08"
+    },
+    {
+      "block": 7,
+      "source": 11,
+      "seed": 2006210015,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-7/S11"
+    },
+    {
+      "block": 7,
+      "source": 14,
+      "seed": 2058175898,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-7/S14"
+    },
+    {
+      "block": 8,
+      "source": 2,
+      "seed": 4227231236,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-8/S02"
+    },
+    {
+      "block": 8,
+      "source": 5,
+      "seed": 2691761659,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-8/S05"
+    },
+    {
+      "block": 8,
+      "source": 8,
+      "seed": 1042045185,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-8/S08"
+    },
+    {
+      "block": 8,
+      "source": 11,
+      "seed": 1969905209,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-8/S11"
+    },
+    {
+      "block": 8,
+      "source": 14,
+      "seed": 2569067232,
+      "label": "reel-to-real/claude-lead/pillar-carry-holdout/2026-11-30/block-8/S14"
+    }
+  ]
+}

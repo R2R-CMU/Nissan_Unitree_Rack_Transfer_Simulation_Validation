@@ -1,0 +1,24 @@
+{"t": 0.39, "event": "submitted", "state": {"slug": "station-77b999773b3f46979d42cc9acb0edac1", "profile": "head-rgb", "seed": 2360416834, "source": 8, "status": "queued", "started": 1796004147.1645877, "recipe": "common-u", "recipe_label": "Full rack \u00b7 three part families", "observer": true}}
+{"t": 0.4, "event": "status", "status": "queued", "progress": {}}
+{"t": 0.9, "event": "status", "status": "running", "progress": {}}
+{"t": 1.9, "event": "status", "status": "running", "progress": {"phase": "Initializing the GPU workcell", "sim_seconds": 0}}
+{"t": 9.93, "event": "status", "status": "running", "progress": {"phase": "localize", "sim_seconds": 0.0, "source": 8, "destination": 8, "status": "running"}}
+{"t": 10.43, "event": "status", "status": "running", "progress": {"phase": "walk_to_source", "sim_seconds": 0.32, "source": 8, "destination": 8, "status": "running"}}
+{"t": 12.94, "event": "status", "status": "running", "progress": {"phase": "reach_pre", "sim_seconds": 3.32, "source": 8, "destination": 8, "status": "running"}}
+{"t": 14.44, "event": "status", "status": "running", "progress": {"phase": "enter", "sim_seconds": 4.78, "source": 8, "destination": 8, "status": "running"}}
+{"t": 17.45, "event": "status", "status": "running", "progress": {"phase": "reach", "sim_seconds": 8.0, "source": 8, "destination": 8, "status": "running"}}
+{"t": 18.96, "event": "status", "status": "running", "progress": {"phase": "close", "sim_seconds": 9.44, "source": 8, "destination": 8, "status": "running"}}
+{"t": 20.46, "event": "status", "status": "running", "progress": {"phase": "lift", "sim_seconds": 10.7, "source": 8, "destination": 8, "status": "running"}}
+{"t": 21.97, "event": "status", "status": "running", "progress": {"phase": "extract", "sim_seconds": 11.72, "source": 8, "destination": 8, "status": "running"}}
+{"t": 26.48, "event": "status", "status": "running", "progress": {"phase": "carry", "sim_seconds": 15.06, "source": 8, "destination": 8, "status": "running"}}
+{"t": 41.03, "event": "status", "status": "running", "progress": {"phase": "orient_payload", "sim_seconds": 26.119, "source": 8, "destination": 8, "status": "running"}}
+{"t": 44.54, "event": "status", "status": "running", "progress": {"phase": "preinsert", "sim_seconds": 29.079, "source": 8, "destination": 8, "status": "running"}}
+{"t": 46.68, "event": "status", "status": "running", "progress": {"phase": "insert", "sim_seconds": 30.739, "source": 8, "destination": 8, "status": "running"}}
+{"t": 50.96, "event": "status", "status": "running", "progress": {"phase": "lower", "sim_seconds": 34.399, "source": 8, "destination": 8, "status": "running"}}
+{"t": 52.67, "event": "status", "status": "running", "progress": {"phase": "open", "sim_seconds": 35.4, "source": 8, "destination": 8, "status": "running"}}
+{"t": 53.71, "event": "status", "status": "running", "progress": {"phase": "withdraw", "sim_seconds": 36.36, "source": 8, "destination": 8, "status": "running"}}
+{"t": 57.38, "event": "status", "status": "running", "progress": {"phase": "finished", "sim_seconds": 39.481, "source": 8, "destination": 8, "status": "complete"}}
+{"t": 62.58, "event": "status", "status": "running", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 39.481, "status": "complete"}}
+{"t": 63.58, "event": "status", "status": "rendering", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 39.481, "status": "complete"}}
+{"t": 132.96, "event": "status", "status": "finished", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 39.481, "status": "complete"}}
+{"t": 134.97, "event": "viewer_streams", "streams": {"wide": {"frames": 778, "span_s": 50.23, "fps": 15.47, "median_gap_ms": 51.0, "max_gap_ms": 6354.1}, "robot": {"frames": 778, "span_s": 50.23, "fps": 15.47, "median_gap_ms": 51.0, "max_gap_ms": 6349.0}}, "slug": "station-77b999773b3f46979d42cc9acb0edac1", "seed": 2360416834}

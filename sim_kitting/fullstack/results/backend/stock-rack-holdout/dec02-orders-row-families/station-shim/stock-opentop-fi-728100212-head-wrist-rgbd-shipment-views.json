@@ -1,0 +1,62 @@
+{
+  "run": "stock-opentop-fi-728100212-head-wrist-rgbd-shipment",
+  "trajectory_sha256": "5f7bee5ad15187078d0ae329dd157c9e42bfb11da19df2650a0338d4f6076ae7",
+  "views": {
+    "wide": {
+      "sha256": "7f81635ac172bf9871803ddaef1b432ab3ccfedd33084c5308cc34a3c647bcc2",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "robot": {
+      "sha256": "c4ae5b978cb89dbd0ec0639853bdf086e41cce86b3fdb1a3a69f1c2a7a33cdfa",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "source": {
+      "sha256": "88f3d7024c63ad330d3829c5bfbeaad7b233bb38fea029484cacb07ab0cfaba2",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "destination": {
+      "sha256": "84056c97a84a905e2679661f87dc739d4cafbfb9d173afd401aef7137f1a6dc2",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "eye": {
+      "sha256": "d8fe070b7b1eeae402fbdb2855758e3b812214800ad4ba884e74ee02ab773d47",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "head": {
+      "sha256": "ff17ec3a4977d1d57df8d06d1ab03115c265979f4a5600c6888bb1eecec456b6",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "grip": {
+      "sha256": "af29d1b8e0e41c4475e955c082049c26ce4fd4dc11803339debff69d2b2a3d8c",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    },
+    "policy-head": {
+      "sha256": "5e54db2e77cf5a16aa729a1f5ae5ecc62ea463f4ff1ef987685ad2b710cc649f",
+      "duration_s": 802.92,
+      "frames": 20073,
+      "http": 206,
+      "near_end_frame_decoded": true
+    }
+  }
+}

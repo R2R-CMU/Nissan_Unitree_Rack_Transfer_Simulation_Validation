@@ -1,0 +1,497 @@
+{
+  "study": "nov29-held-load-gaze",
+  "arms": {
+    "control": {
+      "cohort": "stock-wbreach2-bu",
+      "runs": 8,
+      "missing": 22,
+      "requested": 8,
+      "attempted": 8,
+      "seated": 1,
+      "unaided": 1,
+      "drops": 0,
+      "help_requests": 7,
+      "seated_but_help_requested": 0,
+      "held_at_help_request": 2,
+      "final_state": {
+        "target_rack": 4,
+        "held": 2,
+        "source_rack": 1,
+        "seated": 1
+      },
+      "stops": {
+        "placement_unverified_by_camera": 4,
+        "orientation_unobserved": 1,
+        "load_observation_missing": 2,
+        "placed": 1
+      },
+      "sim_seconds": 293.35299999999995,
+      "wall_seconds": 412.5870000000001,
+      "replay_passed": 8,
+      "by_family": {
+        "Back door": {
+          "attempted": 3,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 0
+        },
+        "B-pillar": {
+          "attempted": 3,
+          "seated": 1,
+          "unaided": 1,
+          "drops": 0
+        },
+        "Hatch": {
+          "attempted": 2,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 0
+        }
+      },
+      "by_row": {
+        "dest top": {
+          "attempted": 4,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 0
+        },
+        "dest middle": {
+          "attempted": 4,
+          "seated": 1,
+          "unaided": 1,
+          "drops": 0
+        }
+      },
+      "ci95": {
+        "seated": [
+          0.003,
+          0.527
+        ],
+        "unaided": [
+          0.003,
+          0.527
+        ],
+        "drops": [
+          0.0,
+          0.369
+        ]
+      },
+      "unaided_cycle_s": {
+        "n": 1,
+        "median": 36.22,
+        "min": 36.22,
+        "max": 36.22
+      },
+      "real_time_factor_under_shared_load": 0.711,
+      "verified_parts_per_sim_hour_including_failures": 12.3
+    },
+    "candidate": {
+      "cohort": "stock-wbgaze-bv",
+      "runs": 8,
+      "missing": 22,
+      "requested": 8,
+      "attempted": 8,
+      "seated": 1,
+      "unaided": 1,
+      "drops": 1,
+      "help_requests": 7,
+      "seated_but_help_requested": 0,
+      "held_at_help_request": 2,
+      "final_state": {
+        "target_rack": 3,
+        "held": 2,
+        "source_rack": 1,
+        "seated": 1,
+        "floor": 1
+      },
+      "stops": {
+        "placement_unverified_by_camera": 3,
+        "orientation_unobserved": 1,
+        "lift_unverified_by_camera": 1,
+        "placed": 1,
+        "load_observation_missing": 2
+      },
+      "sim_seconds": 261.98600000000005,
+      "wall_seconds": 379.17,
+      "replay_passed": 8,
+      "by_family": {
+        "Back door": {
+          "attempted": 3,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 1
+        },
+        "B-pillar": {
+          "attempted": 3,
+          "seated": 1,
+          "unaided": 1,
+          "drops": 0
+        },
+        "Hatch": {
+          "attempted": 2,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 0
+        }
+      },
+      "by_row": {
+        "dest top": {
+          "attempted": 4,
+          "seated": 0,
+          "unaided": 0,
+          "drops": 0
+        },
+        "dest middle": {
+          "attempted": 4,
+          "seated": 1,
+          "unaided": 1,
+          "drops": 1
+        }
+      },
+      "ci95": {
+        "seated": [
+          0.003,
+          0.527
+        ],
+        "unaided": [
+          0.003,
+          0.527
+        ],
+        "drops": [
+          0.003,
+          0.527
+        ]
+      },
+      "unaided_cycle_s": {
+        "n": 1,
+        "median": 35.42,
+        "min": 35.42,
+        "max": 35.42
+      },
+      "real_time_factor_under_shared_load": 0.691,
+      "verified_parts_per_sim_hour_including_failures": 13.7
+    }
+  },
+  "rows": [
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-18342011-head-rgb-s01",
+      "seed": 18342011,
+      "kind": "lane",
+      "order": 1,
+      "source": 1,
+      "destination": 1,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 55.068,
+      "position_error_mm": 63.65,
+      "angular_error_deg": 60.85,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.995
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-2585934250-head-rgb-s02",
+      "seed": 2585934250,
+      "kind": "lane",
+      "order": 1,
+      "source": 2,
+      "destination": 2,
+      "family": "B-pillar",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "orientation_unobserved",
+      "cycle_s": 29.859,
+      "position_error_mm": 440.44,
+      "angular_error_deg": 25.93,
+      "final_state": "held",
+      "grip_lost_phase": "orientation_unobserved",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-2056847631-head-rgb-s03",
+      "seed": 2056847631,
+      "kind": "lane",
+      "order": 1,
+      "source": 3,
+      "destination": 3,
+      "family": "Hatch",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 40.982,
+      "position_error_mm": 47.3,
+      "angular_error_deg": 70.54,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-2453246630-head-rgb-s04",
+      "seed": 2453246630,
+      "kind": "lane",
+      "order": 1,
+      "source": 4,
+      "destination": 5,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "load_observation_missing",
+      "cycle_s": 26.899,
+      "position_error_mm": 476.83,
+      "angular_error_deg": 87.51,
+      "final_state": "held",
+      "grip_lost_phase": "load_observation_missing",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-2771276143-head-rgb-s05",
+      "seed": 2771276143,
+      "kind": "lane",
+      "order": 1,
+      "source": 5,
+      "destination": 6,
+      "family": "B-pillar",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 37.501,
+      "position_error_mm": 21.39,
+      "angular_error_deg": 29.0,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-2130097763-head-rgb-s06",
+      "seed": 2130097763,
+      "kind": "lane",
+      "order": 1,
+      "source": 6,
+      "destination": 10,
+      "family": "Hatch",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 48.045,
+      "position_error_mm": 53.52,
+      "angular_error_deg": 73.4,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.998
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-1789451338-head-rgb-s07",
+      "seed": 1789451338,
+      "kind": "lane",
+      "order": 1,
+      "source": 7,
+      "destination": 7,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "load_observation_missing",
+      "cycle_s": 18.779,
+      "position_error_mm": 2339.26,
+      "angular_error_deg": 143.86,
+      "final_state": "source_rack",
+      "grip_lost_phase": "extract",
+      "grip_fraction": 0.942
+    },
+    {
+      "arm": "control",
+      "run": "stock-wbreach2-bu-1433917799-head-rgb-s08",
+      "seed": 1433917799,
+      "kind": "lane",
+      "order": 1,
+      "source": 8,
+      "destination": 8,
+      "family": "B-pillar",
+      "seated": true,
+      "unaided": true,
+      "drop": false,
+      "stop": "placed",
+      "cycle_s": 36.22,
+      "position_error_mm": 17.66,
+      "angular_error_deg": 1.79,
+      "final_state": "seated",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.998
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-18342011-head-rgb-s01",
+      "seed": 18342011,
+      "kind": "lane",
+      "order": 1,
+      "source": 1,
+      "destination": 1,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 48.805,
+      "position_error_mm": 55.0,
+      "angular_error_deg": 96.15,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.995
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-2585934250-head-rgb-s02",
+      "seed": 2585934250,
+      "kind": "lane",
+      "order": 1,
+      "source": 2,
+      "destination": 2,
+      "family": "B-pillar",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "orientation_unobserved",
+      "cycle_s": 31.158,
+      "position_error_mm": 482.73,
+      "angular_error_deg": 23.02,
+      "final_state": "held",
+      "grip_lost_phase": "orientation_unobserved",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-2056847631-head-rgb-s03",
+      "seed": 2056847631,
+      "kind": "lane",
+      "order": 1,
+      "source": 3,
+      "destination": 3,
+      "family": "Hatch",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 38.081,
+      "position_error_mm": 102.56,
+      "angular_error_deg": 178.83,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-2453246630-head-rgb-s04",
+      "seed": 2453246630,
+      "kind": "lane",
+      "order": 1,
+      "source": 4,
+      "destination": 5,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "lift_unverified_by_camera",
+      "cycle_s": 13.1,
+      "position_error_mm": 1951.93,
+      "angular_error_deg": 114.48,
+      "final_state": "source_rack",
+      "grip_lost_phase": "lift",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-2771276143-head-rgb-s05",
+      "seed": 2771276143,
+      "kind": "lane",
+      "order": 1,
+      "source": 5,
+      "destination": 6,
+      "family": "B-pillar",
+      "seated": true,
+      "unaided": true,
+      "drop": false,
+      "stop": "placed",
+      "cycle_s": 35.42,
+      "position_error_mm": 22.4,
+      "angular_error_deg": 8.1,
+      "final_state": "seated",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.999
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-2130097763-head-rgb-s06",
+      "seed": 2130097763,
+      "kind": "lane",
+      "order": 1,
+      "source": 6,
+      "destination": 10,
+      "family": "Hatch",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "load_observation_missing",
+      "cycle_s": 30.119,
+      "position_error_mm": 400.48,
+      "angular_error_deg": 125.06,
+      "final_state": "held",
+      "grip_lost_phase": "load_observation_missing",
+      "grip_fraction": 0.996
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-1789451338-head-rgb-s07",
+      "seed": 1789451338,
+      "kind": "lane",
+      "order": 1,
+      "source": 7,
+      "destination": 7,
+      "family": "Back door",
+      "seated": false,
+      "unaided": false,
+      "drop": true,
+      "stop": "load_observation_missing",
+      "cycle_s": 18.519,
+      "position_error_mm": 2454.98,
+      "angular_error_deg": 157.45,
+      "final_state": "floor",
+      "grip_lost_phase": "extract",
+      "grip_fraction": 1.0
+    },
+    {
+      "arm": "candidate",
+      "run": "stock-wbgaze-bv-1433917799-head-rgb-s08",
+      "seed": 1433917799,
+      "kind": "lane",
+      "order": 1,
+      "source": 8,
+      "destination": 8,
+      "family": "B-pillar",
+      "seated": false,
+      "unaided": false,
+      "drop": false,
+      "stop": "placement_unverified_by_camera",
+      "cycle_s": 46.784,
+      "position_error_mm": 67.22,
+      "angular_error_deg": 48.29,
+      "final_state": "target_rack",
+      "grip_lost_phase": "open",
+      "grip_fraction": 0.999
+    }
+  ]
+}

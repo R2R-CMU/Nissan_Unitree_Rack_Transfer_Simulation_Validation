@@ -1,0 +1,52 @@
+diff -ruN -x __pycache__ -x results -x '*.pyc' onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-armrate-bs/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-noparttag-bb/sim_kitting/fullstack/onboard_control.py	2026-11-28 17:16:49.053530349 -0500
++++ onboard-frozen-stock-armrate-bs/sim_kitting/fullstack/onboard_control.py	2026-11-29 20:58:00.206663140 -0500
+@@ -22,6 +22,10 @@
+ from .sonic_transfer import AisleSonic
+ 
+ 
++# 2.5 rad/s at the 50 Hz controller rate, applied to the whole 7-joint step.
++ARM_SLEW_PER_TICK = .05
++
++
+ class MapNavigator:
+     """Reuse the grid planner with tag/foot odometry as its only position input."""
+     command = CompactNavigator.command
+@@ -136,6 +140,9 @@
+         self.rejects = Counter()
+         self.seen_lift = None
+         self.clock = 0.
++        self.arm_previous = None
++        self.arm_slew_ticks = 0
++        self.arm_slew_peak = 0.
+         self.tracker = AisleSonic(self,models) if gait=='sonic-aisle' else None
+         if gait not in ('unitree','sonic-aisle'):
+             raise ValueError('Choose unitree or sonic-aisle in onboard mode.')
+@@ -411,6 +418,19 @@
+                 self._fail('head_localization_lost')
+         elif self.status=='running':
+             self._run_task_policy()
++        # Bound the right-arm position command slew. Phase hand-offs and the
++        # redundant-arm IK otherwise step joint targets by up to several radians
++        # in one 20 ms tick. The bounded value is kept as the next IK seed.
++        arm = self.targetq[self.arm_a]
++        if self.arm_previous is not None:
++            step = arm-self.arm_previous
++            peak = float(np.max(np.abs(step)))
++            self.arm_slew_peak = max(self.arm_slew_peak, peak)
++            if peak > ARM_SLEW_PER_TICK:
++                arm = self.arm_previous+step*(ARM_SLEW_PER_TICK/peak)
++                self.targetq[self.arm_a] = arm
++                self.arm_slew_ticks += 1
++        self.arm_previous = arm.copy()
+         # Gravity feedforward from robot-only FK, with no workpiece inertia or
+         # real-world contact state. The plant servo uses motor PD only.
+         mujoco.mj_comVel(m,d)
+@@ -526,6 +546,7 @@
+                     sonic_tracker_calls=self.policy.tracker.tracker.calls if self.policy.tracker else 0,
+                     proprioception=['joint encoder position and velocity','pelvis gyroscope','pelvis accelerometer'],
+                     motor_effort='calibrated robot-only model plus encoder PD',
++                    arm_slew=dict(limit_rad_per_tick=ARM_SLEW_PER_TICK,limited_ticks=self.policy.arm_slew_ticks,largest_requested_step_rad=round(self.policy.arm_slew_peak,4)),
+                     robot_fk_bodies=self.policy.model.nbody,physical_bodies=self.model.nbody)
+ 
+     def close(self):

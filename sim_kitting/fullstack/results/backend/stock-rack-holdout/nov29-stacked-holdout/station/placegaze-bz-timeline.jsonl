@@ -1,0 +1,24 @@
+{"t": 0.04, "event": "submitted", "state": {"slug": "station-d3100f20133c422fb7aba020ca2e28d0", "profile": "head-rgb", "seed": 1365625294, "source": 8, "status": "queued", "started": 1796013953.3116598, "recipe": "placegaze-bz", "recipe_label": "Experimental \u00b7 whole-body reach, gaze, inserts in all 15 pockets", "observer": true}}
+{"t": 0.04, "event": "status", "status": "queued", "progress": {}}
+{"t": 0.54, "event": "status", "status": "running", "progress": {}}
+{"t": 2.05, "event": "status", "status": "running", "progress": {"phase": "Initializing the GPU workcell", "sim_seconds": 0}}
+{"t": 11.23, "event": "status", "status": "running", "progress": {"phase": "localize", "sim_seconds": 0.0, "source": 8, "destination": 8, "status": "running"}}
+{"t": 11.73, "event": "status", "status": "running", "progress": {"phase": "walk_to_source", "sim_seconds": 0.32, "source": 8, "destination": 8, "status": "running"}}
+{"t": 14.99, "event": "status", "status": "running", "progress": {"phase": "reach_pre", "sim_seconds": 3.72, "source": 8, "destination": 8, "status": "running"}}
+{"t": 17.0, "event": "status", "status": "running", "progress": {"phase": "enter", "sim_seconds": 5.18, "source": 8, "destination": 8, "status": "running"}}
+{"t": 20.21, "event": "status", "status": "running", "progress": {"phase": "reach", "sim_seconds": 8.18, "source": 8, "destination": 8, "status": "running"}}
+{"t": 21.72, "event": "status", "status": "running", "progress": {"phase": "close", "sim_seconds": 10.0, "source": 8, "destination": 8, "status": "running"}}
+{"t": 23.44, "event": "status", "status": "running", "progress": {"phase": "lift", "sim_seconds": 11.1, "source": 8, "destination": 8, "status": "running"}}
+{"t": 24.94, "event": "status", "status": "running", "progress": {"phase": "extract", "sim_seconds": 12.12, "source": 8, "destination": 8, "status": "running"}}
+{"t": 29.46, "event": "status", "status": "running", "progress": {"phase": "carry", "sim_seconds": 15.46, "source": 8, "destination": 8, "status": "running"}}
+{"t": 38.48, "event": "status", "status": "running", "progress": {"phase": "orient_payload", "sim_seconds": 20.639, "source": 8, "destination": 8, "status": "running"}}
+{"t": 42.5, "event": "status", "status": "running", "progress": {"phase": "preinsert", "sim_seconds": 23.599, "source": 8, "destination": 8, "status": "running"}}
+{"t": 44.5, "event": "status", "status": "running", "progress": {"phase": "insert", "sim_seconds": 25.259, "source": 8, "destination": 8, "status": "running"}}
+{"t": 49.52, "event": "status", "status": "running", "progress": {"phase": "lower", "sim_seconds": 28.999, "source": 8, "destination": 8, "status": "running"}}
+{"t": 51.02, "event": "status", "status": "running", "progress": {"phase": "open", "sim_seconds": 29.999, "source": 8, "destination": 8, "status": "running"}}
+{"t": 52.03, "event": "status", "status": "running", "progress": {"phase": "withdraw", "sim_seconds": 30.898, "source": 8, "destination": 8, "status": "running"}}
+{"t": 57.04, "event": "status", "status": "running", "progress": {"phase": "finished", "sim_seconds": 34.259, "source": 8, "destination": 8, "status": "complete"}}
+{"t": 61.06, "event": "status", "status": "running", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 34.259, "status": "complete"}}
+{"t": 62.56, "event": "status", "status": "rendering", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 34.259, "status": "complete"}}
+{"t": 121.3, "event": "status", "status": "finished", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 34.259, "status": "complete"}}
+{"t": 123.31, "event": "viewer_streams", "streams": {"wide": {"frames": 768, "span_s": 49.31, "fps": 15.55, "median_gap_ms": 51.8, "max_gap_ms": 5096.0}, "robot": {"frames": 768, "span_s": 49.31, "fps": 15.55, "median_gap_ms": 51.8, "max_gap_ms": 5090.5}}, "slug": "station-d3100f20133c422fb7aba020ca2e28d0", "seed": 1365625294}

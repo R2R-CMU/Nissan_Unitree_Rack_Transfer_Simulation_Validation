@@ -57,20 +57,21 @@
     </section>
     <div class="side-slot" id="diagnostics-slot"><section class="rail diagnostics" id="diagnostics-panel">
       <label for="diag-section" class="rail-title">Diagnostics</label><select id="diag-section">
-        <option value="map-section">Cell map and navigation</option><option value="modules-section">Controllers</option><option value="kpi-section">Nissan KPIs</option><option value="coverage-section">Rack coverage</option><option value="contact-section">Contact and motion</option><option value="settings-section">Transfer settings</option><option value="validation-section">Validation</option>
+        <option value="map-section">Cell map and navigation</option><option value="modules-section">Controllers</option><option value="phase-section">Phase timings</option><option value="kpi-section">Nissan KPIs</option><option value="coverage-section">Rack coverage</option><option value="contact-section">Contact and motion</option><option value="settings-section">Transfer settings</option><option value="validation-section">Validation</option>
       </select>
       <section id="map-section" class="diagnostic-detail"><h3>Cell map</h3><canvas id="map" width="570" height="230" role="img" aria-label="Surveyed workcell, estimated robot position and remaining route"></canvas><div class="maplegend"><span>● Robot</span><span>┄ Route</span><span>▧ Rack</span><span class="chosen-slot">Selected slot</span></div><div class="devstats" id="nav-stats"></div><div class="devstats" id="base-stats"></div></section>
       <section id="modules-section" class="diagnostic-detail" hidden><h3 id="modules-heading">Controllers</h3><div id="modules"></div></section>
+      <section id="phase-section" class="diagnostic-detail" hidden><h3 id="phase-timings-heading">Phase timings</h3><p class="kpi-caption">Time between the controller's recorded phase changes in this run (the worker keeps the last 100 events).</p><ol id="phase-timings" aria-labelledby="phase-timings-heading"><li>—</li></ol></section>
       <section id="kpi-section" class="diagnostic-detail" hidden>
         <label for="kpi-cohort">Simulation trials</label>
-        <select id="kpi-cohort"><option value="crossed_poses">Three parts · varied starts</option><option value="crossed_poses/lh_upper_b_pillar">Varied starts · B-pillar</option><option value="crossed_poses/upper_hatch_finisher">Varied starts · hatch</option><option value="crossed_poses/back_door_finisher">Varied starts · back door</option><option value="pillar">B-pillar · six stock positions</option><option value="mixed">Continuous three-part order</option><option value="door_demo">Back-door prototype · S07 to D07</option><option value="shelves">Fifteen independent rack lanes</option></select>
+        <select id="kpi-cohort"><optgroup label="Nov 30 · simulated, proxy parts and racks, not a Nissan acceptance result"><option value="current_best_combined_holdout">stock-combined2-cq · Nov 30 holdout · 60 transfers</option><option value="original_system_two_holdouts">Original system · stock-noparttag-bb · 60 transfers</option></optgroup><optgroup label="Nov 28 pilot · superseded"><option value="crossed_poses">Three parts · varied starts</option><option value="crossed_poses/lh_upper_b_pillar">Varied starts · B-pillar</option><option value="crossed_poses/upper_hatch_finisher">Varied starts · hatch</option><option value="crossed_poses/back_door_finisher">Varied starts · back door</option><option value="pillar">B-pillar · six stock positions</option><option value="mixed">Continuous three-part order</option><option value="door_demo">Back-door prototype · S07 to D07</option><option value="shelves">Fifteen independent rack lanes</option></optgroup></select>
         <p class="kpi-caption" id="kpi-count"></p>
         <dl id="kpi-values"></dl>
-        <p class="kpi-caption">Nissan has specified what to measure. Numeric acceptance targets are pending.</p>
+        <p class="kpi-caption">Simulated, with proxy parts and racks and idealized sensors. Not a Nissan acceptance result. Nissan has specified what to measure; numeric acceptance targets are pending.</p>
         <a class="film" href="/api/whole-body/nissan-kpis" target="_blank" rel="noopener">Trial data and definitions ↗</a>
       </section>
       <section id="coverage-section" class="diagnostic-detail" hidden>
-        <h3>Supplier rack</h3><p class="kpi-caption">Select a cell to see where the part went.</p>
+        <h3>Supplier rack</h3><p class="kpi-caption">Nov 28 pilot, one trial per lane; superseded by the Nov 29–30 holdouts. Select a cell to see where the part went.</p>
         <div id="coverage-cells" class="coverage-cells" aria-label="Supplier cells, seen from the aisle"></div>
         <p id="coverage-result" role="status"></p><p id="coverage-total" class="kpi-caption"></p>
       </section>

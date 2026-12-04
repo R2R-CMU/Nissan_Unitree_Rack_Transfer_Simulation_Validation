@@ -1,0 +1,438 @@
+{
+ "posture3-gh": [
+  {
+   "seed": 431,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 95.55215075902741,
+   "carry": 13.57901668548584,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 432,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 78.14442649153511,
+   "carry": 20.380600929260254,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 433,
+   "placed": true,
+   "stop": "placed",
+   "ang": 40.67913171059387,
+   "carry": 17.07882785797119,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 434,
+   "placed": true,
+   "stop": "placed",
+   "ang": 42.53761514085606,
+   "carry": 17.079190254211426,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 435,
+   "placed": true,
+   "stop": "placed",
+   "ang": 47.150105695596906,
+   "carry": 19.680498123168945,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 436,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 30.57294088718082,
+   "carry": 17.279937744140625,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 437,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 89.12460449557018,
+   "carry": 17.598971366882324,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 438,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 82.8739252225883,
+   "carry": 18.61977481842041,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 439,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 84.50981754781176,
+   "carry": 18.95988368988037,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 440,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 94.6180997593557,
+   "carry": 17.519567489624023,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 441,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 83.354148663221,
+   "carry": 15.47887897491455,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 442,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 83.43136714426696,
+   "carry": 15.71886157989502,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 443,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 31.895135448141147,
+   "carry": 13.5590181350708,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 444,
+   "placed": true,
+   "stop": "placed",
+   "ang": 46.27207478375711,
+   "carry": 11.719151496887207,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 445,
+   "placed": true,
+   "stop": "placed",
+   "ang": 37.89015709582775,
+   "carry": 14.678936958312988,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 446,
+   "placed": true,
+   "stop": "placed",
+   "ang": 37.94954244991428,
+   "carry": 15.598870277404785,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 447,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 95.62957450858991,
+   "carry": 23.161486625671387,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 448,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 79.7977462751649,
+   "carry": 18.579453468322754,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 449,
+   "placed": false,
+   "stop": "camera_timeout_load_observation_missing",
+   "ang": 77.97810134915285,
+   "carry": 20.580862045288086,
+   "dep_stop": false,
+   "next": "camera_timeout_load_observation_missing"
+  },
+  {
+   "seed": 450,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 79.57301631140966,
+   "carry": 23.722131729125977,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 451,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 91.2722099957855,
+   "carry": 19.060209274291992,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 452,
+   "placed": true,
+   "stop": "placed",
+   "ang": 37.88822772890595,
+   "carry": 17.259167671203613,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 453,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 78.20671891429085,
+   "carry": 18.959635734558105,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 454,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 81.00412051515453,
+   "carry": 23.361957550048828,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  }
+ ],
+ "uniformleg-gq": [
+  {
+   "seed": 431,
+   "placed": true,
+   "stop": "placed",
+   "ang": 38.68761304411213,
+   "carry": 12.439099311828613,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 432,
+   "placed": true,
+   "stop": "placed",
+   "ang": 25.066879837185656,
+   "carry": 18.43981647491455,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 433,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 89.14420745122312,
+   "carry": 16.31881809234619,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 434,
+   "placed": true,
+   "stop": "placed",
+   "ang": 31.69224762973548,
+   "carry": 11.63915729522705,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 435,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 33.682171700577044,
+   "carry": 16.619260787963867,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 436,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 92.0600194743933,
+   "carry": 15.13907241821289,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 437,
+   "placed": true,
+   "stop": "placed",
+   "ang": 24.37974120971919,
+   "carry": 18.659428596496582,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 438,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 87.23685888395744,
+   "carry": 17.139166831970215,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 439,
+   "placed": true,
+   "stop": "placed",
+   "ang": 28.638498802563472,
+   "carry": 12.439099311828613,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 440,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 35.9371629473259,
+   "carry": 13.259038925170898,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 441,
+   "placed": true,
+   "stop": "placed",
+   "ang": 10.511819713023861,
+   "carry": 13.119050025939941,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 442,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 79.81010253020017,
+   "carry": 17.879504203796387,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 443,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 27.623965627769586,
+   "carry": 12.119122505187988,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 444,
+   "placed": true,
+   "stop": "placed",
+   "ang": 38.94368591270752,
+   "carry": 11.779147148132324,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 445,
+   "placed": true,
+   "stop": "placed",
+   "ang": 24.22604827151137,
+   "carry": 14.678936958312988,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 446,
+   "placed": true,
+   "stop": "placed",
+   "ang": 27.797597147602115,
+   "carry": 17.2191801071167,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 447,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 43.20009823526101,
+   "carry": 16.678818702697754,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 448,
+   "placed": false,
+   "stop": "insert_not_completed",
+   "ang": 19.59293324514632,
+   "carry": 13.918992042541504,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 449,
+   "placed": true,
+   "stop": "placed",
+   "ang": 43.90026100336669,
+   "carry": 15.77888298034668,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 450,
+   "placed": true,
+   "stop": "placed",
+   "ang": 38.917850365384815,
+   "carry": 11.599159240722656,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 451,
+   "placed": false,
+   "stop": "placement_unverified_by_camera",
+   "ang": 19.32584732137128,
+   "carry": 15.758913040161133,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 452,
+   "placed": true,
+   "stop": "placed",
+   "ang": 35.31111386131547,
+   "carry": 12.51909351348877,
+   "dep_stop": false,
+   "next": "orient_payload"
+  },
+  {
+   "seed": 453,
+   "placed": false,
+   "stop": "load_observation_missing",
+   "ang": 76.16212772687291,
+   "carry": 18.47944164276123,
+   "dep_stop": false,
+   "next": "load_observation_missing"
+  },
+  {
+   "seed": 454,
+   "placed": true,
+   "stop": "placed",
+   "ang": 28.980266212734396,
+   "carry": 17.339513778686523,
+   "dep_stop": false,
+   "next": "orient_payload"
+  }
+ ]
+}

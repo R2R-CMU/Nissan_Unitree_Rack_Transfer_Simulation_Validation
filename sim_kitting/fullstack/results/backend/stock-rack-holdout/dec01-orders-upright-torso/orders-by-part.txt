@@ -1,0 +1,27 @@
+== control stock-carryon3-dx {'orders': 8, 'reached_last': 1, 'left_or_fell': 6, 'attempted': 47, 'unaided': 17, 'seated_help': 3, 'drops': 15, 'help': 29, 'sim': 2419.525}
+   order 1: attempted  4 unaided  2 seated+help 0 drops 1 help  2 | robot fell | 149 s | S x?d S x?
+   order 2: attempted  2 unaided  0 seated+help 0 drops 1 help  2 | robot left the cell | 87 s | x? x?d
+   order 3: attempted  2 unaided  1 seated+help 0 drops 1 help  1 | robot left the cell | 79 s | S x?d
+   order 4: attempted  6 unaided  2 seated+help 2 drops 2 help  4 | robot left the cell | 339 s | S x?d S? S S? x?d
+   order 5: attempted  8 unaided  4 seated+help 1 drops 3 help  4 | signs lost inside the cell | 426 s | S S S x?d S? S x?d x?d
+   order 6: attempted 15 unaided  4 seated+help 0 drops 3 help 10 | reached the last part | 850 s | x? S x S x?d x? x?d x?d x? S x? x? S x? x?
+   order 7: attempted  5 unaided  1 seated+help 0 drops 2 help  4 | robot left the cell | 226 s | x? x?d x? S x?d
+   order 8: attempted  5 unaided  3 seated+help 0 drops 2 help  2 | robot left the cell | 263 s | S S x?d S x?d
+== upright_a stock-upright4-es {'orders': 8, 'reached_last': 3, 'left_or_fell': 2, 'attempted': 96, 'unaided': 35, 'seated_help': 1, 'drops': 32, 'help': 61, 'sim': 4880.218}
+   order 1: attempted 15 unaided  6 seated+help 0 drops 5 help  9 | reached the last part | 690 s | S x?d x?d x? S x? S x?d x? S x?d S S x?d x?
+   order 2: attempted 15 unaided  7 seated+help 0 drops 6 help  8 | reached the last part | 761 s | x?d S S S S x? S x?d S x?d x?d x?d S x?d x?
+   order 3: attempted  8 unaided  4 seated+help 0 drops 2 help  4 | signs lost inside the cell | 442 s | S S S x? x?d x?d S x?
+   order 4: attempted 14 unaided  2 seated+help 0 drops 3 help 12 | signs lost inside the cell | 644 s | S S x? x? x? x? x?d x?d x? x? x? x?d x? x?
+   order 5: attempted  8 unaided  4 seated+help 0 drops 1 help  4 | signs lost inside the cell | 413 s | S S x? x? S x? S x?d
+   order 6: attempted 10 unaided  3 seated+help 0 drops 5 help  7 | robot left the cell | 549 s | S x?d x?d S x? x?d x? x?d S x?d
+   order 7: attempted 15 unaided  5 seated+help 0 drops 5 help 10 | reached the last part | 803 s | S S x?d S x?d x?d x? x? x? x?d x? S S x?d x?
+   order 8: attempted 11 unaided  4 seated+help 1 drops 5 help  7 | robot fell | 578 s | S x?d S S x?d x?d x?d x?d x? S S?
+== upright_b stock-upright3-er {'orders': 8, 'reached_last': 1, 'left_or_fell': 3, 'attempted': 72, 'unaided': 28, 'seated_help': 7, 'drops': 20, 'help': 43, 'sim': 3964.2290000000003}
+   order 1: attempted 14 unaided  3 seated+help 2 drops 3 help 10 | signs lost inside the cell | 822 s | S S x? x S x?d x?d x? x? x?d S? S? x? x?
+   order 2: attempted  8 unaided  2 seated+help 1 drops 4 help  6 | signs lost inside the cell | 436 s | S x?d S x? S? x?d x?d x?d
+   order 3: attempted 15 unaided  6 seated+help 3 drops 4 help  9 | reached the last part | 878 s | S S S x?d S? x?d S x?d x? S? S? S S x?d x?
+   order 4: attempted  8 unaided  4 seated+help 0 drops 3 help  4 | signs lost inside the cell | 435 s | S x?d S S x?d x? S x?d
+   order 5: attempted  6 unaided  3 seated+help 1 drops 1 help  3 | robot left the cell | 302 s | S S x? S S? x?d
+   order 6: attempted  8 unaided  4 seated+help 0 drops 1 help  4 | signs lost inside the cell | 404 s | S x? x? S S x?d S x?
+   order 7: attempted  2 unaided  1 seated+help 0 drops 0 help  1 | robot left the cell | 144 s | S x?
+   order 8: attempted 11 unaided  5 seated+help 0 drops 4 help  6 | robot left the cell | 543 s | S x?d x?d S S x? S x?d S x? x?d

@@ -1,0 +1,7 @@
+n=85: hand lateral change ~ 0.063 x pelvis change (stride-avg) + 0.507 x sensed-minus-true at lowering start + 6.4; R2 0.12
+  corr with pelvis 0.11
+  corr with sensed-true 0.29
+order D1/3 seated 6 first plate contact after lowering start (s): median 0.01007080078125; touched before open 6/6; lowering->open 1.03 s
+order D1/3 lost 21 first plate contact after lowering start (s): median 0.201416015625; touched before open 21/21; lowering->open 1.29 s
+lane D1/3 seated 11 first plate contact after lowering start (s): median 0.22008895874023438; touched before open 11/11; lowering->open 1.00 s
+lane D1/3 lost 2 first plate contact after lowering start (s): median 0.2901020050048828; touched before open 2/2; lowering->open 1.14 s

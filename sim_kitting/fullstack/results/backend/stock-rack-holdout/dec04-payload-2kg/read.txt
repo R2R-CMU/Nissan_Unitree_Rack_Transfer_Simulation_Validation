@@ -1,0 +1,6 @@
+posture3-gh S01: placed 5/6; stops {'placed': 5, 'release_position_not_reached': 1}; part left the hand in {np.str_('withdraw'): 5, None: 1}; max tilt median 8 deg; carry median 13.9 s
+posture3-gh S02: placed 4/6; stops {'insert_not_completed': 1, 'placed': 4, 'placement_unverified_by_camera': 1}; part left the hand in {None: 1, np.str_('withdraw'): 4, np.str_('insert'): 1}; max tilt median 7 deg; carry median 12.4 s
+posture3-gh S03: placed 2/6; stops {'placement_unverified_by_camera': 4, 'placed': 2}; part left the hand in {np.str_('withdraw'): 5, np.str_('open'): 1}; max tilt median 8 deg; carry median 10.3 s
+payload2kg-pm S01: placed 0/6; stops {'camera_timeout_load_observation_missing': 1, 'load_observation_missing': 5}; part left the hand in {np.str_('carry'): 6}; max tilt median 16 deg; carry median 13.4 s
+payload2kg-pm S02: placed 0/6; stops {'load_observation_missing': 6}; part left the hand in {np.str_('carry'): 6}; max tilt median 14 deg; carry median 14.8 s
+payload2kg-pm S03: placed 0/6; stops {'load_observation_missing': 6}; part left the hand in {np.str_('extract'): 4, np.str_('inspect_load'): 1, np.str_('carry'): 1}; max tilt median 13 deg; carry median 8.3 s

@@ -1,0 +1,70 @@
+{
+  "question": "In continuous 15-part work orders (one physical world, no reset of robot, parts or inventory between transfers), how far do the two best cohorts get, and how many parts are seated, unaided, dropped or unattempted?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-rgbd",
+  "profiles": {
+    "control": "head-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-doorpinch-cv",
+    "candidate": "stock-wristchain-cx"
+  },
+  "arm_difference": "Candidate adds one wrist RGB-D camera used for the top-row release check with chained rack registration (see nov30-wrist-holdout). Both arms: waist+arm reach, gaze, B-pillar-style grip for B-pillar and back door at finger gain 1.6, recessed hatch receivers, receiving inserts in all pockets, depth-registered release check, Unitree walker only (no SONIC).",
+  "stop_rule": "Unchanged controller behaviour: any robot help request ends the order; unattempted parts are counted.",
+  "sequence": "S08,S09,S07,S05,S06,S04,S11,S12,S10,S02,S03,S01,S14,S15,S13 to D08,D09,D07,D06,D10,D05,D11,D12,D13,D02,D03,D01,D14,D15,D04",
+  "primary_outcomes": [
+    "parts placed unaided before the first stop",
+    "parts physically seated",
+    "drops",
+    "unattempted parts",
+    "simulated time to stop"
+  ],
+  "sample_size": "six orders per arm",
+  "known_limits": [
+    "Sensors idealized; proxy parts and fixtures; 49 signs.",
+    "The sixth transfer (S04->D05) is a top-row back-door placement, 0 of 16 seated in nov30-door-pinch-holdout."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0 and 1, shared with nov30-wrist-holdout",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 188480227,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 3648706857,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 4153848234,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 2726951853,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 1601549877,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 1849860302,
+      "label": "reel-to-real/claude-lead/orders-best/2026-11-30/order-6"
+    }
+  ]
+}

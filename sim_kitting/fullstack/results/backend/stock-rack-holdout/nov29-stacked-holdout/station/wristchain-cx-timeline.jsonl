@@ -1,0 +1,25 @@
+{"t": 0.05, "event": "submitted", "state": {"slug": "station-963067f91c0a4be58530d49a47d4436f", "profile": "head-wrist-rgbd", "seed": 1491694673, "source": 7, "status": "queued", "started": 1796054628.505876, "recipe": "wristchain-cx", "recipe_label": "Experimental \u00b7 best cohort, head + wrist RGB-D", "observer": true}}
+{"t": 0.05, "event": "status", "status": "queued", "progress": {}}
+{"t": 0.56, "event": "status", "status": "running", "progress": {}}
+{"t": 2.06, "event": "status", "status": "running", "progress": {"phase": "Initializing the GPU workcell", "sim_seconds": 0}}
+{"t": 9.61, "event": "status", "status": "running", "progress": {"phase": "localize", "sim_seconds": 0.0, "source": 7, "destination": 7, "status": "running"}}
+{"t": 10.12, "event": "status", "status": "running", "progress": {"phase": "walk_to_source", "sim_seconds": 0.32, "source": 7, "destination": 7, "status": "running"}}
+{"t": 13.22, "event": "status", "status": "running", "progress": {"phase": "reach_pre", "sim_seconds": 3.16, "source": 7, "destination": 7, "status": "running"}}
+{"t": 14.73, "event": "status", "status": "running", "progress": {"phase": "enter", "sim_seconds": 4.62, "source": 7, "destination": 7, "status": "running"}}
+{"t": 17.82, "event": "status", "status": "running", "progress": {"phase": "reach", "sim_seconds": 7.62, "source": 7, "destination": 7, "status": "running"}}
+{"t": 19.83, "event": "status", "status": "running", "progress": {"phase": "close", "sim_seconds": 9.28, "source": 7, "destination": 7, "status": "running"}}
+{"t": 21.34, "event": "status", "status": "running", "progress": {"phase": "lift", "sim_seconds": 10.54, "source": 7, "destination": 7, "status": "running"}}
+{"t": 22.92, "event": "status", "status": "running", "progress": {"phase": "extract", "sim_seconds": 11.56, "source": 7, "destination": 7, "status": "running"}}
+{"t": 26.93, "event": "status", "status": "running", "progress": {"phase": "carry", "sim_seconds": 14.9, "source": 7, "destination": 7, "status": "running"}}
+{"t": 40.26, "event": "status", "status": "running", "progress": {"phase": "orient_payload", "sim_seconds": 24.999, "source": 7, "destination": 7, "status": "running"}}
+{"t": 43.77, "event": "status", "status": "running", "progress": {"phase": "preinsert", "sim_seconds": 27.659, "source": 7, "destination": 7, "status": "running"}}
+{"t": 45.77, "event": "status", "status": "running", "progress": {"phase": "insert", "sim_seconds": 29.319, "source": 7, "destination": 7, "status": "running"}}
+{"t": 49.79, "event": "status", "status": "running", "progress": {"phase": "lower", "sim_seconds": 32.999, "source": 7, "destination": 7, "status": "running"}}
+{"t": 51.29, "event": "status", "status": "running", "progress": {"phase": "open", "sim_seconds": 33.999, "source": 7, "destination": 7, "status": "running"}}
+{"t": 52.3, "event": "status", "status": "running", "progress": {"phase": "withdraw", "sim_seconds": 35.0, "source": 7, "destination": 7, "status": "running"}}
+{"t": 57.81, "event": "status", "status": "running", "progress": {"phase": "verify_placement", "sim_seconds": 38.041, "source": 7, "destination": 7, "status": "running"}}
+{"t": 62.33, "event": "status", "status": "running", "progress": {"phase": "finished", "sim_seconds": 40.862, "source": 7, "destination": 7, "status": "complete"}}
+{"t": 68.35, "event": "status", "status": "running", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 40.862, "status": "complete"}}
+{"t": 69.36, "event": "status", "status": "rendering", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 40.862, "status": "complete"}}
+{"t": 139.17, "event": "status", "status": "finished", "progress": {"phase": "released_part_seen_in_requested_pocket", "sim_seconds": 40.862, "status": "complete"}}
+{"t": 141.17, "event": "viewer_streams", "streams": {"wide": {"frames": 921, "span_s": 58.97, "fps": 15.6, "median_gap_ms": 51.2, "max_gap_ms": 7231.6}, "robot": {"frames": 921, "span_s": 58.96, "fps": 15.6, "median_gap_ms": 51.3, "max_gap_ms": 7223.8}}, "slug": "station-963067f91c0a4be58530d49a47d4436f", "seed": 1491694673}

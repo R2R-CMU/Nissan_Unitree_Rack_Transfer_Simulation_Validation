@@ -1,0 +1,506 @@
+{
+ "posture3-gh": {
+  "1": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 30.19242929066356,
+    "carry": 14.478951454162598,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 21.215078438752453,
+    "carry": 11.319180488586426,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 24.004773228950864,
+    "carry": 11.5191650390625,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 15.505732157570776,
+    "carry": 13.13904857635498,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 41.11841671645635,
+    "carry": 12.09912395477295,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 17.06331205736549,
+    "carry": 13.179045677185059,
+    "dep_stop": false
+   }
+  ],
+  "5": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 4.723839543519059,
+    "carry": 6.519527435302734,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": false,
+    "stop": "insert_not_completed",
+    "ang": 10.645176676820057,
+    "carry": 4.9596405029296875,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 4.653487022111286,
+    "carry": 5.699586868286133,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 7.619042084219735,
+    "carry": 6.559525489807129,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 32.12765787391036,
+    "carry": 5.019636154174805,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 2.2040478938952814,
+    "carry": 6.419534683227539,
+    "dep_stop": false
+   }
+  ],
+  "8": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 8.72563915755464,
+    "carry": 5.499601364135742,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 5.3946319324290775,
+    "carry": 10.259257316589355,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 23.548437043766143,
+    "carry": 11.179189682006836,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 12.526225102601552,
+    "carry": 11.159192085266113,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 28.636224637363934,
+    "carry": 5.699586868286133,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 7.298956620495646,
+    "carry": 5.359612464904785,
+    "dep_stop": false
+   }
+  ],
+  "12": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 44.138542337805,
+    "carry": 12.539091110229492,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": false,
+    "stop": "load_observation_missing",
+    "ang": 100.96261677245617,
+    "carry": 16.65921974182129,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": false,
+    "stop": "orientation_not_reached",
+    "ang": 9.235328064453332,
+    "carry": 14.378957748413086,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": false,
+    "stop": "released_part_seen_in_requested_pocket",
+    "ang": 39.87907937747551,
+    "carry": 13.364103317260742,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 54.823351488452246,
+    "carry": 12.859067916870117,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 37.96310501675353,
+    "carry": 11.179189682006836,
+    "dep_stop": false
+   }
+  ],
+  "15": [
+   {
+    "seed": 461,
+    "placed": false,
+    "stop": "orientation_not_reached",
+    "ang": 9.99487959125616,
+    "carry": 4.879646301269531,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 21.82700974751403,
+    "carry": 6.919499397277832,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 39.34527849703225,
+    "carry": 5.019636154174805,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 42.24758594969654,
+    "carry": 4.979640007019043,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 29.100659030766995,
+    "carry": 4.779653549194336,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 23.616454930598483,
+    "carry": 5.399609565734863,
+    "dep_stop": false
+   }
+  ]
+ },
+ "uniformleg-gq": {
+  "1": [
+   {
+    "seed": 461,
+    "placed": false,
+    "stop": "insert_not_completed",
+    "ang": 7.4167591820944025,
+    "carry": 11.499167442321777,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 15.594738044389175,
+    "carry": 13.539018630981445,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 21.47894648504412,
+    "carry": 12.639083862304688,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placement_unverified_by_camera",
+    "ang": 19.954434084741525,
+    "carry": 13.13904857635498,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 22.775174707820753,
+    "carry": 13.23904037475586,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 16.89875683905987,
+    "carry": 13.339034080505371,
+    "dep_stop": false
+   }
+  ],
+  "5": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 9.103810305766679,
+    "carry": 5.999565124511719,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 28.427605074480987,
+    "carry": 5.139627456665039,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 8.9509261830418,
+    "carry": 4.919643402099609,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 8.29002983145232,
+    "carry": 5.399609565734863,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 29.295098644968668,
+    "carry": 5.139627456665039,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 8.225101309175496,
+    "carry": 5.159626007080078,
+    "dep_stop": false
+   }
+  ],
+  "8": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 10.794135730082862,
+    "carry": 10.43924331665039,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 12.232473995335392,
+    "carry": 11.039200782775879,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 12.33910812958264,
+    "carry": 11.07919692993164,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 24.018135214114157,
+    "carry": 10.939208030700684,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 31.978653712294058,
+    "carry": 11.419172286987305,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 20.5698754328525,
+    "carry": 10.879212379455566,
+    "dep_stop": false
+   }
+  ],
+  "12": [
+   {
+    "seed": 461,
+    "placed": true,
+    "stop": "placed",
+    "ang": 27.4843892955232,
+    "carry": 12.139120101928711,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": true,
+    "stop": "placed",
+    "ang": 35.57482486736368,
+    "carry": 14.458951950073242,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": true,
+    "stop": "placed",
+    "ang": 33.430261747916624,
+    "carry": 11.179189682006836,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": false,
+    "stop": "orientation_not_reached",
+    "ang": 3.2956797038933465,
+    "carry": 7.81943416595459,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 35.25505323117048,
+    "carry": 13.65900993347168,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": true,
+    "stop": "placed",
+    "ang": 35.23507837191806,
+    "carry": 10.319252014160156,
+    "dep_stop": false
+   }
+  ],
+  "15": [
+   {
+    "seed": 461,
+    "placed": false,
+    "stop": "orientation_not_reached",
+    "ang": 14.606796149757034,
+    "carry": 5.059633255004883,
+    "dep_stop": false
+   },
+   {
+    "seed": 462,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 24.139615072541762,
+    "carry": 6.079560279846191,
+    "dep_stop": false
+   },
+   {
+    "seed": 463,
+    "placed": false,
+    "stop": "load_observation_missing",
+    "ang": 89.69675132669126,
+    "carry": 6.459531784057617,
+    "dep_stop": false
+   },
+   {
+    "seed": 464,
+    "placed": true,
+    "stop": "placed",
+    "ang": 31.369274473542365,
+    "carry": 5.759583473205566,
+    "dep_stop": false
+   },
+   {
+    "seed": 465,
+    "placed": true,
+    "stop": "placed",
+    "ang": 36.858182991254964,
+    "carry": 5.239620208740234,
+    "dep_stop": false
+   },
+   {
+    "seed": 466,
+    "placed": false,
+    "stop": "placement_unverified_by_camera",
+    "ang": 24.25968701744688,
+    "carry": 5.7995805740356445,
+    "dep_stop": false
+   }
+  ]
+ }
+}

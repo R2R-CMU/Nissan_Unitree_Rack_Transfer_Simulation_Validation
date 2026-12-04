@@ -1,0 +1,19 @@
+diff -ru '--exclude=__pycache__' '--exclude=results' '--exclude=venv' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_vision.py onboard-frozen-stock-shelfsigns2-gk/sim_kitting/fullstack/onboard_vision.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_vision.py	2026-12-01 18:22:54.234967261 -0500
++++ onboard-frozen-stock-shelfsigns2-gk/sim_kitting/fullstack/onboard_vision.py	2026-12-03 13:47:08.233687159 -0500
+@@ -125,7 +125,14 @@
+         right = yaw_rotation(YAW[station]) @ [0.,-1.,0.]
+         up = yaw_rotation(YAW[station]) @ [1.,0.,0.]
+         for slot in range(15):
+-            if slot % 5 in (1,3):
++            # Fixture change (stock-shelfsigns-gj, -gk): the destination rack now carries a patch in every
++            # column (six more signs: 331, 333, 336, 338, 341, 343). In registered orders the
++            # chassis signs leave the head camera's view about two seconds before the hand opens; after that
++            # a single 42 mm patch gave the position fix (off by more than 20 mm one time in ten; two or more
++            # signs do better) and a patch was in view in only half the frames for back doors that then failed
++            # to seat. Back doors seated 13 of 17 times when the position estimate was within 8 mm at
++            # hand-open and 1 of 17 otherwise. The source rack is unchanged.
++            if slot % 5 in (1,3) and station=='source':
+                 continue
+             _, y, z = cell(station,slot)
+             center=world(station,[x,y+lateral,z+.0009])
