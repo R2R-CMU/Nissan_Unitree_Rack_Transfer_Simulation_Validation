@@ -1,0 +1,99 @@
+diff -ru '--exclude=results' '--exclude=__pycache__' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_navigation.py onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/compact_navigation.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_navigation.py	2026-11-28 03:09:10.000000000 -0500
++++ onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/compact_navigation.py	2026-12-03 21:35:41.717332427 -0500
+@@ -5,6 +5,10 @@
+ from .navigation import DockNavigator,RackMap,CORNERS,wrap,yaw_rotation,detect_pose
+ import math
+ 
++# (stock-srcexit-go) depth in the supply rack's frame (its face is near 0; the dock is at +0.025, the route's first
++# stop at -0.29) to which a loaded robot backs straight out before stepping sideways or turning.
++SOURCE_EXIT_DEPTH=-.45
++
+ class CompactRackMap(RackMap):
+     """Use the same sampled occupancy test without constructing an array per sample."""
+     def __init__(self):
+@@ -132,6 +136,29 @@
+                 return np.r_[speed,0.]
+             self.no_route=True;self.job.velocity_integral[:]=0;return np.zeros(3)
+         self.escaping=False
++        if (getattr(self.job,'loaded_source_exit',False) and station=='target' and self.active_station=='source'
++                and not getattr(self,'exit_done',False)):
++            # (stock-srcexit-go) Leaving the supply rack with a part, the route's first stop was only 0.29 m out
++            # and the turn toward the destination heading started at once. From the end pocket S11 the robot then
++            # walked 0.4-0.7 m sideways along the rack front while turning 13-35 deg and drifting toward the rack;
++            # the held pillar dragged on shelves and dividers for 5-12 s and turned about 90 deg in the hand, and
++            # the camera then failed to match it (8 of 16 registered orders; dec03-s11-pillar-drag). Back straight
++            # out, keeping the supply rack's heading, to SOURCE_EXIT_DEPTH before any sideways step or turn.
++            here=local('source',[*self.pose[:2],0.])
++            if here[0]>SOURCE_EXIT_DEPTH+.02:
++                self.exit_ticks=getattr(self,'exit_ticks',0)+1
++                err=world('source',[SOURCE_EXIT_DEPTH,here[1],0.])[:2]-self.pose[:2]
++                body=yaw_rotation(self.pose[2])[:2,:2].T @ err
++                self.route=[]
++                return np.r_[np.clip(1.55*body,[-.24,-.29],[.24,.29]),np.clip(1.1*wrap(YAW['source']-self.pose[2]),-.32,.32)]
++            self.exit_done=True
++            self.exits=getattr(self,'exits',0)+1
++            if hasattr(self.job,'events'):
++                self.job.events.append(dict(t=round(float(getattr(self.job,'clock',self.d.time)),3),event='loaded_source_exit_done',
++                                            ticks=int(getattr(self,'exit_ticks',0)),depth=round(float(here[0]),3)))
++            self.exit_ticks=0
++        if station!='target':
++            self.exit_done=False
+         if key!=self.target_key or not self.route:
+             self.target_key=key
+             self.route=[]
+diff -ru '--exclude=results' '--exclude=__pycache__' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_control.py	2026-12-03 21:34:16.044052785 -0500
+@@ -556,7 +556,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,loaded_source_exit=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -592,6 +592,7 @@
+         self.policy.clear_view_withdrawal=bool(clear_view_withdrawal)
+         self.policy.continue_after_failure=bool(continue_after_failure)
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
++        self.policy.loaded_source_exit=bool(loaded_source_exit)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
+         self.policy.reset_empty_arm=bool(reset_empty_arm)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+diff -ru '--exclude=results' '--exclude=__pycache__' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_replay.py	2026-12-03 21:34:16.044244036 -0500
+@@ -72,6 +72,7 @@
+     policy.clear_view_withdrawal=bool(recipe['options'].get('clear_view_withdrawal'))
+     policy.continue_after_failure=bool(recipe['options'].get('continue_after_failure'))
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
++    policy.loaded_source_exit=bool(recipe['options'].get('loaded_source_exit'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
+     policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+diff -ru '--exclude=results' '--exclude=__pycache__' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard-settings.json	2026-12-03 21:34:16.046683328 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
++  "release_arrival_check": true,
++  "loaded_source_exit": true
+ }
+\ No newline at end of file
+diff -ru '--exclude=results' '--exclude=__pycache__' onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ onboard-frozen-stock-srcexit-go/sim_kitting/fullstack/onboard_trials.py	2026-12-03 21:34:16.043602273 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'loaded_source_exit':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}

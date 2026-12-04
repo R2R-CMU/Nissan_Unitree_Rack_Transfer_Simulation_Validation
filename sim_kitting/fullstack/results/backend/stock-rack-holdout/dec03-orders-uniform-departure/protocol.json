@@ -1,0 +1,92 @@
+{
+  "question": "In continuous 15-part orders, does scaling the loaded departure speed as a whole (instead of clipping each body axis) stop the S11 pillar from being dragged along the supply rack and turned in the hand, and do more parts get placed unaided?",
+  "registered_note": "Actual order of events: registered.sha256 modification time, then the first trial line in launches-*.jsonl.",
+  "profile": "head-wrist-rgbd",
+  "profiles": {
+    "control": "head-wrist-rgbd",
+    "candidate": "head-wrist-rgbd"
+  },
+  "arms": {
+    "control": "stock-posture3-gh",
+    "candidate": "stock-uniformleg-gq"
+  },
+  "arm_definitions": {
+    "control": "Adopted orders controller (station recipe posture3-gh).",
+    "candidate": "control with one controller change, option uniform_departure_speed: in the carry phase, heading to the destination, while the pose estimate is short of y 1.10 (the corner behind the supply rack), the navigator's body x/y speed and the walker's final planar command (after load trim and damping) are scaled as a whole to their limits instead of clipped per axis. Cameras, fixtures and scorer unchanged. Patch: ../dec03-s11-pillar-drag/source/uniformleg-gq-vs-posture3-gh.patch."
+  },
+  "evidence_for_the_change": "dec03-s11-pillar-drag: part 7 (S11 pillar) lost in 8 of 16 adopted orders after turning ~90 deg in the hand while dragged along the supply rack early in carry. Single transfers from S11: pilot seeds 411-422 7 v 2 of 12 placed (missed its registered bar on rotation by one and a stop-type criterion); registered confirmation seeds 431-454 passed all criteria: placed 13 v 7 of 24, rotation > 45 deg 5 v 17, no departure stops, carry 15.4 v 17.6 s. Guard lanes from sources 1,5,8,12,15 (Amendment 5) FAILED (S01 6 v 3, S15 5 v 2 of 6); not registered. Rejected/failed before: srcexit-go (review), framereset-gp (pilot).",
+  "scoring": "Scorer unchanged. Rotation in hand from recorded trajectories (site grasp_center v the active part, end of close to the last carry sample).",
+  "primary_outcomes": [
+    "part 7 (S11 -> D11) placed unaided, of 8 orders per arm",
+    "part 7 held-pillar rotation > 45 deg at carry end",
+    "parts placed unaided per order, paired by seed",
+    "how each order ended (early endings and walk-offs explicitly)"
+  ],
+  "secondary_outcomes": [
+    "unaided and drops on positions attempted in both arms, by family",
+    "cycle time of unaided placements",
+    "pelvis travel toward the supply rack in the first 6 s of each loaded departure, by source column"
+  ],
+  "decision": "Adopt gq as the orders controller only if: part 7 unaided candidate >= control + 3 (of 8); parts placed unaided summed over positions attempted in both arms candidate >= control; no more early endings (fewer than 15 attempted) in candidate than control + 1; median cycle time of unaided placements at most +2 s. Otherwise report and do not adopt.",
+  "known_limits": [
+    "Eight orders per arm cannot resolve a difference of about one part per order overall; the targeted readout is part 7.",
+    "The change acts on every loaded departure, not only S11; guard lanes covered five sources with 6 seeds each.",
+    "GPU physics is not bit-reproducible; seeds fix the scenario only.",
+    "The control arm is run again on the new seeds."
+  ],
+  "seeds": "first 4 bytes, big-endian, of SHA-256 of each case label; the same eight seeds in both arms",
+  "sample_size": "eight orders per arm",
+  "analysis": "every order reported with per-part rows; no exclusion",
+  "gpu": "leases 0-3",
+  "lease": 0,
+  "cases": [
+    {
+      "order": 1,
+      "source": null,
+      "seed": 3871346181,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-1"
+    },
+    {
+      "order": 2,
+      "source": null,
+      "seed": 2863608640,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-2"
+    },
+    {
+      "order": 3,
+      "source": null,
+      "seed": 3172734241,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-3"
+    },
+    {
+      "order": 4,
+      "source": null,
+      "seed": 3645666896,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-4"
+    },
+    {
+      "order": 5,
+      "source": null,
+      "seed": 101377635,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-5"
+    },
+    {
+      "order": 6,
+      "source": null,
+      "seed": 3705023747,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-6"
+    },
+    {
+      "order": 7,
+      "source": null,
+      "seed": 2023263435,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-7"
+    },
+    {
+      "order": 8,
+      "source": null,
+      "seed": 1037173035,
+      "label": "reel-to-real/claude-lead/orders-uniform-departure/2026-12-03/order-8"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_navigation.py sim_kitting/fullstack/compact_navigation.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_navigation.py	2026-11-28 03:09:10.000000000 -0500
++++ sim_kitting/fullstack/compact_navigation.py	2026-12-03 22:11:33.420493679 -0500
+@@ -96,6 +96,7 @@
+         self.route=[]
+     def command(self,station,slot=0,goal_offset_x=0.):
+         self.observe()
++        self.uniform_leg=False
+         if station=='destination':station='target'
+         order=self.job.orders[self.job.order_index]
+         active=order[station]
+@@ -164,4 +165,15 @@
+         body=yaw_rotation(self.pose[2])[:2,:2].T @ err
+         fresh=self.renderer is None or self.d.time-self.last_fix<.65 or goal_offset_x<-.10
+         self.at_goal=bool(len(self.route)==1 and np.linalg.norm(err)<.044 and abs(heading_error)<.13 and fresh)
+-        return np.r_[np.clip(1.55*body,[-.24,-.29],[.24,.29]),np.clip(1.1*heading_error,-.32,.32)]
++        speed=np.clip(1.55*body,[-.24,-.29],[.24,.29])
++        if (getattr(self.job,'uniform_departure_speed',False) and station=='target' and getattr(self.job,'phase',None)=='carry'
++                and self.pose[1]<1.10):
++            # (stock-uniformleg-gq) Leaving the supply rack with a part, the speed was clipped per body axis. While the
++            # robot turns toward the destination, the far waypoint projects onto body +x, which saturates first, and
++            # the walking direction tilts into the supply rack: from the end pocket S11 the pelvis went 66-156 mm
++            # toward the rack and the held pillar dragged on its shelves (dec03-s11-pillar-drag). Scale both axes
++            # together so the walk keeps the planned direction, until past the corner behind the rack (y 1.10).
++            want=1.55*body
++            speed=want*min([1.,*(lim/abs(v) for v,lim in zip(want,(.24,.29)) if abs(v)>1e-9)])
++            self.uniform_leg=True  # physics._policy scales the final command the same way
++        return np.r_[speed,np.clip(1.1*heading_error,-.32,.32)]
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py sim_kitting/fullstack/onboard_control.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ sim_kitting/fullstack/onboard_control.py	2026-12-03 22:09:07.391952146 -0500
+@@ -556,7 +556,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,uniform_departure_speed=False,**kwargs):
+         from .onboard_vision import OnboardImager
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+@@ -592,6 +592,7 @@
+         self.policy.clear_view_withdrawal=bool(clear_view_withdrawal)
+         self.policy.continue_after_failure=bool(continue_after_failure)
+         self.policy.calm_empty_walk=bool(calm_empty_walk)
++        self.policy.uniform_departure_speed=bool(uniform_departure_speed)
+         self.policy.stow_empty_arm=bool(stow_empty_arm)
+         self.policy.reset_empty_arm=bool(reset_empty_arm)
+         self.policy.staged_flange_closure=bool(staged_flange_closure)
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py sim_kitting/fullstack/onboard_replay.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ sim_kitting/fullstack/onboard_replay.py	2026-12-03 22:09:07.392278305 -0500
+@@ -72,6 +72,7 @@
+     policy.clear_view_withdrawal=bool(recipe['options'].get('clear_view_withdrawal'))
+     policy.continue_after_failure=bool(recipe['options'].get('continue_after_failure'))
+     policy.calm_empty_walk=bool(recipe['options'].get('calm_empty_walk'))
++    policy.uniform_departure_speed=bool(recipe['options'].get('uniform_departure_speed'))
+     policy.stow_empty_arm=bool(recipe['options'].get('stow_empty_arm'))
+     policy.reset_empty_arm=bool(recipe['options'].get('reset_empty_arm'))
+     policy.staged_flange_closure=bool(recipe['options'].get('staged_flange_closure'))
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json sim_kitting/fullstack/onboard-settings.json
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ sim_kitting/fullstack/onboard-settings.json	2026-12-03 22:09:07.392433125 -0500
+@@ -20,5 +20,6 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
+-}
+\ No newline at end of file
++  "release_arrival_check": true,
++  "uniform_departure_speed": true
++}
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py sim_kitting/fullstack/onboard_trials.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ sim_kitting/fullstack/onboard_trials.py	2026-12-03 22:09:07.392126577 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'uniform_departure_speed':False}
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     return {**defaults, **options}
+diff -ru '--exclude=results' '--exclude=__pycache__' ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py sim_kitting/fullstack/physics.py
+--- ../onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py	2026-12-03 08:04:40.989838752 -0500
++++ sim_kitting/fullstack/physics.py	2026-12-03 22:11:24.168410410 -0500
+@@ -453,7 +453,12 @@
+             self.velocity_integral=np.clip(self.velocity_integral+self.cmd*.02*.18,
+                                            [-.15,-.1,-.09],[.15,.1,.09])
+             self.cmd[:2]-=.77*(rz(-heading)[:2,:2]@self.filtered_v)
+-            self.cmd=np.clip(self.cmd+self.velocity_integral,[-.30,-.32,-.32],[.30,.32,.32])
++            total=self.cmd+self.velocity_integral
++            self.cmd=np.clip(total,[-.30,-.32,-.32],[.30,.32,.32])
++            if getattr(self.nav,'uniform_leg',False) and phase=='carry':
++                # (stock-uniformleg-gq) Keep the departure direction after the load trim and damping too: scale the
++                # planar command as a whole to the walker's limits instead of clipping each axis.
++                self.cmd[:2]=total[:2]*min([1.,*(lim/abs(v) for v,lim in zip(total[:2],(.30,.32)) if abs(v)>1e-9)])
+         if d.time<.75: self.cmd[:]=0
+         if hasattr(self,'flange_servo'):self.flange_servo.update(self)
+         if phase=='walk_to_source':
