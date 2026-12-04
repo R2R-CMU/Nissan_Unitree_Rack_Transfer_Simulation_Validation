@@ -124,4 +124,10 @@ Test bed: 30 adopted-controller single transfers from S03, S06, S09 (D06, D08, D
 ## Test bed: adopted-controller single transfers from S03, S06, S09 (`lanes/ctl.sh`; `mechanism/hatchbed.txt`)
 30 transfers (seeds 601-610): placed 21 of 30; 29 reached hand-open; the part moved outward more than 20 mm while
 the fingers opened in 6 of 29 (orders: 15 of 66), median depth change -3.8 mm. The pull occurs in single
-transfers at about the orders' rate. Candidate pilot registered in `pilot/PROTOCOL.md` (running).
+transfers at about the orders' rate. Candidate pilot registered in `pilot/PROTOCOL.md`; result in `pilot/RESULT.md`.
+
+## Pilot result: `stock-openfollow-gs` not passed, not adopted (`pilot/RESULT.md`)
+Moving the hand 25 mm into the pocket while the fingers open cut pull-outs during 'open' from 12 to 1 of 35/33, but
+the median shift was +3.6 mm (bar 5) and unaided placements 24 v 28 (bar: at least 26). Post hoc, the candidate's lost
+hatches were pulled out later, during withdraw (7 of 9), so the fingers still carry the part when the hand backs out.
+Any further variant needs a new tree, new seeds and a new registration; an order-level run is a user decision.

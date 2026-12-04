@@ -797,3 +797,9 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
   The simulated proxy grasp does not hold 2 kg.
 - Placement check (`placement_unverified_by_camera`, 66 of 240 order positions): in 59 the part was really out of
   place (median 62 mm, 54 deg; 20 on the floor); 7 were within the envelope of unaided placements.
+- `dec04-hatch-withdraw`: hatches and back doors lost after release mostly leave their spot while the fingers open,
+  not in withdraw. Hatches: the opening middle and index fingertips sweep about 35 mm toward the pocket mouth and
+  pull the part with them (middle-finger base on the part for at least 40% of 'open': 2 of 9 placed v 46 of 57).
+  Registered pilot of `stock-openfollow-gs` (hand moves 25 mm into the pocket while the fingers open), 36 v 36 single
+  transfers: pull-outs during 'open' 12 -> 1, but placed 24 v 28 and median shift +3.6 mm (bar 5): **not passed**;
+  post hoc the pull moved to withdraw. Back doors: seating goes with release height (pooled), as in `dec03-backdoor-release`.
