@@ -73,3 +73,33 @@ for those pairs the test bed did not reproduce the failure; time in the order, r
     order (true roll -0.2 to -0.7; the estimate reads almost level), pitch +0.5 deg with more scatter, worth about 5 mm
     at the hand each. Compensating the accelerometer for its 0.083 m offset from the pelvis halves the roll bias but
     moves pitch to -0.4 deg; removing the magnitude gate makes roll worse. Cause not yet found.
+
+## What limits localization at the rack (2026-12-03 21:00; existing replays only)
+14. **Ceiling** (`mechanism/ceiling.py`): with perfect localization (each door shifted by the hand's sensed-minus-true
+    error at hand-open), 9 of 32 lost doors would fall inside the 10-90% box where seated doors were released
+    (now 3); depth and lateral only, 14 (now 5). The box is coarse (it holds 18 of 36 seated doors). Better
+    localization could save roughly a third of the lost top-row doors, not most of them.
+15. **Fix scatter is set by how many signs are in view, not by attitude** (`mechanism/fixatt/`, a replay hook on
+    every head-camera fix, four orders, 5264 at-rack fixes). The solver holds the odometry roll and pitch fixed, but
+    attitude error explains only 9-19% of the fix variance (5-6 mm per degree). By signs in view: one sign only, sd
+    9-18 mm and 90th percentile 26-33 mm; two large signs only, lateral sd 18 mm, 90th percentile 40 mm; three or more
+    large signs, sd 2-4 mm. Top-row placements at D1, D3, D5 have more one- and two-sign fixes.
+16. **Gating out weak fixes does not help** (`mechanism/gate.py`, exact offline re-run): using only fixes with 2+ or
+    3+ signs from insertion to hand-open makes the error at hand-open worse at every pocket. Between fixes, the
+    foot-based odometry is off by about 4 mm per camera interval (90th percentile 6.5-8 mm) while the body moves about
+    15 mm, so skipping fixes costs more than their noise. Errors at hand-open come from both noisy few-sign fixes and
+    noisy stepping odometry; the remedy that the data favour is more signs in the head camera's view during
+    insertion and lowering at the top row (three or more large signs gave 2-4 mm), not a different blend.
+17. **Single transfers v orders** (same decomposition on the 21 adopted-controller pilot lanes that reached hand-open,
+    `stall.py` + `decomp.py`): hand error at hand-open, median, lanes v orders: D1 11.0 v 15.4 mm (seated 5 of 5 v 3 of
+    16), D3 10.1 v 34.1 mm (6 of 8 v 3 of 13), D5 21.5 v 23.3 mm (3 of 8 v 5 of 9). Localization tracks the outcome on
+    both sides: where the lane gap in seating exists (D1, D3) the lane hand error is lower; where it does not (D5),
+    the error is high in both. In orders something makes D1/D3 localization worse; rack fill (neighbouring doors
+    already placed at D2/D4 when D1/D3 are placed) is the leading suspect, to be checked against signs in view.
+18. **Rack fill covers the small in-rack signs** (fix-logging replay on the 16 S01/S13 pilot lanes v four orders):
+    signs in each at-rack fix at D1 / D3, lanes v orders: small signs (337-344, 52 mm, set 0.39 m deep on the middle
+    and bottom shelves) 1.91 v 1.43 and 2.00 v 0.74 per fix; large signs (196-200, low on the rack front) 1.99 v 2.64
+    and 1.77 v 2.16. In orders the top-row doors come after the middle and bottom rows are filled, and the parts in
+    those pockets cover the small signs; at D3 the commonest order fix is tag 339 alone. Remedy to test: signs the
+    head camera sees during top-row insertion and lowering that no placed part can cover (rack frame or top rail),
+    with an orders test. The added shelf signs of `stock-shelfsigns2-gk` should be checked for the same covering.
