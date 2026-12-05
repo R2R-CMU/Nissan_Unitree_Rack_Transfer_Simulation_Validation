@@ -45,3 +45,7 @@ check) but is not shown to; the candidate is not re-tested as is.
   option stops acting it then takes 3.7-4.5 s from y 1.10 to 1.30 (control 0.8-1.1 s) in 5 of 6 runs, mostly
   stepping sideways back toward the rack, while the sideways load trim runs to its limit (-0.100, `s01/trim.txt`),
   and docks from the side. The failure to rejoin the route at the corner is the thing to fix.
+
+**Correction 2026-12-05** (`../unaided-recount.txt`): one `stock-uniformleg-gq` placement at S01 (seed 464) was
+assisted and was counted as unaided (the readout used a `help` key the score files do not have). S01 unaided is
+6 v 2, not 6 v 3. The guard failure stands.

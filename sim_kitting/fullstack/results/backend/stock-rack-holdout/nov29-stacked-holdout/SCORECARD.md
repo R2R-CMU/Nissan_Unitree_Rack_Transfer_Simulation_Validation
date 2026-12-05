@@ -790,7 +790,7 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
   supply rack early in the carry and turns ~90 deg in the hand. Four candidates: srcexit-go rejected in review;
   framereset-gp failed its pilot; uniformleg-gq passed a registered confirmation but failed the guard on other
   sources; pathleg-gr (registered, 168 interleaved runs) removed the rotation (over 45 deg 0 v 8 of 24) but did not
-  meet the placement bar (19 v 17 of 24, bar +6; guard 38 v 42 of 60). Single transfers are not reproducible run
+  meet the placement bar (19 v 17 of 24, bar +6; guard 38 v 42 of 60 as first read; 37 v 35 unaided after the 2026-12-05 recount, see `dec03-s11-pillar-drag/pilot/unaided-recount.txt`). Single transfers are not reproducible run
   to run and the control's rate moved between batches (25-71%), so only interleaved comparisons count.
 - `dec04-payload-2kg`: with every part at 2.0 kg (proxies are 85-99 g) the adopted controller placed 0 of 18
   single transfers (nominal, interleaved: 11 of 18); the part left the hand in carry or extraction every time.

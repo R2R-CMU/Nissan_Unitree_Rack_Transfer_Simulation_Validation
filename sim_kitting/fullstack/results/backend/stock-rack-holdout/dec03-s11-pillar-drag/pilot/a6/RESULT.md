@@ -40,3 +40,10 @@ What it shows:
   4 cm of the same pelvis position). They separate during the carry (rotation past 45 deg in 3 of 12 v 6 of 12) and
   at insertion (the rerun lost 3 more after a clean carry: insert_not_completed). Recorded as unexplained:
   run-to-run divergence from the same start, larger than earlier batches suggested.
+
+**Correction 2026-12-05** (`../unaided-recount.py`, `../unaided-recount.txt`): the readout counted a placement as
+unaided with a `help` key that the score files do not have, so placements where the robot requested help or an
+operator intervened were counted as unaided. S11 rows are unaffected (no assisted placements). Recounted guard,
+placed unaided of 60: gh **35**, gr **37** (not 42 and 38); per source gh v gr S01 6 v 7, S12 5 v 5, S08 11 v 9,
+S04 10 v 10, S15 3 v 6. The guard criterion is met with margin instead of at the bar; the verdict (S11 placed
+criterion not met) is unchanged.
