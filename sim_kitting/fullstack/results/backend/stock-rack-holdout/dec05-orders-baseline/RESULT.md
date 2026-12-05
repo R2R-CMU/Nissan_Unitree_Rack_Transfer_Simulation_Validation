@@ -34,3 +34,15 @@ Removing the wrist camera cost a mean 2.6 unaided parts per order (6 of 8 orders
 Over the 8 orders the head-only arm stopped on `orientation_unobserved` (the in-hand orientation check before
 insertion) 14 times v 3, and on `source_observation_missing` 4 v 0 (`stops.txt`). Removing the wrist camera **without a replacement** costs about 2.6 parts per order with this controller. This
 does not test a rack-mounted camera in its place (profile `head-rack-rgbd`).
+
+**Deviation from the protocol (found in review, 2026-12-05):** `run.py` was meant to alternate which arm of a seed
+runs first, but with 2 workers the flip follows the pair index, and each worker only receives pairs of one parity.
+So worker 0 (lease 1) always ran the full profile first and worker 1 (lease 2) always ran the other arm first. Every
+case ran exactly once. Both workers ran concurrently on the same GPU throughout, so run order is unlikely to matter,
+but it was not alternated as registered. A future runner should flip on `(k//WORKERS)%2`.
+
+**Sensor replay (run after the batch; `run.py` does not replay):** every order of `dec05-orders-baseline` and
+`dec05-orders-rackcam` (32: 16 full profile, 8 head camera only, 8 rack cameras) was replayed from its recorded sensor
+inputs with `sim_kitting.fullstack.onboard_replay`, which re-runs the controller on the recorded sensor data alone.
+All 32 passed with largest command difference 0.0 (`sensor-replay.json` in each run folder). This is the first
+replay of the head-only and rack-camera profiles on `stock-posture3-gh`.
