@@ -1,0 +1,138 @@
+{
+ "question": "Adopted controller stock-posture3-gh with rack-mounted destination cameras instead of the wrist camera (profile head-rack-rgbd: head + rack cameras, no wrist camera; the user's preferred sensor direction) v the full profile, same seeds, same day, interleaved. The full arm also reruns 8 Dec 3/4 seeds (with dec05-orders-baseline's 4, 12 repeat pairs) for seed dependence.",
+ "cohort": "stock-posture3-gh",
+ "arms": {
+  "full": "--profile head-wrist-rgbd (as adopted)",
+  "rackcam": "--profile head-rack-rgbd (rack cameras, no wrist camera)"
+ },
+ "seeds_rule": "the 8 lowest of the 12 Dec 3/4 gh order seeds not rerun in dec05-orders-baseline",
+ "cases": [
+  {
+   "arm": "full",
+   "seed": 805464039,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 805464039,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 1892103298,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 1892103298,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 1925061810,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 1925061810,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 1942839293,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 1942839293,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 2113781293,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 2113781293,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 3540767296,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 3540767296,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 3585438031,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 3585438031,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 3634087648,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "rackcam",
+   "seed": 3634087648,
+   "profile": "head-rack-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  }
+ ],
+ "reported": [
+  "per order: unaided, placed, attempted, stop reason, simulated seconds",
+  "rackcam - full per seed (same day): mean, sign count; also v the Dec 3/4 full result",
+  "per arm counts of orientation_unobserved, placement_unverified_by_camera, head_localization_lost, unattempted",
+  "top-row back doors (destinations 1-5) unaided per arm",
+  "repeats: full Dec 5 v Dec 3/4 per seed over the 12 pairs (this batch + dec05-orders-baseline): correlation and mean |diff|"
+ ],
+ "no_pass_bar": "Adopts nothing. 8 pairs detect only a gross difference (about 3 parts per order).",
+ "dev_evidence": "one dev order before registration (seed 1010434453, not in this batch): rackcam 5 unaided, 11 attempted, ended head_localization_lost_after_giving_up_a_part; same seed full 11, head-only 6.",
+ "runner": "run.py copied from dec05-orders-baseline (lease + station-status check; both arms of a seed back to back, first arm alternates)",
+ "leases": [
+  1,
+  2
+ ],
+ "disk": "about 1.6 GB per order, 16 orders; 67 GB free at registration"
+}
