@@ -1,0 +1,38 @@
+scored 16 of 16
+arm       kind        seed         unaided  placed    sim s family unaided
+full      repeat      2499749267         9       9  760.492 {'pillar': 4, 'backdoor': 2, 'hatch': 3}
+headonly  repeat-seed 2499749267         5       6  678.053 {'pillar': 2, 'backdoor': 2, 'hatch': 1}
+full      repeat      3518014120         9       9  763.372 {'pillar': 4, 'hatch': 4, 'backdoor': 1}
+headonly  repeat-seed 3518014120         8       8  728.306 {'pillar': 3, 'hatch': 3, 'backdoor': 2}
+full      repeat      1373938591        10      10  753.725 {'pillar': 4, 'hatch': 3, 'backdoor': 3}
+headonly  repeat-seed 1373938591         6       6  745.607 {'pillar': 3, 'hatch': 3}
+full      repeat      4091639023         9      10  734.187 {'pillar': 4, 'hatch': 3, 'backdoor': 2}
+headonly  repeat-seed 4091639023         5       5  729.957 {'pillar': 3, 'hatch': 2}
+full      new         1010434453        11      11  850.102 {'pillar': 4, 'backdoor': 3, 'hatch': 4}
+headonly  new         1010434453         6       6  742.627 {'pillar': 3, 'hatch': 3}
+full      new         1993931242        10      10  744.963 {'pillar': 4, 'hatch': 4, 'backdoor': 2}
+headonly  new         1993931242         5       6  730.884 {'pillar': 3, 'hatch': 2}
+full      new         17780641           7       9  729.716 {'pillar': 2, 'hatch': 3, 'backdoor': 2}
+headonly  new         17780641           8       9  774.813 {'pillar': 4, 'hatch': 3, 'backdoor': 1}
+full      new         935642964          7       7  752.435 {'pillar': 3, 'backdoor': 2, 'hatch': 2}
+headonly  new         935642964          8       9  729.273 {'pillar': 4, 'hatch': 2, 'backdoor': 2}
+earlier adopted-controller orders: n=16 mean 8.38 sd 1.96
+repeats (Dec 3 -> Dec 5 unaided): [(2499749267, 11, 9), (3518014120, 10, 9), (1373938591, 9, 10), (4091639023, 7, 9)] mean |diff| 1.50
+new seeds unaided: [11, 10, 7, 7] mean 8.75; pooled with earlier: mean 8.45 over 20
+head-only v full (same seed, this batch): [(9, 5, 2499749267), (9, 8, 3518014120), (10, 6, 1373938591), (9, 5, 4091639023), (11, 6, 1010434453), (10, 5, 1993931242), (7, 8, 17780641), (7, 8, 935642964)] mean diff -2.62
+full 2499749267 stops: {'placement_unverified': 1, 'load_observation_missing': 2, 'orientation_not_reached': 1, 'placement_unverified_by_camera': 2}
+headonly 2499749267 stops: {'placement_unverified_by_camera': 2, 'orientation_unobserved': 2, 'load_observation_missing': 3, 'insert_not_completed': 1, 'lift_unverified_by_camera': 1, 'source_observation_missing': 1}
+full 3518014120 stops: {'release_position_not_reached': 1, 'placement_unverified': 1, 'orientation_not_reached': 1, 'placement_unverified_by_camera': 1, 'camera_timeout_load_observation_missing': 1, 'orientation_unobserved': 1}
+headonly 3518014120 stops: {'load_observation_missing': 2, 'camera_timeout_load_observation_missing': 1, 'placement_unverified_by_camera': 2, 'orientation_unobserved': 2}
+full 1373938591 stops: {'placement_unverified_by_camera': 4, 'load_observation_missing': 1}
+headonly 1373938591 stops: {'release_position_not_reached': 2, 'orientation_unobserved': 3, 'placement_unverified_by_camera': 2, 'lift_unverified_by_camera': 1, 'camera_timeout_load_observation_missing': 1}
+full 4091639023 stops: {'placement_unverified_by_camera': 2, 'load_observation_missing': 1, 'orientation_not_reached': 2, 'orientation_unobserved': 1}
+headonly 4091639023 stops: {'placement_unverified_by_camera': 4, 'orientation_unobserved': 3, 'load_observation_missing': 1, 'source_observation_missing': 1, 'camera_timeout_source_observation_missing': 1}
+full 1010434453 stops: {'sensor_execution_timeout': 1, 'load_observation_missing': 1, 'insert_not_completed': 1, 'placement_unverified_by_camera': 1}
+headonly 1010434453 stops: {'no_pinch': 1, 'insert_not_completed': 2, 'orientation_unobserved': 1, 'placement_unverified_by_camera': 3, 'load_observation_missing': 2}
+full 1993931242 stops: {'placement_unverified_by_camera': 3, 'load_observation_missing': 2}
+headonly 1993931242 stops: {'placement_unverified_by_camera': 5, 'insert_not_completed': 1, 'load_observation_missing': 3, 'orientation_unobserved': 1}
+full 17780641 stops: {'placement_unverified_by_camera': 5, 'load_observation_missing': 2, 'orientation_unobserved': 1}
+headonly 17780641 stops: {'load_observation_missing': 1, 'placement_unverified_by_camera': 3, 'release_position_not_reached': 1, 'orientation_unobserved': 1, 'source_observation_missing': 1}
+full 935642964 stops: {'placement_unverified_by_camera': 5, 'camera_timeout_load_observation_missing': 1, 'insert_not_completed': 1, 'load_observation_missing': 1}
+headonly 935642964 stops: {'placement_unverified_by_camera': 4, 'load_observation_missing': 1, 'source_observation_missing': 1, 'orientation_unobserved': 1}
