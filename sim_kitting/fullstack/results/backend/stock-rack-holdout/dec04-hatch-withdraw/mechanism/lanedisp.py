@@ -10,7 +10,7 @@ for f in sorted(glob.glob(sys.argv[1])):
     except Exception as e: rows.append(dict(run=f.split('/')[-1],error='no score')); continue
     t=np.load(f+'/trajectory.npz',allow_pickle=True); ph=np.array([str(v) for v in t['phase']]); q=t['qpos']
     op=np.where(ph=='open')[0]; wd=np.where(ph=='withdraw')[0]
-    base=dict(run=f.split('/')[-1],ok=bool(o['accepted'] and not o.get('help')),stop=o['stop'])
+    base=dict(run=f.split('/')[-1],ok=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),stop=o['stop'])
     if not len(op) or not len(wd): rows.append(dict(base,reached_open=False)); continue
     m=mujoco.MjModel.from_xml_path(f+'/scene.xml'); d=mujoco.MjData(m)
     ap=np.array([str(v) for v in t['active_part']]); b=m.body(collections.Counter(ap).most_common(1)[0][0]).id

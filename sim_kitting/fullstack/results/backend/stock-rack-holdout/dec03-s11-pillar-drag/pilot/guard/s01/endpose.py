@@ -16,5 +16,5 @@ for name,(pat,seeds) in sets.items():
             if not len(ca) or ph[min(ca[-1]+1,len(ph)-1)] not in ('orient_payload','preinsert'): continue
             dest=o.get('destination') or o.get('target')
             e=C.local('target',q[ca[-1],:3]); g=C.cell('target',dest) if dest else (0,0,0)
-            ys.append(e[1]-g[1]); xs.append(e[0]); ok.append(bool(o['accepted'] and not o.get('help')))
+            ys.append(e[1]-g[1]); xs.append(e[0]); ok.append(bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))))
         if ys: print(name,c[:13],'n=%2d carry-end vs cell: lateral median %+.3f (%+.3f..%+.3f), depth median %+.3f; placed %d'%(len(ys),st.median(ys),min(ys),max(ys),st.median(xs),sum(ok)))

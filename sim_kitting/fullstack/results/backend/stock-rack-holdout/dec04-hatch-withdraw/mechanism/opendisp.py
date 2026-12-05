@@ -13,7 +13,7 @@ for f in sorted(glob.glob(R+'stock-posture3-gh-*-lane')):
     try: o=json.load(open(f+'/onboard-score.json'))['by_order'][0]
     except Exception: continue
     fam={3:'hatch',6:'hatch',9:'hatch',12:'hatch',15:'hatch',1:'backdoor',4:'backdoor',7:'backdoor',10:'backdoor',13:'backdoor'}.get(o.get('source'))
-    if fam: cases.append(('lane',f,0,fam,bool(o['accepted'] and not o.get('help')),None,None))
+    if fam: cases.append(('lane',f,0,fam,bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),None,None))
 out=[];cache={}
 for kind,f,n,fam,ok,part,dest in cases:
     if f not in cache:

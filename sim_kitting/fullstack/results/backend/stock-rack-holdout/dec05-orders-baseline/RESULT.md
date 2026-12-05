@@ -6,13 +6,12 @@ Unaided = accepted without the robot requesting help and without operator interv
 (The first version of `read.py` looked for a `help` key that the score files do not have and counted the 4 new
 seeds as "earlier"; corrected before anything was reported.)
 
-**1. Seed dependence (four Dec 3 seeds rerun, same code):** unaided 11 -> 9, 10 -> 9, 9 -> 10, 7 -> 9 (mean absolute
-change 1.5 parts). Across the 16 earlier orders the spread between seeds is sd 1.96. Within-seed repeat sd is about 1.1
-(from the four differences), so the seed accounts for roughly two thirds of the order-to-order variance (4 repeats
-only; uncertain). Implication for paired order tests: the sd of a same-seed difference is about 1.6 parts per order
-against about 2.8 unpaired, so 16 paired orders per arm detect about 18 unaided parts of 240 (80% power, 5%, two-sided),
-not 31 as in `../dec04-hatch-withdraw/resolution.txt`. The S11 fix's ceiling (about 8 of 240) is still below that, so
-the recommendation against an order test for it stands.
+**1. Seed dependence (four Dec 3 seeds rerun, same code): unresolved.** Unaided 11 -> 9, 10 -> 9, 9 -> 10, 7 -> 9
+(mean absolute change 1.5 parts). The reruns came out 9-10 whatever the first run gave; across the four pairs the
+correlation is -0.1. Four repeats cannot say whether a seed's result carries over (the earlier paired reads were 0.79
+for the shelf-sign study and 0.31 for posture trim, and both used the faulty `help` key; see the correction below).
+No change to the sample-size table in `../dec04-hatch-withdraw/resolution.txt`; the recommendation against an order
+test for the S11 fix does not depend on it.
 
 **2. Fresh held-out seeds:** 11, 10, 7, 7 unaided (mean 8.75). Pooled with the 16 earlier orders: 8.45 unaided per
 15-part order over 20 orders (56%).
@@ -33,6 +32,5 @@ the recommendation against an order test for it stands.
 
 Removing the wrist camera cost a mean 2.6 unaided parts per order (6 of 8 orders worse, by 1-5; 2 better, by 1).
 Over the 8 orders the head-only arm stopped on `orientation_unobserved` (the in-hand orientation check before
-insertion) 14 times v 3, and on `source_observation_missing` 4 v 0 (`stops.txt`). **Keep the wrist camera**; with this controller, fewer cameras means
-fewer placements. A sensor-reduction candidate would first need the in-hand orientation check to work from the head
-camera.
+insertion) 14 times v 3, and on `source_observation_missing` 4 v 0 (`stops.txt`). Removing the wrist camera **without a replacement** costs about 2.6 parts per order with this controller. This
+does not test a rack-mounted camera in its place (profile `head-rack-rgbd`).

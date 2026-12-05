@@ -19,7 +19,7 @@ for f in sorted(glob.glob(R+'stock-posture3-gh-*-lane')):
         hit=any(b in (m.geom_bodyid[c.geom1],m.geom_bodyid[c.geom2]) and m.body_rootid[m.geom_bodyid[c.geom1] if m.geom_bodyid[c.geom2]==b else m.geom_bodyid[c.geom2]]==root for c in d.contact[:d.ncon])
         return d.xpos[b].copy(),hit
     p0,last=st(op[-1]); anyw=any(st(i)[1] for i in wd[::4]); p1,_=st(wd[-1])
-    rows.append(dict(run=f.split('/')[-1],ok=bool(o['accepted'] and not o.get('help')),last=last,anyw=anyw,disp=1000*float(np.linalg.norm(p1-p0)),stop=o['stop']))
+    rows.append(dict(run=f.split('/')[-1],ok=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),last=last,anyw=anyw,disp=1000*float(np.linalg.norm(p1-p0)),stop=o['stop']))
 json.dump(rows,open(f'lane-{sys.argv[1]}.json','w'),indent=1)
 for k in (True,False):
     s=[r for r in rows if r['ok']==k]

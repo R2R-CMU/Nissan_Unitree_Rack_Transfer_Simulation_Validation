@@ -24,7 +24,7 @@ for c in ('posture3-gh','uniformleg-gq'):
             dep=ca[q[ca,1]<1.10]
             # stopped or fell during departure: carry ended while still short of y 1.10, or pelvis below 0.5 m there
             dep_stop=bool(q[ca[-1],1]<1.10 and ph[min(ca[-1]+1,len(ph)-1)]!='orient_payload') or bool(len(dep) and q[dep,2].min()<.5)
-        rows.append(dict(seed=s,placed=bool(o['accepted'] and not o.get('help')),stop=o['stop'],ang=ang,carry=dur,dep_stop=dep_stop,next=str(ph[min(ca[-1]+1,len(ph)-1)]) if len(ca) else None))
+        rows.append(dict(seed=s,placed=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),stop=o['stop'],ang=ang,carry=dur,dep_stop=dep_stop,next=str(ph[min(ca[-1]+1,len(ph)-1)]) if len(ca) else None))
     res[c]=rows
 json.dump(res,open('confirm.json','w'),indent=1)
 for c,rows in res.items():

@@ -19,7 +19,7 @@ for c in ('posture3-gh','payload2kg-pm'):
                     if np.linalg.norm(d.xpos[b]-d.site_xpos[sid])>.06: lost=ph[i]; break
             up=np.array([1-2*(q[:,4]**2+q[:,5]**2)]); tilt=float(np.degrees(np.arccos(np.clip(up.min(),-1,1))))
             ca=np.where(ph=='carry')[0]
-            rows.append(dict(seed=f.split('-head')[0][-3:],placed=bool(o['accepted'] and not o.get('help')),stop=o['stop'],lost=lost,tilt=tilt,
+            rows.append(dict(seed=f.split('-head')[0][-3:],placed=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),stop=o['stop'],lost=lost,tilt=tilt,
                              carry=float(tm[ca[-1]]-tm[ca[0]]) if len(ca) else None,last_phase=str(ph[-1])))
         if not rows: continue
         cd=[r['carry'] for r in rows if r['carry']]

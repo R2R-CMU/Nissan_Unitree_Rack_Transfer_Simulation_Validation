@@ -48,4 +48,4 @@ check) but is not shown to; the candidate is not re-tested as is.
 
 **Correction 2026-12-05** (`../unaided-recount.txt`): one `stock-uniformleg-gq` placement at S01 (seed 464) was
 assisted and was counted as unaided (the readout used a `help` key the score files do not have). S01 unaided is
-6 v 2, not 6 v 3. The guard failure stands.
+6 v 2, not 6 v 3, and the gq total in criterion 1 is 20, not 21 (still meets its bar of 19). The guard failure stands.

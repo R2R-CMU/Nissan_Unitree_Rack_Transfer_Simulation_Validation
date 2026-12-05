@@ -22,7 +22,7 @@ for c in ('posture3-gh','uniformleg-gq'):
                 ang=float(np.degrees(np.arccos(np.clip((np.trace(r0.T@r1)-1)/2,-1,1)))); dur=float(tm[ca[-1]]-tm[ca[0]])
                 nxt=ph[min(ca[-1]+1,len(ph)-1)]; dd=ca[q[ca,1]<1.10]
                 dep=bool(q[ca[-1],1]<1.10 and nxt!='orient_payload') or bool(len(dd) and q[dd,2].min()<.5)
-            rows.append(dict(seed=s,placed=bool(o['accepted'] and not o.get('help')),stop=o['stop'],ang=ang,carry=dur,dep_stop=dep))
+            rows.append(dict(seed=s,placed=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),stop=o['stop'],ang=ang,carry=dur,dep_stop=dep))
         res[c][K]=rows
 json.dump(res,open('guard.json','w'),indent=1)
 tot={}

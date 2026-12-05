@@ -1,0 +1,12 @@
+hatch    order PLACED n=48 | hand x   -1 y  +3 z  +1 | part x   +7 y  -0 z  -6 | part out >20 mm  5 (hand out >20 among them 0) | hand out >20 1
+hatch    order LOST   n=18 | hand x   -4 y  -0 z  -4 | part x  -20 y  -5 z  -9 | part out >20 mm 10 (hand out >20 among them 0) | hand out >20 0
+hatch    lane  PLACED n=18 | hand x   +0 y  -1 z  -3 | part x   +6 y  -1 z -10 | part out >20 mm  0 (hand out >20 among them 0) | hand out >20 1
+hatch    lane  LOST   n=14 | hand x   -3 y  +3 z  -7 | part x   +3 y  +2 z -14 | part out >20 mm  1 (hand out >20 among them 0) | hand out >20 2
+backdoor order PLACED n=31 | hand x  -21 y  -8 z  -7 | part x   +8 y  -6 z -11 | part out >20 mm  0 (hand out >20 among them 0) | hand out >20 16
+backdoor order LOST   n=37 | hand x  -30 y  -8 z  -8 | part x   +4 y  -4 z  -6 | part out >20 mm  5 (hand out >20 among them 5) | hand out >20 24
+backdoor lane  PLACED n=45 | hand x  -10 y  -4 z  -9 | part x   +5 y  -2 z  -8 | part out >20 mm  0 (hand out >20 among them 0) | hand out >20 15
+backdoor lane  LOST   n=15 | hand x  -15 y -15 z  -7 | part x   +7 y  -4 z  -2 | part out >20 mm  2 (hand out >20 among them 1) | hand out >20 7
+backdoor orders h -99..80: n=25 placed 20, part out>20 0
+backdoor orders h 80..90: n=21 placed 9, part out>20 1
+backdoor orders h 90..100: n=19 placed 1, part out>20 4
+backdoor orders h 100..999: n=3 placed 1, part out>20 0

@@ -1,5 +1,12 @@
 # Hatch losses at withdraw (adopted controller `stock-posture3-gh`; diagnosis, scorer-side; 2026-12-04 01:08 EST)
 
+**Correction 2026-12-05** (`mechanism/recount.py`; `*-corrected.txt` beside each original output): `hwlane.py`,
+`leave.py` and `opendisp.py` decided a lane run was placed with a `help` key the score files do not have, so seven
+assisted lane placements (Amendment 6 guard lanes of the adopted controller: five hatch, two back door) were counted
+as placed. Lane counts below are corrected (back-door lanes 45 placed / 15 lost, not 47 / 13; hatch lanes 18 / 14,
+not 23 / 9). Order rows came from `gh-where.json` (correct fields) and do not change; no conclusion changes. The
+pilot (`pilot/`) and test bed lanes had no assisted placements.
+
 In the 16 adopted-controller orders hatches (upper hatch finisher, D06-D10) were placed unaided 48 of 80; 17 losses
 end with `placement_unverified_by_camera` after the hand opened at the destination (`gh-where.json` in
 `../dec03-s11-pillar-drag/mechanism`). Per placement that reached withdraw (66: 48 placed, 18 lost;
@@ -63,7 +70,7 @@ toward the pocket mouth from hand-open to the end of withdraw.
 | hatch, orders, lost (18) | **in 'open' touched 9**, untouched 1; in withdraw touched 2; later 1; stayed 5 | 9 |
 | back door, orders, placed (31) | stayed 22; in 'open' 9 (all moved *deeper*, outward -43..+15 mm) | 0 |
 | back door, orders, lost (37) | **in 'open' touched 16**; in withdraw 12 (9 touched); stayed 8 | 12 |
-| back door, lanes, lost (13) / placed (47) | in 'open' 8 / 6; in withdraw 4 / 2 | 4 / 0 |
+| back door, lanes, lost (15) / placed (45) | in 'open' 8 / 6; in withdraw 4 / 2 | 4 / 0 |
 
 Correction to the sections above: most parts that are lost after release leave their spot **while the fingers
 open**, before the robot backs away, not during withdraw. ("Left" uses a 30 mm
@@ -83,7 +90,7 @@ Target-local mm, x = into the pocket (negative = outward toward the mouth). Medi
 | hatch, orders, lost (18) | -4 | -20 | **10** | **0** |
 | back door, orders, placed (31) | -21 | +8 | 0 | - |
 | back door, orders, lost (37) | -30 | +4 | 5 | 5 |
-| back door, lanes, placed (47) / lost (13) | -11 / -13 | +5 / +8 | 0 / 2 | - / 1 |
+| back door, lanes, placed (45) / lost (15) | -10 / -15 | +5 / +7 | 0 / 2 | - / 1 |
 
 Back doors, orders, by release height above the cell reference at hand-open:
 
@@ -96,7 +103,7 @@ Back doors, orders, by release height above the cell reference at hand-open:
 
 **Conclusions (replace the earlier ones in this file):**
 - **Back doors:** the 25 mm back-off while the fingers open pulls the door out in at most 5 of 37 lost doors in
-  orders (and 1 of 13 in lanes). Pooled over pockets, release height goes with the outcome: 20 of 25 seated when released under
+  orders (and 1 of 15 in lanes). Pooled over pockets, release height goes with the outcome: 20 of 25 seated when released under
   80 mm, 2 of 22 at 90 mm or more. Not stratified by pocket here; the earlier study (item 22) found no height gap
   within a pocket in single transfers, only in orders. See `../dec03-backdoor-release` (lost doors are released high, from the
   robot's error about its own hand). A still-hand release for back doors has a small ceiling; not built.

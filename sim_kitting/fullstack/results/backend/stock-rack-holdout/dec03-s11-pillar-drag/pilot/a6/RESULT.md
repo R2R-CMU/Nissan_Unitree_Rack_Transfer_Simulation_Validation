@@ -45,5 +45,5 @@ What it shows:
 unaided with a `help` key that the score files do not have, so placements where the robot requested help or an
 operator intervened were counted as unaided. S11 rows are unaffected (no assisted placements). Recounted guard,
 placed unaided of 60: gh **35**, gr **37** (not 42 and 38); per source gh v gr S01 6 v 7, S12 5 v 5, S08 11 v 9,
-S04 10 v 10, S15 3 v 6. The guard criterion is met with margin instead of at the bar; the verdict (S11 placed
+S04 10 v 10, S15 3 v 6; worst source (gr - gh) S08 -2 (S12 is 0, not -2). The guard criterion is met with margin instead of at the bar; the verdict (S11 placed
 criterion not met) is unchanged.

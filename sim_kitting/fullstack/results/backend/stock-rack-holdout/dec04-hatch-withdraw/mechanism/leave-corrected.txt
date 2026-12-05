@@ -1,0 +1,8 @@
+hatch    order PLACED n=48 | on part at last open 13 | outward >20 mm  5 | release height median +26 | left its spot: {('stayed',): 40, ('open', 'touched'): 6, ('withdraw', 'touched'): 2}
+hatch    order LOST   n=18 | on part at last open  8 | outward >20 mm  9 | release height median +31 | left its spot: {('open', 'touched'): 9, ('stayed',): 5, ('withdraw', 'touched'): 2, ('open', 'untouched'): 1, ('verify_placement', 'untouched'): 1}
+hatch    lane  PLACED n=18 | on part at last open  1 | outward >20 mm  0 | release height median +34 | left its spot: {('stayed',): 18}
+hatch    lane  LOST   n=14 | on part at last open  1 | outward >20 mm  1 | release height median +57 | left its spot: {('stayed',): 8, ('open', 'touched'): 3, ('open', 'untouched'): 1, ('withdraw', 'touched'): 1, ('withdraw', 'untouched'): 1}
+backdoor order PLACED n=31 | on part at last open  5 | outward >20 mm  0 | release height median +76 | left its spot: {('stayed',): 22, ('open', 'touched'): 8, ('open', 'untouched'): 1}
+backdoor order LOST   n=37 | on part at last open 18 | outward >20 mm 12 | release height median +90 | left its spot: {('open', 'touched'): 16, ('withdraw', 'touched'): 9, ('stayed',): 8, ('withdraw', 'untouched'): 3, ('abandon_part', 'untouched'): 1}
+backdoor lane  PLACED n=45 | on part at last open  4 | outward >20 mm  0 | release height median +74 | left its spot: {('stayed',): 37, ('open', 'touched'): 6, ('withdraw', 'untouched'): 1, ('withdraw', 'touched'): 1}
+backdoor lane  LOST   n=15 | on part at last open  5 | outward >20 mm  4 | release height median +90 | left its spot: {('open', 'touched'): 7, ('stayed',): 3, ('withdraw', 'touched'): 3, ('open', 'untouched'): 1, ('withdraw', 'untouched'): 1}

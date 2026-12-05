@@ -24,7 +24,7 @@ for f in sorted(glob.glob(sys.argv[1])):
         return C.local('target',d.xpos[b])[0],d.xmat[b].reshape(3,3).copy(),hit
     x0,R0,_=at(op[0]); xo,_,_=at(op[-1]); xw,Rw,_=at(wd[-1]); xe,Re,_=at(len(q)-1)
     ang=lambda R:float(np.degrees(np.arccos(np.clip((np.trace(R0.T@R)-1)/2,-1,1))))
-    rows.append(dict(run=f.split('/')[-1][:44],ok=bool(o['accepted'] and not o.get('help')),open_dx=1000*(xo-x0),wd_dx=1000*(xw-x0),end_dx=1000*(xe-x0),wd_tilt=ang(Rw),end_tilt=ang(Re),
+    rows.append(dict(run=f.split('/')[-1][:44],ok=bool(o['accepted'] and not (o.get('robot_requested_help') or o.get('operator_intervention'))),open_dx=1000*(xo-x0),wd_dx=1000*(xw-x0),end_dx=1000*(xe-x0),wd_tilt=ang(Rw),end_tilt=ang(Re),
                      hand_rack=float(np.mean([at(i,True)[2] for i in op])),pos_mm=o.get('pos_mm'),ang=o.get('ang')))
 for k in (True,False):
     g=[r for r in rows if r['ok']==k]
