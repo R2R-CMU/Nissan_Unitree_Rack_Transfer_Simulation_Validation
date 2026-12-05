@@ -803,3 +803,10 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
   Registered pilot of `stock-openfollow-gs` (hand moves 25 mm into the pocket while the fingers open), 36 v 36 single
   transfers: pull-outs during 'open' 12 -> 1, but placed 24 v 28 and median shift +3.6 mm (bar 5): **not passed**;
   post hoc 7 of its 9 lost hatches had moved out by the end of withdraw (cause not measured). Line parked. Back doors: seating goes with release height (pooled), as in `dec03-backdoor-release`.
+
+## 2026-12-05 — baseline orders on the idle GPU (`dec05-orders-baseline`; no controller change)
+- Adopted `stock-posture3-gh`: four new held-out seeds 11, 10, 7, 7 unaided; pooled 8.45 per 15-part order over 20
+  orders (56%). Four Dec 3 seeds rerun changed by 1-2 parts (mean 1.5); same-seed comparisons are about 1.7x sharper
+  than unpaired ones (16 paired orders per arm detect about 18 of 240).
+- Head camera only (wrist camera removed), same eight seeds: 6.4 v 9.0 unaided per order, 6 of 8 orders worse;
+  in-hand orientation check failures 14 v 3. Keep the wrist camera.
