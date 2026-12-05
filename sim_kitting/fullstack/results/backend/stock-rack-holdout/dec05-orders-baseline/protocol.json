@@ -1,0 +1,135 @@
+{
+ "question": "Single controller, no pass bar. (1) How much does a 15-part order's unaided count depend on its seed: rerun four seeds of the adopted controller already run on Dec 3 (repeat agreement v between-seed spread). (2) Four new held-out seeds of the adopted controller. (3) Priority 3, fewer sensors: the same controller with the head camera only (profile head-rgbd, no wrist camera), interleaved on the same eight seeds.",
+ "cohort": "stock-posture3-gh",
+ "arms": {
+  "full": "stock-posture3-gh --profile head-wrist-rgbd (as adopted)",
+  "headonly": "stock-posture3-gh --profile head-rgbd (wrist camera removed)"
+ },
+ "cases": [
+  {
+   "arm": "full",
+   "seed": 2499749267,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "headonly",
+   "seed": 2499749267,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 3518014120,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "headonly",
+   "seed": 3518014120,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 1373938591,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "headonly",
+   "seed": 1373938591,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 4091639023,
+   "profile": "head-wrist-rgbd",
+   "suffix": "-r2",
+   "kind": "repeat"
+  },
+  {
+   "arm": "headonly",
+   "seed": 4091639023,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "repeat-seed"
+  },
+  {
+   "arm": "full",
+   "seed": 1010434453,
+   "profile": "head-wrist-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "headonly",
+   "seed": 1010434453,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "full",
+   "seed": 1993931242,
+   "profile": "head-wrist-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "headonly",
+   "seed": 1993931242,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "full",
+   "seed": 17780641,
+   "profile": "head-wrist-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "headonly",
+   "seed": 17780641,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "full",
+   "seed": 935642964,
+   "profile": "head-wrist-rgbd",
+   "suffix": "",
+   "kind": "new"
+  },
+  {
+   "arm": "headonly",
+   "seed": 935642964,
+   "profile": "head-rgbd",
+   "suffix": "",
+   "kind": "new"
+  }
+ ],
+ "reported": [
+  "per order: unaided placements, placed incl. helped, stop reasons, simulated seconds, per-family unaided",
+  "repeats: per seed |Dec 5 - Dec 3| unaided v the sd of unaided across the 16 Dec 3/4 seeds; repeated seeds are not counted as new held-out orders",
+  "new seeds reported separately and pooled with the 16 earlier orders",
+  "head-only v full on the same seed: unaided difference per order, stop reasons that use the wrist camera (top-row placement checks), seconds per part",
+  "GPU utilisation logged at each launch (load context)"
+ ],
+ "no_pass_bar": "This batch adopts nothing. A head-only result can only show a gross loss or 'no gross loss' at this size (8 orders; detectable about 2-3 parts per order).",
+ "runner": "run.py (lease check and station status check before each launch; arms alternate first by case)",
+ "leases": [
+  1,
+  2
+ ]
+}
