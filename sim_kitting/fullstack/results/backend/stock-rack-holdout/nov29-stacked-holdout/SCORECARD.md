@@ -811,3 +811,9 @@ walk-offs. Not adopted; station unchanged. See `../dec03-orders-shelf-signs/RESU
 - Head camera only (wrist camera removed, nothing in its place), same eight seeds: 6.4 v 9.0 unaided per order,
   6 of 8 orders worse; in-hand orientation check failures 14 v 3. Removing the wrist camera without a replacement
   costs placements; this does not test a rack-mounted camera instead of it.
+- Rack cameras instead of the wrist camera (`dec05-orders-rackcam`, 8 seeds, same day): 6.1 v 8.0 unaided per order,
+  5 of 8 worse (one rack-camera order ended at part 4; without it -0.7). In-hand orientation check failures 14 v 3,
+  as with the head camera alone: the rack cameras do not replace the wrist camera's view of the held part. Keep the
+  wrist camera with this controller.
+- Seed dependence settled (12 repeat pairs): correlation 0.07, reruns change by 2.0 parts on average. Same-seed
+  pairing does not sharpen order tests.
