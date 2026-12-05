@@ -1,0 +1,26 @@
+scored 16 of 16
+arm      seed        unaided placed attempted    sim s topBD    stop
+full     805464039         8      9        15      756 2/5      placement_unverified_by_camera
+rackcam  805464039         4      4        14      740 1/5      head_localization_lost_after_giving_up_a_part
+full     1892103298        9     10        15      724 4/5      orientation_not_reached
+rackcam  1892103298        7      7        15      733 2/5      camera_timeout_load_observation_missing
+full     1925061810        6      6        15      751 1/5      release_position_not_reached
+rackcam  1925061810        8      8        15      730 4/5      orientation_unobserved
+full     1942839293        9      9        15      721 2/5      orientation_unobserved
+rackcam  1942839293        8      8        15      726 1/5      load_observation_missing
+full     2113781293        6      7        15      755 0/5      placement_unverified_by_camera
+rackcam  2113781293        9      9        15      722 2/5      order_finished_with_6_parts_given_up
+full     3540767296       11     11        15      769 3/5      order_finished_with_4_parts_given_up
+rackcam  3540767296        1      1         4      298 0/5      sensor_execution_timeout_after_giving_up_a_part
+full     3585438031        9      9        15      729 3/5      order_finished_with_6_parts_given_up
+rackcam  3585438031        6      6        15      721 1/5      load_observation_missing
+full     3634087648        6      6        15      774 1/5      placement_unverified_by_camera
+rackcam  3634087648        6      6        15      697 2/5      orientation_unobserved
+
+rackcam - full, same day, 8 seeds: mean -1.88; rackcam better 2, worse 5, equal 1
+means: full 8.00 rackcam 6.12; Dec 3/4 first runs of these seeds 7.50
+full stops: {'orientation_unobserved': 3, 'placement_unverified_by_camera': 31, 'head_localization_lost': 0, 'unattempted': 0} | other: {'load_observation_missing': 8, 'insert_not_completed': 1, 'placement_unverified': 2, 'orientation_not_reached': 8, 'camera_timeout_source_observation_missing': 1, 'release_position_not_reached': 1, 'camera_timeout_load_observation_missing': 1} | top-row back doors unaided 16 of 40
+rackcam stops: {'orientation_unobserved': 14, 'placement_unverified_by_camera': 20, 'head_localization_lost': 0, 'unattempted': 12} | other: {'placement_unverified': 2, 'insert_not_completed': 4, 'release_position_not_reached': 2, 'camera_timeout_load_observation_missing': 4, 'source_observation_missing': 4, 'load_observation_missing': 7, 'lift_unverified_by_camera': 2} | top-row back doors unaided 13 of 40
+
+repeat pairs (Dec 3/4 first run, Dec 5 rerun), n=12: corr 0.07, mean |diff| 2.00, sd first 2.15, sd rerun 1.62
+  pairs: [(9, 8), (4, 9), (7, 6), (8, 9), (9, 6), (6, 11), (11, 9), (6, 6), (11, 9), (10, 9), (9, 10), (7, 9)]
