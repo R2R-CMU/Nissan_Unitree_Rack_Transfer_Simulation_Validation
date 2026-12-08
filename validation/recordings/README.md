@@ -2,12 +2,14 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**3,501 trials · 11,616 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**3,503 trials · 11,630 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
+| 2026-12-08 23:00:18 | [991c93699c7f4ab8a984c1ce3688f3f7](browse/trials/991c93699c7f4ab8a984c1ce3688f3f7-5ff1badd6d9af827.md) | 5090 | 7 | 7 |
+| 2026-12-08 22:56:52 | [0a7618194d48478698a88b23ef69362c](browse/trials/0a7618194d48478698a88b23ef69362c-066c657cfd7c9a26.md) | 5090 | 7 | 7 |
 | 2026-12-05 21:02:00 | [stock-posture3-gh-3585438031-head-rack-rgbd-shipment](browse/trials/stock-posture3-gh-3585438031-head-rack-rgbd-shipment-65ac5488c3ae8696.md) | 5090 | 1 | 1 |
 | 2026-12-05 20:56:56 | [stock-posture3-gh-3634087648-head-wrist-rgbd-shipment-r2](browse/trials/stock-posture3-gh-3634087648-head-wrist-rgbd-shipment-r2-41d9f7fd2efc3bfe.md) | 5090 | 1 | 1 |
 | 2026-12-05 20:53:39 | [stock-posture3-gh-3585438031-head-wrist-rgbd-shipment-r2](browse/trials/stock-posture3-gh-3585438031-head-wrist-rgbd-shipment-r2-61108845efbbb8b0.md) | 5090 | 1 | 1 |
@@ -18,12 +20,10 @@ Open a trial, choose a camera and download the ZIP that contains that view. Time
 | 2026-12-05 20:24:00 | [stock-posture3-gh-3540767296-head-rack-rgbd-shipment](browse/trials/stock-posture3-gh-3540767296-head-rack-rgbd-shipment-1247e3a5e8987a7c.md) | 5090 | 1 | 1 |
 | 2026-12-05 20:20:54 | [stock-posture3-gh-1925061810-head-rack-rgbd-shipment](browse/trials/stock-posture3-gh-1925061810-head-rack-rgbd-shipment-acde59d2f3a41b68.md) | 5090 | 1 | 1 |
 | 2026-12-05 20:19:49 | [stock-posture3-gh-1942839293-head-wrist-rgbd-shipment-r2](browse/trials/stock-posture3-gh-1942839293-head-wrist-rgbd-shipment-r2-f1db368b10b24ea5.md) | 5090 | 1 | 1 |
-| 2026-12-05 20:10:27 | [stock-posture3-gh-1925061810-head-wrist-rgbd-shipment-r2](browse/trials/stock-posture3-gh-1925061810-head-wrist-rgbd-shipment-r2-6c662f3407cf14a0.md) | 5090 | 1 | 1 |
-| 2026-12-05 20:09:12 | [stock-posture3-gh-1942839293-head-rack-rgbd-shipment](browse/trials/stock-posture3-gh-1942839293-head-rack-rgbd-shipment-ff3c8137d06dba5f.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 1,381 | 2,236 |
+| [2026-12](browse/months/2026-12.md) | 1,383 | 2,250 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
