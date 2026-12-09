@@ -114,3 +114,12 @@ Kept, pooled non-screen paired seeds: pillar p13 @8 18/20 d0 v 14/20 d2; hatch h
 bd1 @13 15/20 d0 v 13/20 d2. Library fork now onboard-frozen-stock-genlib-lib4-hm (p13 [8], bd1 [13], h7 [9]).
 Pattern: generated-entry gains shrank on fresh seeds at every cell (regression to the mean after selection); only cells
 with a margin over ~20 paired seeds survive. Fresh confirmation of lib4-hm (seeds 731-740) at 9 and 13 running.
+
+## lib4-hm fresh confirmation (seeds 731-740) and pooled evidence (2026-12-10)
+| cell | lib4-hm 731-740 | control | pooled non-screen paired (all batches) |
+|---|---|---|---|
+| 8 pillar p13 | 10/10, 0 drops | 8/10, 0 | 28/30 d0 v 22/30 d2 |
+| 9 hatch h7 | 6/10, 4 drops | 7/10, 2 | 36/45 d8 v 29/45 d10 |
+| 13 back door bd1 | 6/10, 0 drops | 5/10, 3 | 21/30 d0 v 18/30 d5 |
+Pooled at the three listed cells: 85/105 v 69/105. Hatch 9 lost this batch; it stays in on pooled evidence, but its
+true margin is likely small (batches swing). Pillar 8 and back door 13 hold on every batch.
