@@ -78,3 +78,14 @@ grasp at source 9, not better at 12, worse at 3. With per-cell `cells` the libra
 - Final library (newpart/summarize.py, rule: a generated entry is listed at a cell only if it is at least as good as
   the shipped entry on paired seeds): pillar p13 cells [8, 14]; back door bd1 cells [4, 13]; hatch h7 cells [9].
   Built into fork onboard-frozen-stock-genlib-lib2-hk (base genlib-hatch-hj), verified with its own set_override.
+
+## Final-fork confirmation (onboard-frozen-stock-genlib-lib2-hk v shipped genlib-ha, fresh seeds 681-690)
+| source (family) | library fork | shipped | entry used |
+|---|---|---|---|
+| 8 (pillar) | 10/10, 0 drops | 7/10 | p13 |
+| 9 (hatch) | 9/10, 1 drop | 7/10 | h7 |
+| 13 (back door) | 7/10, 0 drops | 6/10 | bd1 |
+| total | **26/30** | 20/30 | |
+All evidence at the listed cells, paired seeds: pillar@8 21/23 v 17/23; hatch@9 32/38 v 25/38; back door@13 15/20 v
+13/20. At these cells the generated entries are at least as reliable as the hand-made ones (no cell is claimed
+significant on its own; pooled 68/81 v 55/81).
