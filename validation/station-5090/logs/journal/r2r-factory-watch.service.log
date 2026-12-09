@@ -1,36 +1,5 @@
-2026-12-02T10:51:43.993236-05:00 systemd[2045]: r2r-factory-watch.service: A process of this unit has been killed by the OOM killer.
-2026-12-02T10:51:43.994096-05:00 systemd[2045]: r2r-factory-watch.service: Main process exited, code=killed, status=9/KILL
-2026-12-02T10:51:43.994224-05:00 systemd[2045]: r2r-factory-watch.service: Failed with result 'oom-kill'.
-2026-12-02T10:51:44.030567-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 1d 4h 53min 27.546s CPU time.
-2026-12-02T10:51:47.133602-05:00 systemd[2045]: r2r-factory-watch.service: Scheduled restart job, restart counter is at 1.
-2026-12-02T10:51:47.177788-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
-2026-12-02T10:52:11.567956-05:00 python[2057472]: Robot Line Assistant: http://127.0.0.1:8770/#operator
-2026-12-03T00:35:13.069940-05:00 python[2057472]: ----------------------------------------
-2026-12-03T00:35:13.070494-05:00 python[2057472]: Exception occurred during processing of request from ('100.127.125.64', 63936)
-2026-12-03T00:35:13.072681-05:00 python[2057472]: Traceback (most recent call last):
-2026-12-03T00:35:13.073024-05:00 python[2057472]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
-2026-12-03T00:35:13.073024-05:00 python[2057472]:     self.finish_request(request, client_address)
-2026-12-03T00:35:13.073024-05:00 python[2057472]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-2026-12-03T00:35:13.073024-05:00 python[2057472]:     self.RequestHandlerClass(request, client_address, self)
-2026-12-03T00:35:13.073169-05:00 python[2057472]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-2026-12-03T00:35:13.073169-05:00 python[2057472]:     self.handle()
-2026-12-03T00:35:13.073169-05:00 python[2057472]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-2026-12-03T00:35:13.073169-05:00 python[2057472]:     self.handle_one_request()
-2026-12-03T00:35:13.073260-05:00 python[2057472]:   File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
-2026-12-03T00:35:13.073260-05:00 python[2057472]:     self.raw_requestline = self.rfile.readline(65537)
-2026-12-03T00:35:13.073260-05:00 python[2057472]:                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-03T00:35:13.073260-05:00 python[2057472]:   File "/usr/lib/python3.12/socket.py", line 707, in readinto
-2026-12-03T00:35:13.073260-05:00 python[2057472]:     return self._sock.recv_into(b)
-2026-12-03T00:35:13.073260-05:00 python[2057472]:            ^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-03T00:35:13.073260-05:00 python[2057472]: ConnectionResetError: [Errno 104] Connection reset by peer
-2026-12-03T00:35:13.073374-05:00 python[2057472]: ----------------------------------------
-2026-12-03T06:04:21.667953-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
-2026-12-03T06:04:21.704784-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
-2026-12-03T06:04:21.704810-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 14h 39min 34.829s CPU time, 22.5G memory peak, 314.8M memory swap peak.
-2026-12-03T06:04:21.716907-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
-2026-12-03T06:04:22.038453-05:00 python[3603522]: Robot Line Assistant: http://127.0.0.1:8770/#operator
-2026-12-03T10:10:05.843984-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
-2026-12-03T10:10:05.883431-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
-2026-12-03T10:10:05.883456-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 2h 39min 976ms CPU time, 9.9G memory peak, 2.5G memory swap peak.
-2026-12-03T10:10:05.897919-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
-2026-12-03T10:10:06.220509-05:00 python[4008368]: Robot Line Assistant: http://127.0.0.1:8770/#operator
+2026-12-09T01:43:49.412905-05:00 systemd[2045]: Stopping r2r-factory-watch.service - Reel to Real shared GPU factory operator station...
+2026-12-09T01:43:49.446747-05:00 systemd[2045]: Stopped r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-12-09T01:43:49.446771-05:00 systemd[2045]: r2r-factory-watch.service: Consumed 19h 11min 50.639s CPU time, 14.7G memory peak, 541.5M memory swap peak.
+2026-12-09T01:43:49.461576-05:00 systemd[2045]: Started r2r-factory-watch.service - Reel to Real shared GPU factory operator station.
+2026-12-09T01:43:50.001392-05:00 python[1355114]: Robot Line Assistant: http://127.0.0.1:8770/#operator
