@@ -1,0 +1,38 @@
+{
+  "orders": [
+    {
+      "source": 8,
+      "target": 8,
+      "family": "upper_hatch_finisher",
+      "serial": "part_09"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "reset_empty_arm": true,
+    "upright_torso_walk": true,
+    "bounded_insert": true,
+    "release_arrival_check": true,
+    "staged_flange_closure": false,
+    "hatch_side_aim": true,
+    "still_flange_release": true,
+    "rack_relative_release": true,
+    "mesh_part_override": {},
+    "library_override": {}
+  }
+}
