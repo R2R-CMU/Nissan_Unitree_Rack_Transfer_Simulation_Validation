@@ -1,0 +1,12 @@
+{
+ "_doc": "Family registry for the newpart toolkit (read by np_common.load_families). Built-in entries first; extra parts are added as data here or with --family-spec PATH (same schema, top key 'families'). Fields: letter (fork-name letter, unique); pipeline_key (part_library family key); cells (1-based source slots of the family, or null if unknown); gen (generator output file under generator/out); generator_family (gen.py family, default = name); feasibility ('box' = generator/feasibility walk-in model with dock cells, 'none' = lane-only); dock_cells (box only); replaces (existing family this part takes over the slots and key of); new_family (true = no shipped control entry, absolute lane bar, screen recipe uses base_fork); base_fork (new family: fork the library is built on, full onboard-frozen-* name); mesh_source_fork + mesh_dir (new family: mesh folder copied from mesh_source_fork, mesh_dir relative to sim_kitting/fullstack, also the value of mesh_part_override); pick_offset_max_m (|pick_offset| bound, default 0.06, new family must set it, <= 0.10); seat (path to a seat JSON from mesh_parts/settle_seat.py, relative to newpart/, or null = box placement rule, which refuses without --allow-no-seat). A new family with mesh_dir needs feasibility \"none\". summarize records the seat in library_<family>.json and refuses a fork without NAME@RANK; build_library_fork refuses a library whose seat differs from this one.",
+ "families": {
+  "pillar": {"letter": "p", "pipeline_key": "lh_upper_b_pillar", "cells": [2, 5, 8, 11, 14], "gen": "gen_pillar.json", "feasibility": "box", "dock_cells": [5, 8, 14]},
+  "back_door": {"letter": "b", "pipeline_key": "back_door_finisher", "cells": [1, 4, 7, 10, 13], "gen": "gen_back_door.json", "feasibility": "box", "dock_cells": [4, 7, 13]},
+  "hatch": {"letter": "h", "pipeline_key": "upper_hatch_finisher", "cells": null, "gen": "gen_hatch.json", "feasibility": "none", "dock_cells": []},
+  "trim": {"letter": "t", "pipeline_key": "lh_upper_b_pillar", "cells": [2, 5, 8, 11, 14], "gen": "gen_trim.json", "generator_family": "trim",
+           "feasibility": "none", "dock_cells": [], "replaces": "pillar", "new_family": true,
+           "base_fork": "onboard-frozen-stock-newpart-ib", "mesh_source_fork": "onboard-frozen-stock-trim-ia", "mesh_dir": "mesh_parts/trim077t",
+           "pick_offset_max_m": 0.10, "seat": "trim_seat.json"}
+ }
+}

@@ -5,6 +5,7 @@ a select.py output or screen forks already created (their onboard-settings.json 
 
   python -I -B feasible_cells.py --family pillar --selection out/select_pillar.json
   python -I -B feasible_cells.py --family back_door --forks b3-scr bd1-hc
+  python -I -B feasible_cells.py --family trim --selection out/select_trim.json   (no model: every cell unknown)
 
 Margin (--margin, default 0.03 m): the part seat is displaced by up to +-margin in x and y (Latin-hypercube samples,
 --n-pert of them) with yaw +-12 deg, and the walk-in must still pass for >= 90% of samples. The 3 cm default is the
@@ -13,16 +14,17 @@ would be a claim the check cannot make. Also reported: the walk-in fraction at t
 (F.perturbations(), +-10 mm, nominal), so a cell that only passes at the nominal seat is visible.
 
 Cells: only cells with a measured dock (feasibility.CONTROL_RUNS) are evaluated. Others are reported as
-'unknown (no dock)' and are never counted as feasible. Hatch has no feasibility model (the feasibility code does not
-cover the flange grasp): with --cells, every cell is written as 'unknown (no feasibility model)'.
+'unknown (no dock)' and are never counted as feasible. A family whose registry feasibility is 'none' (hatch: the
+feasibility code does not cover the flange grasp; trim: the model is box-only) has no model: every cell is written as
+'unknown (no feasibility model)'. Its cells come from --cells or the registry (hatch has none, so it needs --cells).
 
 Output: newpart/out/feasible_<family>.json
 """
 import argparse, os, sys, time
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from np_common import FAMILIES, GEN, OUT, DOCK_CELLS, clamp_entry, load_json, write_json, log, fork_entries, \
-    FORK_PREFIX, check_name
+from np_common import FAMILIES, GEN, OUT, add_family_spec_arg, clamp_entry, load_json, write_json, log, fork_entries, \
+    check_name
 FEAS = os.path.join(GEN, 'feasibility')
 sys.path.append(FEAS)
 
@@ -93,7 +95,9 @@ def main():
     ap.add_argument('--cells', type=int, nargs='+', default=None)
     ap.add_argument('--no-nominal', action='store_true')
     ap.add_argument('--out', default=None)
+    add_family_spec_arg(ap)
     a = ap.parse_args()
+    spec = FAMILIES[a.family]
     if a.selection:
         sel_family = load_json(a.selection)['family']
         if sel_family != a.family:
@@ -101,25 +105,27 @@ def main():
     for n in (a.forks or []):
         check_name(n)
     cands = candidates_from_selection(a.selection) if a.selection else candidates_from_forks(a.family, a.forks)
-    if FAMILIES[a.family]['cells'] is None:
-        # hatch: feasibility.py has no flange-grasp model. Nothing is evaluated; every cell is marked unknown.
-        if not a.cells:
+    if not spec['feas']:
+        # No feasibility model (hatch, trim): nothing is evaluated; every cell is marked unknown.
+        cells = a.cells or spec['cells']
+        if not cells:
             raise SystemExit(f'{a.family}: no feasibility model; pass --cells (the lane source cells) to mark')
-        log(f'{a.family}: no feasibility model; marking {len(cands)} candidates x cells {a.cells} unknown')
+        if spec['cells'] is not None and not set(cells) <= set(spec['cells']):
+            raise SystemExit(f'{a.family}: cells {sorted(set(cells) - set(spec["cells"]))} are not this family\'s cells {spec["cells"]}')
+        log(f'{a.family}: no feasibility model; marking {len(cands)} candidates x cells {cells} unknown')
         results = {c['name']: dict(entry=c['entry'], cells={str(n): dict(status='unknown (no feasibility model)')
-                                                             for n in a.cells}) for c in cands}
-        cells = a.cells
+                                                             for n in cells}) for c in cands}
         rule = 'no feasibility model for this family: every cell is unknown (no feasibility model)'
     else:
-        cells = a.cells or FAMILIES[a.family]['cells']
-        bad = [n for n in cells if n not in FAMILIES[a.family]['cells']]
+        cells = a.cells or spec['cells']
+        bad = [n for n in cells if n not in spec['cells']]
         if bad:
-            raise SystemExit(f'{a.family}: cells {bad} are not this family\'s cells {FAMILIES[a.family]["cells"]}')
+            raise SystemExit(f'{a.family}: cells {bad} are not this family\'s cells {spec["cells"]}')
         log(f'{a.family}: {len(cands)} candidates x cells {cells}, margin {a.margin} m, {a.n_pert} samples')
         results = evaluate(cands, a.family, cells, a.margin, a.n_pert, nominal=not a.no_nominal)
         rule = 'feasible = walk-in >= 0.9 of margin samples at a measured dock; unknown (no dock) otherwise'
     out = dict(family=a.family, margin_m=a.margin, n_pert=a.n_pert, cells=cells,
-               dock_cells=DOCK_CELLS.get(a.family, []), results=results, rule=rule)
+               dock_cells=spec['dock_cells'], results=results, rule=rule)
     path = a.out or os.path.join(OUT, f'feasible_{a.family}.json')
     write_json(path, out)
     log(f'wrote {path}')

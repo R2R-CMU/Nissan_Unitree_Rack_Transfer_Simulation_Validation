@@ -21,7 +21,7 @@ run `genlib/lanes/run.sh` yourself.
 | step | script | input | output |
 |---|---|---|---|
 | 2-3 | `generator/gen.py` (existing) | mesh/boxes, family | `generator/out/gen_<family>.json` (`top[].B_trials`) |
-| 5 | `select.py --family {pillar,back_door,hatch}` | `gen_<family>.json` | `out/select_<family>.json` |
+| 5 | `select.py --family F` (any family in the registry) | `gen_<family>.json` | `out/select_<family>.json` |
 | 4 | `feasible_cells.py` | selection or fork entries | `out/feasible_<family>.json` |
 | 6 | `make_screen.py --family F --source N [--create] [--tag np-dry-]` | selection | screen forks, printed `run.sh` lines |
 | 7-8 | `genlib/lanes/run.sh <lease> <suffix> <cell> <seeds...>` (existing, you run it) | screen / top forks | `reel-to-real/.../results/onboard/` |
@@ -29,8 +29,88 @@ run `genlib/lanes/run.sh` yourself.
 | 10 | `build_library_fork.py --name NAME --library ... [--create]` | `library_<family>.json` files | one fork with the combined `library_override` |
 | - | `np_common.py cleanup` / `np_common.py verify <suffix>` | manifest / a fork on disk | removes np-dry forks / prints the fork's `entries(family, slot)` |
 
-Families (`np_common.FAMILIES`): `pillar` (pipeline key `lh_upper_b_pillar`, feasibility cells 2,5,8,11,14),
-`back_door` (`back_door_finisher`, cells 1,4,7,10,13), `hatch` (`upper_hatch_finisher`, no feasibility model).
+Families come from the registry `families.json` (read by `np_common.load_families()`, shown by
+`np_common.py families`). The built-in three: `pillar` (pipeline key `lh_upper_b_pillar`, box feasibility, cells
+2,5,8,11,14), `back_door` (`back_door_finisher`, box feasibility, cells 1,4,7,10,13), `hatch` (`upper_hatch_finisher`,
+no feasibility model). `trim` is the first new part (see below). Every script accepts `--family-spec PATH` for an extra
+registry file (same schema, top key `families`). Nothing else in the scripts names a family.
+
+## Registering a new part (as data, no script edits)
+
+A part is one entry in `families.json` (fields are documented in its `_doc`). A new part takes over an existing family's
+slots and pipeline key (`replaces`), has `new_family: true`, and is built on the mesh fork `base_fork`
+(onboard-frozen-stock-newpart-ib) with its mesh folder, `family_options` (`no_shipped: true`, `pick_offset_max_m`, and
+the seat), and no shipped control entry. The `trim` entry is registered this way:
+
+- `letter` t, `pipeline_key` lh_upper_b_pillar, `cells` [2,5,8,11,14], `gen` gen_trim.json, `generator_family` trim.
+- `feasibility` none: the walk-in model is box-only, so no cell is scored; summarize marks them `unknown (no
+  feasibility model)` and includes a cell by lane evidence alone (`lane_only`).
+- `base_fork` onboard-frozen-stock-newpart-ib; `mesh_source_fork` onboard-frozen-stock-trim-ia; `mesh_dir`
+  `mesh_parts/trim077t` (relative to `sim_kitting/fullstack`, the folder is `sim_kitting/fullstack/mesh_parts/trim077t` in
+  the trim fork, not `mesh_parts/trim077t` at its root; it is also the value of `mesh_part_override`).
+- `pick_offset_max_m` 0.10. **This is a choice, not a measurement**: the 0.06 default rejects most of the 0.356 m hull, and
+  gen.py's own diagnostics count picks beyond 0.10 (`pick_offset_gt_100mm`). The ceiling is 0.10 (set_override limit).
+  Confirm against the survivors in gen_trim.json before the lanes.
+- `seat` null. **Not yet recorded.** A fork built without a seat places the mesh part by the box rule (the pillar's
+  placement attitude), which the trim does not rest in (about 14 deg tilt). Both scripts refuse a new family without a seat
+  unless `--allow-no-seat` is given, and that flag is for tests only. Once the seat is set, `summarize.py` records it in
+  `library_trim.json` as `seat` (the rotation and origin height, or `none`), and `build_library_fork.py` refuses a library
+  whose recorded seat differs from the registry seat (rerun summarize after any seat change).
+- `feasibility` must be `none` for a new family with a `mesh_dir` (the box model would test the wrong geometry; refused).
+
+What the lanes must cover: the trim's library needs a lane-validated entry for each of its cells 2,5,8,11,14. With
+`no_shipped`, a cell without one has no grasp, so `build_library_fork.py` stops. The other slots (1-15 minus 2,5,8,11,14)
+get one catch-all copy of the first entry, because `part_library.set_override` requires every slot to have an entry. The
+trim never occupies those slots (its five cells are the pillar's), so the copy is never used; it is listed in
+`out/build_<name>.json`.
+
+The summary of a registry new family (`summarize.py`, implied by the registry; `--new-family` on a built-in family keeps
+its control pairing) uses the fork's own runs only. Their
+pairs are the fork's runs on the decision seeds, not runs paired with the ha control. Each fork must be given as
+`NAME@RANK`, and each scored run's `provenance.policy_options` must carry the registry recipe (`family_options[key]`:
+`no_shipped` true, `pick_offset_max_m`, the seat; `mesh_part_override[key]` = `mesh_dir`), and so must the fork's own
+`onboard-settings.json`. A run or fork that does not match stops the summary and is named in the error.
+The catch-all copy is not a validated grasp: `build_<name>.json` records the stock-layout assumption, and
+`np_common.py verify <name>` marks the catch-all entries (`catch_all: true`) in its output. The absolute bar is `--abs-acc`
+(0.7) with at least `--abs-runs` (10) runs and at most `--abs-drops` (1) drop. `run.sh` still runs the ha arm (the
+pillar's shipped grasp) alongside each generated run; that arm is not used for a new family and is a cost to remove in
+genlib/lanes (not changed here).
+
+### Commands for the trim (in order; each step needs the one before it)
+Paths are the ones on this machine. CPU steps are nice'd; lane steps need your GPU lease.
+
+```
+# 0. check the registry (trim listed, with its replaces and base)
+/home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B /home/r2r/.local/share/r2r-grasp-lib/newpart/np_common.py families
+
+# 1. seat (CPU only, once): settle the trim in pocket 8 (gen.py SEAT for trim), write the seat JSON
+cd /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-newpart-ib && PYTHONPATH=$PWD OMP_NUM_THREADS=1 nice -n 10 \
+  venv/bin/python -B -m sim_kitting.fullstack.mesh_parts.settle_seat --family lh_upper_b_pillar \
+  --mesh /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-trim-ia/sim_kitting/fullstack/mesh_parts/trim077t \
+  --target-slot 8 --seconds 1.5 --out /home/r2r/.local/share/r2r-grasp-lib/newpart/out/seat_trim.json
+#    then set "seat": "out/seat_trim.json" for trim in families.json (a data edit)
+
+# 2. selection from the generator output (needs generator/out/gen_trim.json)
+cd /home/r2r/.local/share/r2r-grasp-lib/newpart && PY=/home/r2r/.local/share/r2r-grasp-lib/venv/bin/python
+nice -n 10 $PY -I -B select.py --family trim --n 6
+
+# 3. screen forks (base newpart-ib, mesh folder, family_options; plan first, then create)
+nice -n 10 $PY -I -B make_screen.py --family trim --source 8
+nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --create
+
+# 4. lanes (yours, one lease): one source cell per screen; control arm is the pillar's, not evidence for the trim
+cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes && ./run.sh <lease> t<rank>-scr 8 621 622 623
+
+# 5. summary per fork, with the screen seeds excluded (--new-family is implied; no --feasible needed; NAME@RANK required)
+cd /home/r2r/.local/share/r2r-grasp-lib/newpart && nice -n 10 $PY -I -B summarize.py --family trim \
+  --forks t<rank>-scr@<rank> ... --exclude-seeds 621-623 691-693     # one entry per screened candidate
+
+# 6. library fork (base newpart-ib; stops unless every cell 2,5,8,11,14 has a validated entry)
+nice -n 10 $PY -I -B build_library_fork.py --name trim-lib1 --library out/library_trim.json          # plan
+nice -n 10 $PY -I -B build_library_fork.py --name trim-lib1 --library out/library_trim.json --create
+# lanes on the library fork, once per cell in its library: ./run.sh <lease> trim-lib1 <cell> <seeds...>
+```
+Forks are named `t<rank>-scr` for the screen (rank = the generator top rank, `@rank` checks it against gen_trim.json).
 
 ## Steps
 

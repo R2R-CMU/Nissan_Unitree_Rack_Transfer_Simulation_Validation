@@ -3,16 +3,23 @@
   python -I -B summarize.py --family back_door --forks bd1-hc@1 --feasible out/feasible_back_door_forks.json --exclude-seeds 621-623 691-693
   python -I -B summarize.py --family hatch --forks h7-scr@7 --exclude-seeds 621-623 691-693
   python -I -B summarize.py --family hatch --forks h7-scr@7 --exclude-seeds none   (no seed was used to select the fork)
+  python -I -B summarize.py --family trim --forks t3-scr@12 --exclude-seeds 621-623 691-693   (registry new family: no control; NAME@RANK required)
 
 Fork spec: NAME or NAME@RANK. NAME is the fork suffix (onboard-frozen-stock-genlib-NAME). With @RANK the fork's entry
 is checked numerically against generator top[RANK] (thumb_1 clamped and finger_gain included), so a fork cannot drift
-from the generator output.
+from the generator output. A fork of a registry new family must be given as NAME@RANK.
+For a registry new family, every scored run of a fork must carry the registry recipe in provenance.policy_options
+(family_options[key]: no_shipped true, pick_offset_max_m, seat; mesh_part_override[key] = mesh_dir), and the fork's own
+onboard-settings.json must carry it too; otherwise the run (or fork) is named in an error and nothing is summarised. The
+registry seat is recorded in the library JSON as 'seat' ({rotation, origin_height}, or 'none').
 --feasible takes feasible_<family>.json files from feasible_cells.py. All of them must share one margin, and that margin
 must be at least FEAS_MARGIN_FLOOR (0.03 m). A fork's feasibility record is found by fork name (with -scr stripped as a
 fallback) and its stored entry must equal the fork's entry, else the run stops.
 
 Pairing: for each fork and source cell, the score runs of the fork (stock-genlib-NAME-s<cell>lane-<seed>) are paired
-with the shipped control (stock-genlib-ha-s<cell>lane-<seed>) on the seeds both have an onboard-score.json for.
+with the shipped control (stock-genlib-ha-s<cell>lane-<seed>) on the seeds both have an onboard-score.json for. A registry
+new family has no control arm: its runs stand alone (the ha control runs the shipped pillar grasp). --new-family on a
+built-in family keeps its old meaning: control pairing with the absolute bar.
 Each run must have by_order[0] with source == cell and family == the pipeline key. Run directories without a score
 file are counted and listed, never as failures. A generated run in which the walk-in fell back to the shipped entry
 (grasp_entry_fallback with blocked_entry == 0) is counted as NOT accepted for the generated grasp, and the count is
@@ -55,8 +62,9 @@ status is 2.
 import argparse, glob, json, os, re, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from np_common import (FAMILIES, RESULTS, OUT, BASE_DEFAULT, LANE_TAG, GEN, clamp_entry, load_json, write_json, log,
-                       fork_entries, base_root, override_check, check_name)
+from np_common import (FAMILIES, RESULTS, OUT, LANE_TAG, SETTINGS_REL, clamp_entry, load_json, write_json, log,
+                       fork_entries, fork_root, base_root, base_for, override_check, check_name, add_family_spec_arg, gen_file,
+                       recipe_problems, registry_seat)
 
 CONTROL = 'ha'
 FEAS_MARGIN_FLOOR = 0.03
@@ -74,8 +82,10 @@ def fallback_to_shipped(obj):
     return False
 
 
-def run_dirs(fork, cell, key):
-    """seed -> dict(accepted, drop, fallback) for runs with a score; plus the seeds that have no score file."""
+def run_dirs(fork, cell, key, family=None):
+    """seed -> dict(accepted, drop, fallback) for runs with a score; plus the seeds that have no score file.
+    family: a registry new family. Then every scored run's provenance.policy_options must carry that family's registry
+    recipe (no_shipped, pick bound, seat, mesh folder), else the run stops the summary."""
     out, missing = {}, []
     pat = re.compile(r'^stock-genlib-' + re.escape(fork) + r'-s' + str(cell) + r'lane-(\d+)-' + re.escape(LANE_TAG) + r'$')
     for d in glob.glob(os.path.join(RESULTS, f'stock-genlib-{fork}-s{cell}lane-*-{LANE_TAG}')):
@@ -87,6 +97,14 @@ def run_dirs(fork, cell, key):
         if not os.path.exists(f):
             missing.append(seed); continue
         s = load_json(f)
+        if family is not None:
+            pol = (s.get('provenance') or {}).get('policy_options')
+            if pol is None:
+                raise SystemExit(f'{d}: no provenance.policy_options, so it cannot be checked against the {family} recipe')
+            prob = recipe_problems((pol.get('family_options') or {}).get(key), (pol.get('mesh_part_override') or {}).get(key),
+                                   family)
+            if prob:
+                raise SystemExit(f'{d}: run recipe is not the {family} registry recipe: ' + '; '.join(prob))
         b = s['by_order'][0]
         if b.get('source') != cell:
             raise SystemExit(f'{d}: by_order[0].source is {b.get("source")}, expected {cell}')
@@ -114,15 +132,18 @@ def parse_seeds(tokens):
 
 
 def tally(gen, ctl, seeds):
-    """Counts over the given paired seeds for the generated and the control arm."""
+    """Counts over the given seeds for the generated arm and, when there is one (ctl not None), the control arm."""
     ga = sum(gen[s]['accepted'] for s in seeds)
+    if ctl is None:
+        return dict(n=len(seeds), gen_acc_n=ga, ctl_acc_n=None, gen_counts=f'{ga}/{len(seeds)}', ctl_counts=None,
+                    gen_drops=sum(gen[s]['drop'] for s in seeds), ctl_drops=None)
     ca = sum(ctl[s]['accepted'] for s in seeds)
     return dict(n=len(seeds), gen_acc_n=ga, ctl_acc_n=ca, gen_counts=f'{ga}/{len(seeds)}', ctl_counts=f'{ca}/{len(seeds)}',
                 gen_drops=sum(gen[s]['drop'] for s in seeds), ctl_drops=sum(ctl[s]['drop'] for s in seeds))
 
 
 def gen_top_entry(family, rank):
-    g = load_json(os.path.join(GEN, 'out', FAMILIES[family]['gen']))
+    g = load_json(gen_file(family))
     t = [x for x in g['top'] if x['rank'] == rank]
     if not t:
         raise SystemExit(f'generator top has no rank {rank}')
@@ -164,7 +185,7 @@ def load_feasibility(paths, family):
 
 def resolve_feas(records, name, entry, family):
     """The feasibility record of this fork, checked against the fork's own entry. None if there is none."""
-    if FAMILIES[family]['cells'] is None:
+    if not FAMILIES[family]['feas']:
         return None
     for n in (name, re.sub(r'-scr$', '', name)):
         if n in records:
@@ -176,7 +197,7 @@ def resolve_feas(records, name, entry, family):
 
 
 def feas_status(rec, cell, family):
-    if FAMILIES[family]['cells'] is None:
+    if not FAMILIES[family]['feas']:
         return NO_MODEL
     if rec is None:
         return 'not checked'
@@ -185,7 +206,7 @@ def feas_status(rec, cell, family):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
     ap.add_argument('--family', required=True, choices=sorted(FAMILIES))
     ap.add_argument('--forks', nargs='+', required=True)
     ap.add_argument('--feasible', nargs='*', default=[], help='feasible_<family>.json file(s) from feasible_cells.py')
@@ -194,7 +215,7 @@ def main():
     ap.add_argument('--exclude-seeds', nargs='+', required=True, metavar='SEED',
                     help='REQUIRED. Seeds used to choose the candidates (screen seeds), as ints and/or ranges (691-693 701). '
                          'Removed from every decision; use "none" alone if no seed was used for selection.')
-    ap.add_argument('--veto', nargs='*', default=[], metavar='FORK@CELL=REASON',
+    ap.add_argument('--veto', nargs='*', action='extend', default=[], metavar='FORK@CELL=REASON',
                     help='recorded exclusion of a (fork, cell) on evidence this script cannot see, e.g. runs of a '
                          'library fork: h5-scr@15="lib3-hl 711-730: 10/20, 6 drops v 14/20, 2"; written into the JSON')
     ap.add_argument('--min-pairs', type=int, default=8)
@@ -203,9 +224,13 @@ def main():
     ap.add_argument('--abs-acc', type=float, default=0.7, help='new family: minimum acceptance')
     ap.add_argument('--abs-runs', type=int, default=10, help='new family: minimum lane runs (pairs)')
     ap.add_argument('--abs-drops', type=int, default=1, help='new family: maximum drops over the runs')
-    ap.add_argument('--base', default=BASE_DEFAULT)
+    ap.add_argument('--base', default=None, help='default: the registry base (hatch-hj, or newpart-ib for a new family)')
     ap.add_argument('--out', default=None)
+    add_family_spec_arg(ap)
     a = ap.parse_args()
+    reg_new = FAMILIES[a.family]['new_family']
+    if reg_new:
+        a.new_family = True          # a registered new family has no shipped control entry: never pair with ha
     excl = parse_seeds(a.exclude_seeds)
     excl_set = set(excl)
     vetoes, vetoes_used = {}, set()
@@ -219,7 +244,7 @@ def main():
             raise SystemExit(f'--veto {vf}@{vc} given twice')
         vetoes[(vf, int(vc))] = why.strip()
     key = FAMILIES[a.family]['key']
-    has_model = FAMILIES[a.family]['cells'] is not None
+    has_model = FAMILIES[a.family]['feas']
     need = max(1, a.min_pairs)
     if a.new_family:
         need = max(1, a.abs_runs)
@@ -232,6 +257,16 @@ def main():
         check_name(name)
         if at and not rank:
             raise SystemExit(f'fork spec {spec!r}: empty rank after @')
+        if reg_new and not rank:
+            raise SystemExit(f'fork spec {spec!r}: a fork of new family {a.family} needs NAME@RANK (its generator rank)')
+        if reg_new:
+            # the fork's own settings on disk must carry the registry recipe (the runs are checked in run_dirs)
+            fs = load_json(os.path.join(fork_root(name), SETTINGS_REL))
+            prob = recipe_problems((fs.get('family_options') or {}).get(key), (fs.get('mesh_part_override') or {}).get(key),
+                                   a.family)
+            if prob:
+                raise SystemExit(f'fork {name} (its onboard-settings.json on disk) is not the {a.family} registry recipe: '
+                                 + '; '.join(prob))
         ents = fork_entries(name, key)
         if len(ents) != 1:
             raise SystemExit(f'fork {name}: expected exactly one {key} entry in settings, found {len(ents)}')
@@ -251,11 +286,16 @@ def main():
         cells = sorted(set(lane_cells) | set(feas_cells))
         inc, val = [], {}
         for cell in cells:
-            gen, gmiss = run_dirs(name, cell, key)
-            ctl, cmiss = run_dirs(CONTROL, cell, key)
+            gen, gmiss = run_dirs(name, cell, key, a.family if reg_new else None)
+            if reg_new:
+                # no control arm for a registry new family (the ha control runs the shipped pillar grasp): runs stand alone
+                ctl, cmiss = None, []
+                all_pairs = sorted(gen)
+            else:
+                ctl, cmiss = run_dirs(CONTROL, cell, key)
+                all_pairs = sorted(set(gen) & set(ctl))
             if gmiss or cmiss:
                 missing_all[f'{name} s{cell}'] = dict(fork_missing=gmiss, control_missing=cmiss)
-            all_pairs = sorted(set(gen) & set(ctl))
             pairs = [s for s in all_pairs if s not in excl_set]
             n = len(pairs)
             at = tally(gen, ctl, all_pairs)
@@ -268,7 +308,8 @@ def main():
                        all_ctl_drops=at['ctl_drops'] if all_pairs else None)
             if n:
                 t = tally(gen, ctl, pairs)
-                row.update(gen_acc=t['gen_acc_n'] / n, ctl_acc=t['ctl_acc_n'] / n, gen_drops=t['gen_drops'],
+                row.update(gen_acc=t['gen_acc_n'] / n, ctl_acc=(t['ctl_acc_n'] / n if ctl is not None else None),
+                           gen_drops=t['gen_drops'],
                            ctl_drops=t['ctl_drops'], gen_counts=t['gen_counts'], ctl_counts=t['ctl_counts'])
             if a.new_family:
                 lane_ok = (n >= need and row['gen_acc'] >= a.abs_acc - 1e-9 and row['gen_drops'] <= a.abs_drops)
@@ -376,26 +417,28 @@ def main():
                                                 hand_shut=x['entry']['hand_shut'],
                                                 **({'finger_gain': x['entry']['finger_gain']} if x['entry']['finger_gain'] is not None else {}),
                                                 cells=x['entry']['cells']) for x in entries]}}
-    log('override check: ' + override_check(snippet['library_override'], base_root(a.base)))
+    base = base_for(a.family, a.base)
+    fo = {key: {'pick_offset_max_m': FAMILIES[a.family]['pick_max']}} if FAMILIES[a.family]['new_family'] else None
+    log('override check: ' + override_check(snippet['library_override'], base_root(base), fo))
     log(f'\nDecision seeds = paired seeds minus --exclude-seeds ({len(excl)} excluded: {",".join(map(str, excl)) or "none"}).'
         f' Left block = decision seeds (used for lane_ok); right block = all paired seeds, excluded ones included.')
     log(f'{"fork":12s} {"cell":>4s} {"pairs":>5s} {"gen":>6s} {"ctl":>6s} {"gDrop":>5s} {"cDrop":>5s} {"fb":>3s}'
         f' | {"all":>5s} {"gen":>6s} {"ctl":>6s} {"excl":>4s}  [feasibility] decision')
     for r in report:
         if r['pairs']:
-            left = (f'{r["pairs"]:5d} {r["gen_counts"]:>6s} {r["ctl_counts"]:>6s} '
-                    f'{r["gen_drops"]:5d} {r["ctl_drops"]:5d} {r["fallbacks"]:3d}')
+            left = (f'{r["pairs"]:5d} {r["gen_counts"]:>6s} {_cw(r["ctl_counts"], 6)} '
+                    f'{r["gen_drops"]:5d} {_dw(r["ctl_drops"], 5)} {r["fallbacks"]:3d}')
         else:
             left = f'{0:5d} {"-":>6s} {"-":>6s} {"-":>5s} {"-":>5s} {"-":>3s}'
         if r['all_pairs']:
-            right = f'{r["all_pairs"]:5d} {r["all_gen_counts"]:>6s} {r["all_ctl_counts"]:>6s} {len(r["excluded_seeds"]):4d}'
+            right = f'{r["all_pairs"]:5d} {r["all_gen_counts"]:>6s} {_cw(r["all_ctl_counts"], 6)} {len(r["excluded_seeds"]):4d}'
         else:
             right = f'{0:5d} {"-":>6s} {"-":>6s} {0:4d}'
         log(f'{r["fork"]:12s} {r["cell"]:4d} {left} | {right}  [{r["feasibility"]}] {r["decision"]}')
     if disagreements:
         log('\nlane vs feasibility disagreements (lanes decide, recorded here):')
         for d in disagreements:
-            log(f'  {d["fork"]} cell {d["cell"]}: lanes {d["gen_counts"]} vs control {d["ctl_counts"]}, feasibility {d["feasibility"]}')
+            log(f'  {d["fork"]} cell {d["cell"]}: lanes {d["gen_counts"]} vs control {d["ctl_counts"] or "no control arm"}, feasibility {d["feasibility"]}')
     if missing_all:
         log('\nrun dirs without onboard-score.json (not counted):')
         for k, v in missing_all.items():
@@ -409,11 +452,23 @@ def main():
                note=('rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible '
                      'and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first. '
                      'Decisions use paired seeds minus exclude_seeds (the screen seeds); report rows keep all-seed counts.'))
+    if reg_new:
+        rs = registry_seat(a.family)
+        out['seat'] = 'none' if rs is None else rs     # build_library_fork refuses a library whose seat differs from the registry
     path = a.out or os.path.join(OUT, f'library_{a.family}.json')
     write_json(path, out)
     log(f'\nwrote {path}')
     log('settings snippet (onboard-settings.json "library_override"):')
     log(json.dumps(snippet, indent=1))
+
+
+def _cw(v, w):
+    """Control count column: '-' when the family has no control arm."""
+    return f'{v:>{w}s}' if v is not None else f'{"-":>{w}s}'
+
+
+def _dw(v, w):
+    return f'{v:{w}d}' if v is not None else f'{"-":>{w}s}'
 
 
 def val_lane(report, fork, cell):

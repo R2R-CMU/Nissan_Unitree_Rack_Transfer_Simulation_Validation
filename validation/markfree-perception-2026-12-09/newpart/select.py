@@ -1,11 +1,11 @@
 """Step 5: pick N diverse candidates from generator output (hard-pass survivors only).
 
-Usage:  /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B select.py --family pillar --n 6
-Writes  newpart/out/select_<family>.json
+Usage:  /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B select.py --family pillar --n 6 [--family-spec PATH]
+Writes  newpart/out/select_<family>.json. Families come from families.json (see np_common.load_families).
 
 Survivor rule (stage B, the CPU hold filter): lifted AND extracted AND not dropped in >= --min-rate of the B trials
-(default 0.9). Entries whose values break part_library.set_override limits are dropped; thumb_1 is clamped to
--1.047 first (what the rig and the screen forks evaluated).
+(default 0.9). Entries whose values break part_library.set_override limits are dropped (pick offset bound from the
+registry, 0.06 for the built-in families); thumb_1 is clamped to -1.047 first (what the rig and the screen forks evaluated).
 
 Only the generator's top 15 carry B trials, so the pool is the top-15 by rig rank, not all candidates.
 
@@ -17,7 +17,7 @@ offsets. The generator rank is kept in the output for traceability only.
 import argparse, os, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from np_common import FAMILIES, GEN, OUT, check_entry, clamp_entry, load_json, write_json, log
+from np_common import FAMILIES, OUT, add_family_spec_arg, check_entry, clamp_entry, gen_file, load_json, write_json, log
 
 
 def hard_rate(B):
@@ -27,7 +27,10 @@ def hard_rate(B):
 
 
 def load_pool(family, min_rate):
-    g = load_json(os.path.join(GEN, 'out', FAMILIES[family]['gen']))
+    spec = FAMILIES[family]
+    g = load_json(gen_file(family))
+    if g.get('family') != spec['generator_family']:
+        raise SystemExit(f'{spec["gen"]} is for generator family {g.get("family")!r}, not {spec["generator_family"]!r}')
     pool, rejected = [], []
     for t in g['top']:
         raw = t['entry']
@@ -37,7 +40,7 @@ def load_pool(family, min_rate):
         why = []
         if rate < min_rate:
             why.append(f'hard-pass {rate:.3f} < {min_rate}')
-        why += check_entry(e)
+        why += check_entry(e, spec['pick_max'])
         rec = dict(gen_rank=t['rank'], posture=raw['posture'], hard_rate=round(rate, 4), thumb_clamped=clamped)
         if why:
             rejected.append(dict(rec, reasons=why))
@@ -75,6 +78,7 @@ def main():
     ap.add_argument('--n', type=int, default=6)
     ap.add_argument('--min-rate', type=float, default=0.9)
     ap.add_argument('--out', default=None)
+    add_family_spec_arg(ap)
     a = ap.parse_args()
     letter = FAMILIES[a.family]['letter']
     g, pool, rejected = load_pool(a.family, a.min_rate)

@@ -1,0 +1,43 @@
+{
+ "family": "lh_upper_b_pillar",
+ "mesh": "/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-trim-ia/sim_kitting/fullstack/mesh_parts/trim077t",
+ "target_cell": 13,
+ "target_cell_name": "target_cell13",
+ "seconds": 1.5,
+ "settled": true,
+ "last_300ms_max_linear_speed_m_s": 0.0029950504771185217,
+ "max_contacts": 44,
+ "min_contact_dist_m": -0.002007556376968885,
+ "origin_height_m": 0.08285540095390342,
+ "xy_offset_m": [
+  0.005174812915296203,
+  -0.03825396952683577
+ ],
+ "tilt_from_placement_deg": 43.621609168894594,
+ "tilt_from_upright_deg": 40.231643210507215,
+ "family_options": {
+  "lh_upper_b_pillar": {
+   "seat": {
+    "rotation": [
+     [
+      0.9661067938866645,
+      -0.08859699789643809,
+      -0.24246285235014847
+     ],
+     [
+      0.24096195727166633,
+      0.6464408646123909,
+      0.7239140444189445
+     ],
+     [
+      0.09260128483902924,
+      -0.7578025999710771,
+      0.6458794171695194
+     ]
+    ],
+    "origin_height": 0.08285540095390342
+   }
+  }
+ },
+ "mujoco": "4.0.1"
+}

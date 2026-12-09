@@ -123,3 +123,18 @@ with a margin over ~20 paired seeds survive. Fresh confirmation of lib4-hm (seed
 | 13 back door bd1 | 6/10, 0 drops | 5/10, 3 | 21/30 d0 v 18/30 d5 |
 Pooled at the three listed cells: 85/105 v 69/105. Hatch 9 lost this batch; it stays in on pooled evidence, but its
 true margin is likely small (batches swing). Pillar 8 and back door 13 hold on every batch.
+
+## Whole-task shipments: lib4-hm v shipped genlib-ha (15 orders each, same seeds 7001-7006)
+| seed | ha placed / drops | lib4-hm placed / drops |
+|---|---|---|
+| 7001 | 6 / 4 | 3 / 5 |
+| 7002 | 3 / 0 | 6 / 1 |
+| 7003 | 7 / 4 | 8 / 2 |
+| 7004 | 2 / 0 | 1 / 1 |
+| 7005 | 8 / 5 | 10 / 3 |
+| 7006 | 7 / 4 | 12 / 0 |
+| total | 33/90, 17 drops | 40/90, 12 drops |
+Paired difference +1.2 parts per shipment (per-seed -3..+5, sd ~2.9; about 1 standard error): NOT significant. The
+library changes the grasp at only 3 of 15 slots; shipment outcomes diverge strongly from the same seed (one early
+difference compounds), so a shipment comparison needs far more seeds to see a 3-slot effect. Direction agrees with the
+per-cell lanes; the per-cell lanes remain the evidence.

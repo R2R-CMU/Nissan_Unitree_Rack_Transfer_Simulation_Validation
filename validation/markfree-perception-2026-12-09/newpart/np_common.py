@@ -1,11 +1,14 @@
-"""Shared paths, family table, entry checks and fork helpers for the newpart workflow.
+"""Shared paths, family registry, entry checks and fork helpers for the newpart workflow.
 
 Run every newpart script as:  /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B <script>
 (-I keeps this directory off sys.path, so nothing here shadows a stdlib module such as `select`.)
 Only files under newpart/out/ and newly created fork directories are written. Fork creation is done by
 build_library_fork.py and make_screen.py with --create; cleanup is `np_common.py cleanup` (np-dry names only).
+
+Families come from families.json (the registry, see its _doc) plus any --family-spec PATH given on the command line.
+A new part is registered as data there; the scripts are not edited. See README.md, "Registering a new part".
 """
-import json, os, re, shutil, subprocess, sys, time
+import glob, json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R2R = '/home/r2r/.local/share/r2r-grasp-lib'
@@ -18,38 +21,24 @@ PIPE_PY = f'{REEL}/latency-g7xzu7oS/venv/bin/python'
 CPU_PY = f'{R2R}/venv/bin/python'
 OUT = os.path.join(HERE, 'out')
 MANIFEST = os.path.join(OUT, 'created_forks.json')
+FAMILIES_JSON = os.path.join(HERE, 'families.json')
 FORK_PREFIX = 'onboard-frozen-stock-genlib-'
+FORK_FULL_PREFIX = 'onboard-frozen-'          # a base given as a full fork name (e.g. onboard-frozen-stock-newpart-ib)
 BASE_DEFAULT = 'hatch-hj'
 SETTINGS_REL = 'sim_kitting/fullstack/onboard-settings.json'
+MESH_REL = 'sim_kitting/fullstack'            # mesh_part_override values are relative to this folder
 PART_LIB_PKG = 'sim_kitting.fullstack.part_library'
 
 DEX3_THUMB1_MIN = -1.047      # hand_shut[1] lower limit (generator pinch entries carry -1.24)
-MAX_PICK_M = 0.06             # set_override: norm(pick_offset) <= .06
+MAX_PICK_M = 0.06             # set_override default: norm(pick_offset) <= .06 (families may set pick_offset_max_m)
+PICK_OFFSET_CEIL_M = 0.10     # part_library.PICK_OFFSET_MAX_LIMIT
 SCREEN_SEEDS = (621, 622, 623)
 LANE_TAG = 'head-wrist-rgbd-lane'
-
-# family -> generator output, pipeline key, fork-name letter, and feasibility cells (None = no feasibility model)
-FAMILIES = {
-    'pillar': dict(gen='gen_pillar.json', key='lh_upper_b_pillar', letter='p', cells=[2, 5, 8, 11, 14]),
-    'back_door': dict(gen='gen_back_door.json', key='back_door_finisher', letter='b', cells=[1, 4, 7, 10, 13]),
-    'hatch': dict(gen='gen_hatch.json', key='upper_hatch_finisher', letter='h', cells=None),
-}
-# Source cells with a recorded control run (a measured dock) in generator/feasibility/feasibility.py CONTROL_RUNS.
-DOCK_CELLS = {'pillar': [5, 8, 14], 'back_door': [4, 7, 13]}
-
+SLOTS = range(1, 16)
 
 NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
-
-
-def check_name(name):
-    """Fork suffixes are plain names: no slashes, no '..', so a fork can only be created under reel-to-real."""
-    if not NAME_RE.match(name) or '..' in name:
-        raise SystemExit(f'bad fork name {name!r}: use letters, digits, dot, underscore, dash')
-    return name
-
-
-def log(msg):
-    print(msg, flush=True)
+FAMILY_FIELDS = {'letter', 'pipeline_key', 'cells', 'gen', 'generator_family', 'feasibility', 'dock_cells', 'replaces',
+                 'new_family', 'base_fork', 'mesh_source_fork', 'mesh_dir', 'pick_offset_max_m', 'seat'}
 
 
 def load_json(path):
@@ -64,7 +53,156 @@ def write_json(path, obj):
     return path
 
 
-def check_entry(e):
+def _normalise(name, raw, src, fams):
+    """One registry entry -> the dict the scripts use. Raises SystemExit with the file and the field on any problem."""
+    where = f'{src}: family {name!r}'
+    if not isinstance(raw, dict):
+        raise SystemExit(f'{where}: entry must be an object')
+    unknown = set(raw) - FAMILY_FIELDS
+    if unknown:
+        raise SystemExit(f'{where}: unknown fields {sorted(unknown)}')
+    for k in ('letter', 'pipeline_key', 'gen', 'feasibility'):
+        if k not in raw:
+            raise SystemExit(f'{where}: missing {k}')
+    letter = raw['letter']
+    if not (isinstance(letter, str) and re.fullmatch(r'[a-z]', letter)):
+        raise SystemExit(f'{where}: letter must be one lowercase letter')
+    if any(f['letter'] == letter for f in fams.values()):
+        raise SystemExit(f'{where}: letter {letter!r} is already used')
+    cells = raw.get('cells')
+    if cells is not None:
+        if not (isinstance(cells, list) and cells and all(type(c) is int and c in SLOTS for c in cells)
+                and len(set(cells)) == len(cells)):
+            raise SystemExit(f'{where}: cells must be distinct source slots 1-15, or null')
+        cells = sorted(cells)
+    gen = raw['gen']
+    if not (isinstance(gen, str) and gen.endswith('.json') and '/' not in gen):
+        raise SystemExit(f'{where}: gen must be a file name in generator/out, e.g. gen_trim.json')
+    feas = raw['feasibility']
+    if feas not in ('box', 'none'):
+        raise SystemExit(f'{where}: feasibility must be "box" or "none"')
+    dock = raw.get('dock_cells', [])
+    if feas == 'box':
+        if cells is None:
+            raise SystemExit(f'{where}: a box feasibility model needs cells')
+        if not set(dock) <= set(cells):
+            raise SystemExit(f'{where}: dock_cells {dock} are not cells {cells}')
+    elif dock:
+        raise SystemExit(f'{where}: dock_cells only apply to feasibility "box"')
+    key = raw['pipeline_key']
+    if not isinstance(key, str) or not key:
+        raise SystemExit(f'{where}: pipeline_key must be a string')
+    replaces = raw.get('replaces')
+    if replaces is not None:
+        if replaces not in fams:
+            raise SystemExit(f'{where}: replaces {replaces!r}, which is not a registered family above it')
+        old = fams[replaces]
+        if old['key'] != key or old['cells'] != cells:
+            raise SystemExit(f'{where}: replaces {replaces!r} but pipeline_key or cells differ from it')
+    for other in fams.values():
+        if other['key'] == key and other['name'] != replaces and other['replaces'] != name:
+            raise SystemExit(f'{where}: pipeline_key {key} is already used by {other["name"]} (use replaces to take it over)')
+    new = raw.get('new_family', False)
+    if type(new) is not bool:
+        raise SystemExit(f'{where}: new_family must be true or false')
+    base = raw.get('base_fork')
+    pick = raw.get('pick_offset_max_m', MAX_PICK_M)
+    if not (type(pick) in (int, float) and 0 < pick <= PICK_OFFSET_CEIL_M):
+        raise SystemExit(f'{where}: pick_offset_max_m must be in (0, {PICK_OFFSET_CEIL_M}]')
+    mesh_src, mesh_dir = raw.get('mesh_source_fork'), raw.get('mesh_dir')
+    if (mesh_src is None) != (mesh_dir is None):
+        raise SystemExit(f'{where}: mesh_source_fork and mesh_dir go together')
+    if mesh_dir is not None and (not isinstance(mesh_dir, str) or os.path.isabs(mesh_dir) or '..' in mesh_dir.split('/')):
+        raise SystemExit(f'{where}: mesh_dir must be relative to {MESH_REL} without ..')
+    if mesh_src is not None and not (isinstance(mesh_src, str) and NAME_RE.match(mesh_src) and '..' not in mesh_src):
+        raise SystemExit(f'{where}: bad mesh_source_fork {mesh_src!r}')
+    if new:
+        if not base:
+            raise SystemExit(f'{where}: a new family needs base_fork (e.g. onboard-frozen-stock-newpart-ib)')
+        if 'pick_offset_max_m' not in raw:
+            raise SystemExit(f'{where}: a new family needs pick_offset_max_m')
+        if cells is None:
+            raise SystemExit(f'{where}: a new family needs cells (its validated source slots)')
+        if mesh_dir is not None and feas == 'box':
+            raise SystemExit(f'{where}: a new family with a mesh_dir needs feasibility "none": the box model would test '
+                             f'the wrong geometry')
+    elif base is not None:
+        raise SystemExit(f'{where}: base_fork is for new families only (built-ins fork {BASE_DEFAULT})')
+    if base is not None and not (NAME_RE.match(base) and '..' not in base):
+        raise SystemExit(f'{where}: bad base_fork {base!r}')
+    seat = raw.get('seat')
+    if seat is not None:
+        seat = seat if os.path.isabs(seat) else os.path.join(HERE, seat)
+    return dict(name=name, letter=letter, key=key, cells=cells, gen=gen, generator_family=raw.get('generator_family', name),
+                feas=feas == 'box', feasibility=feas, dock_cells=sorted(dock), replaces=replaces, new_family=new,
+                base_fork=base, mesh_source_fork=mesh_src, mesh_dir=mesh_dir, pick_max=float(pick), seat=seat, src=src)
+
+
+def load_families(spec_paths=()):
+    """Registry: families.json first, then each --family-spec file. Names, letters and pipeline keys must not clash
+    (a replacing family is the only way to reuse a key). Returns {name: dict} in registration order."""
+    fams = {}
+    for path in [FAMILIES_JSON] + [os.path.abspath(p) for p in spec_paths]:
+        doc = load_json(path)
+        if not isinstance(doc, dict) or set(doc) - {'_doc', 'families'} or not isinstance(doc.get('families'), dict):
+            raise SystemExit(f'{path}: expected an object with a "families" object')
+        for name, raw in doc['families'].items():
+            if not NAME_RE.match(name) or '..' in name:
+                raise SystemExit(f'{path}: bad family name {name!r}')
+            if name in fams:
+                raise SystemExit(f'{path}: family {name!r} is already registered (by {fams[name]["src"]})')
+            fams[name] = _normalise(name, raw, path, fams)
+    return fams
+
+
+def _argv_family_specs(argv):
+    out = []
+    for i, a in enumerate(argv):
+        if a == '--family-spec' and i + 1 < len(argv):
+            out.append(argv[i + 1])
+        elif a.startswith('--family-spec='):
+            out.append(a.split('=', 1)[1])
+    return out
+
+
+# Read at import, so argparse `choices` see the extra families. Each script also declares --family-spec.
+FAMILIES = load_families(_argv_family_specs(sys.argv))
+# Source cells with a recorded control run (a measured dock) in generator/feasibility/feasibility.py CONTROL_RUNS.
+DOCK_CELLS = {n: f['dock_cells'] for n, f in FAMILIES.items()}
+
+
+def add_family_spec_arg(ap):
+    ap.add_argument('--family-spec', action='append', default=[], metavar='PATH',
+                    help='extra family registry file (same schema as families.json); repeatable')
+
+
+def check_name(name):
+    """Fork suffixes are plain names: no slashes, no '..', so a fork can only be created under reel-to-real."""
+    if not NAME_RE.match(name) or '..' in name:
+        raise SystemExit(f'bad fork name {name!r}: use letters, digits, dot, underscore, dash')
+    return name
+
+
+def base_for(family, override=None):
+    """Base fork of a family's library or screen forks: the registry base_fork (new families) or hatch-hj."""
+    if override:
+        return override
+    return FAMILIES[family]['base_fork'] or BASE_DEFAULT
+
+
+def gen_file(family):
+    """generator/out file of a family, or a clear stop when the generator has not written it yet."""
+    p = os.path.join(GEN, 'out', FAMILIES[family]['gen'])
+    if not os.path.exists(p):
+        raise SystemExit(f'{family}: {p} does not exist (generator output not made yet)')
+    return p
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def check_entry(e, max_pick=MAX_PICK_M):
     """Pure-python subset of part_library.set_override checks. Returns a list of violations (empty = ok)."""
     import numpy as np
     bad = []
@@ -79,8 +217,8 @@ def check_entry(e):
         bad.append('not finite')
     if np.abs(W.T @ W - np.eye(3)).max() > 1e-3 or np.linalg.det(W) <= 0:
         bad.append('wrist is not a rotation')
-    if np.linalg.norm(p) > MAX_PICK_M:
-        bad.append(f'pick_offset norm {np.linalg.norm(p):.4f} > {MAX_PICK_M}')
+    if np.linalg.norm(p) > max_pick:
+        bad.append(f'pick_offset norm {np.linalg.norm(p):.4f} > {max_pick}')
     fg = e.get('finger_gain', None)
     if fg is not None and not (type(fg) in (int, float) and 0 < fg < 5):
         bad.append(f'finger_gain {fg} not in (0,5)')
@@ -99,15 +237,19 @@ def clamp_entry(e):
     return e, clamped
 
 
-def override_check(snippet, fork_root):
+def override_check(snippet, fork_root, family_options=None):
     """Call the real part_library.set_override of the fork at fork_root in a subprocess (pipeline venv, -I -B).
+    family_options is passed only when given (hatch-hj's set_override takes no such argument).
     Nothing is written: -B stops bytecode caches, and the subprocess only reads the fork's code."""
     code = ("import sys, json, importlib\n"
             "sys.path.insert(0, sys.argv[1])\n"
             f"pl = importlib.import_module('{PART_LIB_PKG}')\n"
-            "pl.set_override(json.loads(sys.stdin.read()))\n"
+            "d = json.loads(sys.stdin.read())\n"
+            "kw = {} if d.get('family_options') is None else {'family_options': d['family_options']}\n"
+            "pl.set_override(d['library_override'], **kw)\n"
             "print('OK', {k: len(v) for k, v in pl.OVERRIDE.items()})\n")
-    r = subprocess.run(['nice', '-n', '10', PIPE_PY, '-I', '-B', '-c', code, fork_root], input=json.dumps(snippet),
+    payload = {'library_override': snippet, 'family_options': family_options}
+    r = subprocess.run(['nice', '-n', '10', PIPE_PY, '-I', '-B', '-c', code, fork_root], input=json.dumps(payload),
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise ValueError('set_override rejected the snippet: ' + (r.stderr.strip().splitlines() or ['?'])[-1])
@@ -118,7 +260,8 @@ VERIFY_CODE = """import sys, json, importlib
 sys.path.insert(0, sys.argv[1])
 pl = importlib.import_module('%s')
 s = json.load(open(sys.argv[2]))
-pl.set_override(s.get('library_override') or {})
+kw = {'family_options': s['family_options']} if 'family_options' in s else {}
+pl.set_override(s.get('library_override') or {}, **kw)
 out = {'override_keys': {k: len(v) for k, v in pl.OVERRIDE.items()}, 'entries': {}}
 for fam in sorted(pl.LIBRARY):
     for slot in range(1, 16):
@@ -133,14 +276,23 @@ print(json.dumps(out))
 
 def verify_fork(root):
     """Read the fork's onboard-settings.json FROM DISK, call its own part_library.set_override, and return
-    {'override_keys', 'entries': {family: {slot: [entry...]}}} (entries includes the shipped fallback last)."""
+    {'override_keys', 'entries': {family: {slot: [entry...]}}} (entries includes the shipped fallback last).
+    Also checks that every mesh_part_override folder exists in the fork."""
     settings = os.path.join(root, SETTINGS_REL)
     r = subprocess.run(['nice', '-n', '10', PIPE_PY, '-I', '-B', '-c', VERIFY_CODE, root, settings],
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise ValueError('set_override of ' + root + ' rejected the settings on disk: '
                          + (r.stderr.strip().splitlines() or ['?'])[-1])
-    return json.loads(r.stdout)
+    out = json.loads(r.stdout)
+    mesh = load_json(settings).get('mesh_part_override') or {}
+    for fam, rel in mesh.items():
+        d = os.path.join(root, MESH_REL, rel)
+        if not (os.path.isdir(d) and os.path.exists(os.path.join(d, 'mass.json'))):
+            raise ValueError(f'mesh_part_override {fam} -> {rel}: no mesh folder with mass.json in {root}')
+    if mesh:
+        out['mesh_part_override'] = mesh
+    return out
 
 
 def fork_root(name):
@@ -148,6 +300,9 @@ def fork_root(name):
 
 
 def base_root(base):
+    """Directory of a base fork: a suffix after genlib- (hatch-hj) or a full onboard-frozen-* name (newpart-ib)."""
+    if base.startswith(FORK_FULL_PREFIX):
+        return os.path.join(REEL, base)
     return fork_root(base)
 
 
@@ -161,10 +316,194 @@ def fork_entries(name, key):
     return v if isinstance(v, list) else [v]
 
 
+def load_seat(path, key):
+    """Seat JSON from mesh_parts/settle_seat.py ({'family_options': {key: {'seat': {...}}}}), or a bare seat dict.
+    Returns {'rotation', 'origin_height'}; set_override validates the values themselves."""
+    d = load_json(path)
+    if 'family_options' in d:
+        fo = d['family_options']
+        if list(fo) != [key]:
+            raise SystemExit(f'seat file {path}: family_options must name exactly {key!r}, found {list(fo)}')
+        d = fo[key]
+    seat = d.get('seat', d)
+    if set(seat) != {'rotation', 'origin_height'}:
+        raise SystemExit(f'seat file {path}: needs rotation and origin_height, found {sorted(seat)}')
+    return {'rotation': seat['rotation'], 'origin_height': seat['origin_height']}
+
+
+def registry_seat(family):
+    """The registry seat of a family as {'rotation', 'origin_height'} (read from its seat JSON), or None (box rule)."""
+    spec = FAMILIES[family]
+    return load_seat(spec['seat'], spec['key']) if spec['seat'] else None
+
+
+def seat_matches(recorded, expected):
+    """Two seats (None = no seat, or {'rotation', 'origin_height'}) are the same within 1e-9. A recorded 'none' is None."""
+    if recorded == 'none':
+        recorded = None
+    if recorded is None or expected is None:
+        return recorded is None and expected is None
+    import numpy as np
+    try:
+        return bool(np.allclose(np.asarray(recorded['rotation'], float), np.asarray(expected['rotation'], float),
+                                atol=1e-9, rtol=0)
+                    and abs(float(recorded['origin_height']) - float(expected['origin_height'])) <= 1e-9)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def registry_options(family):
+    """The family_options entry the registry implies for a new family: no_shipped, pick_offset_max_m, seat (if any)."""
+    spec = FAMILIES[family]
+    opts = {'no_shipped': True, 'pick_offset_max_m': spec['pick_max']}
+    seat = registry_seat(family)
+    if seat is not None:
+        opts['seat'] = seat
+    return opts
+
+
+def recipe_problems(fo, mesh, family):
+    """Differences between a recorded recipe and the registry: fo = family_options[key] and mesh = mesh_part_override[key],
+    read from a run's provenance.policy_options or from a fork's onboard-settings.json. [] = the registry's recipe."""
+    spec = FAMILIES[family]
+    if not isinstance(fo, dict):
+        return [f'no family_options entry for {spec["key"]}']
+    want = registry_options(family)
+    bad = []
+    if mesh != spec['mesh_dir']:
+        bad.append(f'mesh_part_override {mesh!r}, registry {spec["mesh_dir"]!r}')
+    if fo.get('no_shipped') is not True:
+        bad.append(f'no_shipped {fo.get("no_shipped")!r}, registry True')
+    p = fo.get('pick_offset_max_m')
+    if not (type(p) in (int, float) and abs(p - want['pick_offset_max_m']) < 1e-12):
+        bad.append(f'pick_offset_max_m {p!r}, registry {want["pick_offset_max_m"]!r}')
+    if not seat_matches(fo.get('seat'), want.get('seat')):
+        bad.append(f'seat {fo.get("seat")!r} differs from the registry seat '
+                   f'({"none" if want.get("seat") is None else "set"})')
+    extra = set(fo) - {'no_shipped', 'pick_offset_max_m', 'seat'}
+    if extra:
+        bad.append(f'unexpected family options {sorted(extra)}')
+    return bad
+
+
+def check_mesh_source(family):
+    """The new family's mesh folder in its source fork must exist (mass.json and hull_*.obj). Returns its path, or None."""
+    spec = FAMILIES[family]
+    if not spec['mesh_dir']:
+        return None
+    src = os.path.join(REEL, spec['mesh_source_fork'], MESH_REL, spec['mesh_dir'])
+    if not (os.path.isdir(src) and os.path.exists(os.path.join(src, 'mass.json'))
+            and glob.glob(os.path.join(src, 'hull_*.obj'))):
+        raise SystemExit(f'{family}: mesh folder {src} is missing mass.json or hull_*.obj (mesh_source_fork '
+                         f'{spec["mesh_source_fork"]}, mesh_dir {spec["mesh_dir"]})')
+    return src
+
+
+def family_recipe(family, library_override, allow_no_seat=False):
+    """What a family's fork carries beyond the base: (library_override, family_options or None, mesh_part_override or
+    None). Built-in families return the library unchanged (no extra keys). A new family gets no_shipped, its
+    pick_offset_max_m, the seat from the registry (refused when absent unless allow_no_seat), and its mesh folder
+    (checked to exist in its source fork now, so plan mode catches it too)."""
+    spec = FAMILIES[family]
+    if not spec['new_family']:
+        return library_override, None, None
+    if not spec['seat'] and not allow_no_seat:
+        raise SystemExit(f'{family}: no seat recorded (registry seat is null). A mesh part without its seat would be placed '
+                         f'by the box rule. Run settle_seat.py, set "seat" in families.json, or pass --allow-no-seat.')
+    check_mesh_source(family)
+    mesh = {spec['key']: spec['mesh_dir']} if spec['mesh_dir'] else None
+    return library_override, {spec['key']: registry_options(family)}, mesh
+
+
 def manifest_add(path, created_by):
     m = load_json(MANIFEST) if os.path.exists(MANIFEST) else []
     m.append(dict(path=path, created_by=created_by, time=time.strftime('%Y-%m-%d %H:%M:%S')))
     write_json(MANIFEST, m)
+
+
+def manifest_remove(path):
+    """Drop the last manifest record for path (used when a create failed and its partial fork was removed)."""
+    if not os.path.exists(MANIFEST):
+        return
+    m = load_json(MANIFEST)
+    for i in range(len(m) - 1, -1, -1):
+        if m[i]['path'] == path:
+            del m[i]
+            break
+    write_json(MANIFEST, m)
+
+
+def create_fork(base, name, library_override, family_options=None, mesh=None, created_by='np_common'):
+    """Copy the base fork to genlib-<name> (never overwrites), write library_override, and family_options and
+    mesh_part_override when given, then verify the new fork from disk. mesh = {'source': fork, 'dir': rel} copies the
+    mesh folder into the new fork at the same relative place. Every check that can fail runs before the copy; a failure
+    after the copy removes the partial fork (and its manifest record)."""
+    dst = fork_root(name)
+    if os.path.lexists(dst):
+        raise SystemExit(f'refusing to overwrite existing {dst}')
+    if not os.path.isdir(base_root(base)):
+        raise SystemExit(f'base fork missing: {base_root(base)}')
+    mesh_src = None
+    if mesh:
+        check_name(mesh['source'])
+        mesh_src = os.path.join(REEL, mesh['source'], MESH_REL, mesh['dir'])
+        if not (os.path.isdir(mesh_src) and os.path.exists(os.path.join(mesh_src, 'mass.json'))
+                and glob.glob(os.path.join(mesh_src, 'hull_*.obj'))):
+            raise SystemExit(f'mesh folder missing or incomplete (needs mass.json and hull_*.obj): {mesh_src}')
+    manifest_add(dst, created_by=created_by)    # listed before the copy, so a partial copy can be cleaned up
+    done = False
+    try:
+        os.mkdir(dst)                           # claim the name (a racing creator then fails here, not in copytree)
+        shutil.copytree(base_root(base), dst, symlinks=True, ignore=shutil.ignore_patterns('__pycache__'),
+                        dirs_exist_ok=True)
+        if mesh_src:
+            shutil.copytree(mesh_src, os.path.join(dst, MESH_REL, mesh['dir']))
+        settings_path = os.path.join(dst, SETTINGS_REL)
+        s = load_json(settings_path)
+        s['library_override'] = library_override
+        if family_options is not None:
+            s['family_options'] = family_options
+        if mesh:
+            s['mesh_part_override'] = {k: mesh['dir'] for k in family_options}
+        write_json(settings_path, s)
+        v = verify_fork(dst)                    # the new fork's own part_library.set_override, read from disk
+        log(f'  verified from disk: {v["override_keys"]}' + (f' mesh {v["mesh_part_override"]}' if mesh else ''))
+        done = True
+    finally:
+        if not done:
+            if os.path.isdir(dst) and not os.path.islink(dst):
+                shutil.rmtree(dst)
+            elif os.path.lexists(dst):
+                os.remove(dst)
+            manifest_remove(dst)
+            bj = os.path.join(OUT, f'build_{name}.json')
+            if os.path.exists(bj):
+                os.remove(bj)
+            log(f'  create failed: partial fork removed: {dst}')
+    return dst
+
+
+def mark_catch_all(out, name):
+    """Verify output of a fork built by build_library_fork.py for a new family: the catch-all copy (the slots the family
+    never occupies, see out/build_<name>.json) is marked 'catch_all': true in its entries and the slots are listed.
+    The marking lives in the verify output only; the fork's settings do not carry it (set_override validates fields)."""
+    p = os.path.join(OUT, f'build_{name}.json')
+    if not os.path.exists(p):
+        return out
+    b = load_json(p)
+    slots = sorted(b.get('catch_all_slots') or [])
+    key = b['pipeline_key']
+    # only a fork that really carries the new family's no_shipped recipe (a stale build json must not mark a built-in)
+    s = load_json(os.path.join(fork_root(name), SETTINGS_REL))
+    if not ((s.get('family_options') or {}).get(key) or {}).get('no_shipped') is True:
+        return out
+    for entries in out['entries'].get(key, {}).values():
+        for e in entries:
+            if slots and e.get('cells') == slots:
+                e['catch_all'] = True
+    out['catch_all_slots'] = slots
+    out['catch_all_note'] = b.get('stock_layout_assumption', '')
+    return out
 
 
 def cleanup(manifest=MANIFEST):
@@ -184,14 +523,28 @@ def cleanup(manifest=MANIFEST):
             log(f'deleted {p}')
         else:
             log(f'already gone: {p}')
+        bj = os.path.join(OUT, f'build_{os.path.basename(p)[len(FORK_PREFIX):]}.json')
+        if os.path.exists(bj):
+            os.remove(bj)
+            log(f'removed {bj}')
     write_json(manifest, keep)
+
+
+def show_families():
+    for n, f in FAMILIES.items():
+        extra = '' if not f['new_family'] else f' NEW (replaces {f["replaces"]}, base {f["base_fork"]}, mesh {f["mesh_dir"]}, seat {f["seat"]})'
+        log(f'{n:10s} letter {f["letter"]} key {f["key"]} cells {f["cells"]} gen {f["gen"]} '
+            f'feasibility {f["feasibility"]} pick_max {f["pick_max"]}{extra}  [{f["src"]}]')
 
 
 if __name__ == '__main__':
     if len(sys.argv) == 2 and sys.argv[1] == 'cleanup':
         cleanup()
     elif len(sys.argv) == 3 and sys.argv[1] == 'verify':
-        print(json.dumps(verify_fork(fork_root(sys.argv[2])), indent=1))
+        print(json.dumps(mark_catch_all(verify_fork(fork_root(sys.argv[2])), sys.argv[2]), indent=1))
+    elif len(sys.argv) >= 2 and sys.argv[1] == 'families':
+        show_families()
     else:
         print('usage: np_common.py cleanup                 (deletes np-dry forks listed in out/created_forks.json)\n'
-              '       np_common.py verify <fork-suffix>    (set_override of the fork read from its settings on disk)')
+              '       np_common.py verify <fork-suffix>    (set_override of the fork read from its settings on disk)\n'
+              '       np_common.py families [--family-spec PATH]   (the registry)')

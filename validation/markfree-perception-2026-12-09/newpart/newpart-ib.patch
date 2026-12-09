@@ -1,0 +1,454 @@
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/compact_job.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/compact_job.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/compact_job.py	2026-12-09 06:18:14.756256505 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/compact_job.py	2026-12-09 15:55:19.959859578 -0500
+@@ -21,8 +21,11 @@
+     # The long hatch strip rests on its broad edge with its length into the pocket.
+     roll=np.array([[1.,0.,0.],[0.,0.,1.],[0.,-1.,0.]])
+     if family is None: return roll
+-    from .part_library import LIBRARY   # (stock-grasptable-gv) part library; other families keep the old default
+-    turn=LIBRARY[family]['place_turn'] if family in LIBRARY else 'none'
++    from .part_library import LIBRARY,seat_for   # (stock-grasptable-gv) part library
++    # (stock-newpart-ib) a mesh part's settled seat (family_options[family].seat) replaces the placement attitude
++    seat=seat_for(family)
++    if seat is not None: return np.array(seat['rotation'],float)
++    turn=LIBRARY[family]['place_turn']   # an unknown family raises here instead of falling back to 'none'
+     return roll @ rz(-np.pi/2) if turn=='rz(-pi/2)' else roll
+ 
+ class PocketAudit(PassageAudit):
+@@ -195,7 +198,7 @@
+                        if p['station']=='target' and p['cell']==idx and p['support_confirmed']]
+             final_checks.append(dict(unit=unit,cell=idx,orientation_error_deg=round(rotation_error,3),
+                                      edge_tilt_deg=round(float(np.rad2deg(np.arcsin(np.clip(abs(pose[2,2]),0,1)))),3),
+-                                     sole_occupant=supported==[unit],upright=bool(rotation_error<=20. and abs(pose[2,2])<=np.sin(np.deg2rad(15.)))))
++                                     sole_occupant=supported==[unit],upright=bool(rotation_error<=20. and abs(pose[2,2]-expected[2,2])<=np.sin(np.deg2rad(15.)))))
+         verified=sum(q['upright'] and q['sole_occupant'] for q in final_checks)
+         r.update(layout='compact perpendicular racks',source_grid=[ROWS,COLS],destination_grid=[ROWS,COLS],
+                  rack_angle_deg=90,commanded_part_roll_deg=-90,hatch_pre_roll_yaw_deg=-90,manipulation_hand='right',
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/mesh_parts/settle_seat.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/mesh_parts/settle_seat.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/mesh_parts/settle_seat.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/mesh_parts/settle_seat.py	2026-12-09 16:04:34.465520897 -0500
+@@ -0,0 +1,114 @@
++"""(stock-newpart-ib) Settle a mesh part in its destination pocket and record the rest pose as a seat.
++
++The part is dropped from 3 cm above its placement attitude into one destination pocket of the compact rack (the
++fork's own scene builder, the same pocket saddle the run uses for that slot), with the robot removed, and simulated on
++CPU MuJoCo with no control. The settled rest pose is written as JSON in the form that goes into the frozen settings
++key 'family_options' (see sim_kitting/fullstack/part_library.py):
++
++  {"family_options": {"<family>": {"seat": {"rotation": [[3x3]], "origin_height": <m>}}}}
++
++rotation       body -> rack frame (the same convention as compact_job.placement_rotation, so it replaces it)
++origin_height  pocket shelf to body origin (m), the same quantity as onboard_recovery.seated_origin_height
++
++Run from the fork root with CPU only (no GPU lease is touched):
++  cd <fork> && PYTHONPATH=<fork> OMP_NUM_THREADS=1 nice -n 10 venv/bin/python -B -m \\
++      sim_kitting.fullstack.mesh_parts.settle_seat --family lh_upper_b_pillar \\
++      --mesh /abs/path/to/mesh_folder --target-slot 12 --seconds 1.5 --out /abs/tmp/seat.json
++Not used by the policy at run time; it reads nothing from the controller except the placement rule.
++"""
++import argparse
++import json
++from pathlib import Path
++import xml.etree.ElementTree as ET
++
++import mujoco
++import numpy as np
++
++from sim_kitting.fullstack.compact_cell import cell, world, YAW, slot_name
++from sim_kitting.fullstack.compact_job import placement_rotation
++from sim_kitting.fullstack.compact_cell import scene
++from sim_kitting.fullstack.nissan_parts import register_nissan_parts
++from sim_kitting.physics.industrial_cell import mesh_dir, mesh_points
++from sim_kitting.fullstack.physics import rz
++
++ROBOT_TAGS = ('actuator', 'sensor', 'equality', 'tendon', 'contact', 'keyframe', 'custom')
++
++
++def pocket_xml(family, mesh_folder, slot):
++    """Compact rack with only this part and only this pocket's saddle; robot, actuators and contacts removed."""
++    register_nissan_parts()
++    root = ET.fromstring(scene(stock=[family], seed=0, arm_body_contact=False,
++                               recipe={slot: family}, mesh_parts={family: mesh_folder}))
++    wb = root.find('worldbody')
++    for node in list(wb):
++        name = node.get('name', '')
++        if node.tag == 'body' and name not in ('source_cart', 'target_cart') and not name.startswith('part_'):
++            wb.remove(node)
++    for tag in ROBOT_TAGS:
++        for node in root.findall(tag):
++            root.remove(node)
++    return ET.tostring(root, encoding='unicode')
++
++
++def settle(family, mesh_folder, slot, seconds):
++    """slot is the 0-based pocket index used by compact_cell (cell 1 is index 0)."""
++    xml = pocket_xml(family, mesh_folder, slot)
++    model = mujoco.MjModel.from_xml_string(xml)
++    data = mujoco.MjData(model)
++    body = model.body('part_01').id
++    qadr = model.body_jntadr[body]
++    qadr = model.jnt_qposadr[qadr]
++    attitude = placement_rotation(family)                  # body -> rack; the drop uses the placement attitude
++    h0 = float(-(mesh_points(str(mesh_dir(mesh_folder)))@attitude[2]).min())
++    cell_local = cell('target', slot)
++    origin_local = cell_local + np.array([0., 0., h0 + .03])
++    origin_world = world('target', origin_local)
++    R_world = rz(YAW['target']) @ attitude
++    data.qpos[qadr:qadr+3] = origin_world
++    quat = np.zeros(4)
++    mujoco.mju_mat2Quat(quat, R_world.reshape(-1))
++    data.qpos[qadr+3:qadr+7] = quat
++    mujoco.mj_forward(model, data)
++    steps = int(round(seconds / model.opt.timestep))
++    tail = int(round(.3 / model.opt.timestep))
++    worst_speed = 0.
++    max_contacts = 0
++    min_dist = 0.
++    for k in range(steps):
++        mujoco.mj_step(model, data)
++        if not np.isfinite(data.qacc).all():
++            raise RuntimeError('simulation became unstable (non-finite acceleration)')
++        max_contacts = max(max_contacts, int(data.ncon))
++        if data.ncon:
++            min_dist = min(min_dist, float(data.contact.dist.min()))
++        if k >= steps - tail:
++            worst_speed = max(worst_speed, float(np.linalg.norm(data.cvel[body][3:])))   # linear speed (m/s)
++    R_rack = rz(YAW['target']).T @ data.xmat[body].reshape(3, 3)
++    origin_height = float(data.xpos[body][2] - cell_local[2])
++    xy_offset = (rz(YAW['target']).T @ (data.xpos[body] - world('target', cell_local)))[:2]
++    tilt_from_placement = float(np.rad2deg(np.arccos(np.clip((np.trace(attitude.T @ R_rack) - 1) / 2, -1, 1))))
++    tilt_from_upright = float(np.rad2deg(np.arcsin(np.clip(abs(R_rack[2, 2]), 0, 1))))
++    return dict(family=family, mesh=str(mesh_dir(mesh_folder)), target_cell=slot+1, target_cell_name=slot_name('target', slot),
++                seconds=float(steps*model.opt.timestep), settled=bool(worst_speed < 5e-3),
++                last_300ms_max_linear_speed_m_s=worst_speed, max_contacts=max_contacts, min_contact_dist_m=min_dist,
++                origin_height_m=origin_height, xy_offset_m=[float(v) for v in xy_offset],
++                tilt_from_placement_deg=tilt_from_placement, tilt_from_upright_deg=tilt_from_upright,
++                family_options={family: {'seat': {'rotation': R_rack.tolist(), 'origin_height': origin_height}}},
++                mujoco=mujoco.__version__)
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument('--family', required=True)
++    p.add_argument('--mesh', required=True, help='absolute path to a mesh folder (hull_*.obj, visual.obj, mass.json)')
++    p.add_argument('--target-slot', type=int, required=True, help='destination pocket, 1-based (1-15), as in target_cellNN')
++    p.add_argument('--seconds', type=float, default=1.5)
++    p.add_argument('--out', type=Path, required=True)
++    a = p.parse_args()
++    if not 1 <= a.target_slot <= 15:
++        raise SystemExit('target-slot must be 1-15')
++    result = settle(a.family, a.mesh, a.target_slot - 1, a.seconds)
++    if not result['settled']:
++        raise SystemExit('not settled within %.2f s: no seat written; lengthen --seconds or check the mesh' % a.seconds)
++    a.out.write_text(json.dumps(result, indent=1))
++    print(json.dumps({k: v for k, v in result.items() if k != 'family_options'}))
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/nissan_parts.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/nissan_parts.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/nissan_parts.py	2026-11-28 01:21:53.000000000 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/nissan_parts.py	2026-12-09 15:55:26.924216021 -0500
+@@ -36,7 +36,7 @@
+             solid('bow_segment_'+str(i),[x,y,base+.008],[.019,.024,.007],.06,color,angle=angle)
+         for i,y in enumerate((-.045,.012,.072)):
+             solid('inside_rib_'+str(i),[.071,y,base+.017],[.018,.002,.005],.07/3,(.25,.26,.27,1))
+-    else:
++    elif key=='back_door_finisher':
+         # An open U has two arms, a bridge and distinct mounting returns.
+         for i,y in enumerate((-.055,.055)):
+             solid('side_'+str(i),[.105,y,base+.009],[.055,.009,.009],.088,color)
+@@ -44,3 +44,6 @@
+         solid('rounded_bridge',[.158,0,base+.009],[.012,.052,.009],.084,color)
+         for i,y in enumerate((-.045,.045)):
+             solid('bridge_corner_'+str(i),[.15,y,base+.009],[.014,.016,.009],.017,color,angle=(.6 if i==0 else -.6))
++    else:
++        # (stock-newpart-ib) an unknown shape used to silently receive the back-door U; it now fails loudly
++        raise KeyError(f'No molded shell for nissan_shape {key!r}: add one to nissan_parts.molded_shell')
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_control.py	2026-12-09 11:43:08.768399392 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_control.py	2026-12-09 15:55:26.922312343 -0500
+@@ -17,6 +17,7 @@
+ from .compact_job import CompactJob, FLANGE_FINGERS, FLANGE_OFFSET, FLANGE_WRIST, placement_rotation
+ from .compact_navigation import CompactNavigator, CompactRackMap
+ from .nissan_parts import NISSAN_PARTS
++from ..physics.industrial_cell import rest_lift
+ from .onboard_state import MotorBus, Odometry, add_encoders, calibration_model, quaternion, rotation
+ from .physics import ARM_JOINTS, HAND_ANGLES, LEG_JOINTS, RackJob, rz
+ from .sonic_transfer import AisleSonic
+@@ -287,7 +288,7 @@
+ 
+     def _observe_source(self):
+         nominal = cell('source',self.source_slot)
+-        nominal[2] += NISSAN_PARTS[self.part_type]['half'][2]
++        nominal[2] += rest_lift(self.part_type,self.mesh_parts.get(self.part_type))   # box: NISSAN_PARTS half[2]
+         pose = self._view(world('source',nominal), np.eye(3))
+         if pose is None:
+             return None
+@@ -572,12 +573,12 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,library_override=None,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,library_override=None,family_options=None,**kwargs):
+         from .onboard_vision import OnboardImager
+         # Family -> mesh folder for a convex-hull copy of that part (default: box proxies). Set before the scene is built.
+         self.mesh_part_override=dict(mesh_part_override or {})
+         from .part_library import set_override
+-        set_override(library_override)   # (stock-genlib-ha) generated grasp entries; {} = shipped library
++        set_override(library_override,family_options)   # (stock-genlib-ha) generated grasp entries; {} = shipped library
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+         self.sensor_profile = sensor_profile
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_lower_shelf.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_lower_shelf.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_lower_shelf.py	2026-11-28 13:53:47.000000000 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_lower_shelf.py	2026-12-09 15:55:26.923822537 -0500
+@@ -3,6 +3,7 @@
+ 
+ from .compact_cell import cell
+ from .nissan_parts import NISSAN_PARTS
++from ..physics.industrial_cell import rest_lift
+ 
+ LOW_SHELF_APPROACH = frozenset(
+     ("reach_pre", "enter", "reach", "close", "lift", "extract", "retry_open")
+@@ -18,7 +19,7 @@
+         """Use a surveyed shelf only after the camera has found the requested part."""
+         if observation is None or policy.source_slot // 5 != 2:
+             return observation
+-        z = cell("source", policy.source_slot)[2] + NISSAN_PARTS[policy.part_type]["half"][2]
++        z = cell("source", policy.source_slot)[2] + rest_lift(policy.part_type, policy.mesh_parts.get(policy.part_type))
+         # The supply recipe says the moulding rests flat. A tilted or raised item
+         # needs its full visual estimate instead of the nominal support height.
+         normal_z = policy.measured_pick_rotation[2, 2]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_recovery.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_recovery.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 12:42:57.897348004 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 15:55:19.959970644 -0500
+@@ -13,9 +13,16 @@
+ from .physics import rz, smooth
+ 
+ 
+-@lru_cache(maxsize=3)
+ def seated_origin_height(family,mesh=None):
+-    """Pocket-floor to body-origin distance calculated from the static part drawing."""
++    """Pocket-floor to body-origin distance: the settled seat's height when family_options sets one, else the box or
++    mesh rule from the static part drawing."""
++    from .part_library import seat_for
++    seat=seat_for(family)
++    if seat is not None: return float(seat['origin_height'])
++    return _seated_origin_height_geometry(family,mesh)
++
++@lru_cache(maxsize=3)
++def _seated_origin_height_geometry(family,mesh=None):
+     attitude=placement_rotation(family)
+     mesh=workpiece_mesh(family,mesh)
+     if mesh is not None:
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_replay.py	2026-12-09 09:23:05.174400408 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_replay.py	2026-12-09 15:55:26.924344857 -0500
+@@ -66,7 +66,7 @@
+     else:
+         cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
+     from .part_library import set_override
+-    set_override(recipe['options'].get('library_override'))
++    set_override(recipe['options'].get('library_override'),recipe['options'].get('family_options'))
+     policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'],
+                mesh_parts=recipe['options'].get('mesh_part_override'))
+     if recipe['options'].get('low_top_entry'):
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_score.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_score.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_score.py	2026-11-28 13:35:53.000000000 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_score.py	2026-12-09 16:04:34.464424375 -0500
+@@ -6,11 +6,19 @@
+ 
+ from .compact_cell import cell, world, YAW
+ from .compact_job import placement_rotation
++from .part_library import seat_for
+ from .physics import rz
+ 
+ 
+ def target_point(model, body, slot, family):
+     """Project the known part envelope onto the bottom of the specified pocket."""
++    from .part_library import seat_for
++    seat = seat_for(family)
++    if seat is not None:
++        # (stock-newpart-ib) a mesh part's settled seat: the goal is its rest height and attitude in the pocket
++        p = cell('target', slot)
++        p[2] += seat['origin_height']
++        return world('target', p), rz(YAW['target']) @ np.array(seat['rotation'], float)
+     rotation = placement_rotation(family)
+     edges = []
+     for g in np.flatnonzero((model.geom_bodyid == body) & (model.geom_contype != 0)):
+@@ -36,12 +44,15 @@
+     floor = model.geom('floor').id
+     contact_counts = physics['physical_contact_audit']['per_workpiece_samples']
+     targets = []
++    seat22 = []
+     for order in orders:
+         body = model.body(order['unit']).id
+         prefix = f'target_cell{order["target"]+1:02d}'
+         supports = np.array([model.geom(g).name.startswith((prefix+'_saddle', prefix+'_dunnage', prefix+'_shelf'))
+                              for g in range(model.ngeom)])
+         targets.append((body, supports, *target_point(model, body, order['target'], order['family'])))
++        seat = seat_for(order['family'])
++        seat22.append(None if seat is None else float(np.array(seat['rotation'])[2,2]))
+     seen = set(trace['order_index'])
+     last = {int(k): np.flatnonzero(trace['order_index']==k)[-1] for k in seen}
+     first = {int(k): np.flatnonzero(trace['order_index']==k)[0] for k in seen}
+@@ -92,7 +103,11 @@
+                 dof=model.joint(order['unit']+'_free').dofadr.item()
+                 linear=float(np.linalg.norm(trace['qvel'][i,dof:dof+3]))
+                 angular=float(np.linalg.norm(trace['qvel'][i,dof+3:dof+6]))
+-                seated=supported and not hand[neighbors].any() and err<.05 and deg<=20 and tilt<=15 and linear<.025 and angular<.15
++                if seat22[k] is None:
++                    tilt_ok = tilt<=15
++                else:   # (stock-newpart-ib) a mesh part's seat: tilt relative to its settled attitude in the rack frame
++                    tilt_ok = abs((rz(-YAW['target'])@R)[2,2]-seat22[k])<=np.sin(np.deg2rad(15.))
++                seated=supported and not hand[neighbors].any() and err<.05 and deg<=20 and tilt_ok and linear<.025 and angular<.15
+                 if i==last[k]:
+                     final_rest=seated
+                 if i==len(trace['time'])-1:
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_top_entry.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_top_entry.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_top_entry.py	2026-12-09 04:50:33.658551226 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_top_entry.py	2026-12-09 15:55:26.923956126 -0500
+@@ -12,7 +12,7 @@
+ # depended on where it met the rails. With .078 the hand works 28 mm lower than it already did on the old rack, and
+ # the part passes 31 mm under the pocket roof.
+ from .part_library import LIBRARY
+-TOP_ROW_ENTRY_LIFT = {k: LIBRARY[k]['top_row_entry_lift'] for k in ('lh_upper_b_pillar', 'back_door_finisher', 'upper_hatch_finisher')}   # (stock-grasptable-gv) part library
++TOP_ROW_ENTRY_LIFT = {k: v['top_row_entry_lift'] for k, v in LIBRARY.items()}   # (stock-grasptable-gv) part library; every family, a missing family raises KeyError
+ 
+ 
+ def enable_low_top_entry(policy):
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_trials.py	2026-12-09 11:44:42.530380412 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_trials.py	2026-12-09 15:55:26.924638728 -0500
+@@ -31,6 +31,9 @@
+     defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'mesh_part_override':{}}
+     mesh=options.pop('mesh_part_override',{})
+     library=options.pop('library_override',{})
++    family=options.pop('family_options',{})
++    if not isinstance(family,dict):
++        raise ValueError('family_options maps part families to options')
+     if not isinstance(library,dict) or any(not (isinstance(v,dict) or (isinstance(v,list) and v and
+                                                 all(isinstance(x,dict) for x in v))) for v in library.values()):
+         raise ValueError('library_override maps part families to grasp entries')
+@@ -38,7 +41,7 @@
+         raise ValueError('Invalid frozen onboard policy settings')
+     if not isinstance(mesh,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in mesh.items()):
+         raise ValueError('mesh_part_override maps part families to mesh folders')
+-    return {**defaults, **options, 'mesh_part_override':mesh, 'library_override':library}
++    return {**defaults, **options, 'mesh_part_override':mesh, 'library_override':library, 'family_options':family}
+ 
+ 
+ def fingerprints():
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=mesh_parts/*' '--exclude=venv' onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/part_library.py onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/part_library.py
+--- onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/part_library.py	2026-12-09 12:42:57.897124910 -0500
++++ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/part_library.py	2026-12-09 16:04:34.465324947 -0500
+@@ -40,9 +40,69 @@
+ # block_pinch) stay the family's own; everything not given (destination, placement, entry lift) keeps the entry.
+ OVERRIDE={}      # family -> ordered list of built entries (stock-genlib-multi-hf)
+ OVERRIDE_KEYS={'pick_offset','wrist','hand_shut','finger_gain','cells'}
++# (stock-newpart-ib) Per-family data options from the frozen settings key 'family_options'. Every key is optional and
++# the default is the value the controller used before this key existed, so an absent key changes nothing:
++#   no_shipped            True: the family's shipped (hand-made) grasp is NOT appended to the entries, so the 15 s
++#                         enter-stall fallback only cycles generated entries. Needs at least one generated entry
++#                         covering each source slot 1-15 (checked at set time).
++#   pick_offset_max_m     bound on |pick_offset| of a generated entry, from the part origin (default 0.06; <= 0.10).
++#   seat                  {rotation: 3x3 (rack frame, body -> rack, as placement_rotation), origin_height: m above the
++#                         pocket shelf to the body origin}: the settled rest pose of a mesh part in its destination
++#                         pocket (mesh_parts/settle_seat.py). Replaces the placement attitude and the seated height for
++#                         the family (controller target, scoring goal, and the orientation checks). None = box rule.
++FAMILY_DEFAULTS={'no_shipped':False,'pick_offset_max_m':.06,'seat':None}
++FAMILY_OPTIONS={}
++PICK_OFFSET_MAX_LIMIT=.10
+ 
+-def set_override(override):
+-    global OVERRIDE
++def family_option(family,key):
++    return FAMILY_OPTIONS.get(family,FAMILY_DEFAULTS)[key]
++
++def seat_for(family):
++    """Rack-frame seat of a family (3x3 rotation, origin height m), or None for the box rule."""
++    seat=FAMILY_OPTIONS.get(family,FAMILY_DEFAULTS)['seat']
++    return None if seat is None else seat
++
++def _validate_seat(family,seat):
++    if not isinstance(seat,dict) or set(seat)!={'rotation','origin_height'}:
++        raise ValueError(f'family_options[{family!r}].seat needs exactly rotation and origin_height')
++    R=np.array(seat['rotation'],float)
++    h=seat['origin_height']
++    if R.shape!=(3,3) or not np.isfinite(R).all() or np.abs(R.T@R-np.eye(3)).max()>1e-3 or np.linalg.det(R)<=0:
++        raise ValueError(f'family_options[{family!r}].seat rotation is not a rotation')
++    if type(h) not in (int,float) or not 0.<h<.5:
++        raise ValueError(f'family_options[{family!r}].seat origin_height must be a number in (0, 0.5) m')
++    return dict(rotation=R.tolist(),origin_height=float(h))
++
++def _build_family_options(options):
++    """Validated per-family options table (pure: installs nothing)."""
++    built={}
++    for family,given in (options or {}).items():
++        if family not in LIBRARY: raise KeyError(f'family_options for unknown family {family!r}')
++        if not isinstance(given,dict) or set(given)-set(FAMILY_DEFAULTS):
++            raise ValueError(f'family_options[{family!r}] takes only {sorted(FAMILY_DEFAULTS)}')
++        o=dict(FAMILY_DEFAULTS)
++        if 'no_shipped' in given:
++            if type(given['no_shipped']) is not bool: raise ValueError(f'family_options[{family!r}].no_shipped must be true or false')
++            o['no_shipped']=given['no_shipped']
++        if 'pick_offset_max_m' in given:
++            v=given['pick_offset_max_m']
++            if type(v) not in (int,float) or not 0.<v<=PICK_OFFSET_MAX_LIMIT:
++                raise ValueError(f'family_options[{family!r}].pick_offset_max_m must be in (0, {PICK_OFFSET_MAX_LIMIT}] m')
++            o['pick_offset_max_m']=float(v)
++        if given.get('seat') is not None:
++            o['seat']=_validate_seat(family,given['seat'])
++        built[family]=o
++    return built
++
++def set_family_options(options):
++    """Validate and install the per-family options (the whole table is replaced on every call)."""
++    global FAMILY_OPTIONS
++    FAMILY_OPTIONS=_build_family_options(options)
++
++def set_override(override,family_options=None):
++    """Validate everything first, then install both tables together (a failed call leaves the old state intact)."""
++    global OVERRIDE,FAMILY_OPTIONS
++    options=_build_family_options(family_options)
+     built={}
+     for family,given in (override or {}).items():
+       if isinstance(given,list) and not given:
+@@ -67,23 +127,37 @@
+               raise ValueError(f'library_override[{family!r}] is not finite')
+           if np.abs(W.T@W-np.eye(3)).max()>1e-3 or np.linalg.det(W)<=0:
+               raise ValueError(f'library_override[{family!r}] wrist is not a rotation')
+-          if np.linalg.norm(e['pick_offset'])>.06:   # in-hand search gates are centred on the TCP (80-120 mm)
+-              raise ValueError(f'library_override[{family!r}] pick_offset is beyond 60 mm of the part origin')
++          limit=options.get(family,FAMILY_DEFAULTS)['pick_offset_max_m']
++          if np.linalg.norm(e['pick_offset'])>limit:   # in-hand search gates are centred on the TCP (80-120 mm)
++              raise ValueError(f'library_override[{family!r}] pick_offset is beyond {round(limit*1000)} mm of the part origin')
+           if 'finger_gain' in o and (type(o['finger_gain']) not in (int,float) or not 0<o['finger_gain']<5):
+               raise ValueError(f'library_override[{family!r}] finger_gain must be a number in (0,5)')
+           for k in ('pick_offset','wrist','hand_shut'): e[k].setflags(write=False)
+           built.setdefault(family,[]).append(e)
++    for family,o in options.items():
++        if o['no_shipped']:
++            # Every source slot needs a generated entry: otherwise a walk-in has nothing to try (fails here, not mid-run).
++            missing=[slot for slot in range(1,16) if not any(e['cells'] is None or slot in e['cells'] for e in built.get(family,[]))]
++            if missing:
++                raise ValueError(f'family_options[{family!r}].no_shipped needs a generated entry for source slots {missing}')
++    FAMILY_OPTIONS=options
+     OVERRIDE=built
+ 
+ def entries(family,source_slot=None):
+     """Ordered grasp entries for a family at a 1-based source slot: the override entries whose 'cells' include the
+-    slot (or carry no 'cells'), then the shipped entry as the last fallback."""
++    slot (or carry no 'cells'), then the shipped entry as the last fallback (none when no_shipped)."""
+     out=[e for e in OVERRIDE.get(family,[]) if e['cells'] is None or source_slot is None or source_slot in e['cells']]
++    if family_option(family,'no_shipped'):
++        if not out:
++            raise ValueError(f'no_shipped {family!r} has no generated entry at source slot {source_slot}')
++        return out
+     return out+[entry_shipped(family)]
+ 
+ def entry(family):
+     if family in OVERRIDE:
+         return OVERRIDE[family][0]
++    if family_option(family,'no_shipped'):
++        raise ValueError(f'no_shipped {family!r} has no generated entry')
+     return entry_shipped(family)
+ 
+ def entry_shipped(family):
