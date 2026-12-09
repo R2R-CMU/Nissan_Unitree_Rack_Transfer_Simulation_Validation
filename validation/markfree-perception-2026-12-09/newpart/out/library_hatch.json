@@ -5,10 +5,8 @@
  "min_pairs": 8,
  "new_family": false,
  "abs_bar": null,
- "feasibility_margin_m": 0.03,
- "feasible_files": [
-  "out/feasible_hatch.json"
- ],
+ "feasibility_margin_m": null,
+ "feasible_files": [],
  "entries": [
   {
    "fork": "h7-scr",
@@ -58,6 +56,55 @@
     "9": "lane-validated; feasibility unknown (no feasibility model)"
    },
    "validated_acc": 0.8214285714285714
+  },
+  {
+   "fork": "h5-scr",
+   "cells": [
+    15
+   ],
+   "lane_cells": 1,
+   "lane_only": true,
+   "entry": {
+    "pick_offset": [
+     0.00893,
+     -0.0066,
+     0.01442
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.5,
+    "cells": [
+     15
+    ]
+   },
+   "evidence": {
+    "15": "lane-validated; feasibility unknown (no feasibility model)"
+   },
+   "validated_acc": 0.6153846153846154
   }
  ],
  "settings_snippet": {
@@ -98,6 +145,43 @@
      "finger_gain": 1.5,
      "cells": [
       9
+     ]
+    },
+    {
+     "pick_offset": [
+      0.00893,
+      -0.0066,
+      0.01442
+     ],
+     "wrist": [
+      [
+       0.984808,
+       -0.0,
+       -0.173648
+      ],
+      [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      [
+       0.173648,
+       0.0,
+       0.984808
+      ]
+     ],
+     "hand_shut": [
+      0.054666,
+      -0.318769,
+      -1.400116,
+      0.615707,
+      0.895505,
+      0.551532,
+      0.852634
+     ],
+     "finger_gain": 1.5,
+     "cells": [
+      15
      ]
     }
    ]
@@ -183,6 +267,214 @@
    "feasible_at_margin": false,
    "lanes": "failed validation",
    "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h5-scr",
+   "cell": 9,
+   "pairs": 3,
+   "gen_acc": 0.3333333333333333,
+   "ctl_acc": 1.0,
+   "gen_drops": 2,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "1/3",
+   "ctl_counts": "3/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h5-scr",
+   "cell": 12,
+   "pairs": 10,
+   "gen_acc": 0.5,
+   "ctl_acc": 0.6,
+   "gen_drops": 3,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "5/10",
+   "ctl_counts": "6/10",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h5-scr",
+   "cell": 15,
+   "pairs": 13,
+   "gen_acc": 0.6153846153846154,
+   "ctl_acc": 0.46153846153846156,
+   "gen_drops": 2,
+   "ctl_drops": 3,
+   "fallbacks": 0,
+   "gen_counts": "8/13",
+   "ctl_counts": "6/13",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "lane-validated",
+   "decision": "included (lane-only: no feasibility model for this family)"
+  },
+  {
+   "fork": "h2-scr",
+   "cell": 9,
+   "pairs": 3,
+   "gen_acc": 0.3333333333333333,
+   "ctl_acc": 1.0,
+   "gen_drops": 1,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "1/3",
+   "ctl_counts": "3/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h2-scr",
+   "cell": 12,
+   "pairs": 13,
+   "gen_acc": 0.5384615384615384,
+   "ctl_acc": 0.5384615384615384,
+   "gen_drops": 5,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "7/13",
+   "ctl_counts": "7/13",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h2-scr",
+   "cell": 15,
+   "pairs": 3,
+   "gen_acc": 0.0,
+   "ctl_acc": 0.3333333333333333,
+   "gen_drops": 0,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "0/3",
+   "ctl_counts": "1/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h3-scr",
+   "cell": 9,
+   "pairs": 13,
+   "gen_acc": 0.5384615384615384,
+   "ctl_acc": 0.5384615384615384,
+   "gen_drops": 3,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "7/13",
+   "ctl_counts": "7/13",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h3-scr",
+   "cell": 12,
+   "pairs": 3,
+   "gen_acc": 0.3333333333333333,
+   "ctl_acc": 0.6666666666666666,
+   "gen_drops": 1,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "1/3",
+   "ctl_counts": "2/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h3-scr",
+   "cell": 15,
+   "pairs": 3,
+   "gen_acc": 0.0,
+   "ctl_acc": 0.3333333333333333,
+   "gen_drops": 1,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "0/3",
+   "ctl_counts": "1/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h1-scr",
+   "cell": 9,
+   "pairs": 3,
+   "gen_acc": 0.3333333333333333,
+   "ctl_acc": 1.0,
+   "gen_drops": 1,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "1/3",
+   "ctl_counts": "3/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "h1-scr",
+   "cell": 12,
+   "pairs": 3,
+   "gen_acc": 0.6666666666666666,
+   "ctl_acc": 0.6666666666666666,
+   "gen_drops": 1,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "2/3",
+   "ctl_counts": "2/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8)",
+   "decision": "excluded (no feasibility model and not lane-validated)"
+  },
+  {
+   "fork": "h1-scr",
+   "cell": 15,
+   "pairs": 3,
+   "gen_acc": 0.3333333333333333,
+   "ctl_acc": 0.3333333333333333,
+   "gen_drops": 0,
+   "ctl_drops": 2,
+   "fallbacks": 0,
+   "gen_counts": "1/3",
+   "ctl_counts": "1/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8)",
+   "decision": "excluded (no feasibility model and not lane-validated)"
+  },
+  {
+   "fork": "h12-scr",
+   "cell": 9,
+   "pairs": 3,
+   "gen_acc": 0.0,
+   "ctl_acc": 1.0,
+   "gen_drops": 0,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "0/3",
+   "ctl_counts": "3/3",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (3 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
   }
  ],
  "disagreements": [],

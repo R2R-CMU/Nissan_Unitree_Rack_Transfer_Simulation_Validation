@@ -89,3 +89,10 @@ grasp at source 9, not better at 12, worse at 3. With per-cell `cells` the libra
 All evidence at the listed cells, paired seeds: pillar@8 21/23 v 17/23; hatch@9 32/38 v 25/38; back door@13 15/20 v
 13/20. At these cells the generated entries are at least as reliable as the hand-made ones (no cell is claimed
 significant on its own; pooled 68/81 v 55/81).
+
+## Weak-cell per-cell screening (seeds 691-693 screen, 701-710 validation)
+Screen: s12 h2 3/3, h5 3/3; s11 p4 2/3, p15 2/3; s15 h5 2/3 (others 0-1/3). Validation (paired, all seeds):
+hatch h5 @15: 8/13 v 6/13, drops 2 v 3 -> INCLUDED; hatch h5 @12: 5/10 v 6/10 (stopped after 7 of its 10 validation
+seeds at 2/7, 3 drops); hatch h2 @12: 7/13 v 7/13 but drops 5 v 2 -> excluded; pillar p4 @11: 6/10 v 5/10 but drops 2 v 0
+-> excluded. Library fork onboard-frozen-stock-genlib-lib3-hl: pillar p13 [8,14], back door bd1 [4,13], hatch h7 [9]
+and h5 [15]. Confirmation lanes of lib3-hl at source 15 (seeds 711-720) are running.
