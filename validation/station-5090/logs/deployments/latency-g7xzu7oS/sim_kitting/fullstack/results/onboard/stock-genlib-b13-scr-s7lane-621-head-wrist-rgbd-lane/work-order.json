@@ -1,0 +1,73 @@
+{
+  "orders": [
+    {
+      "source": 6,
+      "target": 1,
+      "family": "back_door_finisher",
+      "serial": "part_07"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "reset_empty_arm": true,
+    "upright_torso_walk": true,
+    "bounded_insert": true,
+    "release_arrival_check": true,
+    "staged_flange_closure": false,
+    "hatch_side_aim": true,
+    "still_flange_release": true,
+    "rack_relative_release": true,
+    "mesh_part_override": {},
+    "library_override": {
+      "back_door_finisher": {
+        "pick_offset": [
+          0.00947,
+          -0.00448,
+          0.02941
+        ],
+        "wrist": [
+          [
+            0.951251,
+            0.258819,
+            -0.167731
+          ],
+          [
+            -0.254887,
+            0.965926,
+            0.044943
+          ],
+          [
+            0.173648,
+            0.0,
+            0.984808
+          ]
+        ],
+        "hand_shut": [
+          0.054666,
+          -0.318769,
+          -1.400116,
+          0.615707,
+          0.895505,
+          0.551532,
+          0.852634
+        ],
+        "finger_gain": 1.6
+      }
+    }
+  }
+}
