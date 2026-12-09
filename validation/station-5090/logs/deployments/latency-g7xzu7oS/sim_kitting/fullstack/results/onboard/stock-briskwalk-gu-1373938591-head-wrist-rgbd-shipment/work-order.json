@@ -1,0 +1,121 @@
+{
+  "orders": [
+    {
+      "source": 7,
+      "target": 12,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_08"
+    },
+    {
+      "source": 8,
+      "target": 8,
+      "family": "upper_hatch_finisher",
+      "serial": "part_09"
+    },
+    {
+      "source": 6,
+      "target": 1,
+      "family": "back_door_finisher",
+      "serial": "part_07"
+    },
+    {
+      "source": 4,
+      "target": 14,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_05"
+    },
+    {
+      "source": 5,
+      "target": 5,
+      "family": "upper_hatch_finisher",
+      "serial": "part_06"
+    },
+    {
+      "source": 3,
+      "target": 3,
+      "family": "back_door_finisher",
+      "serial": "part_04"
+    },
+    {
+      "source": 10,
+      "target": 10,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_11"
+    },
+    {
+      "source": 11,
+      "target": 6,
+      "family": "upper_hatch_finisher",
+      "serial": "part_12"
+    },
+    {
+      "source": 9,
+      "target": 4,
+      "family": "back_door_finisher",
+      "serial": "part_10"
+    },
+    {
+      "source": 1,
+      "target": 11,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_02"
+    },
+    {
+      "source": 2,
+      "target": 7,
+      "family": "upper_hatch_finisher",
+      "serial": "part_03"
+    },
+    {
+      "source": 0,
+      "target": 0,
+      "family": "back_door_finisher",
+      "serial": "part_01"
+    },
+    {
+      "source": 13,
+      "target": 13,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_14"
+    },
+    {
+      "source": 14,
+      "target": 9,
+      "family": "upper_hatch_finisher",
+      "serial": "part_15"
+    },
+    {
+      "source": 12,
+      "target": 2,
+      "family": "back_door_finisher",
+      "serial": "part_13"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "reset_empty_arm": true,
+    "upright_torso_walk": true,
+    "bounded_insert": true,
+    "release_arrival_check": true,
+    "staged_flange_closure": false,
+    "hatch_side_aim": true,
+    "still_flange_release": true,
+    "brisk_empty_walk": true,
+    "rack_relative_release": true
+  }
+}
