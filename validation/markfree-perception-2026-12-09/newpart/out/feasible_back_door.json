@@ -1,0 +1,527 @@
+{
+ "family": "back_door",
+ "margin_m": 0.03,
+ "n_pert": 16,
+ "cells": [
+  1,
+  4,
+  7,
+  10,
+  13
+ ],
+ "dock_cells": [
+  4,
+  7,
+  13
+ ],
+ "results": {
+  "b7": {
+   "entry": {
+    "pick_offset": [
+     0.01278,
+     0.01007,
+     0.02501
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 22.7,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 24.9,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 0.812,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "ik pos 0.0mm ang 22.3deg",
+       1
+      ],
+      [
+       "ik pos 0.0mm ang 23.0deg",
+       1
+      ]
+     ],
+     "seconds": 30.7,
+     "status": "marginal",
+     "walk_frac_nominal": 0.812,
+     "status_nominal": "marginal"
+    }
+   }
+  },
+  "b13": {
+   "entry": {
+    "pick_offset": [
+     0.00947,
+     -0.00448,
+     0.02941
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 24.0,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 23.7,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 0.75,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "ik pos 0.0mm ang 20.6deg",
+       1
+      ],
+      [
+       "ik pos 0.0mm ang 21.2deg",
+       1
+      ]
+     ],
+     "seconds": 22.7,
+     "status": "marginal",
+     "walk_frac_nominal": 0.562,
+     "status_nominal": "marginal"
+    }
+   }
+  },
+  "b14": {
+   "entry": {
+    "pick_offset": [
+     -0.00132,
+     -0.00174,
+     0.00201
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.206588,
+      -0.229003
+     ],
+     [
+      0.254887,
+      0.944645,
+      0.206588
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 24.9,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 22.4,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 0.812,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "ik pos 0.0mm ang 23.9deg",
+       1
+      ],
+      [
+       "ik pos 0.0mm ang 24.7deg",
+       1
+      ]
+     ],
+     "seconds": 17.7,
+     "status": "marginal",
+     "walk_frac_nominal": 0.812,
+     "status_nominal": "marginal"
+    }
+   }
+  },
+  "b1": {
+   "entry": {
+    "pick_offset": [
+     0.01296,
+     0.00982,
+     0.0103
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 20.2,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 20.4,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 0.812,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "ik pos 0.0mm ang 24.7deg",
+       1
+      ],
+      [
+       "ik pos 0.0mm ang 32.5deg",
+       1
+      ]
+     ],
+     "seconds": 18.0,
+     "status": "marginal",
+     "walk_frac_nominal": 0.938,
+     "status_nominal": "feasible"
+    }
+   }
+  },
+  "b2": {
+   "entry": {
+    "pick_offset": [
+     -0.00111,
+     0.01579,
+     0.01861
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.206588,
+      -0.229003
+     ],
+     [
+      0.254887,
+      0.944645,
+      0.206588
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 0.688,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "walk: right_hand_index_1_link",
+       4
+      ],
+      [
+       "walk: source_cart",
+       1
+      ]
+     ],
+     "seconds": 20.4,
+     "status": "marginal",
+     "walk_frac_nominal": 0.625,
+     "status_nominal": "marginal"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 22.2,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 0.812,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "ik pos 0.0mm ang 20.7deg",
+       2
+      ],
+      [
+       "ik pos 0.0mm ang 20.4deg",
+       1
+      ]
+     ],
+     "seconds": 20.7,
+     "status": "marginal",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    }
+   }
+  },
+  "b12": {
+   "entry": {
+    "pick_offset": [
+     0.01158,
+     0.01421,
+     0.03413
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "1": {
+     "status": "unknown (no dock)"
+    },
+    "4": {
+     "dock": "measured",
+     "walk_frac_margin": 0.625,
+     "status_margin": "marginal",
+     "walk_limiting": [
+      [
+       "walk: right_hand_index_1_link",
+       5
+      ],
+      [
+       "walk: source_cart",
+       1
+      ]
+     ],
+     "seconds": 22.6,
+     "status": "marginal",
+     "walk_frac_nominal": 0.438,
+     "status_nominal": "marginal"
+    },
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 26.6,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "10": {
+     "status": "unknown (no dock)"
+    },
+    "13": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 24.0,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    }
+   }
+  }
+ },
+ "rule": "feasible = walk-in >= 0.9 of margin samples at a measured dock; unknown (no dock) otherwise"
+}

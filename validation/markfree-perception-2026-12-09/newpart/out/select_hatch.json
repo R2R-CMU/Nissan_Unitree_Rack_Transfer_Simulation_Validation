@@ -1,0 +1,262 @@
+{
+ "family": "hatch",
+ "n": 6,
+ "min_rate": 0.9,
+ "pool_size": 15,
+ "rejected": [],
+ "candidates": [
+  {
+   "name": "h3",
+   "family": "hatch",
+   "gen_rank": 3,
+   "posture": "block_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.00555,
+     0.01453,
+     0.01108
+    ],
+    "wrist": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "h1",
+   "family": "hatch",
+   "gen_rank": 1,
+   "posture": "flange_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.00926,
+     -0.01804,
+     0.02912
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "h4",
+   "family": "hatch",
+   "gen_rank": 4,
+   "posture": "pinch",
+   "hard_rate": 1.0,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     0.00286,
+     -0.00224,
+     0.00781
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.086824,
+      -0.150384
+     ],
+     [
+      0.0,
+      0.866025,
+      0.5
+     ],
+     [
+      0.173648,
+      -0.492404,
+      0.852869
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "h15",
+   "family": "hatch",
+   "gen_rank": 15,
+   "posture": "block_wrap",
+   "hard_rate": 0.963,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.01077,
+     0.01454,
+     0.03066
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "h5",
+   "family": "hatch",
+   "gen_rank": 5,
+   "posture": "flange_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.00893,
+     -0.0066,
+     0.01442
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "h7",
+   "family": "hatch",
+   "gen_rank": 7,
+   "posture": "pinch",
+   "hard_rate": 1.0,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     0.00137,
+     0.00842,
+     0.00314
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ ],
+ "note": "pool = generator top-15 (B trials) only; gen_rank is for traceability, not ordering"
+}

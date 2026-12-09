@@ -1,0 +1,196 @@
+{
+ "family": "pillar",
+ "pipeline_key": "lh_upper_b_pillar",
+ "margin": 0.0,
+ "min_pairs": 8,
+ "new_family": false,
+ "abs_bar": null,
+ "feasibility_margin_m": 0.03,
+ "feasible_files": [
+  "out/feasible_pillar.json",
+  "out/feasible_pillar_forks.json"
+ ],
+ "entries": [
+  {
+   "fork": "p13-scr",
+   "cells": [
+    8,
+    14
+   ],
+   "lane_cells": 2,
+   "lane_only": false,
+   "entry": {
+    "pick_offset": [
+     -0.00166,
+     0.00834,
+     0.02911
+    ],
+    "wrist": [
+     [
+      0.965926,
+      -0.25,
+      -0.066987
+     ],
+     [
+      0.258819,
+      0.933013,
+      0.25
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6,
+    "cells": [
+     8,
+     14
+    ]
+   },
+   "evidence": {
+    "8": "lane-validated; feasibility feasible",
+    "14": "lane-validated; feasibility feasible"
+   },
+   "validated_acc": 0.823076923076923
+  }
+ ],
+ "settings_snippet": {
+  "library_override": {
+   "lh_upper_b_pillar": [
+    {
+     "pick_offset": [
+      -0.00166,
+      0.00834,
+      0.02911
+     ],
+     "wrist": [
+      [
+       0.965926,
+       -0.25,
+       -0.066987
+      ],
+      [
+       0.258819,
+       0.933013,
+       0.25
+      ],
+      [
+       -0.0,
+       -0.258819,
+       0.965926
+      ]
+     ],
+     "hand_shut": [
+      0.0,
+      -1.047,
+      -0.404706,
+      0.377059,
+      1.532941,
+      0.377059,
+      1.532941
+     ],
+     "finger_gain": 1.6,
+     "cells": [
+      8,
+      14
+     ]
+    }
+   ]
+  }
+ },
+ "report": [
+  {
+   "fork": "p13-scr",
+   "cell": 2,
+   "pairs": 2,
+   "gen_acc": 0.0,
+   "ctl_acc": 1.0,
+   "gen_drops": 0,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "0/2",
+   "ctl_counts": "2/2",
+   "feasibility": "unknown (no dock)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (2 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "p13-scr",
+   "cell": 5,
+   "pairs": 4,
+   "gen_acc": 0.0,
+   "ctl_acc": 0.75,
+   "gen_drops": 0,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "0/4",
+   "ctl_counts": "3/4",
+   "feasibility": "infeasible",
+   "feasible_at_margin": false,
+   "lanes": "screen only (4 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "p13-scr",
+   "cell": 8,
+   "pairs": 13,
+   "gen_acc": 0.8461538461538461,
+   "ctl_acc": 0.7692307692307693,
+   "gen_drops": 0,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "11/13",
+   "ctl_counts": "10/13",
+   "feasibility": "feasible",
+   "feasible_at_margin": true,
+   "lanes": "lane-validated",
+   "decision": "included (lane-validated, feasible)"
+  },
+  {
+   "fork": "p13-scr",
+   "cell": 11,
+   "pairs": 4,
+   "gen_acc": 0.0,
+   "ctl_acc": 0.25,
+   "gen_drops": 4,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "0/4",
+   "ctl_counts": "1/4",
+   "feasibility": "unknown (no dock)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (4 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "p13-scr",
+   "cell": 14,
+   "pairs": 10,
+   "gen_acc": 0.8,
+   "ctl_acc": 0.7,
+   "gen_drops": 0,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "8/10",
+   "ctl_counts": "7/10",
+   "feasibility": "feasible",
+   "feasible_at_margin": true,
+   "lanes": "lane-validated",
+   "decision": "included (lane-validated, feasible)"
+  }
+ ],
+ "disagreements": [],
+ "missing": {},
+ "note": "rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first."
+}

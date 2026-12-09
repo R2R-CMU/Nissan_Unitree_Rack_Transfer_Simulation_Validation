@@ -1,0 +1,61 @@
+{
+ "family": "hatch",
+ "margin_m": 0.03,
+ "n_pert": 16,
+ "cells": [
+  3,
+  9,
+  12
+ ],
+ "dock_cells": [],
+ "results": {
+  "h7-scr": {
+   "entry": {
+    "pick_offset": [
+     0.00137,
+     0.00842,
+     0.00314
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   },
+   "cells": {
+    "3": {
+     "status": "unknown (no feasibility model)"
+    },
+    "9": {
+     "status": "unknown (no feasibility model)"
+    },
+    "12": {
+     "status": "unknown (no feasibility model)"
+    }
+   }
+  }
+ },
+ "rule": "no feasibility model for this family: every cell is unknown (no feasibility model)"
+}

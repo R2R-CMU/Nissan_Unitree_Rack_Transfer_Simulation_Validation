@@ -1,0 +1,55 @@
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_hatch_source.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_hatch_source.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_hatch_source.py	2026-11-28 20:20:51.924613552 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_hatch_source.py	2026-12-09 12:42:57.897776677 -0500
+@@ -1,7 +1,7 @@
+ """Center the G1's right-hand pinch on the observed upper hatch pickup boss."""
+ import numpy as np
+ 
+-from .compact_job import FLANGE_WRIST
++from .compact_job import FLANGE_WRIST, FLANGE_OFFSET
+ from .onboard_labels import PrintedPartReader, retained_serial_faces, _face_corners
+ from .onboard_top_empty import depth_survey, optical_fit
+ from .onboard_vision import OPTICAL_FROM_GL
+@@ -89,11 +89,15 @@
+         # The physical pickup boss is 59.4 mm wide. Locate the TCP between its
+         # two opposing faces, leaving equal lateral margin for the finger pads.
+         nominal = center + part_R @ np.array([.008, 0., .013])
++        if p.part_entry.get('pose_entry'):
++            # (stock-genlib-hatch-hj) a generated hatch entry: same boss-centring correction relative to ITS pick
++            nominal = center + part_R @ (p.part_entry['pick_offset'] + (np.array([.008, 0., .013]) - FLANGE_OFFSET))
+         requested = nominal + np.asarray(xyz) - p._in_native(p.pick)
+         target = rack_R.T @ (requested - rack_t)
+         if p.phase == 'lift' and self.axis is None:
+             self.axis = rack_R @ p.data.site_xmat[p.tool_id].reshape(3,3)
+-        orient = self.axis if self.axis is not None else part_R @ FLANGE_WRIST
++        wrist = p.part_entry['wrist'] if p.part_entry.get('pose_entry') else FLANGE_WRIST
++        orient = self.axis if self.axis is not None else part_R @ wrist
+         return self.ik_original(target, rack_R.T @ orient, seed)
+ 
+ def enable_source_pinch(policy):
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_recovery.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_recovery.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 11:50:25.616500604 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 12:42:57.897348004 -0500
+@@ -186,6 +186,9 @@
+         # Scorer-side traces of 57 hatch grasps: with the part less than 6 mm toward +y of the grasp centre the
+         # middle finger meets it alone and swivels it 19-36 degrees (15 of 33); from 7 mm up, 0 of 17 on these rows.
+         thumb_opposition=FLANGE_OFFSET+np.array([0.,(-.002 if getattr(self,'hatch_side_aim',False) else .008),-.012])
++        if self.part_entry.get('pose_entry'):
++            # (stock-genlib-hatch-hj) a generated hatch entry: centre on ITS grasp point with the same thumb-side bias
++            thumb_opposition=self.part_entry['pick_offset']+(thumb_opposition-FLANGE_OFFSET)
+         desired=center+attitude@thumb_opposition
+         residual=desired-self.data.site_xpos[self.tool_id]
+         step=np.clip(.4*residual,-.0032,.0032)
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/part_library.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/part_library.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/part_library.py	2026-12-09 11:50:25.616672270 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-hatch-hj/sim_kitting/fullstack/part_library.py	2026-12-09 12:42:57.897124910 -0500
+@@ -49,8 +49,7 @@
+           raise ValueError(f'library_override[{family!r}] is an empty list')
+       for o in (given if isinstance(given,list) else [given]):
+           if family not in LIBRARY: raise KeyError(f'library_override for unknown family {family!r}')
+-          if family=='upper_hatch_finisher':   # hatch-only paths (_center_hatch_grasp, onboard_hatch_source) still use FLANGE_*
+-              raise ValueError('library_override of the hatch is not supported until its hatch-only paths read part_entry')
++          # (stock-genlib-hatch-hj) the hatch-only paths (_center_hatch_grasp, onboard_hatch_source) now read part_entry
+           if set(o)-OVERRIDE_KEYS or not {'pick_offset','wrist','hand_shut'}<=set(o):
+               raise ValueError(f'library_override[{family!r}] needs pick_offset, wrist, hand_shut (optional finger_gain)')
+           e=dict(LIBRARY[family])

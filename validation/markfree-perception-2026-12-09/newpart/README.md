@@ -1,0 +1,209 @@
+# newpart: new part to grasp library to pipeline
+
+One documented workflow for a brand-new part family. Scripts live here; the reused pieces are in `generator/`
+(candidate generation, CPU hold filter, feasibility), `genlib/` (fork makers, lane runners) and `meshpart/` (mesh path).
+Every script runs as
+
+    /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B <script> ...
+
+(`-I` keeps this folder off `sys.path`; `-B` writes no bytecode.) Outputs go to `newpart/out/`. CPU stages run under
+`nice`. No script here starts a GPU lane run: `make_screen.py` and `summarize.py` print or read lane results, and you
+run `genlib/lanes/run.sh` yourself.
+
+## Scripts
+
+| step | script | input | output |
+|---|---|---|---|
+| 2-3 | `generator/gen.py` (existing) | mesh/boxes, family | `generator/out/gen_<family>.json` (`top[].B_trials`) |
+| 5 | `select.py --family {pillar,back_door,hatch}` | `gen_<family>.json` | `out/select_<family>.json` |
+| 4 | `feasible_cells.py` | selection or fork entries | `out/feasible_<family>.json` |
+| 6 | `make_screen.py --family F --source N [--create] [--tag np-dry-]` | selection | screen forks, printed `run.sh` lines |
+| 7-8 | `genlib/lanes/run.sh <lease> <suffix> <cell> <seeds...>` (existing, you run it) | screen / top forks | `reel-to-real/.../results/onboard/` |
+| 9 | `summarize.py --family F --forks NAME[@RANK] ... --feasible ...` | lane results + feasibility | `out/library_<family>.json` |
+| 10 | `build_library_fork.py --name NAME --library ... [--create]` | `library_<family>.json` files | one fork with the combined `library_override` |
+| - | `np_common.py cleanup` / `np_common.py verify <suffix>` | manifest / a fork on disk | removes np-dry forks / prints the fork's `entries(family, slot)` |
+
+Families (`np_common.FAMILIES`): `pillar` (pipeline key `lh_upper_b_pillar`, feasibility cells 2,5,8,11,14),
+`back_door` (`back_door_finisher`, cells 1,4,7,10,13), `hatch` (`upper_hatch_finisher`, no feasibility model).
+
+## Steps
+
+### 1. Inputs
+- Mesh or STL of the part. Mesh path in `meshpart/` (`mesh_part_override`, default off). Boxes-only parts use the box path.
+- Family name. It must exist in `part_library.LIBRARY` of the base fork, or `set_override` raises `KeyError`.
+  Adding a family to `LIBRARY` is a **manual** step in the fork's `sim_kitting/fullstack/part_library.py`.
+- Source cells (1-based slots of that family in the rack) and destination cells.
+- A generation seat: the generator's recorded seat (`recorded_seat_pos`, `seat_order`) for the part, on the CPU rig.
+
+### 2-3. Candidate generation, corridor and CPU hold filter (existing, `generator/gen.py`)
+- 75 wrist rotations in a cone around identity x 3 postures (block wrap, flange wrap, pinch).
+- Corridor filter (open hand, reach_pre to enter .175 m to reach). Strict and 5 mm calibrated.
+- Stage A: 9 trials per survivor, capped at 60 per posture; 180 survivors kept. Stage B: 27 fresh trials for the top 15
+  by stage A and for the hand-made reference.
+- **Survivor rule (`select.py`)**: lifted and extracted and not dropped in at least 90% of the 27 B trials. Only the top 15
+  carry B trials, so the pool is the top 15. Pillar generator rank 12 (24/27 = 0.889) is excluded by the rule.
+- **The rig does not rank** (`generator/README.md` v5). Use stage A/B only to discard, never to order.
+
+### 4. Per-cell feasibility (`feasible_cells.py`)
+- Wraps `generator/feasibility/feasibility.py` (`evaluate_cell`, the walk-in verdict). Walk-in = no x-facing penetration
+  over reach_pre + base displacement, with 16 seat perturbations.
+- **Margin 3 cm (default, `--margin 0.03`)**: the part seat is displaced by up to +-3 cm in x and y with +-12 deg yaw,
+  and the cell is `feasible` when the walk-in passes for at least 90% of the 16 samples. The nominal walk-in (+-10 mm, the
+  validation's own tolerance) is also reported as `walk_frac_nominal`.
+  - Why 3 cm: `generator/feasibility/README.md` puts arm sag at 1-2 cm, which the model does not include. A 3 cm
+    displacement is above that sag, so a cell that survives it has room for sag. The margin is a stress test, not a
+    measured clearance. The feasibility README reports about 94% per-run accuracy on 182 validation runs.
+  - Check of the margin on the known miss: b3-scr at cell 7 (the back-door stall in the feasibility README) passes at
+    3 cm (walk 1.000) and at 1 cm (0.938). **The 3 cm margin does not catch that miss.** The lanes are the net for it
+    (b3 is not validated by lanes, so `summarize` excludes it when its screen is bad).
+- **Docks**: only cells with a measured control run have a dock (`feasibility.CONTROL_RUNS`): pillar 5, 8, 14; back door
+  4, 7, 13. Other cells are `unknown (no dock)` and are never counted as feasible. Cells outside the family are refused.
+- **Hatch**: there is no feasibility model for the flange grasp. With `--cells`, every cell is written as
+  `unknown (no feasibility model)`.
+- Timing: about 21-26 s per cell evaluation (margin run) plus a nominal run of the same cost, so about 45-50 s per
+  candidate-cell pair with the nominal check; `--no-nominal` halves that.
+
+### 5. Selection of about 6 diverse candidates (`select.py`)
+- Pool: step 3 survivors, with `set_override` checks after clamping `hand_shut[1]` (Dex3 thumb_1) to -1.047. Pinch entries
+  carry -1.24 and are clamped; the rig and the screen forks evaluated the clamped closure.
+- Diversity, not score: round-robin over postures, then farthest-point sampling on the pick offset in the part frame.
+  The first pick is the survivor of the first posture nearest the centroid of all survivor pick offsets. Generator rank is
+  written for traceability only.
+
+### 6. Screen forks (`make_screen.py`)
+- One fork per candidate: a copy of the base fork (default `onboard-frozen-stock-genlib-hatch-hj`, which supports all three
+  families and multi-entry lists with `cells`), `library_override = {key: [entry]}`, no `cells`.
+- Plan by default; `--create` writes. Never overwrites: all names are checked free before the first copy, and each fork is
+  listed in `out/created_forks.json` before its copy. Names are checked (letters, digits, `._-`).
+- Source must be a cell of the family (pillar/back door) and 1-15.
+- Prints the `run.sh` lines for the screen (3 seeds, default 621-623, one source cell).
+
+### 7-8. Lanes (you run them)
+    cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes
+    ./run.sh <lease> <fork-suffix> <source-cell> <seeds...>
+`run.sh` runs the generated fork and the shipped control `genlib-ha` interleaved on the same seeds, one GPU lease each.
+Screen: 3 seeds per candidate at one source cell. Validation: 10 further seeds per cell a candidate will serve.
+
+### 9. Summary and library JSON (`summarize.py`)
+    python -I -B summarize.py --family pillar --forks p13-scr@13 --feasible out/feasible_pillar.json out/feasible_pillar_forks.json
+- `NAME@RANK` checks the fork's entry against `generator top[RANK]` (thumb_1 clamped, finger_gain included).
+- Pairing: each fork run is paired with the control run of the same seed at the same cell. Runs without `onboard-score.json`
+  are listed, not counted.
+- **A generated run that fell back to the shipped entry** (`grasp_entry_fallback` with `blocked_entry == 0`, possible in
+  hatch-hj) is counted as not accepted for the generated grasp, and the count is shown per cell (`fb`).
+- Each run must have `by_order[0]` with `source == cell` and `family == pipeline key`, else the run stops.
+- Rule, per (fork, cell). **Families with a shipped hand-made entry** (pillar, back door, hatch; the shipped entry is the
+  last fallback and the better-tested one): `lane_ok = pairs >= max(1, min_pairs) and gen_acc >= ctl_acc - margin and
+  gen_drops <= ctl_drops`, with `margin` defaulting to 0 (acceptance must be at least the control's). A tie goes in.
+  **Brand-new family** (`--new-family`, no shipped entry): absolute bar, `runs >= --abs-runs` (10) and `acceptance >=
+  --abs-acc` (0.7) and `drops <= --abs-drops` (1). Thresholds are parameters: `--margin`, `--min-pairs` (8), `--abs-acc`,
+  `--abs-runs`, `--abs-drops`. The threshold values are written into each library JSON (`margin`, `min_pairs`, `abs_bar`).
+  - `lane_ok`: **included whatever the feasibility verdict.** A verdict other than `feasible` is recorded in
+    `disagreements` (JSON and printout). Lane evidence outranks the geometric check.
+  - Lanes with pairs but failed validation and a bad screen: excluded.
+  - Fewer pairs than `min_pairs` (screen only) and the screen not bad: included only if feasible at the margin, marked
+    `feasible, not lane-validated`.
+  - Infeasible or marginal without lane validation: excluded. Infeasible never included without lanes.
+  - Hatch (no model): `lane_ok` cells included with `lane_only: true` and feasibility `unknown (no feasibility model)`.
+- Feasibility files must share one margin, at least 0.03 m. A fork's feasibility record must carry the same entry as the
+  fork, else the run stops (`rerun feasible_cells`).
+- Entries are ordered lane-validated cells first, then cell count, then validated acceptance. Overlapping cells between forks
+  are warned about (the runtime takes the first entry covering a cell).
+- If nothing is included, nothing is written and the exit status is 2.
+
+### 10. Plug it in (`build_library_fork.py`)
+    python -I -B build_library_fork.py --name np-dry-lib-all --library out/library_pillar.json --library out/library_back_door.json --library out/library_hatch.json --create
+Merges the snippets (empty libraries are refused), validates the merged snippet with the base fork's `set_override`, copies
+the base (default hatch-hj, which accepts all three families), writes `library_override`, and verifies the new fork from
+its own settings on disk. Lanes for the final fork: `./run.sh <lease> <name> <cell> <seeds...>` per cell in each library.
+
+## Timing (recorded on this machine)
+
+| stage | per part / unit | recorded |
+|---|---|---|
+| generation (candidates) | per part | 24-29 s (`gen_run.log`: 24.2 s hatch and back door) |
+| corridor filter | per part | 30-42 s (pillar 42.0 s, hatch 31.2 s, back door 30.2 s) |
+| CPU hold filter (stage A + B) | per part | about 600-620 s (`runtime` 597-620 s; stage A 408-432 s, B about 130 s) |
+| generation + corridor + hold filter | per part, total | about 10 min on 16 CPU workers |
+| feasibility | per cell (margin run) | 21-26 s; with the nominal run about 45-50 s per pair |
+| screen | 6 candidates x 3 seeds | about 20 min per GPU lease (RESULT.md) |
+| one lane run | per seed | about 35-45 s wall (`wall_seconds` 35.2 for back door s4 611) |
+| validation | 10 seeds per candidate per cell | one lease, about 10 lane runs per candidate-cell |
+
+## Test section (CPU only, outputs from this session)
+
+Run with the code as shipped (after the review fixes below). Outputs are trimmed.
+
+**Selection.** `select.py --family pillar --n 6`: rejected gen rank 12 (hard-pass 0.889 < 0.9). Chosen: p14, p10, p9,
+p15, p11, p13 (p13 = pinch, pick mm (-1.7, 8.3, 29.1), clamped, hard 1.000). Back door: 6 candidates b7, b13, b14, b1,
+b2, b12; generator rank 15 (pinch) excluded (hard-pass 0.815). Hatch: 15 survivors, 0 rejected; `out/select_hatch.json`.
+
+**Feasibility (3 cm margin, 16 samples).**
+- back door forks `bd1-hc`: cell 4 feasible (1.000), cell 7 feasible (1.000), cell 13 marginal (0.812, nominal 0.938).
+- back door selection (6 candidates, cells 4, 7, 13; `out/feasible_back_door.json`): cell 7 feasible for all six; cell 4
+  feasible for b7, b13, b14, b1 and marginal for b2, b12; cell 13 marginal for b7, b13, b14, b1, b2 and feasible for b12.
+- pillar fork `p13-scr`: cell 5 infeasible (0.062), cell 8 feasible (1.000), cell 14 feasible (1.000).
+- b3-scr at cell 7: 3 cm walk 1.000 (feasible), 1 cm 0.938. Not caught at 3 cm (see step 4).
+- hatch: no model; cells 3, 9, 12 `unknown (no feasibility model)`.
+
+**Summarize (final files; lane counts are the snapshot when this README was written).**
+- back door `bd1-hc@1` (gen top rank 1 matched): cell 4 7/10 vs ctl 7/10, feasible: included. Cell 7 8/10 vs 9/10, excluded.
+  Cell 13 8/10 vs 7/10 drops 0 vs 1, **feasibility marginal: included, recorded as a disagreement**.
+  Result: cells [4, 13] (cell 7 is excluded under the shipped-control rule, acceptance 8/10 below control 9/10).
+- pillar `p13-scr@13`: cell 8 11/13 vs 10/13 feasible: included; cell 14 8/10 vs 7/10 feasible: included; cell 5 4 pairs
+  0/4 vs 3/4, infeasible: excluded; cells 2 and 11 screen only with a bad screen (2 pairs 0/2 vs 2/2; 4 pairs 0/4 vs 1/4
+  with 4 drops): excluded. Result: cells [8, 14].
+- hatch `h7-scr@7` (gen top rank 7 matched), lane-only, counts from the score files (seeds 671-680 for sources 6 and 15):
+  - source 9 (seeds 621-633 and 661-675, 28 pairs): 23/28 vs 18/28, drops 3 vs 5: included (lane_only).
+  - source 6 (seeds 671-680, 10 pairs): 8/10 vs 9/10, acceptance below control: excluded.
+  - source 3 (10 seeds): 5/10 vs 7/10, acceptance below control: excluded.
+  - source 12 (10 seeds): 4/10 vs 5/10, acceptance below control: excluded.
+  - source 15 (seeds 671-680, 10 pairs): 4/10 vs 4/10, drops 4 vs 1: excluded.
+  - Result: cells [9] (the shipped-control rule excludes 6 and 15 and 3 and 12).
+  - Pillar source 2 and 11 lanes were stopped early (2 enter timeouts; 0/4 with 4 drops). They are screen-only and bad, so
+    they are excluded, not in the library.
+
+**Edge checks.**
+- `summarize --family pillar ... --min-pairs 0`: no crash now; cells 2 and 11 are excluded by the screen rule.
+- `--min-pairs 99` on back door: no crash (cells with no pairs never reach the comparison).
+- 1 cm feasibility file: refused (below the 0.03 m floor).
+- b3-scr with its 3 cm file: no entries, nothing written, exit 2.
+- Name `../x-` for a fork: refused.
+
+**Dry runs.**
+- `make_screen.py --family pillar --source 8 --tag np-dry- --create`: created 6 forks (`np-dry-p14-scr` ... `np-dry-p13-scr`),
+  each verified from disk.
+- `build_library_fork.py --name np-dry-lib-all --library` pillar, back door and hatch libraries `--create`, base hatch-hj:
+  `verified from disk (its own set_override): {"lh_upper_b_pillar": 1, "back_door_finisher": 1, "upper_hatch_finisher": 1}`.
+- `np_common.py verify np-dry-lib-all`: entries printed for all families and slots 1-15. The validated entries sit at
+  back_door_finisher 4, 7, 13 (`cells=[4,7,13]`), lh_upper_b_pillar 8, 14 (`cells=[8,14]`), upper_hatch_finisher 9 (`cells=[9]`).
+  Every slot also ends with the shipped fallback entry.
+- `np_common.py cleanup`: all 7 np-dry forks deleted; `out/created_forks.json` is `[]`; no `*np-dry*` dirs remain.
+
+## Review findings applied
+A second narrow review (after the fixes below) found: a feasibility-only cell could shadow another fork's lane-validated cell
+(now dropped per cell, lane-validated entries first); a fork entry with its own `cells` (now refused); `make_screen` checked
+set_override only after copying (now before any copy); a stale library file after an exit-2 run (now removed); `--base` and
+`NAME@` checks (added). **Decision on the coordinator's rule:** a screen-only cell is included as feasible only if it has at
+least one lane pair (the review asked which was meant; this reading matches 'screen-only'). Current results are unchanged by it.
+An independent Opus review found 15 items. Applied: fallback-to-shipped runs no longer count as generated successes;
+lane-validated entries ordered first and overlaps warned; feasibility margin floor and single-margin check; feasibility
+records matched by entry; min-pairs 0 crash; empty libraries refused; screen-only cells with a bad screen excluded (decided
+here, the rule was otherwise silent); family and cell checks (`by_order[0].family`, `--cells` and `--source` limited to
+the family's cells); fork names sanitised; fork created and listed before its copy, names checked up front; `same_entry`
+also compares finger_gain; cleanup restricted to `onboard-frozen-stock-genlib-np-dry-`; stale docs fixed.
+Not changed: the control `ha` and the hatch-hj screens run on different code (hatch-hj adds the fallback and finger-gain
+switch); the final fork runs hatch-hj code that its pillar and back-door evidence did not run on. This is recorded here and
+in the library notes, and the final lanes should cover it.
+
+## Limits and what is still manual
+- **Manual**: adding the family to `part_library.LIBRARY`; the mesh-to-MJCF path (`meshpart/NOTES.md`); seat and dock
+  measurements (`CONTROL_RUNS` needs a recorded control run per cell); all GPU lane runs (screen and validation); choosing
+  source cells; the hatch-hj vs ha code difference above.
+- **Feasibility**: docks only at the listed cells; other cells are unknown, not infeasible. Known miss not caught: b3 at 7.
+  Hatch has no model.
+- **CPU rig does not rank** (step 3). Lane results decide.
+- **Top-15 pool**: only 15 generator candidates have B trials, so selection sees only those.
+- **Mesh path**: `mesh_part_override` default `{}`, not exercised here.
+- **Clamp**: only `hand_shut[1]` (thumb_1, -1.047) is clamped. Other Dex3 joint limits are not checked here.
+- **Margin**: the 3 cm margin is a seat displacement stress test, not a measured clearance.

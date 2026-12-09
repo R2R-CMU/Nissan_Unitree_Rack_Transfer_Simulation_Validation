@@ -1,0 +1,260 @@
+[
+ {
+  "fork": "h1-scr",
+  "family": "hatch",
+  "rank": 1,
+  "posture": "flange_wrap",
+  "thumb_clamped": false,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.00926,
+     -0.01804,
+     0.02912
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ },
+ {
+  "fork": "h2-scr",
+  "family": "hatch",
+  "rank": 2,
+  "posture": "pinch",
+  "thumb_clamped": true,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.00224,
+     -0.00162,
+     0.0066
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ },
+ {
+  "fork": "h3-scr",
+  "family": "hatch",
+  "rank": 3,
+  "posture": "block_wrap",
+  "thumb_clamped": false,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.00555,
+     0.01453,
+     0.01108
+    ],
+    "wrist": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ },
+ {
+  "fork": "h5-scr",
+  "family": "hatch",
+  "rank": 5,
+  "posture": "flange_wrap",
+  "thumb_clamped": false,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.00893,
+     -0.0066,
+     0.01442
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ },
+ {
+  "fork": "h7-scr",
+  "family": "hatch",
+  "rank": 7,
+  "posture": "pinch",
+  "thumb_clamped": true,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.00137,
+     0.00842,
+     0.00314
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ },
+ {
+  "fork": "h12-scr",
+  "family": "hatch",
+  "rank": 12,
+  "posture": "block_wrap",
+  "thumb_clamped": false,
+  "entry": {
+   "upper_hatch_finisher": {
+    "pick_offset": [
+     0.0167,
+     0.00956,
+     0.00665
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ }
+]

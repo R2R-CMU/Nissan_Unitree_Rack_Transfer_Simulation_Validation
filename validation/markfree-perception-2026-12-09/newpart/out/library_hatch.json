@@ -1,0 +1,191 @@
+{
+ "family": "hatch",
+ "pipeline_key": "upper_hatch_finisher",
+ "margin": 0.0,
+ "min_pairs": 8,
+ "new_family": false,
+ "abs_bar": null,
+ "feasibility_margin_m": 0.03,
+ "feasible_files": [
+  "out/feasible_hatch.json"
+ ],
+ "entries": [
+  {
+   "fork": "h7-scr",
+   "cells": [
+    9
+   ],
+   "lane_cells": 1,
+   "lane_only": true,
+   "entry": {
+    "pick_offset": [
+     0.00137,
+     0.00842,
+     0.00314
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5,
+    "cells": [
+     9
+    ]
+   },
+   "evidence": {
+    "9": "lane-validated; feasibility unknown (no feasibility model)"
+   },
+   "validated_acc": 0.8214285714285714
+  }
+ ],
+ "settings_snippet": {
+  "library_override": {
+   "upper_hatch_finisher": [
+    {
+     "pick_offset": [
+      0.00137,
+      0.00842,
+      0.00314
+     ],
+     "wrist": [
+      [
+       0.984808,
+       -0.0,
+       -0.173648
+      ],
+      [
+       0.0,
+       1.0,
+       -0.0
+      ],
+      [
+       0.173648,
+       0.0,
+       0.984808
+      ]
+     ],
+     "hand_shut": [
+      0.0,
+      -1.047,
+      -0.404706,
+      0.377059,
+      1.532941,
+      0.377059,
+      1.532941
+     ],
+     "finger_gain": 1.5,
+     "cells": [
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "report": [
+  {
+   "fork": "h7-scr",
+   "cell": 3,
+   "pairs": 10,
+   "gen_acc": 0.5,
+   "ctl_acc": 0.7,
+   "gen_drops": 3,
+   "ctl_drops": 3,
+   "fallbacks": 0,
+   "gen_counts": "5/10",
+   "ctl_counts": "7/10",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h7-scr",
+   "cell": 6,
+   "pairs": 10,
+   "gen_acc": 0.8,
+   "ctl_acc": 0.9,
+   "gen_drops": 1,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "8/10",
+   "ctl_counts": "9/10",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h7-scr",
+   "cell": 9,
+   "pairs": 28,
+   "gen_acc": 0.8214285714285714,
+   "ctl_acc": 0.6428571428571429,
+   "gen_drops": 3,
+   "ctl_drops": 5,
+   "fallbacks": 0,
+   "gen_counts": "23/28",
+   "ctl_counts": "18/28",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "lane-validated",
+   "decision": "included (lane-only: no feasibility model for this family)"
+  },
+  {
+   "fork": "h7-scr",
+   "cell": 12,
+   "pairs": 10,
+   "gen_acc": 0.4,
+   "ctl_acc": 0.5,
+   "gen_drops": 1,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "4/10",
+   "ctl_counts": "5/10",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "h7-scr",
+   "cell": 15,
+   "pairs": 10,
+   "gen_acc": 0.4,
+   "ctl_acc": 0.4,
+   "gen_drops": 4,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "4/10",
+   "ctl_counts": "4/10",
+   "feasibility": "unknown (no feasibility model)",
+   "feasible_at_margin": false,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  }
+ ],
+ "disagreements": [],
+ "missing": {},
+ "note": "rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first."
+}

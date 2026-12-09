@@ -1,0 +1,64 @@
+{
+ "family": "back_door",
+ "margin_m": 0.03,
+ "n_pert": 16,
+ "cells": [
+  7
+ ],
+ "dock_cells": [
+  4,
+  7,
+  13
+ ],
+ "results": {
+  "b3-scr": {
+   "entry": {
+    "pick_offset": [
+     0.01888,
+     0.00929,
+     0.02427
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.293412,
+      -0.095029
+     ],
+     [
+      -0.254887,
+      0.92138,
+      0.293412
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "7": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 22.8,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    }
+   }
+  }
+ },
+ "rule": "feasible = walk-in >= 0.9 of margin samples at a measured dock; unknown (no dock) otherwise"
+}

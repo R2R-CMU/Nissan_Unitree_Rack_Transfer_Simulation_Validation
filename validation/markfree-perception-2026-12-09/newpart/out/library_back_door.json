@@ -1,0 +1,174 @@
+{
+ "family": "back_door",
+ "pipeline_key": "back_door_finisher",
+ "margin": 0.0,
+ "min_pairs": 8,
+ "new_family": false,
+ "abs_bar": null,
+ "feasibility_margin_m": 0.03,
+ "feasible_files": [
+  "out/feasible_back_door.json",
+  "out/feasible_back_door_forks.json"
+ ],
+ "entries": [
+  {
+   "fork": "bd1-hc",
+   "cells": [
+    4,
+    13
+   ],
+   "lane_cells": 2,
+   "lane_only": false,
+   "entry": {
+    "pick_offset": [
+     0.01296,
+     0.00982,
+     0.0103
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6,
+    "cells": [
+     4,
+     13
+    ]
+   },
+   "evidence": {
+    "4": "lane-validated; feasibility feasible",
+    "13": "lane-validated; feasibility marginal"
+   },
+   "validated_acc": 0.75
+  }
+ ],
+ "settings_snippet": {
+  "library_override": {
+   "back_door_finisher": [
+    {
+     "pick_offset": [
+      0.01296,
+      0.00982,
+      0.0103
+     ],
+     "wrist": [
+      [
+       0.951251,
+       0.258819,
+       -0.167731
+      ],
+      [
+       -0.254887,
+       0.965926,
+       0.044943
+      ],
+      [
+       0.173648,
+       0.0,
+       0.984808
+      ]
+     ],
+     "hand_shut": [
+      0.0,
+      -1.0,
+      -1.25,
+      0.99,
+      1.0,
+      0.99,
+      1.0
+     ],
+     "finger_gain": 1.6,
+     "cells": [
+      4,
+      13
+     ]
+    }
+   ]
+  }
+ },
+ "report": [
+  {
+   "fork": "bd1-hc",
+   "cell": 4,
+   "pairs": 10,
+   "gen_acc": 0.7,
+   "ctl_acc": 0.7,
+   "gen_drops": 0,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "7/10",
+   "ctl_counts": "7/10",
+   "feasibility": "feasible",
+   "feasible_at_margin": true,
+   "lanes": "lane-validated",
+   "decision": "included (lane-validated, feasible)"
+  },
+  {
+   "fork": "bd1-hc",
+   "cell": 7,
+   "pairs": 10,
+   "gen_acc": 0.8,
+   "ctl_acc": 0.9,
+   "gen_drops": 0,
+   "ctl_drops": 0,
+   "fallbacks": 0,
+   "gen_counts": "8/10",
+   "ctl_counts": "9/10",
+   "feasibility": "feasible",
+   "feasible_at_margin": true,
+   "lanes": "failed validation",
+   "decision": "excluded (lanes: acceptance gap or drops)"
+  },
+  {
+   "fork": "bd1-hc",
+   "cell": 13,
+   "pairs": 10,
+   "gen_acc": 0.8,
+   "ctl_acc": 0.7,
+   "gen_drops": 0,
+   "ctl_drops": 1,
+   "fallbacks": 0,
+   "gen_counts": "8/10",
+   "ctl_counts": "7/10",
+   "feasibility": "marginal",
+   "feasible_at_margin": false,
+   "lanes": "lane-validated",
+   "decision": "included (lane-validated; feasibility marginal)"
+  }
+ ],
+ "disagreements": [
+  {
+   "fork": "bd1-hc",
+   "cell": 13,
+   "pairs": 10,
+   "gen_counts": "8/10",
+   "ctl_counts": "7/10",
+   "feasibility": "marginal",
+   "walk_frac_margin": 0.812
+  }
+ ],
+ "missing": {},
+ "note": "rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first."
+}

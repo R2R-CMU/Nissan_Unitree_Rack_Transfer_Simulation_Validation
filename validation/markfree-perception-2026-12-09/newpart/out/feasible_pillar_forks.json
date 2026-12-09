@@ -1,0 +1,103 @@
+{
+ "family": "pillar",
+ "margin_m": 0.03,
+ "n_pert": 16,
+ "cells": [
+  2,
+  5,
+  8,
+  11,
+  14
+ ],
+ "dock_cells": [
+  5,
+  8,
+  14
+ ],
+ "results": {
+  "p13-scr": {
+   "entry": {
+    "pick_offset": [
+     -0.00166,
+     0.00834,
+     0.02911
+    ],
+    "wrist": [
+     [
+      0.965926,
+      -0.25,
+      -0.066987
+     ],
+     [
+      0.258819,
+      0.933013,
+      0.25
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "cells": {
+    "2": {
+     "status": "unknown (no dock)"
+    },
+    "5": {
+     "dock": "measured",
+     "walk_frac_margin": 0.062,
+     "status_margin": "infeasible",
+     "walk_limiting": [
+      [
+       "walk: source_cart",
+       10
+      ],
+      [
+       "walk: right_wrist_yaw_link",
+       4
+      ]
+     ],
+     "seconds": 23.7,
+     "status": "infeasible",
+     "walk_frac_nominal": 0.25,
+     "status_nominal": "marginal"
+    },
+    "8": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 22.6,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    },
+    "11": {
+     "status": "unknown (no dock)"
+    },
+    "14": {
+     "dock": "measured",
+     "walk_frac_margin": 1.0,
+     "status_margin": "feasible",
+     "walk_limiting": [],
+     "seconds": 25.6,
+     "status": "feasible",
+     "walk_frac_nominal": 1.0,
+     "status_nominal": "feasible"
+    }
+   }
+  }
+ },
+ "rule": "feasible = walk-in >= 0.9 of margin samples at a measured dock; unknown (no dock) otherwise"
+}

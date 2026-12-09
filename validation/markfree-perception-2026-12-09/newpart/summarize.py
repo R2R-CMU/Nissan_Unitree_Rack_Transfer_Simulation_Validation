@@ -1,0 +1,353 @@
+"""Step 9: tabulate screen and validation lanes against the control on the same seeds, and emit library_<family>.json.
+
+  python -I -B summarize.py --family back_door --forks bd1-hc@1 --feasible out/feasible_back_door_forks.json
+  python -I -B summarize.py --family hatch --forks h7-scr@7 --feasible out/feasible_hatch.json
+
+Fork spec: NAME or NAME@RANK. NAME is the fork suffix (onboard-frozen-stock-genlib-NAME). With @RANK the fork's entry
+is checked numerically against generator top[RANK] (thumb_1 clamped and finger_gain included), so a fork cannot drift
+from the generator output.
+--feasible takes feasible_<family>.json files from feasible_cells.py. All of them must share one margin, and that margin
+must be at least FEAS_MARGIN_FLOOR (0.03 m). A fork's feasibility record is found by fork name (with -scr stripped as a
+fallback) and its stored entry must equal the fork's entry, else the run stops.
+
+Pairing: for each fork and source cell, the score runs of the fork (stock-genlib-NAME-s<cell>lane-<seed>) are paired
+with the shipped control (stock-genlib-ha-s<cell>lane-<seed>) on the seeds both have an onboard-score.json for.
+Each run must have by_order[0] with source == cell and family == the pipeline key. Run directories without a score
+file are counted and listed, never as failures. A generated run in which the walk-in fell back to the shipped entry
+(grasp_entry_fallback with blocked_entry == 0) is counted as NOT accepted for the generated grasp, and the count is
+reported per cell.
+
+Per (fork, cell), using by_order[0] of each run:
+  Shipped-entry families (pillar, back_door, hatch; the default):
+  lane_ok  = pairs >= max(1, --min-pairs) AND gen_acc >= ctl_acc - --margin (default 0) AND gen_drops <= ctl_drops
+  (a tie goes in: equal acceptance and no more drops than control).
+  Brand-new family (--new-family, no shipped entry): absolute bar, lane_ok = runs >= --abs-runs (10) AND
+  acceptance >= --abs-acc (0.7) AND drops <= --abs-drops (1). Screen-only feasible cells with no lane runs are allowed
+  only for a new family, flagged 'feasible, not lane-validated'.
+Decision (lane evidence outranks the geometric check):
+  - lane_ok cell: INCLUDED whatever the feasibility verdict. A verdict other than 'feasible' is recorded in
+    'disagreements' (JSON and printout).
+  - cell with pairs but not lane_ok, where the screen is bad (acceptance gap beyond --margin, or more drops than
+    control): EXCLUDED, screen-only or not.
+  - cell with pairs < --min-pairs and the screen not bad: INCLUDED only if feasible at the margin, marked
+    'feasible, not lane-validated'.
+  - cell with lane runs that failed validation (pairs >= min): EXCLUDED.
+  - infeasible or marginal cell without lane validation: EXCLUDED. Never include an infeasible cell without lanes.
+Hatch has no feasibility model: a lane_ok hatch cell is INCLUDED with feasibility 'unknown (no feasibility model)' and
+lane_only = true. A hatch cell without lane validation is EXCLUDED.
+Candidate cells are the cells with any run directory of this fork, plus cells the feasibility record marks feasible.
+
+Order of entries: lane-validated cells first (the runtime takes the first entry covering a cell), then the number of
+included cells, then validated acceptance. Overlapping cells between forks are warned about.
+
+Output: newpart/out/library_<family>.json with 'entries' (one per fork with >= 1 included cell; each has 'cells',
+'evidence' per cell, 'lane_only'), 'settings_snippet' (the four set_override fields plus 'cells' only), 'report' (one row
+per candidate fork x cell), 'disagreements' and 'missing'. If no entry is included, nothing is written and the exit
+status is 2.
+"""
+import argparse, glob, json, os, re, sys
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from np_common import (FAMILIES, RESULTS, OUT, BASE_DEFAULT, LANE_TAG, GEN, clamp_entry, load_json, write_json, log,
+                       fork_entries, base_root, override_check, check_name)
+
+CONTROL = 'ha'
+FEAS_MARGIN_FLOOR = 0.03
+NO_MODEL = 'unknown (no feasibility model)'
+
+
+def fallback_to_shipped(obj):
+    """True if the run's record contains a grasp_entry_fallback event that backed out of the generated entry (index 0)."""
+    if isinstance(obj, dict):
+        if obj.get('event') == 'grasp_entry_fallback' and obj.get('blocked_entry') == 0:
+            return True
+        return any(fallback_to_shipped(v) for v in obj.values())
+    if isinstance(obj, list):
+        return any(fallback_to_shipped(v) for v in obj)
+    return False
+
+
+def run_dirs(fork, cell, key):
+    """seed -> dict(accepted, drop, fallback) for runs with a score; plus the seeds that have no score file."""
+    out, missing = {}, []
+    pat = re.compile(r'^stock-genlib-' + re.escape(fork) + r'-s' + str(cell) + r'lane-(\d+)-' + re.escape(LANE_TAG) + r'$')
+    for d in glob.glob(os.path.join(RESULTS, f'stock-genlib-{fork}-s{cell}lane-*-{LANE_TAG}')):
+        m = pat.match(os.path.basename(d))
+        if not m:
+            continue
+        seed = int(m.group(1))
+        f = os.path.join(d, 'onboard-score.json')
+        if not os.path.exists(f):
+            missing.append(seed); continue
+        s = load_json(f)
+        b = s['by_order'][0]
+        if b.get('source') != cell:
+            raise SystemExit(f'{d}: by_order[0].source is {b.get("source")}, expected {cell}')
+        if b.get('family') != key:
+            raise SystemExit(f'{d}: by_order[0].family is {b.get("family")}, expected {key}')
+        fb = fallback_to_shipped(s)
+        out[seed] = dict(accepted=bool(b['accepted']) and not fb, drop=bool(b['drop']), fallback=fb)
+    return out, sorted(missing)
+
+
+def gen_top_entry(family, rank):
+    g = load_json(os.path.join(GEN, 'out', FAMILIES[family]['gen']))
+    t = [x for x in g['top'] if x['rank'] == rank]
+    if not t:
+        raise SystemExit(f'generator top has no rank {rank}')
+    r = t[0]['entry']
+    e, _ = clamp_entry({'pick_offset': r['pick_offset_part_m'], 'wrist': r['wrist_part'], 'hand_shut': r['hand_shut'],
+                        'finger_gain': r['finger_gain']})
+    return e
+
+
+def same_entry(a, b):
+    if not (np.allclose(a['pick_offset'], b['pick_offset'], atol=1e-6) and np.allclose(a['wrist'], b['wrist'], atol=1e-6)
+            and np.allclose(a['hand_shut'], b['hand_shut'], atol=1e-6)):
+        return False
+    return float(a.get('finger_gain') or 0) == float(b.get('finger_gain') or 0)
+
+
+def load_feasibility(paths, family):
+    """Read feasible_<family>.json files. Returns (records by name, margin, files). One margin for all files."""
+    records, margins, sources = {}, set(), []
+    for p in paths:
+        f = load_json(p)
+        if f['family'] != family:
+            raise SystemExit(f'feasibility file {p} is for {f["family"]}')
+        if f.get('margin_m') is None:
+            raise SystemExit(f'feasibility file {p} has no margin_m')
+        margins.add(float(f['margin_m']))
+        sources.append(p)
+        for name, r in f['results'].items():
+            if name in records:
+                raise SystemExit(f'{name} appears in more than one feasibility file')
+            records[name] = r
+    if len(margins) > 1:
+        raise SystemExit(f'feasibility files disagree on margin: {sorted(margins)}')
+    margin = margins.pop() if margins else None
+    if margin is not None and margin < FEAS_MARGIN_FLOOR - 1e-9:
+        raise SystemExit(f'feasibility margin {margin} m is below the {FEAS_MARGIN_FLOOR} m floor; rerun with the default')
+    return records, margin, sources
+
+
+def resolve_feas(records, name, entry, family):
+    """The feasibility record of this fork, checked against the fork's own entry. None if there is none."""
+    if FAMILIES[family]['cells'] is None:
+        return None
+    for n in (name, re.sub(r'-scr$', '', name)):
+        if n in records:
+            rec = records[n]
+            if not same_entry(rec['entry'], entry):
+                raise SystemExit(f'feasibility record {n} has a different entry from fork {name}; rerun feasible_cells')
+            return rec
+    return None
+
+
+def feas_status(rec, cell, family):
+    if FAMILIES[family]['cells'] is None:
+        return NO_MODEL
+    if rec is None:
+        return 'not checked'
+    fc = rec.get('cells', {}).get(str(cell))
+    return fc['status'] if fc else 'not checked'
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--family', required=True, choices=sorted(FAMILIES))
+    ap.add_argument('--forks', nargs='+', required=True)
+    ap.add_argument('--feasible', nargs='*', default=[], help='feasible_<family>.json file(s) from feasible_cells.py')
+    ap.add_argument('--margin', type=float, default=0.0,
+                    help='shipped-entry families: allowed acceptance gap to control (fraction); 0 = acceptance >= control')
+    ap.add_argument('--min-pairs', type=int, default=8)
+    ap.add_argument('--new-family', action='store_true',
+                    help='brand-new family with no shipped entry: absolute bar instead of the control comparison')
+    ap.add_argument('--abs-acc', type=float, default=0.7, help='new family: minimum acceptance')
+    ap.add_argument('--abs-runs', type=int, default=10, help='new family: minimum lane runs (pairs)')
+    ap.add_argument('--abs-drops', type=int, default=1, help='new family: maximum drops over the runs')
+    ap.add_argument('--base', default=BASE_DEFAULT)
+    ap.add_argument('--out', default=None)
+    a = ap.parse_args()
+    key = FAMILIES[a.family]['key']
+    has_model = FAMILIES[a.family]['cells'] is not None
+    need = max(1, a.min_pairs)
+    if a.new_family:
+        need = max(1, a.abs_runs)
+    if has_model and not a.feasible:
+        raise SystemExit(f'{a.family} has a feasibility model: pass --feasible')
+    feas, feas_margin, feas_src = load_feasibility(a.feasible, a.family)
+    entries, report, missing_all, disagreements = [], [], {}, []
+    for spec in a.forks:
+        name, at, rank = spec.partition('@')
+        check_name(name)
+        if at and not rank:
+            raise SystemExit(f'fork spec {spec!r}: empty rank after @')
+        ents = fork_entries(name, key)
+        if len(ents) != 1:
+            raise SystemExit(f'fork {name}: expected exactly one {key} entry in settings, found {len(ents)}')
+        e = ents[0]
+        if e.get('cells') is not None:
+            raise SystemExit(f'fork {name}: its own {key} entry carries cells; summarize needs a fork entry without cells')
+        ent = dict(pick_offset=e['pick_offset'], wrist=e['wrist'], hand_shut=e['hand_shut'],
+                   finger_gain=e.get('finger_gain'))
+        if rank:
+            ref = gen_top_entry(a.family, int(rank))
+            if not same_entry(dict(ent), ref):
+                raise SystemExit(f'fork {name} entry differs from generator top rank {rank}')
+            log(f'{name}: entry matches generator top rank {rank} (thumb_1 clamped, finger_gain)')
+        frec = resolve_feas(feas, name, ent, a.family)
+        feas_cells = sorted(int(c) for c, r in (frec or {}).get('cells', {}).items() if r.get('status') == 'feasible')
+        lane_cells = _cells_seen(name)
+        cells = sorted(set(lane_cells) | set(feas_cells))
+        inc, val = [], {}
+        for cell in cells:
+            gen, gmiss = run_dirs(name, cell, key)
+            ctl, cmiss = run_dirs(CONTROL, cell, key)
+            if gmiss or cmiss:
+                missing_all[f'{name} s{cell}'] = dict(fork_missing=gmiss, control_missing=cmiss)
+            pairs = sorted(set(gen) & set(ctl))
+            n = len(pairs)
+            row = dict(fork=name, cell=cell, pairs=n, gen_acc=None, ctl_acc=None, gen_drops=None, ctl_drops=None,
+                       fallbacks=sum(gen[s]['fallback'] for s in pairs) if n else 0)
+            if n:
+                row.update(gen_acc=sum(gen[s]['accepted'] for s in pairs) / n,
+                           ctl_acc=sum(ctl[s]['accepted'] for s in pairs) / n,
+                           gen_drops=sum(gen[s]['drop'] for s in pairs), ctl_drops=sum(ctl[s]['drop'] for s in pairs),
+                           gen_counts=f'{sum(gen[s]["accepted"] for s in pairs)}/{n}',
+                           ctl_counts=f'{sum(ctl[s]["accepted"] for s in pairs)}/{n}')
+            if a.new_family:
+                lane_ok = (n >= need and row['gen_acc'] >= a.abs_acc - 1e-9 and row['gen_drops'] <= a.abs_drops)
+                screen_bad = bool(n) and (row['gen_acc'] < a.abs_acc - 1e-9 or row['gen_drops'] > a.abs_drops)
+            else:
+                # shipped hand-made entry is the fallback and the better-tested one: the generated entry must be at
+                # least as good as the control on the same seeds (acceptance >= control - margin, drops <= control drops)
+                lane_ok = (n >= need and row['gen_acc'] >= row['ctl_acc'] - a.margin - 1e-9
+                           and row['gen_drops'] <= row['ctl_drops'])
+                screen_bad = bool(n) and (row['gen_acc'] < row['ctl_acc'] - a.margin - 1e-9 or row['gen_drops'] > row['ctl_drops'])
+            row['feasibility'] = feas_status(frec, cell, a.family)
+            row['feasible_at_margin'] = row['feasibility'] == 'feasible'
+            if lane_ok:
+                row['lanes'] = 'lane-validated'
+                if not has_model:
+                    row['decision'] = 'included (lane-only: no feasibility model for this family)'
+                elif row['feasible_at_margin']:
+                    row['decision'] = 'included (lane-validated, feasible)'
+                else:
+                    row['decision'] = f'included (lane-validated; feasibility {row["feasibility"]})'
+                    disagreements.append(dict(fork=name, cell=cell, pairs=n, gen_counts=row['gen_counts'],
+                                              ctl_counts=row['ctl_counts'], feasibility=row['feasibility'],
+                                              walk_frac_margin=(frec or {}).get('cells', {}).get(str(cell), {}).get('walk_frac_margin')))
+                inc.append(cell)
+            elif n >= need:
+                row['lanes'] = 'failed validation'
+                row['decision'] = 'excluded (lanes: acceptance gap or drops)'
+            elif screen_bad:
+                row['lanes'] = f'screen only ({n} pairs < {need}), screen bad'
+                row['decision'] = 'excluded (screen-only and the screen went badly)'
+            else:
+                row['lanes'] = f'screen only ({n} pairs < {need})' if n else 'no lane runs'
+                if has_model and row['feasible_at_margin'] and (n >= 1 or a.new_family):
+                    row['decision'] = 'included (feasible, not lane-validated)' if n else 'included (feasible, no lane runs; new family)'
+                    row['not_lane_validated'] = True
+                    inc.append(cell)
+                elif has_model:
+                    row['decision'] = f'excluded (not lane-validated; feasibility {row["feasibility"]})'
+                else:
+                    row['decision'] = 'excluded (no feasibility model and not lane-validated)'
+            val[str(cell)] = row
+            report.append(row)
+        if inc:
+            lane_n = sum(1 for c in inc if val[str(c)]['lanes'] == 'lane-validated')
+            accs = [val[str(c)]['gen_acc'] for c in inc if val[str(c)]['lanes'] == 'lane-validated']
+            entries.append(dict(fork=name, cells=sorted(inc), lane_cells=lane_n, lane_only=not has_model,
+                                entry=dict(ent, cells=sorted(inc)),
+                                evidence={str(c): val[str(c)]['lanes'] + '; feasibility ' + val[str(c)]['feasibility']
+                                          for c in sorted(inc)},
+                                validated_acc=float(np.mean(accs)) if accs else None))
+    if not entries:
+        path = a.out or os.path.join(OUT, f'library_{a.family}.json')
+        if os.path.exists(path):
+            os.remove(path)
+            log(f'removed stale {path}')
+        log(f'NO ENTRIES for {a.family}: nothing included, nothing written (exit 2). Rows:')
+        for r in report:
+            log(f'  {r["fork"]} cell {r["cell"]}: {r["pairs"]} pairs  {r["decision"]}')
+        sys.exit(2)
+    # Per cell, the runtime takes the first entry covering it: a cell that is lane-validated for one fork must not be
+    # shadowed by another fork's feasibility-only claim. Drop such cells from the other entries.
+    lane_owner = {}
+    for x in entries:
+        for c in x['cells']:
+            if val_lane(report, x['fork'], c):
+                lane_owner.setdefault(c, x['fork'])
+    for x in entries:
+        dropped = [c for c in x['cells'] if c in lane_owner and lane_owner[c] != x['fork'] and not val_lane(report, x['fork'], c)]
+        if dropped:
+            log(f'{x["fork"]}: cells {dropped} dropped (lane-validated for {[lane_owner[c] for c in dropped]})')
+            x['cells'] = [c for c in x['cells'] if c not in dropped]
+            x['entry']['cells'] = list(x['cells'])
+            x['evidence'] = {k: v for k, v in x['evidence'].items() if int(k) not in dropped}
+            x['lane_cells'] = sum(1 for c in x['cells'] if val_lane(report, x['fork'], c))
+    entries = [x for x in entries if x['cells']]
+    if not entries:
+        raise SystemExit('no entries left after per-cell ownership; nothing written')
+    entries.sort(key=lambda x: (-(x['lane_cells'] > 0), -x['lane_cells'], -len(x['cells']),
+                                -(x['validated_acc'] if x['validated_acc'] is not None else -1), x['fork']))
+    owner = {}
+    for x in entries:
+        for c in x['cells']:
+            if c in owner:
+                log(f'WARNING cell {c} is included for both {owner[c]} and {x["fork"]}; the first in order is used')
+            owner.setdefault(c, x['fork'])
+    snippet = {'library_override': {key: [dict(pick_offset=x['entry']['pick_offset'], wrist=x['entry']['wrist'],
+                                                hand_shut=x['entry']['hand_shut'],
+                                                **({'finger_gain': x['entry']['finger_gain']} if x['entry']['finger_gain'] is not None else {}),
+                                                cells=x['entry']['cells']) for x in entries]}}
+    log('override check: ' + override_check(snippet['library_override'], base_root(a.base)))
+    log(f'\n{"fork":12s} {"cell":>4s} {"pairs":>5s} {"gen":>6s} {"ctl":>6s} {"gDrop":>5s} {"cDrop":>5s} {"fb":>3s}  [feasibility] decision')
+    for r in report:
+        if r['pairs']:
+            log(f'{r["fork"]:12s} {r["cell"]:4d} {r["pairs"]:5d} {r["gen_counts"]:>6s} {r["ctl_counts"]:>6s} '
+                f'{r["gen_drops"]:5d} {r["ctl_drops"]:5d} {r["fallbacks"]:3d}  [{r["feasibility"]}] {r["decision"]}')
+        else:
+            log(f'{r["fork"]:12s} {r["cell"]:4d} {0:5d} {"-":>6s} {"-":>6s} {"-":>5s} {"-":>5s} {"-":>3s}  [{r["feasibility"]}] {r["decision"]}')
+    if disagreements:
+        log('\nlane vs feasibility disagreements (lanes decide, recorded here):')
+        for d in disagreements:
+            log(f'  {d["fork"]} cell {d["cell"]}: lanes {d["gen_counts"]} vs control {d["ctl_counts"]}, feasibility {d["feasibility"]}')
+    if missing_all:
+        log('\nrun dirs without onboard-score.json (not counted):')
+        for k, v in missing_all.items():
+            log(f'  {k}: {v}')
+    out = dict(family=a.family, pipeline_key=key, margin=a.margin, min_pairs=a.min_pairs, new_family=a.new_family,
+               abs_bar=dict(acc=a.abs_acc, runs=a.abs_runs, drops=a.abs_drops) if a.new_family else None,
+               feasibility_margin_m=feas_margin,
+               feasible_files=feas_src, entries=entries, settings_snippet=snippet, report=report,
+               disagreements=disagreements, missing=missing_all,
+               note=('rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible '
+                     'and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first.'))
+    path = a.out or os.path.join(OUT, f'library_{a.family}.json')
+    write_json(path, out)
+    log(f'\nwrote {path}')
+    log('settings snippet (onboard-settings.json "library_override"):')
+    log(json.dumps(snippet, indent=1))
+
+
+def val_lane(report, fork, cell):
+    return any(r['fork'] == fork and r['cell'] == cell and r['lanes'] == 'lane-validated' for r in report)
+
+
+def _cells_seen(name):
+    """Source cells with any run directory of exactly this fork (not of NAME-scr or other suffixes)."""
+    cells = set()
+    pat = re.compile(r'^stock-genlib-' + re.escape(name) + r'-s(\d+)lane-\d+-' + re.escape(LANE_TAG) + r'$')
+    for d in glob.glob(os.path.join(RESULTS, f'stock-genlib-{name}-s*lane-*-{LANE_TAG}')):
+        m = pat.match(os.path.basename(d))
+        if m:
+            cells.add(int(m.group(1)))
+    return sorted(cells)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,272 @@
+{
+ "family": "back_door",
+ "n": 6,
+ "min_rate": 0.9,
+ "pool_size": 14,
+ "rejected": [
+  {
+   "gen_rank": 15,
+   "posture": "pinch",
+   "hard_rate": 0.8148,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.815 < 0.9"
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "name": "b7",
+   "family": "back_door",
+   "gen_rank": 7,
+   "posture": "block_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.01278,
+     0.01007,
+     0.02501
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "b13",
+   "family": "back_door",
+   "gen_rank": 13,
+   "posture": "flange_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.00947,
+     -0.00448,
+     0.02941
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "b14",
+   "family": "back_door",
+   "gen_rank": 14,
+   "posture": "pinch",
+   "hard_rate": 1.0,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.00132,
+     -0.00174,
+     0.00201
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.206588,
+      -0.229003
+     ],
+     [
+      0.254887,
+      0.944645,
+      0.206588
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "b1",
+   "family": "back_door",
+   "gen_rank": 1,
+   "posture": "block_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.01296,
+     0.00982,
+     0.0103
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "b2",
+   "family": "back_door",
+   "gen_rank": 2,
+   "posture": "pinch",
+   "hard_rate": 1.0,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.00111,
+     0.01579,
+     0.01861
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.206588,
+      -0.229003
+     ],
+     [
+      0.254887,
+      0.944645,
+      0.206588
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "b12",
+   "family": "back_door",
+   "gen_rank": 12,
+   "posture": "block_wrap",
+   "hard_rate": 1.0,
+   "thumb_clamped": false,
+   "entry": {
+    "pick_offset": [
+     0.01158,
+     0.01421,
+     0.03413
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.6
+   }
+  }
+ ],
+ "note": "pool = generator top-15 (B trials) only; gen_rank is for traceability, not ordering"
+}

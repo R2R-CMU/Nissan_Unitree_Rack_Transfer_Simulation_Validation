@@ -31,7 +31,7 @@ Next: rig extended through carry + turn + insert, gated against these lanes (gen
 | p3 | block_wrap | 8,14,23 | 1/3 | |
 | p4 | pinch | 2,-12,21 | 1/3 | |
 | p12 | block_wrap | 3,15,38 | 0/3 | |
-| **p13** | pinch | -2,8,29 | 3/3 | **src8 10/12, 0 drops (control 10/13 same seeds); median cycle 36 s vs ~40 s** |
+| **p13** | pinch | -2,8,29 | 3/3 | **src8 11/13, 0 drops (control 10/13 same seeds; earlier count 10/12 was mid-run); median cycle 36 s vs ~40 s** |
 | p15 | block_wrap | 14,14,11 | 2/3 | src8 7/12 |
 | b2 | pinch | -1,16,19 | 0/3 (insert not completed) | |
 | b3 | block_wrap | 19,9,24 | 1/3 (2 timeouts, no lift) | |
@@ -60,3 +60,21 @@ Attempted orders by cell type: generated-entry cells shipped 8/13 v library 11/1
 SAME shipped grasp 8/24 v 18/30. The difference is as large on identical-grasp cells, so it is shipment-to-shipment
 noise (adopted gh shipments range 4-11/15, median ~9), not an effect of the library. Reading: no sign of harm from
 plugging generated entries into whole orders; no claim of improvement.
+
+## Hatch as the "new part" test (fork genlib-hatch-hj: hatch-only centring paths read the entry; replay gate 0.0)
+Screen at source 9 (seeds 621-623, 6 candidates from generator/out/gen_hatch.json, ../screen_forks_hatch.json):
+control 3/3; h7 (pinch, pick 1,8,3 mm, thumb_1 clamped) 2/3; h3 (block) 2/3; h1, h2, h5 1/3; h12 0/3
+(orientation_not_reached every run). Validation, same seeds v shipped control:
+| source | h7 | shipped |
+|---|---|---|
+| 9 (seeds 621-633) | **11/13** (1 drop) | 7/13 (2 drops) |
+| 12 (651-660) | 4/10 (1 drop) | 5/10 |
+| 3 (651-660, top row) | 5/10 (3 drops) | 7/10 (3 drops) |
+h3 at source 9: 7/13 (3 drops). Reading: the best generated hatch entry is cell-dependent: better than the shipped
+grasp at source 9, not better at 12, worse at 3. With per-cell `cells` the library uses h7 at source 9 only.
+- Hatch h7 final per source (paired seeds): 9: 23/28 v 18/28; 6: 8/10 v 9/10; 15: 4/10 v 4/10 (4 v 1 drops);
+  12: 4/10 v 5/10; 3: 5/10 v 7/10. Pillar p13 also at 2 (2 walk-in timeouts, top row) and 11 (0/4, 4 drops; the
+  known S11 drag source) - stopped early.
+- Final library (newpart/summarize.py, rule: a generated entry is listed at a cell only if it is at least as good as
+  the shipped entry on paired seeds): pillar p13 cells [8, 14]; back door bd1 cells [4, 13]; hatch h7 cells [9].
+  Built into fork onboard-frozen-stock-genlib-lib2-hk (base genlib-hatch-hj), verified with its own set_override.
