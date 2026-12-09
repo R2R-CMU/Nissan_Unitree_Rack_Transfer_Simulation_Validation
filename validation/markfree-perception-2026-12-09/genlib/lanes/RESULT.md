@@ -105,3 +105,12 @@ The library stays as in onboard-frozen-stock-genlib-lib2-hk (pillar p13 [8,14], 
 which was confirmed at 26/30 v 20/30. lib3-hl is not used. h3@9 passes on decision seeds by one seed (5/10 v 4/10) and
 would only be a stall fallback behind h7 at 9; not added. Back door screen at source 1 (691-693): control 3/3, bd1 2/3,
 b2 1/3, b3 0/2 (generated entries stalled at walk-in) -> stopped, nothing to add.
+
+## Correction 2: pillar p13 at 14 and back door bd1 at 4 REMOVED (2026-12-10)
+Library fork lib2-hk on fresh seeds 681-690 v control: cell 4 (back door) 6/10, 2 drops v 7/10, 1; cell 14 (pillar)
+8/10, 1 drop v 10/10, 0. Pooled with the earlier non-screen paired seeds: cell 4 13/20 d2 v 14/20 d1, cell 14 16/20 d1
+v 17/20 d1 -> both fail the rule (acceptance >= control and drops <= control) and are vetoed in summarize.py.
+Kept, pooled non-screen paired seeds: pillar p13 @8 18/20 d0 v 14/20 d2; hatch h7 @9 30/35 d4 v 22/35 d8; back door
+bd1 @13 15/20 d0 v 13/20 d2. Library fork now onboard-frozen-stock-genlib-lib4-hm (p13 [8], bd1 [13], h7 [9]).
+Pattern: generated-entry gains shrank on fresh seeds at every cell (regression to the mean after selection); only cells
+with a margin over ~20 paired seeds survive. Fresh confirmation of lib4-hm (seeds 731-740) at 9 and 13 running.

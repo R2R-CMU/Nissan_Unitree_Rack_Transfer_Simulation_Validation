@@ -4,6 +4,17 @@
  "margin": 0.0,
  "min_pairs": 8,
  "new_family": false,
+ "exclude_seeds": [
+  621,
+  622,
+  623,
+  691,
+  692,
+  693
+ ],
+ "vetoes": {
+  "bd1-hc@4": "library fork lib2-hk (bd1 at 4) on fresh seeds 681-690: 6/10, 2 drops v control 7/10, 1; pooled non-screen 13/20 d2 v 14/20 d1 fails"
+ },
  "abs_bar": null,
  "feasibility_margin_m": 0.03,
  "feasible_files": [
@@ -13,10 +24,9 @@
   {
    "fork": "bd1-hc",
    "cells": [
-    4,
     13
    ],
-   "lane_cells": 2,
+   "lane_cells": 1,
    "lane_only": false,
    "entry": {
     "pick_offset": [
@@ -52,15 +62,13 @@
     ],
     "finger_gain": 1.6,
     "cells": [
-     4,
      13
     ]
    },
    "evidence": {
-    "4": "lane-validated; feasibility feasible",
     "13": "lane-validated; feasibility marginal"
    },
-   "validated_acc": 0.75
+   "validated_acc": 0.8
   }
  ],
  "settings_snippet": {
@@ -100,7 +108,6 @@
      ],
      "finger_gain": 1.6,
      "cells": [
-      4,
       13
      ]
     }
@@ -110,6 +117,30 @@
  "report": [
   {
    "fork": "bd1-hc",
+   "cell": 1,
+   "pairs": 0,
+   "gen_acc": null,
+   "ctl_acc": null,
+   "gen_drops": null,
+   "ctl_drops": null,
+   "fallbacks": 0,
+   "all_pairs": 3,
+   "excluded_seeds": [
+    691,
+    692,
+    693
+   ],
+   "all_gen_counts": "2/3",
+   "all_ctl_counts": "3/3",
+   "all_gen_drops": 0,
+   "all_ctl_drops": 0,
+   "feasibility": "unknown (no dock)",
+   "feasible_at_margin": false,
+   "lanes": "screen only (0 pairs < 8), screen bad",
+   "decision": "excluded (screen-only and the screen went badly)"
+  },
+  {
+   "fork": "bd1-hc",
    "cell": 4,
    "pairs": 10,
    "gen_acc": 0.7,
@@ -117,12 +148,19 @@
    "gen_drops": 0,
    "ctl_drops": 0,
    "fallbacks": 0,
+   "all_pairs": 10,
+   "excluded_seeds": [],
+   "all_gen_counts": "7/10",
+   "all_ctl_counts": "7/10",
+   "all_gen_drops": 0,
+   "all_ctl_drops": 0,
    "gen_counts": "7/10",
    "ctl_counts": "7/10",
    "feasibility": "feasible",
    "feasible_at_margin": true,
-   "lanes": "lane-validated",
-   "decision": "included (lane-validated, feasible)"
+   "vetoed": "library fork lib2-hk (bd1 at 4) on fresh seeds 681-690: 6/10, 2 drops v control 7/10, 1; pooled non-screen 13/20 d2 v 14/20 d1 fails",
+   "lanes": "lane-validated (vetoed)",
+   "decision": "excluded (veto: library fork lib2-hk (bd1 at 4) on fresh seeds 681-690: 6/10, 2 drops v control 7/10, 1; pooled non-screen 13/20 d2 v 14/20 d1 fails)"
   },
   {
    "fork": "bd1-hc",
@@ -133,6 +171,12 @@
    "gen_drops": 0,
    "ctl_drops": 0,
    "fallbacks": 0,
+   "all_pairs": 10,
+   "excluded_seeds": [],
+   "all_gen_counts": "8/10",
+   "all_ctl_counts": "9/10",
+   "all_gen_drops": 0,
+   "all_ctl_drops": 0,
    "gen_counts": "8/10",
    "ctl_counts": "9/10",
    "feasibility": "feasible",
@@ -149,6 +193,12 @@
    "gen_drops": 0,
    "ctl_drops": 1,
    "fallbacks": 0,
+   "all_pairs": 10,
+   "excluded_seeds": [],
+   "all_gen_counts": "8/10",
+   "all_ctl_counts": "7/10",
+   "all_gen_drops": 0,
+   "all_ctl_drops": 1,
    "gen_counts": "8/10",
    "ctl_counts": "7/10",
    "feasibility": "marginal",
@@ -169,5 +219,5 @@
   }
  ],
  "missing": {},
- "note": "rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first."
+ "note": "rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first. Decisions use paired seeds minus exclude_seeds (the screen seeds); report rows keep all-seed counts."
 }

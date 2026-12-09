@@ -1,5 +1,11 @@
 # newpart: new part to grasp library to pipeline
 
+> **Status (2026-12-10), read first.** This workflow has so far only been run end to end on the three box-modelled
+> Nissan parts (pillar, back door, hatch). A trial on a genuinely new part (the trim scan, see TRIM_TRIAL.md) stopped
+> before candidate generation: the generator samples and tests candidates against box approximations (gen.py
+> part_boxes), and the pipeline still lacks a no-shipped-entry option and a mesh-part destination seat. Those are being
+> fixed (generator mesh mode; fork newpart-ib). Until then, "STL in -> grasp library out" is NOT demonstrated.
+
 One documented workflow for a brand-new part family. Scripts live here; the reused pieces are in `generator/`
 (candidate generation, CPU hold filter, feasibility), `genlib/` (fork makers, lane runners) and `meshpart/` (mesh path).
 Every script runs as
@@ -235,3 +241,13 @@ in the library notes, and the final lanes should cover it.
 - **Mesh path**: `mesh_part_override` default `{}`, not exercised here.
 - **Clamp**: only `hand_shut[1]` (thumb_1, -1.047) is clamped. Other Dex3 joint limits are not checked here.
 - **Margin**: the 3 cm margin is a seat displacement stress test, not a measured clearance.
+
+### Recorded vetoes (`--veto FORK@CELL=REASON`)
+
+Excludes one (fork, source cell) on evidence summarize.py cannot see, e.g. runs of a built library fork. CELL is the
+source cell (1-15), not the generator rank used in `--forks NAME@RANK`. The reason is written into the row decision and
+into the library JSON `vetoes`; the row keeps its lane status with " (vetoed)" appended. A veto that matches no
+evaluated (fork, cell), a duplicate, or a malformed one stops the run. A veto is per fork: another fork may still own
+the cell. (Different from the "excluded seeds may veto" rule above, which keeps a cell out on a bad screen.)
+Used so far (hatch): `--veto "h5-scr@15=library fork lib3-hl (h5 at 15) on fresh seeds 711-730: 10/20 placed, 6 drops
+v control 14/20, 2" "h3-scr@9=one-seed margin (5/10 v 4/10) and shadowed by h7 at 9; not validated as a fallback"`.

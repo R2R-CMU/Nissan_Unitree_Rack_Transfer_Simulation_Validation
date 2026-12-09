@@ -194,6 +194,9 @@ def main():
     ap.add_argument('--exclude-seeds', nargs='+', required=True, metavar='SEED',
                     help='REQUIRED. Seeds used to choose the candidates (screen seeds), as ints and/or ranges (691-693 701). '
                          'Removed from every decision; use "none" alone if no seed was used for selection.')
+    ap.add_argument('--veto', nargs='*', default=[], metavar='FORK@CELL=REASON',
+                    help='recorded exclusion of a (fork, cell) on evidence this script cannot see, e.g. runs of a '
+                         'library fork: h5-scr@15="lib3-hl 711-730: 10/20, 6 drops v 14/20, 2"; written into the JSON')
     ap.add_argument('--min-pairs', type=int, default=8)
     ap.add_argument('--new-family', action='store_true',
                     help='brand-new family with no shipped entry: absolute bar instead of the control comparison')
@@ -205,6 +208,16 @@ def main():
     a = ap.parse_args()
     excl = parse_seeds(a.exclude_seeds)
     excl_set = set(excl)
+    vetoes, vetoes_used = {}, set()
+    for v in a.veto:
+        fc, eq, why = v.partition('=')
+        vf, at_, vc = fc.partition('@')
+        vf, vc = vf.strip(), vc.strip()
+        if not (eq and at_ and vf and why.strip() and re.fullmatch(r'[0-9]+', vc)):
+            raise SystemExit(f'--veto {v!r}: expected FORK@CELL=REASON (CELL is the source cell, not the rank)')
+        if (vf, int(vc)) in vetoes:
+            raise SystemExit(f'--veto {vf}@{vc} given twice')
+        vetoes[(vf, int(vc))] = why.strip()
     key = FAMILIES[a.family]['key']
     has_model = FAMILIES[a.family]['cells'] is not None
     need = max(1, a.min_pairs)
@@ -270,14 +283,20 @@ def main():
                 # Excluded seeds may veto (a bad screen on them still keeps a cell out) but never support: lane_ok above
                 # uses the decision seeds only.
                 if a.new_family:
-                    veto = at['gen_acc_n'] / at['n'] < a.abs_acc - 1e-9 or at['gen_drops'] > a.abs_drops
+                    excl_screen_bad = at['gen_acc_n'] / at['n'] < a.abs_acc - 1e-9 or at['gen_drops'] > a.abs_drops
                 else:
-                    veto = (at['gen_acc_n'] / at['n'] < at['ctl_acc_n'] / at['n'] - a.margin - 1e-9
+                    excl_screen_bad = (at['gen_acc_n'] / at['n'] < at['ctl_acc_n'] / at['n'] - a.margin - 1e-9
                             or at['gen_drops'] > at['ctl_drops'])
-                screen_bad = screen_bad or veto
+                screen_bad = screen_bad or excl_screen_bad
             row['feasibility'] = feas_status(frec, cell, a.family)
             row['feasible_at_margin'] = row['feasibility'] == 'feasible'
-            if lane_ok:
+            if (name, cell) in vetoes:
+                vetoes_used.add((name, cell))
+                row['vetoed'] = vetoes[(name, cell)]
+                row['lanes'] = ('lane-validated' if lane_ok else 'failed validation' if n >= need
+                                else f'screen only ({n} pairs < {need})' if n else 'no decision pairs') + ' (vetoed)'
+                row['decision'] = f'excluded (veto: {vetoes[(name, cell)]})'
+            elif lane_ok:
                 row['lanes'] = 'lane-validated'
                 if not has_model:
                     row['decision'] = 'included (lane-only: no feasibility model for this family)'
@@ -316,6 +335,8 @@ def main():
                                 evidence={str(c): val[str(c)]['lanes'] + '; feasibility ' + val[str(c)]['feasibility']
                                           for c in sorted(inc)},
                                 validated_acc=float(np.mean(accs)) if accs else None))
+    if set(vetoes) - vetoes_used:
+        raise SystemExit(f'--veto names no evaluated (fork, cell): {sorted(set(vetoes) - vetoes_used)}')
     if not entries:
         path = a.out or os.path.join(OUT, f'library_{a.family}.json')
         if os.path.exists(path):
@@ -380,7 +401,7 @@ def main():
         for k, v in missing_all.items():
             log(f'  {k}: {v}')
     out = dict(family=a.family, pipeline_key=key, margin=a.margin, min_pairs=a.min_pairs, new_family=a.new_family,
-               exclude_seeds=excl,
+               exclude_seeds=excl, vetoes={f"{k[0]}@{k[1]}": w for k, w in vetoes.items()},
                abs_bar=dict(acc=a.abs_acc, runs=a.abs_runs, drops=a.abs_drops) if a.new_family else None,
                feasibility_margin_m=feas_margin,
                feasible_files=feas_src, entries=entries, settings_snippet=snippet, report=report,
