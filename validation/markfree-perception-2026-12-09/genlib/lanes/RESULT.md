@@ -96,3 +96,12 @@ hatch h5 @15: 8/13 v 6/13, drops 2 v 3 -> INCLUDED; hatch h5 @12: 5/10 v 6/10 (s
 seeds at 2/7, 3 drops); hatch h2 @12: 7/13 v 7/13 but drops 5 v 2 -> excluded; pillar p4 @11: 6/10 v 5/10 but drops 2 v 0
 -> excluded. Library fork onboard-frozen-stock-genlib-lib3-hl: pillar p13 [8,14], back door bd1 [4,13], hatch h7 [9]
 and h5 [15]. Confirmation lanes of lib3-hl at source 15 (seeds 711-720) are running.
+
+## Correction: hatch h5 at source 15 REMOVED (2026-12-10)
+The h5@15 inclusion above counted its 3 screen seeds (691-693). The library fork lib3-hl, which uses h5 at 15, was
+checked on fresh seeds 711-728 against the shipped control: 9/18 placed, 5 drops v 14/18, 1 drop. h5@15 fails the rule
+and is removed. summarize.py now requires --exclude-seeds (screen seeds 621-623 and 691-693 excluded from decisions).
+The library stays as in onboard-frozen-stock-genlib-lib2-hk (pillar p13 [8,14], back door bd1 [4,13], hatch h7 [9]),
+which was confirmed at 26/30 v 20/30. lib3-hl is not used. h3@9 passes on decision seeds by one seed (5/10 v 4/10) and
+would only be a stall fallback behind h7 at 9; not added. Back door screen at source 1 (691-693): control 3/3, bd1 2/3,
+b2 1/3, b3 0/2 (generated entries stalled at walk-in) -> stopped, nothing to add.

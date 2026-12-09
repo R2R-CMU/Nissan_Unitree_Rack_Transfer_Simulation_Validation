@@ -19,7 +19,7 @@ run `genlib/lanes/run.sh` yourself.
 | 4 | `feasible_cells.py` | selection or fork entries | `out/feasible_<family>.json` |
 | 6 | `make_screen.py --family F --source N [--create] [--tag np-dry-]` | selection | screen forks, printed `run.sh` lines |
 | 7-8 | `genlib/lanes/run.sh <lease> <suffix> <cell> <seeds...>` (existing, you run it) | screen / top forks | `reel-to-real/.../results/onboard/` |
-| 9 | `summarize.py --family F --forks NAME[@RANK] ... --feasible ...` | lane results + feasibility | `out/library_<family>.json` |
+| 9 | `summarize.py --family F --forks NAME[@RANK] ... --feasible ... --exclude-seeds 621-623 691-693` | lane results + feasibility | `out/library_<family>.json` |
 | 10 | `build_library_fork.py --name NAME --library ... [--create]` | `library_<family>.json` files | one fork with the combined `library_override` |
 | - | `np_common.py cleanup` / `np_common.py verify <suffix>` | manifest / a fork on disk | removes np-dry forks / prints the fork's `entries(family, slot)` |
 
@@ -55,7 +55,7 @@ Families (`np_common.FAMILIES`): `pillar` (pipeline key `lh_upper_b_pillar`, fea
     measured clearance. The feasibility README reports about 94% per-run accuracy on 182 validation runs.
   - Check of the margin on the known miss: b3-scr at cell 7 (the back-door stall in the feasibility README) passes at
     3 cm (walk 1.000) and at 1 cm (0.938). **The 3 cm margin does not catch that miss.** The lanes are the net for it
-    (b3 is not validated by lanes, so `summarize` excludes it when its screen is bad).
+    (b3 is not validated by lanes, so `summarize` excludes it when its screen is bad. With the screen seeds excluded, the bad screen is still a veto on the excluded seeds, so b3 stays out of shipped families; a new family may still include it with zero decision pairs, see step 9).
 - **Docks**: only cells with a measured control run have a dock (`feasibility.CONTROL_RUNS`): pillar 5, 8, 14; back door
   4, 7, 13. Other cells are `unknown (no dock)` and are never counted as feasible. Cells outside the family are refused.
 - **Hatch**: there is no feasibility model for the flange grasp. With `--cells`, every cell is written as
@@ -82,10 +82,26 @@ Families (`np_common.FAMILIES`): `pillar` (pipeline key `lh_upper_b_pillar`, fea
     cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes
     ./run.sh <lease> <fork-suffix> <source-cell> <seeds...>
 `run.sh` runs the generated fork and the shipped control `genlib-ha` interleaved on the same seeds, one GPU lease each.
-Screen: 3 seeds per candidate at one source cell. Validation: 10 further seeds per cell a candidate will serve.
+Screen: 3 seeds per candidate at one source cell (`genlib/lanes/screen.sh` seeds 621-623; `screen2.sh` seeds 691-693 for
+weak cells). Validation: 10 further seeds per cell a candidate will serve.
 
 ### 9. Summary and library JSON (`summarize.py`)
-    python -I -B summarize.py --family pillar --forks p13-scr@13 --feasible out/feasible_pillar.json out/feasible_pillar_forks.json
+    python -I -B summarize.py --family pillar --forks p13-scr@13 --feasible out/feasible_pillar.json out/feasible_pillar_forks.json --exclude-seeds 621-623 691-693
+- **Always pass the screen seeds with `--exclude-seeds`** (required; the run stops without it). The seeds that chose a
+  candidate are removed from every pairing and decision, so the screen is not counted again in its own pass/fail
+  (selection bias). Accepts ints and ranges (`691-693 701`). `--exclude-seeds none` is the explicit "no seed was used to
+  select" and is only correct for a fork that was not chosen from a screen.
+- Screen seeds used so far (derived from `genlib/lanes/screen.sh` (621 622 623), `genlib/lanes/screen2.sh` (691 692 693),
+  and the screen sections of `genlib/lanes/RESULT.md`; the per-fork seed directories in `results/onboard` agree):
+  - **621-623**: first screen, one source cell per candidate (`screen.sh`; the pipeline screen at 8, 9 and 7 of the
+    p, h and b forks, RESULT.md "Pipeline screening" and "Screen at source 9").
+  - **691-693**: per-cell screen at weak cells (`screen2.sh`; RESULT.md "Weak-cell per-cell screening": s11 p4, p15;
+    s12 h2, h5; s15 h5, and the other 691-693 runs in `results/onboard`).
+  - Pass both: `--exclude-seeds 621-623 691-693`. Add any new screen range here when a new screen is run.
+  - **Caveat for earlier numbers**: 621-623 were also used in validation batches 621-633 (h7 @9, h3 @9, p13 @8, p15 @8),
+    so earlier validation counts for those cells included screen seeds. Re-summarize with the exclusion before using them.
+  - Effect on the current candidates (hatch, pillar, back door, with `--exclude-seeds 621-623 691-693`): see the
+    "Exclusion check" section below.
 - `NAME@RANK` checks the fork's entry against `generator top[RANK]` (thumb_1 clamped, finger_gain included).
 - Pairing: each fork run is paired with the control run of the same seed at the same cell. Runs without `onboard-score.json`
   are listed, not counted.
@@ -98,6 +114,8 @@ Screen: 3 seeds per candidate at one source cell. Validation: 10 further seeds p
   **Brand-new family** (`--new-family`, no shipped entry): absolute bar, `runs >= --abs-runs` (10) and `acceptance >=
   --abs-acc` (0.7) and `drops <= --abs-drops` (1). Thresholds are parameters: `--margin`, `--min-pairs` (8), `--abs-acc`,
   `--abs-runs`, `--abs-drops`. The threshold values are written into each library JSON (`margin`, `min_pairs`, `abs_bar`).
+  - Decision seeds = paired seeds minus `--exclude-seeds`. Each report row prints the decision counts and the all-seed
+    counts (with the number of excluded paired seeds); the excluded seeds are written to the library JSON as `exclude_seeds`.
   - `lane_ok`: **included whatever the feasibility verdict.** A verdict other than `feasible` is recorded in
     `disagreements` (JSON and printout). Lane evidence outranks the geometric check.
   - Lanes with pairs but failed validation and a bad screen: excluded.
@@ -105,6 +123,7 @@ Screen: 3 seeds per candidate at one source cell. Validation: 10 further seeds p
     `feasible, not lane-validated`.
   - Infeasible or marginal without lane validation: excluded. Infeasible never included without lanes.
   - Hatch (no model): `lane_ok` cells included with `lane_only: true` and feasibility `unknown (no feasibility model)`.
+- Open point (not changed): a new family may include a feasible cell with zero decision pairs (docstring and the original spec allow it), while the README's earlier review note says at least one pair. The code follows the spec. Excluded seeds still veto a bad screen, so a cell whose screen went badly on the screen seeds stays out.
 - Feasibility files must share one margin, at least 0.03 m. A fork's feasibility record must carry the same entry as the
   fork, else the run stops (`rerun feasible_cells`).
 - Entries are ordered lane-validated cells first, then cell count, then validated acceptance. Overlapping cells between forks
@@ -116,6 +135,15 @@ Screen: 3 seeds per candidate at one source cell. Validation: 10 further seeds p
 Merges the snippets (empty libraries are refused), validates the merged snippet with the base fork's `set_override`, copies
 the base (default hatch-hj, which accepts all three families), writes `library_override`, and verifies the new fork from
 its own settings on disk. Lanes for the final fork: `./run.sh <lease> <name> <cell> <seeds...>` per cell in each library.
+
+## Exclusion check (CPU only, summarize re-run with and without `--exclude-seeds`)
+Included cells, `--exclude-seeds none` vs `--exclude-seeds 621-623 691-693`:
+- hatch (h7@7 h5@5 h2@2 h3@3 h1@1 h12@12): none = h7 [9], h5 [15]; excluded = h7 [9], h5 [15], **h3 [9]** (h3 @9 on
+  decision seeds 624-633: 5/10 v 4/10, 2 drops each; all-seed 7/13 v 7/13 had failed on 3 v 2 drops). h3@9 is a
+  10-run margin of one seed: weak evidence.
+- pillar (p13@13 p4@4 p15@15 p3@3 p1@1 p12@12): none = p13 [8, 14]; excluded = p13 [8, 14] (p13@8 on decision seeds
+  8/10 v 7/10, 0 v 1 drops; all-seed 11/13 v 10/13).
+- back door (bd1-hc@1): none = bd1 [4, 13]; excluded = bd1 [4, 13].
 
 ## Timing (recorded on this machine)
 
@@ -146,7 +174,7 @@ b2, b12; generator rank 15 (pinch) excluded (hard-pass 0.815). Hatch: 15 survivo
 - b3-scr at cell 7: 3 cm walk 1.000 (feasible), 1 cm 0.938. Not caught at 3 cm (see step 4).
 - hatch: no model; cells 3, 9, 12 `unknown (no feasibility model)`.
 
-**Summarize (final files; lane counts are the snapshot when this README was written).**
+**Summarize (SUPERSEDED: these counts include the screen seeds and the hatch line predates the exclusion; see the Exclusion check section for current results).**
 - back door `bd1-hc@1` (gen top rank 1 matched): cell 4 7/10 vs ctl 7/10, feasible: included. Cell 7 8/10 vs 9/10, excluded.
   Cell 13 8/10 vs 7/10 drops 0 vs 1, **feasibility marginal: included, recorded as a disagreement**.
   Result: cells [4, 13] (cell 7 is excluded under the shipped-control rule, acceptance 8/10 below control 9/10).

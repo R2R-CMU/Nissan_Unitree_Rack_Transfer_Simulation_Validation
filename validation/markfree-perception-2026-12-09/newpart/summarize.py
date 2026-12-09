@@ -1,7 +1,8 @@
 """Step 9: tabulate screen and validation lanes against the control on the same seeds, and emit library_<family>.json.
 
-  python -I -B summarize.py --family back_door --forks bd1-hc@1 --feasible out/feasible_back_door_forks.json
-  python -I -B summarize.py --family hatch --forks h7-scr@7 --feasible out/feasible_hatch.json
+  python -I -B summarize.py --family back_door --forks bd1-hc@1 --feasible out/feasible_back_door_forks.json --exclude-seeds 621-623 691-693
+  python -I -B summarize.py --family hatch --forks h7-scr@7 --exclude-seeds 621-623 691-693
+  python -I -B summarize.py --family hatch --forks h7-scr@7 --exclude-seeds none   (no seed was used to select the fork)
 
 Fork spec: NAME or NAME@RANK. NAME is the fork suffix (onboard-frozen-stock-genlib-NAME). With @RANK the fork's entry
 is checked numerically against generator top[RANK] (thumb_1 clamped and finger_gain included), so a fork cannot drift
@@ -17,7 +18,13 @@ file are counted and listed, never as failures. A generated run in which the wal
 (grasp_entry_fallback with blocked_entry == 0) is counted as NOT accepted for the generated grasp, and the count is
 reported per cell.
 
-Per (fork, cell), using by_order[0] of each run:
+--exclude-seeds is REQUIRED. List the seeds that were used to choose the candidates (the screen seeds): ints and/or
+ranges (691-693, 701). They are removed from the pairs before any decision, so the screen that picked a candidate is not
+counted again in its own pass/fail. Use "none" alone only if no seed was used for selection. Each report row prints the
+decision-seed counts and the all-seed counts (including excluded seeds), and the excluded seeds are written to the
+library JSON as 'exclude_seeds'.
+
+Per (fork, cell), using by_order[0] of each run, on the decision seeds (paired seeds minus --exclude-seeds):
   Shipped-entry families (pillar, back_door, hatch; the default):
   lane_ok  = pairs >= max(1, --min-pairs) AND gen_acc >= ctl_acc - --margin (default 0) AND gen_drops <= ctl_drops
   (a tie goes in: equal acceptance and no more drops than control).
@@ -90,6 +97,30 @@ def run_dirs(fork, cell, key):
     return out, sorted(missing)
 
 
+def parse_seeds(tokens):
+    """['691-693', '701'] -> sorted list of ints. ['none'] -> []. Anything else is refused."""
+    if tokens == ['none']:
+        return []
+    out = set()
+    for t in tokens:
+        m = re.fullmatch(r'(\d+)(?:-(\d+))?', t)
+        if not m:
+            raise SystemExit(f'--exclude-seeds: {t!r} is not a seed (N) or a range (N-M); use "none" alone for no seeds')
+        lo, hi = int(m.group(1)), int(m.group(2) or m.group(1))
+        if hi < lo:
+            raise SystemExit(f'--exclude-seeds: range {t} is reversed')
+        out.update(range(lo, hi + 1))
+    return sorted(out)
+
+
+def tally(gen, ctl, seeds):
+    """Counts over the given paired seeds for the generated and the control arm."""
+    ga = sum(gen[s]['accepted'] for s in seeds)
+    ca = sum(ctl[s]['accepted'] for s in seeds)
+    return dict(n=len(seeds), gen_acc_n=ga, ctl_acc_n=ca, gen_counts=f'{ga}/{len(seeds)}', ctl_counts=f'{ca}/{len(seeds)}',
+                gen_drops=sum(gen[s]['drop'] for s in seeds), ctl_drops=sum(ctl[s]['drop'] for s in seeds))
+
+
 def gen_top_entry(family, rank):
     g = load_json(os.path.join(GEN, 'out', FAMILIES[family]['gen']))
     t = [x for x in g['top'] if x['rank'] == rank]
@@ -160,6 +191,9 @@ def main():
     ap.add_argument('--feasible', nargs='*', default=[], help='feasible_<family>.json file(s) from feasible_cells.py')
     ap.add_argument('--margin', type=float, default=0.0,
                     help='shipped-entry families: allowed acceptance gap to control (fraction); 0 = acceptance >= control')
+    ap.add_argument('--exclude-seeds', nargs='+', required=True, metavar='SEED',
+                    help='REQUIRED. Seeds used to choose the candidates (screen seeds), as ints and/or ranges (691-693 701). '
+                         'Removed from every decision; use "none" alone if no seed was used for selection.')
     ap.add_argument('--min-pairs', type=int, default=8)
     ap.add_argument('--new-family', action='store_true',
                     help='brand-new family with no shipped entry: absolute bar instead of the control comparison')
@@ -169,6 +203,8 @@ def main():
     ap.add_argument('--base', default=BASE_DEFAULT)
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
+    excl = parse_seeds(a.exclude_seeds)
+    excl_set = set(excl)
     key = FAMILIES[a.family]['key']
     has_model = FAMILIES[a.family]['cells'] is not None
     need = max(1, a.min_pairs)
@@ -206,16 +242,21 @@ def main():
             ctl, cmiss = run_dirs(CONTROL, cell, key)
             if gmiss or cmiss:
                 missing_all[f'{name} s{cell}'] = dict(fork_missing=gmiss, control_missing=cmiss)
-            pairs = sorted(set(gen) & set(ctl))
+            all_pairs = sorted(set(gen) & set(ctl))
+            pairs = [s for s in all_pairs if s not in excl_set]
             n = len(pairs)
+            at = tally(gen, ctl, all_pairs)
             row = dict(fork=name, cell=cell, pairs=n, gen_acc=None, ctl_acc=None, gen_drops=None, ctl_drops=None,
-                       fallbacks=sum(gen[s]['fallback'] for s in pairs) if n else 0)
+                       fallbacks=sum(gen[s]['fallback'] for s in pairs) if n else 0,
+                       all_pairs=len(all_pairs), excluded_seeds=[s for s in all_pairs if s in excl_set],
+                       all_gen_counts=at['gen_counts'] if all_pairs else None,
+                       all_ctl_counts=at['ctl_counts'] if all_pairs else None,
+                       all_gen_drops=at['gen_drops'] if all_pairs else None,
+                       all_ctl_drops=at['ctl_drops'] if all_pairs else None)
             if n:
-                row.update(gen_acc=sum(gen[s]['accepted'] for s in pairs) / n,
-                           ctl_acc=sum(ctl[s]['accepted'] for s in pairs) / n,
-                           gen_drops=sum(gen[s]['drop'] for s in pairs), ctl_drops=sum(ctl[s]['drop'] for s in pairs),
-                           gen_counts=f'{sum(gen[s]["accepted"] for s in pairs)}/{n}',
-                           ctl_counts=f'{sum(ctl[s]["accepted"] for s in pairs)}/{n}')
+                t = tally(gen, ctl, pairs)
+                row.update(gen_acc=t['gen_acc_n'] / n, ctl_acc=t['ctl_acc_n'] / n, gen_drops=t['gen_drops'],
+                           ctl_drops=t['ctl_drops'], gen_counts=t['gen_counts'], ctl_counts=t['ctl_counts'])
             if a.new_family:
                 lane_ok = (n >= need and row['gen_acc'] >= a.abs_acc - 1e-9 and row['gen_drops'] <= a.abs_drops)
                 screen_bad = bool(n) and (row['gen_acc'] < a.abs_acc - 1e-9 or row['gen_drops'] > a.abs_drops)
@@ -225,6 +266,15 @@ def main():
                 lane_ok = (n >= need and row['gen_acc'] >= row['ctl_acc'] - a.margin - 1e-9
                            and row['gen_drops'] <= row['ctl_drops'])
                 screen_bad = bool(n) and (row['gen_acc'] < row['ctl_acc'] - a.margin - 1e-9 or row['gen_drops'] > row['ctl_drops'])
+            if all_pairs:
+                # Excluded seeds may veto (a bad screen on them still keeps a cell out) but never support: lane_ok above
+                # uses the decision seeds only.
+                if a.new_family:
+                    veto = at['gen_acc_n'] / at['n'] < a.abs_acc - 1e-9 or at['gen_drops'] > a.abs_drops
+                else:
+                    veto = (at['gen_acc_n'] / at['n'] < at['ctl_acc_n'] / at['n'] - a.margin - 1e-9
+                            or at['gen_drops'] > at['ctl_drops'])
+                screen_bad = screen_bad or veto
             row['feasibility'] = feas_status(frec, cell, a.family)
             row['feasible_at_margin'] = row['feasibility'] == 'feasible'
             if lane_ok:
@@ -246,7 +296,8 @@ def main():
                 row['lanes'] = f'screen only ({n} pairs < {need}), screen bad'
                 row['decision'] = 'excluded (screen-only and the screen went badly)'
             else:
-                row['lanes'] = f'screen only ({n} pairs < {need})' if n else 'no lane runs'
+                row['lanes'] = (f'screen only ({n} pairs < {need})' if n
+                                else ('all paired seeds excluded' if all_pairs else 'no lane runs'))
                 if has_model and row['feasible_at_margin'] and (n >= 1 or a.new_family):
                     row['decision'] = 'included (feasible, not lane-validated)' if n else 'included (feasible, no lane runs; new family)'
                     row['not_lane_validated'] = True
@@ -305,13 +356,21 @@ def main():
                                                 **({'finger_gain': x['entry']['finger_gain']} if x['entry']['finger_gain'] is not None else {}),
                                                 cells=x['entry']['cells']) for x in entries]}}
     log('override check: ' + override_check(snippet['library_override'], base_root(a.base)))
-    log(f'\n{"fork":12s} {"cell":>4s} {"pairs":>5s} {"gen":>6s} {"ctl":>6s} {"gDrop":>5s} {"cDrop":>5s} {"fb":>3s}  [feasibility] decision')
+    log(f'\nDecision seeds = paired seeds minus --exclude-seeds ({len(excl)} excluded: {",".join(map(str, excl)) or "none"}).'
+        f' Left block = decision seeds (used for lane_ok); right block = all paired seeds, excluded ones included.')
+    log(f'{"fork":12s} {"cell":>4s} {"pairs":>5s} {"gen":>6s} {"ctl":>6s} {"gDrop":>5s} {"cDrop":>5s} {"fb":>3s}'
+        f' | {"all":>5s} {"gen":>6s} {"ctl":>6s} {"excl":>4s}  [feasibility] decision')
     for r in report:
         if r['pairs']:
-            log(f'{r["fork"]:12s} {r["cell"]:4d} {r["pairs"]:5d} {r["gen_counts"]:>6s} {r["ctl_counts"]:>6s} '
-                f'{r["gen_drops"]:5d} {r["ctl_drops"]:5d} {r["fallbacks"]:3d}  [{r["feasibility"]}] {r["decision"]}')
+            left = (f'{r["pairs"]:5d} {r["gen_counts"]:>6s} {r["ctl_counts"]:>6s} '
+                    f'{r["gen_drops"]:5d} {r["ctl_drops"]:5d} {r["fallbacks"]:3d}')
         else:
-            log(f'{r["fork"]:12s} {r["cell"]:4d} {0:5d} {"-":>6s} {"-":>6s} {"-":>5s} {"-":>5s} {"-":>3s}  [{r["feasibility"]}] {r["decision"]}')
+            left = f'{0:5d} {"-":>6s} {"-":>6s} {"-":>5s} {"-":>5s} {"-":>3s}'
+        if r['all_pairs']:
+            right = f'{r["all_pairs"]:5d} {r["all_gen_counts"]:>6s} {r["all_ctl_counts"]:>6s} {len(r["excluded_seeds"]):4d}'
+        else:
+            right = f'{0:5d} {"-":>6s} {"-":>6s} {0:4d}'
+        log(f'{r["fork"]:12s} {r["cell"]:4d} {left} | {right}  [{r["feasibility"]}] {r["decision"]}')
     if disagreements:
         log('\nlane vs feasibility disagreements (lanes decide, recorded here):')
         for d in disagreements:
@@ -321,12 +380,14 @@ def main():
         for k, v in missing_all.items():
             log(f'  {k}: {v}')
     out = dict(family=a.family, pipeline_key=key, margin=a.margin, min_pairs=a.min_pairs, new_family=a.new_family,
+               exclude_seeds=excl,
                abs_bar=dict(acc=a.abs_acc, runs=a.abs_runs, drops=a.abs_drops) if a.new_family else None,
                feasibility_margin_m=feas_margin,
                feasible_files=feas_src, entries=entries, settings_snippet=snippet, report=report,
                disagreements=disagreements, missing=missing_all,
                note=('rule: lane_ok cells included regardless of feasibility; screen-only cells included only if feasible '
-                     'and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first.'))
+                     'and the screen is not bad; hatch is lane-only. Entries ordered lane-validated cells first. '
+                     'Decisions use paired seeds minus exclude_seeds (the screen seeds); report rows keep all-seed counts.'))
     path = a.out or os.path.join(OUT, f'library_{a.family}.json')
     write_json(path, out)
     log(f'\nwrote {path}')

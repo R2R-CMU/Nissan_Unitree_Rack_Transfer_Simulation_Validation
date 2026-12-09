@@ -23,6 +23,9 @@ def merge(paths):
     merged, sources = {}, []
     for p in paths:
         lib = load_json(p)
+        if 'exclude_seeds' not in lib:
+            raise SystemExit(f'{p}: no exclude_seeds key (made before screen-seed exclusion); rerun summarize.py '
+                             f'with --exclude-seeds')
         if not lib['entries']:
             raise SystemExit(f'{p}: no entries for {lib["family"]}; nothing to merge (rerun summarize)')
         sources.append(dict(file=p, family=lib['family'], entries=len(lib['entries'])))
