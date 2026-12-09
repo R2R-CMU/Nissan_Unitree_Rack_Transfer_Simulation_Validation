@@ -43,8 +43,36 @@ def part_body(name, dynamic):
             b.remove(j)
     return b
 
-def world_elements(active, dynamic):
-    """Static rack, hall and the other parts; `active` is the part under test (dynamic or static)."""
+HULL_ATTRS = dict(group='3', contype='2', conaffinity='11', friction='1.7 0.015 0.001', condim='4',
+                  solref='.008 1', solimp='.95 .995 .0005', priority='0', rgba='0.79 0.78 0.72 1')
+
+
+def hull_mesh_assets(hull_dir, part):
+    """<mesh> asset elements for a hull set (file paths absolute)."""
+    import os
+    from hulls import HullSet
+    hs = HullSet(hull_dir)
+    return [ET.Element('mesh', name=f'{part}_hullmesh_{i:03d}', file=os.path.abspath(f))
+            for i, f in enumerate(hs.files)]
+
+
+def hull_geoms(hull_dir, part):
+    """Collidable mesh geoms of a hull-set part, attributes as the pipeline's hull geoms (mesh_parts scene), mass per
+    hull from mass.json (the body has no inertial: its mass is the sum of its geoms)."""
+    from hulls import HullSet
+    hs = HullSet(hull_dir)
+    ms = hs.masses()
+    out = []
+    for i, m in enumerate(ms):
+        g = ET.Element('geom', name=f'{part}_hull_{i:03d}', type='mesh', mesh=f'{part}_hullmesh_{i:03d}',
+                       mass=repr(float(m)), **HULL_ATTRS)
+        out.append(g)
+    return out
+
+
+def world_elements(active, dynamic, hull_dir=None):
+    """Static rack, hall and the other parts; `active` is the part under test (dynamic or static).
+    hull_dir: if given, the active part's collidable geoms are its hull set instead of its boxes."""
     out = []
     for c in root().find('worldbody'):
         n = c.get('name', '')
@@ -59,8 +87,40 @@ def world_elements(active, dynamic):
         elif c.tag == 'geom' and n == 'floor':
             g = copy.deepcopy(c); g.attrib.pop('material', None); out.append(g)
         elif c.tag == 'body' and n.startswith('part_') and n.count('_') == 1:
-            out.append(part_body(n, dynamic and n == active))
+            if hull_dir and n == active:
+                b = part_body(n, dynamic)
+                for g in [x for x in b if x.tag == 'geom']:
+                    b.remove(g)
+                for g in hull_geoms(hull_dir, n):
+                    b.append(g)
+                out.append(b)
+            else:
+                out.append(part_body(n, dynamic and n == active))
     return out
+
+
+def hull_scene_xml(scene_xml, hull_dir, part, out_path):
+    """Recorded scene.xml with the active part's collidable geoms replaced by its hull set (same body, same pose
+    and joints). Robot and other parts are unchanged. Written to out_path; returns out_path."""
+    tree = ET.parse(scene_xml)
+    r = tree.getroot()
+    b = [x for x in r.find('worldbody').iter('body') if x.get('name') == part][0]
+    for g in [x for x in b if x.tag == 'geom']:
+        b.remove(g)
+    for j in [x for x in b if x.tag == 'inertial']:
+        b.remove(j)                                   # mass from the hull geoms, as the pipeline does
+    for g in hull_geoms(hull_dir, part):
+        b.append(g)
+    asset = r.find('asset')
+    if asset is None:
+        asset = ET.SubElement(r, 'asset')
+    for e in hull_mesh_assets(hull_dir, part):
+        asset.append(e)
+    import os
+    tmp = f'{out_path}.{os.getpid()}.tmp'          # per-process temp, then atomic replace (pool workers race here)
+    tree.write(tmp)
+    os.replace(tmp, out_path)
+    return out_path
 
 def part_boxes(name):
     """Collidable box geoms of a part in its body frame: list of (centre, rotation, half sizes)."""

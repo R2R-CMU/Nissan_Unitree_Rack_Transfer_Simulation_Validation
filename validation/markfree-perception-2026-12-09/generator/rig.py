@@ -32,13 +32,19 @@ def smoothstep(u):
 
 class Rig:
     """One MuJoCo model per active part; the hand is posed by its free joint (kinematic) or welded (dynamic)."""
-    def __init__(self, active, dynamic, margin=0.):
+    def __init__(self, active, dynamic, margin=0., hull_dir=None):
         root = ET.fromstring(H.hand_xml(pad_friction=1.7, link_friction=.5, timestep=TIMESTEP))
         for g in root.iter('geom'):
             if g.get('name', '').startswith('pad_'):
                 g.set('friction', '1.7 .015 .001')
         wb = root.find('worldbody')
-        for el in S.world_elements(active, dynamic):
+        if hull_dir:                                  # mesh mode: the active part's hull assets
+            asset = root.find('asset')
+            if asset is None:
+                asset = ET.SubElement(root, 'asset')
+            for e in S.hull_mesh_assets(hull_dir, active):
+                asset.append(e)
+        for el in S.world_elements(active, dynamic, hull_dir=hull_dir):
             wb.append(el)
         if margin:
             for g in wb.iter('geom'):

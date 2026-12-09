@@ -5,8 +5,10 @@ Torques: the plant's joint PD, tau = clip(kp (target - q) - kd qd, actuator forc
 Targets: replay mode = the bus command of the recording (lag 1); robustness mode = IK of the wrist path (joint-space
 smoothstep between IK solutions at the phase boundaries). kp/kd: arm = bus kp/kd at the pick tick; fingers = 4.2 g,
 .052 sqrt(g) (onboard_recovery)."""
+import os, tempfile
 import numpy as np, mujoco
 from scipy.spatial.transform import Rotation as Rot
+TMP_DIR = os.environ.get('GEN_TMP', os.path.join(tempfile.gettempdir(), 'r2r_gen'))   # derived scene XMLs (mesh mode)
 
 RUN = ('/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/sim_kitting/fullstack/results/onboard/'
        'stock-posture3-gh-1373938591-head-wrist-rgbd-shipment')
@@ -32,13 +34,23 @@ def order_part(tr, k):
     return ap if isinstance(ap, str) and ap.startswith('part_') else f'part_{int(ap) + 1:02d}'
 
 class ArmRig:
-    def __init__(self, tick_order, part=None):
-        """tick_order: recorded order index whose pick tick fixes the robot's non-arm state."""
+    def __init__(self, tick_order, part=None, hull_dir=None):
+        """tick_order: recorded order index whose pick tick fixes the robot's non-arm state.
+        hull_dir: mesh mode. The active part's collidable geoms are its hull set (a derived scene XML is written to
+        TMP_DIR; the recorded RUN scene is not changed)."""
         self.tr = np.load(RUN + '/trajectory.npz', allow_pickle=True)
         self.bus = np.load(RUN + '/robot-bus.npz')
         tr = self.tr
         self.part = part or order_part(tr, tick_order)
-        self.M = M = mujoco.MjModel.from_xml_path(RUN + '/scene.xml')
+        xml = RUN + '/scene.xml'
+        if hull_dir:
+            import scene as S
+            os.makedirs(TMP_DIR, exist_ok=True)
+            import hashlib
+            tag = hashlib.md5(os.path.abspath(hull_dir).encode()).hexdigest()[:8]
+            xml = S.hull_scene_xml(xml, hull_dir, self.part,
+                                   os.path.join(TMP_DIR, f'{self.part}_{tag}_hulls_scene.xml'))
+        self.M = M = mujoco.MjModel.from_xml_path(xml)
         M.opt.timestep = DT
         self.D = mujoco.MjData(M)
         self.Dk = mujoco.MjData(M)
@@ -68,7 +80,6 @@ class ArmRig:
         self.kp_base = self.bus['kp'][self.close_tick - 1].copy()
         self.kd_base = self.bus['kd'][self.close_tick - 1].copy()
         # collisions off for robot parts that cannot reach the pocket (legs, pelvis, waist, left arm, target cart)
-        import os
         for g in range(M.ngeom if os.environ.get('ARM_PRUNE', '0') == '1' else 0):
             bn = M.body(M.geom_bodyid[g]).name
             if bn.startswith(('left_', 'pelvis', 'torso', 'waist', 'right_hip', 'right_knee', 'right_ankle', 'target')):
@@ -204,7 +215,23 @@ def ik_site(rig, p_site, R, seed, iters=60):
 
 
 def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=True, seat_vel=False, rec=None,
-          slip_lim=.010, rot_lim=10., lift_lim=.020, drop_lim=.030):
+          slip_lim=.010, rot_lim=10., lift_lim=.020, drop_lim=.030, seat=None, full_rot=False):
+    """seat (mesh mode): (pos, R) world pose of the part at the start instead of the recorded one.
+    full_rot: the pick and wrist are built from the observed FULL part rotation (a tilted seat); the default builds
+    them from the observed yaw only (box mode, flat seats)."""
+    return _trial(rig, entry, pert, tick_order, use_delta, bus_hand, settle, seat_vel, rec, slip_lim, rot_lim,
+                  lift_lim, drop_lim, seat, full_rot)
+
+
+def _grasp_in_wrist(rig, D, gp_part):
+    """Grasp point (part-frame point gp_part, attached to the part) in the wrist frame. Used for grasp_slip_*."""
+    pw, Rw = rig.wrist_pose(D)
+    pp = D.xpos[rig.pbody]; Rp = D.xmat[rig.pbody].reshape(3, 3)
+    return Rw.T @ (pp + Rp @ gp_part - pw)
+
+
+def _trial(rig, entry, pert, tick_order, use_delta, bus_hand, settle, seat_vel, rec,
+           slip_lim, rot_lim, lift_lim, drop_lim, seat, full_rot):
     """Close / lift / extract on the RECORDED clock of `tick_order` (the phase ends are the recorded ticks: t = 0.4 +
     (tick - reach_pre start) x 0.02). Robot start state = recorded state at the reach_pre start, velocities as recorded
     (seat_vel=True) or zero. Seat = recorded part pose there (full quaternion, rebuilt from its yaw perturbation).
@@ -240,6 +267,8 @@ def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=T
     rec_p = q_rec[int(s0)][rig.pq:rig.pq + 3].copy()
     rec_q = q_rec[int(s0)][rig.pq + 3:rig.pq + 7]                    # wxyz
     rec_R = Rot.from_quat([rec_q[1], rec_q[2], rec_q[3], rec_q[0]]).as_matrix()
+    if seat is not None:
+        rec_p = np.asarray(seat[0], float).copy(); rec_R = np.asarray(seat[1], float).copy()
     pos0 = rec_p + np.array([pert['dx'], pert['dy'], 0.])
     R0 = Rot.from_euler('z', pert['dyaw']).as_matrix() @ rec_R        # full recorded orientation, yaw perturbed
     mujoco.mj_resetData(M, D)
@@ -264,7 +293,7 @@ def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=T
     pb = rig.pbody
     obs_pos = D.xpos[pb].copy(); obs_R = D.xmat[pb].reshape(3, 3).copy()
     obs_yaw = np.arctan2(obs_R[1, 0], obs_R[0, 0])
-    Rz = Rot.from_euler('z', obs_yaw).as_matrix()
+    Rz = obs_R if full_rot else Rot.from_euler('z', obs_yaw).as_matrix()
     pick = obs_pos + Rz @ site_p + pert['e']
     Rw = Rz @ Wp
     bnd = [(t_rp, e_rp, pick + np.array([-.215, 0, .048])),
@@ -292,6 +321,7 @@ def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=T
     part_g = M.geom_bodyid == pb
     floor_g = M.geom('floor').id
     ref = None; slip_max = 0.; rot_max = 0.; z_close = None; z_min = np.inf
+    gref = None; gp_part = None; gslip_max = 0.; gslip_end = 0.     # grasp-point slip (reported, not gated)
     touch_z = None; lift_mm = 0.; floor_hit = False; dz_lift_end = None
     x_obs = obs_pos[0]; z_obs = obs_pos[2]
     n = int(round((t_ex - T_SETTLE) / DT))
@@ -318,13 +348,17 @@ def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=T
             lift_mm = max(lift_mm, D.xpos[pb][2] - touch_z)
         if ref is None and t >= t_cl - DT / 2:
             ref = rig.part_in_wrist(D); z_close = D.xpos[pb][2]
+            gp_part = D.xmat[pb].reshape(3, 3).T @ (D.site_xpos[rig.site] - D.xpos[pb])   # grasp point, part frame
+            gref = _grasp_in_wrist(rig, D, gp_part)
         if ref is not None:
             cur = rig.part_in_wrist(D)
             dp = np.linalg.norm(cur[0] - ref[0])
             dr = np.degrees(np.linalg.norm(Rot.from_matrix(ref[1].T @ cur[1]).as_rotvec()))
             slip_max = max(slip_max, dp); rot_max = max(rot_max, dr)
+            dg = float(np.linalg.norm(_grasp_in_wrist(rig, D, gp_part) - gref))
+            gslip_max = max(gslip_max, dg)
             z_min = min(z_min, D.xpos[pb][2])
-            slip_end, rot_end = dp, dr
+            slip_end, rot_end = dp, dr; gslip_end = dg
         if t >= t_li and dz_lift_end is None:
             dz_lift_end = D.xpos[pb][2] - z_obs
     dx = D.xpos[pb][0] - x_obs
@@ -337,6 +371,38 @@ def trial(rig, entry, pert, tick_order, use_delta=True, bus_hand=False, settle=T
                 lift_mm=round(1000 * lift_mm, 2), dz_lift_end_mm=round(1000 * dz_lift_end, 2),
                 slip_end_mm=round(1000 * slip_end, 2), rot_end_deg=round(float(rot_end), 2),
                 slip_max_mm=round(1000 * slip_max, 2), rot_max_deg=round(float(rot_max), 2),
+                grasp_slip_end_mm=round(1000 * gslip_end, 2), grasp_slip_max_mm=round(1000 * gslip_max, 2),
                 dx_mm=round(1000 * dx, 1), dz_mm=round(1000 * (D.xpos[pb][2] - z_obs), 1),
                 ds_max_deg=round(ds_max_deg, 2), ik_resid_mm=iks, ik_ang_deg=iks_ang,
                 track_re_mm=round(track_re, 2), track_cl_mm=round(track_cl, 2))
+
+
+def settle_part(rig, tick_order, seconds=1.5, gain=1.6):
+    """Mesh mode: the active part is released at its recorded start pose (robot held as in trial's settle: recorded
+    arm command at the start tick, hand target 0 at the pipeline's gain) and falls to its own rest in the pocket.
+    Returns (pos, R, speed_m_s, tilt_deg, rot_from_recorded_deg): world pose of the part body after `seconds`, its
+    residual linear speed, the angle between its z axis and world z, and the rotation angle from the recorded pose.
+    Used as the seat for the corridor and the trials."""
+    M, D = rig.M, rig.D
+    i0 = int(rig.phase_ticks(tick_order)[0])
+    mujoco.mj_resetData(M, D)
+    D.qpos[:] = rig.tr['qpos'][i0]; D.qvel[:] = 0.
+    mujoco.mj_forward(M, D)
+    g = float(gain); KPf, KDf = 4.2 * g, .052 * np.sqrt(g)
+    tg = rig.bus['command'][i0].copy(); kp = rig.bus['kp'][i0].copy(); kd = rig.bus['kd'][i0].copy()
+    tg[HAND_ACT] = 0.; kp[HAND_ACT] = KPf; kd[HAND_ACT] = KDf
+    qk = rig.tr['qpos'][i0]; vk = rig.tr['qvel'][i0]
+    for _ in range(int(round(seconds / DT))):
+        rig._substep_all(tg, kp, kd, qk[rig.kin_q], vk[rig.kin_v])
+    pb = rig.pbody
+    R = D.xmat[pb].reshape(3, 3).copy(); pos = D.xpos[pb].copy()
+    speed = float(np.linalg.norm(D.qvel[rig.pd_:rig.pd_ + 3]))
+    wspeed = float(np.linalg.norm(D.qvel[rig.pd_ + 3:rig.pd_ + 6]))
+    if speed > 5e-3 or wspeed > 0.05:
+        print(f'WARNING settle_part: part not at rest after {seconds} s (v {speed:.4f} m/s, w {wspeed:.4f} rad/s)', flush=True)
+    rec = rig.tr['qpos'][i0]
+    qw = rec[rig.pq + 3:rig.pq + 7]
+    R_rec = Rot.from_quat([qw[1], qw[2], qw[3], qw[0]]).as_matrix()
+    cosang = np.clip((np.trace(R_rec.T @ R) - 1) / 2, -1, 1)
+    tilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1))))
+    return pos, R, speed, tilt, float(np.degrees(np.arccos(cosang)))
