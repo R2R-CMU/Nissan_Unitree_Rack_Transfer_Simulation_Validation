@@ -1,0 +1,73 @@
+{
+  "orders": [
+    {
+      "source": 5,
+      "target": 5,
+      "family": "upper_hatch_finisher",
+      "serial": "part_06"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "reset_empty_arm": true,
+    "upright_torso_walk": true,
+    "bounded_insert": true,
+    "release_arrival_check": true,
+    "staged_flange_closure": false,
+    "hatch_side_aim": true,
+    "still_flange_release": true,
+    "rack_relative_release": true,
+    "mesh_part_override": {},
+    "library_override": {
+      "upper_hatch_finisher": {
+        "pick_offset": [
+          0.00137,
+          0.00842,
+          0.00314
+        ],
+        "wrist": [
+          [
+            0.984808,
+            -0.0,
+            -0.173648
+          ],
+          [
+            0.0,
+            1.0,
+            -0.0
+          ],
+          [
+            0.173648,
+            0.0,
+            0.984808
+          ]
+        ],
+        "hand_shut": [
+          0.0,
+          -1.047,
+          -0.404706,
+          0.377059,
+          1.532941,
+          0.377059,
+          1.532941
+        ],
+        "finger_gain": 1.5
+      }
+    }
+  }
+}
