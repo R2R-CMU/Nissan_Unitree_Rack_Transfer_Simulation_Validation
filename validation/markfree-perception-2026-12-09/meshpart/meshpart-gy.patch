@@ -1,0 +1,844 @@
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_cell.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/compact_cell.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_cell.py	2026-12-02 02:44:14.221024158 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/compact_cell.py	2026-12-09 06:29:25.234992270 -0500
+@@ -5,7 +5,7 @@
+ 
+ import numpy as np
+ 
+-from ..physics.industrial_cell import make_workpiece, MOUTH_X
++from ..physics.industrial_cell import make_workpiece, MOUTH_X, mesh_dir, mesh_hulls, mesh_points, rest_lift, workpiece_mesh
+ from ..physics.scene import PARTS, RACK_X, SHELF_Z, _camera, _geom, nums
+ from . import navigation as nav
+ from .physics import make_scene, rz
+@@ -42,9 +42,14 @@
+ def _box(body,name,xyz,half,color):
+     return _geom(body,name,xyz,half,color,type='box',contype='8',conaffinity='23',group='0',friction='.85 .008 .001')
+ 
+-def saddle_height(family):
++def saddle_height(family,mesh=None):
+     # Edge-on gravity puts the longest point of the web on the pocket floor.
+     # Support the molded grasp boss at its own bottom edge in that orientation.
++    mesh=workpiece_mesh(family,mesh)
++    if mesh is not None:
++        # Mesh parts: the furthest hull vertex in +y (equal to the box rule for box proxies).
++        furthest=max(0.,float(mesh_points(mesh)[:,1].max()))
++        return max(.006,furthest-PARTS[family]['half'][1]*.55-.003)
+     sample=ET.Element('worldbody')
+     make_workpiece(sample,'sample',family,0.)
+     furthest=0.
+@@ -57,7 +62,8 @@
+     return max(.006,furthest-PARTS[family]['half'][1]*.55-.003)
+ 
+ TARGET_TOP=1.48
+-def build_rack(parent,station,recipe=None):
++def build_rack(parent,station,recipe=None,mesh_parts=None):
++    mesh_parts=mesh_parts or {}
+     source=station=='source'
+     body=ET.SubElement(parent,'body',name=station+'_cart',pos=nums(ORIGIN[station]),quat=nums([math.cos(YAW[station]/2),0,0,math.sin(YAW[station]/2)]))
+     p,h=PITCH[station],HEIGHT[station]
+@@ -87,7 +93,7 @@
+                     rgba='.28 .27 .25 1',contype='8',conaffinity='23',friction='.45 .008 .001',
+                     solref='.014 1',group='0')
+             if recipe is not None and i in recipe and not hatch_pocket:
+-                support=saddle_height(recipe[i])
++                support=saddle_height(recipe[i],mesh_parts.get(recipe[i]))
+                 for k,side in enumerate((-1,1)):
+                     ET.SubElement(body,'geom',name=name+'_saddle'+str(k),type='box',
+                         pos=nums([RACK_X+.002,y+side*.025,z+support/2]),
+@@ -155,8 +161,13 @@
+         else:
+             bracket.set('pos',nums(center+rz(YAW[station])@np.array([.012,0,-.055])))
+ 
+-def scene(stock,seed,arm_body_contact=True,recipe=None):
++def scene(stock,seed,arm_body_contact=True,recipe=None,mesh_parts=None):
++    mesh_parts=mesh_parts or {}
+     register_nissan_parts()
++    for family,folder in mesh_parts.items():
++        # Fail before building: unknown family, or a folder without the hulls and visual mesh.
++        PARTS[family]
++        mesh_hulls(str(mesh_dir(folder)))
+     root=ET.fromstring(make_scene())
+     root.set('model','G1 right-hand sequencing between compact perpendicular carts')
+     from .head_camera import add_head_camera
+@@ -165,7 +176,7 @@
+     for node in list(wb):
+         if node.get('name') in ('part','source_rack','target_rack','supply_cart_frame','sequencing_dolly_frame'):
+             wb.remove(node)
+-    s=build_rack(wb,'source');d=build_rack(wb,'target',recipe)
++    s=build_rack(wb,'source');d=build_rack(wb,'target',recipe,mesh_parts)
+     from .compact_visuals import style_racks
+     style_racks(root,s,d)
+     # The stationary cart chassis and brake casters are real obstacles to the
+@@ -178,9 +189,10 @@
+     rng=np.random.default_rng(seed)
+     for i,family in enumerate(stock):
+         _,y,z=cell('source',i);unit=f'part_{i+1:02d}'
+-        make_workpiece(wb,unit,family,y)
++        mesh=mesh_parts.get(family)
++        make_workpiece(wb,unit,family,y,asset=root.find('asset'),mesh=mesh)
+         body=wb.find(f"body[@name='{unit}']")
+-        pose=cell('source',i);pose[2]=z+PARTS[family]['half'][2]+.002
++        pose=cell('source',i);pose[2]=z+rest_lift(family,mesh)+.002
+         pose[:2]+=rng.uniform([-.003,-.004],[.003,.004])
+         body.set('pos',nums(pose));body.set('euler',nums([0,0,rng.uniform(-.025,.025)]))
+     from .physics_flange import add_dots,mount_camera
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_job.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/compact_job.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_job.py	2026-12-09 04:50:33.658418727 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/compact_job.py	2026-12-09 06:18:14.756256505 -0500
+@@ -31,6 +31,7 @@
+         return local(station,points),rz(-YAW[station])@rot
+ 
+ class CompactJob(BatchJob):
++    mesh_part_override={}  # family -> mesh folder; OnboardJob sets it from the settings
+     def __init__(self,orders=None,seed=0,use_navigation=True,count=None,stock=None,units_per_family=5,
+                  grip_fixture='plain',arm_body_contact=True,calibrated_grasp=True,fixture_set='order'):
+         if grip_fixture!='plain':raise ValueError('Compact rack uses the plain grasp feature.')
+@@ -111,7 +112,7 @@
+             # the standard web guides in the remaining twelve cells.
+             count=3 if self.fixture_set=='pilot' else 15
+             self.pocket_part_types={dst:self.stock[src] for src,dst in zip(SEQUENCE[:count],TARGETS[:count])}
+-        return scene(self.stock,seed,arm_body_contact,recipe=self.pocket_part_types)
++        return scene(self.stock,seed,arm_body_contact,recipe=self.pocket_part_types,mesh_parts=self.mesh_part_override)
+     def _layout(self,o):
+         s,t=o['source'],o['target']
+         return o['unit'],slot_name('source',s),slot_name('target',t),cell('source',s)[1],cell('target',t)[1],cell('source',s)[2],cell('target',t)[2]
+@@ -130,6 +131,12 @@
+             if not m.geom_contype[g]:continue
+             # Use the fixed local collision shape to calculate the lowest edge.
+             rot=np.empty(9);mujoco.mju_quat2Mat(rot,m.geom_quat[g])
++            if m.geom_type[g]==mjtGeom.mjGEOM_MESH:
++                # Mesh hull: the lowest vertex (the bounding box of a general hull overestimates).
++                adr,num=m.mesh_vertadr[m.geom_dataid[g]],m.mesh_vertnum[m.geom_dataid[g]]
++                pts=m.geom_pos[g]+m.mesh_vert[adr:adr+num]@rot.reshape(3,3).T
++                edges.append(float((pts@self.place_rotation.T)[:,2].min()))
++                continue
+             orient=self.place_rotation @ rot.reshape(3,3)
+             radius=m.geom_size[g,0] if m.geom_type[g]==mjtGeom.mjGEOM_SPHERE else np.abs(orient[2])@m.geom_size[g]
+             edges.append((self.place_rotation @ m.geom_pos[g])[2]-radius)
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_00.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_00.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_00.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_00.obj	2026-12-09 06:29:25.458727081 -0500
+@@ -0,0 +1,20 @@
++v -0.017 -0.033 -0.046
++v -0.017 -0.033 0.046
++v -0.017 0.033 -0.046
++v -0.017 0.033 0.046
++v 0.017 -0.033 -0.046
++v 0.017 -0.033 0.046
++v 0.017 0.033 -0.046
++v 0.017 0.033 0.046
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_01.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_01.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_01.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_01.obj	2026-12-09 06:29:25.459671859 -0500
+@@ -0,0 +1,20 @@
++v 0.002 -0.011 -0.046
++v 0.002 -0.011 -0.034
++v 0.002 0.011 -0.046
++v 0.002 0.011 -0.034
++v 0.08 -0.011 -0.046
++v 0.08 -0.011 -0.034
++v 0.08 0.011 -0.046
++v 0.08 0.011 -0.034
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_02.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_02.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_02.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_02.obj	2026-12-09 06:29:25.460574836 -0500
+@@ -0,0 +1,20 @@
++v 0.04339559737 -0.04314071006 -0.046
++v 0.04339559737 -0.04314071006 -0.03
++v 0.04483473352 -0.01918389711 -0.046
++v 0.04483473352 -0.01918389711 -0.03
++v 0.1711652665 -0.05081610289 -0.046
++v 0.1711652665 -0.05081610289 -0.03
++v 0.1726044026 -0.02685928994 -0.046
++v 0.1726044026 -0.02685928994 -0.03
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_03.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_03.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_03.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_03.obj	2026-12-09 06:29:25.461485390 -0500
+@@ -0,0 +1,20 @@
++v 0.04583473352 0.01718389711 -0.046
++v 0.04583473352 0.01718389711 -0.03
++v 0.04439559737 0.04114071006 -0.046
++v 0.04439559737 0.04114071006 -0.03
++v 0.1736044026 0.02485928994 -0.046
++v 0.1736044026 0.02485928994 -0.03
++v 0.1721652665 0.04881610289 -0.046
++v 0.1721652665 0.04881610289 -0.03
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_04.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_04.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_04.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_04.obj	2026-12-09 06:29:25.462386717 -0500
+@@ -0,0 +1,20 @@
++v 0.043 -0.032 -0.046
++v 0.043 -0.032 -0.03
++v 0.043 0.032 -0.046
++v 0.043 0.032 -0.03
++v 0.091 -0.032 -0.046
++v 0.091 -0.032 -0.03
++v 0.091 0.032 -0.046
++v 0.091 0.032 -0.03
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_05.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_05.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_05.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_05.obj	2026-12-09 06:29:25.463255534 -0500
+@@ -0,0 +1,20 @@
++v 0.139 -0.05 -0.046
++v 0.139 -0.05 -0.032
++v 0.139 0.054 -0.046
++v 0.139 0.054 -0.032
++v 0.175 -0.05 -0.046
++v 0.175 -0.05 -0.032
++v 0.175 0.054 -0.046
++v 0.175 0.054 -0.032
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_06.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_06.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_06.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_06.obj	2026-12-09 06:29:25.464206825 -0500
+@@ -0,0 +1,20 @@
++v 0.144 -0.037 -0.036
++v 0.144 -0.037 -0.02
++v 0.144 -0.025 -0.036
++v 0.144 -0.025 -0.02
++v 0.156 -0.037 -0.036
++v 0.156 -0.037 -0.02
++v 0.156 -0.025 -0.036
++v 0.156 -0.025 -0.02
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_07.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_07.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_07.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/hull_07.obj	2026-12-09 06:29:25.465077647 -0500
+@@ -0,0 +1,20 @@
++v 0.144 0.025 -0.036
++v 0.144 0.025 -0.02
++v 0.144 0.037 -0.036
++v 0.144 0.037 -0.02
++v 0.156 0.025 -0.036
++v 0.156 0.025 -0.02
++v 0.156 0.037 -0.036
++v 0.156 0.037 -0.02
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/mass.json onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/mass.json
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/mass.json	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/mass.json	2026-12-09 06:29:25.465643714 -0500
+@@ -0,0 +1,10 @@
++{
++ "hull_00": 0.58,
++ "hull_01": 0.05,
++ "hull_02": 0.095,
++ "hull_03": 0.095,
++ "hull_04": 0.08,
++ "hull_05": 0.07,
++ "hull_06": 0.015,
++ "hull_07": 0.015
++}
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/visual.obj onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/visual.obj
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/visual.obj	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/lh_upper_b_pillar_copy/visual.obj	2026-12-09 06:29:25.465485464 -0500
+@@ -0,0 +1,160 @@
++v -0.017 -0.033 -0.046
++v -0.017 -0.033 0.046
++v -0.017 0.033 -0.046
++v -0.017 0.033 0.046
++v 0.017 -0.033 -0.046
++v 0.017 -0.033 0.046
++v 0.017 0.033 -0.046
++v 0.017 0.033 0.046
++v 0.002 -0.011 -0.046
++v 0.002 -0.011 -0.034
++v 0.002 0.011 -0.046
++v 0.002 0.011 -0.034
++v 0.08 -0.011 -0.046
++v 0.08 -0.011 -0.034
++v 0.08 0.011 -0.046
++v 0.08 0.011 -0.034
++v 0.04339559737 -0.04314071006 -0.046
++v 0.04339559737 -0.04314071006 -0.03
++v 0.04483473352 -0.01918389711 -0.046
++v 0.04483473352 -0.01918389711 -0.03
++v 0.1711652665 -0.05081610289 -0.046
++v 0.1711652665 -0.05081610289 -0.03
++v 0.1726044026 -0.02685928994 -0.046
++v 0.1726044026 -0.02685928994 -0.03
++v 0.04583473352 0.01718389711 -0.046
++v 0.04583473352 0.01718389711 -0.03
++v 0.04439559737 0.04114071006 -0.046
++v 0.04439559737 0.04114071006 -0.03
++v 0.1736044026 0.02485928994 -0.046
++v 0.1736044026 0.02485928994 -0.03
++v 0.1721652665 0.04881610289 -0.046
++v 0.1721652665 0.04881610289 -0.03
++v 0.043 -0.032 -0.046
++v 0.043 -0.032 -0.03
++v 0.043 0.032 -0.046
++v 0.043 0.032 -0.03
++v 0.091 -0.032 -0.046
++v 0.091 -0.032 -0.03
++v 0.091 0.032 -0.046
++v 0.091 0.032 -0.03
++v 0.139 -0.05 -0.046
++v 0.139 -0.05 -0.032
++v 0.139 0.054 -0.046
++v 0.139 0.054 -0.032
++v 0.175 -0.05 -0.046
++v 0.175 -0.05 -0.032
++v 0.175 0.054 -0.046
++v 0.175 0.054 -0.032
++v 0.144 -0.037 -0.036
++v 0.144 -0.037 -0.02
++v 0.144 -0.025 -0.036
++v 0.144 -0.025 -0.02
++v 0.156 -0.037 -0.036
++v 0.156 -0.037 -0.02
++v 0.156 -0.025 -0.036
++v 0.156 -0.025 -0.02
++v 0.144 0.025 -0.036
++v 0.144 0.025 -0.02
++v 0.144 0.037 -0.036
++v 0.144 0.037 -0.02
++v 0.156 0.025 -0.036
++v 0.156 0.025 -0.02
++v 0.156 0.037 -0.036
++v 0.156 0.037 -0.02
++f 1 4 3
++f 1 2 4
++f 5 7 8
++f 5 8 6
++f 1 5 6
++f 1 6 2
++f 3 8 7
++f 3 4 8
++f 1 7 5
++f 1 3 7
++f 2 6 8
++f 2 8 4
++f 9 12 11
++f 9 10 12
++f 13 15 16
++f 13 16 14
++f 9 13 14
++f 9 14 10
++f 11 16 15
++f 11 12 16
++f 9 15 13
++f 9 11 15
++f 10 14 16
++f 10 16 12
++f 17 20 19
++f 17 18 20
++f 21 23 24
++f 21 24 22
++f 17 21 22
++f 17 22 18
++f 19 24 23
++f 19 20 24
++f 17 23 21
++f 17 19 23
++f 18 22 24
++f 18 24 20
++f 25 28 27
++f 25 26 28
++f 29 31 32
++f 29 32 30
++f 25 29 30
++f 25 30 26
++f 27 32 31
++f 27 28 32
++f 25 31 29
++f 25 27 31
++f 26 30 32
++f 26 32 28
++f 33 36 35
++f 33 34 36
++f 37 39 40
++f 37 40 38
++f 33 37 38
++f 33 38 34
++f 35 40 39
++f 35 36 40
++f 33 39 37
++f 33 35 39
++f 34 38 40
++f 34 40 36
++f 41 44 43
++f 41 42 44
++f 45 47 48
++f 45 48 46
++f 41 45 46
++f 41 46 42
++f 43 48 47
++f 43 44 48
++f 41 47 45
++f 41 43 47
++f 42 46 48
++f 42 48 44
++f 49 52 51
++f 49 50 52
++f 53 55 56
++f 53 56 54
++f 49 53 54
++f 49 54 50
++f 51 56 55
++f 51 52 56
++f 49 55 53
++f 49 51 55
++f 50 54 56
++f 50 56 52
++f 57 60 59
++f 57 58 60
++f 61 63 64
++f 61 64 62
++f 57 61 62
++f 57 62 58
++f 59 64 63
++f 59 60 64
++f 57 63 61
++f 57 59 63
++f 58 62 64
++f 58 64 60
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/make_copy.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/make_copy.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/mesh_parts/make_copy.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/mesh_parts/make_copy.py	2026-12-09 06:29:25.234771963 -0500
+@@ -0,0 +1,85 @@
++"""Write an exact mesh copy of a box-proxy part (stock-meshpart-gy).
++
++Each collision box of a freshly generated box-proxy body becomes one convex hull (hull_NN.obj, a box is convex so
++this is exact); visual.obj is the union of all of them (overlapping faces, rendered as one surface). Marker and label
++geoms (contype 0) are left out. mass.json keeps the box weights so the copy has the box's per-piece mass split.
++Vertices are in the body frame, in metres. Faces are wound outward, which the hull-volume split relies on.
++
++Usage (fork root): PYTHONPATH=<fork> ./venv/bin/python -m sim_kitting.fullstack.mesh_parts.make_copy PART OUTDIR
++"""
++import itertools
++import json
++import math
++import sys
++import xml.etree.ElementTree as ET
++from pathlib import Path
++
++import mujoco
++import numpy as np
++
++from ...fullstack.nissan_parts import register_nissan_parts
++from ...physics.industrial_cell import make_workpiece
++from ...physics.scene import PARTS
++
++SIGNS = np.array(list(itertools.product((-1., 1.), repeat=3)))  # bit order: x, y, z
++
++
++def box_triangles(signs):
++    """12 outward triangles for the 8 corners of a box given as sign vectors (local frame)."""
++    tris = []
++    for axis in range(3):
++        other = [a for a in range(3) if a != axis]
++        for s in (-1., 1.):
++            idx = [i for i in range(8) if signs[i, axis] == s]
++            idx.sort(key=lambda i: math.atan2(signs[i, other[1]], signs[i, other[0]]))
++            q = idx
++            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
++                a, b, c = (signs[k] for k in tri)
++                normal = np.cross(b - a, c - a)
++                if normal @ (np.eye(3)[axis] * s) < 0:
++                    tri = (tri[0], tri[2], tri[1])
++                tris.append(tri)
++    return tris
++
++
++def write_obj(path, vertices, faces):
++    lines = [f"v {x:.10g} {y:.10g} {z:.10g}" for x, y, z in vertices]
++    lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in faces]
++    Path(path).write_text("\n".join(lines) + "\n")
++
++
++def main(part, outdir):
++    register_nissan_parts()
++    family = PARTS[part]
++    world = ET.Element("worldbody")
++    make_workpiece(world, "part", part, 0.0)
++    # The vendor scene compiles angles in radians; the box euler values are radians too.
++    xml = '<mujoco><compiler angle="radian"/>' + ET.tostring(world, encoding="unicode") + "</mujoco>"
++    m = mujoco.MjModel.from_xml_string(xml)
++    body = m.body("part").id
++    declared = {g.get("name"): float(g.get("mass")) for g in world.iter("geom") if g.get("contype") == "2"}
++    out = Path(outdir)
++    out.mkdir(parents=True, exist_ok=True)
++    visual_v, visual_f, weights = [], [], {}
++    for g in range(m.ngeom):
++        if m.geom_bodyid[g] != body or m.geom_contype[g] != 2:
++            continue
++        name = m.geom(g).name
++        rot = np.empty(9)
++        mujoco.mju_quat2Mat(rot, m.geom_quat[g])
++        corners = m.geom_pos[g] + (SIGNS * m.geom_size[g]) @ rot.reshape(3, 3).T
++        tris = box_triangles(SIGNS)
++        hull = f"hull_{len(weights):02d}"
++        write_obj(out / f"{hull}.obj", corners, tris)
++        weights[hull] = declared[name] / family["mass"]
++        offset = len(visual_v)
++        visual_v += list(corners)
++        visual_f += [(a + offset, b + offset, c + offset) for a, b, c in tris]
++    write_obj(out / "visual.obj", np.array(visual_v), visual_f)
++    total = sum(weights.values())
++    (out / "mass.json").write_text(json.dumps({k: v / total for k, v in weights.items()}, indent=1) + "\n")
++    print(f"{part}: {len(weights)} hulls, {len(visual_v)} visual vertices -> {out}")
++
++
++if __name__ == "__main__":
++    main(sys.argv[1], sys.argv[2])
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_control.py	2026-12-09 04:35:14.619077567 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_control.py	2026-12-09 06:18:14.756364158 -0500
+@@ -75,9 +75,10 @@
+     _move_hand = RackJob._move_hand
+     _arm_arrived_early = RackJob._arm_arrived_early
+ 
+-    def __init__(self, model, orders, gait, models, sensor_profile):
++    def __init__(self, model, orders, gait, models, sensor_profile, mesh_parts=None):
+         from .onboard_vision import OnboardVision, surveyed_tag_corners
+         self.model = model
++        self.mesh_parts = dict(mesh_parts or {})
+         self.data = mujoco.MjData(model)
+         self.kin = mujoco.MjData(model)
+         self.odometry = Odometry()
+@@ -560,8 +561,10 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,**kwargs):
+         from .onboard_vision import OnboardImager
++        # Family -> mesh folder for a convex-hull copy of that part (default: box proxies). Set before the scene is built.
++        self.mesh_part_override=dict(mesh_part_override or {})
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+         self.sensor_profile = sensor_profile
+@@ -588,7 +591,7 @@
+             from .onboard_recovery import InspectionPolicy
+             policy=InspectionPolicy
+         self.policy = policy(calibration_model(self.xml),tuple(requested),gait,
+-                             models or Path(__file__).parent/'.sonic-models',sensor_profile)
++                             models or Path(__file__).parent/'.sonic-models',sensor_profile,mesh_parts=self.mesh_part_override)
+         self.top_entry=None
+         if low_top_entry:
+             from .onboard_top_entry import enable_low_top_entry
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_recovery.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_recovery.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 04:35:14.619421512 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 06:18:14.756176194 -0500
+@@ -5,7 +5,7 @@
+ 
+ import numpy as np
+ 
+-from ..physics.industrial_cell import make_workpiece
++from ..physics.industrial_cell import make_workpiece, mesh_points, workpiece_mesh
+ from .compact_cell import cell
+ from .compact_job import FLANGE_OFFSET, FLANGE_WRIST, placement_rotation
+ from .onboard_control import OnboardPolicy
+@@ -14,11 +14,15 @@
+ 
+ 
+ @lru_cache(maxsize=3)
+-def seated_origin_height(family):
++def seated_origin_height(family,mesh=None):
+     """Pocket-floor to body-origin distance calculated from the static part drawing."""
++    attitude=placement_rotation(family)
++    mesh=workpiece_mesh(family,mesh)
++    if mesh is not None:
++        # Lowest hull vertex in the seated attitude (equal to the box rule for box proxies).
++        return float(-(mesh_points(mesh)@attitude[2]).min())
+     drawing=ET.Element('worldbody')
+     make_workpiece(drawing,'drawing',family,0.)
+-    attitude=placement_rotation(family)
+     heights=[]
+     for geom in drawing.find('body').findall('geom'):
+         if geom.get('contype')!='2':
+@@ -35,7 +39,7 @@
+ class InspectionPolicy(OnboardPolicy):
+     def _select(self):
+         super()._select()
+-        self.dest[2] = cell('target',self.target_slot)[2]+seated_origin_height(self.part_type)
++        self.dest[2] = cell('target',self.target_slot)[2]+seated_origin_height(self.part_type,self.mesh_parts.get(self.part_type))
+         self.entry_lift = .080
+         self.last_loaded_image = -np.inf
+         self.finger_reference = None
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_replay.py	2026-12-03 01:33:53.197725356 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_replay.py	2026-12-09 06:18:14.756415558 -0500
+@@ -65,7 +65,8 @@
+         cls=SeatingPolicy
+     else:
+         cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
+-    policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'])
++    policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'],
++               mesh_parts=recipe['options'].get('mesh_part_override'))
+     if recipe['options'].get('low_top_entry'):
+         from .onboard_top_entry import enable_low_top_entry
+         enable_low_top_entry(policy)
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_trials.py	2026-12-09 04:50:33.657857366 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_trials.py	2026-12-09 06:29:25.234935667 -0500
+@@ -28,10 +28,13 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'mesh_part_override':{}}
++    mesh=options.pop('mesh_part_override',{})
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+-    return {**defaults, **options}
++    if not isinstance(mesh,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in mesh.items()):
++        raise ValueError('mesh_part_override maps part families to mesh folders')
++    return {**defaults, **options, 'mesh_part_override':mesh}
+ 
+ 
+ def fingerprints():
+@@ -45,6 +48,8 @@
+                'factory_cycle.py','robot_self_contact.py','onboard_fixture.py','part_library.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
++    # Mesh folders are read only when a family is swapped to a mesh copy; they are fingerprinted anyway.
++    policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'mesh_parts').glob('*/hull_*.obj'))+sorted((HERE/'mesh_parts').glob('*/visual.obj'))+sorted((HERE/'mesh_parts').glob('*/mass.json')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+ 
+ 
+diff -ruN -x __pycache__ -x results onboard-frozen-stock-grasptable-gv/sim_kitting/physics/industrial_cell.py onboard-frozen-stock-meshpart-gy/sim_kitting/physics/industrial_cell.py
+--- onboard-frozen-stock-grasptable-gv/sim_kitting/physics/industrial_cell.py	2026-11-28 01:21:53.000000000 -0500
++++ onboard-frozen-stock-meshpart-gy/sim_kitting/physics/industrial_cell.py	2026-12-09 06:29:25.234869219 -0500
+@@ -1,6 +1,11 @@
+ """Physical tote and dunnage fixtures; +X is the insertion direction."""
+ 
++import json
+ import xml.etree.ElementTree as ET
++from functools import lru_cache
++from pathlib import Path
++
++import numpy as np
+ 
+ from .scene import (
+     INDUSTRIAL_DEST_Y,
+@@ -200,13 +205,115 @@
+         )
+ 
+ 
+-def make_workpiece(world, name, part_type, y):
+-    """Molded rigid proxy with a real grasp boss, product envelope and optical tag."""
++MESH_ROOT = Path(__file__).resolve().parents[1] / "fullstack"
++
++
++def workpiece_mesh(part_type, mesh=None):
++    """Mesh folder of a part (override first, then the PARTS entry); None for the box proxy."""
++    return mesh if mesh is not None else PARTS[part_type].get("mesh")
++
++
++def mesh_dir(value):
++    """Mesh folders are absolute, or relative to sim_kitting/fullstack."""
++    path = Path(value)
++    return path if path.is_absolute() else MESH_ROOT / path
++
++
++def _read_obj(path):
++    vertices, faces = [], []
++    for line in Path(path).read_text().splitlines():
++        parts = line.split()
++        if parts and parts[0] == "v":
++            vertices.append([float(x) for x in parts[1:4]])
++        elif parts and parts[0] == "f":
++            faces.append([int(token.split("/")[0]) - 1 for token in parts[1:4]])
++    return np.array(vertices), np.array(faces)
++
++
++@lru_cache(maxsize=None)
++def mesh_hulls(folder):
++    """(name, vertices, triangles) of each hull_*.obj in a mesh folder, in the body frame (m)."""
++    root = Path(folder)
++    if not (root / "visual.obj").exists():
++        raise FileNotFoundError(f"{root}: a mesh part needs visual.obj")
++    paths = sorted(root.glob("hull_*.obj"))
++    if not paths:
++        raise FileNotFoundError(f"{root}: a mesh part needs hull_*.obj convex pieces")
++    return tuple((p.stem, *_read_obj(p)) for p in paths)
++
++
++def _volume(vertices, faces):
++    a, b, c = (vertices[faces[:, i]] for i in range(3))
++    return float(np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6)
++
++
++def hull_masses(part_type, mesh):
++    """Hull masses summing to the part mass: mass.json weights if present, else hull volume."""
++    folder = mesh_dir(mesh)
++    hulls = mesh_hulls(str(folder))
++    if (folder / "mass.json").exists():
++        weights = json.loads((folder / "mass.json").read_text())
++        w = np.array([weights[name] for name, _, _ in hulls], dtype=float)
++    else:
++        w = np.array([_volume(v, f) for _, v, f in hulls])
++    if (w <= 0).any():
++        raise ValueError(f"{folder}: hull masses must be positive")
++    return PARTS[part_type]["mass"] * w / w.sum()
++
++
++def mesh_points(mesh):
++    """All collision hull vertices in the body frame (m). Used for the derived heights."""
++    return np.vstack([v for _, v, _ in mesh_hulls(str(mesh_dir(mesh)))])
++
++
++def rest_lift(part_type, mesh=None):
++    """Body origin height above the lowest collision point in the seated (untilted) pose."""
++    if workpiece_mesh(part_type, mesh) is None:
++        return PARTS[part_type]["half"][2]
++    return float(-mesh_points(workpiece_mesh(part_type, mesh))[:, 2].min())
++
++
++def _mesh_collision(body, name, part_type, mesh, asset, shell, friction):
++    """Convex hull collision geoms (box solid contact attributes) and one visual mesh."""
++    if asset is None:
++        raise ValueError("A mesh workpiece needs the scene <asset> section")
++    folder = mesh_dir(mesh)
++    hulls = mesh_hulls(str(folder))
++    stem = f"wp_{part_type}_"
++    files = [(h, folder / (h + ".obj")) for h, _, _ in hulls] + [("visual", folder / "visual.obj")]
++    for asset_name, path in files:
++        # Every body of one part type shares its meshes; register each once.
++        if asset.find(f"mesh[@name='{stem}{asset_name}']") is None:
++            # The visual mesh has zero mass; "shell" lets an open or non-watertight export compile.
++            extra = {"inertia": "shell"} if asset_name == "visual" else {}
++            ET.SubElement(asset, "mesh", name=stem + asset_name, file=str(path), **extra)
++    priority = "1" if "friction" in PARTS[part_type] else "0"
++    for (hull_name, _, _), mass in zip(hulls, hull_masses(part_type, mesh)):
++        ET.SubElement(
++            body, "geom", name=name + "_" + hull_name, type="mesh", mesh=stem + hull_name,
++            mass=str(mass), rgba=nums(shell), group="3", contype="2", conaffinity="11",
++            friction=friction, condim="4", solref=".008 1", solimp=".95 .995 .0005",
++            priority=priority,
++        )
++    ET.SubElement(
++        body, "geom", name=name + "_visual", type="mesh", mesh=stem + "visual",
++        rgba=nums(shell), group="3", contype="0", conaffinity="0", mass="0",
++    )
++
++
++def make_workpiece(world, name, part_type, y, asset=None, mesh=None):
++    """Molded rigid proxy with a real grasp boss, product envelope and optical tag.
++
++    With a mesh folder (override or PARTS entry) the box solids are replaced by the
++    folder's convex hulls; the markers and labels are kept. `asset` is the scene
++    <asset> element that receives the mesh declarations.
++    """
+     p = PARTS[part_type]
++    mesh = workpiece_mesh(part_type, mesh)
+     profile = p.get("profile", part_type)
+     hx, hy, hz = p["half"]
+     body = ET.SubElement(
+-        world, "body", name=name, pos=nums([RACK_X, y, SHELF_Z + hz + 0.002])
++        world, "body", name=name, pos=nums([RACK_X, y, SHELF_Z + rest_lift(part_type, mesh) + 0.002])
+     )
+     ET.SubElement(body, "freejoint", name=name + "_free")
+     shell = (
+@@ -221,6 +328,8 @@
+     friction = nums([p.get("friction", 1.7), 0.015, 0.001])
+ 
+     def solid(label, pos, half, weight, color=shell, angle=0.0):
++        if mesh is not None:
++            return None  # mesh parts: collision comes from the hulls added below
+         return _geom(
+             body,
+             name + "_" + label,
+@@ -307,6 +416,8 @@
+                 0.07,
+             )
+         solid("stiffener", [0.13, 0, -hz * 0.74], [0.030, 0.005, hz * 0.19], 0.06, rib)
++    if mesh is not None:
++        _mesh_collision(body, name, part_type, mesh, asset, shell, friction)
+     for i, (color, point) in enumerate(metrology_points(part_type)):
+         _geom(
+             body,

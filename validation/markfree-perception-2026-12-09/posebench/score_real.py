@@ -31,7 +31,10 @@ for level in LEVELS:
         rp = f'{PB}/fpreal_{level}_{mode}.json'; pp = f'{PB}/fpreal_{level}_{mode}_poses.json'
         if not os.path.exists(rp):
             continue
-        rows = json.load(open(rp)); poses = json.load(open(pp)) if os.path.exists(pp) else {}
+        rows = json.load(open(rp))
+        if not os.path.exists(pp):
+            print('missing poses file', pp, file=sys.stderr); continue
+        poses = json.load(open(pp))
         for cam in CAMS:
             R = [r for r in rows if (r['cam'] == cam)]
             acc = []

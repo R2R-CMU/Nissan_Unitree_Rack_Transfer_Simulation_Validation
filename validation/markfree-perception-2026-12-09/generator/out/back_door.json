@@ -1,0 +1,1156 @@
+{
+ "family": "back_door",
+ "part": "part_01",
+ "n_candidates": 18985,
+ "n_corridor_strict": 576,
+ "n_corridor_cal": 1323,
+ "n_stage_A": 180,
+ "top_B": 15,
+ "reference": {
+  "name": "back_door_finisher (hand-made)",
+  "corridor": null,
+  "A": 0.0,
+  "B": 0.0,
+  "trials_B": [
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 292.93,
+    "rot_deg": 0.08,
+    "dx_mm": 17.5,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 11.65,
+    "rot_deg": 31.24,
+    "dx_mm": -298.5,
+    "dz_mm": 51.3
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": false,
+    "slip_mm": 305.06,
+    "rot_deg": 96.95,
+    "dx_mm": -12.2,
+    "dz_mm": -11.8
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 23.51,
+    "rot_deg": 40.57,
+    "dx_mm": -280.6,
+    "dz_mm": 59.6
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 19.49,
+    "rot_deg": 37.71,
+    "dx_mm": -287.8,
+    "dz_mm": 58.3
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 17.49,
+    "rot_deg": 40.16,
+    "dx_mm": -298.8,
+    "dz_mm": 48.4
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": false,
+    "slip_mm": 254.51,
+    "rot_deg": 54.85,
+    "dx_mm": -73.5,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 21.28,
+    "rot_deg": 32.89,
+    "dx_mm": -287.3,
+    "dz_mm": 59.2
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 11.55,
+    "rot_deg": 16.46,
+    "dx_mm": -289.4,
+    "dz_mm": 59.1
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 13.01,
+    "rot_deg": 37.71,
+    "dx_mm": -304.9,
+    "dz_mm": 43.8
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 25.63,
+    "rot_deg": 44.87,
+    "dx_mm": -291.5,
+    "dz_mm": 58.9
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 21.39,
+    "rot_deg": 35.37,
+    "dx_mm": -287.8,
+    "dz_mm": 61.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 33.07,
+    "rot_deg": 43.08,
+    "dx_mm": -273.1,
+    "dz_mm": 54.7
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 17.88,
+    "rot_deg": 39.35,
+    "dx_mm": -294.4,
+    "dz_mm": 48.2
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 291.81,
+    "rot_deg": 0.95,
+    "dx_mm": 11.5,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 22.24,
+    "rot_deg": 35.67,
+    "dx_mm": -291.0,
+    "dz_mm": 57.3
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 23.75,
+    "rot_deg": 40.12,
+    "dx_mm": -286.9,
+    "dz_mm": 63.2
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 288.83,
+    "rot_deg": 10.71,
+    "dx_mm": -12.4,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 21.79,
+    "rot_deg": 33.78,
+    "dx_mm": -292.0,
+    "dz_mm": 60.4
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 17.36,
+    "rot_deg": 26.65,
+    "dx_mm": -288.5,
+    "dz_mm": 61.8
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 11.34,
+    "rot_deg": 16.05,
+    "dx_mm": -290.6,
+    "dz_mm": 58.4
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 292.98,
+    "rot_deg": 0.01,
+    "dx_mm": 25.4,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 292.98,
+    "rot_deg": 0.01,
+    "dx_mm": 16.7,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 11.96,
+    "rot_deg": 18.16,
+    "dx_mm": -292.1,
+    "dz_mm": 60.4
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 336.9,
+    "rot_deg": 27.41,
+    "dx_mm": 33.9,
+    "dz_mm": 0.0
+   },
+   {
+    "ok": false,
+    "lifted": true,
+    "extracted": true,
+    "slip_mm": 22.75,
+    "rot_deg": 29.85,
+    "dx_mm": -301.5,
+    "dz_mm": 49.8
+   },
+   {
+    "ok": false,
+    "lifted": false,
+    "extracted": false,
+    "slip_mm": 292.94,
+    "rot_deg": 0.07,
+    "dx_mm": -3.1,
+    "dz_mm": 0.0
+   }
+  ]
+ },
+ "timing_s": {
+  "generate": 23.2,
+  "corridor": 20.4,
+  "stageA": 114.0,
+  "stageB": 45.6,
+  "total": 203.6
+ },
+ "top": [
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.02099,
+     0.00988,
+     0.02083
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 61.0,
+   "A": 1.0,
+   "B": 0.963
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.01677,
+     0.00974,
+     0.02039
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 61.0,
+   "A": 0.889,
+   "B": 0.815
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.01696,
+     0.00989,
+     0.01872
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 60.0,
+   "A": 0.778,
+   "B": 0.667
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.24,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "pick_offset": [
+     0.00111,
+     -0.00433,
+     0.00805
+    ],
+    "wrist": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "pinch",
+   "L_mm": 37.0,
+   "A": 0.667,
+   "B": 0.556
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "pick_offset": [
+     0.00841,
+     0.00694,
+     0.0102
+    ],
+    "wrist": [
+     [
+      0.907673,
+      0.258819,
+      -0.330366
+     ],
+     [
+      -0.24321,
+      0.965926,
+      0.088521
+     ],
+     [
+      0.34202,
+      -0.0,
+      0.939693
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "flange_wrap",
+   "L_mm": 42.0,
+   "A": 0.667,
+   "B": 0.704
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.0185,
+     0.01002,
+     0.02606
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 61.0,
+   "A": 0.444,
+   "B": 0.407
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.01245,
+     0.00974,
+     0.02077
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 60.0,
+   "A": 0.444,
+   "B": 0.444
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.24,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "pick_offset": [
+     -0.00169,
+     0.00161,
+     0.00463
+    ],
+    "wrist": [
+     [
+      0.965926,
+      -0.25,
+      -0.066987
+     ],
+     [
+      0.258819,
+      0.933013,
+      0.25
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "pinch",
+   "L_mm": 38.0,
+   "A": 0.444,
+   "B": 0.407
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.02052,
+     0.00947,
+     0.02656
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 61.0,
+   "A": 0.333,
+   "B": 0.407
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.24,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "pick_offset": [
+     -0.00138,
+     -0.00638,
+     0.00548
+    ],
+    "wrist": [
+     [
+      0.965926,
+      -0.25,
+      -0.066987
+     ],
+     [
+      0.258819,
+      0.933013,
+      0.25
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "pinch",
+   "L_mm": 37.0,
+   "A": 0.333,
+   "B": 0.444
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.24,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "pick_offset": [
+     0.0045,
+     -0.00391,
+     0.02284
+    ],
+    "wrist": [
+     [
+      0.951251,
+      0.258819,
+      -0.167731
+     ],
+     [
+      -0.254887,
+      0.965926,
+      0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "pinch",
+   "L_mm": 41.0,
+   "A": 0.333,
+   "B": 0.259
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "pick_offset": [
+     0.00905,
+     0.01738,
+     0.02248
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "flange_wrap",
+   "L_mm": 39.0,
+   "A": 0.333,
+   "B": 0.407
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.0101,
+     0.01757,
+     0.01961
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.206588,
+      -0.229003
+     ],
+     [
+      0.254887,
+      0.944645,
+      0.206588
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 61.0,
+   "A": 0.333,
+   "B": 0.296
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "pick_offset": [
+     0.0133,
+     0.0097,
+     0.01806
+    ],
+    "wrist": [
+     [
+      0.965926,
+      0.258819,
+      0.0
+     ],
+     [
+      -0.258819,
+      0.965926,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "block_wrap",
+   "L_mm": 60.0,
+   "A": 0.333,
+   "B": 0.296
+  },
+  {
+   "entry": {
+    "grasp": "flange",
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "pick_offset": [
+     0.00907,
+     0.00699,
+     0.02364
+    ],
+    "wrist": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "finger_gain": 1.5
+   },
+   "posture": "flange_wrap",
+   "L_mm": 37.0,
+   "A": 0.222,
+   "B": 0.333
+  }
+ ],
+ "ranked_A": [
+  {
+   "posture": "block_wrap",
+   "A": 1.0,
+   "site": [
+    0.021,
+    0.0099,
+    0.0208
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.889,
+   "site": [
+    0.0168,
+    0.0097,
+    0.0204
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.778,
+   "site": [
+    0.017,
+    0.0099,
+    0.0187
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.667,
+   "site": [
+    0.0011,
+    -0.0043,
+    0.008
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.667,
+   "site": [
+    0.0084,
+    0.0069,
+    0.0102
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.444,
+   "site": [
+    0.0185,
+    0.01,
+    0.0261
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.444,
+   "site": [
+    0.0124,
+    0.0097,
+    0.0208
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.444,
+   "site": [
+    -0.0017,
+    0.0016,
+    0.0046
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.333,
+   "site": [
+    0.0205,
+    0.0095,
+    0.0266
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.333,
+   "site": [
+    -0.0014,
+    -0.0064,
+    0.0055
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.333,
+   "site": [
+    0.0045,
+    -0.0039,
+    0.0228
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.333,
+   "site": [
+    0.0091,
+    0.0174,
+    0.0225
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.333,
+   "site": [
+    0.0101,
+    0.0176,
+    0.0196
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.333,
+   "site": [
+    0.0133,
+    0.0097,
+    0.0181
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.222,
+   "site": [
+    0.0091,
+    0.007,
+    0.0236
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.222,
+   "site": [
+    0.015,
+    0.0099,
+    0.0135
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.222,
+   "site": [
+    0.0079,
+    -0.0146,
+    0.0088
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.222,
+   "site": [
+    0.006,
+    0.0174,
+    0.0191
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.222,
+   "site": [
+    0.0048,
+    -0.0037,
+    0.0095
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.222,
+   "site": [
+    0.0095,
+    -0.0235,
+    0.0152
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.222,
+   "site": [
+    0.0062,
+    0.0139,
+    0.014
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.222,
+   "site": [
+    0.0153,
+    0.0099,
+    0.0107
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.222,
+   "site": [
+    0.0073,
+    0.0142,
+    0.0207
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.222,
+   "site": [
+    0.0095,
+    0.0078,
+    0.0119
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.111,
+   "site": [
+    0.0019,
+    0.0006,
+    0.0182
+   ]
+  },
+  {
+   "posture": "flange_wrap",
+   "A": 0.111,
+   "site": [
+    0.0094,
+    -0.0044,
+    0.0274
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.111,
+   "site": [
+    0.004,
+    -0.0038,
+    0.0303
+   ]
+  },
+  {
+   "posture": "pinch",
+   "A": 0.111,
+   "site": [
+    0.0043,
+    -0.0037,
+    0.0315
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.111,
+   "site": [
+    0.0131,
+    0.0091,
+    0.0093
+   ]
+  },
+  {
+   "posture": "block_wrap",
+   "A": 0.111,
+   "site": [
+    0.007,
+    0.0142,
+    0.0234
+   ]
+  }
+ ]
+}

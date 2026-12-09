@@ -29,3 +29,12 @@ depth, reference rendered from a camera pose perturbed by the measured registrat
 but 6-24% of accepted views are wrong by > 10 mm. Before integration a failure detector is needed (FoundationPose's
 own score, agreement between head and wrist / successive exposures, consistency with the prior), measured as the
 false-accept rate. Truncated head views in hand: the part extends past the image border.
+
+## Realistic rerun (REAL_RESULTS.md, 2026-12-09)
+Depth noise (1 mm + 2.5 mm z^2, dropout) and an empty reference rendered from a misregistered camera pose.
+Robot-relative share within 10 mm, FoundationPose: source pocket 98-99% with rack-referenced registration (2 mm /
+0.2 deg), but 19-25% with dead-reckoned registration (10 mm / 0.5 deg; the 8 mm mask threshold is below that error,
+so this partly fails by construction). In hand 61-78% and placed 52-68% even with rack-referenced registration.
+So: mark-free source picks look viable IF the camera is registered to the rack (rack tags are allowed); in-hand and
+placement checks need more work (a hand-relative mask from the robot's own posed hand model should not depend on rack
+registration; the rerun perturbed it anyway, so it may overstate the in-hand loss).

@@ -7,7 +7,7 @@ FP = '/home/r2r/.local/share/r2r-foundationpose'
 POSES_OUT = None
 argv = sys.argv[1:]
 if argv[:1] == ['--poses']:
-    POSES_OUT = argv[1]; argv = argv[2:]
+    POSES_OUT = os.path.abspath(argv[1]); argv = argv[2:]
 sys.path.insert(0, FP)
 import numpy as np
 import run_posebench as rp  # noqa: E402  (module import only sets cache env and sys.path)
@@ -24,7 +24,9 @@ rp.load_sample = load_wrap
 _reg = estimater.FoundationPose.register
 def reg_wrap(self, *a, **kw):
     pose = _reg(self, *a, **kw)
-    POSES[CUR['f']] = np.asarray(pose, dtype=np.float64).reshape(4, 4).tolist()
+    P = np.asarray(pose, dtype=np.float64).reshape(4, 4)
+    if np.isfinite(P).all():
+        POSES[CUR['f']] = P.tolist()
     return pose
 estimater.FoundationPose.register = reg_wrap
 
