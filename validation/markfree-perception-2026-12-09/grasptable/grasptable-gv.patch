@@ -1,0 +1,193 @@
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_job.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_job.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/compact_job.py	2026-11-28 03:10:15.000000000 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/compact_job.py	2026-12-09 04:50:33.658418727 -0500
+@@ -20,7 +20,10 @@
+ def placement_rotation(family):
+     # The long hatch strip rests on its broad edge with its length into the pocket.
+     roll=np.array([[1.,0.,0.],[0.,0.,1.],[0.,-1.,0.]])
+-    return roll @ rz(-np.pi/2) if family=='upper_hatch_finisher' else roll
++    if family is None: return roll
++    from .part_library import LIBRARY   # (stock-grasptable-gv) part library; other families keep the old default
++    turn=LIBRARY[family]['place_turn'] if family in LIBRARY else 'none'
++    return roll @ rz(-np.pi/2) if turn=='rz(-pi/2)' else roll
+ 
+ class PocketAudit(PassageAudit):
+     def geometry(self,sim,station):
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_control.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_control.py	2026-12-03 01:35:42.659874398 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_control.py	2026-12-09 04:35:14.619077567 -0500
+@@ -22,7 +22,9 @@
+ from .sonic_transfer import AisleSonic
+ 
+ 
+-BLOCK_PINCH = ('lh_upper_b_pillar', 'back_door_finisher')
++from .part_library import LIBRARY, entry as part_entry
++# (stock-grasptable-gv) derived from the part library
++BLOCK_PINCH = tuple(k for k,v in LIBRARY.items() if v['grasp']=='block_pinch')
+ 
+ 
+ class MapNavigator:
+@@ -171,12 +173,14 @@
+         self.place_rotation = placement_rotation(self.part_type)
+         self.dest = cell('target',self.target_slot)
+         # Nominal assembly recipe in each rack coordinate system from part drawings.
+-        offsets = {'lh_upper_b_pillar':(0.,.072), 'upper_hatch_finisher':(.036,.124), 'back_door_finisher':(0.,.077)}
+-        self.dest[[0,2]] += offsets[self.part_type]
++        self.part_entry = part_entry(self.part_type)
++        self.dest[[0,2]] += self.part_entry['dest_offset']
+         # The back-door finisher has the B-pillar's grasp block, mass and centre-of-mass lever (42 mm);
+         # it is gripped the same way. Only the hatch keeps the flange grasp.
+-        self.block_pinch = self.part_type in BLOCK_PINCH
+-        self.hand_shut = np.array(list(HAND_ANGLES.values())) if self.block_pinch else FLANGE_FINGERS.copy()
++        self.block_pinch = self.part_entry['grasp']=='block_pinch'
++        self.block_pick_offset = self.part_entry['pick_offset'] if self.block_pinch else None
++        self.hand_shut = (np.array(list(HAND_ANGLES.values())) if self.part_entry['hand_shut'] is None
++                          else np.array(self.part_entry['hand_shut'],dtype=float).copy())
+         self.entry_lift = .045
+         self.pose_anchor = None
+         self.initial_object = None
+@@ -319,8 +323,8 @@
+         self.hand_start = self._in_map(d.site_xpos[self.tool_id])
+         self.events.append(dict(t=round(self.clock,3),phase=phase))
+         if phase=='reach_pre' and not self.block_pinch:
+-            self.pick = self._in_map(self.initial_object + self.measured_pick_rotation @ FLANGE_OFFSET)
+-            self.rot = self.measured_pick_rotation @ FLANGE_WRIST
++            self.pick = self._in_map(self.initial_object + self.measured_pick_rotation @ self.part_entry['pick_offset'])
++            self.rot = self.measured_pick_rotation @ self.part_entry['wrist']
+         if phase=='carry':
+             self.carry_wrist_body = d.body('pelvis').xmat.reshape(3,3).T @ d.site_xmat[self.tool_id].reshape(3,3)
+         elif phase=='orient_payload':
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_isolation.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_isolation.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_isolation.py	2026-11-28 13:42:45.000000000 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_isolation.py	2026-12-09 04:50:33.658272678 -0500
+@@ -87,7 +87,7 @@
+         assert max(diffs)==0.
+         hashes = {n:hashlib.sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in
+                   ('onboard_control.py','onboard_state.py','onboard_vision.py','onboard_part.py','onboard_isolation.py',
+-                   'onboard_recovery.py','onboard_labels.py','wrist_mount.py')}
++                   'onboard_recovery.py','onboard_labels.py','wrist_mount.py','part_library.py')}
+         dest.parent.mkdir(parents=True,exist_ok=True)
+         report=dict(hardware_inputs_replayed='same actual head images, encoder positions/velocities, gyro, accelerometer and time',
+                     isolation='Separate policy instances and robot-only FK. Only plant B had different stock poses and floor contacts.',
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_recovery.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_recovery.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_recovery.py	2026-12-01 18:22:54.219336962 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 04:35:14.619421512 -0500
+@@ -50,7 +50,7 @@
+         # The back-door finisher pivots in a two-finger pinch once it is rolled for placement
+         # (12 deg in carry, 35-45 deg more after the wrist turn). Stiffen its pinch as well.
+         # B-pillar 1.6: nov30-pillar-carry-holdout (stiffer pinch seated 16 of 25 against 6 of 26 at the interim).
+-        gain={'upper_hatch_finisher':1.5,'back_door_finisher':1.6,'lh_upper_b_pillar':1.6}.get(self.part_type,1.)
++        gain=self.part_entry['finger_gain']   # (stock-grasptable-gv) part library
+         self.kp[self.fing_a]=4.2*gain
+         self.kd[self.fing_a]=.052*np.sqrt(gain)
+ 
+@@ -60,8 +60,8 @@
+     def _placement_from_observation(self,pose):
+         angle=super()._placement_from_observation(pose)
+         # Give the B-pillar bevel clearance to settle into its two molded saddles.
+-        if self.part_type=='lh_upper_b_pillar':
+-            self.place[2]+=.018
++        if self.part_entry['place_bump_z']:   # (stock-grasptable-gv) part library
++            self.place[2]+=self.part_entry['place_bump_z']
+         return angle
+ 
+     def _inspect_held(self):
+@@ -158,11 +158,11 @@
+             return
+         observed,rotation=pose
+         flange=not self.block_pinch
+-        offset=FLANGE_OFFSET if flange else np.array([.023,-.008,0.])
++        offset=self.part_entry['pick_offset']   # (stock-grasptable-gv) part library
+         desired=self._in_map(observed+rotation@offset)
+         residual=desired-self.pick
+         self.pick+=.65*residual
+-        self.rot=rotation@FLANGE_WRIST if flange else rz(np.arctan2(rotation[1,0],rotation[0,0]))
++        self.rot=rotation@self.part_entry['wrist'] if flange else rz(np.arctan2(rotation[1,0],rotation[0,0]))
+         self.initial_object=observed.copy()
+         self.measured_pick_rotation=rotation.copy()
+ 
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_top_entry.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_top_entry.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_top_entry.py	2026-12-02 02:26:00.935070801 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_top_entry.py	2026-12-09 04:50:33.658551226 -0500
+@@ -11,7 +11,8 @@
+ # BELOW the rail tops (middle and bottom rows: 5 mm above), in seated and failed runs alike, so whether it went in
+ # depended on where it met the rails. With .078 the hand works 28 mm lower than it already did on the old rack, and
+ # the part passes 31 mm under the pocket roof.
+-TOP_ROW_ENTRY_LIFT = {'lh_upper_b_pillar': .030, 'back_door_finisher': .078, 'upper_hatch_finisher': .050}
++from .part_library import LIBRARY
++TOP_ROW_ENTRY_LIFT = {k: LIBRARY[k]['top_row_entry_lift'] for k in ('lh_upper_b_pillar', 'back_door_finisher', 'upper_hatch_finisher')}   # (stock-grasptable-gv) part library
+ 
+ 
+ def enable_low_top_entry(policy):
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_trials.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/onboard_trials.py	2026-12-03 01:33:53.197646799 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/onboard_trials.py	2026-12-09 04:50:33.657857366 -0500
+@@ -42,7 +42,7 @@
+               '../kitting_sim.py','../locomotion/aisle.py','../physics/industrial_cell.py',
+               '../locomotion/walk_weights.npz')
+     policy += ('wrist_mount.py','onboard_recovery.py','onboard_lower_shelf.py','onboard_labels.py','onboard-settings.json',
+-               'factory_cycle.py','robot_self_contact.py','onboard_fixture.py')
++               'factory_cycle.py','robot_self_contact.py','onboard_fixture.py','part_library.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
+     return {name:sha256((HERE/name).read_bytes()).hexdigest() for name in policy}
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/part_library.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/part_library.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/part_library.py	1969-12-31 19:00:00.000000000 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/part_library.py	2026-12-09 04:50:33.658675707 -0500
+@@ -0,0 +1,39 @@
++"""(stock-grasptable-gv) Per-part library: every constant the onboard pipeline needs about a part family, in one
++place, so a new part is added by adding one entry (later: generated from its STL) instead of editing the controller.
++Values are copied unchanged from stock-posture3-gh (behaviour-neutral; gated by exact sensor replay of recorded
++orders). An unknown family raises instead of silently borrowing another part's grasp.
++
++Fields
++  grasp              'block_pinch' (closed posture HAND_ANGLES, pick = observed origin + rz(yaw) @ pick_offset) or
++                     'flange' (closed posture hand_shut, pick = origin + R @ pick_offset, wrist = R @ wrist)
++  hand_shut          closed finger posture (7 Dex3 joints) for 'flange'; None = physics.HAND_ANGLES
++  pick_offset        grasp point in the part frame (m)
++  wrist              wrist orientation in the part frame ('flange' only)
++  finger_gain        finger PD stiffness multiplier (InspectionPolicy)
++  dest_offset        (x, z) nominal placement offset in the destination rack frame (m)
++  place_turn         extra rotation about z after the common roll at placement ('none' or 'rz(-pi/2)')
++  place_bump_z       placement height correction after observation (m)
++  top_row_entry_lift entry lift for the top destination row (m; low_top_entry)
++"""
++import numpy as np
++from .compact_job import FLANGE_FINGERS, FLANGE_OFFSET, FLANGE_WRIST
++
++BLOCK_PICK=np.array([.023,-.008,0.])
++LIBRARY={
++    'lh_upper_b_pillar':dict(grasp='block_pinch',hand_shut=None,pick_offset=BLOCK_PICK,wrist=None,finger_gain=1.6,
++                             dest_offset=(0.,.072),place_turn='none',place_bump_z=.018,top_row_entry_lift=.030),
++    'upper_hatch_finisher':dict(grasp='flange',hand_shut=FLANGE_FINGERS,pick_offset=FLANGE_OFFSET,wrist=FLANGE_WRIST,
++                                finger_gain=1.5,dest_offset=(.036,.124),place_turn='rz(-pi/2)',place_bump_z=0.,
++                                top_row_entry_lift=.050),
++    'back_door_finisher':dict(grasp='block_pinch',hand_shut=None,pick_offset=BLOCK_PICK,wrist=None,finger_gain=1.6,
++                              dest_offset=(0.,.077),place_turn='none',place_bump_z=0.,top_row_entry_lift=.078),
++}
++
++for _e in LIBRARY.values():   # library arrays are shared: make accidental in-place edits fail loudly
++    for _k in ('hand_shut','pick_offset','wrist'):
++        if isinstance(_e[_k],np.ndarray): _e[_k].setflags(write=False)
++
++def entry(family):
++    if family not in LIBRARY:
++        raise KeyError(f'No part-library entry for {family!r}: add one (part_library.LIBRARY) before ordering it')
++    return LIBRARY[family]
+diff -ruN -x __pycache__ -x results /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/physics.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-posture3-gh/sim_kitting/fullstack/physics.py	2026-12-03 08:04:40.989838752 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-grasptable-gv/sim_kitting/fullstack/physics.py	2026-12-09 04:35:14.619194742 -0500
+@@ -473,8 +473,11 @@
+                 observed=self._observe_source()
+                 if not observed: self._fail('source_observation_missing');return
+                 self.rot=rz(observed['yaw'])
+-                height={'air_duct':.008,'sill_trim':-.008}.get(self.part_type,0.)
+-                self.pick=np.array(observed['xyz'])+self.rot@np.array([.023,-.008,height])
++                if getattr(self,'block_pick_offset',None) is not None:   # (stock-grasptable-gv) part library
++                    self.pick=np.array(observed['xyz'])+self.rot@self.block_pick_offset
++                else:
++                    height={'air_duct':.008,'sill_trim':-.008}.get(self.part_type,0.)
++                    self.pick=np.array(observed['xyz'])+self.rot@np.array([.023,-.008,height])
+                 self._goto('reach_pre')
+         elif phase=='abandon_part':
+             # Give up the current part. The arm holds the joint angles it had at the failure (set below), so no
