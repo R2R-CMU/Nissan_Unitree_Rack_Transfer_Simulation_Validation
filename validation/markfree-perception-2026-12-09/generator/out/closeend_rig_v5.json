@@ -1,0 +1,34 @@
+{
+ "pillar_top_entries_0": {
+  "site_in_part_mm": [
+   8.9,
+   -14.5,
+   13.8
+  ],
+  "commanded_mm": [
+   8.1,
+   -6.2,
+   27.9
+  ],
+  "ok": true,
+  "lifted": true,
+  "extracted": true,
+  "dropped": false
+ },
+ "pillar_hand_made_control": {
+  "site_in_part_mm": [
+   35.1,
+   -41.0,
+   -4.0
+  ],
+  "commanded_mm": [
+   23.0,
+   -8.0,
+   0.0
+  ],
+  "ok": false,
+  "lifted": true,
+  "extracted": true,
+  "dropped": false
+ }
+}

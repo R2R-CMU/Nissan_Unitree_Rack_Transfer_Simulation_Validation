@@ -1,0 +1,201 @@
+{
+ "derived": {
+  "bx": -0.20021014660596848,
+  "dy": 0.1760034396138508,
+  "dx": -0.5562032734354337,
+  "bz": 0.7752239306767782,
+  "yaw": -0.02613241444195692,
+  "spread_dy": 0.07655102014541626,
+  "rows": [
+   {
+    "cell": 4,
+    "bx": -0.20298804342746735,
+    "by": 0.49897104501724243,
+    "bz": 0.7758378982543945,
+    "yaw": -0.005244518891382678,
+    "py": 0.30598029494285583,
+    "px": 0.355644553899765
+   },
+   {
+    "cell": 5,
+    "bx": -0.18876193463802338,
+    "by": 0.8232771158218384,
+    "bz": 0.7773162722587585,
+    "yaw": -0.05442204209431358,
+    "py": 0.6097449660301208,
+    "px": 0.3610648810863495
+   },
+   {
+    "cell": 7,
+    "bx": -0.19896206259727478,
+    "by": -0.1615167260169983,
+    "bz": 0.7775985598564148,
+    "yaw": -0.02120416477232109,
+    "py": -0.3203074038028717,
+    "px": 0.35218170285224915
+   },
+   {
+    "cell": 8,
+    "bx": -0.20289736986160278,
+    "by": 0.180322527885437,
+    "bz": 0.7715854048728943,
+    "yaw": -0.031989894291756575,
+    "py": -0.00775907700881362,
+    "px": 0.35363882780075073
+   },
+   {
+    "cell": 13,
+    "bx": -0.21784339845180511,
+    "by": 0.16491882503032684,
+    "bz": 0.7744783759117126,
+    "yaw": -0.009000330421722628,
+    "py": -0.0007255004602484405,
+    "px": 0.35422858595848083
+   },
+   {
+    "cell": 14,
+    "bx": -0.18980807065963745,
+    "by": 0.45719748735427856,
+    "bz": 0.7745270729064941,
+    "yaw": -0.03493353618024494,
+    "py": 0.3202163577079773,
+    "px": 0.35920020937919617
+   }
+  ]
+ },
+ "control_cells": {
+  "4": {
+   "cell": 4,
+   "part": "part_04",
+   "dock": "measured",
+   "frac_pass": 0.062,
+   "verdict": "infeasible",
+   "n": 16,
+   "limiting": [
+    {
+     "reason": "enter: travel 0.215m right_wrist_yaw_link:right_wrist_depth_camera_case|source_cart:source",
+     "count": 14
+    },
+    {
+     "reason": "enter: travel 0.188m right_wrist_yaw_link:right_wrist_depth_camera_case|source_cart:source",
+     "count": 1
+    }
+   ],
+   "min_clear_mm_median": -1.22,
+   "ik_max_mm_median": 0.0,
+   "family": "back_door_finisher"
+  },
+  "5": {
+   "cell": 5,
+   "part": "part_05",
+   "dock": "measured",
+   "frac_pass": 0.0,
+   "verdict": "infeasible",
+   "n": 16,
+   "limiting": [
+    {
+     "reason": "enter: travel 0.188m right_wrist_yaw_link:right_wrist_depth_camera_case|source_cart:source",
+     "count": 6
+    },
+    {
+     "reason": "enter: travel 0.215m right_wrist_yaw_link:right_wrist_depth_camera_case|source_cart:source",
+     "count": 5
+    },
+    {
+     "reason": "enter: travel 0.107m right_hand_middle_1_link:pad_middle|part_05:part_05_grasp_face|-0.6mm",
+     "count": 1
+    }
+   ],
+   "min_clear_mm_median": -0.22,
+   "ik_max_mm_median": 0.0,
+   "family": "lh_upper_b_pillar"
+  },
+  "7": {
+   "cell": 7,
+   "part": "part_07",
+   "dock": "measured",
+   "frac_pass": 0.812,
+   "verdict": "marginal",
+   "n": 16,
+   "limiting": [
+    {
+     "reason": "enter: travel 0.107m right_hand_middle_1_link:pad_middle|part_07:part_07_grasp_face|-0.6mm",
+     "count": 1
+    },
+    {
+     "reason": "enter: travel 0.107m right_hand_middle_1_link:pad_middle|part_07:part_07_grasp_face|-3.6mm",
+     "count": 1
+    },
+    {
+     "reason": "enter: travel 0.107m right_hand_middle_1_link:pad_middle|part_07:part_07_grasp_face|-2.4mm",
+     "count": 1
+    }
+   ],
+   "min_clear_mm_median": 2.9,
+   "ik_max_mm_median": 0.01,
+   "family": "back_door_finisher"
+  },
+  "8": {
+   "cell": 8,
+   "part": "part_08",
+   "dock": "measured",
+   "frac_pass": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "limiting": [],
+   "min_clear_mm_median": 1.9,
+   "ik_max_mm_median": 0.01,
+   "family": "lh_upper_b_pillar"
+  },
+  "13": {
+   "cell": 13,
+   "part": "part_13",
+   "dock": "measured",
+   "frac_pass": 0.0,
+   "verdict": "infeasible",
+   "n": 16,
+   "limiting": [
+    {
+     "reason": "reach: ik pos 8.9mm ang 0.1deg at s=0.50",
+     "count": 1
+    },
+    {
+     "reason": "reach: ik pos 6.4mm ang 0.1deg at s=0.50",
+     "count": 1
+    },
+    {
+     "reason": "reach: ik pos 8.8mm ang 0.1deg at s=0.50",
+     "count": 1
+    }
+   ],
+   "min_clear_mm_median": 1000.0,
+   "ik_max_mm_median": 6.08,
+   "family": "back_door_finisher"
+  },
+  "14": {
+   "cell": 14,
+   "part": "part_14",
+   "dock": "measured",
+   "frac_pass": 0.0,
+   "verdict": "infeasible",
+   "n": 16,
+   "limiting": [
+    {
+     "reason": "reach: ik pos 7.5mm ang 0.1deg at s=0.33",
+     "count": 1
+    },
+    {
+     "reason": "reach: ik pos 4.3mm ang 0.0deg at s=0.33",
+     "count": 1
+    },
+    {
+     "reason": "reach: ik pos 7.1mm ang 0.1deg at s=0.33",
+     "count": 1
+    }
+   ],
+   "min_clear_mm_median": 1000.0,
+   "ik_max_mm_median": 7.14,
+   "family": "lh_upper_b_pillar"
+  }
+ }
+}

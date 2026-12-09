@@ -1,0 +1,20 @@
+lane truth (drop = part > 100 mm from grasp_center, or floor contact; accepted per onboard-score)
+  pillar generated (pil1)          n=10 accepted= 0 drops= 8 errors=0
+  pillar control (ha-s8)           n=10 accepted= 9 drops= 0 errors=0
+  pillar control (a6-s11, gh)      n=24 accepted=17 drops= 0 errors=0
+  back door generated (bd1)        n=10 accepted= 8 drops= 0 errors=0
+  back door control (ha-s7)        n=10 accepted= 9 drops= 0 errors=0
+
+replay, full from reach_pre (pipeline commands, own scene): drop agreement with lane truth, same runs
+  pillar generated (pil1)          usable=10 (excluded 0) replay_drops= 7 lane_drops= 8 agree= 5
+  pillar control (ha-s8)           usable=10 (excluded 0) replay_drops= 0 lane_drops= 0 agree=10
+  pillar control (a6-s11, gh)      usable=24 (excluded 0) replay_drops=10 lane_drops= 0 agree=14
+  back door generated (bd1)        usable=10 (excluded 0) replay_drops= 0 lane_drops= 0 agree=10
+  back door control (ha-s7)        usable=10 (excluded 0) replay_drops= 5 lane_drops= 0 agree= 5
+
+held replay (reset to recorded close end, through orient_payload): frozen turn-end pass/fail, same runs
+  pillar generated (pil1)          usable=10 (excl 0) lane pass= 2 replay pass= 4 per-run agree= 8 | turn mm median (both ok, n=2) lane 15.2 replay 9.4 | limit 29.8 mm / 46.9 deg
+  pillar control (ha-s8)           usable=10 (excl 0) lane pass=10 replay pass=10 per-run agree=10 | turn mm median (both ok, n=10) lane 7.5 replay 22.9 | limit 29.8 mm / 46.9 deg
+  pillar control (a6-s11, gh)      usable=17 (excl 7) lane pass=17 replay pass=11 per-run agree=11 | turn mm median (both ok, n=17) lane 22.7 replay 25.4 | limit 29.8 mm / 46.9 deg
+  back door generated (bd1)        usable=10 (excl 0) lane pass= 5 replay pass= 5 per-run agree=10 | turn mm median (both ok, n=10) lane 13.9 replay 18.2 | limit 22.6 mm / 33.1 deg
+  back door control (ha-s7)        usable=10 (excl 0) lane pass= 9 replay pass= 4 per-run agree= 5 | turn mm median (both ok, n=10) lane 8.1 replay 24.6 | limit 22.6 mm / 33.1 deg

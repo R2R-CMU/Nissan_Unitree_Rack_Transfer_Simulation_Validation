@@ -1,0 +1,49 @@
+{
+ "rule": "p90 + 5 mm / + 5 deg over accepted control lanes (pillar: ha-s8lane + a6-s11 lanes; back door: ha-s7lane), measured by lane_truth.py; frozen 2026-12-09 before any rig result",
+ "thresholds": {
+  "pillar": {
+   "n": 26,
+   "turn_mm": 29.8,
+   "turn_deg": 46.9,
+   "insert_mm": 31.8,
+   "insert_deg": 47.6
+  },
+  "back_door": {
+   "n": 9,
+   "turn_mm": 22.6,
+   "turn_deg": 33.1,
+   "insert_mm": 26.9,
+   "insert_deg": 35.0
+  }
+ },
+ "stats": {
+  "pillar": {
+   "turn": {
+    "mm_p90": 24.8,
+    "mm_max": 29.4,
+    "deg_p90": 41.9,
+    "deg_max": 44.4
+   },
+   "insert": {
+    "mm_p90": 26.8,
+    "mm_max": 31.2,
+    "deg_p90": 42.6,
+    "deg_max": 44.4
+   }
+  },
+  "back_door": {
+   "turn": {
+    "mm_p90": 17.6,
+    "mm_max": 25.2,
+    "deg_p90": 28.1,
+    "deg_max": 31.6
+   },
+   "insert": {
+    "mm_p90": 21.9,
+    "mm_max": 29.0,
+    "deg_p90": 30.0,
+    "deg_max": 30.6
+   }
+  }
+ }
+}

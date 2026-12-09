@@ -1,25 +1,36 @@
 """Grasp-library generator for the Dex3 hand (CPU only). Usage: python -I gen.py [back_door|pillar|hatch|all]
 
+Seats: the recorded start poses of the gate orders (pillar = part_08 / order 0, hatch = part_09 / order 1, back door =
+part_07 / order 2). The corridor model's part body is moved to the recorded pose (the scene.xml pose differs by 2-8 mm
+and up to 6 deg). Robustness trials use arm_rig.trial (compliant arm, full recorded scene, plant PD on all 43
+actuators), with the plant-derived limits of gate.py (out/plant_table.json).
+
 Candidates: for each closing posture P (block wrap = physics.HAND_ANGLES, flange wrap = FLANGE_FINGERS, pinch =
 study PINCH_Q + OVERSHOOT) and each wrist rotation R in a bounded cone around identity (the wrist frame is in the part
-frame; yaw of the part is applied at run time), the closing axis a = R @ a_P (thumb pad -> index/middle pads, at
-closure). Candidate grasp points: random interior points m of the part; a chord through m along a is the part's
-solid interval; both chord ends must be faces whose normal is within 30 deg of +-a (antipodal pinch) and the chord
-length must be within the open-hand pad gap (5 mm .. 140 mm). The pick (tool site, grasp_center) is the chord midpoint
-plus R @ (S_LOCAL - P_c) (the pad midpoint is placed on the chord).
+frame), the closing axis a = R @ a_P (thumb pad -> index/middle pads, at closure). Candidate grasp points: random interior
+points m of the part; a chord through m along a is the part's solid interval; both chord ends must be faces whose normal
+is within 30 deg of +-a and the chord length must be within 5 mm .. 140 mm. The pick (tool site, grasp_center) is the chord
+midpoint plus R @ (S_LOCAL - P_c). Finger gain = the family's reference gain.
 
-Filter 1 (kinematic corridor, rig.kin_sweep): the OPEN hand along the pipeline's pre -> enter(.175) -> reach path
-must be collision-free (pad-part contact allowed only at the final pose). Reported twice: strict (0 mm) and calibrated
-(5 mm; see README: the recorded successful grasps show 0.3-4.2 mm penetrations in this rig).
-Filter 2 (dynamic robustness, trial.Dyn): close / lift / extract in the rig with the rack and part in the pocket, under
-fixed perturbations (seat +-10 mm x,y; yaw +-12 deg; pick error +-5 mm each axis). Score = share of trials passing.
-Stage A: 9 trials for every corridor survivor (capped per posture). Stage B: 27 fresh trials for the top 15 and the
-hand-made references.
+Filter 1 (corridor, rig.kin_sweep): the OPEN hand along the pipeline path reach_pre -> enter(.175) -> reach must be
+collision-free. Reported strict (0 mm) and calibrated (5 mm).
+Filter 2 (robustness, arm_rig.trial): close / lift / extract on the recorded clock. Perturbations (LHS): seat +-10 mm
+x,y, yaw +-12 deg, pick error +-5 mm per axis. A trial passes if arm_rig's criteria pass (lifted, extracted, not
+dropped, slip and rotation within the plant limits) and the IK residual at every phase boundary is <= IK_MAX_MM
+(otherwise the trial fails and is counted in ik_fail).
+Stage A: N_A trials per survivor (CAP_A survivors per posture, random). Stage B: N_B fresh trials for the top TOP_B by
+stage A and for the hand-made reference. Final ranking: stage B score, then median slip, then median rotation.
+Output: out/gen_<family>.json.
 """
-import sys, os, json, time
+import os, sys, json, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)                       # gate.py reads its files relative to the generator directory
+sys.path.insert(0, HERE)
+for _v in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+    os.environ.setdefault(_v, '1')
 import numpy as np, multiprocessing as mp
 from scipy.spatial.transform import Rotation as Rot
-import rig as RG, scene as S
+import rig as RG, scene as S, arm_rig, gate
 
 SEED = 20261209
 OUT = '/home/r2r/.local/share/r2r-grasp-lib/generator/out'
@@ -28,7 +39,12 @@ N_POINTS = 1500
 CAP_A = 60            # corridor survivors per posture that get stage-A trials
 N_A, N_B = 9, 27
 TOP_B = 15
-GAIN_GEN = 1.5
+IK_MAX_MM = 3.0       # an IK position residual above this at a phase boundary fails the trial
+IK_MAX_ANG_DEG = 2.0  # an IK orientation residual above this at a phase boundary fails the trial
+
+SEAT = {'back_door': 'part_07', 'pillar': 'part_08', 'hatch': 'part_09'}
+ORDER = {'pillar': 0, 'hatch': 1, 'back_door': 2}          # gate orders of the seats above
+PREFIX = {'pillar': 'lh_upper_', 'hatch': 'upper_hat', 'back_door': 'back_door'}   # plant_table keys
 
 POSTURES = {'block_wrap': RG.HAND_ANGLES.copy(), 'flange_wrap': RG.FLANGE_FINGERS.copy(),
             'pinch': RG.PINCH_Q + RG.OVERSHOOT}
@@ -44,12 +60,14 @@ REFS = {'back_door': dict(name='back_door_finisher (hand-made)', site=BLOCK, wri
         'hatch': dict(name='upper_hatch_finisher (hand-made)', site=FLANGE_OFFSET, wrist=FLANGE_WRIST,
                       shut=RG.FLANGE_FINGERS.copy(), gain=1.5)}
 
+
 def lhs_perts(n, seed):
     rng = np.random.default_rng(seed)
     u = np.stack([(rng.permutation(n) + rng.random(n)) / n for _ in range(7)], 1)
     v = 2 * u - 1
     return [dict(dx=.010 * v[i, 0], dy=.010 * v[i, 1], dyaw=np.radians(12) * v[i, 2],
                  e=.005 * v[i, 3:6]) for i in range(n)]
+
 
 def cone_rotations():
     out = []
@@ -59,6 +77,7 @@ def cone_rotations():
                 out.append(Rot.from_euler('xyz', [rx, ry, rz], degrees=True).as_matrix())
     return out
 
+
 def inside(X, boxes):
     """X (...,3) in the part frame -> bool (...)"""
     ok = np.zeros(X.shape[:-1], bool)
@@ -66,6 +85,7 @@ def inside(X, boxes):
         L = (X - c) @ Rb
         ok |= np.all(np.abs(L) <= h + 1e-9, axis=-1)
     return ok
+
 
 def axes_and_centres(rig_):
     """Closing axis (wrist frame) and pad midpoint P_c (wrist frame) per posture, at the closed posture."""
@@ -77,7 +97,8 @@ def axes_and_centres(rig_):
         out[name] = dict(a=a, Pc=(thumb + fing) / 2, span_closed=float(span))
     return out
 
-def generate(part, rig_, boxes):
+
+def generate(part, rig_, boxes, gain):
     rng = np.random.default_rng(SEED)
     lo = np.min([c - h for c, _, h in boxes], 0); hi = np.max([c + h for c, _, h in boxes], 0)
     X = lo + (hi - lo) * rng.random((N_POINTS, 3))
@@ -100,8 +121,7 @@ def generate(part, rig_, boxes):
             sm_in = sgrid[i0 - fm]                                  # last inside sample on the - side
             L = sp_in - sm_in
             good = ok0 & hp & hm & (L >= .005) & (L <= .14)
-            idx = np.where(good)[0]
-            for k in idx:
+            for k in np.where(good)[0]:
                 q_p = X[k] + sp_in[k] * a; q_m = X[k] + sm_in[k] * a
                 cands.append(dict(posture=pname, oi=oi, R=R, a=a, qp=q_p, qm=q_m,
                                   mid=X[k] + (sp_in[k] + sm_in[k]) / 2 * a, L=float(L[k]), Pc=Pc))
@@ -123,52 +143,104 @@ def generate(part, rig_, boxes):
     for c in keep:
         site = c['mid'] + c['R'] @ (RG.S_LOCAL - c['Pc'])
         key = (c['posture'], c['oi'], tuple(np.round(site / .002).astype(int)))
-        if key in seen: continue
+        if key in seen:
+            continue
         seen[key] = True
         out.append(dict(posture=c['posture'], oi=c['oi'], site=site, wrist=c['R'], L=c['L'],
-                        shut=POSTURES[c['posture']], gain=GAIN_GEN))
+                        shut=POSTURES[c['posture']], gain=gain))
     return out
 
+
+def recorded_seat(k):
+    """Recorded part pose (world position, rotation) at the start of order k's reach_pre (the robot's start state)."""
+    r = arm_rig.ArmRig(tick_order=k)
+    s0 = int(r.phase_ticks(k)[0])
+    q = r.tr['qpos'][s0]
+    x = q[r.pq + 3:r.pq + 7]                                      # wxyz
+    return q[r.pq:r.pq + 3].copy(), Rot.from_quat([x[1], x[2], x[3], x[0]]).as_matrix()
+
+
 # ---- worker side ------------------------------------------------------------------------------------------------
-_K = None; _D = None; _SEAT = None
-def _init(part):
-    global _K, _D, _SEAT
-    import trial
+_K = None; _R = None; _LIM = None; _K_ORDER = None; _SEAT = None
+
+
+def _init(fam, k, pos, Rs):
+    global _K, _R, _LIM, _K_ORDER, _SEAT
+    part = SEAT[fam]
     _K = RG.Rig(part, dynamic=False, margin=0.)
-    _D = trial.Dyn(part)
-    _SEAT = S.seat_pose(part)
+    _R = arm_rig.ArmRig(tick_order=k)
+    qs = _R.tr['qpos'][int(_R.phase_ticks(k)[0])]                 # recorded state at reach_pre start
+    for name in [_K.m.body(i).name for i in range(_K.m.nbody)]:  # every part in the corridor model, not only the active one
+        if not (name.startswith('part_') and name.count('_') == 1):
+            continue
+        try:
+            a = int(_R.M.joint(name + '_free').qposadr[0])
+        except KeyError:
+            continue
+        bid = _K.m.body(name).id
+        _K.m.body_pos[bid] = qs[a:a + 3]
+        _K.m.body_quat[bid] = qs[a + 3:a + 7]
+    _SEAT = (pos, Rs)
+    sl, rl, ll = gate.limits(PREFIX[fam])
+    _LIM = dict(slip=sl / 1000, rot=rl, lift=ll / 1000)
+    _K_ORDER = k
+
 
 def _corridor(task):
     site, wrist, shut = task
-    pos, yaw = _SEAT
-    Rz = Rot.from_euler('z', yaw).as_matrix()
-    pick = pos + Rz @ site; R = Rz @ wrist
+    pos, Rs = _SEAT
+    pick = pos + Rs @ site; R = Rs @ wrist
     res = {}
     for label, tol in (('strict', 0.), ('cal', TOL_CAL)):
         ok, why, _ = _K.kin_sweep(R, pick, np.zeros(7), travels=(.175,), tol=tol)
         res[label] = dict(ok=bool(ok), why=why)
     return res
 
+
 def _dyn(task):
     entry, perts = task
-    return [_D.run(entry, p) for p in perts]
+    out = []
+    for p in perts:
+        r = arm_rig.trial(_R, entry, p, _K_ORDER, use_delta=True, bus_hand=False,
+                          slip_lim=_LIM['slip'], rot_lim=_LIM['rot'], lift_lim=_LIM['lift'])
+        ik_max = float(max(r['ik_resid_mm']))
+        ang_max = float(max(r['ik_ang_deg']))
+        # IK must be solved (position and orientation) at every boundary. The compliant arm's reach-end site lag
+        # (6-12 mm, also for the reference) is physics, not an IK failure: it is reported (track_re_mm), not gated.
+        ik_ok = bool(ik_max <= IK_MAX_MM and ang_max <= IK_MAX_ANG_DEG)
+        out.append(dict(ok=bool(r['ok'] and ik_ok), ik_ok=ik_ok, ik_max_mm=round(ik_max, 2),
+                        ik_ang_max_deg=round(ang_max, 2), track_re_mm=r['track_re_mm'], track_cl_mm=r['track_cl_mm'],
+                        lifted=bool(r['lifted']), extracted=bool(r['extracted']), dropped=bool(r['dropped']),
+                        lift_mm=float(r['lift_mm']), slip_mm=float(r['slip_end_mm']), rot_deg=float(r['rot_end_deg'])))
+    return out
 
-def _entry_to_json(e):
-    return dict(grasp='flange', hand_shut=[round(float(v), 6) for v in e['shut']],
-                pick_offset=[round(float(v), 5) for v in e['site']],
-                wrist=[[round(float(v), 6) for v in row] for row in np.asarray(e['wrist'])],
-                finger_gain=float(e['gain']))
 
-def run_family(fam, pool_procs=30):
-    part = S.SEAT[fam]
+def stats(rs):
+    return dict(n=len(rs), score=round(float(np.mean([r['ok'] for r in rs])), 3),
+                ik_fail=int(sum(not r['ik_ok'] for r in rs)),
+                slip_med_mm=round(float(np.median([r['slip_mm'] for r in rs])), 2),
+                rot_med_deg=round(float(np.median([r['rot_deg'] for r in rs])), 2),
+                lift_med_mm=round(float(np.median([r['lift_mm'] for r in rs])), 2))
+
+
+def _entry_json(c):
+    return dict(posture=c['posture'], pick_offset_part_m=[round(float(v), 5) for v in c['site']],
+                wrist_part=[[round(float(v), 6) for v in row] for row in np.asarray(c['wrist'])],
+                hand_shut=[round(float(v), 6) for v in c['shut']], finger_gain=float(c['gain']))
+
+
+def run_family(fam, pool_procs=16):
+    part = SEAT[fam]; k = ORDER[fam]
     t0 = time.time()
+    pos, Rs = recorded_seat(k)
     boxes = S.part_boxes(part)
     rig_ = RG.Rig(part, dynamic=False, margin=0.)
-    cands = generate(part, rig_, boxes)
+    ref_e = REFS[fam]
+    cands = generate(part, rig_, boxes, ref_e['gain'])
     t_gen = time.time() - t0
-    print(f'[{fam}] {len(boxes)} boxes; candidates after chord+antipodal+dedupe: {len(cands)} ({t_gen:.1f}s)', flush=True)
+    print(f'[{fam}] {part} order {k}; {len(boxes)} boxes; candidates: {len(cands)} ({t_gen:.1f}s)', flush=True)
     ctx = mp.get_context('fork')
-    with ctx.Pool(pool_procs, initializer=_init, initargs=(part,)) as pool:
+    with ctx.Pool(pool_procs, initializer=_init, initargs=(fam, k, pos, Rs)) as pool:
         t1 = time.time()
         cor = pool.map(_corridor, [(c['site'], c['wrist'], c['shut']) for c in cands], chunksize=8)
         t_cor = time.time() - t1
@@ -186,51 +258,53 @@ def run_family(fam, pool_procs=30):
                 sel = rng.choice(len(s), CAP_A, replace=False); s = [s[i] for i in sorted(sel)]
             pick_a += s
         perts_a = lhs_perts(N_A, SEED + 11)
+        ref_entry = dict(shut=ref_e['shut'], gain=ref_e['gain'], site=ref_e['site'], wrist=ref_e['wrist'])
         t2 = time.time()
-        refs = {}
-        tasks_a = [(_entry_to_json(c) | dict(shut=c['shut'], site=c['site'], wrist=c['wrist'], gain=c['gain']), perts_a)
-                   for c in pick_a]
-        ref_e = REFS[fam]
-        tasks_a.append((dict(shut=ref_e['shut'], gain=ref_e['gain'], site=ref_e['site'], wrist=ref_e['wrist']), perts_a))
-        res_a = pool.map(_dyn, tasks_a, chunksize=1)
+        tasks_a = [(dict(shut=c['shut'], gain=c['gain'], site=c['site'], wrist=c['wrist']), perts_a) for c in pick_a]
+        res_a = pool.map(_dyn, tasks_a + [(ref_entry, perts_a)], chunksize=1)
         t_a = time.time() - t2
         for c, rs in zip(pick_a, res_a[:-1]):
-            c['A'] = dict(score=float(np.mean([r['ok'] for r in rs])), trials=rs)
-        ref_a = res_a[-1]
-        print(f'[{fam}] stage A: {len(pick_a)} candidates x {N_A} trials ({t_a:.1f}s); reference A score '
-              f'{np.mean([r["ok"] for r in ref_a]):.2f}', flush=True)
-        ranked = sorted(pick_a, key=lambda c: (-c['A']['score'], np.mean([r['slip_mm'] for r in c['A']['trials']])))
+            c['A'] = stats(rs)
+        ref_a = stats(res_a[-1])
+        print(f'[{fam}] stage A: {len(pick_a)} candidates x {N_A} trials ({t_a:.1f}s); reference A {ref_a["score"]}',
+              flush=True)
+        ranked = sorted(pick_a, key=lambda c: (-c['A']['score'], c['A']['slip_med_mm'], c['A']['rot_med_deg']))
         top = ranked[:TOP_B]
         perts_b = lhs_perts(N_B, SEED + 23)
-        tasks_b = [(dict(shut=c['shut'], gain=c['gain'], site=c['site'], wrist=c['wrist']), perts_b) for c in top]
-        tasks_b.append((dict(shut=ref_e['shut'], gain=ref_e['gain'], site=ref_e['site'], wrist=ref_e['wrist']), perts_b))
         t3 = time.time()
-        res_b = pool.map(_dyn, tasks_b, chunksize=1)
+        tasks_b = [(dict(shut=c['shut'], gain=c['gain'], site=c['site'], wrist=c['wrist']), perts_b) for c in top]
+        res_b = pool.map(_dyn, tasks_b + [(ref_entry, perts_b)], chunksize=1)
         t_b = time.time() - t3
     for c, rs in zip(top, res_b[:-1]):
-        c['B'] = dict(score=float(np.mean([r['ok'] for r in rs])), trials=rs)
-    ref_b = res_b[-1]
-    refrec = dict(name=ref_e['name'], corridor=None, A=float(np.mean([r['ok'] for r in ref_a])),
-                  B=float(np.mean([r['ok'] for r in ref_b])), trials_B=ref_b)
+        c['B_trials'] = rs
+        c['B'] = stats(rs)
+    ref_b_trials = res_b[-1]
+    ref_b = stats(ref_b_trials)
+    top = sorted(top, key=lambda c: (-c['B']['score'], c['B']['slip_med_mm'], c['B']['rot_med_deg']))
     total = time.time() - t0
-    summary = dict(family=fam, part=part, n_candidates=len(cands), n_corridor_strict=int(n_strict),
-                   n_corridor_cal=int(n_cal), n_stage_A=len(pick_a), top_B=len(top),
-                   reference=refrec, timing_s=dict(generate=round(t_gen, 1), corridor=round(t_cor, 1),
-                                                   stageA=round(t_a, 1), stageB=round(t_b, 1), total=round(total, 1)),
-                   top=[dict(entry=_entry_to_json(c), posture=c['posture'], L_mm=round(1000 * c['L'], 1),
-                             A=round(c['A']['score'], 3), B=round(c['B']['score'], 3)) for c in top],
-                   ranked_A=[dict(posture=c['posture'], A=round(c['A']['score'], 3), site=np.round(c['site'], 4).tolist())
+    summary = dict(family=fam, part=part, seat_order=k, recorded_seat_pos=np.round(pos, 4).tolist(),
+                   limits=dict(zip(('slip_lim_mm', 'rot_lim_deg', 'lift_lim_mm'), gate.limits(PREFIX[fam]))),
+                   ik_max_mm=IK_MAX_MM, n_candidates=len(cands), n_corridor_strict=int(n_strict),
+                   n_corridor_cal=int(n_cal), n_stage_A=len(pick_a), cap_A=CAP_A, N_A=N_A, N_B=N_B, top_B=len(top),
+                   reference=dict(name=ref_e['name'], entry=_entry_json(dict(ref_entry, posture='hand_made')),
+                                  A=ref_a, B=ref_b, trials_B=ref_b_trials),
+                   timing_s=dict(generate=round(t_gen, 1), corridor=round(t_cor, 1), stageA=round(t_a, 1),
+                                 stageB=round(t_b, 1), total=round(total, 1), pool_workers=pool_procs),
+                   top=[dict(rank=i + 1, entry=_entry_json(c), A=c['A'], B=c['B'], L_mm=round(1000 * c['L'], 1),
+                             B_trials=c['B_trials']) for i, c in enumerate(top)],
+                   ranked_A=[dict(posture=c['posture'], A=c['A'], site=np.round(c['site'], 4).tolist())
                              for c in ranked[:30]])
     os.makedirs(OUT, exist_ok=True)
-    with open(f'{OUT}/{fam}.json', 'w') as f:
-        json.dump(summary, f, indent=1)
-    print(f'[{fam}] stage B top: {[round(c["B"]["score"], 2) for c in top[:5]]}; reference B {refrec["B"]:.2f}; '
-          f'total {total:.0f}s', flush=True)
+    with open(f'{OUT}/gen_{fam}.json', 'w') as f:
+        json.dump(summary, f, indent=1, default=float)
+    print(f'[{fam}] stage B top: {[t["B"]["score"] for t in summary["top"][:5]]}; reference B {ref_b["score"]}; '
+          f'runtime {total:.0f}s', flush=True)
     return summary
+
 
 if __name__ == '__main__':
     fams = sys.argv[1:] or ['pillar']
     if fams == ['all']:
-        fams = ['pillar', 'back_door', 'hatch']
+        fams = ['pillar', 'hatch', 'back_door']
     for f in fams:
         run_family(f)

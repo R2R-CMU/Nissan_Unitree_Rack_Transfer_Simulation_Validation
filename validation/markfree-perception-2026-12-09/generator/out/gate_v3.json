@@ -1,0 +1,200 @@
+{
+ "lh_upper_b_pillar": {
+  "A_recorded_pose_recorded_fingers": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 12.55,
+   "rot_deg": 4.25,
+   "dx_mm": -321.0,
+   "dz_mm": 39.1,
+   "ik_resid_mm": [
+    0.0,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "B_recorded_pose_plant_hand": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 12.63,
+   "rot_deg": 4.94,
+   "dx_mm": -321.2,
+   "dz_mm": 39.1,
+   "ik_resid_mm": [
+    0.0,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "C_reference_commanded_pick": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 28.65,
+   "rot_deg": 47.68,
+   "dx_mm": -283.1,
+   "dz_mm": 52.7,
+   "ik_resid_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "D_negative_site_above": {
+   "ok": false,
+   "lifted": false,
+   "extracted": false,
+   "slip_mm": 394.86,
+   "rot_deg": 70.02,
+   "dx_mm": 0.0,
+   "dz_mm": 0.0,
+   "ik_resid_mm": [
+    0.1,
+    0.1,
+    0.0,
+    0.0,
+    0.1
+   ]
+  }
+ },
+ "upper_hatch_finisher": {
+  "A_recorded_pose_recorded_fingers": {
+   "ok": false,
+   "lifted": false,
+   "extracted": true,
+   "slip_mm": 14.6,
+   "rot_deg": 34.31,
+   "dx_mm": -294.4,
+   "dz_mm": 19.8,
+   "ik_resid_mm": [
+    0.1,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "B_recorded_pose_plant_hand": {
+   "ok": false,
+   "lifted": false,
+   "extracted": true,
+   "slip_mm": 16.72,
+   "rot_deg": 31.46,
+   "dx_mm": -293.8,
+   "dz_mm": 18.4,
+   "ik_resid_mm": [
+    0.1,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "C_reference_commanded_pick": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 11.26,
+   "rot_deg": 26.04,
+   "dx_mm": -289.9,
+   "dz_mm": 23.9,
+   "ik_resid_mm": [
+    0.2,
+    0.1,
+    0.4,
+    0.1,
+    0.0
+   ]
+  },
+  "D_negative_site_above": {
+   "ok": false,
+   "lifted": false,
+   "extracted": false,
+   "slip_mm": 434.82,
+   "rot_deg": 86.19,
+   "dx_mm": -0.0,
+   "dz_mm": 0.0,
+   "ik_resid_mm": [
+    0.1,
+    0.1,
+    0.0,
+    0.3,
+    0.0
+   ]
+  }
+ },
+ "back_door_finisher": {
+  "A_recorded_pose_recorded_fingers": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 10.23,
+   "rot_deg": 30.29,
+   "dx_mm": -317.8,
+   "dz_mm": 30.3,
+   "ik_resid_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "B_recorded_pose_plant_hand": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 11.45,
+   "rot_deg": 29.4,
+   "dx_mm": -317.6,
+   "dz_mm": 30.1,
+   "ik_resid_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "C_reference_commanded_pick": {
+   "ok": false,
+   "lifted": true,
+   "extracted": true,
+   "slip_mm": 13.69,
+   "rot_deg": 31.01,
+   "dx_mm": -306.3,
+   "dz_mm": 24.3,
+   "ik_resid_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "D_negative_site_above": {
+   "ok": false,
+   "lifted": false,
+   "extracted": false,
+   "slip_mm": 440.08,
+   "rot_deg": 87.99,
+   "dx_mm": 0.0,
+   "dz_mm": 0.0,
+   "ik_resid_mm": [
+    0.1,
+    0.0,
+    0.0,
+    0.4,
+    0.1
+   ]
+  }
+ }
+}

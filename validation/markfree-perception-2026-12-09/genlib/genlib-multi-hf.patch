@@ -1,0 +1,205 @@
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_control.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_control.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_control.py	2026-12-09 10:02:03.576732586 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_control.py	2026-12-09 11:43:08.768399392 -0500
+@@ -22,7 +22,7 @@
+ from .sonic_transfer import AisleSonic
+ 
+ 
+-from .part_library import LIBRARY, entry as part_entry
++from .part_library import LIBRARY, entry as part_entry, entries as part_entries
+ # (stock-grasptable-gv) derived from the part library
+ BLOCK_PINCH = tuple(k for k,v in LIBRARY.items() if v['grasp']=='block_pinch')
+ 
+@@ -174,8 +174,21 @@
+         self.place_rotation = placement_rotation(self.part_type)
+         self.dest = cell('target',self.target_slot)
+         # Nominal assembly recipe in each rack coordinate system from part drawings.
+-        self.part_entry = part_entry(self.part_type)
++        # (stock-genlib-multi-hf) ordered grasp entries feasible at this source cell; the shipped entry is last.
++        self.entry_options = part_entries(self.part_type,self.source_slot+1)
++        self.entry_index = 0
++        self._use_entry(self.entry_options[0])
+         self.dest[[0,2]] += self.part_entry['dest_offset']
++        self.entry_lift = .045
++        self.pose_anchor = None
++        self.initial_object = None
++        self.retries = 0
++        self.release_samples = []
++        self.release_last_exposure = -np.inf
++        self._select_rest()
++
++    def _use_entry(self,e):
++        self.part_entry = e
+         # The back-door finisher has the B-pillar's grasp block, mass and centre-of-mass lever (42 mm);
+         # it is gripped the same way. Only the hatch keeps the flange grasp.
+         self.block_pinch = self.part_entry['grasp']=='block_pinch'
+@@ -184,12 +197,8 @@
+         self.block_pick_offset = self.part_entry['pick_offset'] if not self.pose_entry else None
+         self.hand_shut = (np.array(list(HAND_ANGLES.values())) if self.part_entry['hand_shut'] is None
+                           else np.array(self.part_entry['hand_shut'],dtype=float).copy())
+-        self.entry_lift = .045
+-        self.pose_anchor = None
+-        self.initial_object = None
+-        self.retries = 0
+-        self.release_samples = []
+-        self.release_last_exposure = -np.inf
++
++    def _select_rest(self):
+         self.rot = np.eye(3)
+         self.closure = 0.
+         self.order_start = self.clock
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_recovery.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_recovery.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 10:02:03.576849847 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 11:50:25.616500604 -0500
+@@ -58,6 +58,14 @@
+         self.kp[self.fing_a]=4.2*gain
+         self.kd[self.fing_a]=.052*np.sqrt(gain)
+ 
++    def _use_entry(self,e):
++        # (stock-genlib-multi-hf) an entry's finger gain applies whenever the entry changes (grasp fallback)
++        super()._use_entry(e)
++        if hasattr(self,'kp') and hasattr(self,'fing_a'):
++            gain=self.part_entry['finger_gain']
++            self.kp[self.fing_a]=4.2*gain
++            self.kd[self.fing_a]=.052*np.sqrt(gain)
++
+     def _observe_source(self):
+         return self.lower.constrain_supported_height(self,super()._observe_source())
+ 
+@@ -206,7 +214,15 @@
+             self.closure=0.
+             goal=self.pick+np.array([-.21*f,0.,.043])
+             offset=-.22*f
++            stalled=getattr(self,'backout_from_stall',None)
++            if stalled is not None:
++                # (stock-genlib-multi-hf) a blocked walk-in: back out from where the hand and body ARE (the hand
++                # never reached the grasp), not from the grasp point, so nothing pushes further into the block.
++                hand0,body0=stalled
++                goal=hand0*(1-f)+(self.pick+np.array([-.21,0.,.043]))*f
++                offset=body0*(1-f)-.22*f
+             transition='walk_to_source' if age>=2.8 else None
++            if transition: self.backout_from_stall=None
+         self.cmd=self.nav.command('source',self.source_slot,goal_offset_x=offset)
+         if self.nav.lost:
+             self._goto('hold_for_localization')
+@@ -231,7 +247,21 @@
+             self.release_samples.clear()
+             self.last_release_fix=-np.inf
+ 
++    # (stock-genlib-multi-hf) A walk-in that has not reached the grasp after this long is blocked (shipped entries:
++    # enter <= 4.6 s in 194 lanes; blocked generated entries sat in enter until the 120 s order timeout).
++    ENTER_STALL_S = 15.
++
+     def _run_task_policy(self):
++        if (self.phase=='enter' and self.stage_age>self.ENTER_STALL_S
++                and self.entry_index+1<len(getattr(self,'entry_options',()))):
++            # Back out with the hand open and walk in again with the next grasp entry (the shipped one is last).
++            self.entry_index+=1
++            self._use_entry(self.entry_options[self.entry_index])
++            self.events.append(dict(t=round(self.clock,3),event='grasp_entry_fallback',entry_index=self.entry_index,
++                                    blocked_phase='enter',blocked_entry=self.entry_index-1))
++            self._goto('retry_backout')
++            self.backout_from_stall=(self.hand_start.copy(),float(self.pose_estimate[0])-.025)
++            return
+         if self.phase=='inspect_load':
+             self._inspect_outside_source()
+             return
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_trials.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_trials.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_trials.py	2026-12-09 09:23:05.174118994 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/onboard_trials.py	2026-12-09 11:44:42.530380412 -0500
+@@ -31,7 +31,8 @@
+     defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'mesh_part_override':{}}
+     mesh=options.pop('mesh_part_override',{})
+     library=options.pop('library_override',{})
+-    if not isinstance(library,dict) or any(not isinstance(v,dict) for v in library.values()):
++    if not isinstance(library,dict) or any(not (isinstance(v,dict) or (isinstance(v,list) and v and
++                                                all(isinstance(x,dict) for x in v))) for v in library.values()):
+         raise ValueError('library_override maps part families to grasp entries')
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/part_library.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/part_library.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/part_library.py	2026-12-09 10:08:32.541303275 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-multi-hf/sim_kitting/fullstack/part_library.py	2026-12-09 11:50:25.616672270 -0500
+@@ -38,40 +38,56 @@
+ # is aimed by the general pose rule (pose_entry: pick = observed origin + R_part @ pick_offset, wrist = R_part @ wrist,
+ # as the flange grasp). The family's 'grasp' value is KEPT, so its release/closure behaviours (which key on
+ # block_pinch) stay the family's own; everything not given (destination, placement, entry lift) keeps the entry.
+-OVERRIDE={}
+-OVERRIDE_KEYS={'pick_offset','wrist','hand_shut','finger_gain'}
++OVERRIDE={}      # family -> ordered list of built entries (stock-genlib-multi-hf)
++OVERRIDE_KEYS={'pick_offset','wrist','hand_shut','finger_gain','cells'}
+ 
+ def set_override(override):
+     global OVERRIDE
+     built={}
+-    for family,o in (override or {}).items():
+-        if family not in LIBRARY: raise KeyError(f'library_override for unknown family {family!r}')
+-        if family=='upper_hatch_finisher':   # hatch-only paths (_center_hatch_grasp, onboard_hatch_source) still use FLANGE_*
+-            raise ValueError('library_override of the hatch is not supported until its hatch-only paths read part_entry')
+-        if set(o)-OVERRIDE_KEYS or not {'pick_offset','wrist','hand_shut'}<=set(o):
+-            raise ValueError(f'library_override[{family!r}] needs pick_offset, wrist, hand_shut (optional finger_gain)')
+-        e=dict(LIBRARY[family])
+-        e.update(pose_entry=True,pick_offset=np.array(o['pick_offset'],float),wrist=np.array(o['wrist'],float),
+-                 hand_shut=np.array(o['hand_shut'],float))
+-        if 'finger_gain' in o: e['finger_gain']=float(o['finger_gain'])
+-        if e['pick_offset'].shape!=(3,) or e['wrist'].shape!=(3,3) or e['hand_shut'].shape!=(7,):
+-            raise ValueError(f'library_override[{family!r}] has wrong shapes')
+-        W=e['wrist']
+-        if not all(np.isfinite(e[k]).all() for k in ('pick_offset','wrist','hand_shut')):
+-            raise ValueError(f'library_override[{family!r}] is not finite')
+-        if np.abs(W.T@W-np.eye(3)).max()>1e-3 or np.linalg.det(W)<=0:
+-            raise ValueError(f'library_override[{family!r}] wrist is not a rotation')
+-        if np.linalg.norm(e['pick_offset'])>.06:   # in-hand search gates are centred on the TCP (80-120 mm)
+-            raise ValueError(f'library_override[{family!r}] pick_offset is beyond 60 mm of the part origin')
+-        if 'finger_gain' in o and (type(o['finger_gain']) not in (int,float) or not 0<o['finger_gain']<5):
+-            raise ValueError(f'library_override[{family!r}] finger_gain must be a number in (0,5)')
+-        for k in ('pick_offset','wrist','hand_shut'): e[k].setflags(write=False)
+-        built[family]=e
++    for family,given in (override or {}).items():
++      if isinstance(given,list) and not given:
++          raise ValueError(f'library_override[{family!r}] is an empty list')
++      for o in (given if isinstance(given,list) else [given]):
++          if family not in LIBRARY: raise KeyError(f'library_override for unknown family {family!r}')
++          if family=='upper_hatch_finisher':   # hatch-only paths (_center_hatch_grasp, onboard_hatch_source) still use FLANGE_*
++              raise ValueError('library_override of the hatch is not supported until its hatch-only paths read part_entry')
++          if set(o)-OVERRIDE_KEYS or not {'pick_offset','wrist','hand_shut'}<=set(o):
++              raise ValueError(f'library_override[{family!r}] needs pick_offset, wrist, hand_shut (optional finger_gain)')
++          e=dict(LIBRARY[family])
++          e.update(pose_entry=True,pick_offset=np.array(o['pick_offset'],float),wrist=np.array(o['wrist'],float),
++                   hand_shut=np.array(o['hand_shut'],float))
++          if 'finger_gain' in o: e['finger_gain']=float(o['finger_gain'])
++          cells=o.get('cells')
++          if cells is not None and (not isinstance(cells,list) or not cells or not all(type(c) is int and 1<=c<=15 for c in cells)):
++              raise ValueError(f'library_override[{family!r}] cells must be source slots 1-15')
++          e['cells']=None if cells is None else tuple(cells)
++          if e['pick_offset'].shape!=(3,) or e['wrist'].shape!=(3,3) or e['hand_shut'].shape!=(7,):
++              raise ValueError(f'library_override[{family!r}] has wrong shapes')
++          W=e['wrist']
++          if not all(np.isfinite(e[k]).all() for k in ('pick_offset','wrist','hand_shut')):
++              raise ValueError(f'library_override[{family!r}] is not finite')
++          if np.abs(W.T@W-np.eye(3)).max()>1e-3 or np.linalg.det(W)<=0:
++              raise ValueError(f'library_override[{family!r}] wrist is not a rotation')
++          if np.linalg.norm(e['pick_offset'])>.06:   # in-hand search gates are centred on the TCP (80-120 mm)
++              raise ValueError(f'library_override[{family!r}] pick_offset is beyond 60 mm of the part origin')
++          if 'finger_gain' in o and (type(o['finger_gain']) not in (int,float) or not 0<o['finger_gain']<5):
++              raise ValueError(f'library_override[{family!r}] finger_gain must be a number in (0,5)')
++          for k in ('pick_offset','wrist','hand_shut'): e[k].setflags(write=False)
++          built.setdefault(family,[]).append(e)
+     OVERRIDE=built
+ 
++def entries(family,source_slot=None):
++    """Ordered grasp entries for a family at a 1-based source slot: the override entries whose 'cells' include the
++    slot (or carry no 'cells'), then the shipped entry as the last fallback."""
++    out=[e for e in OVERRIDE.get(family,[]) if e['cells'] is None or source_slot is None or source_slot in e['cells']]
++    return out+[entry_shipped(family)]
++
+ def entry(family):
+     if family in OVERRIDE:
+-        return OVERRIDE[family]
++        return OVERRIDE[family][0]
++    return entry_shipped(family)
++
++def entry_shipped(family):
+     if family not in LIBRARY:
+         raise KeyError(f'No part-library entry for {family!r}: add one (part_library.LIBRARY) before ordering it')
+     return LIBRARY[family]

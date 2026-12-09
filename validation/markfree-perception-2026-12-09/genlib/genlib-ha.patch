@@ -1,0 +1,129 @@
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_control.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_control.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_control.py	2026-12-09 06:18:14.756364158 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_control.py	2026-12-09 10:02:03.576732586 -0500
+@@ -179,7 +179,9 @@
+         # The back-door finisher has the B-pillar's grasp block, mass and centre-of-mass lever (42 mm);
+         # it is gripped the same way. Only the hatch keeps the flange grasp.
+         self.block_pinch = self.part_entry['grasp']=='block_pinch'
+-        self.block_pick_offset = self.part_entry['pick_offset'] if self.block_pinch else None
++        # (stock-genlib-ha) a generated entry is aimed by the pose rule even for a block-pinch family
++        self.pose_entry = bool(self.part_entry.get('pose_entry')) or not self.block_pinch
++        self.block_pick_offset = self.part_entry['pick_offset'] if not self.pose_entry else None
+         self.hand_shut = (np.array(list(HAND_ANGLES.values())) if self.part_entry['hand_shut'] is None
+                           else np.array(self.part_entry['hand_shut'],dtype=float).copy())
+         self.entry_lift = .045
+@@ -323,7 +325,7 @@
+         self.phase_start = self.clock
+         self.hand_start = self._in_map(d.site_xpos[self.tool_id])
+         self.events.append(dict(t=round(self.clock,3),phase=phase))
+-        if phase=='reach_pre' and not self.block_pinch:
++        if phase=='reach_pre' and self.pose_entry:
+             self.pick = self._in_map(self.initial_object + self.measured_pick_rotation @ self.part_entry['pick_offset'])
+             self.rot = self.measured_pick_rotation @ self.part_entry['wrist']
+         if phase=='carry':
+@@ -561,10 +563,12 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,library_override=None,**kwargs):
+         from .onboard_vision import OnboardImager
+         # Family -> mesh folder for a convex-hull copy of that part (default: box proxies). Set before the scene is built.
+         self.mesh_part_override=dict(mesh_part_override or {})
++        from .part_library import set_override
++        set_override(library_override)   # (stock-genlib-ha) generated grasp entries; {} = shipped library
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+         self.sensor_profile = sensor_profile
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_recovery.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_recovery.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 06:18:14.756176194 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_recovery.py	2026-12-09 10:02:03.576849847 -0500
+@@ -161,7 +161,7 @@
+         if pose is None or np.linalg.norm(pose[0]-self.initial_object)>.036:
+             return
+         observed,rotation=pose
+-        flange=not self.block_pinch
++        flange=getattr(self,'pose_entry',not self.block_pinch)   # (stock-genlib-ha) pose-aimed entry
+         offset=self.part_entry['pick_offset']   # (stock-grasptable-gv) part library
+         desired=self._in_map(observed+rotation@offset)
+         residual=desired-self.pick
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_replay.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_replay.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_replay.py	2026-12-09 06:18:14.756415558 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_replay.py	2026-12-09 09:23:05.174400408 -0500
+@@ -65,6 +65,8 @@
+         cls=SeatingPolicy
+     else:
+         cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
++    from .part_library import set_override
++    set_override(recipe['options'].get('library_override'))
+     policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'],
+                mesh_parts=recipe['options'].get('mesh_part_override'))
+     if recipe['options'].get('low_top_entry'):
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_trials.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_trials.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/onboard_trials.py	2026-12-09 06:29:25.234935667 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/onboard_trials.py	2026-12-09 09:23:05.174118994 -0500
+@@ -30,11 +30,14 @@
+     options=json.loads(path.read_text()) if path.exists() else {}
+     defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'mesh_part_override':{}}
+     mesh=options.pop('mesh_part_override',{})
++    library=options.pop('library_override',{})
++    if not isinstance(library,dict) or any(not isinstance(v,dict) for v in library.values()):
++        raise ValueError('library_override maps part families to grasp entries')
+     if options.keys()-defaults.keys() or any(type(v) is not bool for v in options.values()):
+         raise ValueError('Invalid frozen onboard policy settings')
+     if not isinstance(mesh,dict) or any(not isinstance(k,str) or not isinstance(v,str) for k,v in mesh.items()):
+         raise ValueError('mesh_part_override maps part families to mesh folders')
+-    return {**defaults, **options, 'mesh_part_override':mesh}
++    return {**defaults, **options, 'mesh_part_override':mesh, 'library_override':library}
+ 
+ 
+ def fingerprints():
+diff -ruN -x __pycache__ -x results -x onboard-settings.json /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/part_library.py /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/part_library.py
+--- /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-meshpart-gy/sim_kitting/fullstack/part_library.py	2026-12-09 04:50:33.658675707 -0500
++++ /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-genlib-ha/sim_kitting/fullstack/part_library.py	2026-12-09 10:08:32.541303275 -0500
+@@ -33,7 +33,45 @@
+     for _k in ('hand_shut','pick_offset','wrist'):
+         if isinstance(_e[_k],np.ndarray): _e[_k].setflags(write=False)
+ 
++# (stock-genlib-ha) Run-time replacement of a family's grasp by a generated entry, from the frozen settings key
++# 'library_override': {family: {pick_offset: [3], wrist: [[3x3]], hand_shut: [7], finger_gain: float}}. An override
++# is aimed by the general pose rule (pose_entry: pick = observed origin + R_part @ pick_offset, wrist = R_part @ wrist,
++# as the flange grasp). The family's 'grasp' value is KEPT, so its release/closure behaviours (which key on
++# block_pinch) stay the family's own; everything not given (destination, placement, entry lift) keeps the entry.
++OVERRIDE={}
++OVERRIDE_KEYS={'pick_offset','wrist','hand_shut','finger_gain'}
++
++def set_override(override):
++    global OVERRIDE
++    built={}
++    for family,o in (override or {}).items():
++        if family not in LIBRARY: raise KeyError(f'library_override for unknown family {family!r}')
++        if family=='upper_hatch_finisher':   # hatch-only paths (_center_hatch_grasp, onboard_hatch_source) still use FLANGE_*
++            raise ValueError('library_override of the hatch is not supported until its hatch-only paths read part_entry')
++        if set(o)-OVERRIDE_KEYS or not {'pick_offset','wrist','hand_shut'}<=set(o):
++            raise ValueError(f'library_override[{family!r}] needs pick_offset, wrist, hand_shut (optional finger_gain)')
++        e=dict(LIBRARY[family])
++        e.update(pose_entry=True,pick_offset=np.array(o['pick_offset'],float),wrist=np.array(o['wrist'],float),
++                 hand_shut=np.array(o['hand_shut'],float))
++        if 'finger_gain' in o: e['finger_gain']=float(o['finger_gain'])
++        if e['pick_offset'].shape!=(3,) or e['wrist'].shape!=(3,3) or e['hand_shut'].shape!=(7,):
++            raise ValueError(f'library_override[{family!r}] has wrong shapes')
++        W=e['wrist']
++        if not all(np.isfinite(e[k]).all() for k in ('pick_offset','wrist','hand_shut')):
++            raise ValueError(f'library_override[{family!r}] is not finite')
++        if np.abs(W.T@W-np.eye(3)).max()>1e-3 or np.linalg.det(W)<=0:
++            raise ValueError(f'library_override[{family!r}] wrist is not a rotation')
++        if np.linalg.norm(e['pick_offset'])>.06:   # in-hand search gates are centred on the TCP (80-120 mm)
++            raise ValueError(f'library_override[{family!r}] pick_offset is beyond 60 mm of the part origin')
++        if 'finger_gain' in o and (type(o['finger_gain']) not in (int,float) or not 0<o['finger_gain']<5):
++            raise ValueError(f'library_override[{family!r}] finger_gain must be a number in (0,5)')
++        for k in ('pick_offset','wrist','hand_shut'): e[k].setflags(write=False)
++        built[family]=e
++    OVERRIDE=built
++
+ def entry(family):
++    if family in OVERRIDE:
++        return OVERRIDE[family]
+     if family not in LIBRARY:
+         raise KeyError(f'No part-library entry for {family!r}: add one (part_library.LIBRARY) before ordering it')
+     return LIBRARY[family]
