@@ -49,13 +49,14 @@ screen (~6 candidates x 3 seeds, ~20 min on one GPU lease) finds a working entry
   the same seeds). Stopped after 4. Entries need a per-cell feasibility check (generator/feasibility.py, in progress)
   and the pipeline a multi-entry library with per-cell selection.
 
-## Multi-entry grasp library with per-cell selection and a blocked-walk-in fallback (fork genlib-multi-hf)
-`library_override` takes per family an ordered list of entries, each with optional `cells` (1-based source slots
-where it is known feasible). The policy uses the feasible entries in order, the shipped entry always last. If the
-body walk-in ('enter') has not reached the grasp after 15 s (shipped entries: <= 4.6 s in 194 lanes), it backs out
-from where the hand and body are and walks in with the next entry. Reviewed (Opus; two findings fixed: backout
-started from the grasp point, finger gain not reapplied on switch). Replay gate with no override: delta 0.0 on
-1373938591 and 4091639023 (../replay_gate_multi2.log). The order's 120 s budget is not reset by a fallback.
-Fallback test (genlib-multifb-hg: pillar [p13] without cells, so it stalls at source 5): seeds 641-644 every run
-stalled, backed out at 15 s and re-entered with the shipped grasp: 3/4 placed, identical outcomes to the shipped
-control on the same seeds (3/4), at a cost of ~21 s per order (cycle 56-68 s).
+## Full 15-part shipments with the generated library (genlib-lib1-hi) vs shipped (genlib-ha), seeds 7001-7003
+genlib-lib1-hi: pillar [p13, cells 8,14], back door [bd1, cells 4,7,13]; every other cell uses the shipped entry.
+| seed | shipped | generated library |
+|---|---|---|
+| 7001 | 6/15 (4 drops) | 10/15 (2 drops) |
+| 7002 | 3/15 (fell: imu tilt after a give-up, 8 unattempted) | 7/15 (6 drops) |
+| 7003 | 7/15 (4 drops) | 12/15 (2 drops) |
+Attempted orders by cell type: generated-entry cells shipped 8/13 v library 11/15; cells where both arms run the
+SAME shipped grasp 8/24 v 18/30. The difference is as large on identical-grasp cells, so it is shipment-to-shipment
+noise (adopted gh shipments range 4-11/15, median ~9), not an effect of the library. Reading: no sign of harm from
+plugging generated entries into whole orders; no claim of improvement.

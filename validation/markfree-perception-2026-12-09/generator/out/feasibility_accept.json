@@ -1,0 +1,245 @@
+{
+ "ha (shipped hand-made, block)": [
+  {
+   "cell": 4,
+   "part": "part_04",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.062,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: enter_late",
+     15
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 5,
+   "part": "part_05",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: enter_late",
+     16
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 7,
+   "part": "part_07",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.0
+  },
+  {
+   "cell": 8,
+   "part": "part_08",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 13,
+   "part": "part_13",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 14,
+   "part": "part_14",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.688,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: reach",
+     5
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  }
+ ],
+ "p13-scr (pinch, pillar)": [
+  {
+   "cell": 5,
+   "part": "part_05",
+   "dock": "measured",
+   "walk_frac": 0.25,
+   "full_frac": 0.0,
+   "verdict": "marginal",
+   "n": 16,
+   "walk_limiting": [
+    [
+     "walk: source_cart",
+     9
+    ],
+    [
+     "walk: right_hand_index_1_link",
+     2
+    ],
+    [
+     "walk: right_wrist_yaw_link",
+     1
+    ]
+   ],
+   "late_flags": [
+    [
+     "late: enter_late",
+     4
+    ]
+   ],
+   "xdepth_mm_median": -2.21,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 8,
+   "part": "part_08",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: enter_late",
+     16
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 14,
+   "part": "part_14",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: enter_late",
+     16
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  }
+ ],
+ "b3-scr (back door)": [
+  {
+   "cell": 7,
+   "part": "part_07",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 0.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [
+    [
+     "late: enter_late",
+     16
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  }
+ ],
+ "bd1-hc (back door)": [
+  {
+   "cell": 4,
+   "part": "part_04",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.01
+  },
+  {
+   "cell": 7,
+   "part": "part_07",
+   "dock": "measured",
+   "walk_frac": 1.0,
+   "full_frac": 1.0,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [],
+   "late_flags": [],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.0
+  },
+  {
+   "cell": 13,
+   "part": "part_13",
+   "dock": "measured",
+   "walk_frac": 0.938,
+   "full_frac": 0.312,
+   "verdict": "feasible",
+   "n": 16,
+   "walk_limiting": [
+    [
+     "ik pos 0.0mm ang 21.8deg",
+     1
+    ]
+   ],
+   "late_flags": [
+    [
+     "late: reach",
+     6
+    ],
+    [
+     "late: ik pos 0.0mm ang 29.6deg",
+     1
+    ],
+    [
+     "late: ik pos 0.0mm ang 31.2deg",
+     1
+    ]
+   ],
+   "xdepth_mm_median": 0.0,
+   "ik_max_mm_median": 0.06
+  }
+ ]
+}
