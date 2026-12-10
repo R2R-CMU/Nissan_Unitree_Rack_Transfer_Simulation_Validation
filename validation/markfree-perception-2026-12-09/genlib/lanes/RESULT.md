@@ -72,12 +72,6 @@ control 3/3; h7 (pinch, pick 1,8,3 mm, thumb_1 clamped) 2/3; h3 (block) 2/3; h1,
 | 3 (651-660, top row) | 5/10 (3 drops) | 7/10 (3 drops) |
 h3 at source 9: 7/13 (3 drops). Reading: the best generated hatch entry is cell-dependent: better than the shipped
 grasp at source 9, not better at 12, worse at 3. With per-cell `cells` the library uses h7 at source 9 only.
-- Hatch h7 final per source (paired seeds): 9: 23/28 v 18/28; 6: 8/10 v 9/10; 15: 4/10 v 4/10 (4 v 1 drops);
-  12: 4/10 v 5/10; 3: 5/10 v 7/10. Pillar p13 also at 2 (2 walk-in timeouts, top row) and 11 (0/4, 4 drops; the
-  known S11 drag source) - stopped early.
-- Final library (newpart/summarize.py, rule: a generated entry is listed at a cell only if it is at least as good as
-  the shipped entry on paired seeds): pillar p13 cells [8, 14]; back door bd1 cells [4, 13]; hatch h7 cells [9].
-  Built into fork onboard-frozen-stock-genlib-lib2-hk (base genlib-hatch-hj), verified with its own set_override.
 
 ## Final-fork confirmation (onboard-frozen-stock-genlib-lib2-hk v shipped genlib-ha, fresh seeds 681-690)
 | source (family) | library fork | shipped | entry used |
@@ -138,3 +132,18 @@ Paired difference +1.2 parts per shipment (per-seed -3..+5, sd ~2.9; about 1 sta
 library changes the grasp at only 3 of 15 slots; shipment outcomes diverge strongly from the same seed (one early
 difference compounds), so a shipment comparison needs far more seeds to see a 3-slot effect. Direction agrees with the
 per-cell lanes; the per-cell lanes remain the evidence.
+
+## Generated-only coverage (positive control for "STL in -> library out"), 2026-12-10
+Rule (the new-part absolute bar, no control needed): a generated entry covers a cell if, on decision seeds (screen seeds
+excluded), it places >= 0.7 over >= 10 runs with <= 1 drop and no fallback to the shipped grasp. Pooled = all forks
+carrying the identical entry at that cell.
+
+| family | covered cells (pooled evidence) | not covered |
+|---|---|---|
+| back door 1,4,7,10,13 | 7 (bd1 8/10 d0), 13 (bd1 21/30 d0) | 1 (bd1 6/10 d1; control 6/10 d2), 4 (bd1 pooled 18/30 d3), 10 (no candidate) |
+| pillar 2,5,8,11,14 | 8 (p13 22/30 d0), 14 (p13 16/20 d1) | 2, 5 (0 placed so far; p13 infeasible at 5), 11 (p15 3/10, p4 6/10 d2; control only 8/24) |
+| hatch 3,6,9,12,15 | 6 (h7 8/10 d1) | 3, 9, 12, 15 (blocked by drops) |
+
+Coverage: 5 of 15 cells. Covered cells perform at about the shipped grasp's level on the same seeds (match, not beat).
+New lanes this round (seeds 741-774, each paired with the shipped control): bd1@1, p15@11, bd1@4 as in the table.
+Perception in these lanes is the sim mark stand-in (not mark-free).
