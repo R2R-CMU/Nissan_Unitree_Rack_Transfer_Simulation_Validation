@@ -191,7 +191,9 @@ those, which is also a problem (blocker 3).
 - Screen 1 (ic, t1-t6-scr, source 8, seeds 801-803): 0/17 placed; all stopped at load_observation_missing. Cause
   (diagnosed): in-hand inspection assumed a grasp near the part origin (seed at TCP, extracted gate .105 m).
 - Fork newpart-id: flag-gated hand-relative in-hand inspection (anchor from the pre-grasp estimate at close).
-- Screen 2 (id, id-t1-t6-scr, seeds 821-823): 0/18 accepted; ONE run (t4, 821) lifted 23 cm, passed in-hand
-  inspection, carried and released in the assigned pocket (36 mm, but 133 deg from the registered seat); the rest
-  stop with 2-8 cm lift (slip/drops). Lift failure and placement attitude are being diagnosed.
+- Screen 2 (id, id-t1-t6-scr, seeds 821-823): 0/18 accepted; ONE run (t4, 821) held the part (peak 17.7 cm above
+  rest during carry), passed in-hand inspection, was oriented to within 3-5 deg of the seat and released in the
+  assigned pocket, then the part flipped during open/withdraw (hand contact) to ~133 deg (36 mm). In the other runs the
+  hand reached lift height and the part was lost during extract (12 of 16 that reached extract), sank 1-3 cm in the
+  grip, or pivoted ~40 deg at carry (tmp diagnosis: /home/r2r/.claude/jobs/8bea872a/tmp/lift/).
 - Perception in these lanes is the sim mark stand-in, not mark-free. Nothing here is a validated trim grasp.
