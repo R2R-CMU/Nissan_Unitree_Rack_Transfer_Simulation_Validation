@@ -1,0 +1,103 @@
+{
+  "orders": [
+    {
+      "source": 7,
+      "target": 12,
+      "family": "lh_upper_b_pillar",
+      "serial": "part_08"
+    }
+  ],
+  "profile": "head-wrist-rgbd",
+  "gait": "unitree",
+  "options": {
+    "inspection_recovery": true,
+    "serial_stock": true,
+    "hatch_flange_clearance": false,
+    "top_receiver_recess": true,
+    "original_d03_receiver": true,
+    "whole_body_reach": true,
+    "held_load_gaze": true,
+    "full_receiving_inserts": true,
+    "low_top_entry": true,
+    "hatch_thumb_recess": true,
+    "clear_view_withdrawal": true,
+    "continue_after_failure": true,
+    "calm_empty_walk": true,
+    "stow_empty_arm": false,
+    "reset_empty_arm": true,
+    "upright_torso_walk": true,
+    "bounded_insert": true,
+    "release_arrival_check": true,
+    "staged_flange_closure": false,
+    "hatch_side_aim": true,
+    "still_flange_release": true,
+    "rack_relative_release": true,
+    "mesh_part_override": {
+      "lh_upper_b_pillar": "mesh_parts/trim077t"
+    },
+    "library_override": {
+      "lh_upper_b_pillar": [
+        {
+          "pick_offset": [
+            -0.15065,
+            -0.02115,
+            0.02326
+          ],
+          "wrist": [
+            [
+              0.984808,
+              0.044943,
+              -0.167731
+            ],
+            [
+              0.0,
+              0.965926,
+              0.258819
+            ],
+            [
+              0.173648,
+              -0.254887,
+              0.951251
+            ]
+          ],
+          "hand_shut": [
+            0.0,
+            -1.047,
+            -0.404706,
+            0.377059,
+            1.532941,
+            0.377059,
+            1.532941
+          ],
+          "finger_gain": 1.6
+        }
+      ]
+    },
+    "family_options": {
+      "lh_upper_b_pillar": {
+        "no_shipped": true,
+        "pick_offset_max_m": 0.16,
+        "seat": {
+          "rotation": [
+            [
+              0.9661067938866645,
+              -0.08859699789643809,
+              -0.24246285235014847
+            ],
+            [
+              0.24096195727166633,
+              0.6464408646123909,
+              0.7239140444189445
+            ],
+            [
+              0.09260128483902924,
+              -0.7578025999710771,
+              0.6458794171695194
+            ]
+          ],
+          "origin_height": 0.08285540095390342
+        }
+      }
+    }
+  }
+}
