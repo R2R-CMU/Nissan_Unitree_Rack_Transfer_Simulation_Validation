@@ -27,23 +27,29 @@ file are counted and listed, never as failures. A generated run in which the wal
 reported per cell.
 
 Screen records. A fork made by make_screen.py --create has a screen record (out/screen_<family>_*.json) that names its
-generator file (with sha256), its rank, its screen seeds, and its rig rule mark. summarize finds it by fork name (or takes
---screen-record PATH). For a registry new family every fork needs one, and NAME@RANK is checked against the record's generator
-file (sha256 verified); the entries and report rows carry the record's rig_rule, hard_rate, hard_pass, gen_file and gen_sha256,
-and a candidate selected with select.py --screen-anyway gets '; rig rule not applied (screen-anyway)' in its evidence.
-Without --exclude-seeds, the screen seeds come from the record(s); the explicit flag wins and is compared with the record.
-With several forks and no explicit flag, the default is the UNION of the forks' screen seeds, applied to every fork in
-this summary (conservative: a fork also loses runs on another fork's screen seeds). Pass --exclude-seeds to choose otherwise.
+generator file (with sha256), its rank, its screen seeds (planned at creation, not proof that they were run) and its rig rule
+mark. summarize finds it by fork name (or takes --screen-record PATH). For a registry new family every fork needs one, and
+NAME@RANK is checked against the record's generator file (sha256 verified); the entries and report rows carry the record's
+rig_rule, hard_rate, hard_pass, gen_file and gen_sha256, and a candidate whose rig rule was not applied gets '; rig rule not
+applied' in its evidence.
+
+Screen seeds. --exclude-seeds is REQUIRED for the built-in families. A screen record is then only checked against it: every
+recorded screen seed must be excluded, else the summary stops unless --allow-screen-seeds REASON is given, and the override
+is written into the library JSON ('screen_seed_override'). For a new family, without --exclude-seeds, the record gives the
+seeds (the union over the forks, applied to every fork in this summary) after a check of the runs at the record's source cell:
+a recorded seed with no run is a WARNING, and a run at that cell on a seed outside the record stops the summary (it may be a
+screen run). Pass --exclude-seeds to decide. Every run at the screen cell of a record fork is listed with its seed.
 
 --exclude-seeds: the seeds used to choose the candidates (the screen seeds): ints and/or ranges (691-693, 701). They are
 removed from the pairs before any decision, so the screen that picked a candidate is not counted again in its own pass/fail.
-Use "none" alone only if no seed was used for selection. Required when no screen record gives the seeds. Each report row
-prints the decision-seed counts and the all-seed counts (including excluded seeds), and the excluded seeds are written to the
-library JSON as 'exclude_seeds'.
+Use "none" alone only if no seed was used for selection. Each report row prints the decision-seed counts and the all-seed
+counts (including excluded seeds), and the excluded seeds are written to the library JSON as 'exclude_seeds'.
 
 Stale runs. A run counts for a fork only if its provenance.policy_options.library_override[key] is the fork's current entry
 (same_entry). A run that differs (or has no such record) is skipped and listed under 'stale_runs' in the library JSON, so
-old runs of a recreated fork with the same name cannot count.
+old runs of a recreated fork with the same name cannot count. For a new family, a run with the right entry whose registry
+recipe (family_options, mesh_part_override) differs from the fork's own recipe is skipped the same way (the fork was
+recreated); a run with the fork's recipe that fails the registry check still stops the summary.
 
 Per (fork, cell), using by_order[0] of each run, on the decision seeds (paired seeds minus --exclude-seeds):
   Shipped-entry families (pillar, back_door, hatch; the default):
@@ -96,18 +102,32 @@ def fallback_to_shipped(obj):
     return False
 
 
-def run_dirs(fork, cell, key, family=None, entry=None):
+def cell_run_dirs(fork, cell):
+    """seed -> run directory, for every run directory of this fork at this source cell (any seed, scored or not)."""
+    pat = re.compile(r'^stock-genlib-' + re.escape(fork) + r'-s' + str(cell) + r'lane-(\d+)-' + re.escape(LANE_TAG) + r'$')
+    dirs = {}
+    for d in glob.glob(os.path.join(RESULTS, f'stock-genlib-{fork}-s{cell}lane-*-{LANE_TAG}')):
+        m = pat.match(os.path.basename(d))
+        if m:
+            dirs[int(m.group(1))] = d
+    return dirs
+
+
+def screen_cell_runs(fork, cell):
+    """seed -> True if it has a score file, for every run directory of this fork at this source cell (any seed)."""
+    return {s: os.path.exists(os.path.join(d, 'onboard-score.json')) for s, d in cell_run_dirs(fork, cell).items()}
+
+
+def run_dirs(fork, cell, key, family=None, entry=None, fork_recipe=None):
     """seed -> dict(accepted, drop, fallback) for runs with a score; plus the seeds that have no score file, and the
     stale runs (name, reason): runs whose provenance library_override[key] is not the fork's current entry (entry).
     family: a registry new family. Then every scored run's provenance.policy_options must carry that family's registry
-    recipe (no_shipped, pick bound, seat, mesh folder), else the run stops the summary."""
+    recipe (no_shipped, pick bound, seat, mesh folder), else the run stops the summary. Exception: a run that records a
+    complete recipe (family_options[key] and mesh_part_override[key]) that differs from the fork's own recipe
+    (fork_recipe = (family_options[key], mesh_part_override[key]) of the fork on disk) is stale (the fork was recreated)
+    and is skipped. A run with a missing recipe entry stops the summary."""
     out, missing, stale = {}, [], []
-    pat = re.compile(r'^stock-genlib-' + re.escape(fork) + r'-s' + str(cell) + r'lane-(\d+)-' + re.escape(LANE_TAG) + r'$')
-    for d in glob.glob(os.path.join(RESULTS, f'stock-genlib-{fork}-s{cell}lane-*-{LANE_TAG}')):
-        m = pat.match(os.path.basename(d))
-        if not m:
-            continue
-        seed = int(m.group(1))
+    for seed, d in sorted(cell_run_dirs(fork, cell).items()):
         f = os.path.join(d, 'onboard-score.json')
         if not os.path.exists(f):
             missing.append(seed); continue
@@ -124,9 +144,14 @@ def run_dirs(fork, cell, key, family=None, entry=None):
             pol = (s.get('provenance') or {}).get('policy_options')
             if pol is None:
                 raise SystemExit(f'{d}: no provenance.policy_options, so it cannot be checked against the {family} recipe')
-            prob = recipe_problems((pol.get('family_options') or {}).get(key), (pol.get('mesh_part_override') or {}).get(key),
-                                   family)
+            run_recipe = ((pol.get('family_options') or {}).get(key), (pol.get('mesh_part_override') or {}).get(key))
+            prob = recipe_problems(run_recipe[0], run_recipe[1], family)
             if prob:
+                complete = isinstance(run_recipe[0], dict) and bool(run_recipe[0]) and bool(run_recipe[1])
+                if fork_recipe is not None and complete and run_recipe != tuple(fork_recipe):
+                    stale.append((os.path.basename(d), 'recipe of the run differs from the fork\'s registry recipe ('
+                                  + '; '.join(prob) + ')'))
+                    continue
                 raise SystemExit(f'{d}: run recipe is not the {family} registry recipe: ' + '; '.join(prob))
         b = s['by_order'][0]
         if b.get('source') != cell:
@@ -231,8 +256,12 @@ def main():
                     help='shipped-entry families: allowed acceptance gap to control (fraction); 0 = acceptance >= control')
     ap.add_argument('--exclude-seeds', nargs='+', default=None, metavar='SEED',
                     help='Seeds used to choose the candidates (screen seeds), as ints and/or ranges (691-693 701). Removed '
-                         'from every decision; "none" alone if no seed was used for selection. Default: the screen seeds of '
-                         'the screen records of the forks (required when a fork has no record).')
+                         'from every decision; "none" alone if no seed was used for selection. REQUIRED for the built-in '
+                         'families; for a new family the default is the screen seeds of the screen records (checked). Must '
+                         'include every recorded screen seed, else refused.')
+    ap.add_argument('--allow-screen-seeds', default=None, metavar='REASON',
+                    help='override the check that --exclude-seeds includes every recorded screen seed; REASON is written '
+                         'into the library JSON (screen_seed_override). build_library_fork.py refuses such a JSON.')
     ap.add_argument('--screen-record', default=None, metavar='PATH',
                     help='screen record (out/screen_<family>_*.json) of the forks; default: found by fork name')
     ap.add_argument('--veto', nargs='*', action='extend', default=[], metavar='FORK@CELL=REASON',
@@ -262,23 +291,63 @@ def main():
                              f'out/screen_{a.family}_*.json); nothing summarised')
         if hit is not None:
             recs[nm] = hit
-    rec_seeds = sorted({x for _, _, fr in recs.values() for x in fr.get('screen_seeds', [])})
-    if a.exclude_seeds is not None:
-        excl = parse_seeds(a.exclude_seeds)
-        excl_src = 'explicit'
-        if recs and sorted(excl) != rec_seeds:
-            log(f'WARNING: --exclude-seeds {excl} differs from the screen record seeds {rec_seeds}')
-    else:
+    rec_seeds = sorted({x for _, _, fr in recs.values() for x in (fr.get('screen_seeds') or [])})
+    screen_override = None
+    if a.allow_screen_seeds is not None and not a.allow_screen_seeds.strip():
+        raise SystemExit('--allow-screen-seeds needs a REASON (non-empty text)')
+    if a.exclude_seeds is None:
+        if a.allow_screen_seeds is not None:
+            log('--allow-screen-seeds not used: no --exclude-seeds given (the record seeds are the default)')
         no_rec = [spec.partition('@')[0] for spec in a.forks if spec.partition('@')[0] not in recs]
+        if not reg_new:
+            raise SystemExit('--exclude-seeds is REQUIRED for the built-in families (the screen seeds of the forks; a screen '
+                             'record is only checked against it). Nothing summarised.')
         if no_rec or not recs:
             raise SystemExit(f'--exclude-seeds is required: no screen record gives the screen seeds of {no_rec or a.forks}')
-        lacking = [n for n, (_, _, fr) in recs.items() if 'screen_seeds' not in fr]
+        lacking = [n for n, (_, _, fr) in recs.items() if fr.get('screen_seeds') is None]
         if lacking:
             raise SystemExit(f'--exclude-seeds is required: the screen record of {lacking} has no screen_seeds')
         excl, excl_src = rec_seeds, 'screen record'
+    else:
+        excl = parse_seeds(a.exclude_seeds)
+        excl_src = 'explicit'
+        problems = []
+        for n, (rpath, _, rfr) in sorted(recs.items()):
+            if rfr.get('screen_seeds') is None:
+                problems.append(f'{n}: its screen record {rpath} names no screen_seeds')
+                continue
+            miss = sorted(set(rfr['screen_seeds']) - set(excl))
+            if miss:
+                problems.append(f'{n}: screen seeds {miss} of {rpath} are not excluded')
+        if problems:
+            if a.allow_screen_seeds is None:
+                raise SystemExit('--exclude-seeds does not include the screen seeds of the screen record(s): '
+                                 + '; '.join(problems) + '. Add them, or give --allow-screen-seeds REASON to record an '
+                                 'override. Nothing summarised.')
+            screen_override = dict(reason=a.allow_screen_seeds.strip(), problems=problems)
+            log('OVERRIDE (--allow-screen-seeds ' + repr(screen_override['reason']) + '): ' + '; '.join(problems))
+        elif a.allow_screen_seeds is not None:
+            log('--allow-screen-seeds not used: --exclude-seeds already includes every recorded screen seed')
     excl_set = set(excl)
     if recs:
         log(f'exclude seeds ({excl_src}): {excl or "none"}')
+        for n, (rpath, rtop, rfr) in sorted(recs.items()):
+            cell = rfr.get('source', rtop.get('source'))
+            if cell is None:
+                raise SystemExit(f'fork {n}: its screen record {rpath} names no source cell; nothing summarised')
+            rseeds = sorted(rfr.get('screen_seeds') or [])
+            runs = screen_cell_runs(n, cell)
+            log(f'{n}: runs at its screen cell s{cell} (recorded screen seeds {rseeds}): '
+                + (', '.join(f'seed {s}{"" if runs[s] else " (no score)"}{" [record]" if s in rseeds else " [not in record]"}'
+                             for s in sorted(runs)) or 'none'))
+            miss = [s for s in rseeds if s not in runs]
+            extra = [s for s in sorted(runs) if s not in rseeds]
+            if miss:
+                log(f'WARNING {n}: recorded screen seeds {miss} have no run at s{cell}: the record is planned, not actual')
+            if extra and excl_src == 'screen record':
+                raise SystemExit(f'{n}: runs at s{cell} on seeds {extra} are not the screen seeds {rseeds} of the record {rpath}. '
+                                 f'They may be screen runs made after the record. Decide with --exclude-seeds: the screen seeds '
+                                 f'(plus any seeds to leave out), or exactly {rseeds} to count these runs. Nothing summarised.')
     rec_gens = {fr['gen_file'] for _, _, fr in recs.values() if 'gen_file' in fr}
     if len(rec_gens) > 1:
         raise SystemExit(f'the forks come from different generator outputs {sorted(rec_gens)}: summarise them separately')
@@ -312,6 +381,10 @@ def main():
         rec = None
         if hit is not None:
             rpath, _, rec = hit
+            e0 = rec.get('entry')
+            if not isinstance(e0, dict) or any(k not in e0 for k in ('pick_offset', 'wrist', 'hand_shut')):
+                raise SystemExit(f'fork {name}: its screen record {rpath} has no usable entry (pick_offset, wrist, hand_shut); '
+                                 f'nothing summarised')
             if rec.get('gen_sha256') is None or not rec.get('gen_file'):
                 raise SystemExit(f'fork {name}: its screen record {rpath} names no generator file or sha256')
             if sha256_file(rec['gen_file']) != rec['gen_sha256']:
@@ -319,11 +392,12 @@ def main():
                                  f'from {rpath}); nothing summarised')
             if rank and int(rank) != rec.get('rank'):
                 raise SystemExit(f'fork spec {spec!r}: the screen record of {name} has rank {rec.get("rank")}, not {rank}')
+        fork_recipe = None
         if reg_new:
             # the fork's own settings on disk must carry the registry recipe (the runs are checked in run_dirs)
             fs = load_json(os.path.join(fork_root(name), SETTINGS_REL))
-            prob = recipe_problems((fs.get('family_options') or {}).get(key), (fs.get('mesh_part_override') or {}).get(key),
-                                   a.family)
+            fork_recipe = ((fs.get('family_options') or {}).get(key), (fs.get('mesh_part_override') or {}).get(key))
+            prob = recipe_problems(fork_recipe[0], fork_recipe[1], a.family)
             if prob:
                 raise SystemExit(f'fork {name} (its onboard-settings.json on disk) is not the {a.family} registry recipe: '
                                  + '; '.join(prob))
@@ -349,7 +423,7 @@ def main():
         cells = sorted(set(lane_cells) | set(feas_cells))
         inc, val = [], {}
         for cell in cells:
-            gen, gmiss, gstale = run_dirs(name, cell, key, a.family if reg_new else None, entry=ent)
+            gen, gmiss, gstale = run_dirs(name, cell, key, a.family if reg_new else None, entry=ent, fork_recipe=fork_recipe)
             if gstale:
                 stale_all[f'{name} s{cell}'] = gstale
             if reg_new:
@@ -440,7 +514,7 @@ def main():
             lane_n = sum(1 for c in inc if val[str(c)]['lanes'] == 'lane-validated')
             accs = [val[str(c)]['gen_acc'] for c in inc if val[str(c)]['lanes'] == 'lane-validated']
             # a screen-anyway fork skipped the rig hold rule: its evidence says so (the record's mark)
-            not_applied = '; rig rule not applied (screen-anyway)' if (rec is not None and rec.get('rig_rule')) else ''
+            not_applied = '; rig rule not applied (see rig_rule)' if (rec is not None and rec.get('rig_rule')) else ''
             entries.append(dict(fork=name, cells=sorted(inc), lane_cells=lane_n, lane_only=not has_model,
                                 entry=dict(ent, cells=sorted(inc)),
                                 evidence={str(c): val[str(c)]['lanes'] + '; feasibility ' + val[str(c)]['feasibility'] + not_applied
@@ -459,6 +533,10 @@ def main():
         log(f'NO ENTRIES for {a.family}: nothing included, nothing written (exit 2). Rows:')
         for r in report:
             log(f'  {r["fork"]} cell {r["cell"]}: {r["pairs"]} pairs  {r["decision"]}')
+        if stale_all:
+            log('stale runs (not counted):')
+            for k, v in stale_all.items():
+                log(f'  {k}: {v}')
         sys.exit(2)
     # Per cell, the runtime takes the first entry covering it: a cell that is lane-validated for one fork must not be
     # shadowed by another fork's feasibility-only claim. Drop such cells from the other entries.
@@ -532,6 +610,8 @@ def main():
     if recs:
         # only with screen records (built-in summaries keep their keys)
         out['exclude_seeds_source'] = excl_src
+        if screen_override is not None:
+            out['screen_seed_override'] = screen_override
         out['screen_records'] = {n: dict(record=h[0], rank=h[2].get('rank'), screen_seeds=h[2].get('screen_seeds'),
                                          rig_rule=h[2].get('rig_rule'), gen_file=h[2]['gen_file'],
                                          gen_sha256=h[2]['gen_sha256']) for n, h in sorted(recs.items())}

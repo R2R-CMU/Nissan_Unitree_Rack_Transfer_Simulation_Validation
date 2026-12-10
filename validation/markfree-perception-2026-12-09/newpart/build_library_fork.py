@@ -51,6 +51,15 @@ def merge(paths):
         if 'exclude_seeds' not in lib:
             raise SystemExit(f'{p}: no exclude_seeds key (made before screen-seed exclusion); rerun summarize.py '
                              f'with --exclude-seeds')
+        # every screen seed of every screen record must be excluded in the summary (no override here: rerun summarize)
+        excl = set(lib['exclude_seeds'])
+        for n, r in sorted((lib.get('screen_records') or {}).items()):
+            if r.get('screen_seeds') is None:
+                raise SystemExit(f'{p}: the screen record of fork {n} names no screen_seeds; nothing merged')
+            miss = sorted(set(r['screen_seeds']) - excl)
+            if miss:
+                raise SystemExit(f'{p}: fork {n}: its screen seeds {miss} are not in exclude_seeds {sorted(excl)}; nothing '
+                                 f'merged (rerun summarize.py with them excluded)')
         if not lib['entries']:
             raise SystemExit(f'{p}: no entries for {lib["family"]}; nothing to merge (rerun summarize)')
         if lib['family'] not in FAMILIES:
@@ -147,14 +156,14 @@ def main():
         merged[key], catch_all, dropped, validated = cover_slots(family, merged[key], metas[key])
         log(f'new family {family} (no shipped entry): validated cells {validated}; screen-only cells dropped {dropped}')
         log(f'  CATCH-ALL copy (not validated for {family}) for slots {catch_all}: {STOCK_ASSUMPTION}')
-    # screen-anyway entries (their screen record says the rig rule was not applied) are carried into the build json and log
+    # entries whose screen record says the rig rule was not applied are carried into the build json and log
     screen_marks = []
     if spec['new_family']:
         screen_marks = [dict(fork=m['fork'], cells=sorted(validated_cells(m)), rig_rule=m['rig_rule'], hard_rate=m.get('hard_rate'),
                              hard_pass=m.get('hard_pass'), gen_file=m.get('gen_file'), gen_sha256=m.get('gen_sha256'))
                         for m in metas[key] if m.get('rig_rule') is not None and validated_cells(m)]
         for sm in screen_marks:
-            log(f'  SCREEN-ANYWAY {sm["fork"]} cells {sm["cells"]}: rig rule not applied ({sm["rig_rule"]}); gen {sm["gen_file"]}')
+            log(f'  RIG RULE NOT APPLIED {sm["fork"]} cells {sm["cells"]}: {sm["rig_rule"]}; gen {sm["gen_file"]}')
     lib_override, fo, mesh = family_recipe(family, merged, a.allow_no_seat) if spec['new_family'] else (merged, None, None)
     log('validating merged snippet with the base fork set_override: '
         + override_check(lib_override, base_root(base), fo, mesh_check_for(family) if spec['new_family'] else None))

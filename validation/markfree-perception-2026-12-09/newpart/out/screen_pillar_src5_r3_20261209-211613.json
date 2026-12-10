@@ -1,0 +1,124 @@
+{
+ "family": "pillar",
+ "source": 5,
+ "base": "hatch-hj",
+ "selection": "/home/r2r/.claude/jobs/8bea872a/tmp/scr/sel_pil_p10_p11.json",
+ "screen_seeds": [
+  776,
+  777,
+  778
+ ],
+ "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_pillar.json",
+ "gen_sha256": "a84674fc9166208a8402e45bfa4e3f34075e450513289922f1029c122e174b1c",
+ "rig_rule_unscreened": "unscreened by rig rule",
+ "gen_note": "selection made without --gen: registry file hashed at screen time",
+ "forks": [
+  {
+   "name": "r3-p10-scr",
+   "candidate": "p10",
+   "rank": 10,
+   "posture": "flange_wrap",
+   "base": "hatch-hj",
+   "source": 5,
+   "screen_seeds": [
+    776,
+    777,
+    778
+   ],
+   "rig_rule": null,
+   "rig_rule_applied": true,
+   "hard_rate": 0.9259,
+   "hard_pass": true,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_pillar.json",
+   "gen_sha256": "a84674fc9166208a8402e45bfa4e3f34075e450513289922f1029c122e174b1c",
+   "entry": {
+    "pick_offset": [
+     0.00816,
+     -0.02291,
+     0.03727
+    ],
+    "wrist": [
+     [
+      0.951251,
+      -0.258819,
+      -0.167731
+     ],
+     [
+      0.254887,
+      0.965926,
+      -0.044943
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "r3-p11-scr",
+   "candidate": "p11",
+   "rank": 11,
+   "posture": "flange_wrap",
+   "base": "hatch-hj",
+   "source": 5,
+   "screen_seeds": [
+    776,
+    777,
+    778
+   ],
+   "rig_rule": null,
+   "rig_rule_applied": true,
+   "hard_rate": 1.0,
+   "hard_pass": true,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_pillar.json",
+   "gen_sha256": "a84674fc9166208a8402e45bfa4e3f34075e450513289922f1029c122e174b1c",
+   "entry": {
+    "pick_offset": [
+     0.00904,
+     -0.00839,
+     0.03404
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.054666,
+     -0.318769,
+     -1.400116,
+     0.615707,
+     0.895505,
+     0.551532,
+     0.852634
+    ],
+    "finger_gain": 1.6
+   }
+  }
+ ],
+ "complete": true
+}

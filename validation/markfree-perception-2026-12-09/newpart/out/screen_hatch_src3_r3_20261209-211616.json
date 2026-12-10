@@ -1,0 +1,124 @@
+{
+ "family": "hatch",
+ "source": 3,
+ "base": "hatch-hj",
+ "selection": "/home/r2r/.claude/jobs/8bea872a/tmp/scr/sel_hatch_h4_h15.json",
+ "screen_seeds": [
+  776,
+  777,
+  778
+ ],
+ "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_hatch.json",
+ "gen_sha256": "601db19635399680e07e4e9246b862135c807d6eb42afb3d6bad9da4a60b28ec",
+ "rig_rule_unscreened": "unscreened by rig rule",
+ "gen_note": "selection made without --gen: registry file hashed at screen time",
+ "forks": [
+  {
+   "name": "r3-h4-scr",
+   "candidate": "h4",
+   "rank": 4,
+   "posture": "pinch",
+   "base": "hatch-hj",
+   "source": 3,
+   "screen_seeds": [
+    776,
+    777,
+    778
+   ],
+   "rig_rule": null,
+   "rig_rule_applied": true,
+   "hard_rate": 1.0,
+   "hard_pass": true,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_hatch.json",
+   "gen_sha256": "601db19635399680e07e4e9246b862135c807d6eb42afb3d6bad9da4a60b28ec",
+   "entry": {
+    "pick_offset": [
+     0.00286,
+     -0.00224,
+     0.00781
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.086824,
+      -0.150384
+     ],
+     [
+      0.0,
+      0.866025,
+      0.5
+     ],
+     [
+      0.173648,
+      -0.492404,
+      0.852869
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.5
+   }
+  },
+  {
+   "name": "r3-h15-scr",
+   "candidate": "h15",
+   "rank": 15,
+   "posture": "block_wrap",
+   "base": "hatch-hj",
+   "source": 3,
+   "screen_seeds": [
+    776,
+    777,
+    778
+   ],
+   "rig_rule": null,
+   "rig_rule_applied": true,
+   "hard_rate": 0.963,
+   "hard_pass": true,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_hatch.json",
+   "gen_sha256": "601db19635399680e07e4e9246b862135c807d6eb42afb3d6bad9da4a60b28ec",
+   "entry": {
+    "pick_offset": [
+     0.01077,
+     0.01454,
+     0.03066
+    ],
+    "wrist": [
+     [
+      0.984808,
+      -0.0,
+      -0.173648
+     ],
+     [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     [
+      0.173648,
+      0.0,
+      0.984808
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.0,
+     -1.25,
+     0.99,
+     1.0,
+     0.99,
+     1.0
+    ],
+    "finger_gain": 1.5
+   }
+  }
+ ],
+ "complete": true
+}

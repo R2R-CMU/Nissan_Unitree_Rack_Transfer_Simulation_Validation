@@ -88,7 +88,7 @@ Patch vs ib (code only): newpart-ic.patch (part_library.py, onboard_control.py, 
   gen_sha256 only when --gen is given (built-in outputs unchanged).
 - `select.py --screen-anyway N`: lane screen only. Takes the N best entries by generator rank that pass the pick bound,
   without the hard-pass rule. Each candidate has rig_rule "unscreened by rig rule" and hard_pass (true/false).
-- `make_screen --create` writes out/screen_<family>_src<N>[_tag]_<stamp>.json (per fork: rank, rig_rule, hard_rate, hard_pass, gen_file, gen_sha256, base, entry, screen_seeds).
+- `make_screen --create` writes out/screen_<family>_src<N>[_tag]_<stamp>.json (per fork: rank, rig_rule, hard_rate, hard_pass, min_rate, gen_file, gen_sha256, base, entry, screen_seeds). The screen_seeds are planned at creation, not proof of runs; summarize checks the run directories. A fork name already in any screen record is refused with --create (plan mode warns).
 - families.json trim: base_fork newpart-ic, pick_offset_max_m 0.16 (the v1 pinch norms are 0.130-0.157 m; cap 0.178 m).
 - `gen.py`: pick_bound(fam) from families.json. Only families with pick_offset_max_m get within_pick_bound per candidate and
   a pick_bound count block. Box families have no key: no change. Not re-run for trim.
@@ -109,8 +109,10 @@ Patch vs ib (code only): newpart-ic.patch (part_library.py, onboard_control.py, 
   family_options no_shipped / pick 0.16 / seat trim_seat.json, mesh trim077t). Record: out/screen_trim_src8_20261209-190358.json.
 - Seeds RUN: 801, 802, 803 at source 8 (results stock-genlib-tN-scr-s8lane-80{1,2,3}-head-wrist-rgbd-lane, N = 1..6; all
   present). The record was amended afterwards (screen_seeds 801-803 and the per-fork fields, see its 'backfill' note).
-- The record is the one summarize reads: `summarize.py --family trim --forks t<rank>-scr@<rank>` takes its seeds (801-803)
-  as the default --exclude-seeds. Not yet summarised.
+- These ic forks CANNOT be summarised under the current registry: the trim recipe requires hand_relative_inspect true, and the
+  ic base does not carry it, so `summarize.py --family trim --forks t<rank>-scr@<rank>` stops at the fork settings check
+  ("not the trim registry recipe: hand_relative_inspect None, registry True"). Not summarised; the id forks below are the
+  ones with a summary path.
 - Earlier wording "NOT run, seeds 621-623" was wrong. Seeds 621-623 are the built-in screen seeds, not used here.
 
 ## Trim screen forks, id base (newpart-id, hand-relative inspection)
@@ -118,8 +120,10 @@ Patch vs ib (code only): newpart-ic.patch (part_library.py, onboard_control.py, 
   id-t6-scr, base onboard-frozen-stock-newpart-id (registry base_fork; family_options with hand_relative_inspect true). Same
   candidates and entries as the ic forks (out/select_trim.json). The base already carries mesh_parts/trim077t identical to the
   source (trim-ia): make_screen reuses it after checking (create_fork compares the trees by sha256; a difference is refused).
-- Seeds 821-823 WILL be run at source 8 (not yet run). The screen record's screen_seeds are 821-823, so summarize excludes them
-  by default. Lane commands: `cd genlib/lanes && ./run.sh <lease> id-t<rank>-scr 8 821 822 823`.
+- Seeds 821-823 were RUN at source 8 (id-t1..t6-scr). Result: 0/18 accepted; one run (t4, 821) held the part, passed in-hand
+  inspection and was released in its assigned pocket, then flipped during open/withdraw (to ~133 deg). Nothing here is a
+  validated trim grasp. Details: TRIM_TRIAL.md, "Screen 2". The record's screen_seeds 821-823 are planned; summarize checks
+  the runs at source 8 before using them by default. Lane commands used: `cd genlib/lanes && ./run.sh <lease> id-t<rank>-scr 8 821 822 823`.
 - The ha control arm runs with them and is not evidence for the trim.
 
 # newpart-id fork (stock-newpart-id), 2026-12-09

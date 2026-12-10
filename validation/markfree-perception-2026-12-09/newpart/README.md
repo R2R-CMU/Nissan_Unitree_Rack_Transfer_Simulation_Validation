@@ -95,15 +95,18 @@ cd /home/r2r/.local/share/r2r-grasp-lib/newpart && PY=/home/r2r/.local/share/r2r
 nice -n 10 $PY -I -B select.py --family trim --n 6
 
 # 3. screen forks (base = the registry base_fork, newpart-id; mesh folder, family_options; plan first, then create).
-#    --seeds is required with --create for a new family; the screen record (out/screen_trim_src8_<tag>_*.json) keeps them.
+#    --seeds is required with --create for a new family (the plan prints <SEEDS> until then); the screen record
+#    (out/screen_trim_src8_<tag>_*.json) keeps them as planned seeds.
 nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --tag id-
 nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --tag id- --create --seeds 821 822 823
 
 # 4. lanes (yours, one lease): one source cell per screen; control arm is the pillar's, not evidence for the trim
 cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes && ./run.sh <lease> id-t<rank>-scr 8 821 822 823
 
-# 5. summary per fork (no --feasible needed; NAME@RANK required). The screen seeds come from the screen record
-#    (821-823 here) and are excluded by default; --exclude-seeds only to override (compared with the record).
+# 5. summary per fork (no --feasible needed; NAME@RANK required). The screen seeds come from the screen record (821-823
+#    here) only if the runs at source 8 agree: a run at source 8 on another seed stops the summary, and every run at that
+#    cell is printed. Give --exclude-seeds to decide (it must include every recorded seed; --allow-screen-seeds REASON
+#    overrides and is written to the JSON). The ic forks (t<rank>-scr) cannot be summarised (hand_relative_inspect).
 cd /home/r2r/.local/share/r2r-grasp-lib/newpart && nice -n 10 $PY -I -B summarize.py --family trim \
   --forks id-t<rank>-scr@<rank> ...                                    # one entry per screened candidate
 
@@ -164,7 +167,8 @@ Forks are named `t<rank>-scr` for the screen (rank = the generator top rank, `@r
 - Plan by default; `--create` writes. Never overwrites: all names are checked free before the first copy, and each fork is
   listed in `out/created_forks.json` before its copy. Names are checked (letters, digits, `._-`).
 - Source must be a cell of the family (pillar/back door) and 1-15.
-- Prints the `run.sh` lines for the screen (3 seeds, default 621-623, one source cell).
+- Prints the `run.sh` lines for the screen at one source cell: built-in families 3 seeds (default 621-623); a new family
+  needs `--seeds` (plan mode prints `<SEEDS>` until then). A fork name already in any screen record is refused with `--create` (plan mode warns).
 
 ### 7-8. Lanes (you run them)
     cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes
@@ -175,7 +179,8 @@ weak cells). Validation: 10 further seeds per cell a candidate will serve.
 
 ### 9. Summary and library JSON (`summarize.py`)
     python -I -B summarize.py --family pillar --forks p13-scr@13 --feasible out/feasible_pillar.json out/feasible_pillar_forks.json --exclude-seeds 621-623 691-693
-- **Always pass the screen seeds with `--exclude-seeds`** (required; the run stops without it). The seeds that chose a
+- **For the built-in families, pass the screen seeds with `--exclude-seeds`** (required; the run stops without it; a screen record
+  is only checked against it). For a new family the record's seeds are the default, after the run check described below. The seeds that chose a
   candidate are removed from every pairing and decision, so the screen is not counted again in its own pass/fail
   (selection bias). Accepts ints and ranges (`691-693 701`). `--exclude-seeds none` is the explicit "no seed was used to
   select" and is only correct for a fork that was not chosen from a screen.
@@ -185,8 +190,14 @@ weak cells). Validation: 10 further seeds per cell a candidate will serve.
     p, h and b forks, RESULT.md "Pipeline screening" and "Screen at source 9").
   - **691-693**: per-cell screen at weak cells (`screen2.sh`; RESULT.md "Weak-cell per-cell screening": s11 p4, p15;
     s12 h2, h5; s15 h5, and the other 691-693 runs in `results/onboard`).
-  - **801-803**: trim screen at source 8 (the ic forks `t1-scr` ... `t6-scr`, all results present). Used by no built-in.
-  - **821-823**: trim screen at source 8 for the id forks (`id-t1-scr` ... `id-t6-scr`); planned, not yet run.
+  - **801-803**: trim screen at source 8 (the ic forks `t1-scr` ... `t6-scr`, results present). Used by no built-in. These forks
+    cannot be summarised under the current registry (hand_relative_inspect is required; summarize refuses them).
+  - **821-823**: trim screen at source 8 for the id forks (`id-t1-scr` ... `id-t6-scr`); RUN at source 8: 0/18 accepted; one run
+    (t4, 821) was placed in its pocket but flipped at release. See TRIM_TRIAL.md, "Screen 2".
+  - **776-778**: screen seeds planned in the r3 records (`out/screen_pillar_src5_r3_*`, `screen_hatch_src3_r3_*`,
+    `screen_back_door_src10_r3_*`; forks `r3-p10/p11-scr`, `r3-h4/h15-scr`, `r3-b7-scr`). Not all of them have runs at their cell.
+    A built-in fork WITH such a record must exclude its recorded seeds too (e.g. `--exclude-seeds 621-623 691-693 776-778`);
+    forks without a record are unaffected.
   - Pass both: `--exclude-seeds 621-623 691-693`. Add any new screen range here when a new screen is run.
   - For a new family the screen record gives its seeds (see below); the built-in families still pass them explicitly.
   - **Caveat for earlier numbers**: 621-623 were also used in validation batches 621-633 (h7 @9, h3 @9, p13 @8, p15 @8),
@@ -195,13 +206,22 @@ weak cells). Validation: 10 further seeds per cell a candidate will serve.
     "Exclusion check" section below.
 - `NAME@RANK` checks the fork's entry against `generator top[RANK]` (thumb_1 clamped, finger_gain included). For a fork
   with a screen record the generator file is the record's (sha256 verified), not the registry file.
-  Without `--exclude-seeds`, several forks use the UNION of their records' screen seeds, applied to every fork.
-- Screen records (`out/screen_<family>_*.json`, from `make_screen.py --create`): per fork the rank, rig_rule (a
-  `--screen-anyway` candidate keeps the label "unscreened by rig rule: hard-pass x >= / < 0.9 (rule not applied)"),
-  hard_rate, hard_pass, gen_file, gen_sha256, base, entry and screen_seeds. A new-family fork without a record is refused.
-  Two records naming one fork are refused (`--screen-record PATH`). A fork changed after its screen (entry differs) is refused.
+  Without `--exclude-seeds` (new families only; built-in families require it), the forks use the UNION of their records' screen
+  seeds, applied to every fork, after the run check (see below).
+- Screen records (`out/screen_<family>_*.json`, from `make_screen.py --create`): per fork the rank, hard_rate, hard_pass (computed
+  from hard_rate against 0.9), min_rate of the selection, rig_rule, gen_file, gen_sha256, base, entry and screen_seeds (planned).
+  `rig_rule` is None when the rig rule was applied (selection min_rate >= 0.9 and the candidate passes). Otherwise it is a label
+  such as `unscreened by rig rule: hard-pass 0.815 < 0.9; selection min_rate 0.0 < 0.9 (rule not applied)`. A `--screen-anyway`
+  candidate keeps its own label. A new-family fork without a record is refused. Two records naming one fork are refused
+  (`--screen-record PATH`). A fork changed after its screen (entry differs) is refused. A record without an `entry` is refused
+  with a message. `np_common.py cleanup` moves records whose forks are all gone to `out/retired/`.
 - Stale runs: a run counts only if its `provenance.policy_options.library_override[key]` is the fork's current entry. Others
   are skipped and listed under `stale_runs` in the library JSON (so runs of an old, recreated fork with the same name do not count).
+  For a new family, a run with the right entry and a complete recipe (family_options and mesh_part_override recorded) that differs from the fork's own is skipped too; a run with a missing recipe entry stops the summary, and any other run that fails the registry check stops it. The stale list is printed even when there are no entries.
+- Screen seeds for a new family (no `--exclude-seeds`): the record's seeds, after `runs at the screen cell` is printed for each
+  record fork. A recorded seed with no run is a WARNING (the record is planned). A run at that cell on any other seed stops the
+  summary, since it may be a screen run; pass `--exclude-seeds` (the screen seeds, or exactly the record's seeds to count the
+  other runs). `--exclude-seeds` must include every recorded seed (else refused) unless `--allow-screen-seeds REASON` is given. Such a summary's JSON is refused by build_library_fork.py (it needs every recorded seed excluded), so the override only records a decision; it cannot build a library.
 - Pairing: each fork run is paired with the control run of the same seed at the same cell. Runs without `onboard-score.json`
   are listed, not counted.
 - **A generated run that fell back to the shipped entry** (`grasp_entry_fallback` with `blocked_entry == 0`, possible in

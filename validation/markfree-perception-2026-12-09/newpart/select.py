@@ -18,8 +18,8 @@ offsets. The generator rank is kept in the output for traceability only.
 import argparse, os, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from np_common import (FAMILIES, OUT, RIG_RULE_UNSCREENED, add_family_spec_arg, check_entry, clamp_entry, gen_path,
-                       sha256_file, load_json, write_json, log)
+from np_common import (FAMILIES, OUT, RIG_RULE_UNSCREENED, HARD_PASS_MIN, add_family_spec_arg, check_entry, clamp_entry,
+                       gen_path, sha256_file, load_json, write_json, log)
 
 
 def hard_rate(B):
@@ -94,7 +94,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--family', required=True, choices=sorted(FAMILIES))
     ap.add_argument('--n', type=int, default=None, help='candidates to pick (default 6); not used with --screen-anyway')
-    ap.add_argument('--min-rate', type=float, default=0.9)
+    ap.add_argument('--min-rate', type=float, default=HARD_PASS_MIN,
+                    help='hard-pass threshold (default %s). Below it, a candidate is a screen selection: make_screen.py marks it rig_rule.' % HARD_PASS_MIN)
     ap.add_argument('--gen', default=None, metavar='FILE',
                     help='generator output to read instead of the registry gen file (a path, or a name under generator/out); '
                          'its path and sha256 are written to the output')

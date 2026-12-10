@@ -228,6 +228,7 @@ def log(msg):
 
 
 RIG_RULE_UNSCREENED = 'unscreened by rig rule'   # label prefix of a select.py --screen-anyway candidate (rig rule not applied)
+HARD_PASS_MIN = 0.9   # select.py hard-pass rule: lifted, extracted, not dropped in >= this share of the B trials (its default)
 
 
 def screen_paths(family):
@@ -257,8 +258,33 @@ def find_screen_record(fork, family, explicit=None):
     return hits[0] if hits else None
 
 
+def has_link(p):
+    """True if p, or any directory above it, is a symbolic link (trailing separators do not hide one)."""
+    cur = os.path.abspath(p)
+    while True:
+        if os.path.islink(cur):
+            return True
+        par = os.path.dirname(cur)
+        if par == cur:
+            return False
+        cur = par
+
+
+def screen_record_forks():
+    """{fork name: [record path, ...]} over every screen record in out/ and out/retired/ (any family): a fork name
+    once written into a record is not reused, since fork directories are shared across families."""
+    names = {}
+    for p in sorted(glob.glob(os.path.join(OUT, 'screen_*.json')) + glob.glob(os.path.join(OUT, 'retired', 'screen_*.json'))):
+        for f in load_json(p).get('forks', []):
+            names.setdefault(f.get('name'), []).append(p)
+    return names
+
+
 def tree_digest(root):
-    """{relative path: sha256} of every file under root, plus a '<dir>/' key for every directory."""
+    """{relative path: sha256} of every file under root, plus a '<dir>/' key for every directory. A symlinked root is
+    refused (os.walk would read through it)."""
+    if has_link(root):
+        raise SystemExit(f'{root} is or lies under a symlink: refusing to digest it')
     out = {}
     for dp, dns, fns in os.walk(root):
         for d in dns:
@@ -551,8 +577,12 @@ def create_fork(base, name, library_override, family_options=None, mesh=None, cr
         if not (os.path.isdir(mesh_src) and os.path.exists(os.path.join(mesh_src, 'mass.json'))
                 and glob.glob(os.path.join(mesh_src, 'hull_*.obj'))):
             raise SystemExit(f'mesh folder missing or incomplete (needs mass.json and hull_*.obj): {mesh_src}')
+        if has_link(mesh_src):
+            raise SystemExit(f'mesh folder {mesh_src} is or lies under a symlink: refusing to copy it (nothing created)')
         # the base may already carry this folder (copied with it): it must then be identical to the source
         base_mesh = os.path.join(base_root(base), MESH_REL, mesh['dir'])
+        if has_link(base_mesh):
+            raise SystemExit(f'base {base} has a symlink on the way to {base_mesh}: refusing to create {dst} (nothing created)')
         if os.path.lexists(base_mesh) and not same_tree(base_mesh, mesh_src):
             raise SystemExit(f'base {base} already has {base_mesh}, and it differs from the source {mesh_src}; '
                              f'refusing to create {dst} (nothing created)')
@@ -565,6 +595,8 @@ def create_fork(base, name, library_override, family_options=None, mesh=None, cr
         if mesh_src:
             target = os.path.join(dst, MESH_REL, mesh['dir'])
             if os.path.lexists(target):         # came with the base copy above; checked identical before the copy
+                if has_link(target):
+                    raise ValueError(f'{target} is or lies under a symlink')
                 if not same_tree(target, mesh_src):
                     raise ValueError(f'{target} differs from the source {mesh_src}')
                 log(f'  mesh folder {mesh["dir"]} is already in base {base} and identical to {mesh_src}: not copied again')
@@ -618,10 +650,28 @@ def mark_catch_all(out, name):
     return out
 
 
+def retire_screen_records():
+    """Move each screen record (out/screen_*.json) whose forks are all gone to out/retired/. Nothing is overwritten."""
+    for p in sorted(glob.glob(os.path.join(OUT, 'screen_*.json'))):
+        names = [f.get('name') for f in load_json(p).get('forks', []) if f.get('name')]
+        if not names or any(os.path.lexists(fork_root(n)) for n in names):
+            continue
+        rdir = os.path.join(OUT, 'retired')
+        dst = os.path.join(rdir, os.path.basename(p))
+        if os.path.lexists(dst):
+            raise SystemExit(f'{dst} already exists; not retiring {p}')
+        os.makedirs(rdir, exist_ok=True)
+        os.rename(p, dst)
+        log(f'retired screen record {p} -> {dst} (its forks are gone: {names})')
+
+
 def cleanup(manifest=MANIFEST):
-    """Delete only fork directories listed in the manifest whose names contain np-dry. Nothing else is touched."""
+    """Delete only fork directories listed in the manifest whose names contain np-dry, then retire the screen records
+    whose forks are all gone. Nothing else is touched."""
     if not os.path.exists(manifest):
-        log('no manifest, nothing to delete'); return
+        log('no manifest, nothing to delete')
+        retire_screen_records()
+        return
     keep = []
     for rec in load_json(manifest):
         p = os.path.realpath(rec['path'])
@@ -640,6 +690,7 @@ def cleanup(manifest=MANIFEST):
             os.remove(bj)
             log(f'removed {bj}')
     write_json(manifest, keep)
+    retire_screen_records()
 
 
 def show_families():
