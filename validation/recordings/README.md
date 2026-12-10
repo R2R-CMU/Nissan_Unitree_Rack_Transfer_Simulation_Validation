@@ -2,28 +2,28 @@
 
 Open a trial, choose a camera and download the ZIP that contains that view. Times are the original files’ last modification times in UTC.
 
-**4,283 trials · 12,435 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
+**4,300 trials · 12,452 recording files** · [Download the full catalog (CSV, gzip)](catalog.csv.gz)
 
 ## Recent recordings
 
 | Last file update (UTC) | Trial | Host | Views | Files |
 |---|---|---|---:|---:|
-| 2026-12-10 01:21:56 | [stock-genlib-id-t4-scr-s8lane-841-head-wrist-rgbd-lane-diag](browse/trials/stock-genlib-id-t4-scr-s8lane-841-head-wrist-rgbd-lane-diag-3df2de67b57b3422.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:11:31 | [stock-genlib-id-t4-scr-s8lane-823-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t4-scr-s8lane-823-head-wrist-rgbd-lane-dc30927b9be45ca6.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:11:01 | [stock-genlib-id-t2-scr-s8lane-823-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t2-scr-s8lane-823-head-wrist-rgbd-lane-49244903983caeba.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:10:40 | [stock-genlib-id-t6-scr-s8lane-823-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t6-scr-s8lane-823-head-wrist-rgbd-lane-103defd1938e4c1c.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:10:32 | [stock-genlib-id-t4-scr-s8lane-822-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t4-scr-s8lane-822-head-wrist-rgbd-lane-755e3c6f6ffa0e88.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:10:02 | [stock-genlib-id-t2-scr-s8lane-822-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t2-scr-s8lane-822-head-wrist-rgbd-lane-f9b4a44aa44b984d.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:10:00 | [stock-genlib-id-t6-scr-s8lane-822-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t6-scr-s8lane-822-head-wrist-rgbd-lane-fc6e92c2281ea474.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:09:29 | [stock-genlib-id-t4-scr-s8lane-821-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t4-scr-s8lane-821-head-wrist-rgbd-lane-84fe15218bbbfae8.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:09:08 | [stock-genlib-id-t2-scr-s8lane-821-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t2-scr-s8lane-821-head-wrist-rgbd-lane-c4f3f6cd10709231.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:09:07 | [stock-genlib-id-t6-scr-s8lane-821-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t6-scr-s8lane-821-head-wrist-rgbd-lane-5bbaf6afd9ba0d2d.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:08:10 | [stock-genlib-id-t5-scr-s8lane-823-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t5-scr-s8lane-823-head-wrist-rgbd-lane-17cb8adb0755e7c6.md) | 5090 | 1 | 1 |
-| 2026-12-10 01:08:08 | [stock-genlib-id-t3-scr-s8lane-823-head-wrist-rgbd-lane](browse/trials/stock-genlib-id-t3-scr-s8lane-823-head-wrist-rgbd-lane-85f43ccacb1f3b0c.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:56:21 | [stock-genlib-bd1-hc-s1lane-743-head-wrist-rgbd-lane](browse/trials/stock-genlib-bd1-hc-s1lane-743-head-wrist-rgbd-lane-ecfa5550a71aba3a.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:55:33 | [stock-genlib-bd1-hc-s4lane-767-head-wrist-rgbd-lane](browse/trials/stock-genlib-bd1-hc-s4lane-767-head-wrist-rgbd-lane-e738117bf832767f.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:55:22 | [stock-genlib-ha-s11lane-757-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s11lane-757-head-wrist-rgbd-lane-24ea3d5d2d485f6c.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:55:16 | [stock-genlib-ha-s1lane-743-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s1lane-743-head-wrist-rgbd-lane-7f38eee5afdb66c0.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:54:34 | [stock-genlib-ha-s4lane-767-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s4lane-767-head-wrist-rgbd-lane-1d2674a12025cb75.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:54:16 | [stock-genlib-p15-scr-s11lane-756-head-wrist-rgbd-lane](browse/trials/stock-genlib-p15-scr-s11lane-756-head-wrist-rgbd-lane-954026efedd276b7.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:54:10 | [stock-genlib-bd1-hc-s1lane-742-head-wrist-rgbd-lane](browse/trials/stock-genlib-bd1-hc-s1lane-742-head-wrist-rgbd-lane-6cb61fd649171d95.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:53:43 | [stock-genlib-bd1-hc-s4lane-766-head-wrist-rgbd-lane](browse/trials/stock-genlib-bd1-hc-s4lane-766-head-wrist-rgbd-lane-5e2c2c6c6be1ed6c.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:52:59 | [stock-genlib-ha-s1lane-742-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s1lane-742-head-wrist-rgbd-lane-d2a0339693bc5f5f.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:52:48 | [stock-genlib-ha-s11lane-756-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s11lane-756-head-wrist-rgbd-lane-96196c9c52373e15.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:52:45 | [stock-genlib-ha-s4lane-766-head-wrist-rgbd-lane](browse/trials/stock-genlib-ha-s4lane-766-head-wrist-rgbd-lane-9683a05748a109c1.md) | 5090 | 1 | 1 |
+| 2026-12-10 01:51:54 | [stock-genlib-bd1-hc-s1lane-741-head-wrist-rgbd-lane](browse/trials/stock-genlib-bd1-hc-s1lane-741-head-wrist-rgbd-lane-36dc1ec795e7ec28.md) | 5090 | 1 | 1 |
 
 ## Browse by month
 
 | Month (UTC) | Trials | Files |
 |---|---:|---:|
-| [2026-12](browse/months/2026-12.md) | 2,163 | 3,055 |
+| [2026-12](browse/months/2026-12.md) | 2,180 | 3,072 |
 | [2026-11](browse/months/2026-11.md) | 2,120 | 9,380 |
