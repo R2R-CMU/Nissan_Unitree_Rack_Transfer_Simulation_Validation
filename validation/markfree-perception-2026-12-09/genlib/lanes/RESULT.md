@@ -147,3 +147,20 @@ carrying the identical entry at that cell.
 Coverage: 5 of 15 cells. Covered cells perform at about the shipped grasp's level on the same seeds (match, not beat).
 New lanes this round (seeds 741-774, each paired with the shipped control): bd1@1, p15@11, bd1@4 as in the table.
 Perception in these lanes is the sim mark stand-in (not mark-free).
+
+### Screen 3 + confirmation (2026-12-10)
+Screen seeds 776-778 at uncovered cells, then 10 fresh decision seeds for the promising ones (paired with control ha):
+| cell | entry | screen | confirmation | control same seeds | bar |
+|---|---|---|---|---|---|
+| pillar 5 | p15 | 2/3 | 7/10 d0 | 9/10 | PASS (new cell) |
+| pillar 2 | p4 | 2/3 | 4/9 d2 | 6/9 | fail |
+| hatch 12 | r3-h4 | 3/3 | 5/9 d1 | 7/10 | fail |
+| hatch 12 | r3-h15 | 3/3 | 6/10 d2 | 6/10 | fail |
+| hatch 3 | r3-h15 | 2/2 | 4/10 d1 | 7/10 | fail |
+| hatch 9 | r3-h4 | 3/3 | 5/8 d3 | 6/9 d2 | fail |
+| back door 10 | all, incl. control | 0-1/3 | - | 0/3 | cell fails for every grasp (placement unverified) |
+Screens of 3 runs overstate fresh performance (3/3 -> 4-6/10). Generated-only coverage now 6 of 15 (back door 7, 13; pillar 5, 8, 14; hatch 6).
+
+### Shipments (15 orders each), seeds 7001-7006
+ha 33/90, lib4-hm 40/90, lib1-hi 54/90 (lib1-hi minus ha +4,+4,+5,+6,-2,+4). ha and lib4-hm halted on 7002/7004 after a
+locomotion runaway (3 of 188 walks); lib1-hi had none. More seeds (7007-7015) and a runaway-guard A/B (recover-ie) are running.
