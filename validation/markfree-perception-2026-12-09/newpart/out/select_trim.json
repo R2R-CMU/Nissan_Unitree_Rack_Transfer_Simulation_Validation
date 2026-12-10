@@ -1,0 +1,395 @@
+{
+ "family": "trim",
+ "n": 6,
+ "min_rate": 0.9,
+ "pool_size": 2,
+ "rejected": [
+  {
+   "gen_rank": 1,
+   "posture": "pinch",
+   "hard_rate": 0.8148,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.815 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 2,
+   "posture": "pinch",
+   "hard_rate": 0.6667,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.667 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 3,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.778 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 4,
+   "posture": "pinch",
+   "hard_rate": 0.8889,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.889 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 6,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.778 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 7,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.778 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 8,
+   "posture": "pinch",
+   "hard_rate": 0.7407,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.741 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 9,
+   "posture": "pinch",
+   "hard_rate": 0.2593,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.259 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 11,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.778 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 12,
+   "posture": "pinch",
+   "hard_rate": 0.8148,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.815 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 13,
+   "posture": "pinch",
+   "hard_rate": 0.5556,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.556 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 14,
+   "posture": "pinch",
+   "hard_rate": 0.3704,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.370 < 0.9"
+   ]
+  },
+  {
+   "gen_rank": 15,
+   "posture": "pinch",
+   "hard_rate": 0.0741,
+   "thumb_clamped": true,
+   "reasons": [
+    "hard-pass 0.074 < 0.9"
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "name": "t1",
+   "family": "trim",
+   "gen_rank": 1,
+   "posture": "pinch",
+   "hard_rate": 0.8148,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.13912,
+     -0.00776,
+     0.01632
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": false
+  },
+  {
+   "name": "t2",
+   "family": "trim",
+   "gen_rank": 2,
+   "posture": "pinch",
+   "hard_rate": 0.6667,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.14663,
+     -0.03144,
+     0.0113
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.258819,
+      -0.330366
+     ],
+     [
+      0.24321,
+      0.965926,
+      -0.088521
+     ],
+     [
+      0.34202,
+      0.0,
+      0.939693
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": false
+  },
+  {
+   "name": "t3",
+   "family": "trim",
+   "gen_rank": 3,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.14276,
+     -0.03298,
+     0.00617
+    ],
+    "wrist": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": false
+  },
+  {
+   "name": "t4",
+   "family": "trim",
+   "gen_rank": 4,
+   "posture": "pinch",
+   "hard_rate": 0.8889,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.14185,
+     -0.02982,
+     -0.00183
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.058961,
+      -0.415515
+     ],
+     [
+      0.24321,
+      0.880777,
+      0.406301
+     ],
+     [
+      0.34202,
+      -0.469846,
+      0.813798
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": false
+  },
+  {
+   "name": "t5",
+   "family": "trim",
+   "gen_rank": 5,
+   "posture": "pinch",
+   "hard_rate": 0.963,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.14555,
+     -0.03156,
+     0.00847
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.164495,
+      -0.386096
+     ],
+     [
+      0.24321,
+      0.955924,
+      0.164495
+     ],
+     [
+      0.34202,
+      -0.24321,
+      0.907673
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": true
+  },
+  {
+   "name": "t6",
+   "family": "trim",
+   "gen_rank": 6,
+   "posture": "pinch",
+   "hard_rate": 0.7778,
+   "thumb_clamped": true,
+   "entry": {
+    "pick_offset": [
+     -0.15065,
+     -0.02115,
+     0.02326
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   },
+   "rig_rule": "unscreened by rig rule",
+   "hard_pass": false
+  }
+ ],
+ "note": "LANE SCREEN, NOT A RIG SELECTION: top N by generator rank that pass the pick bound; the hard-pass rule was not applied to them (rig_rule). Lane results decide.",
+ "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+ "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+ "screen_anyway": 6
+}

@@ -35,6 +35,22 @@ from hulls import HullSet
 
 SEED = 20261209
 OUT = os.environ.get('GEN_OUT', '/home/r2r/.local/share/r2r-grasp-lib/generator/out')
+FAMILIES_JSON = os.path.normpath(os.path.join(HERE, '..', 'newpart', 'families.json'))
+
+
+def pick_bound(fam):
+    """pick_offset_max_m (m) of the registry family whose generator_family is fam, or None when that entry sets no bound
+    (the box families). Read from newpart/families.json; a missing file means no bound."""
+    try:
+        with open(FAMILIES_JSON) as f:
+            doc = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return None
+    for name, e in doc.get('families', {}).items():
+        if e.get('generator_family', name) == fam and 'pick_offset_max_m' in e:
+            return float(e['pick_offset_max_m'])
+    return None
+
 POOL = int(os.environ.get('GEN_POOL', '16'))       # worker processes (CPU); the gate and trim runs use 6
 # Mesh mode (family 'trim'): the Nissan trim as a hull set (0.77 scale, 561 tight hulls, frozen fork, read only).
 TRIM_HULL_DIR = ('/home/r2r/.local/share/reel-to-real/onboard-frozen-stock-trim-ia/sim_kitting/fullstack/'
@@ -389,6 +405,10 @@ def run_family(fam, pool_procs=16, hull_dir=None, chord_min=None, out_name=None,
               f'exit normal ok {mdiag["exit_normal_ok"]}', flush=True)
     else:
         cands = generate(part, rig_, boxes, ref_e['gain'])
+    bound = pick_bound(fam)
+    if bound is not None:              # annotate only (no candidate is dropped); box families have no bound, no change
+        for c in cands:
+            c['within_pick_bound'] = bool(np.linalg.norm(np.round(c['site'], 5)) <= bound)   # as select.py reads it (5 dp)
     t_gen = time.time() - t0
     if not hull_dir:
         print(f'[{fam}] {part} order {k}; {len(boxes)} boxes; candidates: {len(cands)} ({t_gen:.1f}s)', flush=True)
@@ -413,6 +433,13 @@ def run_family(fam, pool_procs=16, hull_dir=None, chord_min=None, out_name=None,
                                      mid=np.round(c['mid'], 5).tolist(), start=np.round(c['start'], 5).tolist(),
                                      end=np.round(c['end'], 5).tolist(), L_mm=round(1000 * c['L'], 2),
                                      wrist=np.round(c['wrist'], 6).tolist(), corridor=c['corridor']) for c in cands])
+            if bound is not None:
+                for r, c in zip(rec['records'], cands):
+                    r['within_pick_bound'] = c['within_pick_bound']
+                rec['pick_bound'] = dict(pick_offset_max_m=bound, source='newpart/families.json', candidates=int(sum(
+                    c['within_pick_bound'] for c in cands)), of=len(cands), corridor_strict=int(sum(
+                    c['within_pick_bound'] for c in cands if c['corridor']['strict']['ok'])), corridor_cal=int(sum(
+                    c['within_pick_bound'] for c in cands if c['corridor']['cal']['ok'])))
             os.makedirs(OUT, exist_ok=True)
             with open(f'{OUT}/{out_name or "corridor_" + fam + ".json"}', 'w') as f:
                 json.dump(rec, f, default=float)
@@ -462,6 +489,14 @@ def run_family(fam, pool_procs=16, hull_dir=None, chord_min=None, out_name=None,
                              B_trials=c['B_trials']) for i, c in enumerate(top)],
                    ranked_A=[dict(posture=c['posture'], A=c['A'], site=np.round(c['site'], 4).tolist())
                              for c in ranked[:30]])
+    if bound is not None:
+        for entry_out, c in zip(summary['top'], top):
+            entry_out['within_pick_bound'] = c['within_pick_bound']
+        pb = lambda L: int(sum(c['within_pick_bound'] for c in L))
+        summary['pick_bound'] = dict(pick_offset_max_m=bound, source='newpart/families.json', candidates=pb(cands),
+                                     of=len(cands), corridor_strict=pb([c for c in cands if c['corridor']['strict']['ok']]),
+                                     corridor_cal=pb([c for c in cands if c['corridor']['cal']['ok']]), stage_A=pb(pick_a),
+                                     top_B=pb(top))
     if hull_dir:      # mesh mode only (box-mode keys and values are unchanged; B_trials gained the gslip keys)
         far = lambda L: int(sum(np.linalg.norm(c['site']) > .06 for c in L))   # part_library.set_override rule
         far10 = lambda L: int(sum(np.linalg.norm(c['site']) > .10 for c in L))  # per-family max in newpart-ib

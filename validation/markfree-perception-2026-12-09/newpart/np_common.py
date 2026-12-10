@@ -8,7 +8,7 @@ build_library_fork.py and make_screen.py with --create; cleanup is `np_common.py
 Families come from families.json (the registry, see its _doc) plus any --family-spec PATH given on the command line.
 A new part is registered as data there; the scripts are not edited. See README.md, "Registering a new part".
 """
-import glob, json, os, re, shutil, subprocess, sys, time
+import glob, hashlib, json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R2R = '/home/r2r/.local/share/r2r-grasp-lib'
@@ -31,14 +31,15 @@ PART_LIB_PKG = 'sim_kitting.fullstack.part_library'
 
 DEX3_THUMB1_MIN = -1.047      # hand_shut[1] lower limit (generator pinch entries carry -1.24)
 MAX_PICK_M = 0.06             # set_override default: norm(pick_offset) <= .06 (families may set pick_offset_max_m)
-PICK_OFFSET_CEIL_M = 0.10     # part_library.PICK_OFFSET_MAX_LIMIT
+PICK_OFFSET_CEIL_M = 0.25     # part_library.PICK_OFFSET_HARD_M; the per-part cap (0.5 x longest dimension) is enforced by the fork's set_override
 SCREEN_SEEDS = (621, 622, 623)
 LANE_TAG = 'head-wrist-rgbd-lane'
 SLOTS = range(1, 16)
 
 NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 FAMILY_FIELDS = {'letter', 'pipeline_key', 'cells', 'gen', 'generator_family', 'feasibility', 'dock_cells', 'replaces',
-                 'new_family', 'base_fork', 'mesh_source_fork', 'mesh_dir', 'pick_offset_max_m', 'seat'}
+                 'new_family', 'base_fork', 'mesh_source_fork', 'mesh_dir', 'pick_offset_max_m', 'seat',
+                 'hand_relative_inspect'}
 
 
 def load_json(path):
@@ -133,9 +134,15 @@ def _normalise(name, raw, src, fams):
     seat = raw.get('seat')
     if seat is not None:
         seat = seat if os.path.isabs(seat) else os.path.join(HERE, seat)
+    hand_rel = raw.get('hand_relative_inspect', False)
+    if type(hand_rel) is not bool:
+        raise SystemExit(f'{where}: hand_relative_inspect must be true or false')
+    if hand_rel and not new:
+        raise SystemExit(f'{where}: hand_relative_inspect is for new families only')
     return dict(name=name, letter=letter, key=key, cells=cells, gen=gen, generator_family=raw.get('generator_family', name),
                 feas=feas == 'box', feasibility=feas, dock_cells=sorted(dock), replaces=replaces, new_family=new,
-                base_fork=base, mesh_source_fork=mesh_src, mesh_dir=mesh_dir, pick_max=float(pick), seat=seat, src=src)
+                base_fork=base, mesh_source_fork=mesh_src, mesh_dir=mesh_dir, pick_max=float(pick), seat=seat,
+                hand_relative=hand_rel, src=src)
 
 
 def load_families(spec_paths=()):
@@ -198,8 +205,84 @@ def gen_file(family):
     return p
 
 
+def gen_path(family, override=None):
+    """Generator output a selection reads: the registry file (default), or --gen FILE (a path, or a name under generator/out)."""
+    if override is None:
+        return gen_file(family)
+    p = override if os.path.isabs(override) else os.path.join(GEN, 'out', override)
+    if not os.path.exists(p):
+        raise SystemExit(f'--gen {p}: no such generator output')
+    return p
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def log(msg):
     print(msg, flush=True)
+
+
+RIG_RULE_UNSCREENED = 'unscreened by rig rule'   # label prefix of a select.py --screen-anyway candidate (rig rule not applied)
+
+
+def screen_paths(family):
+    """Screen records of a family: out/screen_<family>_*.json (written by make_screen.py --create)."""
+    return sorted(glob.glob(os.path.join(OUT, f'screen_{family}_*.json')))
+
+
+def find_screen_record(fork, family, explicit=None):
+    """(path, record, fork record) of the screen record that created this fork, or None. An explicit path must name the
+    fork. Two records naming the same fork are refused (give the path with --screen-record)."""
+    paths = [explicit] if explicit else screen_paths(family)
+    hits = []
+    for p in paths:
+        rec = load_json(p)
+        if rec.get('family') != family:
+            if explicit:
+                raise SystemExit(f'{p}: screen record is for {rec.get("family")!r}, not {family!r}')
+            continue
+        for f in rec.get('forks', []):
+            if f.get('name') == fork:
+                hits.append((p, rec, f))
+    if explicit and not hits:
+        raise SystemExit(f'{explicit}: names no fork {fork!r}')
+    if len(hits) > 1:
+        raise SystemExit(f'fork {fork}: more than one screen record names it ({[h[0] for h in hits]}); '
+                         f'pass --screen-record PATH')
+    return hits[0] if hits else None
+
+
+def tree_digest(root):
+    """{relative path: sha256} of every file under root, plus a '<dir>/' key for every directory."""
+    out = {}
+    for dp, dns, fns in os.walk(root):
+        for d in dns:
+            p = os.path.join(dp, d)
+            rel = os.path.relpath(p, root)
+            out[rel + '/'] = ('link:' + os.readlink(p)) if os.path.islink(p) else None   # symlinked dirs are not walked
+        for fn in fns:
+            p = os.path.join(dp, fn)
+            out[os.path.relpath(p, root)] = ('link:' + os.readlink(p)) if os.path.islink(p) else sha256_file(p)
+    return out
+
+
+def same_tree(a, b):
+    """True if two folders hold the same files with the same bytes (and the same directories)."""
+    return tree_digest(a) == tree_digest(b)
+
+
+def same_entry(a, b):
+    """Two entries (pick_offset, wrist, hand_shut, finger_gain) are the same within 1e-6."""
+    import numpy as np
+    if not (np.allclose(a['pick_offset'], b['pick_offset'], atol=1e-6) and np.allclose(a['wrist'], b['wrist'], atol=1e-6)
+            and np.allclose(a['hand_shut'], b['hand_shut'], atol=1e-6)):
+        return False
+    return float(a.get('finger_gain') or 0) == float(b.get('finger_gain') or 0)
 
 
 def check_entry(e, max_pick=MAX_PICK_M):
@@ -237,18 +320,22 @@ def clamp_entry(e):
     return e, clamped
 
 
-def override_check(snippet, fork_root, family_options=None):
+def override_check(snippet, fork_root, family_options=None, mesh_parts=None):
     """Call the real part_library.set_override of the fork at fork_root in a subprocess (pipeline venv, -I -B).
-    family_options is passed only when given (hatch-hj's set_override takes no such argument).
+    family_options is passed only when given (hatch-hj's set_override takes no such argument). mesh_parts (family -> mesh
+    folder, absolute here so a folder not yet copied into the base can be read) gives a mesh part's extent for the pick bound.
     Nothing is written: -B stops bytecode caches, and the subprocess only reads the fork's code."""
     code = ("import sys, json, importlib\n"
             "sys.path.insert(0, sys.argv[1])\n"
             f"pl = importlib.import_module('{PART_LIB_PKG}')\n"
             "d = json.loads(sys.stdin.read())\n"
             "kw = {} if d.get('family_options') is None else {'family_options': d['family_options']}\n"
+            "import inspect\n"
+            "if d.get('mesh_parts') is not None and 'mesh_parts' in inspect.signature(pl.set_override).parameters:\n"
+            "    kw['mesh_parts'] = d['mesh_parts']\n"
             "pl.set_override(d['library_override'], **kw)\n"
             "print('OK', {k: len(v) for k, v in pl.OVERRIDE.items()})\n")
-    payload = {'library_override': snippet, 'family_options': family_options}
+    payload = {'library_override': snippet, 'family_options': family_options, 'mesh_parts': mesh_parts}
     r = subprocess.run(['nice', '-n', '10', PIPE_PY, '-I', '-B', '-c', code, fork_root], input=json.dumps(payload),
                        capture_output=True, text=True)
     if r.returncode != 0:
@@ -261,6 +348,9 @@ sys.path.insert(0, sys.argv[1])
 pl = importlib.import_module('%s')
 s = json.load(open(sys.argv[2]))
 kw = {'family_options': s['family_options']} if 'family_options' in s else {}
+import inspect
+if s.get('mesh_part_override') and 'mesh_parts' in inspect.signature(pl.set_override).parameters:
+    kw['mesh_parts'] = s['mesh_part_override']
 pl.set_override(s.get('library_override') or {}, **kw)
 out = {'override_keys': {k: len(v) for k, v in pl.OVERRIDE.items()}, 'entries': {}}
 for fam in sorted(pl.LIBRARY):
@@ -353,12 +443,15 @@ def seat_matches(recorded, expected):
 
 
 def registry_options(family):
-    """The family_options entry the registry implies for a new family: no_shipped, pick_offset_max_m, seat (if any)."""
+    """The family_options entry the registry implies for a new family: no_shipped, pick_offset_max_m, seat (if any),
+    hand_relative_inspect (only when the registry sets it true, so other families' entries are unchanged)."""
     spec = FAMILIES[family]
     opts = {'no_shipped': True, 'pick_offset_max_m': spec['pick_max']}
     seat = registry_seat(family)
     if seat is not None:
         opts['seat'] = seat
+    if spec.get('hand_relative'):
+        opts['hand_relative_inspect'] = True
     return opts
 
 
@@ -380,7 +473,9 @@ def recipe_problems(fo, mesh, family):
     if not seat_matches(fo.get('seat'), want.get('seat')):
         bad.append(f'seat {fo.get("seat")!r} differs from the registry seat '
                    f'({"none" if want.get("seat") is None else "set"})')
-    extra = set(fo) - {'no_shipped', 'pick_offset_max_m', 'seat'}
+    if bool(fo.get('hand_relative_inspect', False)) != bool(spec.get('hand_relative')):
+        bad.append(f'hand_relative_inspect {fo.get("hand_relative_inspect")!r}, registry {bool(spec.get("hand_relative"))}')
+    extra = set(fo) - {'no_shipped', 'pick_offset_max_m', 'seat', 'hand_relative_inspect'}
     if extra:
         bad.append(f'unexpected family options {sorted(extra)}')
     return bad
@@ -397,6 +492,12 @@ def check_mesh_source(family):
         raise SystemExit(f'{family}: mesh folder {src} is missing mass.json or hull_*.obj (mesh_source_fork '
                          f'{spec["mesh_source_fork"]}, mesh_dir {spec["mesh_dir"]})')
     return src
+
+
+def mesh_check_for(family):
+    """{pipeline key: absolute source mesh folder} for override_check, or None for a box family."""
+    src = check_mesh_source(family)
+    return None if src is None else {FAMILIES[family]['key']: src}
 
 
 def family_recipe(family, library_override, allow_no_seat=False):
@@ -450,6 +551,11 @@ def create_fork(base, name, library_override, family_options=None, mesh=None, cr
         if not (os.path.isdir(mesh_src) and os.path.exists(os.path.join(mesh_src, 'mass.json'))
                 and glob.glob(os.path.join(mesh_src, 'hull_*.obj'))):
             raise SystemExit(f'mesh folder missing or incomplete (needs mass.json and hull_*.obj): {mesh_src}')
+        # the base may already carry this folder (copied with it): it must then be identical to the source
+        base_mesh = os.path.join(base_root(base), MESH_REL, mesh['dir'])
+        if os.path.lexists(base_mesh) and not same_tree(base_mesh, mesh_src):
+            raise SystemExit(f'base {base} already has {base_mesh}, and it differs from the source {mesh_src}; '
+                             f'refusing to create {dst} (nothing created)')
     manifest_add(dst, created_by=created_by)    # listed before the copy, so a partial copy can be cleaned up
     done = False
     try:
@@ -457,7 +563,13 @@ def create_fork(base, name, library_override, family_options=None, mesh=None, cr
         shutil.copytree(base_root(base), dst, symlinks=True, ignore=shutil.ignore_patterns('__pycache__'),
                         dirs_exist_ok=True)
         if mesh_src:
-            shutil.copytree(mesh_src, os.path.join(dst, MESH_REL, mesh['dir']))
+            target = os.path.join(dst, MESH_REL, mesh['dir'])
+            if os.path.lexists(target):         # came with the base copy above; checked identical before the copy
+                if not same_tree(target, mesh_src):
+                    raise ValueError(f'{target} differs from the source {mesh_src}')
+                log(f'  mesh folder {mesh["dir"]} is already in base {base} and identical to {mesh_src}: not copied again')
+            else:
+                shutil.copytree(mesh_src, target)
         settings_path = os.path.join(dst, SETTINGS_REL)
         s = load_json(settings_path)
         s['library_override'] = library_override

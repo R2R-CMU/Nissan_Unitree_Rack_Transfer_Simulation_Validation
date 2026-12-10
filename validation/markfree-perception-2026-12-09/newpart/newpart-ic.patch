@@ -1,0 +1,113 @@
+diff -ruN -x __pycache__ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_control.py	2026-12-09 15:55:26.922312343 -0500
++++ onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/onboard_control.py	2026-12-09 18:58:38.285975196 -0500
+@@ -578,7 +578,7 @@
+         # Family -> mesh folder for a convex-hull copy of that part (default: box proxies). Set before the scene is built.
+         self.mesh_part_override=dict(mesh_part_override or {})
+         from .part_library import set_override
+-        set_override(library_override,family_options)   # (stock-genlib-ha) generated grasp entries; {} = shipped library
++        set_override(library_override,family_options,self.mesh_part_override)   # (stock-genlib-ha) generated grasp entries; {} = shipped library
+         self.original_d03_receiver=original_d03_receiver
+         self.top_receiver_recess=top_receiver_recess
+         self.sensor_profile = sensor_profile
+diff -ruN -x __pycache__ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/onboard_replay.py	2026-12-09 15:55:26.924344857 -0500
++++ onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/onboard_replay.py	2026-12-09 18:58:38.286092682 -0500
+@@ -66,7 +66,8 @@
+     else:
+         cls=InspectionPolicy if recipe['options']['inspection_recovery'] else OnboardPolicy
+     from .part_library import set_override
+-    set_override(recipe['options'].get('library_override'),recipe['options'].get('family_options'))
++    set_override(recipe['options'].get('library_override'),recipe['options'].get('family_options'),
++                 recipe['options'].get('mesh_part_override'))
+     policy=cls(model,tuple(recipe['orders']),recipe['gait'],HERE/'.sonic-models',recipe['profile'],
+                mesh_parts=recipe['options'].get('mesh_part_override'))
+     if recipe['options'].get('low_top_entry'):
+diff -ruN -x __pycache__ onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/part_library.py onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/part_library.py
+--- onboard-frozen-stock-newpart-ib/sim_kitting/fullstack/part_library.py	2026-12-09 16:04:34.465324947 -0500
++++ onboard-frozen-stock-newpart-ic/sim_kitting/fullstack/part_library.py	2026-12-09 18:58:33.777013617 -0500
+@@ -45,14 +45,17 @@
+ #   no_shipped            True: the family's shipped (hand-made) grasp is NOT appended to the entries, so the 15 s
+ #                         enter-stall fallback only cycles generated entries. Needs at least one generated entry
+ #                         covering each source slot 1-15 (checked at set time).
+-#   pick_offset_max_m     bound on |pick_offset| of a generated entry, from the part origin (default 0.06; <= 0.10).
++#   pick_offset_max_m     bound on |pick_offset| of a generated entry, from the part origin (default 0.06). A family may set
++#                         it up to 0.5 x the longest bounding-box dimension of its part (hull folder for a mesh part, the box
++#                         proxy's 2 x largest half extent otherwise), and never above PICK_OFFSET_HARD_M (0.25 m).
+ #   seat                  {rotation: 3x3 (rack frame, body -> rack, as placement_rotation), origin_height: m above the
+ #                         pocket shelf to the body origin}: the settled rest pose of a mesh part in its destination
+ #                         pocket (mesh_parts/settle_seat.py). Replaces the placement attitude and the seated height for
+ #                         the family (controller target, scoring goal, and the orientation checks). None = box rule.
+ FAMILY_DEFAULTS={'no_shipped':False,'pick_offset_max_m':.06,'seat':None}
+ FAMILY_OPTIONS={}
+-PICK_OFFSET_MAX_LIMIT=.10
++PICK_OFFSET_HARD_M=.25           # hard ceiling for pick_offset_max_m (any family)
++PICK_OFFSET_EXTENT_FRACTION=.5   # pick_offset_max_m may be up to this fraction of the part's longest dimension
+ 
+ def family_option(family,key):
+     return FAMILY_OPTIONS.get(family,FAMILY_DEFAULTS)[key]
+@@ -73,7 +76,29 @@
+         raise ValueError(f'family_options[{family!r}].seat origin_height must be a number in (0, 0.5) m')
+     return dict(rotation=R.tolist(),origin_height=float(h))
+ 
+-def _build_family_options(options):
++def part_longest_m(family,mesh_parts=None):
++    """Longest bounding-box dimension (m) of a family's part. A family named in mesh_parts (family -> mesh folder, absolute or
++    relative to fullstack) is measured from its hull_*.obj vertices in the body frame; otherwise the box proxy's 2 x largest
++    half extent (nissan_parts). None when neither is known."""
++    folder=(mesh_parts or {}).get(family)
++    if folder is not None:
++        from ..physics.industrial_cell import mesh_dir,mesh_hulls
++        pts=[v for _,v,_ in mesh_hulls(str(mesh_dir(folder)))]
++        allv=np.vstack([np.asarray(v,float) for v in pts])
++        return float((allv.max(axis=0)-allv.min(axis=0)).max())
++    from .nissan_parts import NISSAN_PARTS
++    if family in NISSAN_PARTS:
++        return float(2*max(NISSAN_PARTS[family]['half']))
++    return None
++
++def pick_offset_cap_m(family,mesh_parts=None):
++    """Largest allowed pick_offset_max_m for a family: min(PICK_OFFSET_HARD_M, 0.5 x longest dimension)."""
++    longest=part_longest_m(family,mesh_parts)
++    if longest is None:
++        raise ValueError(f'family_options[{family!r}].pick_offset_max_m: no part dimensions known for {family!r}')
++    return min(PICK_OFFSET_HARD_M,PICK_OFFSET_EXTENT_FRACTION*longest)
++
++def _build_family_options(options,mesh_parts=None):
+     """Validated per-family options table (pure: installs nothing)."""
+     built={}
+     for family,given in (options or {}).items():
+@@ -86,23 +111,26 @@
+             o['no_shipped']=given['no_shipped']
+         if 'pick_offset_max_m' in given:
+             v=given['pick_offset_max_m']
+-            if type(v) not in (int,float) or not 0.<v<=PICK_OFFSET_MAX_LIMIT:
+-                raise ValueError(f'family_options[{family!r}].pick_offset_max_m must be in (0, {PICK_OFFSET_MAX_LIMIT}] m')
++            cap=pick_offset_cap_m(family,mesh_parts) if type(v) in (int,float) else None
++            if cap is None or not 0.<v<=cap:
++                raise ValueError(f'family_options[{family!r}].pick_offset_max_m must be in (0, {cap if cap is not None else "cap"}] m '
++                                 '(0.5 x the part\'s longest dimension, at most 0.25 m)')
+             o['pick_offset_max_m']=float(v)
+         if given.get('seat') is not None:
+             o['seat']=_validate_seat(family,given['seat'])
+         built[family]=o
+     return built
+ 
+-def set_family_options(options):
++def set_family_options(options,mesh_parts=None):
+     """Validate and install the per-family options (the whole table is replaced on every call)."""
+     global FAMILY_OPTIONS
+-    FAMILY_OPTIONS=_build_family_options(options)
++    FAMILY_OPTIONS=_build_family_options(options,mesh_parts)
+ 
+-def set_override(override,family_options=None):
+-    """Validate everything first, then install both tables together (a failed call leaves the old state intact)."""
++def set_override(override,family_options=None,mesh_parts=None):
++    """Validate everything first, then install both tables together (a failed call leaves the old state intact).
++    mesh_parts (family -> mesh folder, as mesh_part_override) gives a mesh part's extent for pick_offset_max_m."""
+     global OVERRIDE,FAMILY_OPTIONS
+-    options=_build_family_options(family_options)
++    options=_build_family_options(family_options,mesh_parts)
+     built={}
+     for family,given in (override or {}).items():
+       if isinstance(given,list) and not given:

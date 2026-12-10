@@ -1,0 +1,258 @@
+--- a/sim_kitting/fullstack/onboard_control.py
++++ b/sim_kitting/fullstack/onboard_control.py
+@@ -23,7 +23,7 @@
+ from .sonic_transfer import AisleSonic
+ 
+ 
+-from .part_library import LIBRARY, entry as part_entry, entries as part_entries
++from .part_library import LIBRARY, entry as part_entry, entries as part_entries, family_option
+ # (stock-grasptable-gv) derived from the part library
+ BLOCK_PINCH = tuple(k for k,v in LIBRARY.items() if v['grasp']=='block_pinch')
+ 
+@@ -182,6 +182,8 @@
+         self.dest[[0,2]] += self.part_entry['dest_offset']
+         self.entry_lift = .045
+         self.pose_anchor = None
++        self.grasp_anchor = None    # (hand_relative_inspect) part pose in the hand captured at grasp: (offset, rotation)
++        self.grasp_anchor_source = None
+         self.initial_object = None
+         self.retries = 0
+         self.release_samples = []
+@@ -297,14 +299,55 @@
+         self.measured_pick_rotation = rot.copy()
+         return dict(xyz=local('source',pos),yaw=np.arctan2(rot[1,0],rot[0,0]))
+ 
++    def _hand_relative(self):
++        return bool(family_option(self.part_type,'hand_relative_inspect'))
++
++    def _entry_grasp_anchor(self):
++        """Part pose in the grasp_center frame implied by the grasp entry alone, from the grasp rule in _refine_pick and
++        _select: pick = origin + R_part @ pick_offset and hand rotation = R_part @ wrist, so origin = grasp - R_hand @
++        wrist^T @ pick_offset, rotation = wrist^T. A block-pinch entry (no wrist; hand = yaw of the part) gives
++        offset = -pick_offset, rotation = identity."""
++        offset = np.asarray(self.part_entry['pick_offset'],float)
++        wrist = self.part_entry.get('wrist')
++        if self.pose_entry and wrist is not None:
++            return -wrist.T@offset, wrist.T.copy()
++        return -offset, np.eye(3)
++
++    def _capture_grasp_anchor(self):
++        """Store the part's pose in the hand at grasp close (call once the fingers have closed, phase 'lift'). The last
++        pre-grasp estimate (initial_object, measured_pick_rotation, from source observation or _refine_pick) is composed with
++        the TCP at this moment. Policy-available data only: no simulator object state."""
++        tcp = self.data.site('grasp_center')
++        r = tcp.xmat.reshape(3,3)
++        if self.initial_object is not None and self.measured_pick_rotation is not None:
++            self.grasp_anchor = (r.T@(np.asarray(self.initial_object,float)-tcp.xpos), r.T@self.measured_pick_rotation)
++            self.grasp_anchor_source = 'pre_grasp_estimate'
++        else:
++            self.grasp_anchor = self._entry_grasp_anchor()
++            self.grasp_anchor_source = 'grasp_entry'
++        return self.grasp_anchor
++
++    def _in_hand_seed(self, tcp):
++        """(center, prior) of an in-hand search for the part at grasp_center tcp. The part is taken to keep its pose in the
++        hand: the seed follows the hand. Order: the pose from the last successful in-hand view, else the grasp capture, else
++        the grasp entry's geometry."""
++        r = tcp.xmat.reshape(3,3)
++        if self.pose_anchor is not None:
++            offset, rotation_in_hand = self.pose_anchor
++        elif self.grasp_anchor is not None:
++            offset, rotation_in_hand = self.grasp_anchor
++        else:
++            offset, rotation_in_hand = self._entry_grasp_anchor()
++        return tcp.xpos + r@offset, r@rotation_in_hand
++
+     def _inspect_held(self):
+         tcp = self.data.site('grasp_center')
+         r = tcp.xmat.reshape(3,3)
+-        if self.pose_anchor is None:
++        if self.pose_anchor is None and not self._hand_relative():
+             center, prior = tcp.xpos.copy(), self.measured_pick_rotation
+         else:
+-            offset,rotation_in_hand = self.pose_anchor
+-            center, prior = tcp.xpos + r@offset, r@rotation_in_hand
++            # (newpart-id) hand_relative_inspect: seed from the part's pose in the hand, not the TCP
++            center, prior = self._in_hand_seed(tcp)
+         pose = self._view(center,prior)
+         if pose is not None:
+             pos, rot = pose
+@@ -329,6 +372,10 @@
+     def _goto(self,phase):
+         if phase=='extract' and not self._check_lift():
+             return
++        if phase=='lift' and self._hand_relative():
++            self._capture_grasp_anchor()     # (newpart-id) fingers have closed on the part
++        if phase=='retry_open':
++            self.grasp_anchor = None         # (newpart-id) the grasp is undone; the next close captures again
+         d = self.data
+         self.pending_optics.clear()
+         self.stage_age = 0.
+--- a/sim_kitting/fullstack/onboard_recovery.py
++++ b/sim_kitting/fullstack/onboard_recovery.py
+@@ -88,13 +88,18 @@
+         if pose is None:
+             palm=self.data.site('grasp_center')
+             wrist=palm.xmat.reshape(3,3)
+-            prior=self.measured_pick_rotation if self.pose_anchor is None else wrist@self.pose_anchor[1]
++            if self._hand_relative():
++                # (newpart-id) the 80 mm reacquisition gate is centred on the predicted part centre, not the palm
++                centre,prior=self._in_hand_seed(palm)
++            else:
++                centre=palm.xpos
++                prior=self.measured_pick_rotation if self.pose_anchor is None else wrist@self.pose_anchor[1]
+             for key,frame in self.camera_frames.items():
+                 if frame.depth is None or key=='rack':
+                     continue
+                 camera=self.data.cam('g1_head_rgb' if key=='head' else 'grasp_face_depth')
+                 pose=self.vision.reacquire_in_hand(frame,camera.xpos,camera.xmat.reshape(3,3),
+-                                                   self.part_type,palm.xpos,prior)
++                                                   self.part_type,centre,prior)
+                 if pose is not None:
+                     self.pose_anchor=(wrist.T@(pose[0]-palm.xpos),wrist.T@pose[1])
+                     self.fixes[key+'_palm_reacquisition']+=1
+@@ -147,6 +152,11 @@
+ 
+     def _is_extracted(self,pose):
+         wrist=self.data.site_xpos[self.tool_id]
++        if self._hand_relative():
++            # (newpart-id) the origin sits about |pick_offset| from the grasp centre, which is not 0.105 m for a long part
++            near=(pose is not None and
++                  abs(np.linalg.norm(pose[0]-wrist)-np.linalg.norm(self.part_entry['pick_offset']))<.03)
++            return bool(near and self.initial_object[0]-pose[0][0]>.10 and self._bilateral())
+         return (pose is not None and np.linalg.norm(pose[0]-wrist)<.105 and
+                 self.initial_object[0]-pose[0][0]>.10 and self._bilateral())
+ 
+--- a/sim_kitting/fullstack/part_library.py
++++ b/sim_kitting/fullstack/part_library.py
+@@ -45,17 +45,21 @@
+ #   no_shipped            True: the family's shipped (hand-made) grasp is NOT appended to the entries, so the 15 s
+ #                         enter-stall fallback only cycles generated entries. Needs at least one generated entry
+ #                         covering each source slot 1-15 (checked at set time).
+-#   pick_offset_max_m     bound on |pick_offset| of a generated entry, from the part origin (default 0.06). A family may set
+-#                         it up to 0.5 x the longest bounding-box dimension of its part (hull folder for a mesh part, the box
+-#                         proxy's 2 x largest half extent otherwise), and never above PICK_OFFSET_HARD_M (0.25 m).
++#   pick_offset_max_m     bound on |pick_offset| of a generated entry, from the part origin (default 0.06). A box family may
++#                         set it up to PICK_OFFSET_BOX_LIMIT_M (0.10). A mesh part (mesh folder given) may set it up to
++#                         max(0.06, min(PICK_OFFSET_HARD_M, 0.5 x its longest hull dimension)).
+ #   seat                  {rotation: 3x3 (rack frame, body -> rack, as placement_rotation), origin_height: m above the
+ #                         pocket shelf to the body origin}: the settled rest pose of a mesh part in its destination
+ #                         pocket (mesh_parts/settle_seat.py). Replaces the placement attitude and the seated height for
+ #                         the family (controller target, scoring goal, and the orientation checks). None = box rule.
+-FAMILY_DEFAULTS={'no_shipped':False,'pick_offset_max_m':.06,'seat':None}
++#   hand_relative_inspect  True: the in-hand part search is seeded from the part's pose in the hand (the last pre-grasp
++#                         estimate composed with the TCP at grasp, else the grasp entry's geometry), not from the TCP,
++#                         and the extraction test uses the entry's grasp-to-origin distance. False (default): unchanged.
++FAMILY_DEFAULTS={'no_shipped':False,'pick_offset_max_m':.06,'seat':None,'hand_relative_inspect':False}
+ FAMILY_OPTIONS={}
+ PICK_OFFSET_HARD_M=.25           # hard ceiling for pick_offset_max_m (any family)
+-PICK_OFFSET_EXTENT_FRACTION=.5   # pick_offset_max_m may be up to this fraction of the part's longest dimension
++PICK_OFFSET_EXTENT_FRACTION=.5   # pick_offset_max_m may be up to this fraction of the part's longest dimension (mesh parts)
++PICK_OFFSET_BOX_LIMIT_M=.10      # box parts: the ib limit
+ 
+ def family_option(family,key):
+     return FAMILY_OPTIONS.get(family,FAMILY_DEFAULTS)[key]
+@@ -83,7 +87,11 @@
+     folder=(mesh_parts or {}).get(family)
+     if folder is not None:
+         from ..physics.industrial_cell import mesh_dir,mesh_hulls
+-        pts=[v for _,v,_ in mesh_hulls(str(mesh_dir(folder)))]
++        try:
++            hulls=mesh_hulls(str(mesh_dir(folder)))
++        except FileNotFoundError as ex:
++            raise ValueError(f'family_options[{family!r}]: mesh folder {folder!r} is not a mesh part ({ex})') from None
++        pts=[v for _,v,_ in hulls]
+         allv=np.vstack([np.asarray(v,float) for v in pts])
+         return float((allv.max(axis=0)-allv.min(axis=0)).max())
+     from .nissan_parts import NISSAN_PARTS
+@@ -92,11 +100,15 @@
+     return None
+ 
+ def pick_offset_cap_m(family,mesh_parts=None):
+-    """Largest allowed pick_offset_max_m for a family: min(PICK_OFFSET_HARD_M, 0.5 x longest dimension)."""
++    """Largest allowed pick_offset_max_m for a family. A mesh part: max(default, min(PICK_OFFSET_HARD_M, 0.5 x longest
++    dimension)), so the default 0.06 is always allowed. A box part (no mesh folder): PICK_OFFSET_BOX_LIMIT_M (0.10), the
++    limit the ib fork used for every family, so box families keep the bound they already had."""
++    if (mesh_parts or {}).get(family) is None:
++        if family not in LIBRARY:
++            raise ValueError(f'family_options[{family!r}].pick_offset_max_m: no part dimensions known for {family!r}')
++        return PICK_OFFSET_BOX_LIMIT_M
+     longest=part_longest_m(family,mesh_parts)
+-    if longest is None:
+-        raise ValueError(f'family_options[{family!r}].pick_offset_max_m: no part dimensions known for {family!r}')
+-    return min(PICK_OFFSET_HARD_M,PICK_OFFSET_EXTENT_FRACTION*longest)
++    return max(FAMILY_DEFAULTS['pick_offset_max_m'],min(PICK_OFFSET_HARD_M,PICK_OFFSET_EXTENT_FRACTION*longest))
+ 
+ def _build_family_options(options,mesh_parts=None):
+     """Validated per-family options table (pure: installs nothing)."""
+@@ -113,9 +125,11 @@
+             v=given['pick_offset_max_m']
+             cap=pick_offset_cap_m(family,mesh_parts) if type(v) in (int,float) else None
+             if cap is None or not 0.<v<=cap:
+-                raise ValueError(f'family_options[{family!r}].pick_offset_max_m must be in (0, {cap if cap is not None else "cap"}] m '
+-                                 '(0.5 x the part\'s longest dimension, at most 0.25 m)')
++                raise ValueError(f'family_options[{family!r}].pick_offset_max_m must be in (0, {cap if cap is not None else "cap"}] m')
+             o['pick_offset_max_m']=float(v)
++        if 'hand_relative_inspect' in given:
++            if type(given['hand_relative_inspect']) is not bool: raise ValueError(f'family_options[{family!r}].hand_relative_inspect must be true or false')
++            o['hand_relative_inspect']=given['hand_relative_inspect']
+         if given.get('seat') is not None:
+             o['seat']=_validate_seat(family,given['seat'])
+         built[family]=o
+--- a/newpart/np_common.py
++++ b/newpart/np_common.py
+@@ -38,7 +38,8 @@
+ 
+ NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
+ FAMILY_FIELDS = {'letter', 'pipeline_key', 'cells', 'gen', 'generator_family', 'feasibility', 'dock_cells', 'replaces',
+-                 'new_family', 'base_fork', 'mesh_source_fork', 'mesh_dir', 'pick_offset_max_m', 'seat'}
++                 'new_family', 'base_fork', 'mesh_source_fork', 'mesh_dir', 'pick_offset_max_m', 'seat',
++                 'hand_relative_inspect'}
+ 
+ 
+ def load_json(path):
+@@ -133,9 +134,15 @@
+     seat = raw.get('seat')
+     if seat is not None:
+         seat = seat if os.path.isabs(seat) else os.path.join(HERE, seat)
++    hand_rel = raw.get('hand_relative_inspect', False)
++    if type(hand_rel) is not bool:
++        raise SystemExit(f'{where}: hand_relative_inspect must be true or false')
++    if hand_rel and not new:
++        raise SystemExit(f'{where}: hand_relative_inspect is for new families only')
+     return dict(name=name, letter=letter, key=key, cells=cells, gen=gen, generator_family=raw.get('generator_family', name),
+                 feas=feas == 'box', feasibility=feas, dock_cells=sorted(dock), replaces=replaces, new_family=new,
+-                base_fork=base, mesh_source_fork=mesh_src, mesh_dir=mesh_dir, pick_max=float(pick), seat=seat, src=src)
++                base_fork=base, mesh_source_fork=mesh_src, mesh_dir=mesh_dir, pick_max=float(pick), seat=seat,
++                hand_relative=hand_rel, src=src)
+ 
+ 
+ def load_families(spec_paths=()):
+@@ -378,12 +385,15 @@
+ 
+ 
+ def registry_options(family):
+-    """The family_options entry the registry implies for a new family: no_shipped, pick_offset_max_m, seat (if any)."""
++    """The family_options entry the registry implies for a new family: no_shipped, pick_offset_max_m, seat (if any),
++    hand_relative_inspect (only when the registry sets it true, so other families' entries are unchanged)."""
+     spec = FAMILIES[family]
+     opts = {'no_shipped': True, 'pick_offset_max_m': spec['pick_max']}
+     seat = registry_seat(family)
+     if seat is not None:
+         opts['seat'] = seat
++    if spec.get('hand_relative'):
++        opts['hand_relative_inspect'] = True
+     return opts
+ 
+ 
+@@ -405,7 +415,9 @@
+     if not seat_matches(fo.get('seat'), want.get('seat')):
+         bad.append(f'seat {fo.get("seat")!r} differs from the registry seat '
+                    f'({"none" if want.get("seat") is None else "set"})')
+-    extra = set(fo) - {'no_shipped', 'pick_offset_max_m', 'seat'}
++    if bool(fo.get('hand_relative_inspect', False)) != bool(spec.get('hand_relative')):
++        bad.append(f'hand_relative_inspect {fo.get("hand_relative_inspect")!r}, registry {bool(spec.get("hand_relative"))}')
++    extra = set(fo) - {'no_shipped', 'pick_offset_max_m', 'seat', 'hand_relative_inspect'}
+     if extra:
+         bad.append(f'unexpected family options {sorted(extra)}')
+     return bad

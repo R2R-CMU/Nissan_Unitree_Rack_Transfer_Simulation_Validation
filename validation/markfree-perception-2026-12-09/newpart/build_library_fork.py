@@ -10,7 +10,7 @@ error), validates the merged snippet with the real part_library.set_override of 
 writes library_override into its onboard-settings.json. The new fork is validated again from its own directory.
 
 Built-in families (pillar, back door, hatch): base hatch-hj, library_override only (unchanged behaviour).
-A new family (registry new_family true, e.g. trim): the base is its registry base_fork (newpart-ib), its mesh folder is
+A new family (registry new_family true, e.g. trim): the base is its registry base_fork, its mesh folder is
 copied from mesh_source_fork, and the settings carry mesh_part_override and family_options {key: {no_shipped: true,
 pick_offset_max_m, seat}} (np_common.family_recipe). no_shipped needs a generated entry for every source slot 1-15
 (part_library.set_override checks it). Rule used here: a cell counts as validated only if its evidence in the summary
@@ -28,7 +28,7 @@ the onboard-frozen-stock-genlib- prefix), once per source cell in the library's 
 import argparse, copy, os, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from np_common import (FAMILIES, OUT, GENLIB, SETTINGS_REL, load_json, write_json, log, fork_root, base_root, base_for, override_check,
-                       check_name, family_recipe, create_fork, add_family_spec_arg, registry_seat, seat_matches)
+                       check_name, family_recipe, create_fork, add_family_spec_arg, registry_seat, seat_matches, mesh_check_for)
 
 SLOTS = list(range(1, 16))
 STOCK_ASSUMPTION = ('the new key is stocked only at its registry cells (batch_physics.py: back_door, pillar and hatch each '
@@ -63,6 +63,8 @@ def merge(paths):
                                  f'(absolute bar, no control). Rerun summarize.py.')
             if lib.get('pipeline_key') != spec['key']:
                 raise SystemExit(f'{p}: pipeline_key {lib.get("pipeline_key")!r}, registry {spec["key"]!r}')
+            if 'screen_records' not in lib:
+                raise SystemExit(f'{p}: {fam} summary has no screen_records (made before screen records). Rerun summarize.py.')
             if 'seat' not in lib:
                 raise SystemExit(f'{p}: no seat recorded for {fam} (summary made before seats were recorded). Rerun summarize.py.')
             want = registry_seat(fam)
@@ -118,7 +120,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
     ap.add_argument('--name', required=True, help='fork suffix: directory onboard-frozen-stock-genlib-<name>')
     ap.add_argument('--library', action='append', required=True)
-    ap.add_argument('--base', default=None, help='default: the family registry base (hatch-hj, or newpart-ib)')
+    ap.add_argument('--base', default=None, help='default: the family registry base (hatch-hj; base_fork for a new family)')
     ap.add_argument('--create', action='store_true')
     ap.add_argument('--allow-no-seat', action='store_true',
                     help='new family only: build without a seat (the box placement rule would apply to the mesh part)')
@@ -145,9 +147,17 @@ def main():
         merged[key], catch_all, dropped, validated = cover_slots(family, merged[key], metas[key])
         log(f'new family {family} (no shipped entry): validated cells {validated}; screen-only cells dropped {dropped}')
         log(f'  CATCH-ALL copy (not validated for {family}) for slots {catch_all}: {STOCK_ASSUMPTION}')
+    # screen-anyway entries (their screen record says the rig rule was not applied) are carried into the build json and log
+    screen_marks = []
+    if spec['new_family']:
+        screen_marks = [dict(fork=m['fork'], cells=sorted(validated_cells(m)), rig_rule=m['rig_rule'], hard_rate=m.get('hard_rate'),
+                             hard_pass=m.get('hard_pass'), gen_file=m.get('gen_file'), gen_sha256=m.get('gen_sha256'))
+                        for m in metas[key] if m.get('rig_rule') is not None and validated_cells(m)]
+        for sm in screen_marks:
+            log(f'  SCREEN-ANYWAY {sm["fork"]} cells {sm["cells"]}: rig rule not applied ({sm["rig_rule"]}); gen {sm["gen_file"]}')
     lib_override, fo, mesh = family_recipe(family, merged, a.allow_no_seat) if spec['new_family'] else (merged, None, None)
     log('validating merged snippet with the base fork set_override: '
-        + override_check(lib_override, base_root(base), fo))
+        + override_check(lib_override, base_root(base), fo, mesh_check_for(family) if spec['new_family'] else None))
     for k, ents in lib_override.items():
         for e in ents:
             log(f'  {k}: cells {e.get("cells")} entry pick mm '
@@ -169,7 +179,7 @@ def main():
         write_json(os.path.join(OUT, f'build_{a.name}.json'), dict(
             name=a.name, family=family, base=base, validated_cells=validated, catch_all_slots=catch_all,
             pipeline_key=spec['key'], dropped_unvalidated_cells=dropped, family_options=fo, mesh_part_override=mesh,
-            seat='none' if rs is None else rs, stock_layout_assumption=STOCK_ASSUMPTION,
+            seat='none' if rs is None else rs, stock_layout_assumption=STOCK_ASSUMPTION, screen_marks=screen_marks,
             note=('catch-all slots are never ordered for this family (it occupies its own cells); verify marks the '
                   'catch-all entries (catch_all true) and lists these slots')))
         log(f'wrote {os.path.join(OUT, "build_" + a.name + ".json")}')

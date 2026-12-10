@@ -39,13 +39,13 @@ registry file (same schema, top key `families`). Nothing else in the scripts nam
 
 A part is one entry in `families.json` (fields are documented in its `_doc`). A new part takes over an existing family's
 slots and pipeline key (`replaces`), has `new_family: true`, and is built on the mesh fork `base_fork`
-(onboard-frozen-stock-newpart-ib) with its mesh folder, `family_options` (`no_shipped: true`, `pick_offset_max_m`, and
+(the registry `base_fork`; for trim onboard-frozen-stock-newpart-id) with its mesh folder, `family_options` (`no_shipped: true`, `pick_offset_max_m`, and
 the seat), and no shipped control entry. The `trim` entry is registered this way:
 
 - `letter` t, `pipeline_key` lh_upper_b_pillar, `cells` [2,5,8,11,14], `gen` gen_trim.json, `generator_family` trim.
 - `feasibility` none: the walk-in model is box-only, so no cell is scored; summarize marks them `unknown (no
   feasibility model)` and includes a cell by lane evidence alone (`lane_only`).
-- `base_fork` onboard-frozen-stock-newpart-ib; `mesh_source_fork` onboard-frozen-stock-trim-ia; `mesh_dir`
+- `base_fork` onboard-frozen-stock-newpart-id (the ic and ib forks are history); `mesh_source_fork` onboard-frozen-stock-trim-ia; `mesh_dir`
   `mesh_parts/trim077t` (relative to `sim_kitting/fullstack`, the folder is `sim_kitting/fullstack/mesh_parts/trim077t` in
   the trim fork, not `mesh_parts/trim077t` at its root; it is also the value of `mesh_part_override`).
 - `pick_offset_max_m` 0.10. **This is a choice, not a measurement**: the 0.06 default rejects most of the 0.356 m hull, and
@@ -84,7 +84,7 @@ Paths are the ones on this machine. CPU steps are nice'd; lane steps need your G
 /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B /home/r2r/.local/share/r2r-grasp-lib/newpart/np_common.py families
 
 # 1. seat (CPU only, once): settle the trim in pocket 8 (gen.py SEAT for trim), write the seat JSON
-cd /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-newpart-ib && PYTHONPATH=$PWD OMP_NUM_THREADS=1 nice -n 10 \
+cd /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-newpart-id && PYTHONPATH=$PWD OMP_NUM_THREADS=1 nice -n 10 \
   venv/bin/python -B -m sim_kitting.fullstack.mesh_parts.settle_seat --family lh_upper_b_pillar \
   --mesh /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-trim-ia/sim_kitting/fullstack/mesh_parts/trim077t \
   --target-slot 8 --seconds 1.5 --out /home/r2r/.local/share/r2r-grasp-lib/newpart/out/seat_trim.json
@@ -94,18 +94,20 @@ cd /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-newpart-ib && PYTHON
 cd /home/r2r/.local/share/r2r-grasp-lib/newpart && PY=/home/r2r/.local/share/r2r-grasp-lib/venv/bin/python
 nice -n 10 $PY -I -B select.py --family trim --n 6
 
-# 3. screen forks (base newpart-ib, mesh folder, family_options; plan first, then create)
-nice -n 10 $PY -I -B make_screen.py --family trim --source 8
-nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --create
+# 3. screen forks (base = the registry base_fork, newpart-id; mesh folder, family_options; plan first, then create).
+#    --seeds is required with --create for a new family; the screen record (out/screen_trim_src8_<tag>_*.json) keeps them.
+nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --tag id-
+nice -n 10 $PY -I -B make_screen.py --family trim --source 8 --tag id- --create --seeds 821 822 823
 
 # 4. lanes (yours, one lease): one source cell per screen; control arm is the pillar's, not evidence for the trim
-cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes && ./run.sh <lease> t<rank>-scr 8 621 622 623
+cd /home/r2r/.local/share/r2r-grasp-lib/genlib/lanes && ./run.sh <lease> id-t<rank>-scr 8 821 822 823
 
-# 5. summary per fork, with the screen seeds excluded (--new-family is implied; no --feasible needed; NAME@RANK required)
+# 5. summary per fork (no --feasible needed; NAME@RANK required). The screen seeds come from the screen record
+#    (821-823 here) and are excluded by default; --exclude-seeds only to override (compared with the record).
 cd /home/r2r/.local/share/r2r-grasp-lib/newpart && nice -n 10 $PY -I -B summarize.py --family trim \
-  --forks t<rank>-scr@<rank> ... --exclude-seeds 621-623 691-693     # one entry per screened candidate
+  --forks id-t<rank>-scr@<rank> ...                                    # one entry per screened candidate
 
-# 6. library fork (base newpart-ib; stops unless every cell 2,5,8,11,14 has a validated entry)
+# 6. library fork (base = registry base_fork; stops unless every cell 2,5,8,11,14 has a validated entry)
 nice -n 10 $PY -I -B build_library_fork.py --name trim-lib1 --library out/library_trim.json          # plan
 nice -n 10 $PY -I -B build_library_fork.py --name trim-lib1 --library out/library_trim.json --create
 # lanes on the library fork, once per cell in its library: ./run.sh <lease> trim-lib1 <cell> <seeds...>
@@ -183,12 +185,23 @@ weak cells). Validation: 10 further seeds per cell a candidate will serve.
     p, h and b forks, RESULT.md "Pipeline screening" and "Screen at source 9").
   - **691-693**: per-cell screen at weak cells (`screen2.sh`; RESULT.md "Weak-cell per-cell screening": s11 p4, p15;
     s12 h2, h5; s15 h5, and the other 691-693 runs in `results/onboard`).
+  - **801-803**: trim screen at source 8 (the ic forks `t1-scr` ... `t6-scr`, all results present). Used by no built-in.
+  - **821-823**: trim screen at source 8 for the id forks (`id-t1-scr` ... `id-t6-scr`); planned, not yet run.
   - Pass both: `--exclude-seeds 621-623 691-693`. Add any new screen range here when a new screen is run.
+  - For a new family the screen record gives its seeds (see below); the built-in families still pass them explicitly.
   - **Caveat for earlier numbers**: 621-623 were also used in validation batches 621-633 (h7 @9, h3 @9, p13 @8, p15 @8),
     so earlier validation counts for those cells included screen seeds. Re-summarize with the exclusion before using them.
   - Effect on the current candidates (hatch, pillar, back door, with `--exclude-seeds 621-623 691-693`): see the
     "Exclusion check" section below.
-- `NAME@RANK` checks the fork's entry against `generator top[RANK]` (thumb_1 clamped, finger_gain included).
+- `NAME@RANK` checks the fork's entry against `generator top[RANK]` (thumb_1 clamped, finger_gain included). For a fork
+  with a screen record the generator file is the record's (sha256 verified), not the registry file.
+  Without `--exclude-seeds`, several forks use the UNION of their records' screen seeds, applied to every fork.
+- Screen records (`out/screen_<family>_*.json`, from `make_screen.py --create`): per fork the rank, rig_rule (a
+  `--screen-anyway` candidate keeps the label "unscreened by rig rule: hard-pass x >= / < 0.9 (rule not applied)"),
+  hard_rate, hard_pass, gen_file, gen_sha256, base, entry and screen_seeds. A new-family fork without a record is refused.
+  Two records naming one fork are refused (`--screen-record PATH`). A fork changed after its screen (entry differs) is refused.
+- Stale runs: a run counts only if its `provenance.policy_options.library_override[key]` is the fork's current entry. Others
+  are skipped and listed under `stale_runs` in the library JSON (so runs of an old, recreated fork with the same name do not count).
 - Pairing: each fork run is paired with the control run of the same seed at the same cell. Runs without `onboard-score.json`
   are listed, not counted.
 - **A generated run that fell back to the shipped entry** (`grasp_entry_fallback` with `blocked_entry == 0`, possible in

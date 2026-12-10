@@ -183,3 +183,15 @@ those, which is also a problem (blocker 3).
 ## Not done
 - Candidate generation, feasibility, screen forks, validation, summarize, library fork: not attempted.
 - No frozen fork edited. No `np-dry-*` fork. No reviewer run: no code file changed (the fork differs only in data).
+
+## Status 2026-12-10 (coordinator): trim through the full pipeline
+- Generator mesh mode (generator/TRIM_GEN.md): reachable grasps are end pinches 130-157 mm from the CoM; mid-part
+  grasps are blocked on the way in mainly by the trim itself (fixed straight-in approach), partly by the rack.
+- Fork newpart-ic: pick_offset_max_m may scale with the part (min(.25, .5 x longest extent); trim .16).
+- Screen 1 (ic, t1-t6-scr, source 8, seeds 801-803): 0/17 placed; all stopped at load_observation_missing. Cause
+  (diagnosed): in-hand inspection assumed a grasp near the part origin (seed at TCP, extracted gate .105 m).
+- Fork newpart-id: flag-gated hand-relative in-hand inspection (anchor from the pre-grasp estimate at close).
+- Screen 2 (id, id-t1-t6-scr, seeds 821-823): 0/18 accepted; ONE run (t4, 821) lifted 23 cm, passed in-hand
+  inspection, carried and released in the assigned pocket (36 mm, but 133 deg from the registered seat); the rest
+  stop with 2-8 cm lift (slip/drops). Lift failure and placement attitude are being diagnosed.
+- Perception in these lanes is the sim mark stand-in, not mark-free. Nothing here is a validated trim grasp.

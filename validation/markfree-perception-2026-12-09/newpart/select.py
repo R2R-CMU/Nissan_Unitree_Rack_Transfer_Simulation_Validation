@@ -1,6 +1,7 @@
 """Step 5: pick N diverse candidates from generator output (hard-pass survivors only).
 
 Usage:  /home/r2r/.local/share/r2r-grasp-lib/venv/bin/python -I -B select.py --family pillar --n 6 [--family-spec PATH]
+        ... select.py --family trim --gen gen_trim_v1_chord5mm.json --screen-anyway 6   (lane screen, see below)
 Writes  newpart/out/select_<family>.json. Families come from families.json (see np_common.load_families).
 
 Survivor rule (stage B, the CPU hold filter): lifted AND extracted AND not dropped in >= --min-rate of the B trials
@@ -17,7 +18,8 @@ offsets. The generator rank is kept in the output for traceability only.
 import argparse, os, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from np_common import FAMILIES, OUT, add_family_spec_arg, check_entry, clamp_entry, gen_file, load_json, write_json, log
+from np_common import (FAMILIES, OUT, RIG_RULE_UNSCREENED, add_family_spec_arg, check_entry, clamp_entry, gen_path,
+                       sha256_file, load_json, write_json, log)
 
 
 def hard_rate(B):
@@ -26,27 +28,43 @@ def hard_rate(B):
     return sum(1 for b in B if b['lifted'] and b['extracted'] and not b['dropped']) / len(B)
 
 
-def load_pool(family, min_rate):
+def rig_label(rate, min_rate):
+    """rig_rule of a --screen-anyway candidate: the rule was not applied, and the label says whether it would have passed."""
+    op = '>=' if rate >= min_rate else '<'
+    return f'{RIG_RULE_UNSCREENED}: hard-pass {rate:.3f} {op} {min_rate} (rule not applied)'
+
+
+def load_rows(family, gen_p):
+    """Every generator top entry with its hard-pass rate and its pick-bound violations (no rule applied yet)."""
     spec = FAMILIES[family]
-    g = load_json(gen_file(family))
+    g = load_json(gen_p)
     if g.get('family') != spec['generator_family']:
-        raise SystemExit(f'{spec["gen"]} is for generator family {g.get("family")!r}, not {spec["generator_family"]!r}')
-    pool, rejected = [], []
+        raise SystemExit(f'{gen_p} is for generator family {g.get("family")!r}, not {spec["generator_family"]!r}')
+    rows = []
     for t in g['top']:
         raw = t['entry']
         e, clamped = clamp_entry({'pick_offset': raw['pick_offset_part_m'], 'wrist': raw['wrist_part'],
                                   'hand_shut': raw['hand_shut'], 'finger_gain': raw['finger_gain']})
         rate = hard_rate(t.get('B_trials', []))
+        rows.append(dict(gen_rank=t['rank'], posture=raw['posture'], hard_rate=round(rate, 4), thumb_clamped=clamped,
+                         entry=e, rate=rate, bound=check_entry(e, spec['pick_max'])))
+    return g, rows
+
+
+def split_pool(rows, min_rate):
+    """The hard-pass rule (lifted, extracted, not dropped in >= min_rate of the B trials) and the pick bound."""
+    pool, rejected = [], []
+    for r in rows:
         why = []
-        if rate < min_rate:
-            why.append(f'hard-pass {rate:.3f} < {min_rate}')
-        why += check_entry(e, spec['pick_max'])
-        rec = dict(gen_rank=t['rank'], posture=raw['posture'], hard_rate=round(rate, 4), thumb_clamped=clamped)
+        if r['rate'] < min_rate:
+            why.append(f'hard-pass {r["rate"]:.3f} < {min_rate}')
+        why += r['bound']
+        rec = dict(gen_rank=r['gen_rank'], posture=r['posture'], hard_rate=r['hard_rate'], thumb_clamped=r['thumb_clamped'])
         if why:
             rejected.append(dict(rec, reasons=why))
         else:
-            pool.append(dict(rec, entry=e))
-    return g, pool, rejected
+            pool.append(dict(rec, entry=r['entry']))
+    return pool, rejected
 
 
 def select_diverse(pool, n):
@@ -75,29 +93,68 @@ def select_diverse(pool, n):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--family', required=True, choices=sorted(FAMILIES))
-    ap.add_argument('--n', type=int, default=6)
+    ap.add_argument('--n', type=int, default=None, help='candidates to pick (default 6); not used with --screen-anyway')
     ap.add_argument('--min-rate', type=float, default=0.9)
+    ap.add_argument('--gen', default=None, metavar='FILE',
+                    help='generator output to read instead of the registry gen file (a path, or a name under generator/out); '
+                         'its path and sha256 are written to the output')
+    ap.add_argument('--screen-anyway', type=int, default=None, metavar='N',
+                    help='lane screen only: take the N best entries by generator rank that pass the pick bound, WITHOUT the '
+                         'hard-pass rule. Each is marked rig_rule "%s" in the output. The rig is not a valid ranker '
+                         '(generator/README.md v5), so the rule only discards; this option is explicit and recorded.' % RIG_RULE_UNSCREENED)
     ap.add_argument('--out', default=None)
     add_family_spec_arg(ap)
     a = ap.parse_args()
+    if a.screen_anyway is not None and a.n is not None:
+        log(f'WARNING: --n {a.n} is ignored with --screen-anyway; the N is {a.screen_anyway}')
+    if a.n is None:
+        a.n = 6
     letter = FAMILIES[a.family]['letter']
-    g, pool, rejected = load_pool(a.family, a.min_rate)
+    gen_p = gen_path(a.family, a.gen)
+    g, rows = load_rows(a.family, gen_p)
+    pool, rejected = split_pool(rows, a.min_rate)
     log(f'{a.family}: {len(g["top"])} entries with B trials, {len(pool)} survivors, {len(rejected)} rejected')
     for r in rejected:
         log(f'  rejected gen rank {r["gen_rank"]:2d} ({r["posture"]}): ' + '; '.join(r['reasons']))
-    chosen = select_diverse(pool, a.n)
-    cands = []
-    for c in chosen:
-        cands.append(dict(name=f'{letter}{c["gen_rank"]}', family=a.family, gen_rank=c['gen_rank'], posture=c['posture'],
-                          hard_rate=c['hard_rate'], thumb_clamped=c['thumb_clamped'], entry=c['entry']))
+    extra = {}
+    if a.gen is not None:
+        extra['gen_file'] = gen_p
+        extra['gen_sha256'] = sha256_file(gen_p)
+    if a.screen_anyway is None:
+        chosen = select_diverse(pool, a.n)
+        cands = []
+        for c in chosen:
+            cands.append(dict(name=f'{letter}{c["gen_rank"]}', family=a.family, gen_rank=c['gen_rank'], posture=c['posture'],
+                              hard_rate=c['hard_rate'], thumb_clamped=c['thumb_clamped'], entry=c['entry']))
+        n_out = a.n
+        note = 'pool = generator top-15 (B trials) only; gen_rank is for traceability, not ordering'
+    else:
+        if a.screen_anyway < 1:
+            raise SystemExit('--screen-anyway needs N >= 1')
+        valid = sorted((r for r in rows if not r['bound']), key=lambda r: r['gen_rank'])
+        if len(valid) < a.screen_anyway:
+            raise SystemExit(f'--screen-anyway {a.screen_anyway}: only {len(valid)} entries pass the pick bound')
+        cands = []
+        for r in valid[:a.screen_anyway]:
+            cands.append(dict(name=f'{letter}{r["gen_rank"]}', family=a.family, gen_rank=r['gen_rank'], posture=r['posture'],
+                              hard_rate=r['hard_rate'], thumb_clamped=r['thumb_clamped'], entry=r['entry'],
+                              rig_rule=rig_label(r['rate'], a.min_rate), hard_pass=r['rate'] >= a.min_rate))
+        n_out = len(cands)
+        extra['screen_anyway'] = a.screen_anyway
+        note = ('LANE SCREEN, NOT A RIG SELECTION: top N by generator rank that pass the pick bound; the hard-pass rule '
+                'was not applied to them (rig_rule). Lane results decide.')
+        log(f'  --screen-anyway {a.screen_anyway}: taken by generator rank, rig rule not applied')
     for c in cands:
         p = np.array(c['entry']['pick_offset']) * 1000
         log(f'  {c["name"]:5s} {c["posture"]:11s} pick mm ({p[0]:6.1f},{p[1]:6.1f},{p[2]:6.1f}) '
-            f'hard {c["hard_rate"]:.3f} clamped {c["thumb_clamped"]}')
-    out = dict(family=a.family, n=a.n, min_rate=a.min_rate, pool_size=len(pool),
-               rejected=rejected, candidates=cands,
-               note='pool = generator top-15 (B trials) only; gen_rank is for traceability, not ordering')
+            f'hard {c["hard_rate"]:.3f} clamped {c["thumb_clamped"]}'
+            + (f' [{c["rig_rule"]}]' if 'rig_rule' in c else ''))
+    out = dict(family=a.family, n=n_out, min_rate=a.min_rate, pool_size=len(pool),
+               rejected=rejected, candidates=cands, note=note, **extra)
     path = a.out or os.path.join(OUT, f'select_{a.family}.json')
+    if a.screen_anyway is not None and os.path.exists(path):
+        # a screen selection over an earlier one: say so (the hash identifies the replaced file)
+        log(f'WARNING: replacing existing {path} (sha256 {sha256_file(path)[:16]}...)')
     write_json(path, out)
     log(f'wrote {path}')
 

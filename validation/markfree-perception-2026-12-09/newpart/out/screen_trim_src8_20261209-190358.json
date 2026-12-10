@@ -1,0 +1,335 @@
+{
+ "family": "trim",
+ "source": 8,
+ "base": "onboard-frozen-stock-newpart-ic",
+ "selection": "/home/r2r/.local/share/r2r-grasp-lib/newpart/out/select_trim.json",
+ "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+ "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+ "forks": [
+  {
+   "name": "t1-scr",
+   "candidate": "t1",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.815 < 0.9 (rule not applied)",
+   "rank": 1,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.8148,
+   "hard_pass": false,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.13912,
+     -0.00776,
+     0.01632
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "t2-scr",
+   "candidate": "t2",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.667 < 0.9 (rule not applied)",
+   "rank": 2,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.6667,
+   "hard_pass": false,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14663,
+     -0.03144,
+     0.0113
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.258819,
+      -0.330366
+     ],
+     [
+      0.24321,
+      0.965926,
+      -0.088521
+     ],
+     [
+      0.34202,
+      0.0,
+      0.939693
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "t3-scr",
+   "candidate": "t3",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.778 < 0.9 (rule not applied)",
+   "rank": 3,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.7778,
+   "hard_pass": false,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14276,
+     -0.03298,
+     0.00617
+    ],
+    "wrist": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "t4-scr",
+   "candidate": "t4",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.889 < 0.9 (rule not applied)",
+   "rank": 4,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.8889,
+   "hard_pass": false,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14185,
+     -0.02982,
+     -0.00183
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.058961,
+      -0.415515
+     ],
+     [
+      0.24321,
+      0.880777,
+      0.406301
+     ],
+     [
+      0.34202,
+      -0.469846,
+      0.813798
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "t5-scr",
+   "candidate": "t5",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.963 >= 0.9 (rule not applied)",
+   "rank": 5,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.963,
+   "hard_pass": true,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14555,
+     -0.03156,
+     0.00847
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.164495,
+      -0.386096
+     ],
+     [
+      0.24321,
+      0.955924,
+      0.164495
+     ],
+     [
+      0.34202,
+      -0.24321,
+      0.907673
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "t6-scr",
+   "candidate": "t6",
+   "rig_rule": "unscreened by rig rule: hard-pass 0.778 < 0.9 (rule not applied)",
+   "rank": 6,
+   "source": 8,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-ic",
+   "rig_rule_applied": false,
+   "hard_rate": 0.7778,
+   "hard_pass": false,
+   "screen_seeds": [
+    801,
+    802,
+    803
+   ],
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.15065,
+     -0.02115,
+     0.02326
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  }
+ ],
+ "screen_seeds": [
+  801,
+  802,
+  803
+ ],
+ "rig_rule_unscreened": "unscreened by rig rule",
+ "backfill": "added after the screen (record schema grew): screen_seeds 801-803 from the result folders stock-genlib-tN-scr-s8lane-80{1,2,3}-head-wrist-rgbd-lane; fields rank/rig_rule/hard_rate/hard_pass/entry from out/select_trim.json (same gen_sha256)"
+}

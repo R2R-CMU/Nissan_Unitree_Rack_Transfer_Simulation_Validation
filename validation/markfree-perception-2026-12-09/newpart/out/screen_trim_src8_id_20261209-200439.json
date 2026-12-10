@@ -1,0 +1,335 @@
+{
+ "family": "trim",
+ "source": 8,
+ "base": "onboard-frozen-stock-newpart-id",
+ "selection": "/home/r2r/.local/share/r2r-grasp-lib/newpart/out/select_trim.json",
+ "screen_seeds": [
+  821,
+  822,
+  823
+ ],
+ "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+ "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+ "rig_rule_unscreened": "unscreened by rig rule",
+ "forks": [
+  {
+   "name": "id-t1-scr",
+   "candidate": "t1",
+   "rank": 1,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.8148,
+   "hard_pass": false,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.13912,
+     -0.00776,
+     0.01632
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "id-t2-scr",
+   "candidate": "t2",
+   "rank": 2,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.6667,
+   "hard_pass": false,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14663,
+     -0.03144,
+     0.0113
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.258819,
+      -0.330366
+     ],
+     [
+      0.24321,
+      0.965926,
+      -0.088521
+     ],
+     [
+      0.34202,
+      0.0,
+      0.939693
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "id-t3-scr",
+   "candidate": "t3",
+   "rank": 3,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.7778,
+   "hard_pass": false,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14276,
+     -0.03298,
+     0.00617
+    ],
+    "wrist": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      -0.0,
+      -0.258819,
+      0.965926
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "id-t4-scr",
+   "candidate": "t4",
+   "rank": 4,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.8889,
+   "hard_pass": false,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14185,
+     -0.02982,
+     -0.00183
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.058961,
+      -0.415515
+     ],
+     [
+      0.24321,
+      0.880777,
+      0.406301
+     ],
+     [
+      0.34202,
+      -0.469846,
+      0.813798
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "id-t5-scr",
+   "candidate": "t5",
+   "rank": 5,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.963,
+   "hard_pass": true,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.14555,
+     -0.03156,
+     0.00847
+    ],
+    "wrist": [
+     [
+      0.907673,
+      -0.164495,
+      -0.386096
+     ],
+     [
+      0.24321,
+      0.955924,
+      0.164495
+     ],
+     [
+      0.34202,
+      -0.24321,
+      0.907673
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  },
+  {
+   "name": "id-t6-scr",
+   "candidate": "t6",
+   "rank": 6,
+   "posture": "pinch",
+   "base": "onboard-frozen-stock-newpart-id",
+   "source": 8,
+   "screen_seeds": [
+    821,
+    822,
+    823
+   ],
+   "rig_rule": "unscreened by rig rule",
+   "rig_rule_applied": false,
+   "hard_rate": 0.7778,
+   "hard_pass": false,
+   "gen_file": "/home/r2r/.local/share/r2r-grasp-lib/generator/out/gen_trim_v1_chord5mm.json",
+   "gen_sha256": "bfa621dc10596eea035ef1c70835c40bfc8d5d6bade5aebb6ab4bca145b34926",
+   "entry": {
+    "pick_offset": [
+     -0.15065,
+     -0.02115,
+     0.02326
+    ],
+    "wrist": [
+     [
+      0.984808,
+      0.044943,
+      -0.167731
+     ],
+     [
+      0.0,
+      0.965926,
+      0.258819
+     ],
+     [
+      0.173648,
+      -0.254887,
+      0.951251
+     ]
+    ],
+    "hand_shut": [
+     0.0,
+     -1.047,
+     -0.404706,
+     0.377059,
+     1.532941,
+     0.377059,
+     1.532941
+    ],
+    "finger_gain": 1.6
+   }
+  }
+ ],
+ "complete": true
+}
