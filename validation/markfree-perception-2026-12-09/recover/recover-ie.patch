@@ -1,0 +1,241 @@
+diff -ruN '--exclude=__pycache__' '--exclude=robot' '--exclude=venv' onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_control.py	2026-12-09 19:39:50.881373772 -0500
++++ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_control.py	2026-12-09 22:07:06.719389573 -0500
+@@ -401,6 +401,8 @@
+             self._select()
+             self.status='running'
+             phase='walk_to_source'
++        if getattr(self,'abandon_from_pocket_latch',False) and phase=='hold_for_localization' and self.phase!='hold_for_localization':
++            self.hold_entry_phase = self.phase    # (recover-ie) the phase the hold was entered from
+         self.phase = phase
+ 
+     def _record(self, success, reason):
+@@ -449,8 +451,12 @@
+                 self.abandon_arm = self.data.qpos[self.arm_q].copy()    # hold these joint angles while opening
+                 self.abandon_done = False
+                 # Only a hand that is inside a pocket needs backing out before the robot turns away.
+-                self.abandon_inside = self.phase in ('enter','reach','close','lift','insert','lower','open',
+-                                                     'retry_open','retry_backout')
++                pocket_phase = self.phase
++                if getattr(self,'abandon_from_pocket_latch',False) and self.phase=='hold_for_localization':
++                    # (recover-ie) A hold entered from a pocket phase keeps the pocket state; self.phase is already the hold.
++                    pocket_phase = getattr(self,'hold_entry_phase',self.phase)
++                self.abandon_inside = pocket_phase in ('enter','reach','close','lift','insert','lower','open',
++                                                       'retry_open','retry_backout')
+                 self.abandon_from = None
+                 self.order_start = self.clock    # the time limit now applies to leaving the rack
+                 self._goto('abandon_part')
+@@ -620,7 +626,7 @@
+     """Physical plant adapter. Only its sensor transport can read the world."""
+ 
+     def __init__(self,*args,sensor_profile='head-rgbd',gait='sonic-aisle',models=None,
+-                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,mesh_part_override=None,library_override=None,family_options=None,**kwargs):
++                 inspection_recovery=False,serial_stock=False,hatch_flange_clearance=False,top_receiver_recess=False,original_d03_receiver=False,whole_body_reach=False,held_load_gaze=False,full_receiving_inserts=False,low_top_entry=False,hatch_thumb_recess=False,clear_view_withdrawal=False,continue_after_failure=False,calm_empty_walk=False,stow_empty_arm=False,reset_empty_arm=False,upright_torso_walk=False,bounded_insert=False,release_arrival_check=False,staged_flange_closure=False,hatch_side_aim=False,still_flange_release=False,rack_relative_release=False,walk_runaway_guard=False,abandon_from_pocket_latch=False,mesh_part_override=None,library_override=None,family_options=None,**kwargs):
+         from .onboard_vision import OnboardImager
+         # Family -> mesh folder for a convex-hull copy of that part (default: box proxies). Set before the scene is built.
+         self.mesh_part_override=dict(mesh_part_override or {})
+@@ -668,6 +674,11 @@
+         self.policy.bounded_insert=bool(bounded_insert)
+         self.policy.release_arrival_check=bool(release_arrival_check)
+         self.policy.rack_relative_release=bool(rack_relative_release)
++        self.policy.abandon_from_pocket_latch=bool(abandon_from_pocket_latch)
++        if walk_runaway_guard:
++            # Installed before the torso wrapper. The torso records the navigator's request before the guard replaces it.
++            from .onboard_runaway import enable_runaway_guard
++            self.runaway_guard=enable_runaway_guard(self.policy)
+         self.reach=None
+         if whole_body_reach:
+             from .onboard_whole_body import enable_whole_body_reach
+diff -ruN '--exclude=__pycache__' '--exclude=robot' '--exclude=venv' onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_replay.py onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_replay.py
+--- onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_replay.py	2026-12-09 18:58:38.286092682 -0500
++++ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_replay.py	2026-12-09 21:52:17.610487587 -0500
+@@ -84,6 +84,7 @@
+     policy.bounded_insert=bool(recipe['options'].get('bounded_insert'))
+     policy.release_arrival_check=bool(recipe['options'].get('release_arrival_check'))
+     policy.rack_relative_release=bool(recipe['options'].get('rack_relative_release'))
++    policy.abandon_from_pocket_latch=bool(recipe['options'].get('abandon_from_pocket_latch'))
+     reach=None
+     if recipe['options'].get('whole_body_reach'):
+         from .onboard_whole_body import enable_whole_body_reach
+@@ -97,6 +98,9 @@
+     if recipe['options'].get('held_load_gaze'):
+         from .onboard_gaze import enable_held_load_gaze
+         enable_held_load_gaze(policy)
++    if recipe['options'].get('walk_runaway_guard'):
++        from .onboard_runaway import enable_runaway_guard
++        enable_runaway_guard(policy)
+     if recipe['options'].get('upright_torso_walk'):
+         from .onboard_torso import enable_upright_walking
+         enable_upright_walking(policy)
+diff -ruN '--exclude=__pycache__' '--exclude=robot' '--exclude=venv' onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_runaway.py onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_runaway.py
+--- onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_runaway.py	1969-12-31 19:00:00.000000000 -0500
++++ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_runaway.py	2026-12-09 22:07:06.719019562 -0500
+@@ -0,0 +1,133 @@
++"""Walk runaway guard and braking hold (option walk_runaway_guard, off by default; recover-ie fork).
++
++Policy-side signals only: the policy's own dead-reckoned odometry (gyro, accelerometer, stance-foot encoder FK and
++camera tag fixes, via policy.odometry and policy.nav.fixes) and the recorded gyro yaw rate. Simulator base velocity and
++ground truth are never read here.
++
++A walk is judged a runaway when, for SUSTAIN seconds, either
++  - the estimated speed over the last WINDOW seconds exceeds SPEED_LIMIT (2.5 x the 0.20 m/s walk cap), or
++  - the mean gyro yaw rate over the last WINDOW seconds exceeds YAW_LIMIT (heading sweeps).
++Fix ticks are excluded from the speed estimate, because a tag fix moves the odometry pose in one step.
++
++While a runaway is latched, and whenever hold_for_localization is active, the walker is still the leg controller but
++its command is replaced by a braking command: the estimated body-frame velocity times -BRAKE_GAIN, clipped to the walk
++envelope. A fixed stance (legs held at HOME with PD) was tried first and is not used: it falls within about 1 s even
++from standstill in the calibration model. The runaway latch clears when the estimated speed falls below CLEAR, or when
++the phase leaves the walking phases and the hold. Arms, torso, hand and the hold timers are not changed.
++"""
++import numpy as np
++import mujoco
++
++WALK_CAP = .20
++SPEED_LIMIT = 2.5 * WALK_CAP
++YAW_LIMIT = 1.0
++WINDOW = .5
++SUSTAIN = .5
++CLEAR = .05
++MAX_LATCH = 4.
++DEADBAND = .10
++BRAKE_GAIN = 2.
++WALKING = ('walk_to_source', 'return_to_aisle')
++HOLD = 'hold_for_localization'
++
++
++class RunawayGuard:
++    def __init__(self, policy):
++        self.p = policy
++        self.inner_update = policy.update
++        self.inner_leg = policy._leg
++        self.samples = []        # (time, path_step_m, dx_m, dy_m, dt_s, gyro_z) inside the window
++        self.last = None         # (time, odometry xy, fixes)
++        self.speed = 0.          # path-length speed over the window
++        self.velocity = np.zeros(2)
++        self.yaw_rate = 0.
++        self.above_since = None
++        self.yaw_since = None
++        self.runaway = False
++        self.latched_at = None
++        self.brake_ticks = 0
++        self.events = []
++        policy._leg = self.leg
++        policy.update = self.update
++
++    def estimate(self, sample):
++        p = self.p
++        t = float(sample.time)
++        xy = np.array(p.odometry.pos[:2], float)
++        fixes = int(p.nav.fixes)
++        if self.last is not None and t > self.last[0]:
++            t0, xy0, f0 = self.last
++            valid = fixes == f0
++            dxy = xy - xy0 if valid else np.zeros(2)
++            self.samples.append((t, float(np.linalg.norm(dxy)), float(dxy[0]), float(dxy[1]),
++                                 (t - t0) if valid else 0., float(sample.gyro[2])))
++        self.last = (t, xy, fixes)
++        self.samples = [s for s in self.samples if s[0] > t - WINDOW]
++        dt = sum(s[4] for s in self.samples)
++        if dt >= .5 * WINDOW:
++            self.speed = sum(s[1] for s in self.samples) / dt
++            self.velocity = np.array([sum(s[2] for s in self.samples), sum(s[3] for s in self.samples)]) / dt
++        else:
++            self.speed = 0.
++            self.velocity = np.zeros(2)
++        self.yaw_rate = float(np.mean([s[5] for s in self.samples])) if self.samples else 0.
++
++    def decide(self, t, phase):
++        walking = phase in WALKING
++        if walking and self.speed > SPEED_LIMIT:
++            self.above_since = self.above_since if self.above_since is not None else t
++        else:
++            self.above_since = None
++        if walking and abs(self.yaw_rate) > YAW_LIMIT:
++            self.yaw_since = self.yaw_since if self.yaw_since is not None else t
++        else:
++            self.yaw_since = None
++        if walking and not self.runaway:
++            fast = self.above_since is not None and t - self.above_since >= SUSTAIN
++            turning = self.yaw_since is not None and t - self.yaw_since >= SUSTAIN
++            if fast or turning:
++                self.runaway = True
++                self.latched_at = t
++                self.log(dict(t=round(t, 3), event='walk_runaway_detected', phase=phase,
++                              speed_mps=round(self.speed, 3), yaw_rate=round(self.yaw_rate, 3),
++                              order=self.p.order_index))
++        # Release on net velocity: the path-length speed keeps counting side-to-side sway while standing.
++        if self.runaway and (np.linalg.norm(self.velocity) < CLEAR or t - self.latched_at > MAX_LATCH
++                             or phase not in WALKING + (HOLD,)):
++            self.runaway = False
++            self.log(dict(t=round(t, 3), event='walk_runaway_released', phase=phase,
++                          speed_mps=round(self.speed, 3), held_s=round(t - self.latched_at, 3)))
++
++    def log(self, entry):
++        self.events.append(entry)
++        self.p.events.append(entry)
++
++    def brake_command(self):
++        R = np.zeros(9)
++        mujoco.mju_quat2Mat(R, np.asarray(self.p.odometry.quat, float))
++        cos, sin = R[0], R[3]          # yaw from the rotation matrix's first column
++        vx, vy = self.velocity
++        vb = np.array([cos * vx + sin * vy, -sin * vx + cos * vy])
++        if np.linalg.norm(vb) < DEADBAND:
++            vb[:] = 0.        # standing sway is not a velocity to brake
++        return np.r_[np.clip(-BRAKE_GAIN * vb, -.2, .2), 0.]
++
++    def update(self, sample, frames):
++        out = self.inner_update(sample, frames)
++        # The legs were set this tick from the decision of the previous tick (one 20 ms tick of latency).
++        self.estimate(sample)
++        self.decide(float(sample.time), self.p.phase)
++        return out
++
++    def leg(self, cmd):
++        if self.runaway or self.p.phase == HOLD:
++            self.brake_ticks += 1
++            return self.inner_leg(self.brake_command())
++        return self.inner_leg(cmd)
++
++    def evidence(self):
++        return dict(events=list(self.events), brake_ticks=self.brake_ticks)
++
++
++def enable_runaway_guard(policy):
++    return RunawayGuard(policy)
+diff -ruN '--exclude=__pycache__' '--exclude=robot' '--exclude=venv' onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard-settings.json onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard-settings.json
+--- onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard-settings.json	2026-12-03 01:33:53.197790248 -0500
++++ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard-settings.json	2026-12-09 21:52:17.611008407 -0500
+@@ -20,5 +20,7 @@
+   "hatch_side_aim": true,
+   "still_flange_release": true,
+   "bounded_insert": true,
+-  "release_arrival_check": true
+-}
+\ No newline at end of file
++  "release_arrival_check": true,
++  "walk_runaway_guard": false,
++  "abandon_from_pocket_latch": false
++}
+diff -ruN '--exclude=__pycache__' '--exclude=robot' '--exclude=venv' onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_trials.py onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_trials.py
+--- onboard-frozen-stock-newpart-id/sim_kitting/fullstack/onboard_trials.py	2026-12-09 15:55:26.924638728 -0500
++++ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_trials.py	2026-12-09 21:52:17.610770530 -0500
+@@ -28,7 +28,7 @@
+ def policy_options():
+     path=HERE/'onboard-settings.json'
+     options=json.loads(path.read_text()) if path.exists() else {}
+-    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'mesh_part_override':{}}
++    defaults={'inspection_recovery': False, 'serial_stock': False, 'hatch_flange_clearance':False,'top_receiver_recess':False,'original_d03_receiver':False,'whole_body_reach':False,'held_load_gaze':False,'full_receiving_inserts':False,'low_top_entry':False,'hatch_thumb_recess':False,'clear_view_withdrawal':False,'continue_after_failure':False,'calm_empty_walk':False,'stow_empty_arm':False,'reset_empty_arm':False,'upright_torso_walk':False,'bounded_insert':False,'release_arrival_check':False,'staged_flange_closure':False,'hatch_side_aim':False,'still_flange_release':False,'rack_relative_release':False,'walk_runaway_guard':False,'abandon_from_pocket_latch':False,'mesh_part_override':{}}
+     mesh=options.pop('mesh_part_override',{})
+     library=options.pop('library_override',{})
+     family=options.pop('family_options',{})
+@@ -51,7 +51,7 @@
+               'onboard_trials.py','onboard_score.py','onboard_capture.py','head_camera.py','physics_flange.py',
+               '../kitting_sim.py','../locomotion/aisle.py','../physics/industrial_cell.py',
+               '../locomotion/walk_weights.npz')
+-    policy += ('wrist_mount.py','onboard_recovery.py','onboard_lower_shelf.py','onboard_labels.py','onboard-settings.json',
++    policy += ('wrist_mount.py','onboard_recovery.py','onboard_lower_shelf.py','onboard_labels.py','onboard-settings.json','onboard_runaway.py',
+                'factory_cycle.py','robot_self_contact.py','onboard_fixture.py','part_library.py')
+     # Include physical landmark bitmaps, which determine what the robot can see.
+     policy+=tuple(str(p.relative_to(HERE)) for p in sorted((HERE/'tags').glob('dock_tag_*.png')))
