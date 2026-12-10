@@ -1,0 +1,229 @@
+diff -ruN -x venv -x robot -x __pycache__ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_control.py onboard-frozen-stock-recover-if/sim_kitting/fullstack/onboard_control.py
+--- onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_control.py	2026-12-09 22:07:06.719389573 -0500
++++ onboard-frozen-stock-recover-if/sim_kitting/fullstack/onboard_control.py	2026-12-09 23:53:19.829677455 -0500
+@@ -783,7 +783,8 @@
+                     sonic_tracker_calls=self.policy.tracker.tracker.calls if self.policy.tracker else 0,
+                     proprioception=['joint encoder position and velocity','pelvis gyroscope','pelvis accelerometer'],
+                     motor_effort='calibrated robot-only model plus encoder PD',
+-                    whole_body_reach=self.reach.evidence() if self.reach else None,held_load_gaze=self.gaze.evidence() if self.gaze else None,top_row_entry=self.top_entry,skipped_orders=[dict(order=i,reason=r) for i,r in self.policy.skipped_orders],stopped_after_placing=bool(self.policy.stop_while_leaving) and not any(i==self.policy.order_index for i,_ in self.policy.skipped_orders),stop_while_leaving=self.policy.stop_while_leaving,upright_torso_walk=self.upright.evidence() if self.upright else None,clear_view_withdrawal=self.policy.clear_view_withdrawal,rack_camera=dict(attempts=self.policy.rack_camera_attempts,part_poses=self.policy.fixes.get('rack_part',0),cameras=self.rack_cameras),depth_registration=dict(attempts=self.policy.depth_registration_attempts,registered=self.policy.depth_registered_fixes,by_camera=dict(self.policy.registered_by_camera),wrist_via_head=self.policy.chained_wrist_registrations),hatch_thumb_recess='recessed receiver with 72 x 71 mm thumb opening in every hatch pocket' if self.hatch_thumb_recess else None,receiving_inserts='all 15 destination pockets' if self.full_receiving_inserts else 'D07-D09 only',
++                    whole_body_reach=self.reach.evidence() if self.reach else None,held_load_gaze=self.gaze.evidence() if self.gaze else None,top_row_entry=self.top_entry,skipped_orders=[dict(order=i,reason=r) for i,r in self.policy.skipped_orders],stopped_after_placing=bool(self.policy.stop_while_leaving) and not any(i==self.policy.order_index for i,_ in self.policy.skipped_orders),stop_while_leaving=self.policy.stop_while_leaving,upright_torso_walk=self.upright.evidence() if self.upright else None,
++                    walk_runaway_guard=(self.runaway_guard.evidence() if getattr(self,'runaway_guard',None) else None),clear_view_withdrawal=self.policy.clear_view_withdrawal,rack_camera=dict(attempts=self.policy.rack_camera_attempts,part_poses=self.policy.fixes.get('rack_part',0),cameras=self.rack_cameras),depth_registration=dict(attempts=self.policy.depth_registration_attempts,registered=self.policy.depth_registered_fixes,by_camera=dict(self.policy.registered_by_camera),wrist_via_head=self.policy.chained_wrist_registrations),hatch_thumb_recess='recessed receiver with 72 x 71 mm thumb opening in every hatch pocket' if self.hatch_thumb_recess else None,receiving_inserts='all 15 destination pockets' if self.full_receiving_inserts else 'D07-D09 only',
+                     robot_fk_bodies=self.policy.model.nbody,physical_bodies=self.model.nbody)
+ 
+     def close(self):
+diff -ruN -x venv -x robot -x __pycache__ onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_runaway.py onboard-frozen-stock-recover-if/sim_kitting/fullstack/onboard_runaway.py
+--- onboard-frozen-stock-recover-ie/sim_kitting/fullstack/onboard_runaway.py	2026-12-09 22:07:06.719019562 -0500
++++ onboard-frozen-stock-recover-if/sim_kitting/fullstack/onboard_runaway.py	2026-12-10 00:01:17.679892287 -0500
+@@ -1,19 +1,25 @@
+-"""Walk runaway guard and braking hold (option walk_runaway_guard, off by default; recover-ie fork).
++"""Walk runaway guard and braking (option walk_runaway_guard, off by default; recover-if fork).
+ 
+ Policy-side signals only: the policy's own dead-reckoned odometry (gyro, accelerometer, stance-foot encoder FK and
+ camera tag fixes, via policy.odometry and policy.nav.fixes) and the recorded gyro yaw rate. Simulator base velocity and
+ ground truth are never read here.
+ 
+-A walk is judged a runaway when, for SUSTAIN seconds, either
++Detection (recover-if: the phase set is extended from the walk to the walk and the hold). A walk or hold is judged a
++runaway when, for SUSTAIN seconds, either
+   - the estimated speed over the last WINDOW seconds exceeds SPEED_LIMIT (2.5 x the 0.20 m/s walk cap), or
+   - the mean gyro yaw rate over the last WINDOW seconds exceeds YAW_LIMIT (heading sweeps).
+ Fix ticks are excluded from the speed estimate, because a tag fix moves the odometry pose in one step.
+ 
+-While a runaway is latched, and whenever hold_for_localization is active, the walker is still the leg controller but
+-its command is replaced by a braking command: the estimated body-frame velocity times -BRAKE_GAIN, clipped to the walk
+-envelope. A fixed stance (legs held at HOME with PD) was tried first and is not used: it falls within about 1 s even
+-from standstill in the calibration model. The runaway latch clears when the estimated speed falls below CLEAR, or when
+-the phase leaves the walking phases and the hold. Arms, torso, hand and the hold timers are not changed.
++Braking (recover-if). Braking happens only while a runaway is latched, and only for the part of the estimated velocity
++above the walk cap, over a short BRAKE_WINDOW so that it does not lag a body that has already slowed or reversed:
++  - command = clip(-BRAKE_GAIN x (excess velocity, body frame), +-0.2), where excess = (|v| - WALK_CAP) along v;
++  - when |v| <= WALK_CAP the policy's own command is passed through (the brake is released);
++  - when the short estimate is not valid (too few non-fix samples) the command is zero, never a release;
++  - a latched runaway in hold_for_localization whose hold was entered from a pocket phase sends zero (no brake), since
++    the hand may be inside a pocket; the first such tick of a latch is logged;
++  - outside a latch, and in hold without a latch, the policy's command is passed through unchanged.
++The runaway latch clears when the path speed is back below the walk cap and the net velocity is below CLEAR (on a valid
++window), after MAX_LATCH seconds, or when the phase leaves the walking phases and the hold. Arms, torso, hand and the hold timers are not changed.
+ """
+ import numpy as np
+ import mujoco
+@@ -25,10 +31,14 @@
+ SUSTAIN = .5
+ CLEAR = .05
+ MAX_LATCH = 4.
+-DEADBAND = .10
++BRAKE_WINDOW = .15
+ BRAKE_GAIN = 2.
++BRAKE_CLIP = .2
+ WALKING = ('walk_to_source', 'return_to_aisle')
+ HOLD = 'hold_for_localization'
++# Phases in which the hand may be inside a pocket (torso POCKET plus the _fail tuple, including the retry phases).
++POCKET = ('enter', 'reach', 'close', 'lift', 'insert', 'lower', 'open', 'withdraw', 'abandon_part',
++          'retry_open', 'retry_backout')
+ 
+ 
+ class RunawayGuard:
+@@ -39,13 +49,21 @@
+         self.samples = []        # (time, path_step_m, dx_m, dy_m, dt_s, gyro_z) inside the window
+         self.last = None         # (time, odometry xy, fixes)
+         self.speed = 0.          # path-length speed over the window
++        self.window_valid = False
+         self.velocity = np.zeros(2)
++        self.brake_velocity = None   # net velocity over BRAKE_WINDOW (world), None when not valid
+         self.yaw_rate = 0.
+         self.above_since = None
+         self.yaw_since = None
+         self.runaway = False
+         self.latched_at = None
++        self.pre_hold_phase = None if policy.phase == HOLD else policy.phase   # phase the hold was entered from
++        self.current = None      # counters of the open latch
++        self.latches = []        # finished latches (plain values)
+         self.brake_ticks = 0
++        self.suppressed_ticks = 0
++        self.latched_ticks = 0
++        self.invalid_ticks = 0
+         self.events = []
+         policy._leg = self.leg
+         policy.update = self.update
+@@ -55,7 +73,9 @@
+         t = float(sample.time)
+         xy = np.array(p.odometry.pos[:2], float)
+         fixes = int(p.nav.fixes)
+-        if self.last is not None and t > self.last[0]:
++        if self.last is not None and t <= self.last[0]:
++            return      # repeated timestamp: keep the previous sample, do not drop this tick's displacement
++        if self.last is not None:
+             t0, xy0, f0 = self.last
+             valid = fixes == f0
+             dxy = xy - xy0 if valid else np.zeros(2)
+@@ -64,16 +84,26 @@
+         self.last = (t, xy, fixes)
+         self.samples = [s for s in self.samples if s[0] > t - WINDOW]
+         dt = sum(s[4] for s in self.samples)
+-        if dt >= .5 * WINDOW:
++        self.window_valid = dt >= .5 * WINDOW
++        if self.window_valid:
+             self.speed = sum(s[1] for s in self.samples) / dt
+             self.velocity = np.array([sum(s[2] for s in self.samples), sum(s[3] for s in self.samples)]) / dt
+         else:
+             self.speed = 0.
+             self.velocity = np.zeros(2)
++        short = [s for s in self.samples if s[0] > t - BRAKE_WINDOW]
++        dts = sum(s[4] for s in short)
++        if dts >= .5 * BRAKE_WINDOW:
++            self.brake_velocity = np.array([sum(s[2] for s in short), sum(s[3] for s in short)]) / dts
++        else:
++            self.brake_velocity = None
+         self.yaw_rate = float(np.mean([s[5] for s in self.samples])) if self.samples else 0.
+ 
+     def decide(self, t, phase):
+-        walking = phase in WALKING
++        # Detection covers the walk and the hold: a runaway that starts while walking can still be moving in the hold
++        # (7014-off, 170-177 s: odometry 0.7 to 1.0 m/s in hold_for_localization after orient_payload), and the zero
++        # command does not stop it.
++        walking = phase in WALKING + (HOLD,)
+         if walking and self.speed > SPEED_LIMIT:
+             self.above_since = self.above_since if self.above_since is not None else t
+         else:
+@@ -88,31 +118,53 @@
+             if fast or turning:
+                 self.runaway = True
+                 self.latched_at = t
++                self.current = dict(t0=round(t, 3), phase=phase, order=int(self.p.order_index),
++                                    brake_ticks=0, suppressed_ticks=0, latched_ticks=0, invalid_ticks=0,
++                                    max_excess_mps=0.)
+                 self.log(dict(t=round(t, 3), event='walk_runaway_detected', phase=phase,
+                               speed_mps=round(self.speed, 3), yaw_rate=round(self.yaw_rate, 3),
+                               order=self.p.order_index))
+-        # Release on net velocity: the path-length speed keeps counting side-to-side sway while standing.
+-        if self.runaway and (np.linalg.norm(self.velocity) < CLEAR or t - self.latched_at > MAX_LATCH
+-                             or phase not in WALKING + (HOLD,)):
++        # Release only when the window is valid, the path speed is back at the walk cap and the net velocity is near zero.
++        # The net velocity alone released at each reversal (net ~0, path still above the limit) and re-latched 0.5 s
++        # later within one runaway (ha 7002, lib4-hm 7002, 7014-off). MAX_LATCH still bounds a latch.
++        settled = (self.window_valid and self.speed < WALK_CAP and np.linalg.norm(self.velocity) < CLEAR
++                   and abs(self.yaw_rate) <= YAW_LIMIT)     # a yaw-only latch must not release on its own tick
++        if self.runaway and (settled or t - self.latched_at > MAX_LATCH or phase not in WALKING + (HOLD,)):
+             self.runaway = False
++            c = self.current
++            c['t1'] = round(t, 3)
++            c['held_s'] = round(t - self.latched_at, 3)
++            self.latches.append(c)
++            self.current = None
+             self.log(dict(t=round(t, 3), event='walk_runaway_released', phase=phase,
+-                          speed_mps=round(self.speed, 3), held_s=round(t - self.latched_at, 3)))
++                          speed_mps=round(self.speed, 3), held_s=c['held_s'], brake_ticks=c['brake_ticks'],
++                          suppressed_ticks=c['suppressed_ticks'], latched_ticks=c['latched_ticks'],
++                          invalid_ticks=c['invalid_ticks'], max_excess_mps=round(c['max_excess_mps'], 3)))
+ 
+     def log(self, entry):
+         self.events.append(entry)
+         self.p.events.append(entry)
+ 
+     def brake_command(self):
++        """Return (command, status). status is 'brake', 'within_cap' or 'invalid'."""
++        if self.brake_velocity is None:
++            return np.zeros(3), 'invalid'
++        speed = float(np.linalg.norm(self.brake_velocity))
++        if speed <= WALK_CAP:
++            return None, 'within_cap'
+         R = np.zeros(9)
+         mujoco.mju_quat2Mat(R, np.asarray(self.p.odometry.quat, float))
+         cos, sin = R[0], R[3]          # yaw from the rotation matrix's first column
+-        vx, vy = self.velocity
+-        vb = np.array([cos * vx + sin * vy, -sin * vx + cos * vy])
+-        if np.linalg.norm(vb) < DEADBAND:
+-            vb[:] = 0.        # standing sway is not a velocity to brake
+-        return np.r_[np.clip(-BRAKE_GAIN * vb, -.2, .2), 0.]
++        excess = (speed - WALK_CAP) * self.brake_velocity / speed
++        vx, vy = excess
++        eb = np.array([cos * vx + sin * vy, -sin * vx + cos * vy])
++        self.current['max_excess_mps'] = max(self.current['max_excess_mps'], float(np.linalg.norm(eb)))
++        return np.r_[np.clip(-BRAKE_GAIN * eb, -BRAKE_CLIP, BRAKE_CLIP), 0.], 'brake'
+ 
+     def update(self, sample, frames):
++        # Remember the phase before this tick's update, so that a hold entered this tick knows where it came from.
++        if self.p.phase != HOLD:
++            self.pre_hold_phase = self.p.phase
+         out = self.inner_update(sample, frames)
+         # The legs were set this tick from the decision of the previous tick (one 20 ms tick of latency).
+         self.estimate(sample)
+@@ -120,13 +172,35 @@
+         return out
+ 
+     def leg(self, cmd):
+-        if self.runaway or self.p.phase == HOLD:
++        # A latch is kept only in the walk and the hold: once the phase has left them this tick, the policy's command.
++        if not self.runaway or self.p.phase not in WALKING + (HOLD,):
++            return self.inner_leg(cmd)
++        c = self.current
++        if self.p.phase == HOLD and self.pre_hold_phase in POCKET:
++            c['suppressed_ticks'] += 1
++            self.suppressed_ticks += 1
++            if c['suppressed_ticks'] == 1:
++                self.log(dict(t=round(float(self.last[0]), 3), event='walk_runaway_brake_suppressed_pocket',
++                              pre_hold_phase=self.pre_hold_phase, order=int(self.p.order_index)))
++            return self.inner_leg(np.zeros(3))
++        command, status = self.brake_command()
++        if status == 'brake':
++            c['brake_ticks'] += 1
+             self.brake_ticks += 1
+-            return self.inner_leg(self.brake_command())
++            return self.inner_leg(command)
++        if status == 'invalid':
++            c['invalid_ticks'] += 1
++            self.invalid_ticks += 1
++            return self.inner_leg(np.zeros(3))
++        c['latched_ticks'] += 1
++        self.latched_ticks += 1
+         return self.inner_leg(cmd)
+ 
+     def evidence(self):
+-        return dict(events=list(self.events), brake_ticks=self.brake_ticks)
++        return dict(events=list(self.events), brake_ticks=int(self.brake_ticks),
++                    suppressed_ticks=int(self.suppressed_ticks), latched_ticks=int(self.latched_ticks),
++                    invalid_ticks=int(self.invalid_ticks), latches=[dict(c) for c in self.latches],
++                    detections=sum(1 for e in self.events if e['event'] == 'walk_runaway_detected'))
+ 
+ 
+ def enable_runaway_guard(policy):

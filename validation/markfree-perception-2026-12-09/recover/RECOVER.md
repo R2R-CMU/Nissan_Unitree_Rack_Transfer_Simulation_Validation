@@ -112,3 +112,96 @@ under onboard-frozen-stock-recover-ie. Baseline (before edits) and final results
   and parts given up; check walk_runaway_detected / walk_runaway_released in policy.events (not yet in the summary JSON).
   Success means fewer halts with no new falls. Stop if imu_tilt_limit rises in the flag-on arm.
 - Only after this CPU work is reviewed.
+
+# recover-if: brake only while latched, excess-over-cap brake, hold detection, pocket suppression
+
+Fork: /home/r2r/.local/share/reel-to-real/onboard-frozen-stock-recover-if (cp -a of recover-ie, not edited afterwards).
+Patch: /home/r2r/.local/share/r2r-grasp-lib/recover/recover-if.patch (diff -ruN vs recover-ie, excludes venv, robot, __pycache__).
+Changed files: sim_kitting/fullstack/onboard_runaway.py and onboard_control.py (one summary key, walk_runaway_guard=, in
+vision_evidence, getattr so that it is None when the flag is off). Nothing else differs.
+
+## What changed vs recover-ie
+
+- Brake only while latched. The unconditional HOLD term is gone. Outside a latch, the policy command passes through
+  (in hold that is the zero command, as before).
+- Brake is the excess only: v = net velocity over the last 0.15 s (valid samples only); excess = (|v| - 0.20) along v;
+  command = clip(-2 x excess, body frame, +-0.2). |v| <= 0.20 passes the policy command through (brake released).
+  Invalid short window sends zero, never a release.
+- Pocket suppression: a latched runaway in hold whose entry phase is in POCKET (enter, reach, close, lift, insert, lower,
+  open, withdraw, abandon_part, retry_open, retry_backout) sends zero; one event per latch
+  (walk_runaway_brake_suppressed_pocket). Entry phase is tracked inside the guard (pre_hold_phase, snapshot before the
+  inner update), so it does not depend on abandon_from_pocket_latch.
+- Detection extended from walk to walk and hold (same thresholds and sustain). Reason: 7014-off, 170 to 177 s. The base
+  moves 0.7 to 1.4 m/s (odometry) in hold_for_localization after orient_payload, and recover-ie never latched because
+  detection was walk only. A zero command does not stop it. This is a deliberate deviation from "detection unchanged".
+- Release: valid window, path speed < 0.20 m/s, net velocity < 0.05 m/s, |yaw rate| <= 1.0 rad/s; or after 4 s
+  (MAX_LATCH); or phase left walk/hold. The net-only release chattered at reversals; the path-speed condition removed
+  reversal chatter. Phase-driven releases still produce re-latches (see below).
+- Leg passes the policy command through when the phase has left walk and hold on the same tick (reviewer low finding).
+- Repeated sample timestamps keep the previous sample (reviewer low finding).
+- Counters: totals brake_ticks, suppressed_ticks, latched_ticks, invalid_ticks; per latch dicts (t0, t1, held_s, phase,
+  order, counts, max_excess_mps). Events walk_runaway_detected / walk_runaway_released (with counts) /
+  walk_runaway_brake_suppressed_pocket are in policy events. evidence() goes into the summary JSON under
+  walk_runaway_guard (None when the flag is off).
+
+## Detector results (offline, recover-ie vs recover-if, same 18 finished runs; driver recover2/test_detector2.py)
+
+| run | recover-ie detections | recover-if detections | truth first > 0.5 m/s |
+|---|---|---|---|
+| ha 7001 | 426.87 | 426.87 | 426.41 |
+| ha 7002 | 297.78 | 297.78, 302.14 (hold) | 297.28 |
+| ha 7004 | 148.71 | 148.71, 152.74, 153.60, 157.64 (hold) | 148.11 |
+| lib4-hm 7002 | 479.18, 483.24 | 479.18, 483.24, 485.42, 489.46 | 478.52 |
+| 7007-on | 649.51, 695.78 | 649.51, 695.78 | 649.05 |
+| 7014-off | none | 171.49, 172.53, 176.57 (hold) | none (see below) |
+| 7007-off, ha 7003/5/6, lib1-hi 1-3, lib4-hm 1,3-6 | none | none | none (no false positives) |
+
+- 7014-off: odometry 0.7 to 1.0 m/s in hold 171 to 177 s, truth 0.9 to 1.3 m/s; gyro up to 0.6 rad/s. Real, not
+  flagged by recover-ie. The 7014-on shipment was still running when this was done and was not read.
+- ha 7002 and lib4-hm 7002: the later latches are inside real runaways (truth 1.5 to 2.75 m/s in hold at 302 to 305 s).
+- Latch ends in these recordings were mostly phase changes made by the recorded policy (abandon_part, imu_tilt_limit,
+  head_localization_lost), not the velocity rule. In 7014-off, the release at 171.99 s came from abandon_part, while the
+  base still moved at 0.9 m/s. Under this design the guard releases on leaving walk/hold, so the policy's own abandon
+  command then runs unbraked. This is a residual risk, not changed here.
+- Per-latch counts in these runs are 0 because test_detector drives update() only (no leg()).
+
+## Braking test (CPU MuJoCo, ha 7002 calibration, guard_test2.py; same driver conventions as before)
+
+Stop = first time |v| < 0.05 m/s. "latch" = first latch time. Falls: none in any run.
+
+| v0 (m/s) | plain walk | recover-ie walk | recover-if walk | plain hold | recover-ie hold | recover-if hold | recover-if hold, pocket |
+|---|---|---|---|---|---|---|---|
+| +1.0 | 1.36 | 1.38 (latch 0.76, 46 ticks) | 1.36 (latch 0.76, 10 ticks) | 1.36 | 0.92 (300 ticks) | 1.36 (latch 0.76, 10 ticks) | 1.36 (0 brake, 45 suppressed) |
+| -1.0 | 2.16 | 1.68 (latch 0.76, 87 ticks) | 1.66 (latch 0.76, 54 ticks) | 2.16 | 1.66 (300 ticks) | 1.66 (latch 0.76, 54 ticks) | 2.16 (0 brake, 85 suppressed) |
+| -0.5 | 1.48 | 1.78 (latch 0.76, 66 ticks) | 1.42 (latch 0.76, 27 ticks) | 1.48 | 1.76 (300 ticks) | 1.42 (latch 0.76, 27 ticks) | 1.48 (0 brake, 51 suppressed) |
+
+Read: the recover-if excess brake gives about the same stop as the zero-command walker in this sim. It does not
+reproduce the old hold benefit (0.92 s) because that benefit came from unconditional braking in hold, which is the
+hazard being removed. A logged hold runaway that the zero command does not stop (7014-off, 1 m/s for 5 s) is not
+reproduced by this sim. No brake-effect claim is made beyond "no fall, no worse than plain".
+
+## Lag check (open loop, 7007-on, lag.py)
+
+At 696.0 to 696.6 s, the old law (0.5 s mean, unconditional) sent body x = +0.20 while the truth body x had reversed to
++0.06 to +0.23 m/s. The new law (0.15 s, excess only) sends 0.00 to +0.08 from 696.3 s. One residual push (+0.20 at
+696.1 s) comes from the 0.15 s odometry reading -0.31 m/s against a truth of -0.11 m/s. The short window is not perfect.
+
+## Gate (test c): replay, flag absent
+
+Script: recover2/gate_if.sh (gate_ie.sh retargeted). Results: recover2/gate_if_final.txt (see the final section below).
+
+### Final gate (after reviewer fixes)
+Both seeds PASS on recover-if with the flag absent: stock-posture3-gh-1373938591 max_command_delta 0.0 (38549 ticks),
+stock-posture3-gh-4091639023 max_command_delta 0.0 (37408 ticks). Output: recover2/gate_if_final.txt.
+
+### Reviewer (Opus) findings and handling
+- Medium, yaw-only latch released on its own tick and re-latched every tick (74 cycles in the stub): fixed (release needs
+  |yaw rate| <= 1.0). Re-checked: 1 latch in the same stub.
+- Low, one tick of old latch brake when the phase leaves walk/hold inside the tick: fixed (leg passes through).
+- Low, repeated timestamp drops displacement: fixed (keep previous sample).
+- No findings in brake sign and rotation, window validity, pre_hold ordering, flag-off behaviour, or JSON types.
+
+### Shipment forks (cp -a of recover-if, settings only differ, diff -r verified)
+- onboard-frozen-stock-genlib-rec2-off: walk_runaway_guard false, abandon_from_pocket_latch false (identical to recover-if).
+- onboard-frozen-stock-genlib-rec2-on: walk_runaway_guard true, abandon_from_pocket_latch true.
+The genlib-rec-off/on forks and the running 7014-on shipment were not touched.
