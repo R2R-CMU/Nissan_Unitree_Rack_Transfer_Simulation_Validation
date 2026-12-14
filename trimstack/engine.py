@@ -41,8 +41,14 @@ def simulate(folder,config,live=False):
     assert m.nu==43 and m.opt.timestep==.001
     shaft='part_'+slot if config['stock'] else 'part'
     body=m.body(shaft).id
+    pts=np.fromfile(ROOT/db.byid[pid]['visual'],offset=84,dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')])['v']
+    from scipy.spatial import ConvexHull
+    pts=np.unique(pts.reshape(-1,3),axis=0).astype(float)
+    bounds=pts[ConvexHull(pts).vertices]
     libfile=STORE/'libraries'/(pid+'.json')
     lib=read(libfile)
+    from .grasp_bench import hand_hash
+    if hand_hash(ROOT)!=lib['hand_sha256']:raise ValueError('Wrong hand configuration')
     if lib['mesh_sha256']!=sha(ROOT/db.byid[pid]['visual']) or lib['part_id']!=pid:
         raise ValueError('Regenerate the library for this shape')
     (folder/'scene.xml').write_text(xml)
@@ -76,6 +82,7 @@ def simulate(folder,config,live=False):
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    continuous=longest=0;rear=np.inf;rear_history=[]
     def event(phase):
         nonlocal stage
         stage=phase;events.append({'t':round(d.time,4),'phase':phase})
@@ -91,7 +98,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(10000):
+            for k in range(16500):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':
@@ -130,14 +137,21 @@ def simulate(folder,config,live=False):
                     g=d.contact.geom
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
                     touch=bool((obj[g[:,0]] & robot[g[:,1]] | obj[g[:,1]] & robot[g[:,0]]).any())
+                    digits=set()
                     for side,other in [(0,1),(1,0)]:
                         hit=g[robot[g[:,side]] & fixture[g[:,other]]]
                         contacts.update(m.geom(int(i)).name for i in hit[:,other])
                         hit=g[robot[g[:,side]] & obj[g[:,other]]]
-                        fingers.update(m.body(m.geom_bodyid[i]).name for i in hit[:,side])
+                        digits.update(m.body(m.geom_bodyid[i]).name for i in hit[:,side])
+                    fingers.update(digits)
+                    opposed=any('thumb' in n for n in digits) and any('index' in n or 'middle' in n for n in digits)
                     gaps.append([touch,support])
-                if live and (k%100==0 or reason):
-                    for name in ('overview','g1_head_rgb', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source'):
+                    rear=float((bounds@d.xmat[body,:3]).max()+d.xpos[body,0])
+                    rear_history.append(rear)
+                    continuous=continuous+1 if opposed and not support and rear<-.01 else 0
+                    longest=max(longest,continuous)
+                if live and (k%80==0 or reason):
+                    for name in dict.fromkeys(['overview', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source']):
                         if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
                         from .replay import view
                         encode_jpeg(folder/(name+'.jpg'),view(renderer,m,d,name))
@@ -161,7 +175,7 @@ def simulate(folder,config,live=False):
         if frames:
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
-            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps)
+            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history)
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
@@ -172,6 +186,8 @@ def simulate(folder,config,live=False):
         idle=np.arange(len(init_parts))!=(int(slot[1:])-1 if config['stock'] else 0)
         shifts=np.linalg.norm((d.qpos[50:].reshape(-1,7)-init_parts)[idle,:3],axis=1)
         outcome.update(peak_control_nm=round(float(np.abs(ctrl).max()),3),
+            rack_free_hold_ms=continuous,longest_free_hold_ms=longest,final_rear_mm=round(rear*1000,2),
+            clear_and_held=bool(continuous>=500 and not contacts and reason not in ('Trial timeout','Operator stopped simulation')),
             neighbor_drift_mm=round(float(shifts.max(initial=0)*1000),3),
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))

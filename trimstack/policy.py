@@ -43,6 +43,13 @@ class Controller:
         T=np.linalg.inv(spec['T_camera_rack'])@np.asarray(result['T_camera_part'])
         self.info['estimated_pose']=T.tolist()
         options=rank(self.lib,T,limit=max(8,len(self.lib['candidates'])))
+        # Within half a point of the best fully drawn fixture grip, prefer more
+        # available closure to take up small tracking errors on long withdrawals.
+        if options and options[0].get('bench_full'):
+            cutoff=options[0]['sort_score']-.5
+            options.sort(key=lambda c:(c.get('bench_full') and c['sort_score']>=cutoff,
+                                      c.get('closure_allowance_rad',0.) if c['sort_score']>=cutoff else 0.,
+                                      c['sort_score']),reverse=True)
         self.info['ranked']=len(options)
         if not options:
             self.info['reason']='No collision-free grasp in this library'

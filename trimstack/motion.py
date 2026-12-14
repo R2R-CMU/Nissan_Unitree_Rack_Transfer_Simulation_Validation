@@ -38,7 +38,13 @@ def dock_qpos(root, slot):
 def observe_qpos(root, slot):
     """Initial dock with the torso looking toward the upper rows where required."""
     q = dock_qpos(root, slot)
-    z = _layout(Path(root))[1][slot]['pos'][2]
+    design = _layout(Path(root))[1][slot]
+    z = design['pos'][2]
+    if design['mode'] == 'hang':
+        # Stand back so the wrist can clear both slings during the torso sweep.
+        crouched = q[21] > .04
+        q[:2] = np.asarray(design['pos'][:2]) + [-.47 if crouched else -.51,.32]
+        q[21], q[23] = (-.08 if crouched else -.20), .38
     if z > 1.1:
         q[21] = -.50 if z > 1.2 else -.46
         q[23] = .38  # leave room for the unloaded left hand
@@ -216,21 +222,30 @@ class _Arm:
         if path is None:
             raise Unreachable(why)
         q = closure[-1]
-        for name, duration, relative in [('lift',.6,[[0,0,dz] for dz in np.linspace(0,lift_m,8)]),
-                                        ('withdraw',.95,[[-dx,self.dy*dx/pull_m,lift_m] for dx in np.linspace(0,pull_m,12)])]:
+        long_pull = pull_m > .30
+        duration = 2.70 if long_pull else .95
+        span = np.linspace(0.,1.,75 if long_pull else 12)
+        delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
+        for name, seconds, relative in [
+                ('lift', .6, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
+                ('withdraw', duration, delta)]:
             track = []
-            for ri, delta in enumerate(relative):
-                pitch=self.pitch*(ri/(len(relative)-1) if name=="lift" else 1)
+            for ri, dp in enumerate(relative):
+                u = ri/(len(relative)-1)
+                if long_pull and name == 'withdraw':
+                    # Sweep the shoulders back without moving the planted feet.
+                    q[19:22] = start[19:22]*(1.-u) + u*self.exit_torso
+                pitch = self.pitch*(u if name == 'lift' else 1.)
                 c, s = np.cos(pitch), np.sin(pitch)
-                q = self.solve(q,p+delta,np.array([[c,0,s],[0,1.,0],[-s,0,c]])@R)
-                track.append(q)
+                q = self.solve(q, p+dp, np.array([[c,0,s],[0,1.,0],[-s,0,c]])@R)
+                track.append(q.copy())
             if np.max(np.abs(np.diff(track,axis=0))) > .28:
                 raise Unreachable('discontinuous ' + name)
             # The object can still rest on the shelf. Only partly compensate its weight.
             mass = .45 * part['mass_kg']
             masses = np.linspace(0, mass, len(track)) if name=='lift' else np.full(len(track), mass)
-            path.append((name,duration,*self.bank(track,masses,point+np.asarray(relative))))
-        path.append(('hold for visual check',.42,path[-1][2][-1:],path[-1][3][-1:]))
+            path.append((name,seconds,*self.bank(track,masses,point+np.asarray(relative))))
+        path.append(('hold for visual check',.75 if long_pull else .42,path[-1][2][-1:],path[-1][3][-1:]))
         return path
 
 
@@ -263,8 +278,13 @@ class Pick:
         arm.pitch = -.05 if arm.sling else 0.
         arm.dy = .006 if arm.sling else 0.
         lift = min(.014 if arm.sling else .004, max(.001,.48*clearance)) if lift_m is None else lift_m
-        pull_m = (.115 if arm.sling else .085) if pull_m is None else pull_m
-        if not (.0 < pull_m <= .30 and .0 < lift <= .055):
+        full = arm.sling and self.initial_qpos[0] < -.42
+        crouched = dock_qpos(root,slot)[21] > .04
+        arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
+        if pull_m is None:
+            # The aperture must clear the complete trim plus an external margin.
+            pull_m = (part['size_m'][0] + .0585 if full else .115) if arm.sling else .085
+        if not (.0 < pull_m <= .54 and .0 < lift <= .055):
             raise ValueError('Unreachable pull or lift request')
         if T_world_part is not None:
             T = np.asarray(T_world_part,dtype=float)
@@ -274,7 +294,9 @@ class Pick:
                 try:
                     ready = self.initial_qpos.copy()
                     ready[21:24] = dock_qpos(root,slot)[21:24]
-                    if arm.sling and ready[21] > .04:
+                    if full:
+                        ready[19:22] = [.85,.25,.46] if crouched else [.85,.30,.40]
+                    elif arm.sling and ready[21] > .04:
                         # In a crouch, turn and cant the shoulder for wrist-roll clearance.
                         ready[19:21] = [-.25, -.20]
                     if slot_info['row'] == 1:
@@ -287,7 +309,7 @@ class Pick:
                             orient[:,23] = np.interp(np.linspace(0,1,40), [0.,.70,1.],
                                                       [orient[0,23],orient[0,23],ready[23]])
                         orient[:,3:7] /= np.linalg.norm(orient[:,3:7],axis=1,keepdims=True)
-                        segments.insert(0, ('orient torso',1.4,*arm.bank(orient)))
+                        segments.insert(0, ('orient torso',1.55 if full else 1.4,*arm.bank(orient)))
                 except Unreachable as e:
                     self.rejected.append({'id':cand.get('id'),'reason':str(e)})
                 else:
