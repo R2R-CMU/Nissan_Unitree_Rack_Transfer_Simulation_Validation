@@ -49,6 +49,7 @@ EDGE_BAND_M = .08
 POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral here                            # empty band beyond a single-group edge (fallback only)
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
+EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
@@ -310,7 +311,7 @@ class Mission:
         y_rack = float(self.dest.y)
         self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
         self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG3_M), ('turn', HALF_PI),
-                     ('walk_to_y', START[1], HALF_PI), ('turn', -HALF_PI), ('check', )]
+                     ('walk_to_y', START[1], HALF_PI, 0.), ('turn', -HALF_PI), ('check', )]
         self.stage = 'leg3_skill'
         return self._event('Destination dock ready')
 
@@ -448,12 +449,16 @@ class Mission:
         elif kind == 'walk_to_y':
             # Distance from the current odometry y to the target y, at the moment the walk starts.
             direction = -1. if item[2] < 0 else 1.
-            dist = direction * (float(item[1]) - float(skill.p[1]))
-            if dist < -.10:
+            # Leg odometry drifted 0.19 m past the target in one walk (round 5 diagnostic): stop EARLY_STOP_M short,
+            # so the destination rack stays inside the lateral window where both fronts are visible.
+            remaining = direction * (float(item[1]) - float(skill.p[1]))   # odometry distance to the target
+            if remaining < -.10:
                 self.stage = 'failed'
                 status.update(fail=True, reason='walk_to_y overshoot')
                 status['event'] = self._event('failed walk_to_y overshoot')
                 return
+            margin = float(item[3]) if len(item) > 3 else EARLY_STOP_M   # return walk: no early stop
+            dist = remaining - margin
             if dist <= .05:
                 self.act = None
                 return self._advance(status, joints)
@@ -620,7 +625,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                 trace.append([round(t, 3), d.qpos[:3].round(4).tolist(), d.qpos[3:7].round(5).tolist(),
                               status['stage'], int(bool(rack))])
             if debug_truth is not None and i % 100 == 0:
-                debug_truth.append([round(t, 3), round(float(d.qpos[0]), 4), round(float(d.qpos[1]), 4),
+                debug_truth.append([round(t, 3), round(float(d.qpos[0]), 4), round(float(d.qpos[1]), 4), round(float(d.qpos[2]), 4),
                                     round(float(np.arctan2(sonic.rotation(d.qpos[3:7])[1, 0],
                                                            sonic.rotation(d.qpos[3:7])[0, 0])), 4), status['stage']])
             if status['event']:
