@@ -1,0 +1,78 @@
+{
+  "scope": "One nominal S13 walk-to-pick regression. No transport, insertion, return or KPI credit.",
+  "commit": "c532ecd0a6ee63e5ef1dacbf9d5e84a28c697060",
+  "source": "S13",
+  "run": "cell-20261214T003638-95c338",
+  "replay": {
+    "scope": "Sensor replay including the exit decision when requested. No task score.",
+    "boundary_checks": {
+      "extra_sensor_column": true,
+      "nonfinite_encoder": true,
+      "wrong_clock": true,
+      "repeated_capture": true,
+      "stale_capture": true,
+      "future_capture": true,
+      "invalid_policy_schema": true,
+      "stale": true,
+      "future": true
+    },
+    "trials": [
+      {
+        "run": "cell-20261214T003638-95c338",
+        "revision": "c532ecd0",
+        "walk": true,
+        "ticks": 24234,
+        "scalars": 1042062,
+        "docking_frames": 69,
+        "observed_ms": 6801,
+        "final_command_status": "visual lift confirmation required",
+        "terminal_status": "Grip and full clearance need independent confirmation",
+        "terminal_exact": true,
+        "exact": true,
+        "different_commands": 0,
+        "max_abs_delta": 0.0
+      }
+    ]
+  },
+  "withheld": "Repeated with trajectory, evaluation, scene and audit withheld. Changed seed metadata, injected spurious order pose and changed library placements and contact metadata. Identical predictions and exit decision.",
+  "metrics": {
+    "right_only_clean": true,
+    "left_contact_steps": 0,
+    "withdraw_mm": 507.1,
+    "grip_drift_mm": 23.868,
+    "grip_angle_deg": 8.297,
+    "retention_screen": false,
+    "clear_and_held": true,
+    "passed_transfer": false,
+    "kpi_eligible": false,
+    "solver_warnings": 0,
+    "sim_seconds": 24.234,
+    "stop": "Grip and full clearance need independent confirmation",
+    "hold_ms": 6999
+  },
+  "checksums": {
+    "audit.json": "d02ada06181e5e1984afd1aa55e4fcb3fde7837341d61e463117021dd0838eac",
+    "bus.npz": "653cc14f51db1ca5c47a126c6750349f5c6806f9944aa96c89e9ea767c430bed",
+    "frames.npz": "096ee6e6dda0b8b7cff2481d5115ffedffb9cac0978fac6d26e277d6cb653ef7",
+    "terminal.npz": "cc5f61ca4950309d9858752a9ad055a349e8d145ad61c6a8fe62084f6c563718",
+    "end_sensor.npz": "ff3a43d1a56ad95ce871f729515bdd1cf4e3f1d35e30dd58ffaa87b00aaa57db",
+    "exit.json": "acad9774b1801f37741dbb61453f167e99334f8b59cdae32317c734dfd77e514",
+    "trajectory.npz": "6c6c74c8dd917ae571bed2e7c8529c1f1b22b0d524f85b18c9b5905e1f8cf01d",
+    "replay.json": "fc003ed85d6153f861b4cdbba3c31f011534a7b3d6ef59d518f5c8fb351977fe",
+    "withheld.json": "fc003ed85d6153f861b4cdbba3c31f011534a7b3d6ef59d518f5c8fb351977fe"
+  },
+  "movies": {
+    "fps": 25,
+    "duration": 24.24,
+    "frames": 606,
+    "views": {
+      "overview": "52fd489d3ca2eab14aa8a1187a52b5e32caabd230a20ef4bde3cf33823e5efea",
+      "follow": "c1e409b39709e27a1fa2e5a214a65df597ddaa61754b36ec9eb251795df06f2c",
+      "grip": "d3fb081896fb9a849fe2920eda74fe64a3779d15d9e0992a3c36c6dfea59bb99",
+      "g1_head_rgb": "31e02e1a3da08ce83b768a1ca4e95b46acc8f52d85cf55270bbf20a6205430af",
+      "source": "1e2f25bd3c63d18eddc2ec5d9b06956896e222b7debe10e66a8b5ae01a0aa8f9",
+      "destination": "51def5bb2e02ced497d8762d0b958624cb94721bf92138138c7909b216cc7a5b",
+      "aisle": "fd6f153880edab6957a4113e6c400f3fc9da7cf79a94c7503ba3ab87f0018990"
+    }
+  }
+}

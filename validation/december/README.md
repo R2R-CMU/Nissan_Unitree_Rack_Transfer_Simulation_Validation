@@ -4,11 +4,19 @@
 
 ## What the station actually does
 
-The serving build is `2383cc96`. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
+The initial build was `2383cc96`. The updated [simulation station](http://100.122.29.80:8770/whole-body) serves `c532ecd0`. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
 
 For S13 the robot walks with SONIC and uses depth to estimate the front plane and lateral edge of the rack. It aligns its torso while keeping the feet planted. A simulated head camera and depth sensor, encoders and inertial readings supply the observation stream. An isolated process estimates the part pose, ranks right-hand grips against the estimated scene and computes joint torques. There are no stickers or special part textures. This is a local approach to one opening. No general route planner, continuous object tracking, loaded walk or return is implied.
 
 The controller turns a fully withdrawn short trim down to reduce the moment at the wrist. This changed the failure mode. In eight earlier single-part extended holds, all horizontal grips slipped free. The downward turn retained contact at the nominal openings, but the part still moved in the hand. The true contact and displacement checks below use the evaluator only. The controller never receives their results. Carry stays disabled even if a short grip check passes.
+
+## Right-hand and sensor checks
+
+[Watch the S13 test](http://100.122.29.80:8770/whole-body?run=cell-20261214T003638-95c338&view=grip#developer) or [inspect the measurements and hashes](right_hand_regression.json). The station now passes the controller an empty rack model and a filtered job and grasp library. The job comes from the requested slot plan. Raw reset placements stay outside the controller. The evaluator requires opposing right fingers on the selected part and rejects left arm or hand contact with any rack or part. The controller receives no contact scores.
+
+In the new test the right hand withdrew the trim 507.1 mm. There were zero left-arm contacts and zero solver warnings. During the 6.999 s hold the trim moved 23.868 mm and rotated 8.297° relative to the wrist, exceeding the internal 5 mm and 3° limits. The robot stopped before carrying it.
+
+The sensor replay reproduced all 24,234 command vectors and the final stop decision. A second replay gave the same result with evaluator files withheld and unused pose, seed and contact metadata altered. This tests a single nominal condition and the implemented data interface. It does not prove that every possible information leak has been excluded. Seven new recordings each contain 606 frames at 25 fps. This additional regression is separate from the historical archive below.
 
 ## Measurements
 
