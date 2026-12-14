@@ -8,7 +8,7 @@ from scipy.optimize import differential_evolution
 import trimstack.regrasp_bench as rb
 import trimstack.underhook_check as U
 import trimstack.underhook_static as OF
-from trimstack.hand_audit import _THUMB
+from trimstack.wrench_lp import LPError
 MIN_PART, MIN_RACK = 0.005, 0.010
 R = '/home/r2r/nissan_workcell_2026-12-13'
 
@@ -85,15 +85,18 @@ def job(args):
         if key in seen:
             continue
         seen.add(key)
-        chosen.append(res.population[k])
+        chosen.append((int(k), res.population[k]))
         if len(chosen) == 40:
             break
     Fx = setup_exact()
     qpos0 = Fx.d.qpos.copy()
     out = []
-    for i, x in enumerate(chosen):
-        r = finalist(Fx, x, qpos0)
-        r.update(xc=xc, dy=dy, seed=seed, rank=i, static_cost=float(res.population_energies[order[i]]), x=[float(v) for v in x])
+    for i, (k, x) in enumerate(chosen):
+        try:
+            r = finalist(Fx, x, qpos0)
+        except LPError as exc:
+            r = dict(stage='lp_error', error=str(exc)[:200])
+        r.update(xc=xc, dy=dy, seed=seed, rank=i, static_cost=float(res.population_energies[k]), x=[float(v) for v in x])
         out.append(r)
     return out
 

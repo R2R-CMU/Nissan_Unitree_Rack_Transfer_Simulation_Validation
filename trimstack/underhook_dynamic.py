@@ -13,7 +13,7 @@ def trial(args):
     x = np.array(rec_in['x'])
     F = rb.Fixture(R, 'part2', 'S01', None, 'parts', setback=0.006 - D1, impratio=imp)
     qpos0 = F.d.qpos.copy()
-    rng = np.random.default_rng(1000 * draw + rec_in['rank'] + 7)
+    rng = np.random.default_rng([draw, rec_in['rank'], int(round(1000 * rec_in['xc'])) + 1000, int(round(1000 * rec_in['dy'])) + 1000, rec_in['seed']])
     h = OF.pose_of(x)
     qo = np.clip(x[6:13], F.limits[:, 0], F.limits[:, 1])
     qc = np.clip(OF.closed_pose(qo), F.limits[:, 0], F.limits[:, 1])
@@ -32,9 +32,12 @@ def trial(args):
     tr.begin('approach')
     rb._segment(F, tr, 1150, pre, h, qo, qo)
     opp['approach'] = tr.opposition()
-    tr.begin('grasp'); tr.ref = W(); tr.cum_ref = W()
+    tr.begin('grasp')
     rb._segment(F, tr, 520, h, h, qo, qc, grip=True)
     rb._segment(F, tr, 220, h, h, qc, qc, grip=True)
+    # Reference set after the closure hold, as in regrasp_bench.run_trial: drift is measured from the
+    # closed, settled grip, so the squeeze itself does not count as withdrawal slip.
+    tr.ref = W(); tr.cum_ref = W()
     opp['grasp'] = tr.opposition()
     lifted = h.copy(); lifted[2] += 0.005
     tr.begin('lift')
