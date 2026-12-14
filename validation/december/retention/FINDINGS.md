@@ -687,3 +687,27 @@ Limits:
 - S13 still fails, with one estimate issued out of gate (draw 5005).
 - The QA cannot detect a bias shared across poses.
 - These results are dev only. The held-out set stays closed.
+
+### Near-COM regrasp: wider hand-orientation search (dev/regrasp-orient 20a38825; offline; not final)
+
+**Search space**
+- 960 hand frames.
+- Digit configuration grids.
+- Four groupings, including a thumb-over couple.
+- Sites at part x −0.08 to +0.02, with w 0, 20 and 40 mm.
+- Withdrawal of 40 mm or less, part still supported.
+
+**Feasibility**
+- 39,081 candidates are feasible on the part surface.
+- 38,670 of those pass arm IK from the S13 dock.
+- **None** passes the 10 mm rack-clearance gate.
+  - The closest is an index–middle pinch at part x −0.08, at 9.5 mm.
+  - Best per grouping: thumb-over couple 5.9 mm, thumb–index 5.3 mm, thumb–middle 4.9 mm.
+- The binding constraint is the wrist, forearm and finger links against the S13 posts and dividers.
+- The floor margin is 100 mm or more on every candidate.
+- No wrench LP was run, because no candidate passed the gate.
+
+**Open item: thumb stow pose**
+- 39 index–middle candidates clear the rack by up to 13.1 mm if the unused thumb is left out. With the thumb at the default pose, all 39 fail.
+- A rerun that refines the thumb stow pose is pending.
+- Open review items: the sampling seed fix has not been rerun; the intrusion check counts contact links; the stow selection ignores the floor limit.
