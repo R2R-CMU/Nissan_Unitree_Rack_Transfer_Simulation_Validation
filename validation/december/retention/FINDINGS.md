@@ -607,3 +607,17 @@ Notes:
 **Cradle.** Not measured. All 13 library grasps place the wrist 0.32–0.37 m from the part's centre of mass, and the palm reaches only 21–84 mm ahead of the wrist, so palm support cannot be reached from the current library. A thumb-over, fingers-under normal couple near the centre of mass could carry the gravity moment of about 0.26 N·m with about 4.6 N of normal load. That is untested.
 
 **Correction to my earlier status message.** I described the hold slip as "mostly creep". The rule-based count is 2 creep and 2 mixed.
+
+### Retention, Amendment 5b: gentler withdraw and turn (dev/cradle f2e8b7ea; set G valid; set F withdrawn as confounded)
+
+| Profile | Extra time | Release hold drift (S13 s0, s1, s2, S19 s0) | Release closure-to-end | Gate 1 (release) |
+|---|---|---|---|---|
+| Baseline | — | 19.9, 26.8, 19.3, 25.7 mm | 44.3–51.5 mm | 0/4 |
+| Half acceleration | +2.05 s | 13.5, 22.1, 14.7, 21.4 mm | 46.8–55.2 mm | 0/4 |
+| Quarter acceleration | +4.5 s | not gate evidence: the 22.5 s trial cap cut the holds to 6.3–6.6 s | — | 0/4 |
+
+- **Stick (bracket only):** with half acceleration, 4 of 4 trials pass the hold screen. Closure drift is 10.8–13.9 mm, so all 4 fail the closure screen.
+- **Mechanism:** under release, 82–99% of the withdraw slip stays inside the friction cone. The inertial load at peak withdraw acceleration is about 4% of the part's weight.
+- **Reading:** slower motion lowers the hold creep but not the closure drift. Under release, the creep of the soft contact dominates both.
+- **Not resolved:** the near-centre-of-mass regrasp (Part 2: wrench LP plus IK and clearance check).
+- **Review:** one HIGH finding (the ease was applied to every segment) and one MEDIUM finding (duplicate rows). Both are fixed.
