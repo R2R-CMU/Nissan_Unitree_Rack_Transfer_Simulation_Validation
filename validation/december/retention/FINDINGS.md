@@ -320,3 +320,10 @@ The test used the wrist camera, the sensors D mount and 70 hold frames.
 Under 4b the covariance is consistent: chi-square p95 is at or below 7.81 for every draw. The failure comes from a single extrinsic offset shared by every frame of a trial, and no per-frame gate can remove a bias of that kind. A closer re-observation would not help either, because the bias stays the same at every range.
 
 The planned fix is Amendment 4c: an on-robot hand-eye calibration (AX=XB) against a rack-mounted AprilTag, with its residual propagated into the covariance. The gate is unchanged. The S19 and S24 development evaluations are still running.
+
+**Amendment 4c (single 60 mm rack tag, hand-eye calibration from 12 poses): failed as declared.**
+- With noise-free inputs the solver recovers the extrinsics exactly.
+- With modelled corner noise (0.38 px) and encoder noise, the extrinsic error over dev draws is 19–151 mm and 2.7–10.2°.
+- After this calibration, the in-hand estimator refused all 70 frames.
+- The likely cause is poor conditioning: the minimum spread between poses was only 10°, and the small tag gives 2–8° of tilt error per pose.
+- Amendment 4d will use a rack-mounted multi-tag board, select poses for rotation spread, and include a target-size sweep. The gates are unchanged.
