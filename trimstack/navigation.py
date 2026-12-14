@@ -1,4 +1,4 @@
-"""Unloaded rack-to-rack navigation mission: S13 dock -> destination D07 dock -> aisle start. Simulation only.
+"""Unloaded rack-to-rack navigation mission: S13 dock -> destination dock (DEST_SLOT) -> aisle start. Simulation only.
 
 One controller process and one continuous plant; nothing is reset between legs.
   1. The existing S13 visual approach (approach.Approach, unchanged).
@@ -8,7 +8,7 @@ One controller process and one continuous plant; nothing is reset between legs.
      y, turn -90 deg, then re-anchor on the source rack at the start range.
 
 Controller inputs are joint encoders, joint rates, pelvis gyro and accelerometer, and head depth
-every 100 ms. Rack geometry comes from the design files (approach.xml, the S13/D07 observation
+every 100 ms. Rack geometry comes from the design files (approach.xml, the S13 and destination observation
 stances in reach.json and scene.json) and is used only as the reference for fits.
 Truth (base pose, contacts, falls) is read only by the parent harness, for scoring.
 """
@@ -204,6 +204,24 @@ class DestApproach(Approach):
             elif self.t - self.halt > 2.5:
                 self.reason = 'Leg motion still above settle tolerance'
 
+    def _begin_transition(self):
+        """Unloaded destination dock: legs-only settle. The arms hold the walking posture.
+
+        The S13 observe-pose arm path is not used here: for D01 it collides with target_row2_shelf
+        (right_hand_index_1_link / pad_index). Approach's stance checks still apply: corridor (x/y within
+        0.075 m), heading, height within 0.04 m and a recent rack estimate, with gyro and rates settled.
+        """
+        q = self._estimated_pose()
+        err = q[:2] - self.goal[:2]
+        yaw = sonic.rotation(q[3:7])
+        if (abs(err[0]) > .075 or abs(err[1]) > .075 or abs(np.arctan2(yaw[1, 0], yaw[0, 0])) > .16):
+            self.reason = 'Stopped outside the approach corridor'
+            return
+        self.nom = q.copy()
+        self.bank = (np.tile(self.d.qpos[self.qa], (45, 1)), np.zeros((45, 43)))   # hold current posture
+        self.ramp = self.t
+        self.stage = 'Unloaded destination dock: legs settle'
+
     def _visual(self, obs):
         def passes(h):
             return abs(h[1]) <= .18 and abs(self.edge_y - h[2] - self.goal[1]) <= ACQUIRE_LATERAL_M
@@ -281,7 +299,7 @@ class Mission:
         self.qa, self.va, self.limits = _joint_set(self.m)
         self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
         self.goal_s13 = observe_qpos(self.root, 'S13')
-        self.goal_d07 = observe_qpos(self.root, DEST_SLOT)
+        self.goal_dest = observe_qpos(self.root, DEST_SLOT)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = Approach(self.root, 'S13', weights)
@@ -333,7 +351,7 @@ class Mission:
         y_rack = float(self.app.y)
         self._new_skill(self.app.imu, -float(self.app.range), y_rack, self.app.range, 0., joints)
         self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
-                     ('walk_to_y', self.goal_d07[1], -HALF_PI), ('turn', HALF_PI)]
+                     ('walk_to_y', self.goal_dest[1], -HALF_PI), ('turn', HALF_PI)]
         self.stage = 'leg2_skill'
         return self._event('S13 dock ready')
 
@@ -594,7 +612,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
         d.qpos[3:7] = [np.cos(angle / 2), 0., 0., np.sin(angle / 2)]
     mj.mj_forward(m, d)
     goal_s13 = observe_qpos(root, 'S13')
-    goal_d07 = observe_qpos(root, DEST_SLOT)
+    goal_dest = observe_qpos(root, DEST_SLOT)
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
@@ -719,7 +737,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     l3 = legs[3]
     leg1 = leg('S13 dock ready', 0., t_s13, goal_s13[:2], 0., t_s13 is not None,
                l1['leg_fall'], l1['rack_ms'], l1['invalid_ms'], l1['pairs'])
-    leg2 = leg('Destination dock ready', t_s13, t_dest, goal_d07[:2], 0., t_dest is not None,
+    leg2 = leg('Destination dock ready', t_s13, t_dest, goal_dest[:2], 0., t_dest is not None,
                l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
@@ -731,7 +749,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                   sim_s=round(i * .001 + .001, 3), wall_s=round(wall, 2), rtf=round((i + 1) * .001 / wall, 3),
                   start_truth=start_truth, seed_perturbed=bool(seed),
                   trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
-                  fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), d07_goal=goal_d07[:3].tolist(),
+                  fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), dest_goal=goal_dest[:3].tolist(),
                   dest_debug=summary.get('dest_debug'), debug_truth=debug_truth)
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
