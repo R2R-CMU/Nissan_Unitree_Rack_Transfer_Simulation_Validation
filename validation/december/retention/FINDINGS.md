@@ -469,3 +469,29 @@ Process breaches:
 - The round-10b counts were recorded after launch, not before. This is disclosed in PLAN.json.
 
 The nav work was handed to a fresh agent.
+
+### In-hand route, Amendment 4e (dev/inhand-fix 4f52d137): fails by 3 single frames
+
+**Setup**
+- N=30 calibration poses with a leave-one-pose-out QA check.
+- All 10 dev draws passed QA on the first attempt.
+- The covariance inflation was never triggered.
+
+**Calibration error**
+- 0.34–3.29 mm and 0.02–0.26°.
+- Limitation: the leave-one-pose-out check cannot see a bias shared by all poses. Draw 5008, with 3.3 mm error, passed QA.
+
+**S13 re-evaluation (10 draws × 70 frames)**
+- 622 accepted (about 89% availability) and 3 out of gate: one frame each in draws 5002, 5005 and 5006, all at or below 5.46 mm.
+- Medians were 1.0–2.0 mm, except draw 5008 at 3.5 mm.
+- The zero-out-of-gate rule fails.
+
+**4b on S19/S24 (uncalibrated extrinsic, nominal plus 10 draws)**
+- Nominal passes on both.
+- S19 fails in 1 draw (3 frames); S24 fails in 2 draws (9 frames).
+- Availability is 6–22 of about 70 frames.
+- This confirms the S13 finding that hand–eye calibration is required.
+
+**Next: Amendment 4f, registered before any run**
+- The policy uses a causal filtered in-hand estimate built from its own history: the median of recent accepted frames, refused when their spread is too large. The isolated frames above would then not reach the policy.
+- Held-out stays closed until dev passes.
