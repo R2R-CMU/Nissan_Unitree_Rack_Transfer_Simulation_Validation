@@ -123,6 +123,8 @@ def simulate(folder,config,live=False):
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
+                if k==650:
+                    init_parts=d.qpos[50:].copy().reshape(-1,7)
                 if k>=650:
                     poses.append(d.xpos[body].copy()-pose0)
                     g=d.contact.geom
@@ -144,6 +146,12 @@ def simulate(folder,config,live=False):
             else:reason='Trial timeout'
             end_rgb,end_depth=capture(renderer,d)
             encode_jpeg(folder/'end.jpg',end_rgb)
+            if reason=='visual lift confirmation required' and config['depth']:
+                event('Check extraction')
+                a.send(Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
+                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth))
+                _,_,_,reason,info=reply()
+                s.update(info);save(folder/'exit.json',info)
             np.savez_compressed(folder/'end_sensor.npz',rgb=end_rgb,**({'depth':end_depth} if config['depth'] else {}))
     finally:
         try:a.send(None)
@@ -160,6 +168,13 @@ def simulate(folder,config,live=False):
         'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
         'solver_warnings':sum(int(x.number) for x in d.warning)}
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
+    if poses:
+        idle=np.arange(len(init_parts))!=(int(slot[1:])-1 if config['stock'] else 0)
+        shifts=np.linalg.norm((d.qpos[50:].reshape(-1,7)-init_parts)[idle,:3],axis=1)
+        outcome.update(peak_control_nm=round(float(np.abs(ctrl).max()),3),
+            neighbor_drift_mm=round(float(shifts.max(initial=0)*1000),3),
+            held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
+            **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)

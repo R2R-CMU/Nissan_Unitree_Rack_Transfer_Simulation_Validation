@@ -5,7 +5,7 @@ import numpy as np
 import mujoco as mj
 from .job import read,sha
 from .motion import Pick,observe_qpos as dock_qpos
-from .vision import make_spec,estimate
+from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
 from .grasps import rank
 
 @dataclass(frozen=True)
@@ -52,12 +52,37 @@ class Controller:
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
+    def verify_exit(self,obs):
+        # Bound the unseen end even if grip feedback is positive. The grasp
+        # transform is a hypothesis only. It is never proof of retention.
+        q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
+        spec=make_spec(self.root,self.slot,q,obs.t,obs.t)
+        s,part,path,T=_inputs(spec)
+        arm=self.pick.arm
+        arm.d.qpos[:]=q
+        mj.mj_kinematics(arm.m,arm.d)
+        wrist=arm.d.body('right_wrist_yaw_link')
+        H=np.eye(4);H[:3,:3]=wrist.xmat.reshape(3,3);H[:3,3]=wrist.xpos
+        A=H@np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand']))
+        V,_,_=_cad(path)
+        rear=float((V@A[0,:3]).max()+A[0,3])
+        _,points=mask_points(obs.rgb,obs.depth,s,T,intrinsics(obs.depth.shape))
+        reason=('Far end still inside the source opening' if rear>-.025 else
+                'Opening still occupied or occluded' if len(points)>45 else
+                'Grip and full clearance need independent confirmation')
+        self.info['exit_check']=dict(projected_rear_mm=round(rear*1000,1),
+                    opening_samples=len(points),cleared=False,reason=reason)
+        self.info['reason']=reason
+
     def tick(self,obs):
         if not isinstance(obs,Sample) or obs.t<self.t or obs.t-self.t>.01:
             raise ValueError('Invalid observation or sensor clock')
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
         if obs.rgb is not None and not self.observed:self.observe(obs)
+        elif obs.depth is not None and self.pick and self.pick.candidate is not None:
+            self.verify_exit(obs)
+            return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
         policy=self.pick or self.hold
         cmd=policy.step(obs.joints,obs.rates,self.imu,.001)
         phase=policy.phase if self.pick else 'Settle at source'

@@ -24,12 +24,13 @@ def digest(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def hand_hash(root,robot=None):
     root=Path(root)
-    tree=ET.parse(robot or root/'trial.xml')
+    robot=Path(robot or root/'trial.xml')
+    tree=ET.parse(robot)
     wrist=tree.find(f".//body[@name='{WRIST}']")
     h=hashlib.sha256(ET.tostring(wrist))
     for name in sorted(set(g.get('mesh') for g in wrist.iter('geom') if g.get('mesh'))):
         path=tree.find(f".//mesh[@name='{name}']").get('file')
-        h.update((root/path).read_bytes())
+        h.update((robot.parent/path).read_bytes())
     return h.hexdigest()
 
 class Bench:
@@ -63,7 +64,8 @@ class Bench:
         g0=[g for g in rack['geoms'] if s['id']+'_sling' in g['name'] and g['size'][1]>.01]
         if g0:floor=max(g['pos'][2]+.5*g['size'][2] for g in g0)-C[2]
         self.initial=T(R,[spec.get('setback_m',.006)-min(u[:,0]),0.,floor+.0018-min(u[:,2])])
-        xml=ET.parse(spec.get('hand_mjcf',root/'trial.xml'))
+        hand=Path(spec.get('hand_mjcf',root/'trial.xml'))
+        xml=ET.parse(hand)
         world=ET.Element('mujoco')
         ET.SubElement(world,'compiler',angle='radian',inertiafromgeom='false')
         world.append(xml.find('option'))
@@ -81,7 +83,7 @@ class Bench:
         arm.insert(0,ET.Element('freejoint',name='wrist_axis'))
         for name in sorted(set(g.get('mesh') for g in arm.iter('geom') if g.get('mesh'))):
             e=xml.find(f".//mesh[@name='{name}']")
-            e.set('file',str((root/e.get('file')).resolve()))
+            e.set('file',str((hand.parent/e.get('file')).resolve()))
             assets.append(e)
         w.append(arm)
         # The released wrist excludes adjacent self collision. The independent
@@ -92,7 +94,7 @@ class Bench:
         for i,f in enumerate(meta['collision_files']):
             key=f'h{i}'
             ET.SubElement(assets,'mesh',name=key,file=str((self.directory/f).resolve()),inertia='shell')
-            ET.SubElement(body,'geom',name=key,type='mesh',mesh=key,contype='2',conaffinity='11',condim='4',density='0',friction='.65 .002 .0001',solref='.006 1',solimp='.95 .99 .0005')
+            ET.SubElement(body,'geom',name=key,type='mesh',mesh=key,contype='2',conaffinity='11',condim='4',density='0',friction=nums((spec.get('friction',.65),.002,.0001)),solref='.006 1',solimp='.95 .99 .0005')
         ctrl=ET.SubElement(world,'actuator')
         for joint in NAMES:
             ctrl.append(xml.find(f".//motor[@joint='{joint}']"))
@@ -108,6 +110,12 @@ class Bench:
         self.digit=np.array([next((i+1 for i,f in enumerate(['thumb','index','middle']) if f in m.body(k).name),0) for k in m.geom_bodyid])
         self.groups=np.where(m.geom_bodyid==self.body,5,np.where(m.geom_bodyid==0,0,np.maximum(1,self.digit+1)))
         self.mass=m.body_subtreemass[self.hand]
+        self.hand_geoms=np.where((self.groups>0)&(self.groups<5)&(m.geom_contype>0))[0]
+        self.digit_pairs=[(i,j) for i in self.hand_geoms for j in self.hand_geoms if 2<=self.groups[i]<self.groups[j]]
+        self.rack_pairs=[(i,j) for i in self.hand_geoms for j in np.where(self.groups==0)[0]]
+        self.fmax=np.array([m.jnt_actfrcrange[m.joint(k).id,1]for k in NAMES])
+        if np.any(self.fmax<=0):raise ValueError("Digit force limits must be finite and positive")
+        self.nominal_arrays={k:getattr(m,k).copy()for k in ('body_mass','body_inertia','body_ipos','geom_friction','geom_solref')}
         self.curr=np.array([m.geom('pad_'+k).id for k in ['thumb','index','middle']])
         self.qready=np.array([0.,-.66,-1.15,.02,.05,.02,.05])
         d.qpos[self.qi]=self.qready
@@ -115,6 +123,22 @@ class Bench:
         self.update(np.array([-.32,0.,0.,1.,0.,0.,0.]),self.qready)
         self.rest=d.qpos.copy()
         self.T=Tq(d.qpos[-7:])
+    def vary(self,mass_scale=1.,com_m=(0.,0.,0.),mu_scale=1.,stiff_time_scale=1.):
+        """Offline nuisance parameters. Reducing friction acts on both contacting materials."""
+        m=self.m
+        for field,arr in self.nominal_arrays.items():
+            getattr(m,field)[:]=arr
+        if not (0<mu_scale<=1):raise ValueError('No friction inflation')
+        m.body_mass[self.body]*=mass_scale
+        m.body_inertia[self.body]*=mass_scale
+        m.body_ipos[self.body]+=com_m
+        affect=self.groups>0
+        m.geom_friction[affect]*=mu_scale
+        m.geom_solref[affect,0]*=stiff_time_scale
+        mj.mj_setConst(m,self.d)
+        self.settle()
+    def gap(self,pairs,distance=.030):
+        return min(mj.mj_geomDistance(self.m,self.d,i,j,distance,None) for i,j in pairs)
     def update(self,wrist,q):
         self.d.qpos[:7]=wrist
         self.d.qpos[self.qi]=q
@@ -143,7 +167,7 @@ class Bench:
         small=np.minimum(x,y); big=np.maximum(x,y)
         return small,big
 
-def run(b,c,offset=(0,0,0),roll=0.,extract=.100,lift=.005,debug=False):
+def run(b,c,offset=(0,0,0),roll=0.,extract=.100,lift=.005,debug=False,delay_ms=0):
     """Controlled withdrawal in an offline test rig. The object remains free throughout."""
     m,d=b.m,b.d
     H=b.T@np.asarray(c['T_part_hand'])
@@ -158,18 +182,34 @@ def run(b,c,offset=(0,0,0),roll=0.,extract=.100,lift=.005,debug=False):
     mj.mj_forward(m,d)
     slip=np.zeros(3);theta=0.;opposed=False;contacts=0
     phase='initial'
+    max_load=np.zeros(7);saturated=np.zeros(7);steps=0
+    peak_moment=0.;min_gap=.030;max_slip=0.;max_angle=0.
+    support_samples=0;hold_samples=0;transitions=[]
+    from collections import deque
+    delayed=deque([(pre,q)]*int(delay_ms))
     hist=[];force=np.zeros(6);ft=[];bad=set();picked=False
     for phase,duration,p0,p1,q0,q1 in [
         ('approach',350,pre,h,q,q),('close',250,h,h,q,r),('lift',200,h,up,r,r),
         ('draw',round(150+extract*2000),up,away,r,r),('hold',180,away,away,r,r)]:
         v=np.linspace(0,1,duration);v=v*v*(3.-2.*v)
         for k,(p,ctrl) in enumerate(zip(p0+v[:,None]*(p1-p0),q0+v[:,None]*(q1-q0))):
-            b.step(p,ctrl)
+            delayed.append((p,ctrl))
+            b.step(*delayed.popleft())
+            load=np.abs(d.qfrc_actuator[b.vi])/b.fmax
+            max_load=np.maximum(max_load,load)
+            saturated+=load>=.999
+            steps+=1
+            peak_moment=max(peak_moment,float(np.linalg.norm(d.ctrl[10:])))
+            if k%20==0:min_gap=min(min_gap,b.gap(b.digit_pairs,.002))
+            if min_gap<-.0001:bad.add('finger-crossing')
             if k%5==0:
                 a,z=b.hits()
                 invalid=((a==0)&(z!=5))
                 if invalid.any():bad.add('rack')
                 if (a==1).any():bad.add('palm')
+                if phase=='hold':
+                    hold_samples+=1
+                    support_samples+=int(((a==0)&(z==5)).any())
                 if phase in ('lift','draw','hold'):
                     contacts+=1
                     digits=set(a[a>0])
@@ -183,6 +223,8 @@ def run(b,c,offset=(0,0,0),roll=0.,extract=.100,lift=.005,debug=False):
                         ft.append(f)
                     slip=(d.qpos[-7:-4]-b.T[:3,3])-(d.qpos[:3]-h[:3])
                     theta=float(np.linalg.norm((Rot.from_quat(np.roll(d.qpos[-4:],-1))*Rot.from_matrix(b.T[:3,:3]).inv()).as_rotvec()))
+                    max_slip=max(max_slip,float(np.linalg.norm(slip)))
+                    max_angle=max(max_angle,theta)
                     if phase=='lift' and k>=duration-10:picked=grip and np.linalg.norm(slip)<.01
                     if not debug and (np.linalg.norm(slip)>.04 or theta>.33):
                         bad.add('lost');break
@@ -191,9 +233,17 @@ def run(b,c,offset=(0,0,0),roll=0.,extract=.100,lift=.005,debug=False):
         hist.append([phase, list(np.round(slip*1000,3)),round(theta,5)])
         if bad and not debug:break
     if not np.isfinite(d.qpos).all() or any(w.number for w in d.warning):bad.add('solver')
-    if np.linalg.norm(slip)>.015 or theta>.15:bad.add('slip')
+    if max_slip>.015 or max_angle>.15:bad.add('slip')
+    if (saturated/max(steps,1)).max()>.15:bad.add('torque-saturation')
+    if peak_moment>5:bad.add('wrist-moment')
+    if support_samples:bad.add('rack-supported')
+    if phase!='hold' or hold_samples<35:bad.add('incomplete')
     rate=opposed/max(contacts,1)
     if rate<.9:bad.add('opposition')
-    return dict(id=c['id'],phase=phase,picked=bool(picked),failure=sorted(bad),passed=not bad,
+    return dict(id=c['id'],phase=phase,lift_opposition=bool(picked),
+        digit_gap_lower_mm=round(float(min_gap)*1000,3),peak_load_fraction=max_load.round(4).tolist(),
+        saturation_fraction=(saturated/max(steps,1)).round(4).tolist(),peak_moment_Nm=round(peak_moment,4),
+        peak_slip_mm=round(max_slip*1000,3),peak_angle_rad=round(max_angle,4),
+        rack_support_fraction=round(support_samples/hold_samples,4) if hold_samples else None,failure=sorted(bad),passed=not bad,
         slip_mm=np.round(slip*1000,3).tolist(),rotation_rad=round(theta,4),opposition=round(rate,4),
         pad_group_mean_force_N=np.round(np.mean(ft,axis=0),3).tolist() if ft else None,hist=hist)

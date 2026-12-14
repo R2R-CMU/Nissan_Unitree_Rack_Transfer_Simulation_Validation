@@ -185,14 +185,16 @@ class _Arm:
             raise Unreachable('invalid hand transform')
         open_q = self.fingers_q(candidate['open'])
         shut_q = self.fingers_q(candidate['close'])
-        approach = max(.085, float(candidate.get('approach_m', .09)))
+        approach = max(.110 if self.sling else .085, float(candidate.get('approach_m', .09)))
         if approach > .22:
             raise Unreachable('approach too long at this dock')
         point = (estimate @ np.r_[part['com_m'],1])[:3]
         p, R = h[:3,3], h[:3,:3]
         # Solve from the nominal approach first, retry from the interior IK seed.
         path = None
-        for init in [start, np.array(rec['qpos_at_target'])]:
+        other = start.copy()
+        other[36:43] = rec["qpos_at_target"][36:43]
+        for init in [start, other]:
             try:
                 q = init.copy()
                 q[-7:] = open_q
@@ -215,10 +217,12 @@ class _Arm:
             raise Unreachable(why)
         q = closure[-1]
         for name, duration, relative in [('lift',.6,[[0,0,dz] for dz in np.linspace(0,lift_m,8)]),
-                                        ('withdraw',.95,[[-dx,0,lift_m] for dx in np.linspace(0,pull_m,12)])]:
+                                        ('withdraw',.95,[[-dx,self.dy*dx/pull_m,lift_m] for dx in np.linspace(0,pull_m,12)])]:
             track = []
-            for delta in relative:
-                q = self.solve(q, p+delta, R)
+            for ri, delta in enumerate(relative):
+                pitch=self.pitch*(ri/(len(relative)-1) if name=="lift" else 1)
+                c, s = np.cos(pitch), np.sin(pitch)
+                q = self.solve(q,p+delta,np.array([[c,0,s],[0,1.,0],[-s,0,c]])@R)
                 track.append(q)
             if np.max(np.abs(np.diff(track,axis=0))) > .28:
                 raise Unreachable('discontinuous ' + name)
@@ -232,7 +236,7 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=.055):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None):
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
@@ -253,7 +257,15 @@ class Pick:
         slot_info = slots[slot]
         part = parts[slot_info['part']]
         clearance = slot_info['size'][2] - part['size_m'][1 if slot_info['mode']=='hang' else 2]
-        lift = min(.009, max(.003,.46*clearance)) if lift_m is None else lift_m
+        # Fixture-level settings for the right hand. Part data never selects a grasp ID.
+        # Sling pockets need more lead-in and a small pitch to take the rear off the sling.
+        arm.sling = slot_info['mode'] == 'hang'
+        arm.pitch = -.05 if arm.sling else 0.
+        arm.dy = .006 if arm.sling else 0.
+        lift = min(.014 if arm.sling else .004, max(.001,.48*clearance)) if lift_m is None else lift_m
+        pull_m = (.115 if arm.sling else .085) if pull_m is None else pull_m
+        if not (.0 < pull_m <= .30 and .0 < lift <= .055):
+            raise ValueError('Unreachable pull or lift request')
         if T_world_part is not None:
             T = np.asarray(T_world_part,dtype=float)
             if T.shape != (4,4) or not np.isfinite(T).all():
@@ -262,11 +274,18 @@ class Pick:
                 try:
                     ready = self.initial_qpos.copy()
                     ready[21:24] = dock_qpos(root,slot)[21:24]
+                    if arm.sling and ready[21] > .04:
+                        # In a crouch, turn and cant the shoulder for wrist-roll clearance.
+                        ready[19:21] = [-.25, -.20]
                     if slot_info['row'] == 1:
                         ready[:19] = dock_qpos(root,slot)[:19]
                     segments = arm.plan(ready, rec, part, T, cand, lift, pull_m)
                     if not np.allclose(ready, self.initial_qpos):
                         orient = np.linspace(self.initial_qpos, ready, 40)
+                        # Keep left arm clear of the hip until the torso returns upright.
+                        if slot_info['row'] == 1:
+                            orient[:,23] = np.interp(np.linspace(0,1,40), [0.,.70,1.],
+                                                      [orient[0,23],orient[0,23],ready[23]])
                         orient[:,3:7] /= np.linalg.norm(orient[:,3:7],axis=1,keepdims=True)
                         segments.insert(0, ('orient torso',1.4,*arm.bank(orient)))
                 except Unreachable as e:
@@ -307,7 +326,8 @@ class Pick:
                 self.ff = ff[k] + (frac-k)*(ff[a2]-ff[k])
                 err = np.abs(sensed-self.target)
                 # Opposing finger effort estimated solely from encoder tracking residual.
-                self.grip_effort = float(min(err[-7:-4].max(),err[-4:].max())*10)
+                effort = np.minimum(err[-7:] * a.kp[-7:], a.limit[-7:])
+                self.grip_effort = float(min(effort[:3].max(),effort[3:].max()))
                 if name=='guarded approach':
                     # Forceful early contact or unexpected tracking loss before closure.
                     self.obstruction = self.obstruction+dt if err[-7:].max()>.045 or err[29:36].max()>.09 else 0.
