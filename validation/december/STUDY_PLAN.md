@@ -374,3 +374,59 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 **Held-out.** Seeds 611 to 615 with fresh calibration draws are not run until dev passes and the coordinator gives the go.
 
 **Limits.** Simulation only. The filter is tested on recorded frames, not in a live policy run. The per-frame sigma is from the same dev trial (not independent). The derivation of m, k and W is from the cadence and the creep time constant, not tuned on outcomes.
+
+## Amendment 4f (14 December 2026, before any 4f result; adds a causal filter over the per-frame estimates; the estimator, the gates and the 4e calibration are unchanged)
+
+**Reason.** Amendment 4e gives 622 accepted frames with 3 out of gate on the dev draws 5000 to 5009. Those 3 frames are single-frame events, errors of 5.1 to 5.5 mm, and the frames around them are close to truth (medians about 1 to 2 mm). A policy that issues the per-frame estimate directly passes those 3 frames to the controller. This amendment adds a causal filter that the policy runs over its own accepted per-frame estimates. The filter addresses independent single-frame outliers. It does not address a bias shared by all frames of a trial, and it is not expected to.
+
+**1. Policy-side filter (causal).** Input at hold frame time `t_i`: the per-frame estimator's output `(ok_i, T_wrist_part_i)` and the frame time. Only frames with `ok_i = True` enter the filter; refused frames, including the `T_candidate` of a "weak covariance" refusal, never enter.
+- An estimate is **issued at frame t only when frame t itself is accepted** (`ok = True`). A refused current frame issues nothing.
+- Window: the accepted frames `t_j` with `t − W < t_j ≤ t`, capped at the most recent `k`.
+- Translation: the component-wise median of the window translations (numpy median, so an even count averages the middle two).
+- Rotation: the chordal mean. Take the arithmetic mean of the window rotation matrices and project it to SO(3) by SVD (`U diag(1, 1, det(U Vᵀ)) Vᵀ`).
+- Refusal: issue nothing when the window holds fewer than `m` accepted frames, or when the translation spread exceeds `s`. The spread is `max_j ‖t_j − median_t‖` over the window frames, Euclidean in the wrist frame.
+- The filter reads only per-frame estimates and frame times. It never reads truth, the part pose, the gates' truth comparison, or any evaluator file.
+
+**2. Pre-registered values.** `k = 5`, `W = 0.5 s`, `m = 3`, `s = 10.5 mm`.
+
+Derivation, from the noise model and the hold timing. None of these numbers is taken from the 3 failing frames or from any 4e, 4f or S19/S24 result.
+- **Noise.** The gate bounds every accepted frame's origin sigma at 2.5 mm per axis (Amendment 4a/4b, gate unchanged). That is the a priori per-frame sigma `σ_ref = 2.5 mm`, a cleaner input than any median from a results file. For a 3-D noise with per-axis sigma `σ_ref`, the 99 percent quantile of the distance from the mean is `√χ²₃(0.99) σ_ref = 3.37 σ_ref = 8.4 mm`.
+- **Drift.** The hold trajectory moves the part. A dev constant measured from the S13 nominal trial (truth trace, `fix-D-S13-s0`, frame interval 0.1 s) gives a maximum step of 0.48 mm per frame, a median of 0.30 mm per frame. This constant has the same status as `MODEL_FLOOR_MM`, a dev value, and the filter never reads truth. It is assumed to hold for S19 and S24 too, and that is not verified (see limits).
+- **Median noise.** The window median of `k` i.i.d. frames has per-axis sigma about `1.25 σ_ref / √k`. For `k = 5`, that is 1.4 mm per axis.
+- **Lag.** The window median lags the current frame by `(k − 1)/2` frames, 0.2 s at `k = 5`. The drift bias is at most `2 × 0.48 = 0.96 mm`, call it 1.0 mm. A window with refusals inside it lags by more, and this is the reason `W` caps the window at 0.5 s.
+- **`k` and `W`.** `k = 5` with `W = 0.5 s` keeps the median noise near 1.4 mm per axis and the lag near 1.0 mm. Together they keep the 3-D budget (median noise at 3 sigma per axis, about 4.2 mm, plus lag, about 1.0 mm) near the 5 mm gate. A larger `k` or `W` increases the lag by the same drift rate.
+- **`m = 3`.** The smallest count for which the component-wise median tolerates one outlier.
+- **`s = 10.5 mm`.** Rounded up from the noise-only distance allowance (8.4 mm) plus the drift allowance across the window (4 frames × 0.48 mm = 1.9 mm), giving 10.3 mm. The spread test is meant to refuse a window with two or more inconsistent frames, not healthy motion, so it must not refuse on the drift.
+
+These four values are frozen by this text. They are not tuned after any 4f result. If the frozen filter fails, the failure is reported as it is.
+
+**3. Scoring and semantics (fixed before any run).**
+- Each issued estimate at time `t` is scored against the truth at the same time `t` (the frame's own time), not at the window centre.
+- Availability: the number of hold frames with an issued estimate, divided by all 70 hold frames of the draw (refused frames count in the denominator).
+- Latency: the time from the first hold frame (k = 11000 ms, t = 11.0 s) to the first issued estimate. If nothing is issued in a draw, latency is reported as "none".
+- Worst error: the maximum over issued estimates of the translation error (mm) and the rotation error (degrees). Median error is reported as well.
+- Timestamps come from the frame index `k` in milliseconds (`t = k / 1000 s`), which is the same as the hold time base.
+- Gate for an issued estimate: 5 mm and 3°, unchanged.
+
+**4. Pass rule.** Per draw: at least one issued estimate, and zero issued estimates out of gate (5 mm or 3°). A draw with zero issued estimates does not pass (no vacuous pass). Overall pass for a condition: every dev draw 5000 to 5009 passes. Dev results carry the verdict fixed here and no held-out verdict.
+
+**5. Conditions evaluated, all dev.**
+- **(a)** The 4e-calibrated S13 frames (`fix-D-S13-s0`, 70 hold frames, draws 5000 to 5009, the calibrations in `calib4e_draws.json`).
+- **(b)** The uncalibrated 4b draws (seeds 5000 to 5009, extrinsic `draw:SEED`) on `fix-D-S19-s0` and `fix-D-S24-s0`, reported separately from (a).
+- **(c)** The 4e calibrated draws (`calib4e_draws.json`, keys 5000 to 5009) on `fix-D-S19-s0` and `fix-D-S24-s0`, if the calibration can be used for those slots. The calibration in `handeye_sim.py` simulates the wrist camera and a board with the S13 dock posture for pose selection. X is a property of the wrist camera, not of the slot, so the same 10 draws are reused. This is a reuse and not a re-run. The check that nothing slot-specific enters X is stated in the result.
+
+Each evaluation first re-runs the per-frame estimator to save `T_wrist_part`, `ok` and `k` for every frame. The existing 4b and 4e rows store only the error vector and not the rotation, so they cannot be filtered. The re-run must reproduce the existing per-frame `err_mm` and `ok` values of the 4e file for S13 draw 5000 exactly. If it does not, the filter is not run, and the difference is reported.
+
+**6. Expected behaviour, written before any run.**
+- Single-frame outliers of the 4e type are expected to be suppressed by the median, provided the window holds at least 3 accepted frames and its spread is at most 10.5 mm.
+- A bias shared by all frames of a trial, such as a calibration error or an uncalibrated extrinsic, is not removed by any median or window. The filter is **not expected to rescue** the 4b shared-bias failures on S19 and S24. A draw whose shared bias alone exceeds 5 mm is expected to remain out of gate under the filter.
+- A rotation error is not robust in this filter. The chordal mean has no outlier rejection, and the spread test looks at translation only. This is a stated limitation, not an added gate.
+
+**7. Limitations (stated next to every result).**
+- The drift constant is a dev value from S13 nominal. It may differ on S19 and S24, and the measured S19/S24 drift is reported as a check only. It does not change any pre-registered value.
+- The per-frame noise is bounded by the gate, not measured. The gate is conservative relative to the observed nominal error (median about 1 mm), so the allowance may be generous.
+- Errors in consecutive frames are correlated (the same ICP geometry, the same calibration bias), so the window median does not reduce the total error by `1/√k`. The derivation above does not claim it does.
+- Leave-one-pose-out QA (Amendment 4e) cannot detect a calibration bias shared by all poses, because the LOO residual is taken against the same kinematics and the same board model. A bias of this kind passes QA and enters every frame.
+- Simulation only: no MuJoCo board, the visibility and reachability of the calibration poses are assumed, and the encoder and image noise levels remain assumptions.
+
+**8. Proposed, not implemented (a new amendment would be needed).** An independent calibration check that uses only permitted sensors. Place a second, separate rack tag at a known nominal offset from the first board, and observe it with the same wrist camera from the same poses. The residual between the observed and nominal offset gives a check that is independent of the board's pose and of the board-to-base model used by the LOO QA. It can detect a bias shared by all poses, which the 4e QA cannot. It would be a new amendment with its own pre-registered threshold and N.
