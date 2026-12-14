@@ -165,3 +165,25 @@ An offline closure model ranked the 13 short-trim library grasps by predicted in
 A fresh trial on the study code replayed exactly.
 
 **Status of gate 1.** Under the released solver, no library grasp tested reaches the hold within the screen. Raising impratio, which changes the solver only and leaves friction unchanged, cuts the hold drift to about 3 mm. Whether the released contact compliance or the stiffer setting better represents the real part and hand is a decision for the project owner.
+
+## Under-grasp dynamic trial, long trim (Amendment 2 on dev/regrasp, fixture bench)
+
+The trial took 8 frontier poses, spread across clearance bins, with a static load multiple of 1.5–3.6 under the released friction profile. Each pose ran under 4 noise draws (±3 mm, ±1°) and under both solvers.
+
+| Solver | Full draws | Main failures |
+|---|---:|---|
+| Released (impratio 5) | 0/32 | Opposition lost during withdrawal at 0.55–0.69 m; part dropped to the floor |
+| impratio 50 (bracket) | 3/32, all one pose | That same pose fails under the released solver |
+
+Six of the released-solver trials passed the 7 s hold screen but did not complete the draw. There were no rack contacts.
+
+Deviations declared before the trial:
+- The approach used the frontier pre-pose, not a palm-up approach.
+- The withdrawal was a straight 0.51 m translation with no turn into a hang.
+
+The static frontier therefore does not survive dynamically under the released solver. The independent code review of this round is still outstanding, so these numbers are provisional.
+
+Current position for the long trim and pillar:
+- **Grasp:** no right-hand grasp tested completes a full draw under the released solver. Under the stiffer bracket, one under-grasp pose completes 3 of 4 noise draws.
+- **Reach:** with the feet planted, the planner reaches 0.10 m (long trim) and 0.08 m (pillar). A full draw would also need a backward step while holding.
+- **Locomotion:** a backward step while holding is being developed.
