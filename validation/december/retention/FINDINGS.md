@@ -565,3 +565,32 @@ I checked these figures against the result.json files (mission_end done, fail Fa
 - Corridor fix in DestApproach only: creep at 0.20 m/s inside 0.25 m of the goal, brake 0.03 m before it.
 - Blocked at D01: the arm path from the walking posture to the D01 observe pose collides with target_row2_shelf
   (and right_hand_index_1_link or pad_index). Five of five seeds refused in Approach's transition. Not fixed.
+
+### In-hand route, Amendment 4f (dev/inhand-fix 636a0500): causal filter, dev only
+
+The 4f rule was pre-registered in commit 746346bc:
+- Use the last K=5 accepted frames within a W=0.5 s window, and require at least M=3 of them.
+- Issue the per-axis median position and the chordal-mean rotation of those frames.
+- Refuse to issue when the spread exceeds S=10.5 mm. That threshold was derived from the gate-bound noise and the expected drift.
+
+**Dev results**
+
+| Slot | Calibration | Draws passing | Estimates issued | Out of gate | Availability |
+|---|---|---|---|---|---|
+| S13 | 4e | 9/10 | 597 | 1 (draw 5005, 5.02 mm) | 0.83–0.91 |
+| S19 | 4e | 10/10 | 667 | 0 | 0.94–0.97 |
+| S24 | 4e | 10/10 | 669 | 0 | 0.91–0.97 |
+| S19 | uncalibrated | 10/10 | 45 | 0 | 0.03–0.23 |
+| S24 | uncalibrated | 8/10 | — | 1 | — |
+
+Notes:
+- On S13 the filter removed 2 of the 3 raw out-of-gate frames. The one it missed is the 5.02 mm frame on draw 5005, and the S13 verdict is FAIL.
+- The calibrated S19 and S24 rows reuse the 10 S13 calibrations. That reuse is valid here because the simulated calibration does not depend on the slot.
+- The uncalibrated S19 pass is weak, given its low availability. On uncalibrated S24, one draw issued nothing at all.
+
+**Caveats**
+- These results are dev only.
+- The 4e calibration under the filter is uninflated and has not been independently validated.
+- The 4e thresholds were partly informed by truth.
+- The 4g proposal's power study was withdrawn by its own review, because it injected an additive bias and its null hypothesis was wrong.
+- A duplicate 4f section (c01b376d) was written by a second agent that the coordinator briefed by mistake. That section is withdrawn in writing, and its unused code is preserved as a diff.
