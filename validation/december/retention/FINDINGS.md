@@ -356,3 +356,16 @@ Across the five seeds, none docked:
 - 2 seeds stopped 0.43 m from the front against a goal of 0.347 m. That is 0.08 m outside the 0.075 m corridor.
 
 There were no falls and no rack contacts. The S13 path replays exactly.
+
+### Navigation round 7 (dev/nav 97e234eb, unloaded)
+
+The destination is now D01, the work-order destination for S13, which has a standing observe pose. The D07 observe pose is a crouch, and the walk-to-stance transition cannot reach a crouch because it keeps the measured leg angles. Crouching after a walk is still an open capability, and it is needed for D07–D18, and for S25–S30 when the robot walks there.
+
+A creep phase before the dock (0.20 m/s, braking 0.03 m short) fixes the corridor overshoot.
+
+Results over five seeds:
+- Every seed docked at S13, walked, turned and acquired D01.
+- All five were refused at the observe-pose arm transition. The planned arm path into the observe pose collides with target_row2_shelf at the right index link or pad.
+- There were no falls and no rack contacts, and the S13 replay is exact.
+
+Next: an unloaded destination dock that settles on the legs only, then the return leg. The arm path for loaded placement is still open work.
