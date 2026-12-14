@@ -48,6 +48,8 @@ function notice(kind,cause,tip,busy=false){
 }
 function controls(){
  const busy=!!active
+ $('history').disabled=false
+ $('history').textContent=busy&&chosen!==active?'Live trial':'Recordings ⌄'
  $('start').hidden=busy;$('start').disabled=pending||!connected
  $('pause').hidden=$('stop').hidden=!busy
  $('stop').disabled=$('pause').disabled=pending||!connected||chosen!==active
@@ -105,17 +107,18 @@ function update(){
  put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
  put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
  const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
- put('pull',mm(a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
+ put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
  put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
  $('diag').replaceChildren(stat('Controller',cfg.walk?'SONIC + pick':'Docked pick'),stat('Engine',cfg.backend==='warp'?'MuJoCo Warp':'MuJoCo CPU'),
   stat('Head camera',cfg.depth?'RGB + depth':'RGB only'),stat('Fit score',s.confidence?.toFixed(3)??'Pending'),
   stat('Samples → grips',s.samples===undefined?'Pending':s.samples.toLocaleString()+' → '+s.library),
-  stat('IK rejections',s.rejected?.length??'Pending'),stat('Hand contact',a.contact_links?.length?a.contact_links.length+' links':a.stop?'None':'Pending'),
+  stat('IK rejections',s.rejected?.length??'Pending'),stat('Grip drift',mm(a.grip_drift_mm)),
   stat('Wall time',a.wall_seconds?a.wall_seconds.toFixed(2)+' s':'Running'))
  if(running)notice(s.state==='paused'?'Paused':'Pickup test',nice(s.phase),'Physical simulation only. Carry and placement are disabled.',true)
  else if(s.state==='error')notice('Trial interrupted',s.reason,'Open the trace before retrying.')
  else if(s.state==='stopped')notice('Stopped by operator','Trial saved','Starting another test creates a new run.')
- else if(a.clear_and_held)notice('Extraction only','Part held clear of the rack','Review the grip before testing a loaded walk. No placement was attempted.',true)
+ else if(a.extended_hold&&!a.retention_screen)notice('Retention check failed',a.final_touch?'The part shifted in the hand.':'Hand contact was lost.',a.grip_drift_mm===undefined?'Check the recording before another attempt.':'Peak movement during hold was '+a.grip_drift_mm.toFixed(1)+' mm and '+a.grip_angle_deg.toFixed(1)+'°. Carry stays locked.')
+ else if(a.clear_and_held)notice('Extraction only','The trim cleared the rack.',a.extended_hold?'Static hold passed. Loaded walking remains unverified.':'This short test ended before the extended hold. It cannot show grip stability.')
  else if(s.dock&&!s.dock.ready)notice('Approach stopped',nice(s.reason),'Review position and heading before another test.')
  else if(!s.library&&s.library===0)notice('No grasp available','No safe finger clearance found','Review the opening and hand fit. The robot did not reach into the slot.')
  else if(s.vision&&!s.vision.ok)notice('Pose uncertain',nice(s.reason),'Check visibility in the head camera before another test.')
@@ -126,6 +129,7 @@ function update(){
 function modal(title){put('popup',title);$('details').replaceChildren();panel.showModal()}
 $('close').onclick=()=>panel.close()
 $('history').onclick=async()=>{
+ if(active&&chosen!==active){chosen=active;trial=null;clearMedia('Joining run');refresh();return}
  modal('Recorded trials');const q=el('input');q.placeholder='Search by date, time, slot, run ID or reason';q.type='search'
  const area=el('div');$('details').append(q,area)
  const items=(await get('/catalog')).runs
@@ -133,7 +137,7 @@ $('history').onclick=async()=>{
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
   if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
-  const row=el('button','','row')
+  const row=el('button','','row');row.title=x.reason||x.status
   row.append(el('b',name),el('span',x.id),el('span',(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':nice(x.status)))
   row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
   area.append(row)
@@ -149,7 +153,7 @@ $('more').onclick=()=>{
  for(const e of s.events||[])elms.append(stat(e.phase,e.t.toFixed(3)+' s'))
  elms.append(el('pre',JSON.stringify({dock:s.dock,vision:s.vision,estimated_pose:s.estimated_pose,grip:s.candidate,rejections:s.rejected,exit:s.exit_check,audit:s.audit,recording:trial.movies},null,2)))
 }
-$('kpi').onclick=()=>{
+$('kpi').onclick=async()=>{
  modal('Nissan KPI v2')
  $('details').append(el('p','No reviewed transfer attempts. These engineering runs end at the source rack.'),
  stat('Lost parts','At most 5 per 100 attempts'),stat('Misplaced parts','At most 5 per 100 attempts'),
@@ -157,6 +161,15 @@ $('kpi').onclick=()=>{
  stat('Extra demonstrations at 90% success','At most 20% of the VLA count'),
  stat('Onboard control and inference','Not met on the RTX 5090'),
  el('p','A failed grasp, drop or timeout counts as lost in a scored attempt. Placement needs a human check of the opening, orientation, accessibility and retention while moving. The targets remain provisional.'))
+ const evidence=await get('/results')
+ const report=evidence.studies?.rowC
+ if(!report||$('popup').textContent!=='Nissan KPI v2')return
+ $('details').append(el('h2','Source tests'),el('p','Each test began with a fully stocked rack and a docked robot. Counts refer to a brief hold outside the opening.'))
+ for(const [k,name] of [['short','Short trim'],['long','Long trim'],['pillar','Pillar cover']]){
+  const item=report[k]
+  $('details').append(stat(name,item.endpoint_pass+' / '+item.n+' clear'))
+ }
+ $('details').append(el('p','Longer tests revealed slipping. A brief hold does not qualify a part for transport. These tests did not include placement or return.'))
 }
 let fetching=false
 async function refresh(){
@@ -165,7 +178,7 @@ async function refresh(){
  try{
   if(!cat){
    cat=await get('/catalog');makeCatalog()
-   chosen=cat.active||cat.runs.find(r=>r.videos&&r.stock&&['S13','S19'].includes(r.slot))?.id||cat.runs[0]?.id||''
+   chosen=cat.active||cat.runs.find(r=>r.id==='walk13d'&&r.videos)?.id||cat.runs.find(r=>r.videos&&r.stock&&['S13','S19'].includes(r.slot))?.id||cat.runs[0]?.id||''
   }
   const id=chosen
   const data=await get('/state?id='+encodeURIComponent(id))

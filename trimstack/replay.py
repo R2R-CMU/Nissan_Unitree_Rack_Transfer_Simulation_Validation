@@ -18,8 +18,8 @@ def view(renderer,m,d,name):
         R=d.body('pelvis').xmat
         yaw=np.rad2deg(np.arctan2(R[3],R[0]))
         if name=='follow':
-            cam.lookat[:]=body.xpos+[.12,0,.12]
-            cam.azimuth=yaw+52;cam.distance=1.83;cam.elevation=-16
+            cam.lookat[:]=body.xpos+[.12,0,.015]
+            cam.azimuth=yaw+52;cam.distance=2.2;cam.elevation=-16
         else:
             cam.lookat[:]=body.xpos+np.array([R[0],R[3],0])*.09
             cam.azimuth=yaw+55;cam.distance=.51;cam.elevation=-13

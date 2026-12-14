@@ -205,8 +205,8 @@ def main():
             s.update(state='error',reason='Service interrupted',end=utc());save(f,s)
     index()
     server=Server((a.bind,a.port),Handler);server.authority=f'{a.bind}:{a.port}'
-    server.archive='http://100.122.29.80:8771/whole-body'
-    server.review='http://100.122.29.80:8786/review/'
+    server.archive=f'http://{a.bind}:8771/whole-body'
+    server.review=f'http://{a.bind}:8786/review/'
     server.manifest=manifest
     print('Simulation only',server.authority,REV,flush=True)
     server.serve_forever()

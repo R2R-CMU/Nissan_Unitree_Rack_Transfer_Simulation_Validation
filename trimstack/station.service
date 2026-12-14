@@ -1,0 +1,19 @@
+[Unit]
+Description=December G1 simulation workcell
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/nissan-dec-serving
+EnvironmentFile=%h/.config/nissan-dec-station.env
+Environment=MUJOCO_GL=egl PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ExecStartPre=/usr/bin/sha256sum --quiet -c files.sha256
+ExecStart=%h/nissan-dec-runtime/bin/python -B -u -m trimstack.station --bind ${TRIM_IP} --port 8770
+Restart=on-failure
+RestartSec=4
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target
