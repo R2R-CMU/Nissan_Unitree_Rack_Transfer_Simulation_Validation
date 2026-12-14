@@ -173,3 +173,43 @@ A set with zero accepted frames does not pass. The accepted fraction and every r
 ### Interpretation
 
 Passing this amendment's rule would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp, change the served physics, or alter the retention screen. Under `stick`, a pass is a bracket result, as in Amendment 1.
+
+## Amendment 4a (13 December 2026, before the held-out run; supersedes the estimator and mount of Amendment 4 for every result reported after this amendment)
+
+**Reason.** Opus review of commit 3fc9ad7f (the Amendment 4 estimator). HIGH: the CAD samples included back faces. The trim is a thin shell (median opposite-face separation 2.4 mm), so back-face samples matched the observed front surface and drove ICP 1.3 to 1.7 mm off the true pose. The covariance was overconfident for the same reason. The "2.35 mm backside offset" cited in Amendment 4 is a matching error, not model error. MEDIUM: each observed point could count many times, residuals were truncated at the 3 mm band, the residual gate was nearly vacuous, the robot mask used thinned vertices with gaps up to 48 mm, and the study summary matched by name prefix. LOW-MEDIUM: no frozen held-out set existed.
+
+**Changes (all in `trimstack/inhand.py`, `inhand_study.py`, `engine.py`, `sensor_replay.py`).**
+1. Back-face culling. At every ICP iteration and in every start score, only CAD samples whose posed normal faces the camera centre (n·(c−X) > 0) are used. The winding normals agree with the STL facet normals on 144,720 of 144,720 faces.
+2. Each observed point is counted once: its nearest front-facing CAD sample within 3 mm contributes to the information matrix.
+3. Residual scale is 1.4826 times the median absolute residual (MAD) over a 10 mm band, so the truncation at 3 mm no longer understates it. Gate: scale at most 2.5 mm.
+4. Explanation gate: the fraction of region observations within 3 mm of the posed front-facing CAD is at least 0.15. This threshold was set on the dev calibration frames; the lowest accepted value there was about 0.16.
+5. Robot mask. Area-sampled surface points (200,000 per model, by triangle area) plus every mesh vertex of every robot geom, transformed by encoder FK, masked within 12 mm.
+6. Covariance `s² (JᵀJ)⁻¹` with `s² = scale² + floor²` and a correlation factor C.
+   - Calibrated on dev only, on fix-cal-D-S13-s0 (engine seed 0, slot S13, sensors mount, commit 714bc01b). Of its 70 hold frames, 64 reached registration. The raw covariance (floor 0, C 1) gives a 95th-percentile chi-square(3) of 139, far above 7.81.
+   - Smallest grid point with 95th-percentile chi-square(3) at or below 7.81: **floor 3.0 mm, C 1.0** (p95 6.93, 98.4 percent of frames inside the ellipsoid). Median sigma after calibration is 1.2 mm; median error is 1.0 mm.
+   - Limitation: one trial and 64 frames. The floor is an empirical calibration, not a derived model error.
+7. Extrinsic calibration-error hook. `estimate_in_hand(..., extrinsic_error=E)` applies a 4x4 error to the camera-to-wrist transform. The policy never passes it; the default is nominal calibration.
+8. Driver. `SETS` has `dev` (seeds 0 to 4, pass decision not emitted) and `heldout` (seeds 611 to 615). `--seeds` and `--slots` overrides are removed. `summary.json` covers only run IDs listed in `plan.json`. A pass decision is emitted only for `heldout`.
+9. Engine. Hold capture is skipped when `depth` is false. `order.json` records the sha of the variant `approach.xml`, and the replay checks it.
+
+**Wrist mount (configuration D) changed.** The dev/sensors configuration-D mount at commit 7d768f1e is adopted: camera body on `right_wrist_yaw_link`, offset (0, +0.040, 0) m in the wrist frame, looking along +x with up along +z, 960 by 540, fovy 42, depth only. The dev/sensors branch does not contain the mount values; they are taken from the coordinator's description of that commit. It sees the held part during the hold: on the probe trajectory it shows a median of 57,537 part pixels and at least 200 px on every hold frame (17 of 17 sampled). The Amendment 4 mount (0.046, 0, 0) aimed at (0.35, 0.09, −0.06) also sees it (median 69,802 px). Both are recorded. Results under the Amendment 4 mount are superseded.
+
+**Extrinsic calibration-error condition (reported separately, both offline-dev and held-out).**
+- *Nominal:* the calibration is exact. The pass rule is applied to this condition.
+- *Extrinsic:* per trial, one random draw. Translation uniform ±2 mm per axis; rotation uniform ±0.5° about each axis. Seed 5000 plus the engine seed for dev, 7000 plus the engine seed for held-out. The draw is applied offline to the estimator's camera-to-wrist transform. This models a calibration error without changing the rendered frames, the physics or the policy input.
+- The same pass rule is applied to each condition separately. Neither is pooled.
+
+**Known limits, stated next to every result.**
+- Frame age is one 1 ms tick (the rendered frame reflects the previous step's kinematics). No camera intrinsic error is modelled apart from the extrinsic condition. No wrist-FK error is modelled.
+- The calibration uses one dev trial. The dev study run under Amendment 4 (run IDs `ih-dev-*`, commit 3fc9ad7f, Amendment 4 mount) is superseded for D. Its A (head) results remain valid: every hold frame refuses for lack of visible part.
+
+**Evaluations, in order.**
+1. Dev calibration trial (fix-cal-D-S13-s0) and its offline re-evaluation. Labelled as calibration, not as evidence.
+2. Fresh dev trial on the final commit (fix-D-S13-s0, engine seed 0, slot S13, sensors mount) with sensor replay. Labelled dev.
+3. Offline dev re-evaluation on the frames of 2, with nominal and extrinsic conditions. Labelled dev.
+4. Held-out: `SETS['heldout']`, seeds 611 to 615, slots S13 to S24, solvers release and stick, cameras A and D, 240 trials, run once from the frozen final commit, after this amendment is committed.
+5. Held-out offline nominal and extrinsic re-evaluation, reported separately.
+
+**Pass rule (unchanged from Amendment 4, applied to each condition separately, held-out only).** Per camera and solver: at least one accepted hold frame; at least 95 percent of accepted frames within 5 mm and 3 degrees; zero accepted frames outside 5 mm or 3 degrees. Zero accepted is not a pass. Dev results are never given a pass decision.
+
+**Interpretation.** As in Amendment 4: a pass would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp or change the served physics.

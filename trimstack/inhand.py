@@ -23,8 +23,8 @@ from .vision import _kinematics, _cad, intrinsics
 
 CAMERAS = ('g1_head_rgb', 'wrist_cam')
 # Calibrated on dev seed 0 frames only (see Amendment 4a). Values are frozen before held-out.
-MODEL_FLOOR_MM = 1.0
-CORR_FACTOR = 1.0
+MODEL_FLOOR_MM = 3.0   # Amendment 4a: smallest grid value with p95 chi-square(3) <= 7.81 on dev S13 seed-0 frames
+CORR_FACTOR = 1.0    # Amendment 4a: no extra correlation inflation was needed on the same dev frames
 GATE = dict(points=150, inliers=60, band_mm=10., residual_mm=2.5, inlier_fraction=.15,
             sigma_t_mm=2.5, sigma_r_deg=1.5, prior_mm=120., prior_deg=40.,
             ambiguity_mm=5., ambiguity_deg=3.)
@@ -259,6 +259,7 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     base.update(covariance=cov.tolist(), sigma_t_mm=[round(float(x), 4) for x in sigma_t],
                 sigma_r_deg=[round(float(x), 4) for x in sigma_r])
     if sigma_t.max() > GATE['sigma_t_mm'] or sigma_r.max() > GATE['sigma_r_deg']:
-        return dict(base, reason='weak covariance')
+        # T_candidate is diagnostic only (not accepted); it lets calibration use every registration.
+        return dict(base, reason='weak covariance', T_candidate=(_pose(R, t)).tolist())
     return dict(base, ok=True, T_wrist_part=T.tolist(), reason='registered',
                 prior_offset_mm=round(off_mm, 3), prior_offset_deg=round(rot_deg, 3))
