@@ -61,7 +61,7 @@ async function command(action){
  pending=true;controls()
  try{
  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0})})
+  body:JSON.stringify(Object.assign({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0},kindChoice()==='unloaded'?{mode:'unloaded'}:{}))})
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'Command rejected')
  active=data.active
@@ -70,6 +70,7 @@ async function command(action){
  finally{pending=false;controls()}
 }
 $('walk').onchange=()=>select(slot)
+document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=()=>{const loop=kindChoice()==='unloaded';$('loopnote').hidden=!loop;$('start').textContent=loop?'Start unloaded loop':'Start pickup test';$('approach').hidden=loop||slot!=='S13';$('source').disabled=loop})
 $('start').onclick=()=>command('start')
 $('pause').onclick=()=>command(trial?.trial?.state==='paused'?'run':'pause')
 $('stop').onclick=()=>command('stop')
@@ -101,8 +102,21 @@ function showMedia(){
  }
 }
 function stat(label,value){const div=el('div','','metric');div.append(el('span',label),el('b',value));return div}
+function kindChoice(){return document.querySelector('input[name=kind]:checked')?.value||'pickup'}
+function updateLoop(s,cfg){
+ const loop=s.loop||{}, running=['starting','running'].includes(s.state)
+ put('title','Unloaded loop / seed '+cfg.seed+(s.start?' / '+stamp(s.start):''))
+ put('mode',running?'Simulation in progress':'Unloaded rack-to-rack loop (no part)')
+ put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
+ put('pull','No part');put('lift','No part');put('support','No part')
+ put('wait','No camera stream for the unloaded loop')
+ if(running)notice('Simulation','Unloaded loop running','Physical simulation only. No part is handled.',true)
+ else if(s.state==='complete')notice('Loop complete',(loop.full_loop_s??0).toFixed(1)+' s, all three legs passed','Truth end errors are in the run result, not on the robot.')
+ else if(s.state==='error')notice('Loop failed',nice(s.reason||'Failed leg'),'Inspect the station log for this run.')
+}
 function update(){
  const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
+ if(cfg.mode==='unloaded')return updateLoop(s,cfg)
  const running=['starting','running','paused'].includes(s.state)
  put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
  put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
