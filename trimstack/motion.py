@@ -1,0 +1,329 @@
+"""Stationary right-hand manipulation in simulation, driven by encoder and IMU feedback.
+
+The policy has a separate empty-cell kinematics model. It cannot read contact
+arrays or object poses from the simulation. A pull ends in a hold for independent
+visual verification. An obstruction or opposed finger effort alone is never
+a successful pickup. The entire base pose at docking is a navigation estimate.
+"""
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import mujoco as mj
+import numpy as np
+
+
+@lru_cache(maxsize=3)
+def _layout(root):
+    reach = json.loads((root / 'reach.json').read_text())
+    scene = json.loads((root / 'scene.json').read_text())
+    return ({s['id']: s for s in reach['slots']},
+            {s['id']: s for r in scene['racks'] for s in r['slots']},
+            {s['id']: s for s in scene['parts']})
+
+
+@lru_cache(maxsize=3)
+def _model(root):
+    return mj.MjModel.from_xml_path(str(root / 'approach.xml'))
+
+
+def dock_qpos(root, slot):
+    """Nominal commanded stance for an already docked robot, before observation."""
+    rec = _layout(Path(root))[0][slot]
+    pose = np.array(rec['qpos_at_target'], float)
+    pose[36:43] = rec['arm_rad'][0]
+    return pose
+
+
+def observe_qpos(root, slot):
+    """Initial dock with the torso looking toward the upper rows where required."""
+    q = dock_qpos(root, slot)
+    z = _layout(Path(root))[1][slot]['pos'][2]
+    if z > 1.1:
+        q[21] = -.50 if z > 1.2 else -.46
+        q[23] = .38  # leave room for the unloaded left hand
+        if z > 1.2:
+            # Tilt the head line of sight upward without tilting the planted feet.
+            m = _model(Path(root))
+            d = mj.MjData(m)
+            d.qpos[:] = q
+            mj.mj_kinematics(m,d)
+            foot = d.body('left_ankle_roll_link').xpos.copy()
+            pitch = np.deg2rad(-9.)
+            q[3:7] = [np.cos(pitch/2), 0., np.sin(pitch/2), 0.]
+            q[[7,13]] -= pitch
+            d.qpos[:] = q
+            mj.mj_kinematics(m,d)
+            q[:3] += foot - d.body('left_ankle_roll_link').xpos
+    return q
+
+
+def _rvec(R):
+    quat = np.empty(4)
+    mj.mju_mat2Quat(quat, np.ascontiguousarray(R).reshape(9))
+    omega = np.empty(3)
+    mj.mju_quat2Vel(omega, quat, 1.)
+    return omega
+
+
+def _matrix(q):
+    buf = np.empty(9)
+    mj.mju_quat2Mat(buf, np.ascontiguousarray(q))
+    return buf.reshape(3, 3)
+
+
+class Unreachable(ValueError):
+    """No collision-checked path at the selected dock."""
+
+
+class _Arm:
+    def __init__(self, root):
+        self.m = m = _model(root)
+        self.d = mj.MjData(m)
+        self.hand = m.body('right_wrist_yaw_link').id
+        self.fingers = [m.joint(i).name for i in range(m.njnt - 7, m.njnt)]
+        self.feet = [m.body(k+'_ankle_roll_link').id for k in ('left', 'right')]
+        self.floor = m.geom('floor').id
+        self.pelvis = m.body('pelvis').id
+        self.ranges = m.jnt_range[30:37].T
+        self.J = np.empty((6, m.nv))
+        self.motor = m.actuator_trnid[:, 0]
+        self.order = m.jnt_qposadr[self.motor]-7
+        self.limit = m.jnt_actfrcrange[self.motor, 1].copy()
+        self.kp = np.zeros(43)
+        self.kd = np.zeros(43)
+        for i, j in enumerate(self.motor):
+            name = m.joint(j).name
+            if '_hand_' in name:
+                kp, kd = 10., .12
+            elif '_wrist_' in name:
+                kp, kd = 120., 2.5
+            elif 'shoulder' in name or 'elbow' in name:
+                kp, kd = 255., 9.
+            elif 'ankle' in name:
+                kp, kd = 650., 23.
+            elif 'waist' in name:
+                kp, kd = 600., 25.
+            else:
+                kp, kd = 800., 27.
+            self.kp[i], self.kd[i] = kp, kd
+
+    def fingers_q(self, spec):
+        q = np.array([spec[n] for n in self.fingers])
+        if (not np.isfinite(q).all() or np.any(q < self.m.jnt_range[-7:, 0] - 1e-5)
+                or np.any(q > self.m.jnt_range[-7:, 1] + 1e-5)):
+            raise Unreachable('finger limit')
+        return q
+
+    def solve(self, seed, xyz, R):
+        """Constrained damped least squares on the nominal robot and hand model."""
+        d, m = self.d, self.m
+        d.qpos[:] = seed
+        low, high = self.ranges[0] + .012, self.ranges[1] - .012
+        q = d.qpos[36:43]
+        for k in range(55):
+            mj.mj_kinematics(m, d)
+            mj.mj_comPos(m, d)
+            err = xyz - d.xpos[self.hand]
+            omega = _rvec(R @ d.xmat[self.hand].reshape(3, 3).T)
+            if np.linalg.norm(err) < .00018 and np.linalg.norm(omega) < .002:
+                return d.qpos.copy()
+            mj.mj_jacBody(m, d, self.J[:3], self.J[3:], self.hand)
+            A = self.J[:, 35:42].copy()
+            A[3:] *= .14
+            e = np.r_[err, .14 * omega]
+            for _ in range(7):
+                dq = A.T @ np.linalg.solve(A @ A.T + .00018 * np.eye(6), e)
+                stuck = ((q < low+1e-6) & (dq < 0)) | ((q > high-1e-6) & (dq > 0))
+                if not np.any(stuck):
+                    break
+                A[:, stuck] = 0
+            if np.linalg.norm(dq) < 1e-6:
+                break
+            q[:] = np.clip(q + dq * (.18 / max(.18, np.max(abs(dq)))), low, high)
+        raise Unreachable('wrist IK')
+
+    def ff(self, pose, weight=0., point=None):
+        """Motor torque for a stationary pose with a planned load at its nominal COM."""
+        d, m = self.d, self.m
+        d.qpos[:] = pose
+        mj.mj_forward(m, d)
+        for c in d.contact:
+            if self.floor not in c.geom and c.dist <= 0:
+                names = [m.geom(g).name or m.body(m.geom_bodyid[g]).name for g in c.geom]
+                raise Unreachable('rack or self collision: ' + ', '.join(names))
+        f = d.qfrc_bias.copy()
+        mass = m.body_subtreemass[self.pelvis]
+        com = d.subtree_com[self.pelvis].copy()
+        if weight:
+            mj.mj_jac(m, d, self.J[:3], None, point, self.hand)
+            f += self.J[2] * weight * 9.81
+            com = (mass*com + weight*point) / (mass+weight)
+        for i, foot in enumerate(self.feet):
+            y = d.xpos[foot, 1]
+            y_other = d.xpos[self.feet[1-i], 1]
+            normal = 9.81*(mass+weight)*(com[1] - y_other)/(y-y_other)
+            if normal < 0:
+                raise Unreachable('support limit')
+            mj.mj_jac(m, d, self.J[:3], None, np.array([com[0], y, 0.]), foot)
+            f -= self.J[2] * normal
+        torque = f[self.m.jnt_dofadr[self.motor]]
+        if np.any(np.abs(torque) > self.limit):
+            raise Unreachable('static torque limit')
+        return torque
+
+    def bank(self, poses, masses=None, points=None):
+        if masses is None:
+            masses = [0.] * len(poses)
+            points = [None] * len(poses)
+        ff = np.array([self.ff(q, w, p) for q, w, p in zip(poses, masses, points)])
+        return np.asarray(poses)[:, 7:][:, self.order], ff
+
+    def plan(self, start, rec, part, estimate, candidate, lift_m, pull_m):
+        h = estimate @ np.asarray(candidate['T_part_hand'])
+        if h.shape != (4,4) or not np.isfinite(h).all() or abs(np.linalg.det(h[:3,:3])-1)>.001:
+            raise Unreachable('invalid hand transform')
+        open_q = self.fingers_q(candidate['open'])
+        shut_q = self.fingers_q(candidate['close'])
+        approach = max(.085, float(candidate.get('approach_m', .09)))
+        if approach > .22:
+            raise Unreachable('approach too long at this dock')
+        point = (estimate @ np.r_[part['com_m'],1])[:3]
+        p, R = h[:3,3], h[:3,:3]
+        # Solve from the nominal approach first, retry from the interior IK seed.
+        path = None
+        for init in [start, np.array(rec['qpos_at_target'])]:
+            try:
+                q = init.copy()
+                q[-7:] = open_q
+                reach = []
+                for dx in np.linspace(-approach, 0, 16):
+                    q = self.solve(q, p+[dx,0,0], R)
+                    reach.append(q)
+                if np.max(np.abs(np.diff(reach, axis=0))) > .28:
+                    raise Unreachable('discontinuous approach')
+                pre = np.linspace(start, reach[0], 35)
+                duration = max(.78, .95 * np.max(np.abs(pre[-1]-pre[0])))
+                closure = np.linspace(reach[-1], np.r_[reach[-1][:-7], shut_q], 18)
+                path = [('align',duration,*self.bank(pre)), ('guarded approach',1.15,*self.bank(reach)),
+                        ('close',.52,*self.bank(closure)),('check grip',.22,*self.bank(closure[-1:]))]
+                break
+            except Unreachable as e:
+                why = str(e)
+                path = None
+        if path is None:
+            raise Unreachable(why)
+        q = closure[-1]
+        for name, duration, relative in [('lift',.6,[[0,0,dz] for dz in np.linspace(0,lift_m,8)]),
+                                        ('withdraw',.95,[[-dx,0,lift_m] for dx in np.linspace(0,pull_m,12)])]:
+            track = []
+            for delta in relative:
+                q = self.solve(q, p+delta, R)
+                track.append(q)
+            if np.max(np.abs(np.diff(track,axis=0))) > .28:
+                raise Unreachable('discontinuous ' + name)
+            # The object can still rest on the shelf. Only partly compensate its weight.
+            mass = .45 * part['mass_kg']
+            masses = np.linspace(0, mass, len(track)) if name=='lift' else np.full(len(track), mass)
+            path.append((name,duration,*self.bank(track,masses,point+np.asarray(relative))))
+        path.append(('hold for visual check',.42,path[-1][2][-1:],path[-1][3][-1:]))
+        return path
+
+
+class Pick:
+    """Motor policy for a single observed part. No simulator data handle is accepted."""
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=.055):
+        root = Path(root)
+        self.slot = slot
+        recs, slots, parts = _layout(root)
+        rec = recs[slot]
+        self.arm = arm = _Arm(root)
+        self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
+        self.phase = 'settle'
+        self.reason = ''
+        self.done = False
+        self.candidate = None
+        self.rejected = []
+        self.t = 0.
+        self.index = 0
+        self.obstruction = 0.
+        self.lost = 0.
+        self.grip_effort = 0.
+        self.path = [('settle',.35,*arm.bank([self.initial_qpos]))]
+        slot_info = slots[slot]
+        part = parts[slot_info['part']]
+        clearance = slot_info['size'][2] - part['size_m'][1 if slot_info['mode']=='hang' else 2]
+        lift = min(.009, max(.003,.46*clearance)) if lift_m is None else lift_m
+        if T_world_part is not None:
+            T = np.asarray(T_world_part,dtype=float)
+            if T.shape != (4,4) or not np.isfinite(T).all():
+                raise ValueError('T_world_part must be finite SE(3)')
+            for cand in candidates:
+                try:
+                    ready = self.initial_qpos.copy()
+                    ready[21:24] = dock_qpos(root,slot)[21:24]
+                    if slot_info['row'] == 1:
+                        ready[:19] = dock_qpos(root,slot)[:19]
+                    segments = arm.plan(ready, rec, part, T, cand, lift, pull_m)
+                    if not np.allclose(ready, self.initial_qpos):
+                        orient = np.linspace(self.initial_qpos, ready, 40)
+                        orient[:,3:7] /= np.linalg.norm(orient[:,3:7],axis=1,keepdims=True)
+                        segments.insert(0, ('orient torso',1.4,*arm.bank(orient)))
+                except Unreachable as e:
+                    self.rejected.append({'id':cand.get('id'),'reason':str(e)})
+                else:
+                    self.candidate = cand
+                    self.path.extend(segments)
+                    break
+        self.target, self.ff = self.path[0][2][0], self.path[0][3][0]
+        self.hold_reason = ('no feasible grasp at this dock' if T_world_part is not None
+                            else 'part pose unavailable') if self.candidate is None else ''
+
+    def _finish(self,reason):
+        self.phase = 'hold'
+        self.done = True
+        self.reason = reason
+
+    def step(self, q, qd, imu, dt=.001):
+        """Input 43 encoder angles and speeds in joint order, pelvis IMU wxyz. Returns 43 torques."""
+        a = self.arm
+        sensed = np.asarray(q)[a.order]
+        rates = np.asarray(qd)[a.order]
+        if not self.done:
+            if not np.isfinite(sensed).all() or not np.isfinite(rates).all() or not np.isfinite(imu).all():
+                self._finish('invalid sensor data')
+                return np.zeros(43)
+            if _matrix(np.asarray(imu, dtype=float))[2,2] < .94:
+                self._finish('pelvis tilt limit')
+            else:
+                name,duration,angles,ff = self.path[self.index]
+                self.phase = name
+                self.t += dt
+                u = min(1., self.t/duration)
+                frac = (3.-2.*u)*u*u*(len(angles)-1)
+                k = int(frac)
+                a2 = min(k+1,len(angles)-1)
+                self.target = angles[k] + (frac-k)*(angles[a2]-angles[k])
+                self.ff = ff[k] + (frac-k)*(ff[a2]-ff[k])
+                err = np.abs(sensed-self.target)
+                # Opposing finger effort estimated solely from encoder tracking residual.
+                self.grip_effort = float(min(err[-7:-4].max(),err[-4:].max())*10)
+                if name=='guarded approach':
+                    # Forceful early contact or unexpected tracking loss before closure.
+                    self.obstruction = self.obstruction+dt if err[-7:].max()>.045 or err[29:36].max()>.09 else 0.
+                    if self.obstruction>.040:
+                        self._finish('early contact during approach')
+                if name in ('lift','withdraw','hold for visual check'):
+                    self.lost = self.lost + dt if self.grip_effort < .045 else 0.
+                    if self.lost>.065:
+                        self._finish('opposed finger load lost')
+                if not self.done and self.t>=duration:
+                    if name=='check grip' and self.grip_effort < .06:
+                        self._finish('no opposed finger load')
+                    else:
+                        self.t = 0.
+                        self.index += 1
+                        if self.index == len(self.path):
+                            self._finish(self.hold_reason or 'visual lift confirmation required')
+        return np.clip(self.ff + a.kp*(self.target-sensed) - a.kd*rates, -a.limit, a.limit)
+

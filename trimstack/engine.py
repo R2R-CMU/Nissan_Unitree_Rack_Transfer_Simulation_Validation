@@ -1,0 +1,195 @@
+"""Run a docked, sensor-driven manipulation trial. Only the evaluator accesses truth."""
+import argparse, sys, os, json, hashlib, time, re, subprocess, multiprocessing as mp
+from pathlib import Path
+from contextlib import closing
+import cv2, numpy as np, mujoco as mj
+from .job import ROOT,STORE,read,save,utc,sha,Inventory
+from .policy import Sample,run_policy,dock_qpos
+
+def scene_for(slot,profile,stock):
+    if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
+    if stock:return (ROOT/'g1_free.xml').read_text()
+    sys.path.insert(0,str(ROOT/'tools'))
+    from build import make,with_fine_contacts
+    sc=read(ROOT/'scene.json')
+    if profile=='fine':sc=with_fine_contacts(sc)
+    return make(sc,[next(p for p in sc['placements'] if p['slot']==slot)],'free')
+
+def model(xml):
+    # Only the asset search path changes. MJCF names and coordinates are unchanged.
+    return mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
+
+def capture(renderer,d):
+    renderer.update_scene(d,camera='g1_head_rgb')
+    rgb=renderer.render().copy()
+    renderer.enable_depth_rendering()
+    try:depth=renderer.render().copy()
+    finally:renderer.disable_depth_rendering()
+    return rgb,depth
+
+def encode_jpeg(path,rgb):
+    tmp=path.with_suffix('.tmp.jpg')
+    if not cv2.imwrite(str(tmp),cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)):raise IOError(str(path))
+    tmp.replace(path)
+
+def simulate(folder,config,live=False):
+    db=Inventory()
+    order=db.next(config['slot'])
+    slot=order['source']; pid=order['part']; seed=config['seed']
+    xml=scene_for(slot,config['profile'],config['stock'])
+    m=model(xml);d=mj.MjData(m)
+    assert m.nu==43 and m.opt.timestep==.001
+    shaft='part_'+slot if config['stock'] else 'part'
+    body=m.body(shaft).id
+    libfile=STORE/'libraries'/(pid+'.json')
+    lib=read(libfile)
+    if lib['mesh_sha256']!=sha(ROOT/db.byid[pid]['visual']) or lib['part_id']!=pid:
+        raise ValueError('Regenerate the library for this shape')
+    (folder/'scene.xml').write_text(xml)
+    save(folder/'order.json',dict(order=order,config=config,weights=sha(libfile),asset_manifest=sha(ROOT/'SHA256SUMS'),
+         scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=True,
+         control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
+         joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated'))
+    save(folder/'library.json',lib)
+    # Reset poses only before physics starts. The randomization is hidden from the policy.
+    d.qpos[:50]=dock_qpos(ROOT,slot)
+    if seed:
+        rng=np.random.default_rng(seed)
+        d.qpos[:2]+=rng.uniform(-.003,.003,2)
+        for offset in range(50,m.nq,7):
+            d.qpos[offset:offset+2]+=rng.uniform(-.002,.002,2)
+            yaw=np.empty(4);mj.mju_axisAngle2Quat(yaw,np.array([0.,0.,1.]),rng.uniform(-.00872,.00872))
+            mj.mju_mulQuat(d.qpos[offset+3:offset+7],yaw,d.qpos[offset+3:offset+7].copy())
+    mj.mj_forward(m,d)
+    step=mj.mj_step
+    if config['backend']=='warp':
+        from sim_kitting.fullstack.warp_backend import WarpStepper
+        step=WarpStepper(m,d,device='cuda:0',nconmax=1440,njmax=3840)
+    robot=m.body_rootid[m.geom_bodyid]==m.body('pelvis').id
+    fixture=np.isin(m.geom_bodyid,[m.body(x+'_cart').id for x in ('source','target')])
+    obj=m.geom_bodyid==body
+    ctx=mp.get_context('spawn')
+    a,b=ctx.Pipe()
+    proc=ctx.Process(target=run_policy,args=(b,ROOT,order,lib))
+    proc.start();b.close()
+    times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
+    stage='';effort=0;reason='';start=time.monotonic()
+    s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
+    contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    def event(phase):
+        nonlocal stage
+        stage=phase;events.append({'t':round(d.time,4),'phase':phase})
+        s.update(phase=phase,events=events,seconds=round(d.time,3))
+        save(folder/'state.json',s)
+    def reply():
+        if not a.poll(70):raise TimeoutError('Sensor process timed out')
+        resp=a.recv()
+        if isinstance(resp,dict):raise RuntimeError(resp['error'])
+        return resp
+    try:
+        event('Initializing')
+        assert reply()=='ready'
+        with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
+            start=time.monotonic()
+            for k in range(10000):
+                if not k%25:
+                    status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
+                    if status=='pause':
+                        s['state']='paused';save(folder/'state.json',s)
+                        while status=='pause':
+                            time.sleep(.08);status=(folder/'command').read_text().strip()
+                        s['state']='running'
+                    if status=='stop':reason='Operator stopped simulation';break
+                if k%40==0:
+                    frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
+                rgb=depth=None
+                if k==650:
+                    event('Register head image')
+                    rgb,depth=capture(renderer,d)
+                    if not config['depth']:depth=None
+                    np.savez_compressed(folder/'sensors.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
+                    encode_jpeg(folder/'head.jpg',rgb)
+                    pose0=d.xpos[body].copy()
+                sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
+                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth)
+                sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel]))
+                a.send(sample)
+                cmd,phase,effort,reason,packet=reply()
+                if packet is not None:
+                    info=packet;s.update(info)
+                    save(folder/'observation.json',info)
+                if stage!=phase:event(phase)
+                if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
+                ctrl.append(cmd);d.ctrl[:]=cmd
+                step(m,d)
+                if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
+                if k>=650:
+                    poses.append(d.xpos[body].copy()-pose0)
+                    g=d.contact.geom
+                    support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
+                    touch=bool((obj[g[:,0]] & robot[g[:,1]] | obj[g[:,1]] & robot[g[:,0]]).any())
+                    for side,other in [(0,1),(1,0)]:
+                        hit=g[robot[g[:,side]] & fixture[g[:,other]]]
+                        contacts.update(m.geom(int(i)).name for i in hit[:,other])
+                        hit=g[robot[g[:,side]] & obj[g[:,other]]]
+                        fingers.update(m.body(m.geom_bodyid[i]).name for i in hit[:,side])
+                    gaps.append([touch,support])
+                if live and (k%100==0 or reason):
+                    for name in ('overview','g1_head_rgb', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source'):
+                        if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
+                        from .replay import view
+                        encode_jpeg(folder/(name+'.jpg'),view(renderer,m,d,name))
+                    s.update(seconds=round(d.time,3),effort=round(effort,4));save(folder/'state.json',s)
+                if reason:break
+            else:reason='Trial timeout'
+            end_rgb,end_depth=capture(renderer,d)
+            encode_jpeg(folder/'end.jpg',end_rgb)
+            np.savez_compressed(folder/'end_sensor.npz',rgb=end_rgb,**({'depth':end_depth} if config['depth'] else {}))
+    finally:
+        try:a.send(None)
+        except (EOFError,BrokenPipeError,ConnectionResetError):pass
+        a.close();proc.join(4)
+        if proc.is_alive():proc.terminate();proc.join()
+        if frames:
+            np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
+            np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
+            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps)
+    outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
+        'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
+        'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
+        'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
+        'solver_warnings':sum(int(x.number) for x in d.warning)}
+    if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
+    if info.get('estimated_pose') is not None:
+        outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
+    save(folder/'audit.json',outcome)
+    s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
+    save(folder/'state.json',s)
+    print(folder.name,json.dumps(outcome),flush=True)
+
+def run(folder,config,live=False):
+    folder.mkdir(parents=True,exist_ok=True)
+    config=dict(config,revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
+    save(folder/'config.json',config)
+    try:simulate(folder,config,live)
+    except Exception as exc:
+        path=folder/'state.json';s=read(path) if path.exists() else {'id':folder.name}
+        s.update(state='error',reason=str(exc),end=utc());save(path,s)
+        raise
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('--slot',default='S19')
+    p.add_argument('--backend',choices=['native','warp'],default='native')
+    p.add_argument('--profile',choices=['standard','fine'],default='standard')
+    p.add_argument('--seed',type=int,default=0)
+    p.add_argument('--stock',action='store_true')
+    p.add_argument('--rgb',action='store_true')
+    p.add_argument('--live',action='store_true')
+    p.add_argument('--id',required=True)
+    a=p.parse_args()
+    if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
+    folder=STORE/a.id
+    folder.mkdir(parents=True,exist_ok=False)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock),a.live)
