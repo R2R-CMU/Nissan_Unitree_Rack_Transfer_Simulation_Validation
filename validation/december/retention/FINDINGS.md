@@ -146,3 +146,13 @@ Results over 1,600 finalists:
 This is a static result only. A dynamic bench trial of these poses is running, and reach from the dock has not been checked yet.
 
 With the feet planted, the planner reaches pulls of 0.10 m for the long trim and 0.08 m for the pillar. These match the earlier full-robot pulls of 93 mm and 84 mm. Reaching the regrasp pull distance would need a backward step of about 0.26 m for the long trim and 0.07 m for the pillar. The current walking controller only steps forward.
+
+## Unloaded navigation: destination observe poses (round 7)
+
+- Open capability: crouching from a walk to a low observe pose is not built. D07 (base z 0.7416, knee 0.8) is
+  unreachable with the existing S13 transition, which keeps the measured leg angles by design. D07–D18 and
+  S25–S30 docking after walking needs a separate crouch behaviour before those rows can be used.
+- Destination set to D01 (standing observe pose, base z 0.7842, same lateral y as D07, order.json destination D01).
+- Corridor fix in DestApproach only: creep at 0.20 m/s inside 0.25 m of the goal, brake 0.03 m before it.
+- Blocked at D01: the arm path from the walking posture to the D01 observe pose collides with target_row2_shelf
+  (and right_hand_index_1_link or pad_index). Five of five seeds refused in Approach's transition. Not fixed.

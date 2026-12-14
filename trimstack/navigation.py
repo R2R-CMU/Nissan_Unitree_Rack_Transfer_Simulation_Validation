@@ -30,7 +30,7 @@ from .unloaded import _model, _joint_set, _score, sonic
 from .unloaded_dock import rack_front
 from .vision import intrinsics
 
-DEST_SLOT = 'D07'
+DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
 DEST_POST = 'target_post1_0'
 SRC_POST = 'source_post1_0'
 START = np.array([-1.45, 1.2725, 0.])       # aisle start pose (start_qpos nominal)
@@ -163,6 +163,46 @@ class DestApproach(Approach):
         self.y = float(y0)
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
         self.debug = None
+
+    # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
+    # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.03 m before the goal.
+    brake_lead = .03
+    CREEP_ZONE_M = .25
+    CREEP_VX = .20
+
+    def _walk(self, obs):
+        d, job = self.d, self.job
+        R = sonic.rotation(d.qpos[3:7])
+        yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
+        twist = np.zeros(3)
+        if self.t >= .5 and self.halt is None:
+            if self.t - self.last_seen > .3:
+                self.reason = 'Rack lost'
+            elif self.range < -self.goal[0] + self.brake_lead:
+                self.stage = 'SONIC brake and settle'
+                self.halt = self.t
+            elif self.t >= 5.6:
+                self.reason = 'Approach timeout'
+            else:
+                self.stage = 'SONIC visual approach'
+                if self.range < -self.goal[0] + self.CREEP_ZONE_M:
+                    vx = self.CREEP_VX
+                else:
+                    vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
+                vy = np.clip(1.35 * (self.goal[1] - self.y), -.135, .135)
+                twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
+                                  np.clip(-1.2 * yaw, -.32, .32)])
+        self.last_twist = twist
+        self.network.command(twist)
+        self.info.update(twist=twist.tolist(), sonic_calls=self.network.tracker.calls,
+                         plans=self.network.plans, heading_rad=float(yaw))
+        if self.halt is not None and self.t - self.halt >= 1.45:
+            if self.t - self.last_seen > .16:
+                self.reason = 'Lost rack while settling'
+            elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
+                self._begin_transition()
+            elif self.t - self.halt > 2.5:
+                self.reason = 'Leg motion still above settle tolerance'
 
     def _visual(self, obs):
         def passes(h):
