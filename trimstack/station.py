@@ -56,8 +56,6 @@ def worker(f,args):
             subprocess.call([sys.executable,'-B','-m','trimstack.record','--blend',f.name],stdout=log,stderr=log)
         index()
 
-UNLOADED_NOTE='Unloaded loop (no part). Dev 10/10; perturbed validation 15/20 (CI 53-89%); no falls or rack contact. Known failures: back-walk rack loss, start-check convergence, S13 stance tolerance.'
-
 def loop_worker(f,seed):
     global ACTIVE
     try:
@@ -67,11 +65,11 @@ def loop_worker(f,seed):
         if rc:raise RuntimeError('Unloaded loop stopped unexpectedly. See station log.')
         res=read(f/'mission'/'result.json')
         legs=res['legs']
-        ok=all(legs[k]['success'] for k in legs) and res.get('full_loop_s') is not None
+        ok=len(legs)==3 and all(legs[k]['success'] for k in legs) and res.get('full_loop_s') is not None
         failed=[k for k in legs if not legs[k]['success']]
         s=read(f/'state.json')
         s.update(state='complete' if ok else 'error',phase='Loop complete' if ok else 'Loop failed',
-                 seconds=float(res.get('sim_s',0)),end=utc(),
+                 seconds=float(res.get('sim_s') or 0),end=utc(),
                  reason='' if ok else (res.get('controller_reason') or 'failed leg: '+', '.join(failed)),
                  loop=dict(full_loop_s=res.get('full_loop_s'),legs=legs))
         save(f/'state.json',s)
@@ -96,6 +94,7 @@ def start_unloaded(data):
     save(f/'config.json',dict(slot='UNLOADED',mode='unloaded',label='Unloaded rack-to-rack loop (no part)',backend='native',
         seed=seed,depth=True,stock=True,walk=False,port=PORT))
     ACTIVE=name
+    save(f/'state.json',dict(id=name,state='running',start=utc(),order={},phase='Unloaded loop running',seconds=0.,backend='native'))
     threading.Thread(target=loop_worker,args=(f,seed),daemon=True).start()
     index()
     return {'active':ACTIVE}
