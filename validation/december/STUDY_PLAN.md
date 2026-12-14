@@ -245,3 +245,35 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 **If the rule still fails on dev.** The gate is not loosened. Report the failing condition and its out-of-gate frames. Name the physical step that would be needed: close-range re-observation of the held part, or a hand-eye calibration step the robot can perform on its own (for example, a fixed calibration target at the rack). No held-out run is authorised by this amendment.
 
 **Limits, stated next to every result.** Calibration tolerance and the uniform model are assumptions. The first-order lever arm ignores the second-order term. Dev evidence rests on the S13–S24 dev trials listed above.
+
+## Amendment 4c (14 December 2026, before any 4c run; supersedes the 4b uncalibrated extrinsic prior for every result reported after this amendment)
+
+**Reason.** Amendment 4b showed that a per-trial shared extrinsic bias cannot be removed by any per-frame gate (4 of 10 dev draws still produce out-of-gate accepted frames, up to 9 frames in one trial). The wrist-to-camera transform X must therefore be measured on the robot, and its residual, not a stated tolerance, must enter the pose covariance. The gates are not changed.
+
+**Method: on-robot hand-eye calibration (AX = XB, eye-in-hand).**
+- Unknown: X = T_wrist_cam, the camera pose in the right wrist frame.
+- Target: one AprilTag 36h11 plate, ID 0, 60 mm edge (the plate size used in dev/sensors), mounted on a rack surface only. Nothing is placed on a part. The plate location must be chosen from the dev/sensors tag study (`validation/sensors/tag_visibility.json`) and validated by the visibility check below. The rack geometry is not assumed to be known, and the target's world pose is not used.
+- Poses: N = 12 right-arm joint configurations, each joint perturbed uniformly within ±0.25 rad of the nominal dock posture. A configuration is accepted only if all four corners of the plate project inside the image with a 20 px margin, the plate normal is within 60° of the view ray, the depth is between 0.15 and 1.2 m, and the set spans at least 10° of rotation between poses. Collision freedom with the robot and rack, and reachability, must be checked on the robot before the calibration counts. The offline study does not check this (see limits).
+- Wrist poses `W_i` come from encoder FK (approach kinematics with the base at identity, which cancels). Each encoder reading is perturbed by independent Gaussian noise with σ_enc = 0.2 mrad (assumed, not measured).
+- Target poses `C_i` come from `cv2.solvePnP` (IPPE_SQUARE) on the detected corners, with the plate size and the wrist-camera intrinsics (fovy 42, 960 by 540). The corner noise σ_px is measured from synthetic renders of the 36h11 tag, with the cv2.aruco detector, under Gaussian pixel noise σ_I = 10/255 (assumed sensor noise). The measured σ_px enters the simulation; it is not assumed.
+- Solver: `cv2.calibrateHandEye` (PARK) on `(W_i, C_i)`.
+- Residual: for every pair `i < j`, `A_ij = C_i⁻¹ C_j` and `B_ij = W_i⁻¹ W_j`. Report the median and maximum of the rotation angle and translation of `A_ij X − X B_ij`.
+- Covariance: bootstrap over the N poses (300 resamples), solving X each time. The covariance is taken over the 6-vector of translation and rotation increment about the estimate, and is reported as σ_t and σ_r.
+
+**Propagation into the 4b covariance (replaces the uncalibrated prior, nothing else).** The calibration covariance `Σ_X` (6×6, translation and rotation of X in the wrist frame) replaces `diag(σ_t² I, σ_r² I)` from Amendment 4b. The extrinsic term is `M Σ_X Mᵀ` with `M = [[−I, [d]×], [0, −I]]` and lever arm `d = t − c`, exactly as in 4b. The total pose covariance is the fit covariance plus this term. The estimator uses the calibrated `X̂` as the camera-to-wrist transform. The gates are unchanged: origin sigma at most 2.5 mm per axis and rotation sigma at most 1.5° per axis, plus every 4a gate.
+
+**Evaluation (dev only).**
+- Frames: the 70 hold frames of `fix-D-S13-s0` (seed 0, slot S13, sensors mount, final 4a commit).
+- Calibration noise: for each seed k in 5000 to 5009, one simulated calibration (noise seed k). The uncalibrated draw of 4b is not used: the calibration measures the physical camera, so the uncalibrated draw is replaced by `X̂_k`.
+- Reported per condition: nominal (no calibration error, the 4b nominal), uncalibrated draw (4b, for comparison), and calibrated draw k (4c). Each row gives accepted frames, accepted out of gate (5 mm or 3°), median and worst error, and the calibration residual (median and maximum) and `σ_X`.
+- Pass rule unchanged: per condition, at least one accepted frame; at least 95 percent of accepted frames within 5 mm and 3°; zero accepted frames out of gate. Zero accepted is not a pass. Dev results carry no pass decision.
+
+**Held-out.** The held-out set (`heldout`, seeds 611 to 615) is run only after the dev evaluation of 4c passes the zero-out-of-gate rule for every calibrated draw in the table. The held-out calibration uses the same N, the same tolerances and the same pass rule.
+
+**Time cost (assumption, not measured).** One calibration is N = 12 poses. Each pose is assumed to take about 2.5 s of joint motion plus 0.5 s of dwell, so about 36 s of robot motion. The assumption is that the calibration runs once per shift at start-up, not per pick, and again after any event that may have moved the wrist camera (a collision, a power cycle, or a service action). Per-pick cost is assumed to be zero. Both figures must be measured on the robot.
+
+**Limits, stated next to every result.**
+- The tag is not rendered into the MuJoCo scene in the offline study. Tag observations are simulated by projecting the plate with the physical camera pose and adding the measured pixel noise. The offline study therefore checks the calibration mathematics, the noise propagation and the estimator, not the physical visibility of a rack plate.
+- Reachability and collision freedom of the calibration poses are assumed and must be checked on the robot.
+- The encoder noise σ_enc and the image noise σ_I are assumptions. The FK model error is taken as zero (the simulator and the estimator share the same kinematics).
+- Calibration uses the same approach kinematics as the estimator. A kinematic model error would not be seen by this calibration and would enter as a systematic error.
