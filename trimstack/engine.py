@@ -46,6 +46,12 @@ def simulate(folder,config,live=False):
     xml=scene_for(slot,config['profile'],config['stock'])
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
+    # 'stick' is a development bracket only: higher impratio suppresses soft-contact
+    # creep inside the friction cone. Friction, geometry and mass are unchanged.
+    # The released settings ('release') remain the pass criterion.
+    solver=config.get('solver','release')
+    if solver=='stick':m.opt.impratio=50.
+    elif solver!='release':raise ValueError('Unknown solver profile')
     shaft='part_'+slot if config['stock'] else 'part'
     body=m.body(shaft).id
     pts=np.fromfile(ROOT/db.byid[pid]['visual'],offset=84,dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')])['v']
@@ -284,6 +290,7 @@ if __name__=='__main__':
     p.add_argument('--slot',default='S19')
     p.add_argument('--backend',choices=['native','warp'],default='native')
     p.add_argument('--profile',choices=['standard','fine'],default='standard')
+    p.add_argument('--solver',choices=['release','stick'],default='release')
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--stock',action='store_true')
     p.add_argument('--rgb',action='store_true')
@@ -294,4 +301,4 @@ if __name__=='__main__':
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {})),a.live)
