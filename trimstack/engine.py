@@ -46,7 +46,9 @@ def pad_contacts(m,d,obj,robot):
 
     Returns (geom, body, normal N, tangential N, mu, cone ratio |f_t|/(mu f_n),
     tangential relative slip m/s, normal relative speed m/s (positive = part separating from the pad),
-    full elliptic cone ratio including torsion, relative spin about the contact normal rad/s). mj_contactForce and
+    full elliptic cone ratio including torsion, relative spin about the contact normal rad/s
+    (positive = part spinning positively about the normal as seen from geom 0 pad side convention), torsion N m,
+    torsional coefficient m). mj_contactForce and
     mj_objectVelocity do not change simulator state.
     """
     rows=[]
@@ -60,8 +62,9 @@ def pad_contacts(m,d,obj,robot):
         R=np.asarray(c.frame).reshape(3,3)
         fn=float(f[0]);ft=float(np.hypot(f[1],f[2]));mu=float(c.friction[0])
         ratio=ft/(mu*fn) if fn>1e-9 else float('nan')
-        # Elliptic cone with torsion (condim 4): friction[1] is the torsional coefficient, in metres.
-        mt=float(c.friction[1])
+        # Elliptic cone with torsion (condim 4). MuJoCo friction is 5-wide:
+        # [sliding1, sliding2, torsional (m), rolling1, rolling2]. Verified with MuJoCo 4.0.1.
+        mt=float(c.friction[2])
         full=float(np.sqrt((f[1]/mu)**2+(f[2]/mu)**2+(f[3]/mt)**2))/fn if fn>1e-9 and mt>0 else float('nan')
         vel=[];spin=[]
         for gid in (pg,og):
@@ -71,7 +74,7 @@ def pad_contacts(m,d,obj,robot):
         wrel=spin[1]-spin[0]
         rows.append((m.geom(pg).name,m.body(m.geom_bodyid[pg]).name,fn,ft,mu,ratio,
                      float(np.hypot(vrel@R[1],vrel@R[2])),(1. if pg==g0 else -1.)*float(vrel@R[0]),
-                     full,float(wrel@R[0])))
+                     full,(1. if pg==g0 else -1.)*float(wrel@R[0]),float(f[3]),mt))
     return rows
 
 def simulate(folder,config,live=False):
@@ -139,7 +142,9 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights))
+    from .motion import MOTION_PROFILES
+    motion=MOTION_PROFILES[config.get('motion','baseline')]
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,motion))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -316,7 +321,8 @@ def simulate(folder,config,live=False):
                     phase=np.asarray(cols[2],dtype=str),geom=np.asarray(cols[3],dtype=str),body=np.asarray(cols[4],dtype=str),
                     normal_n=np.asarray(cols[5],dtype=float),tangential_n=np.asarray(cols[6],dtype=float),mu=np.asarray(cols[7],dtype=float),
                     cone_ratio=np.asarray(cols[8],dtype=float),slip_t_mps=np.asarray(cols[9],dtype=float),normal_speed_mps=np.asarray(cols[10],dtype=float),
-                    cone_ratio_full=np.asarray(cols[11],dtype=float),spin_rad_s=np.asarray(cols[12],dtype=float))
+                    cone_ratio_full=np.asarray(cols[11],dtype=float),spin_rad_s=np.asarray(cols[12],dtype=float),
+                    torsion_n=np.asarray(cols[13],dtype=float),torsional_coeff_m=np.asarray(cols[14],dtype=float))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
@@ -371,10 +377,11 @@ if __name__=='__main__':
     p.add_argument('--rgb',action='store_true')
     p.add_argument('--walk',action='store_true')
     p.add_argument('--mechanism',action='store_true')
+    p.add_argument('--motion',choices=['baseline','slow_half_accel','slow_quarter_accel'],default='baseline')
     p.add_argument('--live',action='store_true')
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'mechanism':True} if a.mechanism else {})),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'mechanism':True} if a.mechanism else {}),**({'motion':a.motion} if a.motion!='baseline' else {})),a.live)

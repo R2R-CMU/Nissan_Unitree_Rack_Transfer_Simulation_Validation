@@ -131,3 +131,32 @@ Torsion does not change the hold verdict. Under release the hold slip is inside 
 **Part A status.** Offline, I checked the palm footprint from the hand geoms in the wrist frame (approach.xml, default pose): the palm geoms span about 21–84 mm ahead of the wrist origin and about ±5 mm laterally, while the fingers reach 150–197 mm. The part COM is 0.33 m from the wrist origin, so palm support is still impossible. The advisor pointed out that a cradle does not need palm support. A thumb-over, fingers-under pair of vertical normals can carry the gravity moment about the pinch. The moment is 1.32 N × 0.2 m ≈ 0.26 N·m. Spread across the 57 mm x-spacing of the contacts (thumb at x = −0.200 m, fingers at −0.164 and −0.143 m), this needs about 4.6 N of normal load. That is below the roughly 21 N squeeze currently used. So the cradle is not ruled out by magnitude. It is not tested, because it needs a new grasp posture and LP check, which are not in this amendment.
 
 **Cradle status.** Not measured. The open items are: a normal-couple (hook) grasp with an LP load check against the joint-torque polytope; a wrist-IK scan for that posture at the S13 and S19 withdraw postures; a `hang`-style clearance check; and a pre-registered sim budget with release and stick paired. These belong in a separate Amendment 5b before any trial.
+
+## Amendment 5b (14 December 2026, branch dev/cradle, before any 5b physics run)
+
+**Reason.** Amendment 5 found that the closure-to-end drift is pre-hold slip at the cone limit during withdraw and turn (stick, 25–53% of pre-hold path at r ≥ 0.95), not hold creep. This amendment tests whether lower peak acceleration on the same path reduces that slip. Part 2 tests whether a nearer-COM normal-couple grasp is physically reachable.
+
+**Corrections to Amendment 5 (declared, applied before any 5b run).**
+- MuJoCo 4.0.1 `contact.friction` is 5-wide: `[sliding1, sliding2, torsional (m), rolling1, rolling2]`. The Amendment 5 addendum used `friction[1]` as the torsional coefficient. That was wrong. The corrected code uses `friction[2]`, and the addendum's full-cone numbers are withdrawn. Set B is not valid evidence for the torsion conclusion.
+- The spin sign now follows the same geom-order convention as `normal_speed_mps`.
+- The logs now include raw torsion (`torsion_n`) and the torsional coefficient (`torsional_coeff_m`), so the full ratio can be recomputed from the npz.
+- Set C is the eight Amendment 5 Part B trials rerun with the corrected code, under new ids `cr-C-*`. These are a correction run of the same design and are not new attempts. Set B is retained and not used.
+
+### Part 1. Gentler motion on the existing best grasp (dev, run first)
+
+- **Design.** `motion.MOTION_PROFILES`. `slow_half_accel` stretches lift, withdraw and turn by √2 and uses a quintic ease (10u³ − 15u⁴ + 6u⁵). Peak acceleration then falls to about 0.5× (the quintic peak is 5.9 against 6 for the cubic). `slow_quarter_accel` stretches by 2 and uses the same ease, for about 0.25×. Path, waypoints, grasp, hold length (7 s) and all thresholds are unchanged. The baseline is the released cubic profile.
+- **Turn before full extraction.** Not tested in 5b. It needs a new phase structure and a rack-clearance check at partial pull. It is deferred to a later amendment.
+- **Attempts (dev seeds 0–2 and 0 only).** S13 seeds 0, 1, 2 and S19 seed 0. Two profiles, release and stick: 16 trials. Baseline reference: the same four slot–seed pairs under release and stick, from set C: 8 trials. Total 24. No trial is re-run.
+- **Measures.** Closure-to-end and hold drift, cycle-time cost (`sim_seconds` from the audit, against baseline), full cone ratio shares by phase (lift, withdraw, turn, hold), and the screens.
+- **Regression check.** The baseline profile must reproduce the set-B hold drift exactly (S13 seed 0 release: 19.882 mm).
+- **Pass rule.** Unchanged. Gate 1 requires the retention screen and the closure screen, both under release. Stick is a bracket, reported as a separate table and never counted. Hold-only passes are labelled as such.
+
+### Part 2. Near-COM normal-couple grasp (offline first; trials only if feasible)
+
+- **Load check.** Gravity moment about the pinch from the part COM (0.2 m, 1.32 N) is about 0.26 N·m. The check solves the per-digit LP (friction cone, torsion, joint limits) for a thumb-over, fingers-under couple. It includes the dynamic withdraw and turn loads from Part 1's profiles, computed as `m·a` at the part COM with the same ease.
+- **Reachability.** A staged regrasp, where the part is partly withdrawn so its inner end stays on its shelf, is checked against rack clearance. The check reports the wrist and finger distances to the rack front, and the IK rejection counts, as numbers.
+- **Trials.** Only if the offline check passes. Then the budget is 4 release trials (S13 seeds 0–1) and 4 stick trials, declared now. Otherwise no trial is run and the geometric reason with numbers is reported. A trial that is not run is reported as not run.
+
+### Output
+
+Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the live archive). `/home/r2r/nissan-dec-runs` is not written.

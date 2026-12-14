@@ -82,9 +82,28 @@ class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
 
 
+# Motion profiles for the withdraw and turn segments (Amendment 5b). The default is the
+# released profile. A time scale k stretches lift, withdraw and turn by k, so peak
+# acceleration falls by 1/k^2 for the same path. 'quintic' replaces the cubic
+# smoothstep by 10u^3-15u^4+6u^5, which has zero acceleration at both ends.
+MOTION_PROFILES = {
+    'baseline': dict(time_scale=1.0, shape='smoothstep'),
+    'slow_half_accel': dict(time_scale=2 ** .5, shape='quintic'),
+    'slow_quarter_accel': dict(time_scale=2.0, shape='quintic'),
+}
+
+
+def ease(u, shape):
+    if shape == 'quintic':
+        return (10. - 15. * u + 6. * u * u) * u * u * u
+    return (3. - 2. * u) * u * u
+
+
 class _Arm:
     def __init__(self, root):
         self.m = m = _model(root)
+        self.time_scale = 1.0
+        self.shape = 'smoothstep'
         self.d = mj.MjData(m)
         self.hand = m.body('right_wrist_yaw_link').id
         self.fingers = [m.joint(i).name for i in range(m.njnt - 7, m.njnt)]
@@ -223,11 +242,11 @@ class _Arm:
             raise Unreachable(why)
         q = closure[-1]
         long_pull = pull_m > .30
-        duration = 2.70 if long_pull else .95
+        duration = (2.70 if long_pull else .95) * arm.time_scale
         span = np.linspace(0.,1.,75 if long_pull else 12)
         delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
         for name, seconds, relative in [
-                ('lift', .6, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
+                ('lift', .6 * arm.time_scale, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
                 ('withdraw', duration, delta)]:
             track = []
             for ri, dp in enumerate(relative):
@@ -281,17 +300,20 @@ class _Arm:
         if np.max(np.abs(np.diff(poses,axis=0))) > .23:
             raise Unreachable('discontinuous wrist turn')
         weight = part['mass_kg']*np.linspace(.45,1.,len(poses))
-        return ('turn trim downward',1.65,*self.bank(poses,weight,centers))
+        return ('turn trim downward',1.65*self.time_scale,*self.bank(poses,weight,centers))
 
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, motion=None):
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
         self.arm = arm = _Arm(root)
+        motion = MOTION_PROFILES['baseline'] if motion is None else motion
+        arm.time_scale = float(motion['time_scale'])
+        arm.shape = motion['shape']
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''
@@ -393,7 +415,7 @@ class Pick:
                 self.phase = name
                 self.t += dt
                 u = min(1., self.t/duration)
-                frac = (3.-2.*u)*u*u*(len(angles)-1)
+                frac = ease(u, self.arm.shape)*(len(angles)-1)
                 k = int(frac)
                 a2 = min(k+1,len(angles)-1)
                 self.target = angles[k] + (frac-k)*(angles[a2]-angles[k])

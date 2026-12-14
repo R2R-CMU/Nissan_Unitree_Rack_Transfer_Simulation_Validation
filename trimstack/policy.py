@@ -21,15 +21,16 @@ class Sample:
     frame_s: float|None=None
 
 class Controller:
-    def __init__(self,root,order,lib):
+    def __init__(self,root,order,lib,motion=None):
         self.root=Path(root)
+        self.motion=motion
         self.slot=order['source']
         self.nom=dock_qpos(self.root,self.slot)
         self.imu=self.nom[3:7].copy()
         self.t=0.
         self.lib=lib
         self.observed=False
-        self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
+        self.hold=Pick(self.root,self.slot,None,[],start=self.nom,motion=self.motion)
         self.pick=None
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
@@ -56,7 +57,7 @@ class Controller:
         if not options:
             self.info['reason']='No collision-free grasp in this library'
             return
-        self.pick=Pick(self.root,self.slot,T,options,start=self.nom)
+        self.pick=Pick(self.root,self.slot,T,options,start=self.nom,motion=self.motion)
         self.info['rejected']=self.pick.rejected
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
@@ -100,9 +101,10 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None):
+    def __init__(self,root,order,lib,weights=None,motion=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib)
+        self.motion=motion
+        self.pick=Controller(root,order,lib,motion)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -121,15 +123,15 @@ class Mission:
                 p=self.pick
                 p.nom=dock.nom.copy()
                 p.imu=dock.imu.copy()
-                p.hold=Pick(p.root,p.slot,None,[],start=p.nom)
+                p.hold=Pick(p.root,p.slot,None,[],start=p.nom,motion=self.motion)
                 p.t=obs.t
                 self.approach=None
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None):
+def run_policy(pipe,root,order,lib,weights=None,motion=None):
     try:
-        worker=Mission(root,order,lib,weights)
+        worker=Mission(root,order,lib,weights,motion)
         pipe.send('ready')
         while True:
             data=pipe.recv()
