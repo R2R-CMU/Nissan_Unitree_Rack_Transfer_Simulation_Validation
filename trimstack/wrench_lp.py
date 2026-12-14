@@ -62,7 +62,7 @@ def build(contacts, p_ref, K=16):
             Ub.append(row)
             bu.append(0.0)
         if c.get("A") is not None:
-            key = c.get("digit", ("contact", i))
+            key = c.get("digit") if c.get("digit") is not None else ("contact", i)
             groups.setdefault(key, {"M": [], "T": None})
             A = np.asarray(c["A"], float)
             M = np.column_stack([A @ n, A @ t1, A @ t2])  # k x 3
@@ -70,7 +70,9 @@ def build(contacts, p_ref, K=16):
             full[:, 4 * i:4 * i + 3] = M
             groups[key]["M"].append(full)
             T = np.asarray(c["T"], float)
-            if groups[key]["T"] is None:
+            if groups[key]["T"] is None or groups[key]["M"][0].shape[0] != A.shape[0]:
+                if groups[key]["T"] is not None:
+                    raise LPError("inconsistent joint count within digit %r" % (key,))
                 groups[key]["T"] = T
             elif not np.allclose(groups[key]["T"], T):
                 raise LPError("inconsistent joint limits within digit %r" % (key,))
@@ -109,8 +111,8 @@ def max_scale(contacts, p_ref, target, K=16):
 def gravity_target(mass, com, p_ref, g_part):
     """Wrench the contacts must supply to hold the part against gravity g_part (part frame, m/s^2).
 
-    g_part must already be expressed in the part frame: g_part = R_wp @ g_world where R_wp maps part
-    coordinates to world, i.e. g_part = R_wp.T @ g_world.
+    g_part must already be expressed in the part frame: g_part = R_wp.T @ g_world, where R_wp maps
+    part coordinates to world.
     """
     F = mass * np.asarray(g_part, float)
     return -np.concatenate([F, np.cross(np.asarray(com, float) - p_ref, F)])

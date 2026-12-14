@@ -69,5 +69,12 @@ class WrenchLPTests(unittest.TestCase):
             W.build(cts, np.zeros(3))
 
 
+    def test_nonoptimal_status_raises(self):
+        # A zero target makes s unbounded (HiGHS status 3); it must raise, not return 0.
+        cts = [_c([0.05, 0, 0], [-1, 0, 0], Nmax=10.0)]
+        with self.assertRaises(W.LPError):
+            W.max_scale(cts, np.zeros(3), np.zeros(6))
+
+
 if __name__ == '__main__':
     unittest.main()
