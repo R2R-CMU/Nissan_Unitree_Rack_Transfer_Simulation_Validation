@@ -90,3 +90,20 @@ The bench is being rebuilt through the engine's scene path. All three controls m
 **Static capacity:** re-checked independently. For the library long-trim pinches, the linear program solves to optimality at a load multiple of 0, and a load multiple of 1 is infeasible. That is a genuine result, not an unbounded-solver artefact.
 
 **Still open:** a grasp whose normals carry the moment as a couple. The thumb goes on top of the protruding section and the fingers underneath. Pad limits will be derived from the real joint-torque polytope.
+
+## Turn-profile study (Amendment 2): no pass, 144 trials
+
+The turn profiles were: the fixed 1.45 rad turn, 1.75 rad, a COM-under-pinch turn solved for pitch and roll, and fast variants of each. All runs used the released solver and development seeds. The study is on the dev/retention branch.
+
+| Set | Trials | Hold-screen passes | Median hold drift | Median drift from closure |
+|---|---:|---:|---:|---:|
+| Sweep, S13 and S19, seeds 0–3, five profiles | 40 | 0 | 19.6–24.1 mm by profile | 44.7–47.2 mm |
+| All 12 short-trim slots, seeds 0–4, baseline turn | 60 | 0 | 19.9–24.6 mm by slot | 45.1–49.1 mm |
+| Perturbed seeds 117, 258, 463, all 12 slots | 36 | 0 | 20.8 mm | 46.0 mm |
+| impratio 50 bracket, baseline, S13 and S19 | 8 | 8 | 3.2 mm | 11.1–11.4 mm |
+
+Across all 144 trials there were zero left-arm contacts and zero fixture contacts. Withdrawal was at least 498.6 mm.
+
+The COM-under-pinch turn cut the residual COM-to-pinch offset on S19 from about 60 mm to about 1 mm, but hold drift did not fall. So the creep is not driven by the gravity moment about the pinch. At impratio 5 it appears under any sustained tangential pad load.
+
+Under the released solver, no short-trim grasp or turn tested so far meets the retention screen. A sensor replay of a fresh trial on the study code was exact (zero command difference).
