@@ -174,6 +174,7 @@ def _split_disagreement_mm(P,path,s,p):
         res=_fit(half,path,s,p)
         if res is None:return None
         poses.append(res[0])
+    # Full translation norm (conservative): disagreement in x or z also refuses the pose.
     return float(1000*np.linalg.norm(poses[0][:3,3]-poses[1][:3,3]))
 
 def _observability(Q,x,R,V,N,tree,noise=.0006):
@@ -186,7 +187,8 @@ def _observability(Q,x,R,V,N,tree,noise=.0006):
     dist,j=tree.query((Q-x)@R)
     inl=dist<.003
     if inl.sum()<6:
-        return dict(sigma_x_mm=float('inf'),sigma_y_mm=float('inf'),sigma_z_mm=float('inf'),sigma_rot_deg=float('inf'))
+        # Finite sentinel: results are serialised with allow_nan=False. Any value this large is refused.
+        return dict(sigma_x_mm=1e6,sigma_y_mm=1e6,sigma_z_mm=1e6,sigma_rot_deg=1e6)
     B=V[j[inl]];normals=N[j[inl]]@R.T;pred=B@R.T+x
     J=np.column_stack([normals,np.cross(pred-x,normals)])
     H=J.T@J+1e-9*np.eye(6)
@@ -245,8 +247,10 @@ def estimate(rgb,depth_m,spec):
             reason='observability refused: lateral uncertainty';continue
         split=_split_disagreement_mm(P,path,s,p)
         base['split_mm']=split
-        if split is None or split>OBS_SPLIT_MM:
-            reason='observability refused: lateral halves disagree';continue
+        if split is None:
+            reason='observability refused: too few points for the split check';continue
+        if split>OBS_SPLIT_MM:
+            reason='observability refused: half-surface fits disagree';continue
         base.update(ok=True,T_camera_part=(T@A).tolist(),wall_band_m=band)
         return done('registered')
     return done(reason)

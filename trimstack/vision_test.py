@@ -101,7 +101,6 @@ def crouch_qpos(root,sid,dz):
     """Lower the pelvis by dz with both feet kept planted (leg IK from approach_align)."""
     from .motion import _Arm
     from .approach_align import _plan
-    from .motion import Unreachable
     q=observe_qpos(root,sid)
     goal=q.copy();goal[2]-=dz
     return _plan(_Arm(root),q,goal)[-1].copy()
