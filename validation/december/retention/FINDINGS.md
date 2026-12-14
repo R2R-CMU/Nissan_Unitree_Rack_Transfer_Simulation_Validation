@@ -621,3 +621,26 @@ Notes:
 - **Reading:** slower motion lowers the hold creep but not the closure drift. Under release, the creep of the soft contact dominates both.
 - **Not resolved:** the near-centre-of-mass regrasp (Part 2: wrench LP plus IK and clearance check).
 - **Review:** one HIGH finding (the ease was applied to every segment) and one MEDIUM finding (duplicate rows). Both are fixed.
+
+### Retention, near-COM regrasp feasibility (dev/regrasp-com c9d41e4c, offline; partial)
+
+S13–S24 hold part1 (short trim, 0.452 m, 0.135 kg).
+
+**Box-only shelf model, part settled at S13 with no hand present.**
+- Withdrawn up to 40 mm, the part stays put: it moves 7 mm or less and tilts less than 1°.
+- At 50 mm it drops 78 mm and tilts 43°. Near 180 mm it reaches the floor.
+- So a staged regrasp has to be made with the part withdrawn no more than about 40 mm.
+
+**Reach.** The rack front is at x = 0, and the wrist must stay at least 10 mm outside it. Pinch points with part x of −0.04 or higher (in the part frame) are out of reach by 3 to 43 mm. Pinches near the centre are also single-wall, with a span of about 3 mm.
+
+**The only window** is a pinch at part x −0.06 to −0.05, which is 56–66 mm from the COM (the library grasps sit about 0.33 m from it).
+- Its turn-minimum λ at x = −0.06, as an upper bound (λ ≥ 1 means feasible):
+
+  | Friction | Command cap | Joint cap |
+  |---|---|---|
+  | Spec | 1.01 | 3.35 |
+  | Sim | 2.56 | 8.54 |
+
+- IK, the floor margin, arm collision and a 3-digit couple have not been computed.
+- The reviewer's HIGH and MEDIUM findings are fixed, but the fixes have not been re-reviewed.
+- Amendment 5c is not written, and no trial has been run.
