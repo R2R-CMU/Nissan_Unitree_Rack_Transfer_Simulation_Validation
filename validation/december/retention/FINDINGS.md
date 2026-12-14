@@ -644,3 +644,14 @@ S13–S24 hold part1 (short trim, 0.452 m, 0.135 kg).
 - IK, the floor margin, arm collision and a 3-digit couple have not been computed.
 - The reviewer's HIGH and MEDIUM findings are fixed, but the fixes have not been re-reviewed.
 - Amendment 5c is not written, and no trial has been run.
+
+**Update (dev/regrasp-com dcc86cf5).** The only window in reach, a pinch at part x −0.06 to −0.05, fails IK and rack clearance. Every translated library hand orientation (c42, c80, 35696-c80 and 8290-c80) puts the wrist 4–31 mm *inside* the rack front (world x +0.004 to +0.031). That gives rack clearance of −14 to −41 mm, against the required +10 mm. Each case collides with the front post through the wrist roll or pitch link, or wrist IK fails.
+
+Not tested: hand orientations other than translated library ones. The 3-digit couple was not built either. As tested, the staged near-COM regrasp is infeasible.
+
+Retention status under release:
+- end grasps fail (creep);
+- slower motion does not fix it;
+- the near-COM regrasp is geometrically blocked.
+
+Gate 1 is not met. The owner's decision on solver profile is pending.
