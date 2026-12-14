@@ -13,6 +13,24 @@ from .unloaded import _model, _joint_set, sonic, SonicRackLocomotion
 from .unloaded_dock import rack_front
 
 
+def _lateral_reference(m, slot, goal_y):
+    """Lateral edge of the nearest outer post on the slot's own rack, from the empty map.
+
+    The post is the end post closest to the dock. The edge is its face toward the robot.
+    Source slots use the source rack and destination slots the destination (target) rack.
+    """
+    prefix = 'source' if slot.startswith('S') else 'target'
+    best = None
+    for name in (prefix+'_post1_0', prefix+'_post-1_0'):
+        g = m.geom(name)
+        dist = abs(g.pos[1]-goal_y)
+        if best is None or dist < best[0]:
+            best = (dist, g)
+    g = best[1]
+    side = 1. if goal_y >= g.pos[1] else -1.
+    return g.pos[1]+side*g.size[1]
+
+
 def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
     """Simulator initialization only. Never apply after the first physics step."""
     m = _model(Path(root))
@@ -26,8 +44,6 @@ class Approach:
     brake_lead=.065
 
     def __init__(self, root, slot, weights):
-        if slot != 'S13':
-            raise ValueError('Outer-edge localization qualified only for S13')
         self.slot = slot
         self.root = Path(root)
         self.goal = observe_qpos(self.root,slot)
@@ -52,8 +68,7 @@ class Approach:
             else:
                 job.kp[i],job.kd[i] = 330,9
         self.job=job
-        edge=self.m.geom('source_post1_0')
-        self.edge_y=edge.pos[1]+edge.size[1]
+        self.edge_y=_lateral_reference(self.m,self.slot,self.goal[1])
         self.range=1.45
         self.bias=0.
         self.y=self.goal[1]

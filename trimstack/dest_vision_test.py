@@ -56,7 +56,20 @@ def build_model(root):
     return m, target
 
 
-def capture(root, out, rng_seed, pattern_names):
+STANCE_OFFSET = dict(dx=-.3, waist_pitch=-.3, waist_yaw=-.3)
+
+
+def stance_qpos(root):
+    """One destination observation stance from encoders and FK only: step back with the
+    base and turn the torso so the head sees the rack upper and lower rows fully."""
+    q = observe_qpos(root, 'D09')
+    q[0] += STANCE_OFFSET['dx']
+    q[21] = STANCE_OFFSET['waist_pitch']
+    q[19] = STANCE_OFFSET['waist_yaw']
+    return q
+
+
+def capture(root, out, rng_seed, pattern_names, stance=False):
     root = Path(root).resolve()
     out = Path(out)
     assert not out.exists()
@@ -94,8 +107,8 @@ def capture(root, out, rng_seed, pattern_names):
                             d.qvel[dadr[did]:dadr[did] + 6] = 0.
                     mj.mj_step(m, d)
                 settled = {did: d.qpos[qadr[did]:qadr[did] + 7].copy() for did in DIDS}
-                for k, dock in enumerate(DIDS):
-                    q = observe_qpos(root, dock)
+                for k, dock in enumerate(['STANCE'] if stance else DIDS):
+                    q = stance_qpos(root) if stance else observe_qpos(root, dock)
                     dq = q.copy()
                     if pert:
                         dq[:2] += rng.uniform(-.002, .002, 2)
@@ -117,7 +130,7 @@ def capture(root, out, rng_seed, pattern_names):
                         depth[rng.random(depth.shape) < .05] = 0.
                         rgb = np.clip(rgb.astype(float) * rng.uniform(.78, 1.15) +
                                       rng.normal(0, 2, rgb.shape), 0, 255).astype(np.uint8)
-                    spec = make_spec(root, dock, q)
+                    spec = make_spec(root, 'D09', q)
                     cam = d.cam('g1_head_rgb')
                     Twc = np.eye(4)
                     Twc[:3, :3] = cam.xmat.reshape(3, 3) @ np.diag([1., -1, -1])
@@ -202,8 +215,9 @@ if __name__ == '__main__':
     ap.add_argument('--capture', action='store_true')
     ap.add_argument('--rng', type=int, default=101)
     ap.add_argument('--patterns', default='empty,full,alt,rand')
+    ap.add_argument('--stance', action='store_true', help='one FK stance view instead of the 18 reach docks')
     a = ap.parse_args()
     if a.capture:
-        capture(a.root, a.out, a.rng, a.patterns.split(','))
+        capture(a.root, a.out, a.rng, a.patterns.split(','), a.stance)
     rows = evaluate(a.root, a.out)
     summarize(rows)
