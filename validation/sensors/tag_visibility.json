@@ -1,0 +1,177 @@
+{
+ "destination z=0.20": {
+  "plate_states": {
+   "oblique": 30,
+   "ok": 70,
+   "out of frame": 116
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 18
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.667,
+   ">=2 plates": 0.667,
+   "poses": 18
+  }
+ },
+ "destination z=0.26": {
+  "plate_states": {
+   "oblique": 60,
+   "ok": 106,
+   "out of frame": 50
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 18
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 1.0,
+   ">=2 plates": 1.0,
+   "poses": 18
+  }
+ },
+ "destination z=0.32": {
+  "plate_states": {
+   "oblique": 60,
+   "ok": 93,
+   "out of frame": 63
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 18
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.889,
+   ">=2 plates": 0.889,
+   "poses": 18
+  }
+ },
+ "destination z=0.38": {
+  "plate_states": {
+   "oblique": 59,
+   "ok": 92,
+   "out of frame": 65
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 18
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.889,
+   ">=2 plates": 0.889,
+   "poses": 18
+  }
+ },
+ "destination z=0.44": {
+  "plate_states": {
+   "oblique": 57,
+   "ok": 90,
+   "out of frame": 69
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 18
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.889,
+   ">=2 plates": 0.889,
+   "poses": 18
+  }
+ },
+ "source z=0.22": {
+  "plate_states": {
+   "oblique": 48,
+   "occluded": 1,
+   "ok": 157,
+   "out of frame": 334
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 30
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.6,
+   ">=2 plates": 0.6,
+   "poses": 30
+  }
+ },
+ "source z=0.28": {
+  "plate_states": {
+   "oblique": 46,
+   "occluded": 1,
+   "ok": 206,
+   "out of frame": 287
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 30
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.8,
+   ">=2 plates": 0.8,
+   "poses": 30
+  }
+ },
+ "source z=0.34": {
+  "plate_states": {
+   "oblique": 86,
+   "occluded": 3,
+   "ok": 180,
+   "out of frame": 271
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 30
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.7,
+   ">=2 plates": 0.7,
+   "poses": 30
+  }
+ },
+ "source z=0.40": {
+  "plate_states": {
+   "oblique": 82,
+   "occluded": 3,
+   "ok": 176,
+   "out of frame": 279
+  },
+  "stop": {
+   ">=1 plate": 0.0,
+   ">=2 plates": 0.0,
+   "poses": 30
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.7,
+   ">=2 plates": 0.7,
+   "poses": 30
+  }
+ },
+ "source z=0.46": {
+  "plate_states": {
+   "oblique": 82,
+   "occluded": 1,
+   "ok": 213,
+   "out of frame": 244
+  },
+  "stop": {
+   ">=1 plate": 0.267,
+   ">=2 plates": 0.2,
+   "poses": 30
+  },
+  "walk_minus_0p6": {
+   ">=1 plate": 0.7,
+   ">=2 plates": 0.7,
+   "poses": 30
+  }
+ }
+}

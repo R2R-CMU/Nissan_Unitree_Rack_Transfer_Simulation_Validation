@@ -1,0 +1,55 @@
+{
+  "study": "Sensor configuration comparison for the Nissan G1 right-hand trim transfer (simulation only)",
+  "branch": "dev/sensors",
+  "base": "61ebb648",
+  "scope": "simulation only; no hardware, no robot connection, no release file edits",
+  "identical_conditions": "Each configuration uses the same scene, the same dock list, the same perturbation draws from a dedicated generator per study, and the same seeds. Only the added sensor channel differs.",
+  "sensor_rules": [
+    "No marker, tag or camera on any part.",
+    "Tags only on rack frames; plates sit outside cell volumes and do not cover openings.",
+    "Policy sees only head RGB/depth, encoders, IMU, the nominal design and CAD. No ground truth.",
+    "Tag detection uses cv2.aruco DICT_APRILTAG_36h11 on rendered head RGB; pose uses solvePnP with the nominal tag map.",
+    "Calibration error (tag map +-2 mm, +-0.5 deg; camera focal +-1 percent) lives only in the evaluator-side scene; the policy uses the nominal values."
+  ],
+  "configurations": {
+    "A": {"sensors": ["head RGB-D"], "role": "baseline", "status": "reproduced on held-out-spent rng 105, see results"},
+    "B": {"sensors": ["head RGB-D", "tag36h11 plates on rack front bands, 60 mm tags, 2 per rack"],
+          "status": "gate FAILED at the dock stance; no B render run",
+          "gate": "at least one plate visible at dock stance on >= 90 percent of stances and at least 2 at walk range"},
+    "C": {"sensors": ["B", "one fixed RGB-D camera per rack"], "status": "not run: C depends on B, and no B layout passed its gate"},
+    "D": {"sensors": ["B", "right-wrist camera"], "status": "not run: depends on B; wrist camera body not built"}
+  },
+  "visibility_gate": {
+    "script": "trimstack/tag_visibility.py",
+    "output": "validation/sensors/tag_visibility.json",
+    "candidates": "front-face plates at x=-0.012 m (outside cell volume), z bands 0.20-0.46 m (openings cover 0.52-1.31 on source and 0.46-1.31 on destination), one plate per opening column y",
+    "stances": "all 30 source and 18 destination dock observe_qpos stances, plus base x offsets -0.94, -0.6, -0.3, -0.12, 0 m",
+    "visibility_rule": "centre in frame, facing cosine >= 0.5, in front of camera, no robot or rack geom before the plate"
+  },
+  "seeds": {
+    "development": {
+      "dest_capture_rng": [101],
+      "stress_capture_rng": [9001],
+      "note": "used for tuning and debugging only"
+    },
+    "spent": {
+      "dest_rng": [104, 105],
+      "note": "104 and 105 were used by earlier studies; rng 105 is rendered again here only to reproduce A and is never used for tuning"
+    },
+    "held_out_reserved": {
+      "dest_rng": [201, 202],
+      "stress_rng": [9101],
+      "note": "not rendered until thresholds are frozen; final numbers come only from these"
+    }
+  },
+  "counts": {
+    "A_reproduction": {"dest_rng105_packets": 144, "source_stress_draws": 30, "source_slots": ["S28", "S29", "S30"], "views": 90},
+    "B_gate": {"stances": 48, "offsets": 5, "candidate_plates_per_rack_band": 6}
+  },
+  "measures": {
+    "source": "accept / out-of-gate / refusal on perturbed stress set (vision_test --stress)",
+    "destination": "empty-proven, false-empty, false-occupied, correct-pose (dest_vision_test)",
+    "dock": "walk-set dock error for rows and columns 1, 3, 6 at nominal and perturbed starts (not run for B)",
+    "noise_dropout_occlusion_latency": "included in the head capture; tag dropout and latency are not applied because no tag layout passed the gate"
+  }
+}
