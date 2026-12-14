@@ -418,3 +418,32 @@ We logged contacts with an evaluator-only contact log on seeds 1 and 2.
 **Why it matters.** The robot docks at D01 in the narrow gap between the two racks. In the arm-ramp posture its hands reach laterally into both racks. A left-hand rack contact rejects the trial under the right-arm-only rule. Fixing it is required before the return leg can be counted.
 
 **Still open.** The mirrored return route and the start-check false-accept fix are not yet implemented.
+
+### In-hand route, Amendment 4d (dev/inhand-fix 1059087b): fails the pass rule
+
+**Set-up.** Hand-eye calibration uses a 3×2 AprilTag board mounted on the rack (60 mm tags), not a single tag. Eighteen poses were selected greedily. Visibility limited their minimum rotation spread to 16–18°.
+
+**Calibration error, draws 5000–5009.**
+- Translation: 0.55–4.23 mm (4c: 19–151 mm).
+- Rotation: 0.22–0.37°.
+- The improvement comes from lower per-pose tilt error, 0.2–0.4° (4c: 2–8°). Conditioning was similar between 4c and 4d and is not the driver.
+
+**Tag-size sweep (median calibration error).**
+
+| Tag size | 30 mm | 60 mm | 90 mm | 120 mm |
+|---|---|---|---|---|
+| Error | 4.7 mm | 1.4 mm | 1.7 mm | 2.4 mm |
+
+Error flattens from 60 mm upward.
+
+**Dev re-evaluation (S13 seed 0, 70 hold frames per draw).**
+- 510 frames accepted; 10 were out of gate, all from draw 5007.
+- Median error 1.0–1.9 mm on most draws.
+- Draw 5007: calibration error 4.2 mm against a covariance sigma of 1.7 mm. The covariance is too small for the actual error.
+- Draw 5009 accepted nothing.
+- The pass rule is zero out-of-gate frames, so 4d fails. The held-out run was not authorized.
+
+**Next: Amendment 4e, registered before any run.**
+- More calibration poses.
+- A calibration QA check that uses only sensor data: leave-one-pose-out prediction of the board pose. If it exceeds a threshold, the robot recalibrates.
+- Covariance inflation scaled by the observed residuals.
