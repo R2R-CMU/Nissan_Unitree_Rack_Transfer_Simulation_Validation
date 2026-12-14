@@ -45,6 +45,11 @@ GAP_BIN_M = .01
 GAP_MIN_GROUP_M = .10                       # minimum width of the occupied group below the gap
 GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds as rack_front)
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
+EDGE_BAND_M = .08
+POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral here                            # empty band beyond a single-group edge (fallback only)
+ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
+ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
+TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
@@ -93,6 +98,17 @@ def gap_edge(e):
             centre = edges[lo_g[1] + 1] + width / 2
             cands.append((abs(centre), k, width, lower))
     if not cands:
+        # Single-group fallback: the other rack is outside the window, so the outer face of the top group must
+        # have an empty band of EDGE_BAND_M before the window edge. Used only when no gap pair exists.
+        if len(groups) == 1:
+            a, b = groups[0]
+            top = edges[b + 1]
+            band = min(GAP_HI, POINTS_LAT_MAX) - top
+            lower = (b - a + 1) * GAP_BIN_M
+            if band >= EDGE_BAND_M and lower >= GAP_MIN_GROUP_M and top <= GAP_HI - EDGE_BAND_M:
+                edge = float(np.max(sel[sel < top]))
+                return edge, dict(single_edge=True, band_m=round(float(band), 3), lower_group_m=round(float(lower), 3),
+                                  n=int(sel.size))
         return None, dict(reason='no gap', groups_m=[[round(float(edges[a]), 3), round(float(edges[b + 1]), 3)]
                                                     for a, b in groups])
     _, k, width, lower = min(cands)
@@ -142,18 +158,51 @@ class DestApproach(Approach):
         self.edge_y = float(post.pos[1] + post.size[1])
         self.range = float(range0)
         self.bias = 0.
+        self.acquired = False
         self.y = float(y0)
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
+        self.debug = None
 
     def _visual(self, obs):
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias)
+        def passes(h):
+            return abs(h[1]) <= .18 and abs(self.edge_y - h[2] - self.goal[1]) <= ACQUIRE_LATERAL_M
+
+        # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
+        # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
+        candidates = [self.range] if self.acquired else [self.range] + [float(c) for c in ACQUIRE_RANGES]
+        hit = None
+        for cand in candidates:
+            h = rack_front_gap(self.m, self.d, obs.depth, cand, self.bias)
+            if h is not None and passes(h):
+                hit = h
+                break
+            if hit is None and h is not None:
+                hit = h          # keep the first unaccepted fit for the record only
+        if hit is not None and not passes(hit):
+            hit = None
+        rec = None
+        if self.debug is not None:
+            valid = int(np.count_nonzero((obs.depth > .15) & (obs.depth < 3.)))
+            rec = dict(t=round(float(obs.frame_s), 3), range_in=round(float(self.range), 4),
+                       bias_in=round(float(self.bias), 4), valid_depth_px=valid, hit=None, accepted=False)
+            self.debug.append(rec)
+            if len(self.debug) <= 3 and getattr(self, 'debug_dir', None):
+                os.makedirs(self.debug_dir, exist_ok=True)
+                np.savez(os.path.join(self.debug_dir, f'dest_frame_{len(self.debug)}.npz'), depth=obs.depth,
+                         quat=self.d.qpos[3:7].copy(), joints=self.d.qpos[7:50].copy(), range_in=self.range)
         if hit is None:
             self.info['dest_fit'] = 'none'
             return
         distance, bias, edge, n, info = hit
+        if rec is not None:
+            rec['hit'] = dict(distance=round(distance, 4), heading=round(bias, 4), edge_pelvis=round(edge, 4),
+                              y_est=round(self.edge_y - edge, 4), n_front=n, **info)
         self.info['dest_fit'] = dict(info, edge_pelvis=round(edge, 4), n_front=n)
-        if abs(bias) > .18 or abs(self.edge_y - edge - self.goal[1]) > .24:
+        if not passes((distance, bias, edge)):
             return
+        self.acquired = True
+        if rec is not None:
+            rec['accepted'] = True
         self.range, self.bias, self.y = distance, bias, self.edge_y - edge
         self.last_seen = obs.frame_s
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
@@ -210,6 +259,7 @@ class Mission:
         self.accel_buf = []
         self.ms = 0
         self.check = None
+        self.debug = [] if os.environ.get('NAV_DEBUG_LOG') else None
 
     # ---- utilities -----------------------------------------------------
     def _torque(self, tq, joints, rates):
@@ -252,6 +302,8 @@ class Mission:
     def _start_dest(self):
         self.dest = DestApproach(self.root, DEST_SLOT, self.weights,
                                  range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        self.dest.debug = self.debug
+        self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
         self.dest_t0 = self.ms * .001
         self.stage = 'dest_approach'
@@ -351,7 +403,16 @@ class Mission:
                 self.results.append(dict(kind=res['kind'], ok=res['ok'], reason=res['reason'],
                                          yaw_rad=res['yaw_rad'], forward_m=res['forward_m'],
                                          duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
+                turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
+                if (not res['ok'] and res['kind'] == 'turn' and res['reason'] == 'settle timeout'
+                        and turn_angle is not None):
+                    residual = float(turn_angle - res['yaw_rad'])     # IMU-measured, sensor-only
+                    if abs(residual) < TURN_ACCEPT_RAD:
+                        self.results[-1].update(ok=True, reason='settle timeout accepted', residual_rad=residual)
+                        res = dict(res, ok=True)
+                    else:
+                        self.results[-1].update(residual_rad=residual)
                 if not res['ok']:
                     self.stage = 'failed'
                     status.update(fail=True, reason=f"{res['kind']}: {res['reason']}")
@@ -380,7 +441,7 @@ class Mission:
             self.act = ('vis_back',)
         elif kind == 'turn':
             skill.turn_in_place(item[1])
-            self.act = ('turn',)
+            self.act = ('turn', float(item[1]))
         elif kind == 'walk_hold':
             skill.walk_hold(item[1], item[2])
             self.act = ('walk_hold',)
@@ -407,7 +468,7 @@ class Mission:
                 self.act = None
                 return self._advance(status, joints)
             skill.turn_in_place(angle)
-            self.act = ('turn',)
+            self.act = ('turn', angle)
 
     def _finish_check(self, status):
         """Aisle start check: fit the source rack and correct the pose with two short primitives."""
@@ -434,7 +495,8 @@ class Mission:
                                  correction=[float(dx), float(dy)], bias=bias, n=len(fits)))
 
     def summary(self):
-        return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None))
+        return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
+                    dest_debug=self.debug)
 
 
 def _worker(pipe, root, weights):
@@ -504,6 +566,8 @@ def run(out, seed, root=None, weights=None, max_s=150.):
             3: dict(t0=None, leg_fall=0, rack_ms=0, invalid_ms=0, pairs=set())}
     leg_now = 1
     trace = []
+    # Diagnostic only (NAV_DEBUG_LOG): truth is logged by the parent for analysis and never sent to the controller.
+    debug_truth = [] if os.environ.get('NAV_DEBUG_LOG') else None
     falls = 0
     prev_fell = False
     first_fall = None
@@ -558,6 +622,10 @@ def run(out, seed, root=None, weights=None, max_s=150.):
             if i % 10 == 0:
                 trace.append([round(t, 3), d.qpos[:3].round(4).tolist(), d.qpos[3:7].round(5).tolist(),
                               status['stage'], int(bool(rack))])
+            if debug_truth is not None and i % 100 == 0:
+                debug_truth.append([round(t, 3), round(float(d.qpos[0]), 4), round(float(d.qpos[1]), 4),
+                                    round(float(np.arctan2(sonic.rotation(d.qpos[3:7])[1, 0],
+                                                           sonic.rotation(d.qpos[3:7])[0, 0])), 4), status['stage']])
             if status['event']:
                 snap = dict(t=round(t, 3), stage=status['stage'],
                             base=d.qpos[:3].round(4).tolist(), yaw_rad=float(np.arctan2(
@@ -621,7 +689,8 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                   sim_s=round(i * .001 + .001, 3), wall_s=round(wall, 2), rtf=round((i + 1) * .001 / wall, 3),
                   start_truth=start_truth, seed_perturbed=bool(seed),
                   trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
-                  fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), d07_goal=goal_d07[:3].tolist())
+                  fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), d07_goal=goal_d07[:3].tolist(),
+                  dest_debug=summary.get('dest_debug'), debug_truth=debug_truth)
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
