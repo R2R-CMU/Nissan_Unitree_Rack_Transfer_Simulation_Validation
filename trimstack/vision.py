@@ -127,7 +127,8 @@ def _fit(P,path,s,p):
         ty=np.clip(guess,min(lo,hi),max(lo,hi))
         # Seed the lateral search across the physical mouth gap as well as the
         # median-based guess. The median alone selected a wrong basin at S27/S30.
-        gap=max(0.,(s['size'][1]-w)/2)
+        lateral=h if hangs else w  # a hanging part is rolled 90 degrees about x
+        gap=max(0.,(s['size'][1]-lateral)/2)
         for t in [ty,yc,yc-gap,yc+gap]:
             x=np.array([tx,t,floor-Q0[:,2].min()])
             for step in range(17):
@@ -225,7 +226,8 @@ def estimate(rgb,depth_m,spec):
                 base['points']=len(P);reason='insufficient visible surface'
             continue
         # Metrics are reset only when this pass actually runs, so a reported reason always matches its metrics.
-        for key in ('median_mm','inlier_fraction','support_error_mm','side_error_mm','top_error_mm'):
+        for key in ('median_mm','inlier_fraction','support_error_mm','side_error_mm','top_error_mm',
+                    'sigma_x_mm','sigma_y_mm','sigma_z_mm','sigma_rot_deg','split_mm'):
             base.pop(key,None)
         base.update(points=len(P),confidence=0.)
         res=_fit(P,path,s,p)

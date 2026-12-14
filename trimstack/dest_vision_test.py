@@ -169,13 +169,14 @@ def evaluate(root, out):
         q = np.asarray(a['q'])
         rgb, depth = a['rgb'], a['depth']
         K = intrinsics_of(rgb)
-        expected, geom = DV.expected_depth(root, q, K, depth.shape)
+        expected, geom, points = DV.expected_depth(root, q, K, depth.shape)
         for did in DIDS:
-            res = DV.classify(rgb, depth, spec, expected, geom, did)
+            res = DV.classify(rgb, depth, spec, expected, geom, points, did)
             gt = tr['T'][did]
             row = dict(name=name, pattern=tr['pattern'], perturbed=tr['perturbed'], dock=tr['dock'],
                        opening=did, truth='occupied' if tr['occupied'][did] else 'empty',
                        decision=res['decision'], reason=res['registration']['reason'],
+                       registration=res['registration'],
                        features=res['features'])
             if gt is not None and res['decision'] == 'occupied':
                 e = score(np.array(res['T_camera_part']), np.array(gt))

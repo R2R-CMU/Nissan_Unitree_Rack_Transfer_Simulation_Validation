@@ -13,6 +13,14 @@ from .unloaded import _model, _joint_set, sonic, SonicRackLocomotion
 from .unloaded_dock import rack_front
 
 
+def dock_qualifies(root, slot):
+    """True when the dock lies beyond the +y end post of the slot's rack (the only edge rack_front reports)."""
+    m = _model(Path(root))
+    prefix = 'source' if slot.startswith('S') else 'target'
+    post = m.geom(prefix + '_post1_0')
+    return observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1]
+
+
 def _lateral_reference(m, slot, goal_y):
     """Lateral edge of the nearest outer post on the slot's own rack, from the empty map.
 
@@ -44,6 +52,9 @@ class Approach:
     brake_lead=.065
 
     def __init__(self, root, slot, weights):
+        # rack_front measures the +y end of the rack. Only docks beyond that end are qualified.
+        if not dock_qualifies(root, slot):
+            raise ValueError('Walk-to-dock not qualified for ' + slot + ': dock is not beyond the +y post')
         self.slot = slot
         self.root = Path(root)
         self.goal = observe_qpos(self.root,slot)
@@ -159,7 +170,7 @@ class Approach:
         self.last_twist=twist
         self.network.command(twist)
         self.info.update(twist=twist.tolist(),sonic_calls=self.network.tracker.calls,
-                         plans=self.network.plans,heading_rad=float(yaw))
+                         plans=self.network.plans)
         if self.halt is not None and self.t-self.halt>=1.45:
             if self.t-self.last_seen>.16:
                 self.reason='Lost rack while settling'
