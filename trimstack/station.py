@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from datetime import datetime,timezone
-from .job import ROOT,STORE,read,save,utc,Inventory,verify
+from .job import ROOT,STORE,read,save,utc,Inventory,verify,revision
 from .replay import CAMERAS
 
 WEB=Path(__file__).with_name('web')
@@ -12,7 +12,7 @@ LOCK=threading.Lock()
 ACTIVE=None
 CATALOG=[]
 ORDER=Inventory()
-REV=subprocess.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()
+REV=revision()[:8]
 ID=re.compile('[a-zA-Z0-9_-]{1,65}')
 def valid(name):
     if not isinstance(name,str) or not ID.fullmatch(name):raise ValueError('Invalid run ID')
@@ -159,6 +159,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in ('/','/whole-body','/whole-body/'):return self.file(WEB/'index.html')
         if path in ('/style.css','/app.js'):return self.file(WEB/path[1:])
         if path=='/health':return self.json(dict(service='trimstack',revision=REV,active=ACTIVE,manifest=self.server.manifest))
+        if path=='/results':
+            return self.json(optional(STORE/'public_report.json'))
         if path=='/catalog':
             index()
             return self.json(dict(runs=CATALOG,active=ACTIVE,cameras=CAMERAS,revision=REV,

@@ -1,0 +1,278 @@
+{
+  "scope": "Unloaded local standing approach only. Grip, carry, return and acceptance excluded.",
+  "trial_order": "Each triple uses nominal, then [-75,-30,+55], then [+75,+30,-55] offsets in mm, mm and mrad. Perturbed depth includes 0.6 mm Gaussian noise and 5 percent dropout.",
+  "hardware": "MuJoCo 4.0.1 CPU at 1 ms. NVIDIA GEAR-SONIC ONNX planner, encoder and decoder on CPU. Head depth at 10 Hz, gyro and encoders, no rack markers.",
+  "gait_gate": "Over 0.3 m along command, final heading within 0.25 rad, both feet land, stable stop, no sampled unexpected contacts or warnings.",
+  "gait": [
+    {
+      "case": "approach",
+      "passed": true,
+      "progress_m": 0.9438,
+      "turn_rad": 0.05098,
+      "landings": [
+        2,
+        2
+      ],
+      "warnings": 0,
+      "rtf": 0.623
+    },
+    {
+      "case": "left",
+      "passed": true,
+      "progress_m": 0.6587,
+      "turn_rad": 0.46386,
+      "landings": [
+        2,
+        2
+      ],
+      "warnings": 0,
+      "rtf": 0.557
+    },
+    {
+      "case": "right",
+      "passed": true,
+      "progress_m": 0.6956,
+      "turn_rad": -0.42382,
+      "landings": [
+        2,
+        2
+      ],
+      "warnings": 0,
+      "rtf": 0.554
+    },
+    {
+      "case": "lateral",
+      "passed": false,
+      "progress_m": 0.1466,
+      "turn_rad": 0.08029,
+      "landings": [
+        0,
+        2
+      ],
+      "warnings": 0,
+      "rtf": 0.549
+    }
+  ],
+  "docking_gate": "Below 75 mm per axis and 0.16 rad, stable over the final half second, no sampled abnormal contacts or warnings. Errors are X mm, Y mm and yaw degrees.",
+  "stand_off_only": [
+    {
+      "run": "dock01",
+      "passed": true,
+      "stop": "brake",
+      "seconds": 5.12,
+      "rtf": 0.452,
+      "error_mm_deg": [
+        -26.77,
+        -1.588,
+        -0.409
+      ],
+      "drift_mm": 2.731,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "dock02",
+      "passed": true,
+      "stop": "brake",
+      "seconds": 5.82,
+      "rtf": 0.487,
+      "error_mm_deg": [
+        -30.06,
+        22.023,
+        -0.805
+      ],
+      "drift_mm": 0.607,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "dock03",
+      "passed": true,
+      "stop": "brake",
+      "seconds": 4.52,
+      "rtf": 0.335,
+      "error_mm_deg": [
+        -18.179,
+        -16.618,
+        6.741
+      ],
+      "drift_mm": 1.662,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    }
+  ],
+  "early_transition_rejection": {
+    "run": "app01",
+    "passed": false,
+    "stop": "Stance transition blocked: rack or self collision: left_hip_roll_link, left_hand_thumb_2_link",
+    "seconds": 4.66,
+    "rtf": 0.411,
+    "error_mm_deg": [
+      26.509,
+      -26.566,
+      1.91
+    ],
+    "drift_mm": 6.385,
+    "warnings": 0,
+    "unexpected_contacts_at_50hz": 0
+  },
+  "with_head_pose_registration": [
+    {
+      "run": "app02",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.9,
+      "rtf": 0.322,
+      "error_mm_deg": [
+        24.574,
+        -24.702,
+        2.045
+      ],
+      "drift_mm": 1.862,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "app03",
+      "passed": false,
+      "stop": "Observation stance outside approach tolerance",
+      "seconds": 7.6,
+      "rtf": 0.348,
+      "error_mm_deg": [
+        -75.557,
+        -10.527,
+        0.915
+      ],
+      "drift_mm": 1.263,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "app04",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.5,
+      "rtf": 0.304,
+      "error_mm_deg": [
+        54.068,
+        -18.801,
+        3.188
+      ],
+      "drift_mm": 1.84,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    }
+  ],
+  "with_two_leg_inverse_kinematics_65mm_brake_lead": [
+    {
+      "run": "align01",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.9,
+      "rtf": 0.34,
+      "error_mm_deg": [
+        -5.154,
+        2.13,
+        0.3
+      ],
+      "drift_mm": 1.576,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "align02",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 7.6,
+      "rtf": 0.331,
+      "error_mm_deg": [
+        33.43,
+        -7.039,
+        1.38
+      ],
+      "drift_mm": 10.589,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "align03",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.5,
+      "rtf": 0.339,
+      "error_mm_deg": [
+        -4.473,
+        -0.083,
+        0.058
+      ],
+      "drift_mm": 2.284,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    }
+  ],
+  "experimental_late_brake_repeat": [
+    {
+      "run": "align04",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 7.8,
+      "rtf": 0.343,
+      "error_mm_deg": [
+        0.432,
+        0.171,
+        0.065
+      ],
+      "drift_mm": 1.543,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    }
+  ],
+  "with_two_leg_inverse_kinematics_50mm_brake_lead": [
+    {
+      "run": "align05",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.9,
+      "rtf": 0.348,
+      "error_mm_deg": [
+        -5.154,
+        2.13,
+        0.3
+      ],
+      "drift_mm": 1.576,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "align06",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 7.8,
+      "rtf": 0.315,
+      "error_mm_deg": [
+        0.432,
+        0.171,
+        0.065
+      ],
+      "drift_mm": 1.543,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    },
+    {
+      "run": "align07",
+      "passed": true,
+      "stop": "observation gate",
+      "seconds": 6.5,
+      "rtf": 0.302,
+      "error_mm_deg": [
+        -4.473,
+        -0.083,
+        0.058
+      ],
+      "drift_mm": 2.284,
+      "warnings": 0,
+      "unexpected_contacts_at_50hz": 0
+    }
+  ],
+  "limitations": "Only one outer source opening, unloaded, no global localization. These starts were reused during development. Gate success does not certify grasp alignment or hardware safety."
+}

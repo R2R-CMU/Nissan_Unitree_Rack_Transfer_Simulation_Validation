@@ -3,7 +3,7 @@ import argparse, sys, os, json, hashlib, time, re, subprocess, multiprocessing a
 from pathlib import Path
 from contextlib import closing
 import cv2, numpy as np, mujoco as mj
-from .job import ROOT,STORE,read,save,utc,sha,Inventory
+from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos
 
 def scene_for(slot,profile,stock):
@@ -227,7 +227,7 @@ def simulate(folder,config,live=False):
 
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
-    config=dict(config,revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+    config=dict(config,revision=revision(),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)

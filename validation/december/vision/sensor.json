@@ -1,0 +1,100 @@
+{
+  "scope": "Simulated head camera snapshots. Pose screening only. No arm or transfer claims.",
+  "conditions": "960x540, 42 degree nominal vertical field, unmarked rack and unmarked stock. Candidate pose gate is under 10 mm and 5 degrees.",
+  "perturbations": "Three fixture cases with 2 mm per-axis base translation error, 0.18 degree yaw error, depth noise sigma 0.6 mm, 5 percent depth dropout and brightness noise.",
+  "profiles": {
+    "rgb_only": {
+      "n": 210,
+      "accepted": 0,
+      "reason": "Edge-only fallback cannot supply metric depth. No learned monocular model tested."
+    },
+    "geometry": {
+      "algorithm": "Measured depth registered to a surface model under rack support constraints. Known nominal approach and encoder kinematics.",
+      "initial_view": {
+        "n": 30,
+        "accepted": 18,
+        "in_gate": 18
+      },
+      "observed": {
+        "n": 30,
+        "accepted": 30,
+        "in_gate": 30
+      },
+      "perturbed": {
+        "n": 90,
+        "accepted": 87,
+        "in_gate": 87
+      },
+      "by_part": {
+        "part1": {
+          "n": 48,
+          "accepted": 48,
+          "in_gate": 48
+        },
+        "part2": {
+          "n": 48,
+          "accepted": 48,
+          "in_gate": 48
+        },
+        "part3": {
+          "n": 24,
+          "accepted": 21,
+          "in_gate": 21
+        }
+      },
+      "empty": {
+        "n": 60,
+        "false_positive": 0
+      },
+      "rejected": [
+        "observe13_S27",
+        "observe31_S27",
+        "observe31_S30"
+      ],
+      "accepted_mm_p50_p95_max": [
+        1.1705,
+        4.6076,
+        6.135
+      ],
+      "accepted_deg_p50_p95_max": [
+        0.3385,
+        2.0732,
+        3.2922
+      ],
+      "cpu_ms_p50_p95_max_excluding_capture": [
+        71.391,
+        176.3242,
+        254.158
+      ]
+    },
+    "foundationpose": {
+      "scope": "Single-view six-frame registration pilot with depth crop and constrained roll proposals. Not a general ranking.",
+      "n": 6,
+      "in_gate": 0,
+      "mm_p50_p95_max": [
+        206.6667,
+        463.4241,
+        488.5656
+      ],
+      "cold_ms": 1049.59,
+      "warm_ms_p50_p95_max": [
+        205.4879,
+        222.5235,
+        225.0464
+      ]
+    }
+  },
+  "replay_checks": {
+    "n": 6,
+    "totals": {
+      "registered": 6,
+      "replay_identical": 6,
+      "rgb_independent": 6,
+      "stale_rejected": 6,
+      "missing_depth_rejected": 6,
+      "blank_depth_rejected": 6,
+      "empty_neighbor_depth_rejected": 6
+    }
+  },
+  "limitations": "Single camera setup and supported poses. No proof of physical registration, black-surface sensing, uncertain ends or unmodeled grasp occlusion."
+}

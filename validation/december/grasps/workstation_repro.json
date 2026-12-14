@@ -1,0 +1,255 @@
+{
+  "series": "workstation_repro",
+  "engine": "native MuJoCo CPU",
+  "versions": [
+    "4.0.1"
+  ],
+  "code_sha256": {
+    "broad": {
+      "grasps.py": "7f8c558af450f73de1eb3541d8cbf952b7712cf7e6df68a0e21229bf586799a7",
+      "grasp_bench.py": "82b8ae49058dd9fd7efa5eb8ceb4231438a3570b7e9e6a726df84792acedaaf2",
+      "grasp_ingest.py": "8460142cec5cca14e2035ce103ecd57fc70a70e41df085b0e371036e53247273"
+    },
+    "inverse": {
+      "grasps.py": "7f8c558af450f73de1eb3541d8cbf952b7712cf7e6df68a0e21229bf586799a7",
+      "grasp_bench.py": "82b8ae49058dd9fd7efa5eb8ceb4231438a3570b7e9e6a726df84792acedaaf2",
+      "grasp_ingest.py": "8460142cec5cca14e2035ce103ecd57fc70a70e41df085b0e371036e53247273",
+      "grasp_pinch.py": "56432d47afb0b10f6185f27f6ed5598dd57867b709cdc429cb8901c99a9c7ed6"
+    }
+  },
+  "count_order": [
+    "tested_per_profile",
+    "standard_pass",
+    "fine_pass",
+    "pass_both"
+  ],
+  "results": {
+    "broad": {
+      "part1": {
+        "sampled": 252000,
+        "opposed": 7,
+        "short": [
+          26,
+          13,
+          13,
+          13
+        ],
+        "full": [
+          26,
+          3,
+          3,
+          3
+        ],
+        "stress": [
+          27,
+          21,
+          20,
+          20
+        ],
+        "full_failure_flags": {
+          "finger-crossing": 6,
+          "incomplete": 29,
+          "lost": 21,
+          "opposition": 9,
+          "palm": 4,
+          "slip": 40,
+          "torque-saturation": 16
+        }
+      },
+      "part2": {
+        "sampled": 252000,
+        "opposed": 127,
+        "short": [
+          26,
+          14,
+          15,
+          14
+        ],
+        "full": [
+          100,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          18,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {
+          "finger-crossing": 2,
+          "incomplete": 196,
+          "lost": 125,
+          "opposition": 37,
+          "palm": 16,
+          "rack": 71,
+          "slip": 135
+        }
+      },
+      "part3": {
+        "sampled": 252000,
+        "opposed": 0,
+        "short": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {}
+      },
+      "section-1": {
+        "sampled": 252000,
+        "opposed": 11,
+        "short": [
+          26,
+          11,
+          10,
+          10
+        ],
+        "full": [
+          35,
+          2,
+          2,
+          1
+        ],
+        "stress": [
+          9,
+          6,
+          9,
+          6
+        ],
+        "full_failure_flags": {
+          "incomplete": 44,
+          "lost": 39,
+          "opposition": 12,
+          "palm": 15,
+          "slip": 63,
+          "torque-saturation": 16
+        }
+      },
+      "section-2": {
+        "sampled": 252000,
+        "opposed": 97,
+        "short": [
+          26,
+          14,
+          13,
+          12
+        ],
+        "full": [
+          100,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          18,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {
+          "finger-crossing": 2,
+          "incomplete": 196,
+          "lost": 144,
+          "opposition": 24,
+          "palm": 16,
+          "rack": 53,
+          "slip": 150,
+          "torque-saturation": 2
+        }
+      },
+      "section-3": {
+        "sampled": 252000,
+        "opposed": 0,
+        "short": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {}
+      }
+    },
+    "inverse": {
+      "part3": {
+        "sampled": 32,
+        "opposed": 7,
+        "short": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "full": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          18,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {
+          "incomplete": 12,
+          "lost": 12,
+          "opposition": 4,
+          "slip": 12
+        }
+      },
+      "section-3": {
+        "sampled": 32,
+        "opposed": 5,
+        "short": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stress": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full_failure_flags": {}
+      }
+    }
+  },
+  "transfer_approvals": 0,
+  "scope": "Isolated controlled hand fixture. Short may remain supported. Stress uses selected commands. No independently sampled transfer rates."
+}

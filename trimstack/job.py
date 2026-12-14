@@ -16,6 +16,10 @@ def save(path,data):
         f.flush();os.fsync(f.fileno())
     os.replace(f.name,path)
 
+def revision():
+    import subprocess
+    return os.environ.get('TRIM_REVISION') or subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+
 def verify(root=ROOT):
     manifest=root/'SHA256SUMS'
     failing=[]
