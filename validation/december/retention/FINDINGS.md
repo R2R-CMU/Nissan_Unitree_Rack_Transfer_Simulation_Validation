@@ -327,3 +327,22 @@ The planned fix is Amendment 4c: an on-robot hand-eye calibration (AX=XB) agains
 - After this calibration, the in-hand estimator refused all 70 frames.
 - The likely cause is poor conditioning: the minimum spread between poses was only 10°, and the small tag gives 2–8° of tilt error per pose.
 - Amendment 4d will use a rack-mounted multi-tag board, select poses for rotation spread, and include a target-size sweep. The gates are unchanged.
+
+### Navigation round 5 (dev/nav 3e2c6ac8, unloaded)
+
+All 5 seeds docked at S13, then stepped back, turned and walked toward the destination. No seed has yet docked at the destination or completed the return leg.
+
+**Destination approach, 2 seeds lost the rack.** Odometry placed the start of the approach about 0.5 m short of truth and the walk overshot by 0.28 m. As a result the rack_front fit gates rejected the frames. The fixes are:
+- a sweep over candidate ranges;
+- a single-group edge fallback;
+- a wider lateral gate.
+
+Offline, the fix recovers the saved frame to within 1 mm. Keeping the reviewer's restriction on the fallback costs seeds 1 and 2 their acquisition.
+
+**Destination approach, 3 seeds stopped on "unexpected stance height".** These seeds acquired the rack, but the destination observation stance is a crouch at base z 0.742 m and the leg transition does not lower the pelvis that far.
+
+**Turn settle.** The turn ends in a limit cycle or creep of 0.05–0.11 rad about the target, caused by the minimum settle rate against the 0.05 rad tolerance. At mission level a settle timeout is now accepted when the IMU residual is below 0.12 rad; the measured residuals were 0.049 and −0.011 rad. Visual docking at the destination must absorb the residual.
+
+**Safety.** No falls and no rack contacts.
+
+**Regression check.** The S13 walk on the final commit replays exactly.
