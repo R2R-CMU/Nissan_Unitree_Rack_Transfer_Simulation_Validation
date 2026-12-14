@@ -157,7 +157,40 @@ def _fit(P,path,s,p):
     A=np.eye(4);A[:3,:3]=R;A[:3,3]=x
     metrics=dict(median_mm=float(np.median(dist)*1000),inlier_fraction=float((dist<.003).mean()),
                  support_error_mm=float(zerr*1000),side_error_mm=float(side*1000),top_error_mm=float(ceiling*1000))
+    metrics.update(_observability(Q,x,R,V,N,tree))
     return A,metrics
+
+OBS_SIGMA_Y_MM=4.
+OBS_SPLIT_MM=8.
+
+def _split_disagreement_mm(P,path,s,p):
+    """Translation disagreement between fits on the two lateral halves of P, or None."""
+    med=np.median(P[:,1])
+    poses=[]
+    for half in (P[P[:,1]<med],P[P[:,1]>=med]):
+        if len(half)<70:return None
+        res=_fit(half,path,s,p)
+        if res is None:return None
+        poses.append(res[0])
+    return float(1000*np.linalg.norm(poses[0][:3,3]-poses[1][:3,3]))
+
+def _observability(Q,x,R,V,N,tree,noise=.0006):
+    """1-sigma translation and rotation uncertainty of the converged fit.
+
+    Point-to-plane information from the inlier samples at the final pose, scaled by
+    the depth noise. Large values along the lateral (y) or insertion (x) axis mean the
+    visible surface does not constrain that direction, so the pose is refused.
+    """
+    dist,j=tree.query((Q-x)@R)
+    inl=dist<.003
+    if inl.sum()<6:
+        return dict(sigma_x_mm=float('inf'),sigma_y_mm=float('inf'),sigma_z_mm=float('inf'),sigma_rot_deg=float('inf'))
+    B=V[j[inl]];normals=N[j[inl]]@R.T;pred=B@R.T+x
+    J=np.column_stack([normals,np.cross(pred-x,normals)])
+    H=J.T@J+1e-9*np.eye(6)
+    sig=np.sqrt(np.diag(np.linalg.inv(H)))*noise
+    return dict(sigma_x_mm=float(sig[0]*1000),sigma_y_mm=float(sig[1]*1000),sigma_z_mm=float(sig[2]*1000),
+                sigma_rot_deg=float(np.degrees(np.linalg.norm(sig[3:]))))
 
 def estimate(rgb,depth_m,spec):
     """Return a camera-frame pose only when a measured, supported fit survives rejection."""
@@ -203,6 +236,14 @@ def estimate(rgb,depth_m,spec):
         base['confidence']=round(float(conf),5)
         if (conf<.45 or max(m['side_error_mm'],m['top_error_mm'])>2.5 or m['support_error_mm']>4.5):
             reason='weak CAD match or unstable support';continue
+        # Observability refusal. Lateral uncertainty and the disagreement between refits on
+        # the two lateral halves of the visible surface. Chosen on dev draws, where it is conservative.
+        if m['sigma_y_mm']>OBS_SIGMA_Y_MM:
+            reason='observability refused: lateral uncertainty';continue
+        split=_split_disagreement_mm(P,path,s,p)
+        base['split_mm']=split
+        if split is None or split>OBS_SPLIT_MM:
+            reason='observability refused: lateral halves disagree';continue
         base.update(ok=True,T_camera_part=(T@A).tolist(),wall_band_m=band)
         return done('registered')
     return done(reason)
