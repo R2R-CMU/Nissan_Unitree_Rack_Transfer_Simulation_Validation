@@ -12,6 +12,9 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
+# Second-pass exclusion (m) for the lateral mouth walls, seen obliquely from some views.
+WALL_BAND_M=.02
+
 @lru_cache(3)
 def _kinematics(root):
     import mujoco as mj
@@ -78,8 +81,9 @@ def _roi(shape,s,T,K):
     if x1-x0<12 or y1-y0<12:return None
     return x0,y0,x1,y1,uv
 
-def mask_points(rgb,depth,s,T,K):
-    """Keep measured samples inside the mouth, excluding known planar supports."""
+def mask_points(rgb,depth,s,T,K,wall_band=0.):
+    """Keep measured samples inside the mouth, excluding known planar supports.
+    wall_band also drops samples within that distance of both lateral mouth edges."""
     h,w=depth.shape
     roi=_roi((h,w),s,T,K)
     mask=np.zeros((h,w),bool)
@@ -93,7 +97,7 @@ def mask_points(rgb,depth,s,T,K):
     P=(C-T[:3,3])@T[:3,:3]
     _,yc,zc=s['pos']; _,wid,height=s['size']
     hang=s['mode']=='hang'
-    keep=(P[:,0]>.002)&(P[:,0]<.24)&(abs(P[:,1]-yc)<wid/2-(.005 if hang else .003))
+    keep=(P[:,0]>.002)&(P[:,0]<.24)&(abs(P[:,1]-yc)<wid/2-max(.005 if hang else .003,wall_band))
     keep&=(P[:,2]>(zc-height/2+.0035+(.008 if hang else 0)))&(P[:,2]<zc+height/2-.003)
     mask[v[keep],u[keep]]=True
     return mask,P[keep]
@@ -120,7 +124,10 @@ def _fit(P,path,s,p):
         lo=yc-half-Q0[:,1].min()
         hi=yc+half-Q0[:,1].max()
         ty=np.clip(guess,min(lo,hi),max(lo,hi))
-        for t in [ty,yc]:
+        # Seed the lateral search across the physical mouth gap as well as the
+        # median-based guess. The median alone selected a wrong basin at S27/S30.
+        gap=max(0.,(s['size'][1]-w)/2)
+        for t in [ty,yc,yc-gap,yc+gap]:
             x=np.array([tx,t,floor-Q0[:,2].min()])
             for step in range(17):
                 A=(Q-x)@R
@@ -174,17 +181,29 @@ def estimate(rgb,depth_m,spec):
         base['edge_pixels']=int(np.count_nonzero(edge))
         return done('RGB alone cannot certify insertion depth' if base['edge_pixels']>=25 else 'insufficient edges')
     if depth_m.shape!=rgb.shape[:2]:return done('unaligned depth')
-    mask,P=mask_points(rgb,depth_m,s,T,K)
-    base['points']=len(P)
-    if len(P)<70:return done('insufficient visible surface')
-    res=_fit(P,path,s,p)
-    if res is None:return done('no supported pose')
-    A,m=res
-    base.update(m)
-    conf=m['inlier_fraction']*np.exp(-.2*m['median_mm']-.08*m['support_error_mm'])
-    base['confidence']=round(float(conf),5)
-    if (conf<.45 or max(m['side_error_mm'],m['top_error_mm'])>2.5 or m['support_error_mm']>4.5):
-        return done('weak CAD match or unstable support')
-    base.update(ok=True,T_camera_part=(T@A).tolist())
-    return done('registered')
+    # Pass 1 is the default mouth mask. Pass 2 also removes the lateral mouth walls.
+    # Both passes use the same gates, and metrics always come from the pass that is reported.
+    reason='insufficient visible surface'
+    for band in (0.,WALL_BAND_M):
+        mask,P=mask_points(rgb,depth_m,s,T,K,band)
+        if len(P)<70:
+            if not band:
+                base['points']=len(P);reason='insufficient visible surface'
+            continue
+        # Metrics are reset only when this pass actually runs, so a reported reason always matches its metrics.
+        for key in ('median_mm','inlier_fraction','support_error_mm','side_error_mm','top_error_mm'):
+            base.pop(key,None)
+        base.update(points=len(P),confidence=0.)
+        res=_fit(P,path,s,p)
+        if res is None:
+            reason='no supported pose';continue
+        A,m=res
+        base.update(m)
+        conf=m['inlier_fraction']*np.exp(-.2*m['median_mm']-.08*m['support_error_mm'])
+        base['confidence']=round(float(conf),5)
+        if (conf<.45 or max(m['side_error_mm'],m['top_error_mm'])>2.5 or m['support_error_mm']>4.5):
+            reason='weak CAD match or unstable support';continue
+        base.update(ok=True,T_camera_part=(T@A).tolist(),wall_band_m=band)
+        return done('registered')
+    return done(reason)
 
