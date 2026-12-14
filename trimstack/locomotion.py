@@ -16,13 +16,20 @@ import mujoco as mj
 import numpy as np
 
 from .unloaded import _model, sonic, SonicRackLocomotion
+from .unloaded_dock import rack_front
 
 SPEED = .10              # SONIC clips requested walking speed to at least 0.10 m/s.
 WALK_SPEED = .20         # Characterized: 0.15 m/s forward did not progress in simulation; 0.20 walks.
 BACK_SPEED = .20         # Characterized: -0.10 m/s gives no backward progress; -0.20 gives about 70 percent.
 MOVE_TIMEOUT = 2.0       # Base watchdog, plus request-scaled time in _timeout. Never waits forever.
 FORWARD_LEAD = .02       # Stop this far before the target while moving at SPEED.
-YAW_TOL = .03
+YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrated heading.
+TURN_KP = 1.5
+TURN_KI = .8
+TURN_WMAX = .42
+VIS_LEAD = .03           # Visual stop lead (m).
+VIS_LOST = .3            # Seconds without a rack-front fit before the step fails.
+DT = .02
 SETTLE_GYRO = .1
 SETTLE_RATE = .2
 SETTLE_HOLD = .5
@@ -78,6 +85,14 @@ class LocoSkill:
         self.fallen = False
         self.tilt_time = 0.
         self.events = []
+        self.vd = mj.MjData(self.m)   # kinematic view for rack_front only
+        self.arm_idx = np.array([i for i in range(43) if i not in self.job.leg_a and
+                                 any(k in self.m.actuator(i).name for k in ('shoulder', 'elbow', 'wrist', '_hand_'))])
+        self.last_joints = np.zeros(43)
+        self.last_range = None
+        self.last_bias = 0.
+        self.visible_blocks = 0
+        self.moving_blocks = 0
 
     # --- kinematics and odometry -------------------------------------------
     def _feet_relative(self, q43):
@@ -123,8 +138,20 @@ class LocoSkill:
     def step_back(self, distance):
         self._begin('step_back', distance=float(distance))
 
+    def step_back_visual(self, distance, last_range):
+        """Step back, stopping on head-depth rack-front distance. last_range seeds the gate."""
+        self.last_range = float(last_range)
+        self.last_bias = 0.
+        self.hold_arms()
+        self._begin('vis_back', distance=float(distance), r0=None, r=None, last_hit=None, travel=0.)
+
     def turn_in_place(self, angle):
-        self._begin('turn', target=self.yaw_u + float(angle))
+        self._begin('turn', target=self.yaw_u + float(angle), I=0.)
+
+    def hold_arms(self):
+        """Hold the arms at their latest encoder readings (sensor-based, no plant pose)."""
+        for i in self.arm_idx:
+            self.job.targetq[i] = self.last_joints[i]
 
     def walk_to(self, x, y):
         """Walk to a point given in the body frame at the time of the call."""
@@ -138,11 +165,19 @@ class LocoSkill:
             if travelled >= p['distance'] - FORWARD_LEAD:
                 return np.zeros(3)
             return np.array([-BACK_SPEED, 0., 0.])
+        if p['kind'] == 'vis_back':
+            if p['r0'] is None:
+                return np.zeros(3)          # waiting for the first rack-front fit; block() keeps moving
+            if p['travel'] >= p['distance'] - VIS_LEAD:
+                return np.zeros(3)
+            return np.array([-BACK_SPEED, 0., 0.])
         if p['kind'] == 'turn':
+            # PI heading control on the IMU-integrated heading. The integral removes the steady-state shortfall.
             err = p['target'] - self.yaw_u
             if abs(err) < YAW_TOL:
                 return np.zeros(3)
-            return np.array([0., 0., np.clip(1.1 * err, -.42, .42)])
+            p['I'] = float(np.clip(p['I'] + err * DT, -.5, .5))
+            return np.array([0., 0., np.clip(TURN_KP * err + TURN_KI * p['I'], -TURN_WMAX, TURN_WMAX)])
         if p['kind'] == 'walk_to':
             delta = p['goal'] - self.p
             dist = float(np.linalg.norm(delta))
@@ -159,7 +194,7 @@ class LocoSkill:
         p = self.prim
         if p['kind'] == 'turn':
             return MOVE_TIMEOUT + abs(p['target'] - p['yaw_u0']) / .25
-        if p['kind'] == 'step_back':
+        if p['kind'] in ('step_back', 'vis_back'):
             return MOVE_TIMEOUT + p['distance'] / .1
         return MOVE_TIMEOUT + float(np.linalg.norm(p['goal'] - p['p0'])) / .1
 
@@ -172,10 +207,13 @@ class LocoSkill:
                            forward_m=float(d @ fwd), lateral_m=float(d @ np.array([-fwd[1], fwd[0]])),
                            yaw_rad=float(self.yaw_u - p['yaw_u0']),
                            duration_s=float(self.t - p['t0']))
+        if p['kind'] == 'vis_back':
+            self.result['visual_travel_m'] = float(p['travel'])
+            self.result['visible_fraction_moving'] = float(self.visible_blocks / max(1, self.moving_blocks))
         self.prim = None
 
     # --- control loop ------------------------------------------------------
-    def block(self, joints, rates, gyro, accel, t_end, override=None):
+    def block(self, joints, rates, gyro, accel, t_end, override=None, depth=None):
         """One 20 ms control block. gyro and accel are (20, 3) pelvis IMU samples at 1 kHz.
 
         override, if given, is called as override(heading_rad, t) and returns a body twist.
@@ -192,12 +230,17 @@ class LocoSkill:
         self.data.qpos[7:] = joints
         self.data.qvel[6:] = rates
         self.data.qvel[3:6] = gyro[-1]
+        self.last_joints = np.asarray(joints, float)
         self._odometry(joints)
         # Sensor-only tilt check from the accelerometer (gravity reaction in the pelvis frame).
+        # The first block of a run can carry no IMU samples; skip the check when |a| is near zero.
         a = accel.mean(axis=0)
         tilt = np.arccos(np.clip(a[2] / max(np.linalg.norm(a), 1e-6), -1, 1))
-        self.tilt_time = self.tilt_time + .02 if tilt > TILT_LIMIT else 0.
+        if np.linalg.norm(a) > 1.:
+            self.tilt_time = self.tilt_time + DT if tilt > TILT_LIMIT else 0.
         fallen = self.tilt_time >= TILT_HOLD
+        if depth is not None and self.prim is not None and self.prim['kind'] == 'vis_back':
+            self._visual(joints, depth)
         twist = np.zeros(3)
         if override is not None:
             twist = np.asarray(override(self.heading, self.t), float)
@@ -209,17 +252,62 @@ class LocoSkill:
             self._finish(False, 'move timeout')
         elif self.mode == 'moving':
             twist = self._twist()
-            if not np.any(twist):
+            waiting = self.prim['kind'] == 'vis_back' and self.prim['r0'] is None
+            if not np.any(twist) and not waiting:
                 self.mode = 'settling'
-                self.prim.update(settle_t=self.t, hold=0.)
+                self.prim.update(settle_t=self.t, hold=0., I=0.)   # reset integral: no windup into settle
         elif self.mode == 'settling':
-            self.prim['hold'] = self.prim['hold'] + .02 if self._stop_check(gyro, rates) else 0.
+            if self.prim['kind'] == 'turn':
+                # Keep heading control during settle: the planner keeps turning after zero twist.
+                err = self.prim['target'] - self.yaw_u
+                ok_heading = abs(err) < YAW_TOL
+                if ok_heading:
+                    twist = np.zeros(3)
+                else:
+                    self.prim['I'] = float(np.clip(self.prim['I'] + err * DT, -.5, .5))
+                    # Final approach: the planner ignores small yaw commands, so use a minimum step.
+                    step = np.sign(err) * max(abs(TURN_KP * err + TURN_KI * self.prim['I']), .2)
+                    twist = np.array([0., 0., np.clip(step, -TURN_WMAX, TURN_WMAX)])
+            else:
+                ok_heading = True
+            # Turns settle on heading only: the gait keeps the pelvis gyro above the stance threshold.
+            still = ok_heading if self.prim['kind'] == 'turn' else self._stop_check(gyro, rates)
+            self.prim['hold'] = self.prim['hold'] + .02 if still else 0.
             if self.prim['hold'] >= SETTLE_HOLD:
                 self._finish(True, 'settled')
             elif self.t - self.prim['settle_t'] > SETTLE_TIMEOUT:
                 self._finish(False, 'settle timeout')
         self.network.command(twist)
         return self.job.targetq.copy(), twist.copy(), self.heading, self.mode, fallen
+
+    def _visual(self, joints, depth):
+        """Rack-front fit from the head depth via the existing unloaded_dock.rack_front."""
+        p = self.prim
+        self.vd.qpos[:] = 0.
+        self.vd.qpos[2] = self.height
+        self.vd.qpos[3:7] = self.quat
+        self.vd.qpos[7:] = joints
+        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias)
+        if self.mode == 'moving':
+            self.moving_blocks += 1
+        if hit is None:
+            if p['last_hit'] is None:
+                p['last_hit'] = self.t
+            if self.mode == 'moving' and p['r0'] is not None and self.t - p['last_hit'] > VIS_LOST:
+                self._finish(False, 'rack front lost')
+            return
+        distance, bias = hit[0], hit[1]
+        # Reject a fit that jumps: about 2 cm per 100 ms is the largest real step change.
+        if p['r'] is not None and abs(distance - p['r']) > .06:
+            return
+        self.last_range, self.last_bias = float(distance), float(bias)
+        if self.mode == 'moving':
+            self.visible_blocks += 1
+        if p['r0'] is None:
+            p['r0'] = float(distance)
+        p['r'] = float(distance)
+        p['travel'] = float(distance - p['r0'])
+        p['last_hit'] = self.t
 
     def _stop_check(self, gyro, rates):
         return bool(np.linalg.norm(gyro[-1]) < SETTLE_GYRO and np.max(np.abs(rates[:12])) < SETTLE_RATE)

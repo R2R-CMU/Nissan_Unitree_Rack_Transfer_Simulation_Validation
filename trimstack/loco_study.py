@@ -1,12 +1,17 @@
 """Development harness for locomotion characterization and skill tests. Simulation only.
 
 The controller subprocess (trimstack.locomotion.LocoSkill) receives joint encoders,
-joint rates and pelvis IMU blocks, and nothing else. Truth (base pose, contacts,
-external load) is read only here, for scoring, after each block is returned.
+joint rates, pelvis IMU blocks and, for visual primitives, head depth frames. It receives
+nothing else. Truth (base pose, contacts, external load, requested-speed overrides) is used
+here, for scoring only, and is never sent to the controller.
 
 Scenario families:
   raw:<name>      constant body twist from a sensor-only schedule (characterization)
-  skill:<name>    a LocoSkill primitive started at onset
+  dbx:<name>      raw twist with a dev-only override of the wrapper's requested speed
+  skill:<name>    a LocoSkill primitive started at onset (odometry-stopped)
+  vis:<name>      step_back stopped on head-depth rack-front distance, from the S13 dock stance
+The controller also receives dock_range (the nominal S13 stand-off, -x of observe_qpos) for vis
+primitives. It is the requested dock geometry, not a plant pose.
 Dev-only load (never on a policy path): --load N applies N newtons of +x world force
 at the right wrist body in the plant. Every record carries the load value.
 
@@ -15,6 +20,7 @@ Run: python -m trimstack.loco_study --out DIR --cond NAME --seed K [--load N]
 import argparse
 import json
 import multiprocessing as mp
+import os
 from pathlib import Path
 
 import mujoco as mj
@@ -25,13 +31,16 @@ from .locomotion import LocoSkill
 
 ROOT_START = np.array([-1.65, .62, .765])
 DURATION = 8.0
-TURN_DURATION = 14.0  # a saturated turn runs at about 0.29 rad/s
+TURN_DURATION = 14.0   # a saturated raw turn runs at about 0.29 rad/s
+VIS_DURATION = 10.0
 CONTROL = .02
-ONSET = (.5, .75)  # seed-dependent command onset, s
+DEPTH_EVERY = 5        # head depth every 100 ms, as in the engine walk
+ONSET = (.5, .75)
 
 RAW = {
     'stand': None,
     'fwd_+0.20': ('const', (.20, 0., 0.), 3.0),
+    'fwd_+0.10': ('const', (.10, 0., 0.), 3.0),
     'back_0.05': ('const', (-.05, 0., 0.), 3.0),
     'back_0.10': ('const', (-.10, 0., 0.), 3.0),
     'back_0.15': ('const', (-.15, 0., 0.), 3.0),
@@ -43,6 +52,10 @@ RAW = {
     'turn_+90': ('turn', np.pi / 2, 9.0),
     'turn_+180': ('turn', np.pi, 12.0),
 }
+DBX = {'dbx_back0.10_req0.20': (('const', (-.10, 0., 0.), 3.0), .20),
+       'dbx_fwd0.10_req0.10': (('const', (.10, 0., 0.), 3.0), None),
+       'dbx_fwd0.10_req0.20': (('const', (.10, 0., 0.), 3.0), .20),
+       'dbx_back0.05_req0.20': (('const', (-.05, 0., 0.), 3.0), .20)}
 SKILL = {
     'skill_step_back_0.07': ('step_back', .07),
     'skill_step_back_0.26': ('step_back', .26),
@@ -50,10 +63,19 @@ SKILL = {
     'skill_turn_+180': ('turn', np.pi),
     'skill_walk_to_0.30': ('walk', (.30, 0.)),
 }
+VIS = {
+    'vis_step_back_0.07': ('vis', .07),
+    'vis_step_back_0.26': ('vis', .26),
+}
 
 
 def _wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def _yaw(quat):
+    R = sonic.rotation(np.asarray(quat))
+    return float(np.arctan2(R[1, 0], R[0, 0]))
 
 
 def _ground(m, d, feet, floor):
@@ -67,13 +89,22 @@ def _ground(m, d, feet, floor):
     return g
 
 
-def _worker(pipe, root, weights, cond, onset, seed):
+def _worker(pipe, root, weights, cond, onset, dock_range):
     skill = LocoSkill(root, weights)
-    spec = RAW.get(cond) if cond in RAW else None
-    job = SKILL.get(cond) if cond in SKILL else None
+    if cond in DBX and DBX[cond][1] is not None:
+        orig = skill.network.motion_request
+        req = DBX[cond][1]
+
+        def patched(twist, speed, yaw):
+            mode, requested, face = orig(twist, speed, yaw)
+            return mode, (req if mode else requested), face
+        skill.network.motion_request = patched
+    spec = RAW.get(cond) if cond in RAW else (DBX[cond][0] if cond in DBX else None)
+    job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
     started = False
+    armed = [False]
     held = [None]     # heading captured at the first command block
-    target = [None]   # absolute heading goal for in-place turns
+    target = [None]   # [previous heading, unwrapped accumulator] for raw turns
     # Gains are set by the controller (leg gains come from the SONIC wrapper), as in unloaded.py.
     pipe.send((skill.job.kp.copy(), skill.job.kd.copy()))
     try:
@@ -81,7 +112,7 @@ def _worker(pipe, root, weights, cond, onset, seed):
             packet = pipe.recv()
             if packet is None:
                 break
-            joints, rates, gyro, accel, t_end = packet
+            joints, rates, gyro, accel, t_end, depth = packet
             if spec is not None and spec[0] == 'const':
                 def ov(h, tt, spec=spec, held=held):
                     if tt < onset or tt >= onset + spec[2]:
@@ -90,56 +121,89 @@ def _worker(pipe, root, weights, cond, onset, seed):
                         held[0] = h
                     cmd = np.array(spec[1], float)
                     if cmd[2] == 0.:
-                        # Heading hold from the gyro-integrated attitude, for translation tests only.
-                        cmd[2] = np.clip(-1.2 * _wrap(h - held[0]), -.32, .32)
+                        cmd[2] = np.clip(-1.2 * _wrap(h - held[0]), -.32, .32)   # translation tests only
                     return cmd
-                targetq, twist, heading, mode, fallen = skill.block(joints, rates, gyro, accel, t_end, override=ov)
+                out = skill.block(joints, rates, gyro, accel, t_end, override=ov)
             elif spec is not None and spec[0] == 'turn':
                 def ov(h, tt, spec=spec, target=target):
                     if tt < onset:
                         return np.zeros(3)
                     if target[0] is None:
-                        target[0] = [h, 0.]  # previous heading and unwrapped accumulator
+                        target[0] = [h, 0.]
                     target[0][1] += _wrap(h - target[0][0])
                     target[0][0] = h
                     err = spec[1] - target[0][1]
                     if abs(err) < .03 or tt > onset + spec[2]:
                         return np.zeros(3)
                     return np.array([0., 0., np.clip(1.1 * err, -.42, .42)])
-                targetq, twist, heading, mode, fallen = skill.block(joints, rates, gyro, accel, t_end, override=ov)
+                out = skill.block(joints, rates, gyro, accel, t_end, override=ov)
+            elif job is not None and job[0] == 'vis' and not started and t_end < onset:
+                out = skill.block(joints, rates, gyro, accel, t_end)
+                if not armed[0]:          # capture the arm posture once, from the first encoder block
+                    skill.hold_arms()
+                    armed[0] = True
+            elif job is not None and not started and t_end >= onset:
+                started = True
+                if job[0] == 'step_back':
+                    skill.step_back(job[1])
+                elif job[0] == 'vis':
+                    skill.step_back_visual(job[1], dock_range)
+                elif job[0] == 'turn':
+                    skill.turn_in_place(job[1])
+                else:
+                    skill.walk_to(*job[1])
+                out = skill.block(joints, rates, gyro, accel, t_end, depth=depth)
             elif job is not None:
-                if not started and t_end >= onset:
-                    started = True
-                    if job[0] == 'step_back':
-                        skill.step_back(job[1])
-                    elif job[0] == 'turn':
-                        skill.turn_in_place(job[1])
-                    else:
-                        skill.walk_to(*job[1])
-                targetq, twist, heading, mode, fallen = skill.block(joints, rates, gyro, accel, t_end)
+                out = skill.block(joints, rates, gyro, accel, t_end, depth=depth)
             else:
-                targetq, twist, heading, mode, fallen = skill.block(joints, rates, gyro, accel, t_end, override=lambda h, tt: np.zeros(3))
+                out = skill.block(joints, rates, gyro, accel, t_end, override=lambda h, tt: np.zeros(3))
+            targetq, twist, heading, mode, fallen = out
             pipe.send((targetq, twist, heading, mode, bool(fallen), skill.p.copy(), skill.stance))
-        pipe.send(dict(result=skill.result, events=skill.events, sonic_calls=skill.network.tracker.calls))
+        pipe.send(dict(result=skill.result, events=skill.events, sonic_calls=skill.network.tracker.calls,
+                       visible_blocks=skill.visible_blocks, moving_blocks=skill.moving_blocks))
     finally:
         pipe.close()
 
 
+def _capture_depth(renderer, m, d, rng, seed):
+    renderer.update_scene(d, camera='g1_head_rgb')
+    renderer.enable_depth_rendering()
+    try:
+        depth = renderer.render().copy()
+    finally:
+        renderer.disable_depth_rendering()
+    if seed:
+        depth = depth + rng.normal(0, .0006, depth.shape)
+        depth[rng.random(depth.shape) < .05] = 0.
+    return depth.astype(np.float32)
+
+
 def run(out, cond, seed, load=0.):
+    from .motion import observe_qpos
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
-    root = Path(__import__('os').environ['TRIM_ROOT'])
-    weights = __import__('os').environ['TRIM_MODELS']
+    root = Path(os.environ['TRIM_ROOT'])
+    weights = os.environ['TRIM_MODELS']
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
-    d.qpos[[m.joint(n).qposadr[0] for n in sonic.NAMES]] = sonic.HOME
-    yaw0 = rng.uniform(-.03, .03)
-    d.qpos[:2] = ROOT_START[:2] + rng.uniform(-.03, .03, 2)
-    d.qpos[2] = ROOT_START[2]
-    d.qpos[3:7] = [np.cos(yaw0 / 2), 0, 0, np.sin(yaw0 / 2)]
+    vis = cond in VIS
+    if vis:
+        d.qpos[:50] = observe_qpos(root, 'S13')
+        dock_range = -float(d.qpos[0])   # requested dock stance; rack front at x=0 as in approach.py
+    else:
+        d.qpos[[m.joint(n).qposadr[0] for n in sonic.NAMES]] = sonic.HOME
+        d.qpos[:3] = ROOT_START
+        d.qpos[:2] = ROOT_START[:2] + rng.uniform(-.03, .03, 2)
+        dock_range = None
+        yaw0 = rng.uniform(-.03, .03)
+        d.qpos[3:7] = [np.cos(yaw0 / 2), 0, 0, np.sin(yaw0 / 2)]
+    if vis:
+        yaw0 = rng.uniform(-.03, .03)
+        d.qpos[3:7] = [np.cos(yaw0 / 2), 0, 0, np.sin(yaw0 / 2)]
+        d.qpos[:2] += rng.uniform(-.03, .03, 2)
     mj.mj_forward(m, d)
     feet = [m.body(s + '_ankle_roll_link').id for s in ('left', 'right')]
     floor = m.geom('floor').id
@@ -149,38 +213,52 @@ def run(out, cond, seed, load=0.):
     va = m.jnt_dofadr[m.actuator_trnid[:, 0]]
     lim = m.jnt_actfrcrange[m.actuator_trnid[:, 0]]
     parent, child = mp.get_context('spawn').Pipe()
-    p = mp.get_context('spawn').Process(target=_worker, args=(child, root, weights, cond, onset, seed))
+    p = mp.get_context('spawn').Process(target=_worker, args=(child, root, weights, cond, onset, dock_range))
     p.start()
     child.close()
     kp, kd = parent.recv()
     count = 20
     gyro_hist = np.zeros((count, 3)); accel_hist = np.zeros((count, 3))
     trace = []
-    targetq = np.zeros(43)
-    targetq[[m.actuator(n).id for n in sonic.NAMES]] = sonic.HOME
     is_turn = (cond in RAW and RAW[cond] and RAW[cond][0] == 'turn') or (cond in SKILL and SKILL[cond][0] == 'turn')
-    duration = (20.0 if (cond in SKILL and is_turn) else TURN_DURATION) if is_turn else DURATION
-    for i in range(round(duration / CONTROL)):
-        t_end = round((i + 1) * CONTROL, 6)
-        joints = d.qpos[7:50].copy()
-        rates = d.qvel[6:49].copy()
-        parent.send((joints, rates, gyro_hist.copy(), accel_hist.copy(), t_end))
-        targetq, twist, heading, mode, fallen, odo, stance = parent.recv()
-        ground = _ground(m, d, feet, floor)
-        fell = bool(d.qpos[2] < .55 or np.degrees(np.arccos(np.clip(sonic.rotation(d.qpos[3:7])[2, 2], -1, 1))) > 25)
-        trace.append(dict(t=round(i * CONTROL, 3), base=d.qpos[:3].tolist(), quat=d.qpos[3:7].tolist(),
-                          twist=twist.tolist(), heading=float(heading), mode=mode,
-                          ground=ground.tolist(), fell=fell,
-                          hand=d.xpos[hand].tolist(), pelvis_R=d.xmat[pelvis].tolist(),
-                          feet=d.xpos[feet].tolist(), fallen_sensor=fallen, odo=odo.tolist(), stance=int(stance)))
-        d.xfrc_applied[:] = 0.
-        if load and t_end >= onset:
-            d.xfrc_applied[hand, :3] = [load, 0., 0.]
-        for j in range(count):
-            d.ctrl[:] = np.clip(kp * (targetq - d.qpos[qa]) - kd * d.qvel[va], lim[:, 0], lim[:, 1])
-            mj.mj_step(m, d)
-            gyro_hist[j] = d.sensor('imu-pelvis-angular-velocity').data
-            accel_hist[j] = d.sensor('imu-pelvis-linear-acceleration').data
+    duration = (20.0 if (cond in SKILL and is_turn) else TURN_DURATION) if is_turn else (VIS_DURATION if vis else DURATION)
+    yaw_start = _yaw(d.qpos[3:7])
+    base0 = d.qpos[:2].copy()
+    fwd0 = np.array([np.cos(yaw_start), np.sin(yaw_start)])
+    renderer = None
+    if vis:
+        renderer = mj.Renderer(m, height=540, width=960, max_geom=max(5200, m.ngeom + 250))
+        renderer.__enter__()
+    try:
+        for i in range(round(duration / CONTROL)):
+            t_end = round((i + 1) * CONTROL, 6)
+            depth = None
+            if vis and i % DEPTH_EVERY == 0:
+                mj.mj_forward(m, d)
+                depth = _capture_depth(renderer, m, d, rng, seed)
+            joints = d.qpos[7:50].copy()
+            rates = d.qvel[6:49].copy()
+            parent.send((joints, rates, gyro_hist.copy(), accel_hist.copy(), t_end, depth))
+            targetq, twist, heading, mode, fallen, odo, stance = parent.recv()
+            ground = _ground(m, d, feet, floor)
+            fell = bool(d.qpos[2] < .55 or np.degrees(np.arccos(np.clip(sonic.rotation(d.qpos[3:7])[2, 2], -1, 1))) > 25)
+            trace.append(dict(t=round(i * CONTROL, 3), base=d.qpos[:3].tolist(), quat=d.qpos[3:7].tolist(),
+                              twist=twist.tolist(), heading=float(heading), mode=mode,
+                              ground=ground.tolist(), fell=fell,
+                              hand=d.xpos[hand].tolist(), pelvis_R=d.xmat[pelvis].tolist(),
+                              feet=d.xpos[feet].tolist(), fallen_sensor=fallen,
+                              odo=odo.tolist(), stance=int(stance)))
+            d.xfrc_applied[:] = 0.
+            if load and t_end >= onset:
+                d.xfrc_applied[hand, :3] = [load, 0., 0.]
+            for j in range(count):
+                d.ctrl[:] = np.clip(kp * (targetq - d.qpos[qa]) - kd * d.qvel[va], lim[:, 0], lim[:, 1])
+                mj.mj_step(m, d)
+                gyro_hist[j] = d.sensor('imu-pelvis-angular-velocity').data
+                accel_hist[j] = d.sensor('imu-pelvis-linear-acceleration').data
+    finally:
+        if renderer is not None:
+            renderer.__exit__(None, None, None)
     parent.send(None)
     tail = parent.recv()
     parent.close()
@@ -189,15 +267,21 @@ def run(out, cond, seed, load=0.):
         raise RuntimeError('controller failure')
     tr = trace
     base = np.array([x['base'] for x in tr])
-    # Scoring uses plant truth (pelvis quaternion); the controller estimate is kept separately.
-    head = np.unwrap(np.array([np.arctan2(sonic.rotation(np.array(x['quat']))[1, 0], sonic.rotation(np.array(x['quat']))[0, 0]) for x in tr]))
+    # Scoring uses plant truth (pelvis quaternion). The controller estimate is kept separately.
+    head = np.unwrap(np.array([_yaw(x['quat']) for x in tr]))
     head_est = np.unwrap(np.array([x['heading'] for x in tr]))
     fwd = np.array([[np.cos(h), np.sin(h)] for h in head])
     vel = np.gradient(base[:, :2], CONTROL, axis=0)
     body_v = np.stack([np.sum(vel * fwd, 1), np.sum(vel * np.stack([-fwd[:, 1], fwd[:, 0]], 1), 1)], 1)
     wz = np.gradient(head, CONTROL)
     t = np.array([x['t'] for x in tr])
-    act = (t >= onset) & (t < onset + (RAW[cond][2] if cond in RAW and RAW[cond] and RAW[cond][0] != 'turn' else 4.0))
+    if cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
+        window = RAW[cond][2]
+    elif cond in DBX:
+        window = DBX[cond][0][2]
+    else:
+        window = 4.0
+    act = (t >= onset) & (t < onset + window)
     fell = any(x['fell'] for x in tr)
     fellen_sensor = any(x['fallen_sensor'] for x in tr)
     slip = []
@@ -206,36 +290,56 @@ def run(out, cond, seed, load=0.):
             if tr[k]['ground'][si] and tr[k - 1]['ground'][si] and act[k]:
                 f0 = np.array(tr[k - 1]['feet'][si]); f1 = np.array(tr[k]['feet'][si])
                 slip.append(float(np.linalg.norm((f1 - f0)[:2]) / CONTROL))
-    hand_rel = np.array([np.array(x['hand']) - np.array(x['base']) for x in tr])
     rel_pelvis = np.array([np.array(x['pelvis_R']).reshape(3, 3).T @ (np.array(x['hand']) - np.array(x['base']))
                            for x in tr])
     drift = float(np.linalg.norm(rel_pelvis - rel_pelvis[0], axis=1)[act].max()) if act.any() else float('nan')
+    disp = base[-1, :2] - base0
+    # Odometry belief frame: the controller starts with identity attitude, so its world is the
+    # plant world rotated by -yaw_start. Compare in that frame.
+    R_belief = np.array([[np.cos(-yaw_start), -np.sin(-yaw_start)], [np.sin(-yaw_start), np.cos(-yaw_start)]])
+    odo = np.array([x['odo'] for x in tr])
+    odo_truth = (base[:, :2] - base0) @ R_belief.T
     report = dict(cond=cond, seed=seed, load_N=load, onset_s=onset, dev_only_load=bool(load),
                   fell=bool(fell), fallen_sensor_flag=bool(fellen_sensor),
                   achieved_body_vx_mean=float(body_v[act, 0].mean()) if act.any() else None,
                   achieved_body_vy_mean=float(body_v[act, 1].mean()) if act.any() else None,
                   achieved_wz_mean=float(wz[act].mean()) if act.any() else None,
-                  final_yaw_change_rad=float(head[-1]-head[0]),
-                  final_yaw_estimate_rad=float(head_est[-1]-head_est[0]),
-                  final_yaw_error_rad=float((head_est[-1]-head_est[0])-(head[-1]-head[0])),
-                  displacement_m=float(np.linalg.norm(base[-1, :2] - base[0, :2])),
+                  final_yaw_change_rad=float(head[-1] - head[0]),
+                  final_yaw_estimate_rad=float(head_est[-1] - head_est[0]),
+                  final_yaw_error_rad=float((head_est[-1] - head_est[0]) - (head[-1] - head[0])),
+                  truth_forward_m=float(disp @ fwd0), truth_lateral_m=float(disp @ np.array([-fwd0[1], fwd0[0]])),
+                  displacement_m=float(np.linalg.norm(disp)),
                   stance_slip_mps_median=float(np.median(slip)) if slip else None,
                   stance_slip_mps_p95=float(np.percentile(slip, 95)) if slip else None,
                   hand_pelvis_drift_mm=drift * 1000 if drift == drift else None,
-                  min_pelvis_z=float(base[:, 2].min()), controller=tail)
+                  min_pelvis_z=float(base[:, 2].min()),
+                  odometry_error_end_m=(odo[-1, :2] - odo_truth[-1]).tolist(),
+                  odometry_error_max_m=float(np.linalg.norm(odo[:, :2] - odo_truth, axis=1).max()),
+                  controller=tail)
     tilt = np.degrees(np.arccos(np.clip([sonic.rotation(np.array(x['quat']))[2, 2] for x in tr], -1, 1)))
     report['peak_tilt_deg'] = float(tilt.max())
-    report['base_t_end_m'] = base[-1].tolist()
-    odo = np.array([x['odo'] for x in tr])
-    report['odometry_end_m'] = odo[-1].tolist()
-    report['odometry_error_end_m'] = (odo[-1] - (base[-1, :2] - base[0, :2])).tolist()
-    report['odometry_error_max_m'] = float(np.linalg.norm(odo - (base[:, :2] - base[0, :2]), axis=1).max())
-    np.savez_compressed(out / 'trace.npz', base=base, body_v=body_v, heading=head, twist=np.array([x['twist'] for x in tr]),
-                        mode=np.array([x['mode'] for x in tr]), fell=np.array([x['fell'] for x in tr]),
-                        odo=np.array([x['odo'] for x in tr]), stance=np.array([x['stance'] for x in tr]),
+    if vis and tail.get('result'):
+        # Truth at the moment of the primitive verdict, not at run end.
+        k = min(len(tr) - 1, int(round((tail['events'][0][0] + tail['result']['duration_s']) / CONTROL)))
+        back_at_finish = float(-((base[k, :2] - base0) @ fwd0))
+        report['truth_step_back_m'] = back_at_finish
+        report['truth_step_error_m'] = back_at_finish - float(VIS[cond][1])
+        report['truth_step_back_at_run_end_m'] = float(-(disp @ fwd0))
+        report['primitive_ok'] = bool(tail['result']['ok'])
+    if cond in SKILL and SKILL[cond][0] == 'turn' and tail.get('result'):
+        # Score at the moment the primitive reported its verdict, not at run end (post-stop drift).
+        k = min(len(tr) - 1, int(round((tail['events'][0][0] + tail['result']['duration_s']) / CONTROL)))
+        yaw_at_end = float(head[k] - head[0])
+        report['truth_yaw_at_finish_rad'] = yaw_at_end
+        report['truth_turn_error_rad'] = yaw_at_end - SKILL[cond][1]
+        report['post_finish_drift_rad'] = float(head[-1] - head[k])
+    np.savez_compressed(out / 'trace.npz', base=base, body_v=body_v, heading=head, heading_estimate=head_est,
+                        twist=np.array([x['twist'] for x in tr]), mode=np.array([x['mode'] for x in tr]),
+                        fell=np.array([x['fell'] for x in tr]), odo=odo, odo_truth=odo_truth,
+                        stance=np.array([x['stance'] for x in tr]),
                         ground=np.array([x['ground'] for x in tr]), feet=np.array([x['feet'] for x in tr]))
     (out / 'result.json').write_text(json.dumps(report, indent=2, allow_nan=False, default=str) + '\n')
-    print(json.dumps({k: v for k, v in report.items() if k not in ('controller',)}, default=str), flush=True)
+    print(json.dumps({k: v for k, v in report.items() if k != 'controller'}, default=str), flush=True)
     return report
 
 
