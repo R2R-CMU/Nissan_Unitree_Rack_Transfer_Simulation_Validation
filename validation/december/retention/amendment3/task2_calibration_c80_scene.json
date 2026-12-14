@@ -1,0 +1,204 @@
+{
+ "geom": {
+  "t11.0": {
+   "t": 11.0,
+   "rows": [
+    {
+     "digit": "thumb",
+     "dist_mm": 4.97,
+     "normal_angle_deg": 3.27,
+     "meas_point_part_m": [
+      -0.2,
+      -0.0048,
+      0.0084
+     ],
+     "lib_point_part_m": [
+      -0.1997,
+      -0.0018,
+      0.0044
+     ]
+    },
+    {
+     "digit": "middle",
+     "dist_mm": 1.15,
+     "normal_angle_deg": 178.37,
+     "meas_point_part_m": [
+      -0.1428,
+      -0.0065,
+      -0.028
+     ],
+     "lib_point_part_m": [
+      -0.143,
+      -0.0057,
+      -0.0271
+     ]
+    }
+   ]
+  },
+  "t14.0": {
+   "t": 14.0,
+   "rows": [
+    {
+     "digit": "thumb",
+     "dist_mm": 6.74,
+     "normal_angle_deg": 1.3,
+     "meas_point_part_m": [
+      -0.1996,
+      -0.0061,
+      0.0096
+     ],
+     "lib_point_part_m": [
+      -0.1997,
+      -0.0018,
+      0.0044
+     ]
+    },
+    {
+     "digit": "middle",
+     "dist_mm": 1.26,
+     "normal_angle_deg": 20.91,
+     "meas_point_part_m": [
+      -0.1431,
+      -0.0066,
+      -0.028
+     ],
+     "lib_point_part_m": [
+      -0.143,
+      -0.0057,
+      -0.0271
+     ]
+    }
+   ]
+  }
+ },
+ "stageB_t11.5": {
+  "t": 11.5,
+  "resid": 0.058,
+  "rank": 9,
+  "n": 9,
+  "pads": [
+   {
+    "digit": "thumb",
+    "model_Fn": 11.494,
+    "model_Ft": 1.558,
+    "model_ratio": 0.136,
+    "meas_Fn": 11.145,
+    "meas_Ft": 1.212,
+    "meas_ratio": 0.109
+   },
+   {
+    "digit": "index",
+    "model_Fn": 5.118,
+    "model_Ft": 2.35,
+    "model_ratio": 0.459
+   },
+   {
+    "digit": "middle",
+    "model_Fn": 5.93,
+    "model_Ft": 4.519,
+    "model_ratio": 0.762,
+    "meas_Fn": 5.188,
+    "meas_Ft": 4.184,
+    "meas_ratio": 0.807
+   }
+  ]
+ },
+ "stageB_t14.0": {
+  "t": 14.0,
+  "resid": 0.0536,
+  "rank": 9,
+  "n": 9,
+  "pads": [
+   {
+    "digit": "thumb",
+    "model_Fn": 8.115,
+    "model_Ft": 0.732,
+    "model_ratio": 0.09,
+    "meas_Fn": 7.857,
+    "meas_Ft": 1.098,
+    "meas_ratio": 0.14
+   },
+   {
+    "digit": "index",
+    "model_Fn": 4.129,
+    "model_Ft": 1.81,
+    "model_ratio": 0.438
+   },
+   {
+    "digit": "middle",
+    "model_Fn": 4.326,
+    "model_Ft": 2.892,
+    "model_ratio": 0.669,
+    "meas_Fn": 2.793,
+    "meas_Ft": 3.492,
+    "meas_ratio": 1.251
+   }
+  ]
+ },
+ "stageC_t11.5": {
+  "t": 11.5,
+  "touch": {
+   "right_hand_thumb_0_joint": -0.1196,
+   "right_hand_thumb_1_joint": -0.5262,
+   "right_hand_thumb_2_joint": -1.0212,
+   "right_hand_index_0_joint": 0.1048,
+   "right_hand_index_1_joint": 0.2261,
+   "right_hand_middle_0_joint": 0.2519,
+   "right_hand_middle_1_joint": 0.0828
+  },
+  "overtravel": {
+   "right_hand_thumb_0_joint": 0.0,
+   "right_hand_thumb_1_joint": -0.0484,
+   "right_hand_thumb_2_joint": -0.0493,
+   "right_hand_index_0_joint": 0.0436,
+   "right_hand_index_1_joint": 0.0501,
+   "right_hand_middle_0_joint": 0.0315,
+   "right_hand_middle_1_joint": 0.0617
+  },
+  "pred_tau": {
+   "right_hand_thumb_0_joint": 0.0393,
+   "right_hand_thumb_1_joint": -0.7562,
+   "right_hand_thumb_2_joint": -0.2101,
+   "right_hand_index_0_joint": 0.3321,
+   "right_hand_index_1_joint": 0.1371,
+   "right_hand_middle_0_joint": 0.2717,
+   "right_hand_middle_1_joint": 0.1002
+  },
+  "pred_dq": {
+   "right_hand_thumb_0_joint": -0.0039,
+   "right_hand_thumb_1_joint": 0.0273,
+   "right_hand_thumb_2_joint": -0.0283,
+   "right_hand_index_0_joint": 0.0104,
+   "right_hand_index_1_joint": 0.0364,
+   "right_hand_middle_0_joint": 0.0043,
+   "right_hand_middle_1_joint": 0.0517
+  },
+  "meas_tau": {
+   "right_hand_thumb_0_joint": 0.0714,
+   "right_hand_thumb_1_joint": -0.7086,
+   "right_hand_thumb_2_joint": -0.226,
+   "right_hand_index_0_joint": 0.3002,
+   "right_hand_index_1_joint": 0.1269,
+   "right_hand_middle_0_joint": 0.4096,
+   "right_hand_middle_1_joint": 0.2073
+  },
+  "meas_q": {
+   "right_hand_thumb_0_joint": -0.1274,
+   "right_hand_thumb_1_joint": -0.5014,
+   "right_hand_thumb_2_joint": -1.0479,
+   "right_hand_middle_0_joint": 0.2431,
+   "right_hand_middle_1_joint": 0.1239,
+   "right_hand_index_0_joint": 0.1187,
+   "right_hand_index_1_joint": 0.2637
+  },
+  "meas_dq_vs_touch": {
+   "right_hand_thumb_0_joint": -0.0078,
+   "right_hand_thumb_1_joint": 0.0248,
+   "right_hand_thumb_2_joint": -0.0267,
+   "right_hand_index_0_joint": 0.0139,
+   "right_hand_index_1_joint": 0.0376,
+   "right_hand_middle_0_joint": -0.0088,
+   "right_hand_middle_1_joint": 0.0411
+  }
+ }
+}
