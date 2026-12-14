@@ -43,3 +43,15 @@ Reason: a diagnostic on archived holdD runs and one instrumented S13 rerun showe
   - Also reported for every trial: drift from grip closure to the end of the hold.
   - Before loaded walking, the policy must either bound that pre-hold drift to ≤ 5 mm / 3°, or re-estimate the held pose from permitted sensors after extraction, with the estimate within 5 mm / 3° of truth (evaluator-only check).
 - **Changing the served default.** Changing the station's default physics settings is a decision for the project owner. It is not made by an agent.
+
+## Amendment 2 (13 December 2026, before the dynamic bench trial)
+
+Scope: simulation only, right hand only, fixture bench (no dock, no reach). Question: does a static under-grasp frontier pose survive a dynamic extraction on the bench at d1 = 0.36 m?
+
+- **Poses.** Eight frontier poses from the stepped-closure frontier (`frontier_full`, DE 300 iterations, popsize 15, seeds 113/783/1205/44/807, xc -0.15 to -0.30, dy +-0.02). Each has sim level-carry at least 1.3 and passes clearance (>= 5 mm part, >= 10 mm rack), stepped closure, opposition, HandAudit-style clean contact. Chosen by spreading clearance bins (5-6, 6-8, 8-10, 10-20 mm), two per bin. Not chosen by load alone, because loads above about 5 are not verified.
+- **Sequence per trial.** Approach from a pre-pose 0.08 m behind the grasp; close with the PD actuators; hold 220 steps; lift 5 mm; withdraw 0.51 m (to a 0.87 m full draw from the seat); hold 7 s.
+- **Noise.** Four draws per pose: uniform +-3 mm per axis on the hand position and +-1 deg per axis on its rotation, applied to the grasp pose before the approach. Seeds are logged.
+- **Solvers.** Release (impratio 5) is the gate. Stick (impratio 50) is a reported bracket, never pooled. Total: 8 poses x 4 draws x 2 solvers = 64 trials.
+- **Outcome per trial.** Full draw (part displacement >= 0.51 m with no lost, rack, palm or floor flag). Drift from closure over the whole trial, and over the 7 s hold (screen 5 mm / 3 deg). Opposition fraction. Rack, palm and floor contacts. Failure stage.
+- **Deviations declared in advance.** The frontier poses were not constrained to palm-up, so the approach is the same -x pre-pose used by the frontier check, not a palm-up approach. The pitch toward the hang is not performed; the withdrawal is a straight translation. Both are reported as limits of this trial, not as passes of the full hang sequence.
+- **Reporting.** Every trial is reported, including failures. Nothing is re-run to replace a failure.
