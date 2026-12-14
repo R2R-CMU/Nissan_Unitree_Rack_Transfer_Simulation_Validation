@@ -514,3 +514,29 @@ The review found two high-severity and three medium-severity problems. No ground
 **MEDIUM: missing reporting.** The median rotation spread and the post-inflation sigma per draw were not reported.
 
 **Consequence.** A calibration check that is independent of the solved X is required before any calibrated in-hand estimate counts toward gate 1. For example, an independent check could predict a second rack tag at a known nominal offset.
+
+### Navigation round 11 (dev/nav 4334a52f): unloaded loop complete on 10/10 dev seeds
+
+The robot completed the full unloaded loop on all 10 dev seeds (1–10; seeds 6–10 were run as confirmation): start → S13 dock → walk → D01 dock → return to start.
+- **Contact and falls:** 0 rack-contact steps and 0 falls on every seed.
+- **Final position error (truth):** |x| ≤ 0.057 m, |y| ≤ 0.050 m, |yaw| ≤ 0.098 rad.
+- **Full-loop time:** median 78.4 s, max 88.1 s. The return leg took 35–48 s.
+
+I checked these figures against the result.json files (mission_end done, fail False).
+
+**Return-leg changes**
+- The settle check uses a trailing 0.5 s mean, because SONIC sway kept breaking the consecutive-hold check.
+- The start check fits the gap edge.
+- Route: turn +90°, walk to the aisle y, turn −90°, then walk back visually to the start range while holding heading and servoing laterally.
+- The heading correction now includes absolute yaw.
+- Correction steps use 0.6 gain, are re-checked visually after each step, and are capped at 2.
+- The destination brake lead is now 0.06 m. Before that change, one seed had 5 ms of finger contact.
+
+**Review and replay**
+- Opus review, two passes: no HIGH findings left open, and all MEDIUM findings fixed.
+- The S13 replay is exact.
+
+**Limits**
+- These are dev seeds only and the robot carried nothing.
+- No run used the perturbed-validation split or held-out seeds.
+- Loaded walking still depends on gate 1 (retention).
