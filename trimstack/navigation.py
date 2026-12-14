@@ -169,17 +169,14 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        candidates = [self.range] if self.acquired else [self.range] + [float(c) for c in ACQUIRE_RANGES]
-        hit = None
-        for cand in candidates:
-            h = rack_front_gap(self.m, self.d, obs.depth, cand, self.bias)
-            if h is not None and passes(h):
-                hit = h
-                break
-            if hit is None and h is not None:
-                hit = h          # keep the first unaccepted fit for the record only
-        if hit is not None and not passes(hit):
-            hit = None
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias)
+        if hit is None and not self.acquired:
+            # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
+            # seeds 1 and 2 in round 5d).
+            for cand in ACQUIRE_RANGES:
+                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias)
+                if hit is not None:
+                    break
         rec = None
         if self.debug is not None:
             valid = int(np.count_nonzero((obs.depth > .15) & (obs.depth < 3.)))
