@@ -4,7 +4,11 @@ from wlp import max_scale, gravity_target, max_normal_each, G
 import hand_model as H
 
 ROOT = '/home/r2r/nissan_workcell_2026-12-13'
-LIB = '/home/r2r/nissan-dec-runs/libraries/%s.json'  # read-only input; a run copy in $TRIM_RUNS/libraries is preferred
+import os
+_RUNS = os.environ.get('TRIM_RUNS')
+if not _RUNS or os.path.realpath(_RUNS) == '/home/r2r/nissan-dec-runs':
+    raise SystemExit('set TRIM_RUNS to a private run dir (never the live archive)')
+LIB = _RUNS + '/libraries/%s.json'
 scene = json.load(open(ROOT + '/scene.json'))
 PARTS = {p['id']: p for p in scene['parts']}
 PADS = json.load(open('hand_pads.json'))

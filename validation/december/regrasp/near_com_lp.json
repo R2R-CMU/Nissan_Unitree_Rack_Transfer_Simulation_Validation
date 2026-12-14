@@ -21,6 +21,7 @@
     "index"
    ],
    "span_m": 0.041,
+   "single_wall": false,
    "spec_limit": {
     "src": 4.531,
     "turn": 3.354,
@@ -51,6 +52,7 @@
     "index"
    ],
    "span_m": 0.041,
+   "single_wall": false,
    "spec_limit": {
     "src": 5.873,
     "turn": 2.865,
@@ -81,6 +83,7 @@
     "index"
    ],
    "span_m": 0.041,
+   "single_wall": false,
    "spec_limit": {
     "src": 5.742,
     "turn": 2.522,
@@ -111,6 +114,7 @@
     "index"
    ],
    "span_m": 0.04,
+   "single_wall": false,
    "spec_limit": {
     "src": -0.0,
     "turn": -0.0,
@@ -141,6 +145,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.923,
     "turn": 0.416,
@@ -171,6 +176,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 1.463,
     "turn": 0.44,
@@ -201,6 +207,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 3.467,
     "turn": 0.472,
@@ -231,6 +238,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 2.175,
     "turn": 0.521,
@@ -261,6 +269,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.755,
     "turn": 0.509,
@@ -291,6 +300,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.42,
     "turn": 0.372,
@@ -321,6 +331,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.296,
     "turn": 0.283,
@@ -351,6 +362,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.24,
     "turn": 0.236,
@@ -381,6 +393,7 @@
     "index"
    ],
    "span_m": 0.003,
+   "single_wall": true,
    "spec_limit": {
     "src": 0.191,
     "turn": 0.191,
@@ -402,5 +415,138 @@
     "turn_inertial": 0.257
    }
   }
- ]
+ ],
+ "skipped": [
+  {
+   "x": -0.06,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.06,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": -0.05,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.05,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": -0.04,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.04,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": -0.03,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.03,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": -0.02,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.02,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": -0.01,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": -0.01,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.0,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.0,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.01,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.01,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.02,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.02,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.03,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.03,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.04,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.04,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.05,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.05,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  },
+  {
+   "x": 0.06,
+   "kind": "pinchZ",
+   "reason": "no ray pair within aperture (COM line is in empty space)"
+  },
+  {
+   "x": 0.06,
+   "kind": "cradleZ",
+   "reason": "no ray hit (COM line is in empty space)"
+  }
+ ],
+ "note": "lambda values are upper bounds (no finger torque polytope); single_wall rows are not candidates"
 }
