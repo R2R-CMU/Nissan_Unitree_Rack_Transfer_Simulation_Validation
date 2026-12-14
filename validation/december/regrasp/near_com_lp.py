@@ -12,7 +12,7 @@ Usage: cd to this directory, then TRIM_RUNS=<private run dir> python -B near_com
 (python -I drops the script directory from sys.path, so -I is not used.)
 All lambda values are UPPER BOUNDS: contacts carry only a scalar Nmax with no finger joint-torque polytope
 (no A/T rows), so tangential force and torsion are not limited by the hand. Rows whose two pinch contacts lie
-on one wall (span below the 25 mm pad diameter) are flagged single_wall and excluded from the window summary.
+on one wall (span below the 25 mm pad diameter) are flagged single_wall; consumers must filter on the flag (no summary is written here).
 """
 import json, numpy as np
 import capacity as C
@@ -71,5 +71,5 @@ for r in rows:
                    for f in ['spec', 'sim'] for md in ['limit', 'cmd']), flush=True)
 print('skipped grasp sites:', len(skips)); print(skips)
 json.dump(dict(caps_N={k: {d: round(v, 2) for d, v in c.items()} for k, c in caps.items()}, rows=rows, skipped=skips,
-               note='lambda values are upper bounds (no finger torque polytope); single_wall rows are not candidates'),
+               note='lambda values are upper bounds (no finger torque polytope); single_wall rows are not candidates; consumers must filter on single_wall'),
           open('near_com_lp.json', 'w'), indent=1)
