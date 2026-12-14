@@ -330,6 +330,9 @@ class Trace:
         self.hold_r = 0.0
         self.lost_stage = None
         self.floor_hits = 0
+        self.cum_ref = None  # closure reference, never reset by stage transitions
+        self.cum_t = 0.0
+        self.cum_r = 0.0
 
     def begin(self, stage):
         self.history.append((self.stage, sorted(self.bad)))
@@ -374,6 +377,10 @@ class Trace:
                 self.bad.add("lost")
                 if self.lost_stage is None:
                     self.lost_stage = self.stage
+        if self.cum_ref is not None:
+            W2 = np.linalg.inv(F.part_T()) @ F.hand_T()
+            self.cum_t = max(self.cum_t, float(np.linalg.norm(W2[:3, 3] - self.cum_ref[:3, 3])))
+            self.cum_r = max(self.cum_r, float(np.linalg.norm(Rot.from_matrix(self.cum_ref[:3, :3].T @ W2[:3, :3]).as_rotvec())))
         if hold and self.hold_ref is not None:
             self.hold_t = max(self.hold_t, float(np.linalg.norm(W[:3, 3] - self.hold_ref[:3, 3])))
             self.hold_r = max(
@@ -869,12 +876,13 @@ def control_reclose(F, pull, seed=0, hold_steps=220):
             "history": [[s_, f_] for s_, f_ in tr.history if f_]}
 
 
-def _pitch_quat(h, theta):
-    """Hand pose h (wxyz) rotated by theta about the world Y axis through its own origin."""
+def _pitch_about(h, pivot, theta):
+    """Hand pose h (wxyz) rotated by theta about world Y through the pivot point (pinch centroid)."""
     R_h = Rot.from_quat(np.roll(h[3:], -1)).as_matrix()
     R_y = Rot.from_rotvec([0.0, theta, 0.0]).as_matrix()
+    pos = pivot + R_y @ (h[:3] - pivot)
     q = Rot.from_matrix(R_y @ R_h).as_quat()
-    return np.r_[h[:3], np.roll(q, 1)]
+    return np.r_[pos, np.roll(q, 1)]
 
 
 def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose="cad", hold_steps=2000):
@@ -900,9 +908,14 @@ def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose
     _segment(F, tr, 520, h, h, qo, qc, grip=True)
     _segment(F, tr, 220, h, h, qc, qc, grip=True)
     tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
+    tr.cum_ref = np.linalg.inv(F.part_T()) @ F.hand_T()  # closure reference for the whole hang
     tr.begin("pull")
     end = _shift(h, -d_pitch)
     _segment(F, tr, int(1000 * d_pitch / 0.15) + 300, h, end, qc, qc, grip=True)
+    # Pinch centroid (part frame, mean of candidate contact points) mapped to world.
+    pc = np.mean([np.asarray(x["point_part_m"]) for x in pull["contacts"]], axis=0)
+    pivot = F.part_T() @ np.r_[pc, 1.0]
+    pivot = pivot[:3]
     tr.begin("pitch")
     tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
     tr.drift_t = tr.drift_r = 0.0
@@ -912,9 +925,8 @@ def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose
     theta = sign * np.radians(theta_deg)
     for k in range(n):
         sk = v[k]
-        p = end.copy()
+        p = _pitch_about(end, pivot, theta * sk)
         p[0] -= extra_m * sk
-        p = _pitch_quat(p, theta * sk)
         p[3:] /= np.linalg.norm(p[3:])
         F.step(p, qc)
         tr.check(grip=True)
@@ -924,7 +936,7 @@ def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose
     tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
     tr.drift_t = tr.drift_r = 0.0
     p_end = p.copy()
-    _segment(F, tr, hold_steps, p_end, p_end, qc, qc, grip=True, hold=True)
+    _segment(F, tr, hold_steps, p_end, p_end, qc, qc, grip=True)
     tr.flush()
     # Geometry in world coordinates: floor z = 0, part vertices from the settled pose.
     Tp = F.part_T()
@@ -942,8 +954,11 @@ def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose
         "com_height_m": round(float(com_world[2]), 4),
         "com_x_m": round(float(F.com_world()[0]), 4),
         "hand_height_m": round(hand_z, 4),
-        "com_below_pinch_mm": round(float((F.hand_T()[2, 3] - F.part_T()[2, 3]) * 1000), 2),
-        "tilt_from_vertical_deg": round(float(np.degrees(np.arccos(np.clip(abs((Tp[:3, :3] @ np.array([1.0, 0, 0]))[2]), 0, 1)))), 2),
+        "com_below_pinch_mm": round(float((pivot[2] - (com_world[2] - F.C_src[2])) * 1000), 2),
+        "pivot_world_m": [round(float(x), 4) for x in pivot + np.array([0, 0, F.C_src[2]])],
+        "drift_since_closure_mm": round(tr.cum_t * 1000, 3),
+        "drift_since_closure_deg": round(float(np.degrees(tr.cum_r)), 3),
+        "tilt_from_vertical_deg": round(float(np.degrees(np.arccos(np.clip(abs((Tp[:3, :3] @ F.R.T @ np.array([1.0, 0, 0]))[2]), 0, 1)))), 2),
         "pitch_max_drift_mm": pitch_max_mm,
         "pitch_max_drift_deg": pitch_max_deg,
         "lost_stage": tr.lost_stage,
