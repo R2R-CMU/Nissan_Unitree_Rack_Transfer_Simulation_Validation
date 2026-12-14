@@ -277,3 +277,28 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 - Reachability and collision freedom of the calibration poses are assumed and must be checked on the robot.
 - The encoder noise σ_enc and the image noise σ_I are assumptions. The FK model error is taken as zero (the simulator and the estimator share the same kinematics).
 - Calibration uses the same approach kinematics as the estimator. A kinematic model error would not be seen by this calibration and would enter as a systematic error.
+
+## Amendment 4d (14 December 2026, before any 4d run; supersedes the 4c target and pose rules, not the gates)
+
+**Reason.** Amendment 4c failed on dev (calibration error 19 to 151 mm). The analysis points to conditioning: the AX=XB translation error scales roughly as (rotation noise times lever arm) divided by the rotation spread between poses. The 4c target gave 2 to 8° of tilt error per pose (a 60 mm single tag at 0.4 m is about 105 px), and the poses spanned at least 10°. Both are changed below.
+
+**Changes from 4c.**
+1. **Target: a multi-tag AprilTag board.** Three by two tags of 36h11, each 60 mm, with a 14 mm gap. The board is about 208 by 134 mm. Board PnP pools 24 corners. The board is mounted on a rack surface only, never on a part. Its mount position must be visible from the dock stance. The offline check is the geometric test below. `validation/sensors/tag_visibility.json` covers only head-camera plates, so it is not a wrist-visibility check; the wrist check is declared as a simulation assumption and must be verified on the robot.
+2. **Pose selection: greedy for rotation spread.** Candidate configurations are drawn by perturbing the right-arm joints of the dock posture uniformly within ±0.5 rad. Each candidate must pass the 4c visibility rules, applied to the board corners and normal, with a 60° normal limit. Poses are then chosen greedily to maximise the minimum pairwise relative rotation between the selected poses, stopping at N = 18 poses. Target: at least 30° spread, and 45° where kinematics and visibility allow. The achieved spread is reported.
+3. **Diagnostics (reported before and after).**
+   - Condition number of the AX=XB translation system, `M = [R_A − I]` stacked over all pairs, where `R_A` is the rotation of the relative camera motion.
+   - Condition number of the rotation axis system, stacked over pairs.
+   - Residuals: median and maximum of the AX−XB rotation and translation.
+   - **Target-size sweep.** Only the target size changes, with the same visibility rule. Tag edge sizes 30, 60, 90 and 120 mm; the board scales with them. Report error and conditioning against size, to test the conditioning explanation.
+
+**Unchanged rules.**
+- Simulation: the measured corner noise σ_px = 0.382 px is kept fixed across sizes. This is a declared simplification; it makes bigger targets better-conditioned, which is the mechanism under test. Encoder noise 0.2 mrad, and the propagation of the calibration covariance into the 4b origin covariance, are as in 4c.
+- Dev draws 5000 to 5009 only. No held-out run until the dev pass.
+- Gates unchanged: 5 mm and 3° out of gate, origin sigma at most 2.5 mm, and zero accepted out of gate for a dev pass.
+
+**Time cost (assumption, not measured).** 18 poses at about 3 s each is about 54 s of motion. The assumption is once per shift, with a recalibration after any event that may move the wrist camera. Per-pick cost is zero.
+
+**Limits.**
+- The board is not rendered into the MuJoCo scene. Observations are simulated by projecting the board corners with the physical camera and adding the measured pixel noise.
+- Reachability, collision freedom, and the wrist visibility of the mount are assumed and must be checked on the robot.
+- The encoder and image noise levels remain assumptions.
