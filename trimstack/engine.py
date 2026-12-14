@@ -107,7 +107,8 @@ def simulate(folder,config,live=False):
          scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
-         in_hand_cam=cam,in_hand_depth_hz=100 if not walk else None,
+         in_hand_cam=cam,in_hand_depth_hz=100 if (not walk and config['depth']) else None,
+         in_hand_approach_sha=sha(ROOT/'approach.xml'),
          control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else []))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.
@@ -192,7 +193,7 @@ def simulate(folder,config,live=False):
                         depth[rng.random(depth.shape)<.05]=0.
                     np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
                     rgb=None
-                if not walk and stage=='hold for visual check' and k%100==0:
+                if not walk and config['depth'] and stage=='hold for visual check' and k%100==0:
                     # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
                     depth,frame_s=capture_depth(renderer,d,cam)
                     depth=hold_noise(depth,hold_rng)

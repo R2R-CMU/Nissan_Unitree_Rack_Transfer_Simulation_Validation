@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .job import ROOT, STORE
+from .job import ROOT, STORE, sha
 from .policy import Controller, Mission, Sample
 from .vision import estimate
 
@@ -111,6 +111,8 @@ def replay_design(folder,design):
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
     cam=config.get('in_hand_cam','g1_head_rgb')
+    if 'in_hand_approach_sha' in meta:
+        require(sha(design/'approach.xml')==meta['in_hand_approach_sha'],'Scene variant approach.xml differs from the recorded run')
     policy=Mission(design,job,library,weights,config.get('turn'),cam=cam)
     # Amendment 4: depth-only hold frames and their recorded in-hand outputs.
     hold_frames=set(int(f.stem) for f in (folder/'hold').glob('*.npz')) if (folder/'hold').exists() else set()

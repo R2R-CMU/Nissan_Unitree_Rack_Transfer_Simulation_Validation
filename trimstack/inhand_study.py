@@ -3,7 +3,7 @@
 Each trial is a new unique run ID. Failed trials are kept. Solvers and cameras are summarised
 separately and never pooled. The evaluator error comes from audit files written by the engine.
 Usage:
-  python -m trimstack.inhand_study NAME SET --cams A D --solvers release stick --jobs 6
+  python -m trimstack.inhand_study NAME {dev,heldout} --cams A D --solvers release stick --jobs 6
 """
 import argparse, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -11,21 +11,28 @@ from pathlib import Path
 from .job import STORE, ROOT, save, sha, utc, read, revision
 from .sensor_variants import build, look_at_axes
 
-# Wrist camera mount for configuration D, chosen offline on dev seed 0 (S13) by visible part pixels.
-WRIST_POS = [0.046, 0., 0.]
-WRIST_TARGET = [0.35, 0.09, -0.06]
+# Wrist camera mount for configuration D (Amendment 4a): the dev/sensors D mount at commit 7d768f1e,
+# camera on right_wrist_yaw_link, +y offset 40 mm, looking along +x, up along +z. Visible part in every hold frame.
+WRIST_POS = [0., 0.04, 0.]
+WRIST_TARGET = [1., 0.04, 0.]
+# Alternative mount of Amendment 4 (4 mm offset from palm, aimed at the hold centroid). Kept for the record.
+WRIST_POS_ALT = [0.046, 0., 0.]
+WRIST_TARGET_ALT = [0.35, 0.09, -0.06]
 
+# Frozen sets (Amendment 4). Overrides of seeds or slots are refused: a set is a set.
+SLOTS = [f'S{i}' for i in range(13, 25)]
 SETS = {
-    'dev': dict(seeds=[0, 1, 2, 3, 4], slots=[f'S{i}' for i in range(13, 25)]),
+    'dev': dict(seeds=[0, 1, 2, 3, 4], slots=SLOTS, pass_rule=False),
+    'heldout': dict(seeds=[611, 612, 613, 614, 615], slots=SLOTS, pass_rule=True),
 }
 CAMS = {'A': 'g1_head_rgb', 'D': 'wrist_cam'}
 GATE_MM, GATE_DEG = 5., 3.
 
 
-def tasks(name, setname, cams, solvers, seeds=None, slots=None):
+def tasks(name, setname, cams, solvers):
     spec = SETS[setname]
-    seeds = spec['seeds'] if seeds is None else seeds
-    slots = spec['slots'] if slots is None else slots
+    seeds = spec['seeds']
+    slots = spec['slots']
     out = {}
     for c in cams:
         for sv in solvers:
@@ -51,10 +58,14 @@ def build_wrist_root(out):
     return out
 
 
-def summarise(path, prefix):
-    """Read audit files of one study only. Returns per (camera, solver) counts and the pass decision."""
+def summarise(path, run_ids, pass_rule):
+    """Read audit files of the run IDs listed in this study's plan only. Per (camera, solver).
+    The pass decision is emitted only for the frozen held-out set."""
     rows = {}
-    for run in sorted(p for p in path.iterdir() if p.is_dir() and p.name.startswith(prefix) and (p / 'audit.json').exists()):
+    for rid in sorted(run_ids):
+        run = path / rid
+        if not (run / 'audit.json').exists():
+            continue
         a = read(run / 'audit.json')
         cfg = read(run / 'config.json')
         c = [k for k, v in CAMS.items() if v == cfg.get('in_hand_cam', 'g1_head_rgb')][0]
@@ -80,7 +91,8 @@ def summarise(path, prefix):
     for key, r in rows.items():
         frac = r['in_gate'] / r['accepted'] if r['accepted'] else None
         r['in_gate_fraction'] = frac
-        r['pass_rule'] = bool(frac is not None and frac >= .95 and r['out_gate'] == 0)
+        r['pass_rule'] = (bool(frac is not None and frac >= .95 and r['out_gate'] == 0 and r['accepted'] > 0)
+                          if pass_rule else None)
         out['|'.join(key)] = r
     return out
 
@@ -91,15 +103,13 @@ def main():
     p.add_argument('set', choices=sorted(SETS))
     p.add_argument('--cams', nargs='+', choices=sorted(CAMS), default=['A'])
     p.add_argument('--solvers', nargs='+', choices=['release', 'stick'], default=['release'])
-    p.add_argument('--seeds', nargs='+', type=int, default=None)
-    p.add_argument('--slots', nargs='+', default=None)
     p.add_argument('--jobs', type=int, default=6)
     a = p.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]{1,30}', a.name):
         p.error('bad name')
     if a.jobs > 6:
         p.error('at most 6 CPU jobs')
-    plan = tasks(a.name, a.set, a.cams, a.solvers, a.seeds, a.slots)
+    plan = tasks(a.name, a.set, a.cams, a.solvers)
     path = STORE / 'studies' / a.name
     path.mkdir(parents=True, exist_ok=False)
     wrist_root = build_wrist_root(path / 'wrist_root') if 'D' in a.cams else None
@@ -123,7 +133,7 @@ def main():
     with ThreadPoolExecutor(a.jobs) as pool:
         status = dict(pool.map(one, plan.items()))
     save(path / 'status.json', dict(end=utc(), subprocess_exit=status))
-    save(path / 'summary.json', summarise(STORE, a.name + '-'))
+    save(path / 'summary.json', summarise(STORE, list(plan), SETS[a.set]['pass_rule']))
     if any(status.values()):
         raise SystemExit(1)
 
