@@ -119,14 +119,17 @@ def _skew(v):
     return np.array([[0., -v[2], v[1]], [v[2], 0., -v[0]], [-v[1], v[0], 0.]])
 
 
-def extrinsic_covariance(t, c):
-    """6x6 pose covariance (origin translation, rotation) from the wrist-to-camera tolerance (Amendment 4b).
+def extrinsic_covariance(t, c, Sigma_e=None):
+    """6x6 pose covariance (origin translation, rotation) from the wrist-to-camera error e = (e_t, e_r).
+    Default is the uncalibrated 4b tolerance; Sigma_e overrides it (Amendment 4c calibration covariance).
     Lever arm d = t - c; first order: dt = -e_t + [d]x e_r, dw = -e_r."""
-    st2 = (EXT_TRANS_BOUND_MM / 1000.) ** 2 / 3.
-    sr2 = np.radians(EXT_ROT_BOUND_DEG) ** 2 / 3.
+    if Sigma_e is None:
+        st2 = (EXT_TRANS_BOUND_MM / 1000.) ** 2 / 3.
+        sr2 = np.radians(EXT_ROT_BOUND_DEG) ** 2 / 3.
+        Sigma_e = np.diag([st2] * 3 + [sr2] * 3)
     S = _skew(np.asarray(t, float) - np.asarray(c, float))
     M = np.block([[-np.eye(3), S], [np.zeros((3, 3)), -np.eye(3)]])
-    return M @ np.diag([st2] * 3 + [sr2] * 3) @ M.T
+    return M @ np.asarray(Sigma_e, float) @ M.T
 
 
 def _front(X, Nw, c):
@@ -166,7 +169,7 @@ def _score(Vs, Ns, tree, R, t, c, thr=.003):
     return int(np.isfinite(dist).sum())
 
 
-def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None):
+def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None, calibration=None):
     """Return one in-hand estimate. prior is T_wrist_part from the grasp library (4x4).
 
     extrinsic_error is an evaluator-only sensor-error model (4x4 applied to the camera-to-wrist
@@ -184,6 +187,9 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     T_world_wrist = _pose(H.xmat.reshape(3, 3), H.xpos)
     T_world_cam = _pose(camera.xmat.reshape(3, 3) @ np.diag([1., -1., -1.]), camera.xpos)
     T_wrist_cam = _inv(T_world_wrist) @ T_world_cam
+    if calibration is not None:
+        # Amendment 4c: the calibrated transform and its covariance replace the FK-nominal camera and the 4b prior.
+        T_wrist_cam = np.asarray(calibration['X'], float).copy()
     c_nominal = T_wrist_cam[:3, 3].copy()
     if extrinsic_error is not None:
         T_wrist_cam = T_wrist_cam @ np.asarray(extrinsic_error, float)
@@ -272,7 +278,7 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     J = np.column_stack([n_in, np.cross(X_in - t, n_in)])
     s2 = (scale_mm / 1000.) ** 2 + (MODEL_FLOOR_MM / 1000.) ** 2
     cov_fit = CORR_FACTOR * s2 * np.linalg.inv(J.T @ J + np.diag([1e-9] * 6))
-    cov = cov_fit + extrinsic_covariance(t, c_nominal)
+    cov = cov_fit + extrinsic_covariance(t, c_nominal, None if calibration is None else calibration['cov'])
     sigma_t = np.sqrt(np.diag(cov)[:3]) * 1000.
     sigma_r = np.degrees(np.sqrt(np.diag(cov)[3:]))
     base.update(covariance=cov.tolist(), sigma_t_mm=[round(float(x), 4) for x in sigma_t],
