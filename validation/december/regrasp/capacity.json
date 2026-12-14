@@ -1,0 +1,2569 @@
+{
+ "assumptions": {
+  "KP_HAND": 10.0,
+  "MU": {
+   "spec": [
+    0.65,
+    0.002
+   ],
+   "sim": [
+    1.7,
+    0.015
+   ]
+  },
+  "G": 9.81,
+  "torque_limit_joint": {
+   "thumb_0": 2.45,
+   "others": 1.4
+  },
+  "as_commanded": "min(limit, kp*closure_allowance_rad)",
+  "friction_spec": "part only mu=0.65, torsion 0.002",
+  "friction_sim": "MuJoCo max(pad 1.7, part 0.65), torsion max(0.015,0.002)",
+  "gravity": "source orientation, hand pitch sweep +-1.45 rad about world Y, and 300 sphere directions"
+ },
+ "aperture_m": {
+  "thumb-index": 0.1797150738572494,
+  "thumb-middle": 0.20112092648300375
+ },
+ "digit_joint_torque_Nm": {
+  "limit": {
+   "thumb_0": 2.45,
+   "others": 1.4
+  },
+  "as_commanded": {
+   "closure_allowance_0.042": 0.42000000000000004,
+   "closure_allowance_0.08": 0.8,
+   "closure_allowance_0.12": 1.2
+  }
+ },
+ "candidates": {
+  "part1": [
+   {
+    "id": "part1-83-66784-c42",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4401,
+    "bench_full": true,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.169,
+     -0.0184,
+     -0.0141
+    ],
+    "arm_to_com_m": 0.1791867894323567,
+    "gravity_moment_worst_Nm": 0.23730602458474162,
+    "spec_limit": {
+     "margins": {
+      "src": 0.5993108407177279,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      19.75726261494627,
+      18.7434645057347,
+      18.507854285777995
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.17979325221532286,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      5.927178784483882,
+      5.6230393517204105,
+      5.552356285733399
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 8.554827514640927,
+      "turn_min": 8.504041846901679,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 2.492082714682925
+     },
+     "pinch_moment_Nm": 0.904408180267506,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      19.75726261494627,
+      18.7434645057347,
+      18.507854285777995
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 2.5664482543922795,
+      "turn_min": 2.5512125540705024,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 0.7476248144048804
+     },
+     "pinch_moment_Nm": 0.27132245408025224,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      5.927178784483882,
+      5.6230393517204105,
+      5.552356285733399
+     ]
+    }
+   },
+   {
+    "id": "part1-83-66784-c80",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 0.4401,
+    "bench_full": true,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.169,
+     -0.0184,
+     -0.0141
+    ],
+    "arm_to_com_m": 0.1791867894323567,
+    "gravity_moment_worst_Nm": 0.23730602458474162,
+    "spec_limit": {
+     "margins": {
+      "src": 0.6016036791264909,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      19.798036266736226,
+      18.68762540277632,
+      18.469748973763814
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.34377353092942003,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      11.31316358099213,
+      10.678643087300756,
+      10.55414227072218
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 8.5593708262137,
+      "turn_min": 8.511546170295892,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 2.51098653811153
+     },
+     "pinch_moment_Nm": 0.9108563102129212,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      19.798036266736226,
+      18.68762540277632,
+      18.469748973763814
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 4.891069043550685,
+      "turn_min": 4.863740668740519,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 1.4348494503494449
+     },
+     "pinch_moment_Nm": 0.5204893201216683,
+     "pinch_span_m": 0.06498766155832417,
+     "normal_max_N": [
+      11.31316358099213,
+      10.678643087300756,
+      10.55414227072218
+     ]
+    }
+   },
+   {
+    "id": "part1-83-35696-c120",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.12,
+    "lib_max_payload_moment": 0.4381,
+    "bench_full": true,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.156,
+     0.0324,
+     -0.0115
+    ],
+    "arm_to_com_m": 0.1639658843337706,
+    "gravity_moment_worst_Nm": 0.2171482189174291,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.526802167738783,
+      25.43821746938942,
+      24.648051766566976
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      17.594401858061815,
+      21.80418640233379,
+      21.126901514200267
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 25.796732942569303,
+      "turn_min": 24.91232924524181,
+      "turn_worst_theta": -0.25,
+      "sphere_min": 3.7517918101594554
+     },
+     "pinch_moment_Nm": 0.8831533300646334,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.526802167738783,
+      25.43821746938942,
+      24.648051766566976
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 21.911201489075367,
+      "turn_min": 20.763163635611946,
+      "turn_worst_theta": -0.40000000000000013,
+      "sphere_min": 3.2158215515652566
+     },
+     "pinch_moment_Nm": 0.7569885686268283,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      17.594401858061815,
+      21.80418640233379,
+      21.126901514200267
+     ]
+    }
+   },
+   {
+    "id": "part1-83-35696-c80",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 0.4381,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.156,
+     0.0324,
+     -0.0115
+    ],
+    "arm_to_com_m": 0.1639658843337706,
+    "gravity_moment_worst_Nm": 0.2171482189174291,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.462689009256117,
+      25.747621021775128,
+      24.648051766566983
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      11.692965148146353,
+      14.712926298157218,
+      14.08460100946685
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 25.34832693849499,
+      "turn_min": 24.46390637079036,
+      "turn_worst_theta": -0.30000000000000004,
+      "sphere_min": 3.7091947871282898
+     },
+     "pinch_moment_Nm": 0.8878562270666882,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.462689009256117,
+      25.747621021775128,
+      24.648051766566983
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 14.358956476577958,
+      "turn_min": 13.640811704269256,
+      "turn_worst_theta": -0.45000000000000007,
+      "sphere_min": 2.119539878359027
+     },
+     "pinch_moment_Nm": 0.507346415466679,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      11.692965148146353,
+      14.712926298157218,
+      14.08460100946685
+     ]
+    }
+   },
+   {
+    "id": "part1-83-35696-c42",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4381,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.156,
+     0.0324,
+     -0.0115
+    ],
+    "arm_to_com_m": 0.1639658843337706,
+    "gravity_moment_worst_Nm": 0.2171482189174291,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.40358633505908,
+      26.056716094700715,
+      24.60370505088827
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      6.1210759005177255,
+      7.817014828410215,
+      7.381111515266483
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 24.938582261048303,
+      "turn_min": 24.045086168011835,
+      "turn_worst_theta": -0.30000000000000004,
+      "sphere_min": 3.6697607311956424
+     },
+     "pinch_moment_Nm": 0.8926418478083872,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      20.40358633505908,
+      26.056716094700715,
+      24.60370505088827
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 7.421616054282769,
+      "turn_min": 7.057722294511907,
+      "turn_worst_theta": -0.45000000000000007,
+      "sphere_min": 1.100928219358692
+     },
+     "pinch_moment_Nm": 0.2677925543425162,
+     "pinch_span_m": 0.0775461703054101,
+     "normal_max_N": [
+      6.1210759005177255,
+      7.817014828410215,
+      7.381111515266483
+     ]
+    }
+   },
+   {
+    "id": "part1-83-28098-c80",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 0.4756,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1831,
+     -0.0447,
+     -0.0057
+    ],
+    "arm_to_com_m": 0.19832605549143337,
+    "gravity_moment_worst_Nm": 0.2626531115900798,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      19.49539779797734,
+      19.200910237195515,
+      23.087720184891662
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      11.14022731312991,
+      10.971948706968867,
+      13.192982962795236
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      19.49539779797734,
+      19.200910237195515,
+      23.087720184891662
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      11.14022731312991,
+      10.971948706968867,
+      13.192982962795236
+     ]
+    }
+   },
+   {
+    "id": "part1-123-137929-c80",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 0.4616,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1712,
+     -0.0027,
+     -0.0118
+    ],
+    "arm_to_com_m": 0.17886874599020927,
+    "gravity_moment_worst_Nm": 0.23688482375213368,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      19.29747435405696,
+      18.670677800755104
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      11.027128202318263,
+      10.668958743288632
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 2.974289893735625,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      19.29747435405696,
+      18.670677800755104
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 1.699594224991781,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      11.027128202318263,
+      10.668958743288632
+     ]
+    }
+   },
+   {
+    "id": "part1-123-137929-c42",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4616,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1712,
+     -0.0027,
+     -0.0118
+    ],
+    "arm_to_com_m": 0.17886874599020927,
+    "gravity_moment_worst_Nm": 0.23688482375213368,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      19.224438219900478,
+      18.698059345408755
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      5.767331465970144,
+      5.609417803622627
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 2.9565836726410746,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      19.224438219900478,
+      18.698059345408755
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.88697510179232,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.059984352380185846,
+     "normal_max_N": [
+      5.767331465970144,
+      5.609417803622627
+     ]
+    }
+   },
+   {
+    "id": "part1-83-28098-c42",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4756,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1831,
+     -0.0447,
+     -0.0057
+    ],
+    "arm_to_com_m": 0.19832605549143337,
+    "gravity_moment_worst_Nm": 0.2626531115900798,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      19.440140653927035,
+      19.15688670156094,
+      22.795142174542878
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      5.8320421961781115,
+      5.747066010468283,
+      6.8385426523628645
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      19.440140653927035,
+      19.15688670156094,
+      22.795142174542878
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08289216347749954,
+     "normal_max_N": [
+      5.8320421961781115,
+      5.747066010468283,
+      6.8385426523628645
+     ]
+    }
+   },
+   {
+    "id": "part1-37-8290-c80",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 0.4897,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1895,
+     -0.0523,
+     0.0066
+    ],
+    "arm_to_com_m": 0.20630759836965284,
+    "gravity_moment_worst_Nm": 0.2732234679008498,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      24.90637626850153,
+      18.65004219077609
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      14.232215010572304,
+      10.657166966157769
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 2.886795376537018,
+      "turn_min": 2.7330600331734836,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 1.8303030845583423
+     },
+     "pinch_moment_Nm": 0.4924358069798562,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      24.90637626850153,
+      18.65004219077609
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 1.6495973580211531,
+      "turn_min": 1.5617485903848483,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 1.0458874768904813
+     },
+     "pinch_moment_Nm": 0.28139188970277473,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      14.232215010572304,
+      10.657166966157769
+     ]
+    }
+   },
+   {
+    "id": "part1-37-8290-c42",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4897,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1895,
+     -0.0523,
+     0.0066
+    ],
+    "arm_to_com_m": 0.20630759836965284,
+    "gravity_moment_worst_Nm": 0.2732234679008498,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      24.73226367999739,
+      18.748904225351765
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      7.4196791039992185,
+      5.62467126760553
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 2.8997414992918125,
+      "turn_min": 2.741563566863764,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 1.8393524170311655
+     },
+     "pinch_moment_Nm": 0.4912245182770875,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      24.73226367999739,
+      18.748904225351765
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.869922449787544,
+      "turn_min": 0.8224690700591295,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 0.5518057251093499
+     },
+     "pinch_moment_Nm": 0.14736735548312635,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      7.4196791039992185,
+      5.62467126760553
+     ]
+    }
+   },
+   {
+    "id": "part1-123-100632-c42",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 0.4298,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1547,
+     0.0177,
+     -0.0113
+    ],
+    "arm_to_com_m": 0.16167264819021443,
+    "gravity_moment_worst_Nm": 0.2141111716307105,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0611001079660874,
+     "normal_max_N": [
+      22.58712947842239,
+      18.359726390112144
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0611001079660874,
+     "normal_max_N": [
+      6.776138843526718,
+      5.507917917033644
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 3.3281042176217737,
+      "turn_min": 3.3182630933746333,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 0.6229909688598538
+     },
+     "pinch_moment_Nm": 0.37279623047124405,
+     "pinch_span_m": 0.0611001079660874,
+     "normal_max_N": [
+      22.58712947842239,
+      18.359726390112144
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.9984312652865313,
+      "turn_min": 0.9954789280123859,
+      "turn_worst_theta": -0.10000000000000009,
+      "sphere_min": 0.18689729065795635
+     },
+     "pinch_moment_Nm": 0.11183886914137232,
+     "pinch_span_m": 0.0611001079660874,
+     "normal_max_N": [
+      6.776138843526718,
+      5.507917917033644
+     ]
+    }
+   },
+   {
+    "id": "part1-37-8290-c120",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.12,
+    "lib_max_payload_moment": 0.4897,
+    "bench_full": false,
+    "clear_draw_m": 0.5135807032585145,
+    "p_ref": [
+     -0.1895,
+     -0.0523,
+     0.0066
+    ],
+    "arm_to_com_m": 0.20630759836965284,
+    "gravity_moment_worst_Nm": 0.2732234679008498,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      25.094012270876892,
+      18.56280016748341
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.15,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      21.509153375037336,
+      15.910971572128636
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 2.8731809514697155,
+      "turn_min": 2.7182003488623363,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 1.8223441310864714
+     },
+     "pinch_moment_Nm": 0.4937555591437152,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      25.094012270876892,
+      18.56280016748341
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 2.462726529831185,
+      "turn_min": 2.329886013310574,
+      "turn_worst_theta": 0.34999999999999987,
+      "sphere_min": 1.5620092552169753
+     },
+     "pinch_moment_Nm": 0.423219050694613,
+     "pinch_span_m": 0.053272382237628244,
+     "normal_max_N": [
+      21.509153375037336,
+      15.910971572128636
+     ]
+    }
+   }
+  ],
+  "part2": [
+   {
+    "id": "part2-37-4782-c80",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.2025,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3589,
+     -0.0129,
+     -0.0019
+    ],
+    "arm_to_com_m": 0.3620777175162856,
+    "gravity_moment_worst_Nm": 0.8169559540319953,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0689549000758628,
+     "normal_max_N": [
+      21.038260459846597,
+      18.180377659201568,
+      20.52392378814597
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0689549000758628,
+     "normal_max_N": [
+      12.021863119912341,
+      10.388787233829468,
+      11.727956450369128
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0689549000758628,
+     "normal_max_N": [
+      21.038260459846597,
+      18.180377659201568,
+      20.52392378814597
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.0689549000758628,
+     "normal_max_N": [
+      12.021863119912341,
+      10.388787233829468,
+      11.727956450369128
+     ]
+    }
+   },
+   {
+    "id": "part2-83-99741-c80",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1455,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.337,
+     -0.0099,
+     0.0018
+    ],
+    "arm_to_com_m": 0.34010877334272976,
+    "gravity_moment_worst_Nm": 0.7673874252932014,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.09094426520793784,
+     "normal_max_N": [
+      31.09978474205436,
+      19.148684041144314,
+      27.864185770419287
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.09094426520793784,
+     "normal_max_N": [
+      17.77130556688821,
+      10.942105166368181,
+      15.922391868811022
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.09094426520793784,
+     "normal_max_N": [
+      31.09978474205436,
+      19.148684041144314,
+      27.864185770419287
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.09094426520793784,
+     "normal_max_N": [
+      17.77130556688821,
+      10.942105166368181,
+      15.922391868811022
+     ]
+    }
+   },
+   {
+    "id": "part2-83-76005-c80",
+    "digits": [
+     "middle",
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1819,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3491,
+     -0.0153,
+     -0.0043
+    ],
+    "arm_to_com_m": 0.3524719387229371,
+    "gravity_moment_worst_Nm": 0.7952824353405631,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07481725557269354,
+     "normal_max_N": [
+      25.5447791852735,
+      23.003494361128485,
+      18.52183019725627
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07481725557269354,
+     "normal_max_N": [
+      14.597016677299145,
+      13.14485392064485,
+      10.583902969860729
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07481725557269354,
+     "normal_max_N": [
+      25.5447791852735,
+      23.003494361128485,
+      18.52183019725627
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07481725557269354,
+     "normal_max_N": [
+      14.597016677299145,
+      13.14485392064485,
+      10.583902969860729
+     ]
+    }
+   },
+   {
+    "id": "part2-37-5107-c80",
+    "digits": [
+     "middle",
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.2056,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3568,
+     -0.0112,
+     -0.0014
+    ],
+    "arm_to_com_m": 0.359942779302571,
+    "gravity_moment_worst_Nm": 0.8121388929403911,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07304539194355929,
+     "normal_max_N": [
+      18.13773716282161,
+      20.476530333614097,
+      19.991851799851705
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07304539194355929,
+     "normal_max_N": [
+      10.364421235898066,
+      11.700874476350913,
+      11.423915314200976
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07304539194355929,
+     "normal_max_N": [
+      18.13773716282161,
+      20.476530333614097,
+      19.991851799851705
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07304539194355929,
+     "normal_max_N": [
+      10.364421235898066,
+      11.700874476350913,
+      11.423915314200976
+     ]
+    }
+   },
+   {
+    "id": "part2-83-7103-c80",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1777,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3431,
+     -0.0068,
+     0.0054
+    ],
+    "arm_to_com_m": 0.34619273624624347,
+    "gravity_moment_worst_Nm": 0.7811146707923993,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07751687540610727,
+     "normal_max_N": [
+      18.641403306930428,
+      20.234917586025386,
+      18.80188366303793
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07751687540610727,
+     "normal_max_N": [
+      10.652230461103104,
+      11.562810049157365,
+      10.743933521735961
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07751687540610727,
+     "normal_max_N": [
+      18.641403306930428,
+      20.234917586025386,
+      18.80188366303793
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07751687540610727,
+     "normal_max_N": [
+      10.652230461103104,
+      11.562810049157365,
+      10.743933521735961
+     ]
+    }
+   },
+   {
+    "id": "part2-37-3252-c80",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1755,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3508,
+     -0.0078,
+     0.0049
+    ],
+    "arm_to_com_m": 0.3538823707925289,
+    "gravity_moment_worst_Nm": 0.7984647932191831,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07992384193141895,
+     "normal_max_N": [
+      24.467287628087078,
+      18.09424713905057,
+      21.34004884404846
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07992384193141895,
+     "normal_max_N": [
+      13.98130721604976,
+      10.339569793743184,
+      12.194313625170551
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07992384193141895,
+     "normal_max_N": [
+      24.467287628087078,
+      18.09424713905057,
+      21.34004884404846
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07992384193141895,
+     "normal_max_N": [
+      13.98130721604976,
+      10.339569793743184,
+      12.194313625170551
+     ]
+    }
+   },
+   {
+    "id": "part2-83-36912-c80",
+    "digits": [
+     "thumb",
+     "middle",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1997,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3554,
+     -0.0035,
+     0.0088
+    ],
+    "arm_to_com_m": 0.35840422936773086,
+    "gravity_moment_worst_Nm": 0.8086674627224113,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08422572604833535,
+     "normal_max_N": [
+      20.10482241159989,
+      18.344944090403907,
+      22.70661029684251
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08422572604833535,
+     "normal_max_N": [
+      11.488469949485653,
+      10.48282519451652,
+      12.975205883910006
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08422572604833535,
+     "normal_max_N": [
+      20.10482241159989,
+      18.344944090403907,
+      22.70661029684251
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.08422572604833535,
+     "normal_max_N": [
+      11.488469949485653,
+      10.48282519451652,
+      12.975205883910006
+     ]
+    }
+   },
+   {
+    "id": "part2-37-2033-c42",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 1.168,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.34,
+     -0.0037,
+     0.0077
+    ],
+    "arm_to_com_m": 0.3430642191414605,
+    "gravity_moment_worst_Nm": 0.7740557976488776,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07349926846696503,
+     "normal_max_N": [
+      18.785326983980916,
+      20.42913596736806,
+      18.041804388545685
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07349926846696503,
+     "normal_max_N": [
+      5.6355980951942755,
+      6.128740790210419,
+      5.412541316563706
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07349926846696503,
+     "normal_max_N": [
+      18.785326983980916,
+      20.42913596736806,
+      18.041804388545685
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07349926846696503,
+     "normal_max_N": [
+      5.6355980951942755,
+      6.128740790210419,
+      5.412541316563706
+     ]
+    }
+   },
+   {
+    "id": "part2-123-48126-c80",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.2215,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3712,
+     0.0073,
+     0.0218
+    ],
+    "arm_to_com_m": 0.3747530101809183,
+    "gravity_moment_worst_Nm": 0.845555216871206,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.05618290430532804,
+     "normal_max_N": [
+      18.46763456281169,
+      18.365776590335326
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.05618290430532804,
+     "normal_max_N": [
+      10.552934035892395,
+      10.494729480191616
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.05618290430532804,
+     "normal_max_N": [
+      18.46763456281169,
+      18.365776590335326
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.05618290430532804,
+     "normal_max_N": [
+      10.552934035892395,
+      10.494729480191616
+     ]
+    }
+   },
+   {
+    "id": "part2-83-85546-c80",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1882,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3645,
+     -0.0214,
+     -0.0105
+    ],
+    "arm_to_com_m": 0.36831072635679246,
+    "gravity_moment_worst_Nm": 0.831019491878831,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07059550660294937,
+     "normal_max_N": [
+      26.13565611299342,
+      21.647092662520762
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07059550660294937,
+     "normal_max_N": [
+      14.934660635996241,
+      12.369767235726151
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07059550660294937,
+     "normal_max_N": [
+      26.13565611299342,
+      21.647092662520762
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07059550660294937,
+     "normal_max_N": [
+      14.934660635996241,
+      12.369767235726151
+     ]
+    }
+   },
+   {
+    "id": "part2-123-37306-c80",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.2107,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3693,
+     -0.013,
+     0.0026
+    ],
+    "arm_to_com_m": 0.3725523060259345,
+    "gravity_moment_worst_Nm": 0.8405897680863161,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06481730147735218,
+     "normal_max_N": [
+      21.439875270408095,
+      20.068495769938462
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06481730147735218,
+     "normal_max_N": [
+      12.251357297376055,
+      11.467711868536265
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06481730147735218,
+     "normal_max_N": [
+      21.439875270408095,
+      20.068495769938462
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06481730147735218,
+     "normal_max_N": [
+      12.251357297376055,
+      11.467711868536265
+     ]
+    }
+   },
+   {
+    "id": "part2-123-105329-c80",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.207,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3654,
+     -0.0125,
+     0.0028
+    ],
+    "arm_to_com_m": 0.3685983625461869,
+    "gravity_moment_worst_Nm": 0.8316684854129617,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.056125315994318435,
+     "normal_max_N": [
+      25.64554205497682,
+      21.064182524776598
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.056125315994318435,
+     "normal_max_N": [
+      14.654595459986755,
+      12.036675728443772
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.056125315994318435,
+     "normal_max_N": [
+      25.64554205497682,
+      21.064182524776598
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.056125315994318435,
+     "normal_max_N": [
+      14.654595459986755,
+      12.036675728443772
+     ]
+    }
+   },
+   {
+    "id": "part2-83-82102-c42",
+    "digits": [
+     "thumb",
+     "index",
+     "middle"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 1.2098,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.3599,
+     -0.0042,
+     0.0079
+    ],
+    "arm_to_com_m": 0.3629583643578697,
+    "gravity_moment_worst_Nm": 0.8189429575006616,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07660936142320034,
+     "normal_max_N": [
+      19.675205403106823,
+      18.288663129080234,
+      19.09492860514738
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07660936142320034,
+     "normal_max_N": [
+      5.9025616209320475,
+      5.486598938724071,
+      5.7284785815442145
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07660936142320034,
+     "normal_max_N": [
+      19.675205403106823,
+      18.288663129080234,
+      19.09492860514738
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.07660936142320034,
+     "normal_max_N": [
+      5.9025616209320475,
+      5.486598938724071,
+      5.7284785815442145
+     ]
+    }
+   },
+   {
+    "id": "part2-123-36481-c80",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.1974,
+    "bench_full": false,
+    "clear_draw_m": 0.8688879246711732,
+    "p_ref": [
+     -0.365,
+     -0.0077,
+     0.0091
+    ],
+    "arm_to_com_m": 0.36822395216710724,
+    "gravity_moment_worst_Nm": 0.8308237032746442,
+    "spec_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06642587162417296,
+     "normal_max_N": [
+      20.924011581981365,
+      19.087334196887774
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06642587162417296,
+     "normal_max_N": [
+      11.956578046846495,
+      10.9070481125073
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06642587162417296,
+     "normal_max_N": [
+      20.924011581981365,
+      19.087334196887774
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": -0.0,
+      "turn_min": -0.0,
+      "turn_worst_theta": -1.45,
+      "sphere_min": -0.0
+     },
+     "pinch_moment_Nm": -0.0,
+     "pinch_span_m": 0.06642587162417296,
+     "normal_max_N": [
+      11.956578046846495,
+      10.9070481125073
+     ]
+    }
+   }
+  ],
+  "part3": [
+   {
+    "id": "part3-pinch-0-113-1-c80",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.5251,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2193,
+     -0.004,
+     -0.0002
+    ],
+    "arm_to_com_m": 0.21106337681854453,
+    "gravity_moment_worst_Nm": 0.9503740625047742,
+    "spec_limit": {
+     "margins": {
+      "src": 0.07089190700360065,
+      "turn_min": 0.0707543676274445,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.06849907582188965
+     },
+     "pinch_moment_Nm": 0.0647902277206322,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      31.555621447974676,
+      19.459613537196947
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.040509661144914645,
+      "turn_min": 0.04043106721568277,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.03914232904107994
+     },
+     "pinch_moment_Nm": 0.037022987268932606,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      18.03178368455696,
+      11.119779164112542
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.5557869748306743,
+      "turn_min": 0.553717047857625,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.5027836832803398
+     },
+     "pinch_moment_Nm": 0.480179690600092,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      31.555621447974676,
+      19.459613537196947
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.31759255704609957,
+      "turn_min": 0.31640974163293023,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.28730496187448024
+     },
+     "pinch_moment_Nm": 0.2743883946286252,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      18.03178368455696,
+      11.119779164112542
+     ]
+    }
+   },
+   {
+    "id": "part3-pinch-0-113-1-c42",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 1.5251,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2193,
+     -0.004,
+     -0.0002
+    ],
+    "arm_to_com_m": 0.21106337681854453,
+    "gravity_moment_worst_Nm": 0.9503740625047742,
+    "spec_limit": {
+     "margins": {
+      "src": 0.07105992014893583,
+      "turn_min": 0.07092219398572674,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.06866645570369138
+     },
+     "pinch_moment_Nm": 0.06492614163747364,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      31.1037658035479,
+      19.36667215546406
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.021317976044680744,
+      "turn_min": 0.021276658195718064,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.02059993671110778
+     },
+     "pinch_moment_Nm": 0.019477842491241758,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      9.331129741064371,
+      5.810001646639219
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.5576811237047391,
+      "turn_min": 0.5556181907076861,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.5023401905376805
+     },
+     "pinch_moment_Nm": 0.4807862526962229,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      31.1037658035479,
+      19.36667215546406
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.16730433711142167,
+      "turn_min": 0.16668545721230457,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.15070205716130428
+     },
+     "pinch_moment_Nm": 0.14423587580886696,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      9.331129741064371,
+      5.810001646639219
+     ]
+    }
+   },
+   {
+    "id": "part3-pinch-0-357-0-c80",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.08,
+    "lib_max_payload_moment": 1.4877,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2213,
+     -0.0021,
+     -0.0029
+    ],
+    "arm_to_com_m": 0.21309576556079718,
+    "gravity_moment_worst_Nm": 0.959525482209502,
+    "spec_limit": {
+     "margins": {
+      "src": 0.06076431436810108,
+      "turn_min": 0.060670788177558055,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.009059457167382864
+     },
+     "pinch_moment_Nm": 0.04454268751531602,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.9516934070756,
+      23.66313378580533
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.0347224653532005,
+      "turn_min": 0.03466902181574745,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.005176832667075855
+     },
+     "pinch_moment_Nm": 0.025452964294463587,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      11.972396232614628,
+      13.521790734745904
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.4662120255822476,
+      "turn_min": 0.4651201130113135,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.4407138571242434
+     },
+     "pinch_moment_Nm": 0.43102701716236985,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.9516934070756,
+      23.66313378580533
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.266406871761282,
+      "turn_min": 0.26578292172075085,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.25183648978528195
+     },
+     "pinch_moment_Nm": 0.24630115266421398,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      11.972396232614628,
+      13.521790734745904
+     ]
+    }
+   },
+   {
+    "id": "part3-pinch-0-113-1-c120",
+    "digits": [
+     "thumb",
+     "middle"
+    ],
+    "closure_allowance": 0.12,
+    "lib_max_payload_moment": 1.5251,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2193,
+     -0.004,
+     -0.0002
+    ],
+    "arm_to_com_m": 0.21106337681854453,
+    "gravity_moment_worst_Nm": 0.9503740625047742,
+    "spec_limit": {
+     "margins": {
+      "src": 0.07073875362619697,
+      "turn_min": 0.07060136667997363,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.06834585484371984
+     },
+     "pinch_moment_Nm": 0.06466860532258921,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      32.05481680059672,
+      19.56429549064382
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.06063321739388308,
+      "turn_min": 0.06051545715426331,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.05858216129461766
+     },
+     "pinch_moment_Nm": 0.05543023313364781,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      27.47555725765433,
+      16.76939613483756
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.5539876782682569,
+      "turn_min": 0.5519099085006087,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.5034088578919078
+     },
+     "pinch_moment_Nm": 0.47969613805578304,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      32.05481680059672,
+      19.56429549064382
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.47484658137279157,
+      "turn_min": 0.4730656358576652,
+      "turn_worst_theta": 0.09999999999999987,
+      "sphere_min": 0.43149330676449277
+     },
+     "pinch_moment_Nm": 0.4111681183335291,
+     "pinch_span_m": 0.03718403971748279,
+     "normal_max_N": [
+      27.47555725765433,
+      16.76939613483756
+     ]
+    }
+   },
+   {
+    "id": "part3-pinch-0-357-0-c42",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.042,
+    "lib_max_payload_moment": 1.4877,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2213,
+     -0.0021,
+     -0.0029
+    ],
+    "arm_to_com_m": 0.21309576556079718,
+    "gravity_moment_worst_Nm": 0.959525482209502,
+    "spec_limit": {
+     "margins": {
+      "src": 0.06074893097082566,
+      "turn_min": 0.060655691616609705,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.009060350643539406
+     },
+     "pinch_moment_Nm": 0.044539596859893484,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.945021429371327,
+      23.600639496614278
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.018224679291247804,
+      "turn_min": 0.018196707484982946,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.0027181051930617903
+     },
+     "pinch_moment_Nm": 0.013361879057967468,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      6.2835064288114,
+      7.080191848984284
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.46601569800394405,
+      "turn_min": 0.46494053856440043,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.4408087451518271
+     },
+     "pinch_moment_Nm": 0.4313435491804374,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.945021429371327,
+      23.600639496614278
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.13980470940118409,
+      "turn_min": 0.13948216156932042,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.13224262354554817
+     },
+     "pinch_moment_Nm": 0.12940306475413113,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      6.2835064288114,
+      7.080191848984284
+     ]
+    }
+   },
+   {
+    "id": "part3-pinch-0-357-0-c120",
+    "digits": [
+     "thumb",
+     "index"
+    ],
+    "closure_allowance": 0.12,
+    "lib_max_payload_moment": 1.4877,
+    "bench_full": false,
+    "clear_draw_m": 0.5561602945327759,
+    "p_ref": [
+     -0.2213,
+     -0.0021,
+     -0.0029
+    ],
+    "arm_to_com_m": 0.21309576556079718,
+    "gravity_moment_worst_Nm": 0.959525482209502,
+    "spec_limit": {
+     "margins": {
+      "src": 0.06078546309774778,
+      "turn_min": 0.060691627149592475,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.009059255524165753
+     },
+     "pinch_moment_Nm": 0.044549570596329156,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.96042650284393,
+      23.7309373056032
+     ]
+    },
+    "spec_cmd": {
+     "margins": {
+      "src": 0.052101825512355295,
+      "turn_min": 0.05202139469965061,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.007765076163570528
+     },
+     "pinch_moment_Nm": 0.03818534622542974,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      17.966079859580514,
+      20.34080340480274
+     ]
+    },
+    "sim_limit": {
+     "margins": {
+      "src": 0.4664567962790551,
+      "turn_min": 0.4653471366157556,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.4406499702196215
+     },
+     "pinch_moment_Nm": 0.43072956293412373,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      20.96042650284393,
+      23.7309373056032
+     ]
+    },
+    "sim_cmd": {
+     "margins": {
+      "src": 0.39982011109633475,
+      "turn_min": 0.39886897424207673,
+      "turn_worst_theta": 0.04999999999999982,
+      "sphere_min": 0.3776999744739613
+     },
+     "pinch_moment_Nm": 0.3691967682292488,
+     "pinch_span_m": 0.03613049708372465,
+     "normal_max_N": [
+      17.966079859580514,
+      20.34080340480274
+     ]
+    }
+   }
+  ]
+ }
+}
