@@ -379,8 +379,11 @@ class Mission:
     def _dest_done(self, joints):
         y_rack = float(self.dest.y)
         self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
-        self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG3_M), ('turn', HALF_PI),
-                     ('walk_to_y', START[1], HALF_PI, 0.), ('turn', -HALF_PI), ('check', )]
+        # Round 10b: no stand and no arm ramp at the dock (the contact starts there). Step back with the arms
+        # unchanged, then the mirror return: +y to the aisle y, -x to the start x (forward walks only), yaw 0.
+        self.plan = [('stand', STAND_S), ('step_back_odo', STEP_BACK_LEG3_M), ('turn', HALF_PI),
+                     ('walk_to_y', START[1], HALF_PI, 0.), ('turn', HALF_PI),
+                     ('walk_to_xy', START[0], np.pi, 0.), ('turn', -np.pi), ('check', )]
         self.stage = 'leg3_skill'
         return self._event('Destination dock ready')
 
@@ -485,7 +488,7 @@ class Mission:
                     status.update(fail=True, reason=f"{res['kind']}: {res['reason']}")
                     status['event'] = self._event('failed ' + res['kind'])
                     return
-                if res['kind'] == 'step_back' or res['kind'] == 'vis_back':
+                if res['kind'] == 'vis_back':
                     skill.p[0] = -float(skill.last_range)    # re-anchor x on the rack-front range
                     skill.anchor = None
         if self.act is not None:
@@ -506,6 +509,10 @@ class Mission:
         elif kind == 'vis_back':
             skill.step_back_visual(item[1], skill.last_range)
             self.act = ('vis_back',)
+        elif kind == 'step_back_odo':
+            # Round 10b: odometry step back, for the dock posture where the head sees no rack front at 0.35 m.
+            skill.step_back(item[1])
+            self.act = ('step_back',)
         elif kind == 'turn':
             skill.turn_in_place(item[1])
             self.act = ('turn', float(item[1]))
@@ -513,8 +520,25 @@ class Mission:
             skill.walk_hold(item[1], item[2])
             self.act = ('walk_hold',)
         elif kind == 'check':
+            # Round 10b: seed the start-check range gate from odometry (the robot's own estimate), not the dock range.
+            skill.last_range = float(max(.5, -skill.p[0]))
             self.check = dict(fits=[])
             self.act = ('check', self.ms * .001)
+        elif kind == 'walk_to_xy':
+            # Forward distance along the heading from the odometry position to the target x (x-walks only).
+            fwd = np.array([np.cos(float(item[2])), np.sin(float(item[2]))])
+            target = np.array([float(item[1]), float(skill.p[1])])   # x-walk: the y component is the current y
+            dist = float((target - skill.p) @ fwd) - float(item[3])
+            if dist < -.10:
+                self.stage = 'failed'
+                status.update(fail=True, reason='walk_to_xy overshoot')
+                status['event'] = self._event('failed walk_to_xy overshoot')
+                return
+            if dist <= .05:
+                self.act = None
+                return self._advance(status, joints)
+            skill.walk_hold(dist, item[2], speed=MISSION_WALK_SPEED)
+            self.act = ('walk_hold',)
         elif kind == 'walk_to_y':
             # Distance from the current odometry y to the target y, at the moment the walk starts.
             direction = -1. if item[2] < 0 else 1.
@@ -554,6 +578,14 @@ class Mission:
         bias = float(np.median([f[1] for f in fits]))
         y_est = self.src_edge - float(np.median([f[2] for f in fits]))
         x_est = -rng_m
+        # Round 10b: reject a fit that disagrees with odometry by more than 0.3 m (seed 4 round 9 was 1 m off).
+        odo_x, odo_y = float(self.skill.p[0]), float(self.skill.p[1])
+        if abs(x_est - odo_x) > .30 or abs(y_est - odo_y) > .30:
+            self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=len(fits))
+            self.stage = 'failed'
+            status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
+            status['event'] = self._event('failed start check (inconsistent)')
+            return
         dx, dy = START[0] - x_est, START[1] - y_est
         self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
         if abs(dx) <= .075 and abs(dy) <= .075 and abs(bias) <= .02:
