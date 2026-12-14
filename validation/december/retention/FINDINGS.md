@@ -711,3 +711,20 @@ Limits:
 - 39 index–middle candidates clear the rack by up to 13.1 mm if the unused thumb is left out. With the thumb at the default pose, all 39 fail.
 - A rerun that refines the thumb stow pose is pending.
 - Open review items: the sampling seed fix has not been rerun; the intrusion check counts contact links; the stow selection ignores the floor limit.
+
+**Final result (dev/regrasp-orient 3a556001).**
+- **Seeded search.** Two candidates pass the geometry gates: rack clearance 11.0 mm and 10.3 mm, floor margin met, and the fingers can span the part section. Both are index–middle pinches with the thumb unused, at part x −0.08 and −0.06.
+- **Load check.** The wrench LP gives λ = 0 for both, in all four combinations (spec or sim friction × command or joint cap). The two contacts cannot carry even the part's weight.
+- **Thumb-stowed variant.** 44 candidates were refined, and all fail a wrist-to-part intrusion check of 1.2–2.2 mm. That check may be a thin-wall sign artefact and has not been verified. It does not change the outcome: the refined candidates are the same index–middle grouping, and that grouping is already infeasible under the LP.
+
+**Conclusion.** In the searched space, no grasp near the COM that the hand can reach at S13 can carry the part. The near-COM regrasp route is closed.
+
+**Retention under release, all routes measured:**
+
+| Route | Result |
+|---|---|
+| End grasps | Creep: 44–52 mm closure-to-end drift |
+| Gentler motion | Does not help |
+| Near-COM regrasp | Infeasible: clearance, then load capacity |
+
+Gate 1 is not met under `release`. Under the `stick` bracket the hold screen passes, but about 11–14 mm of drift remains from closure. The owner's decision on the solver profile is pending.
