@@ -464,3 +464,38 @@ Each evaluation first re-runs the per-frame estimator to save `T_wrist_part`, `o
 - The per-pose sigma `s` is an assumption from the 4e corner-noise model and is not measured on the robot.
 - The check is a synthetic study. It does not establish that the physical rack, board B's visibility from the wrist, or the new poses are feasible. These are assumed and must be verified on the robot.
 - Any power figure above is conditional on the noise model and the exact offset. It is not a claim about the physical system.
+
+## Amendment 4f results (dev only; 14 December 2026; rule of commit 746346bc)
+
+Source: `validation/december/4f_eval_filter_20261214.json` (evaluator `4f_eval_20261214.py`, estimator re-run by `4f_dump_20261214.py`). Pass per draw: at least one issued estimate and zero issued out of gate (5 mm or 3°). Availability is issued / 70 hold frames. Latency is from the draw's own first hold frame (11.0 s for S13, 11.5 s for S19 and S24). Dump check: the S13 re-run reproduces the 4e per-frame `ok` flags and `err_mm` on all 10 draws (max difference 8.9e-16 mm, 0 mismatches). The estimator is unchanged; the dumps were produced with `trimstack/inhand.py` as it stood on disk, which had uncommitted additions after `estimate_in_hand` that do not touch the estimate path.
+
+| Condition | Draws passed | Verdict | Issued | Issued out of gate | Raw accepted | Raw out of gate |
+|---|---|---|---|---|---|---|
+| (a) S13, 4e-calibrated | 9 / 10 | **FAIL** (draw 5005, one issued estimate at 5.02 mm) | 597 | 1 | 622 | 3 |
+| (b) S19, 4b uncalibrated | 10 / 10 | PASS, but see below | 45 | 0 | 116 | 3 |
+| (b) S24, 4b uncalibrated | 8 / 10 | **FAIL** (draw 5004 at 5.14 mm; draw 5008 issues nothing) | 51 | 1 | 122 | 9 |
+| (c) S19, 4e-calibrated | 10 / 10 | PASS | 667 | 0 | 687 | 9 |
+| (c) S24, 4e-calibrated | 10 / 10 | PASS | 669 | 0 | 689 | 8 |
+
+Per-draw values (median and worst translation error in mm, worst rotation error in degrees, availability, latency in seconds) are in the JSON. Headline points:
+- (a): the filter removed the raw out-of-gate frames of draws 5002 and 5006, but not the one in draw 5005. Draw 5005 fails under the pre-registered rule, with worst 5.02 mm.
+- (b) S19 passes on very few issued estimates: availability 2.9 to 23 %, latency up to 6.8 s, and four draws issue only 2 estimates. Its pass should not be read as evidence of a usable estimate.
+- (b) S24 fails on draw 5004 (one issued estimate out of gate) and on draw 5008 (no issued estimate, so no pass under the rule).
+- (c) uses the same 10 calibrations for both slots. The 4e calibration pipeline is slot-independent in simulation (`handeye_sim.simulate_board` takes the S13 dock posture and no slot), so the calibration is reused, not re-run. This is a reuse of the 4e calibration, which is uninflated and unvalidated (see the 4f addendum).
+
+**Drift check (reported, not used to change any parameter).** The evaluator-only maximum truth step per 0.1 s frame is 0.525 mm on S19 and 0.589 mm on S24, against the 0.48 mm assumed from S13. The window-lag bound at the assumed drift is therefore slightly exceeded on S19 and S24. This is a limitation of the derivation, not a reason to change K, W, M or S.
+
+**Limitations stated next to these results.** The calibration is uninflated and its QA cannot see a shared bias (4f addendum). The 4e thresholds were partly set with reference to dev truth, so these dev results are not confirmatory. The filter cannot remove a bias shared across frames, and the rotation output has no outlier rejection. The S19 pass rests on very few issued estimates. Simulation only.
+
+**Two pre-registered 4f rules are in this file.** The section committed in `c01b376d` (W = 1.0 s, m = 5, s = 3.5 mm) and the one committed in `746346bc` (K = 5, W = 0.5 s, M = 3, S = 10.5 mm) were both committed as "before any 4f result". Only the `746346bc` rule is evaluated above. The `c01b376d` rule is not evaluated in this file. Withdrawing it is a coordinator decision; these results are reported under the `746346bc` rule only, and the `c01b376d` section should be withdrawn in writing before anyone cites a 4f verdict.
+
+**Clarifications to the earlier text (interpretive, no value changed).**
+- Latency in §3 is defined from the draw's own first hold frame, as the code does. The fixed "11000 ms" wording applies to S13 only.
+- The 4e inflation and QA statements in the 4f addendum are as the reviewer confirmed from `calib4e.json` (infl = 1.0 on all draws).
+
+## Corrections to the Amendment 4g proposal (text only; no run)
+
+- **Independence is overstated.** The 4g prediction uses `T_base_B = T_base_A ∘ offset_nominal`, so it uses the same board-to-base model as the 4e LOO QA. It is not independent of that model. A bias that every board-A observation agrees with can largely be repeated in board B.
+- **The synthetic power study in `4g_power_20261214.py` is withdrawn as evidence.** It injects the bias as an additive mean on the residual, so its high power follows from that assumption. It does not show that a bias through X̂ and T_base_A can be seen.
+- **The null is wrong.** The null in the study is "X̂ exact". With s = 1 mm and N = 30 the threshold is a mean residual of about 0.74 mm, and the 4e calibration errors of 0.34 to 3.29 mm would mostly be rejected. No false-positive rate against in-gate calibration error was reported. The threshold must be set from an acceptable bias, and the study re-run through X̂ and T_base_A, before 4g is registered. That is a new amendment, not this text.
+- **No calibrated estimate counts toward gate 1 until it has passed a 4g check registered on this basis.**
