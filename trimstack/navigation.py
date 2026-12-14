@@ -56,6 +56,7 @@ ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for t
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
+MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
 MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
@@ -150,6 +151,13 @@ def dest_dock_qualifies(root, slot):
     m = _model(Path(root))
     post = m.geom(DEST_POST)
     return bool(observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1])
+
+
+class S13Approach(Approach):
+    """Leg 1 with the closed-loop re-approach (round 13): up to two re-walks before the observation transition."""
+    max_retries = 2
+    retry_brake_lead = .03        # brake 3 cm before the goal: the retry walk coasts about 5 cm at 0.15 m/s
+    retry_min_speed = .15
 
 
 class DestApproach(Approach):
@@ -298,6 +306,13 @@ class MissionSkill(LocoSkill):
             MissionSkill.LOG.append([round(self.t, 3), self.prim['kind'], round(gn, 4), round(rm, 4), bool(still)])
         return bool(still)
 
+    def _settle_timeout(self):
+        """Round 13: walk and step-back settles get MISSION_SETTLE_TIMEOUT_S (seed 5045 converged at about 2.7 s after the
+        walk stopped, past the 3.0 s LocoSkill limit). Turns keep the LocoSkill limit."""
+        if self.prim['kind'] == 'turn':
+            return super()._settle_timeout()
+        return MISSION_SETTLE_TIMEOUT_S
+
     def _visual(self, joints, depth):
         """LocoSkill range fit, plus (round 11) the gap-edge lateral fit for a target-range back-walk."""
         super()._visual(joints, depth)
@@ -375,7 +390,7 @@ class Mission:
         self.goal_dest = observe_qpos(self.root, DEST_SLOT)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
-        self.app = Approach(self.root, 'S13', weights)
+        self.app = S13Approach(self.root, 'S13', weights)
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
