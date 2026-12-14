@@ -337,3 +337,40 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 - Simulation only (projection, no MuJoCo board). Visibility and reachability are assumed.
 - The LOO prediction uses the same kinematics as the estimator, so a kinematic model error would not appear in the LOO residual.
 - The QA threshold is pre-registered from the coordinator's values; its derivation from the noise model is approximate.
+
+## Amendment 4f (14 December 2026, before any 4f computation; applies to the policy's issued estimate, the gate is unchanged)
+
+**Reason.** Amendment 4e (and 4b) produce isolated out-of-gate accepted frames (4e: 3 in 622 accepted, each in a different draw; 4b S19/S24 show the same pattern). The policy must not issue a single frame as its estimate. It should issue a causal filtered estimate, using only frames already accepted, and refuse when the evidence does not agree. The gate is unchanged: 5 mm and 3°, evaluator only.
+
+**1. Causal filter (policy side).** Input: the per-frame accepted estimates `T_k` (wrist frame) from the hold, in time order. At frame n the filter uses only accepted frames at or before n.
+- Take the most recent k = 5 accepted frames. They must lie within a window of W = 1.0 s (10 frames at 100 ms). If fewer than m = 5 accepted frames exist in the window, no estimate is issued.
+- Translation: component-wise median of the five translations.
+- Rotation: chordal mean of the five rotations (mean matrix projected to SO(3)).
+- Spread check: refuse if any of the five translations lies more than s = 3.5 mm from the median. Otherwise issue the filtered estimate.
+
+**Derivation (no failing frames used).**
+- *Frame cadence.* Hold frames are at 100 ms, so 10 frames span 1.0 s. The hold is 7 s, so the window is about 1/7 of the hold.
+- *Drift within the window.* Hold creep decays with a time constant of 4 to 7 s (retention findings). The creep rate near hold start is about 0.3 to 1 mm/s, so drift across 1 s is at most about 1 mm. That is below the 3.5 mm spread threshold, and it does not bias the median by more than about 1 mm.
+- *Per-frame sigma.* The per-frame origin sigma is measured from the covariance of the 622 accepted S13 frames in the 4e run (dev). Median per-axis sigma is 1.29, 1.68 and 1.17 mm, and the median of the maximum axis is 1.68 mm. The spread threshold is s = 2 × 1.68 mm, rounded to 3.5 mm.
+- *Median of five.* For five independent frames with sigma 1.7 mm, the median has standard deviation about 1.25 × 1.7 / √5 ≈ 0.95 mm. A single outlier frame has no effect on the median of five.
+- *m = 5.* Requiring five accepted frames in the window reduces refusals from isolated gaps while keeping latency at about 0.4 s.
+- *Rotation.* The chordal mean is used because the gate is in degrees and the filter operates on the rotation mean. No rotation threshold is added beyond the gate.
+
+**2. Gate and metrics (evaluator only).** Each issued filtered estimate is compared with truth. The gate is within 5 mm and 3°. Reported:
+- **Pass rule.** Zero issued filtered estimates out of gate, on dev draws 5000 to 5009.
+- **Availability.** Fraction of the hold (frames from the first accepted frame onward, over all hold frames) for which an estimate is issued.
+- **Latency.** Time from hold start to the first issued estimate.
+- **Worst error** of the issued estimates.
+
+**3. Applied separately.**
+- **S13, 4e-calibrated** (fix-D-S13-s0, draws 5000–5009, 4e calibration with QA and inflation).
+- **S19 and S24, 4b uncalibrated** (the 4b draws, as in the earlier tables). Expect these to fail unless the filter helps.
+- **S19 and S24, 4e-calibrated** (new calibration runs on each slot's own dock posture, using the same draws 5000–5009). This is run only if the infrastructure allows, and it is reported separately. No calibration route is claimed for S19 or S24 without this run.
+
+**4. Limit: leave-one-out cannot detect a shared bias.** The 4e LOO QA predicts each pose from the same X, so a bias common to all poses cancels in the prediction and is not seen. The filter removes isolated outliers only. It cannot correct a shared bias, which can still produce in-gate but wrong estimates, or out-of-gate estimates whose errors agree across frames. Draw 5008 (3.3 mm error, median 3.5 mm) illustrates this.
+
+**Proposed independent calibration check (proposal only, not implemented).** Use a second, separate rack tag, with a known nominal offset from the first tag. Observe both tags from the same wrist pose. The tag-to-tag offset from the camera is then a check that does not depend on the calibrated X. Its discrepancy from the nominal offset gives a shared-bias check. The check uses permitted sensors only: rack tags observed by the wrist camera, with encoder FK. The tag offset must be a surveyed rack geometry, not truth.
+
+**Held-out.** Seeds 611 to 615 with fresh calibration draws are not run until dev passes and the coordinator gives the go.
+
+**Limits.** Simulation only. The filter is tested on recorded frames, not in a live policy run. The per-frame sigma is from the same dev trial (not independent). The derivation of m, k and W is from the cadence and the creep time constant, not tuned on outcomes.
