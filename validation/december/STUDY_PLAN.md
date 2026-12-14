@@ -43,3 +43,36 @@ Reason: a diagnostic on archived holdD runs and one instrumented S13 rerun showe
   - Also reported for every trial: drift from grip closure to the end of the hold.
   - Before loaded walking, the policy must either bound that pre-hold drift to ≤ 5 mm / 3°, or re-estimate the held pose from permitted sensors after extraction, with the estimate within 5 mm / 3° of truth (evaluator-only check).
 - **Changing the served default.** Changing the station's default physics settings is a decision for the project owner. It is not made by an agent.
+
+## Amendment 2 (13 December 2026, before any physics run of this study)
+
+Reason: the archived holdD runs leave a 60 mm horizontal offset between the part centre of mass and the pinch at the start of the hold (S13/S19, nominal library grasp part1-83-66784-c80). The current turn is a fixed 1.45 rad pitch. A planning check from the withdraw pose, using only the planned grasp transform, the CAD mass centre and kinematic finger posture, gives a pitch-only minimum near 1.75 rad (about 27 mm residual) and about 0.15 rad roll for near zero offset. The hypothesis is that a smaller moment about the pinch reduces the tangential creep and the drift. This amendment tests that hypothesis under the released solver. It does not change friction, mass, geometry or the solver gate.
+
+**Pinch rule (policy-computable).** Pinch in the wrist frame is the mean of the origins of `right_hand_thumb_2_link`, `right_hand_index_1_link` and `right_hand_middle_1_link`, evaluated by kinematics at the candidate's closed posture. This is not the library contact centroid. The library centroid is not in the policy allowlist. The two differ by about 25 mm, which is a known limitation of this study. The CAD centre of mass comes from `scene.json` as before.
+
+**Turn profiles (`motion.TURN_PROFILES`, fixed per run, recorded in `config.json` as `turn`).**
+- `baseline`: fixed pitch 1.45 rad, 1.65 s. This is the current code path and must reproduce it.
+- `pitch175`: fixed pitch 1.75 rad, 1.65 s.
+- `com`: solved (pitch, roll), 1.65 s. Candidates are ranked by residual horizontal offset of the COM from the pinch (grid pitch 0.9–2.3 rad, roll ±0.6 rad). The first kinematically feasible candidate is used.
+- `com_fast`: as `com`, 1.0 s.
+- `baseline_fast`: fixed 1.45 rad, 1.0 s. This isolates turn speed.
+
+For profiles other than `baseline`, the policy first searches every grasp posture for the primary target. Only if none is feasible does it fall back to the fixed 1.30 rad turn. Every trial records its realized pitch, roll, duration, posture, fallback flag and fallback reason in `observation.json` and `audit.json`. A fallback is a configuration mismatch. It counts as a failure of that profile for that trial and is never reported as a pass of the intended profile.
+
+**Evaluator additions (no policy input change).** Drift is measured against the wrist-relative pose at the last tick in the `close` or `check grip` phase. `closure_end_mm/deg` is the value at the final hold tick. `closure_max_mm/deg` is the maximum over all ticks after closure. `closure_screen` is `closure_end ≤ 5 mm and ≤ 3°`.
+
+**Sweep (development).** Slots S13 and S19, engine seeds 0, 1, 2, 3, release solver, all five profiles = 40 trials. Stick bracket: `baseline` and the selected profile, same slots and seeds = 8 + 8 = 16 trials. Stick is reported only as a pair with release and is never pooled with it.
+
+**Selection rule for the best profile (fixed before the sweep is run).** Rank by the count of `retention_screen` passes under release. Break ties by the median `closure_end_mm` across the 8 trials. Fallback trials count as failures. If no profile passes any trial, the study reports that and continues only on `baseline` for the 12-slot run.
+
+**Twelve-slot run (development).** Selected profile, slots S13–S24, engine seeds 0–4, release = 60 trials. Same 12 slots, `baseline` for reference = 60 trials, release, to compare on the same seeds.
+
+**Perturbed short-trim seeds (development).** New seeds 117, 258 and 463, drawn from the development range 0–999, not from the perturbed validation split 5000–5999 and not reusing 811 or 932. Selected profile and `baseline`, slots S13–S24, release = 2 × 36 = 72 trials.
+
+Total planned release trials: 40 + 60 + 60 + 72 = 232 (with 16 stick trials). Attempt counts are fixed here. No trial is re-run to replace a failure.
+
+**Pass criterion for gate 1 (unchanged in substance).** A configuration passes a trial only if the hold screen passes and the closure screen passes under release, with no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin and no fallback. The alternative route is the hold screen plus the Amendment 1 re-estimation route. That route is not run in this amendment. A trial passing only the hold screen is reported as "hold screen only" and does not pass gate 1.
+
+**Not in this amendment.** Moving the turn earlier, into the withdraw. This would need a new phase structure and is deferred to a later amendment. The 14 mm of drift accumulated during the start of the withdraw is reported as part of the closure-to-end figure.
+
+**Seeds and data.** All engine seeds are in 0–999. Trial outputs go to a new private directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. The live archive `/home/r2r/nissan-dec-runs` is not written.
