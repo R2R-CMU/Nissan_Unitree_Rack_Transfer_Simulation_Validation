@@ -540,3 +540,17 @@ I checked these figures against the result.json files (mission_end done, fail Fa
 - These are dev seeds only and the robot carried nothing.
 - No run used the perturbed-validation split or held-out seeds.
 - Loaded walking still depends on gate 1 (retention).
+
+### Unloaded loop on perturbed validation (frozen 4334a52f, seeds 5000–5019, never tuned on)
+
+**Result:** 15/20 full loops passed. The Wilson 95% CI is 0.53–0.89. For passing loops, the median time was 79.6 s and the p95 was 85.8 s.
+
+**Safety:** no falls and zero rack-contact steps on every leg of every seed, including the 5 failures.
+
+**Failures (every one is listed):**
+- **5003 and 5008:** the rack front was lost during the visual back-walk on the return.
+- **5009:** at S13, the observation stance was outside the approach tolerance. This happened in the existing approach.py, so the station S13 path also fails on this seed.
+- **5013:** the return ended 0.077 m off in x, against a tolerance of 0.075.
+- **5015:** the start check reached its correction limit.
+
+**Comparison with dev:** dev scored 10/10, so these failures are generalisation failures. Seeds 5000–5019 now count as used. Any fix must be judged on fresh perturbed seeds from 5020 onward.
