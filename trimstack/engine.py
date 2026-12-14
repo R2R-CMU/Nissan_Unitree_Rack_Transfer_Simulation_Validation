@@ -45,7 +45,8 @@ def pad_contacts(m,d,obj,robot):
     """Evaluator only, read-only. One row per right-hand pad/link contact with the selected part.
 
     Returns (geom, body, normal N, tangential N, mu, cone ratio |f_t|/(mu f_n),
-    tangential relative slip m/s, normal relative speed m/s, positive = part separating from the pad). mj_contactForce and
+    tangential relative slip m/s, normal relative speed m/s (positive = part separating from the pad),
+    full elliptic cone ratio including torsion, relative spin about the contact normal rad/s). mj_contactForce and
     mj_objectVelocity do not change simulator state.
     """
     rows=[]
@@ -59,13 +60,18 @@ def pad_contacts(m,d,obj,robot):
         R=np.asarray(c.frame).reshape(3,3)
         fn=float(f[0]);ft=float(np.hypot(f[1],f[2]));mu=float(c.friction[0])
         ratio=ft/(mu*fn) if fn>1e-9 else float('nan')
-        vel=[]
+        # Elliptic cone with torsion (condim 4): friction[1] is the torsional coefficient, in metres.
+        mt=float(c.friction[1])
+        full=float(np.sqrt((f[1]/mu)**2+(f[2]/mu)**2+(f[3]/mt)**2))/fn if fn>1e-9 and mt>0 else float('nan')
+        vel=[];spin=[]
         for gid in (pg,og):
             res=np.zeros(6);mj.mj_objectVelocity(m,d,mj.mjtObj.mjOBJ_GEOM,gid,res,0)
-            vel.append(res[3:]+np.cross(res[:3],c.pos-d.geom_xpos[gid]))
+            vel.append(res[3:]+np.cross(res[:3],c.pos-d.geom_xpos[gid]));spin.append(res[:3])
         vrel=vel[1]-vel[0]
+        wrel=spin[1]-spin[0]
         rows.append((m.geom(pg).name,m.body(m.geom_bodyid[pg]).name,fn,ft,mu,ratio,
-                     float(np.hypot(vrel@R[1],vrel@R[2])),(1. if pg==g0 else -1.)*float(vrel@R[0])))
+                     float(np.hypot(vrel@R[1],vrel@R[2])),(1. if pg==g0 else -1.)*float(vrel@R[0]),
+                     full,float(wrel@R[0])))
     return rows
 
 def simulate(folder,config,live=False):
@@ -309,7 +315,8 @@ def simulate(folder,config,live=False):
                 np.savez_compressed(folder/'mechanism.npz',k=np.asarray(cols[0],dtype=np.int64),t=np.asarray(cols[1],dtype=float),
                     phase=np.asarray(cols[2],dtype=str),geom=np.asarray(cols[3],dtype=str),body=np.asarray(cols[4],dtype=str),
                     normal_n=np.asarray(cols[5],dtype=float),tangential_n=np.asarray(cols[6],dtype=float),mu=np.asarray(cols[7],dtype=float),
-                    cone_ratio=np.asarray(cols[8],dtype=float),slip_t_mps=np.asarray(cols[9],dtype=float),normal_speed_mps=np.asarray(cols[10],dtype=float))
+                    cone_ratio=np.asarray(cols[8],dtype=float),slip_t_mps=np.asarray(cols[9],dtype=float),normal_speed_mps=np.asarray(cols[10],dtype=float),
+                    cone_ratio_full=np.asarray(cols[11],dtype=float),spin_rad_s=np.asarray(cols[12],dtype=float))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,

@@ -106,3 +106,28 @@ Readings:
 - Cradle: Part A gives a COM 0.33–0.37 m from every library wrist origin and no library grasp near the centre of the part, so this study does not measure a cradle. This is a limit of the current grasp library, not a measured pass or failure of the cradle.
 
 Review and fixes: an independent review of `engine.py` found one MEDIUM item, the sign of the logged normal relative speed. It was fixed before the commit. The eight trials above were run before the fix. Their `normal_speed_mps` column is unsigned, and no result in this amendment uses that column. The review found no other issues.
+
+### Amendment 5 addendum (dev only, 14 December 2026, after the advisor check of Amendment 5 results)
+
+**Corrections to the table above, from the unrounded logs (no new rule):**
+- S13 seed 1 hold share with r < 0.9 is 0.799 (not 0.80). It fails the ≥ 80% creep rule and is **mixed**. Creep by the rule: S13 seed 0 (0.815) and seed 2 (0.999). Mixed: S13 seed 1 (0.799) and S19 (0.606).
+- The "pad" and "all contacts" sets are identical in these logs. Every logged robot-part contact is on the three pad-bearing links. Named pad geoms (`pad_thumb`, `pad_index`, `pad_middle`) carry 35–51% of the hold slip path. The rest is on the unnamed collision geoms of the same links. The verdict uses all contacts on these links, as before.
+- The pre-hold bin in the first table included `close` and `check grip`. Per-phase recheck (`validation/december/cradle/mechanism_recheck.py`, `mechanism_recheck.json`) over lift, withdraw and turn gives r < 0.9 shares of 0.77–0.95 for release. The pre-hold cone-limit share is 0.04–0.18 under release, and 0.25–0.53 under stick.
+
+**Torsion added (set B, release and stick).** The first set used the sliding cone only. The pads are condim 4 with an elliptic cone. In MuJoCo `contact.friction[1]` is the torsional coefficient (0.015 m) and `friction[2]` is rolling, so the full cone ratio is sqrt((f_1/μ)² + (f_2/μ)² + (f_3/μ_tors)²)/f_n. Set B repeats the eight trials above with the same seeds and new ids (`cr-B-*`). Logging is read-only: all eight set-B drift and closure values match set A exactly.
+
+| Trial (set B) | Hold path r<0.9 / 0.9–0.95 / ≥0.95, full cone | Pre-hold r<0.9 / ≥0.95, full cone |
+|---|---|---|
+| S13 seed 0, release | 0.815 / 0.070 / 0.115 | 0.903 / 0.089 |
+| S13 seed 1, release | 0.799 / 0.024 / 0.177 | 0.958 / 0.039 |
+| S13 seed 2, release | 0.999 / 0.000 / 0.001 | 0.779 / 0.173 |
+| S19 seed 0, release | 0.606 / 0.011 / 0.383 | 0.871 / 0.113 |
+| S13 seeds 0, 1, 2 and S19 seed 0, stick | 1.000 / 0.000 / 0.000 (all four) | 0.45–0.67 / 0.25–0.53 |
+
+Torsion does not change the hold verdict. Under release the hold slip is inside the full elliptic cone for 60–100% of its path, the same as with the sliding-only ratio. Under stick, the hold slip is inside the full cone for 100% of the path. The integrated relative spin about the contact normal is logged (`spin_rad_s`), but it is summed over contacts and not interpreted here.
+
+**Verdict for Part B, release (pre-registered rule):** creep for 2 of 4 (S13 seeds 0 and 2), mixed for 2 of 4 (S13 seed 1, S19). No trial was reclassified. The creep finding is therefore a partial result, not a general one.
+
+**Part A status.** Offline, I checked the palm footprint from the hand geoms in the wrist frame (approach.xml, default pose): the palm geoms span about 21–84 mm ahead of the wrist origin and about ±5 mm laterally, while the fingers reach 150–197 mm. The part COM is 0.33 m from the wrist origin, so palm support is still impossible. The advisor pointed out that a cradle does not need palm support. A thumb-over, fingers-under pair of vertical normals can carry the gravity moment about the pinch. The moment is 1.32 N × 0.2 m ≈ 0.26 N·m. Spread across the 57 mm x-spacing of the contacts (thumb at x = −0.200 m, fingers at −0.164 and −0.143 m), this needs about 4.6 N of normal load. That is below the roughly 21 N squeeze currently used. So the cradle is not ruled out by magnitude. It is not tested, because it needs a new grasp posture and LP check, which are not in this amendment.
+
+**Cradle status.** Not measured. The open items are: a normal-couple (hook) grasp with an LP load check against the joint-torque polytope; a wrist-IK scan for that posture at the S13 and S19 withdraw postures; a `hang`-style clearance check; and a pre-registered sim budget with release and stick paired. These belong in a separate Amendment 5b before any trial.
