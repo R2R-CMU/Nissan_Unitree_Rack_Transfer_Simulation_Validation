@@ -275,7 +275,7 @@ class LocoSkill:
             self.prim['hold'] = self.prim['hold'] + .02 if still else 0.
             if self.prim['hold'] >= SETTLE_HOLD:
                 self._finish(True, 'settled')
-            elif self.t - self.prim['settle_t'] > SETTLE_TIMEOUT:
+            elif self.t - self.prim['settle_t'] > self._settle_timeout():
                 self._finish(False, 'settle timeout')
         self.network.command(twist)
         return self.job.targetq.copy(), twist.copy(), self.heading, self.mode, fallen
@@ -308,6 +308,9 @@ class LocoSkill:
         p['r'] = float(distance)
         p['travel'] = float(distance - p['r0'])
         p['last_hit'] = self.t
+
+    def _settle_timeout(self):
+        return SETTLE_TIMEOUT
 
     def _stop_check(self, gyro, rates):
         return bool(np.linalg.norm(gyro[-1]) < SETTLE_GYRO and np.max(np.abs(rates[:12])) < SETTLE_RATE)

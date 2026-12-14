@@ -24,6 +24,14 @@ def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
 
 class Approach:
     brake_lead=.065
+    # Opt-in closed-loop re-approach (default off, so the pick path and DestApproach are unchanged).
+    # Before the observation transition, a stance that is inside the corridor but outside
+    # retry_entry_tol is re-approached: walk forward again, brake at the goal, settle, re-check.
+    max_retries=0
+    retry_entry_tol=.04
+    retry_brake_lead=0.
+    retry_budget_s=3.0
+    retry_min_speed=.20
 
     def __init__(self, root, slot, weights):
         if slot != 'S13':
@@ -70,6 +78,9 @@ class Approach:
         self.initial_torque=None
         self.stable=0
         self.last_twist=np.zeros(3)
+        self.retries=0
+        self.active_brake=self.brake_lead
+        self.walk_deadline=5.6
 
     def _estimated_pose(self):
         q = self.d.qpos.copy()
@@ -86,6 +97,15 @@ class Approach:
         q[2]=-np.min(d.geom_xpos[soles,2]-m.geom_size[soles,0])
         return q
 
+    def _retry(self):
+        """Walk forward again from the settled stance (closed loop, bounded by max_retries)."""
+        self.retries+=1
+        self.halt=None
+        self.active_brake=self.retry_brake_lead
+        self.walk_deadline=self.t+self.retry_budget_s
+        self.stage='SONIC visual approach (retry %d)'%self.retries
+        self.info.update(retries=self.retries)
+
     def _begin_transition(self):
         q=self._estimated_pose()
         err=q[:2]-self.goal[:2]
@@ -93,6 +113,9 @@ class Approach:
         if (abs(err[0])>.075 or abs(err[1])>.075 or
                 abs(np.arctan2(yaw[1,0],yaw[0,0]))>.16):
             self.reason='Stopped outside the approach corridor'
+            return
+        if self.retries<self.max_retries and err[0]<-self.retry_entry_tol:   # undershoot only: an overshoot cannot be re-walked
+            self._retry()
             return
         self.nom=q.copy()
         # Keep the feet in their measured stance; never replace the leg angles
@@ -130,14 +153,21 @@ class Approach:
         if self.t>=.5 and self.halt is None:
             if self.t-self.last_seen>.3:
                 self.reason='Rack lost'
-            elif self.range < -self.goal[0]+self.brake_lead:
+            elif self.range < -self.goal[0]+self.active_brake:
                 self.stage='SONIC brake and settle'
                 self.halt=self.t
-            elif self.t>=5.6:
-                self.reason='Approach timeout'
+            elif self.t>=self.walk_deadline:
+                if self.retries:
+                    # Retry budget spent: brake where we are and let the stance check decide (no failure here).
+                    self.stage='SONIC brake and settle'
+                    self.halt=self.t
+                else:
+                    self.reason='Approach timeout'
             else:
                 self.stage='SONIC visual approach'
                 vx=min(.32,.15+.45*(self.range+self.goal[0]-.065))
+                if self.retries:
+                    vx=max(self.retry_min_speed,vx)     # 0.15 m/s stalls the gait; keep the retry above threshold
                 vy=np.clip(1.35*(self.goal[1]-self.y),-.135,.135)
                 twist=np.array([vx*np.cos(yaw)+vy*np.sin(yaw),vy*np.cos(yaw)-vx*np.sin(yaw),
                                 np.clip(-1.2*yaw,-.32,.32)])
