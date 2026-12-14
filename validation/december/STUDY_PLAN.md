@@ -213,3 +213,35 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 **Pass rule (unchanged from Amendment 4, applied to each condition separately, held-out only).** Per camera and solver: at least one accepted hold frame; at least 95 percent of accepted frames within 5 mm and 3 degrees; zero accepted frames outside 5 mm or 3 degrees. Zero accepted is not a pass. Dev results are never given a pass decision.
 
 **Interpretation.** As in Amendment 4: a pass would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp or change the served physics.
+
+## Amendment 4b (14 December 2026, before any Amendment 4b evaluation)
+
+**Reason.** The dev extrinsic condition of Amendment 4a (one draw, seed 5000, ±2 mm / ±0.5°) produced 5 accepted frames out of gate (worst 7.19 mm) out of 64 accepted, because the pose covariance ignored calibration uncertainty of the wrist-to-camera transform. Calibration of a wrist camera is never exact on a robot, so the estimator must carry this uncertainty itself. The gates are not changed.
+
+**Uncertainty model (policy side; the policy never sees the evaluator's draw).**
+- The stated calibration tolerance is ±2 mm per translation axis and ±0.5° per rotation axis.
+- Each component is treated as uniform on its bound, so its standard deviation is bound/√3: `σ_t = 2 mm / √3 ≈ 1.155 mm` and `σ_r = 0.5° / √3 ≈ 0.289°` per axis, independent across axes and between translation and rotation.
+
+**Propagation to the part reference point (origin of the part body, as in Amendment 4a).**
+- Let `e = (e_t, e_r)` be the extrinsic error of the camera-to-wrist transform, with covariance `diag(σ_t² I, σ_r² I)`.
+- Let `d = t − c`, where `t` is the estimated part origin and `c` is the nominal camera centre, both in the wrist frame, and let `[d]×` be the skew matrix of `d`.
+- To first order the apparent part pose error is `δt = −e_t + [d]× e_r` and `δω = −e_r`.
+- The extrinsic covariance is therefore the 6×6 matrix `M diag(σ_t² I, σ_r² I) Mᵀ` with `M = [[−I, [d]×], [0, −I]]`, which evaluates to:
+  - translation block: `σ_t² I + σ_r² [d]× [d]×ᵀ` (the rotation lever arm, from the camera centre to the part origin),
+  - cross block: `−σ_r² [d]×`,
+  - rotation block: `σ_r² I`.
+- The total pose covariance used by the gates is the fit covariance (Amendment 4a) plus this extrinsic covariance. `MODEL_FLOOR_MM = 3.0` and `CORR_FACTOR = 1.0` are unchanged. They were calibrated on nominal dev frames in 4a and are not re-tuned here.
+
+**Gates (unchanged).** Accept only if the origin sigma is at most 2.5 mm per axis and the rotation sigma is at most 1.5° per axis, using the total covariance. Every other gate from 4a is unchanged.
+
+**Evaluation (dev frames only; no held-out run is part of this amendment).**
+- Dev trials: `fix-D-S13-s0` (4a, sensors mount, seed 0). Plus up to three more fresh dev trials on other S13–S24 slots with seed 0, run on the 4b commit only if coverage needs them.
+- Conditions reported separately, never pooled:
+  - *nominal* (no calibration error);
+  - *extrinsic draws* with seeds 5000 to 5009, one draw per seed, each drawn uniformly within ±2 mm and ±0.5° per axis (the same draw convention as 4a).
+- Per condition: accepted frames, accepted frames out of gate (5 mm or 3°), median and worst error. Also report the chi-square(3) consistency of the total covariance on the draws, as a diagnostic only.
+- Pass rule: unchanged from 4a and applied to each condition separately. A condition passes only if it has at least one accepted frame, at least 95 percent of accepted frames are within 5 mm and 3°, and zero accepted frames are out of gate. The dev evaluation is labelled dev and carries no pass decision.
+
+**If the rule still fails on dev.** The gate is not loosened. Report the failing condition and its out-of-gate frames. Name the physical step that would be needed: close-range re-observation of the held part, or a hand-eye calibration step the robot can perform on its own (for example, a fixed calibration target at the rack). No held-out run is authorised by this amendment.
+
+**Limits, stated next to every result.** Calibration tolerance and the uniform model are assumptions. The first-order lever arm ignores the second-order term. Dev evidence rests on the S13–S24 dev trials listed above.

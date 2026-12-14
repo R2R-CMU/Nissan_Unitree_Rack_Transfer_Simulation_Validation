@@ -25,6 +25,9 @@ CAMERAS = ('g1_head_rgb', 'wrist_cam')
 # Calibrated on dev seed 0 frames only (see Amendment 4a). Values are frozen before held-out.
 MODEL_FLOOR_MM = 3.0   # Amendment 4a: smallest grid value with p95 chi-square(3) <= 7.81 on dev S13 seed-0 frames
 CORR_FACTOR = 1.0    # Amendment 4a: no extra correlation inflation was needed on the same dev frames
+# Amendment 4b: stated wrist-to-camera calibration tolerance, uniform, so sigma = bound / sqrt(3).
+EXT_TRANS_BOUND_MM = 2.0
+EXT_ROT_BOUND_DEG = 0.5
 GATE = dict(points=150, inliers=60, band_mm=10., residual_mm=2.5, inlier_fraction=.15,
             sigma_t_mm=2.5, sigma_r_deg=1.5, prior_mm=120., prior_deg=40.,
             ambiguity_mm=5., ambiguity_deg=3.)
@@ -112,6 +115,20 @@ def _rot_angle(R):
     return float(np.degrees(np.linalg.norm(Rotation.from_matrix(R).as_rotvec())))
 
 
+def _skew(v):
+    return np.array([[0., -v[2], v[1]], [v[2], 0., -v[0]], [-v[1], v[0], 0.]])
+
+
+def extrinsic_covariance(t, c):
+    """6x6 pose covariance (origin translation, rotation) from the wrist-to-camera tolerance (Amendment 4b).
+    Lever arm d = t - c; first order: dt = -e_t + [d]x e_r, dw = -e_r."""
+    st2 = (EXT_TRANS_BOUND_MM / 1000.) ** 2 / 3.
+    sr2 = np.radians(EXT_ROT_BOUND_DEG) ** 2 / 3.
+    S = _skew(np.asarray(t, float) - np.asarray(c, float))
+    M = np.block([[-np.eye(3), S], [np.zeros((3, 3)), -np.eye(3)]])
+    return M @ np.diag([st2] * 3 + [sr2] * 3) @ M.T
+
+
 def _front(X, Nw, c):
     """Keep CAD samples whose posed normal faces the camera centre c (back faces are culled)."""
     keep = np.einsum('ij,ij->i', Nw, c - X) > 0
@@ -167,6 +184,7 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     T_world_wrist = _pose(H.xmat.reshape(3, 3), H.xpos)
     T_world_cam = _pose(camera.xmat.reshape(3, 3) @ np.diag([1., -1., -1.]), camera.xpos)
     T_wrist_cam = _inv(T_world_wrist) @ T_world_cam
+    c_nominal = T_wrist_cam[:3, 3].copy()
     if extrinsic_error is not None:
         T_wrist_cam = T_wrist_cam @ np.asarray(extrinsic_error, float)
     c = T_wrist_cam[:3, 3]
@@ -253,7 +271,8 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     X_in = X[k[inl]]
     J = np.column_stack([n_in, np.cross(X_in - t, n_in)])
     s2 = (scale_mm / 1000.) ** 2 + (MODEL_FLOOR_MM / 1000.) ** 2
-    cov = CORR_FACTOR * s2 * np.linalg.inv(J.T @ J + np.diag([1e-9] * 6))
+    cov_fit = CORR_FACTOR * s2 * np.linalg.inv(J.T @ J + np.diag([1e-9] * 6))
+    cov = cov_fit + extrinsic_covariance(t, c_nominal)
     sigma_t = np.sqrt(np.diag(cov)[:3]) * 1000.
     sigma_r = np.degrees(np.sqrt(np.diag(cov)[3:]))
     base.update(covariance=cov.tolist(), sigma_t_mm=[round(float(x), 4) for x in sigma_t],
