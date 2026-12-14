@@ -1,0 +1,626 @@
+"""Unloaded rack-to-rack navigation mission: S13 dock -> destination D07 dock -> aisle start. Simulation only.
+
+One controller process and one continuous plant; nothing is reset between legs.
+  1. The existing S13 visual approach (approach.Approach, unchanged).
+  2. Leave the S13 dock (head-depth step back), turn -90 deg, walk across to the destination
+     front, turn +90 deg, then a visual approach to a destination opening (DestApproach).
+  3. Leave the destination dock (head-depth step back), turn +90 deg, walk to the aisle start
+     y, turn -90 deg, then re-anchor on the source rack at the start range.
+
+Controller inputs are joint encoders, joint rates, pelvis gyro and accelerometer, and head depth
+every 100 ms. Rack geometry comes from the design files (approach.xml, the S13/D07 observation
+stances in reach.json and scene.json) and is used only as the reference for fits.
+Truth (base pose, contacts, falls) is read only by the parent harness, for scoring.
+"""
+import argparse
+import json
+import multiprocessing as mp
+import os
+from pathlib import Path
+from time import perf_counter
+
+import mujoco as mj
+import numpy as np
+
+from .approach import Approach, start_qpos
+from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT
+from .motion import observe_qpos
+from .policy import Sample
+from .unloaded import _model, _joint_set, _score, sonic
+from .unloaded_dock import rack_front
+from .vision import intrinsics
+
+DEST_SLOT = 'D07'
+DEST_POST = 'target_post1_0'
+SRC_POST = 'source_post1_0'
+START = np.array([-1.45, 1.2725, 0.])       # aisle start pose (start_qpos nominal)
+STEP_BACK_LEG1_M = .35                      # leave the S13 dock
+STEP_BACK_LEG3_M = 1.10                     # leave the destination dock to the aisle start range
+STAND_S = 1.0                               # SONIC stand before the first primitive (as in loco_study)
+ARM_RAMP_S = 1.0                            # arms return to the hanging zero pose before any leg move
+CHECK_S = 1.0                               # start-pose visual check window
+HALF_PI = np.pi / 2
+GAP_MIN_M = .12                             # empty band that separates the two racks' front planes
+GAP_BIN_M = .01
+GAP_MIN_GROUP_M = .10                       # minimum width of the occupied group below the gap
+GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds as rack_front)
+TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
+
+
+def _body_points(d, depth, last_range):
+    """Front-plane candidate points in the pelvis frame: the projection and gate of unloaded_dock.rack_front."""
+    camera = d.cam('g1_head_rgb')
+    K = intrinsics(depth.shape)
+    v, u = np.nonzero((depth > .15) & (depth < 3.))
+    z = depth[v, u]
+    P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
+    P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
+    ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
+    ok &= (abs(P[:, 0] - last_range) < .23) & (P[:, 0] > .18)
+    return P[ok, :2]
+
+
+def gap_edge(e):
+    """Lateral face (pelvis frame, left positive) of the occupied group beside the empty band nearest the robot.
+
+    Returns (edge or None, info). None when no band of at least GAP_MIN_M separates two occupied groups
+    where the lower group spans at least GAP_MIN_GROUP_M.
+    """
+    sel = e[(e > GAP_LO) & (e < GAP_HI)]
+    if sel.size < 40:
+        return None, dict(reason='too few front points', n=int(sel.size))
+    edges = np.arange(GAP_LO, GAP_HI + GAP_BIN_M / 2, GAP_BIN_M)
+    h, _ = np.histogram(sel, bins=edges)
+    occ = h >= 5
+    groups = []
+    i, n = 0, len(occ)
+    while i < n:
+        if occ[i]:
+            j = i
+            while j + 1 < n and occ[j + 1]:
+                j += 1
+            groups.append((i, j))
+            i = j + 1
+        else:
+            i += 1
+    cands = []
+    for k in range(len(groups) - 1):
+        lo_g, hi_g = groups[k], groups[k + 1]
+        width = (hi_g[0] - lo_g[1] - 1) * GAP_BIN_M
+        lower = (lo_g[1] - lo_g[0] + 1) * GAP_BIN_M
+        if width >= GAP_MIN_M and lower >= GAP_MIN_GROUP_M:
+            centre = edges[lo_g[1] + 1] + width / 2
+            cands.append((abs(centre), k, width, lower))
+    if not cands:
+        return None, dict(reason='no gap', groups_m=[[round(float(edges[a]), 3), round(float(edges[b + 1]), 3)]
+                                                    for a, b in groups])
+    _, k, width, lower = min(cands)
+    top = edges[groups[k][1] + 1]
+    edge = float(np.max(sel[sel < top]))
+    return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
+
+
+def rack_front_gap(m, d, depth, last_range, heading_bias):
+    """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
+
+    Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
+    rack when it falls inside the window. rack_front itself is not modified. Returns
+    (distance, heading, edge, n, info) or None.
+    """
+    hit = rack_front(m, d, depth, last_range, heading_bias)
+    if hit is None:
+        return None
+    b, a = float(hit[0]), float(hit[1])
+    Q = _body_points(d, depth, last_range)
+    mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < .0025
+    e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
+    edge, info = gap_edge(e)
+    if edge is None:
+        return None
+    return b, a, edge, int(e.size), info
+
+
+def dest_dock_qualifies(root, slot):
+    """True when the dock lies beyond the +y end post of the destination rack (the post the gap edge uses)."""
+    m = _model(Path(root))
+    post = m.geom(DEST_POST)
+    return bool(observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1])
+
+
+class DestApproach(Approach):
+    """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
+
+    def __init__(self, root, slot, weights, range0, y0):
+        if not dest_dock_qualifies(root, slot):
+            raise ValueError('Destination dock not qualified: ' + slot)
+        # Approach's constructor accepts only S13; the S13 geometry it builds is overwritten here.
+        super().__init__(root, 'S13', weights)
+        self.slot = slot
+        self.goal = observe_qpos(self.root, slot)
+        post = self.m.geom(DEST_POST)
+        self.edge_y = float(post.pos[1] + post.size[1])
+        self.range = float(range0)
+        self.bias = 0.
+        self.y = float(y0)
+        self.info.update(slot=slot, dest_edge_y=self.edge_y)
+
+    def _visual(self, obs):
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias)
+        if hit is None:
+            self.info['dest_fit'] = 'none'
+            return
+        distance, bias, edge, n, info = hit
+        self.info['dest_fit'] = dict(info, edge_pelvis=round(edge, 4), n_front=n)
+        if abs(bias) > .18 or abs(self.edge_y - edge - self.goal[1]) > .24:
+            return
+        self.range, self.bias, self.y = distance, bias, self.edge_y - edge
+        self.last_seen = obs.frame_s
+        self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
+
+
+class MissionSkill(LocoSkill):
+    """LocoSkill with one added primitive: walk forward while holding an IMU heading (in the odometry frame)."""
+
+    def walk_hold(self, distance, heading):
+        self._begin('walk_hold', distance=float(distance), heading=float(heading))
+
+    def _twist(self):
+        p = self.prim
+        if p['kind'] == 'walk_hold':
+            travelled = float((self.p - p['p0']) @ self._fwd())
+            if travelled >= p['distance'] - FORWARD_LEAD:
+                return np.zeros(3)
+            err = wrap(p['heading'] - self.yaw_u)
+            return np.array([WALK_SPEED, 0., np.clip(1.2 * err, -.3, .3)])
+        return super()._twist()
+
+    def _timeout(self):
+        p = self.prim
+        if p['kind'] == 'walk_hold':
+            return MOVE_TIMEOUT + p['distance'] / .1
+        return super()._timeout()
+
+
+class Mission:
+    """Child-side state machine. Sees sensor packets only."""
+
+    def __init__(self, root, weights):
+        self.root = Path(root)
+        self.weights = weights
+        self.m = _model(self.root)
+        self.qa, self.va, self.limits = _joint_set(self.m)
+        self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
+        self.goal_s13 = observe_qpos(self.root, 'S13')
+        self.goal_d07 = observe_qpos(self.root, DEST_SLOT)
+        self.vd = mj.MjData(self.m)
+        self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
+        self.app = Approach(self.root, 'S13', weights)
+        self.dest = None
+        self.dest_t0 = 0.
+        self.stage = 'approach_s13'
+        self.skill = None
+        self.plan = []
+        self.act = None
+        self.results = []
+        self.events = []
+        self.gyro_buf = []
+        self.accel_buf = []
+        self.ms = 0
+        self.check = None
+
+    # ---- utilities -----------------------------------------------------
+    def _torque(self, tq, joints, rates):
+        """Position target to clipped torque (the same law the harness applies to plant joints)."""
+        self.cd.qpos[7:] = joints
+        self.cd.qvel[6:] = rates
+        tau = self.skill.job.kp * (tq - self.cd.qpos[self.qa]) - self.skill.job.kd * self.cd.qvel[self.va]
+        return np.clip(tau, self.limits[:, 0], self.limits[:, 1])
+
+    def _event(self, name):
+        self.events.append((round(self.ms * .001, 3), name))
+        return name
+
+    def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
+        """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
+        skill = MissionSkill(self.root, self.weights)
+        skill.quat = np.asarray(quat, float).copy()
+        skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
+        skill.yaw_u = skill.heading
+        skill.p = np.array([x_rack, y_rack], float)
+        skill.anchor = None
+        skill.stance = None
+        skill.last_range = float(range_m)
+        skill.last_bias = float(bias)
+        skill.last_joints = np.asarray(joints, float).copy()
+        skill.hold_arms()                      # arms keep their current posture until the arm ramp
+        self.gyro_buf, self.accel_buf = [], []  # the fit already includes samples up to handoff
+        self.skill = skill
+        return skill
+
+    # ---- stage transitions ----------------------------------------------
+    def _leg1_done(self, joints):
+        y_rack = float(self.app.y)
+        self._new_skill(self.app.imu, -float(self.app.range), y_rack, self.app.range, self.app.bias, joints)
+        self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
+                     ('walk_to_y', self.goal_d07[1], -HALF_PI), ('turn', HALF_PI)]
+        self.stage = 'leg2_skill'
+        return self._event('S13 dock ready')
+
+    def _start_dest(self):
+        self.dest = DestApproach(self.root, DEST_SLOT, self.weights,
+                                 range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        self.dest.d.qpos[3:7] = self.skill.quat
+        self.dest_t0 = self.ms * .001
+        self.stage = 'dest_approach'
+        return self._event('Destination approach started')
+
+    def _dest_done(self, joints):
+        y_rack = float(self.dest.y)
+        self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, self.dest.bias, joints)
+        self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG3_M), ('turn', HALF_PI),
+                     ('walk_to_y', START[1], HALF_PI), ('turn', -HALF_PI), ('check', )]
+        self.stage = 'leg3_skill'
+        return self._event('Destination dock ready')
+
+    # ---- per-millisecond step -------------------------------------------
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s):
+        self.ms = int(round(t * 1000))
+        self.gyro_buf = (self.gyro_buf + [np.asarray(gyro, float)])[-20:]
+        self.accel_buf = (self.accel_buf + [np.asarray(accel, float)])[-20:]
+        status = dict(stage=self.stage, event=None, fail=False, done=False, reason='')
+        if self.stage == 'approach_s13':
+            tau, _, _, reason, info = self.app.tick(Sample(t, joints.copy(), rates.copy(), gyro.copy(),
+                                                          accel.copy(), None, depth, frame_s))
+            if self.app.ready:
+                status['event'] = self._leg1_done(joints)
+            elif reason:
+                status.update(fail=True, reason='S13 approach: ' + str(reason))
+                status['event'] = self._event('failed S13 approach')
+                self.stage = 'failed'
+            return tau, status
+        if self.stage == 'dest_approach':
+            tl = t - self.dest_t0
+            fs = tl if depth is not None else None
+            tau, _, _, reason, info = self.dest.tick(Sample(tl, joints.copy(), rates.copy(), gyro.copy(),
+                                                          accel.copy(), None, depth, fs))
+            if self.dest.ready:
+                status['event'] = self._dest_done(joints)
+            elif reason:
+                status.update(fail=True, reason='Destination approach: ' + str(reason))
+                status['event'] = self._event('failed destination approach')
+                self.stage = 'failed'
+            return tau, status
+        if self.stage in ('leg2_skill', 'leg3_skill'):
+            return self._skill_step(t, joints, rates, depth, status)
+        status.update(done=self.stage == 'done', fail=self.stage == 'failed')
+        return np.zeros(43), status
+
+    def _skill_step(self, t, joints, rates, depth, status):
+        skill = self.skill
+        if self.check is not None and depth is not None:
+            hit = rack_front(self.m, self._pelvis_view(joints), depth, skill.last_range, skill.last_bias)
+            self.check['fits'].append(None if hit is None else (hit[0], hit[1], hit[2]))
+        if self.ms % 20 == 0 and self.ms > 0:
+            *_, fallen = skill.block(joints, rates, np.asarray(self.gyro_buf, float),
+                                     np.asarray(self.accel_buf, float), round(t, 6), depth=depth)
+            if fallen:
+                self.stage = 'failed'
+                status.update(fail=True, reason='fall (sensor tilt)')
+                status['event'] = self._event('failed fall')
+                return np.zeros(43), status
+            self._advance(status, joints)
+            if self.stage in ('failed', 'done'):
+                status.update(done=self.stage == 'done', fail=self.stage == 'failed')
+                if status['event'] is None:
+                    status['event'] = self.events[-1][1]
+                return np.zeros(43), status
+        return self._torque(skill.job.targetq.copy(), joints, rates), status
+
+    def _pelvis_view(self, joints):
+        """Pelvis-frame kinematics for rack_front (the frame LocoSkill uses for its own rack fit)."""
+        skill = self.skill
+        self.vd.qpos[:] = 0.
+        self.vd.qpos[2] = skill.height
+        self.vd.qpos[3:7] = skill.quat
+        self.vd.qpos[7:] = joints
+        return self.vd
+
+    def _advance(self, status, joints):
+        """Runs at each 20 ms control block: completes or starts plan actions."""
+        skill = self.skill
+        if self.act is not None:
+            kind = self.act[0]
+            if kind == 'stand':
+                if self.ms * .001 - self.act[1] >= STAND_S:
+                    self.act = None
+            elif kind == 'arms':
+                q0, t0 = self.act[1], self.act[2]
+                frac = float(np.clip((self.ms * .001 - t0) / ARM_RAMP_S, 0., 1.))
+                skill.job.targetq[skill.arm_idx] = q0[skill.arm_idx] * (1. - frac)
+                if frac >= 1.:
+                    self.act = None
+            elif kind == 'check':
+                if self.ms * .001 - self.act[1] >= CHECK_S:
+                    self._finish_check(status)
+                    return
+            elif skill.mode in ('done', 'failed'):
+                res = skill.result
+                self.results.append(dict(kind=res['kind'], ok=res['ok'], reason=res['reason'],
+                                         yaw_rad=res['yaw_rad'], forward_m=res['forward_m'],
+                                         duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
+                self.act = None
+                if not res['ok']:
+                    self.stage = 'failed'
+                    status.update(fail=True, reason=f"{res['kind']}: {res['reason']}")
+                    status['event'] = self._event('failed ' + res['kind'])
+                    return
+                if res['kind'] == 'step_back' or res['kind'] == 'vis_back':
+                    skill.p[0] = -float(skill.last_range)    # re-anchor x on the rack-front range
+                    skill.anchor = None
+        if self.act is not None:
+            return
+        if not self.plan:
+            if self.stage == 'leg2_skill':
+                status['event'] = self._start_dest()
+                return
+            self.stage = 'done'
+            status['event'] = self._event('mission done')
+            return
+        item = self.plan.pop(0)
+        kind = item[0]
+        if kind == 'stand':
+            self.act = ('stand', self.ms * .001)
+        elif kind == 'arms':
+            self.act = ('arms', np.asarray(joints, float).copy(), self.ms * .001)
+        elif kind == 'vis_back':
+            skill.step_back_visual(item[1], skill.last_range)
+            self.act = ('vis_back',)
+        elif kind == 'turn':
+            skill.turn_in_place(item[1])
+            self.act = ('turn',)
+        elif kind == 'walk_hold':
+            skill.walk_hold(item[1], item[2])
+            self.act = ('walk_hold',)
+        elif kind == 'check':
+            self.check = dict(fits=[])
+            self.act = ('check', self.ms * .001)
+        elif kind == 'walk_to_y':
+            # Distance from the current odometry y to the target y, at the moment the walk starts.
+            direction = -1. if item[2] < 0 else 1.
+            dist = direction * (float(item[1]) - float(skill.p[1]))
+            if dist <= .05:
+                self.act = None
+                return self._advance(status, joints)
+            skill.walk_hold(dist, item[2])
+            self.act = ('walk_hold',)
+        elif kind == 'turn_fix':
+            if abs(item[1]) < .02:
+                self.act = None
+                return self._advance(status, joints)
+            skill.turn_in_place(item[1])
+            self.act = ('turn',)
+
+    def _finish_check(self, status):
+        """Aisle start check: fit the source rack and correct the pose with two short primitives."""
+        fits = [f for f in self.check['fits'] if f is not None]
+        self.check = None
+        if len(fits) < 3:
+            self.stage = 'failed'
+            status.update(fail=True, reason='start check: rack not visible')
+            status['event'] = self._event('failed start check')
+            return
+        rng_m = float(np.median([f[0] for f in fits]))
+        bias = float(np.median([f[1] for f in fits]))
+        y_est = self.src_edge - float(np.median([f[2] for f in fits]))
+        x_est = -rng_m
+        dx, dy = START[0] - x_est, START[1] - y_est
+        self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
+        psi = float(wrap(self.skill.heading))
+        c, sn = np.cos(-psi), np.sin(-psi)              # walk_to takes body-frame offsets
+        self.skill.walk_to(c * dx - sn * dy, sn * dx + c * dy)
+        self.act = ('walk_to',)
+        self.plan = [('turn_fix', -(psi + bias))]
+        self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
+                                 correction=[float(dx), float(dy)], bias=bias, n=len(fits)))
+
+    def summary(self):
+        return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None))
+
+
+def _worker(pipe, root, weights):
+    mission = Mission(root, weights)
+    pipe.send('ready')
+    while True:
+        packet = pipe.recv()
+        if packet is None:
+            break
+        t, joints, rates, gyro, accel, depth, frame_s = packet
+        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s)
+        pipe.send((tau, status))
+    pipe.send(mission.summary())
+    pipe.close()
+
+
+def _rack_contacts(m, d):
+    """Robot-to-rack contacts in the plant (evaluator only). Robot is the pelvis tree; racks and fixtures are source*/target* bodies."""
+    pelvis = m.body('pelvis').id
+    rack = []
+    for a, b in d.contact.geom:
+        ba, bb = m.geom_bodyid[[a, b]]
+        ra, rb = m.body_rootid[ba], m.body_rootid[bb]
+        if (ra == pelvis) == (rb == pelvis):
+            continue
+        other = bb if ra == pelvis else ba
+        name = m.body(other).name
+        if name.startswith(('source', 'target')):
+            rack.append(name)
+    return rack
+
+
+def _pose_error(d, goal_xy, goal_yaw):
+    base = d.qpos[:2]
+    yaw = float(np.arctan2(sonic.rotation(d.qpos[3:7])[1, 0], sonic.rotation(d.qpos[3:7])[0, 0]))
+    return dict(x=float(base[0] - goal_xy[0]), y=float(base[1] - goal_xy[1]),
+                yaw=float(wrap(yaw - goal_yaw)))
+
+
+def run(out, seed, root=None, weights=None, max_s=150.):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=False)
+    root = Path(os.environ['TRIM_ROOT'] if root is None else root)
+    weights = os.environ['TRIM_MODELS'] if weights is None else weights
+    m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    d = mj.MjData(m)
+    assert np.isclose(m.opt.timestep, .001) and m.nu == 43
+    d.qpos[:50] = start_qpos(root)
+    rng = np.random.default_rng(seed)
+    if seed:      # the engine's seed-perturbed walk start
+        d.qpos[:2] += rng.uniform([-.075, -.03], [.075, .03])
+        angle = rng.uniform(-.055, .055)
+        d.qpos[3:7] = [np.cos(angle / 2), 0., 0., np.sin(angle / 2)]
+    mj.mj_forward(m, d)
+    goal_s13 = observe_qpos(root, 'S13')
+    goal_d07 = observe_qpos(root, DEST_SLOT)
+    start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
+    ctx = mp.get_context('spawn')
+    parent, child = ctx.Pipe()
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights))
+    proc.start()
+    child.close()
+    assert parent.recv() == 'ready'
+    marks = {}          # event name -> truth snapshot
+    legs = {1: dict(t0=0., leg_fall=0, rack_ms=0, invalid_ms=0, pairs=set()),
+            2: dict(t0=None, leg_fall=0, rack_ms=0, invalid_ms=0, pairs=set()),
+            3: dict(t0=None, leg_fall=0, rack_ms=0, invalid_ms=0, pairs=set())}
+    leg_now = 1
+    trace = []
+    falls = 0
+    prev_fell = False
+    first_fall = None
+    rack_pairs = set()
+    stage_t = {}
+    reason = ''
+    final = None
+    wall0 = perf_counter()
+    cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
+    try:
+        for i in range(int(round(max_s / .001))):
+            t = i * .001
+            depth = None
+            frame = None
+            if i % 100 == 0:
+                mj.mj_forward(m, d)
+                cam_renderer.update_scene(d, camera='g1_head_rgb')
+                cam_renderer.enable_depth_rendering()
+                depth = cam_renderer.render().copy()
+                cam_renderer.disable_depth_rendering()
+                if seed:
+                    depth = depth + rng.normal(0, .0006, depth.shape)
+                    depth[rng.random(depth.shape) < .05] = 0.
+                depth = depth.astype(np.float32)
+                frame = t
+            joints = d.qpos[7:50].copy()
+            rates = d.qvel[6:49].copy()
+            gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
+            accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
+            parent.send((t, joints, rates, gyro, accel, depth, frame))
+            resp = parent.recv()
+            tau, status = resp
+            if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
+                leg_now = 2
+            if status['stage'] == 'leg3_skill' and leg_now == 2:
+                leg_now = 3
+            # Evaluator checks on the plant state at this physics step.
+            ground, invalid = _score(m, d)
+            rack = _rack_contacts(m, d)
+            legs[leg_now]['rack_ms'] += int(bool(rack))
+            legs[leg_now]['invalid_ms'] += int(invalid)
+            legs[leg_now]['pairs'].update(rack)
+            rack_pairs.update(rack)
+            tilt = np.degrees(np.arccos(np.clip(sonic.rotation(d.qpos[3:7])[2, 2], -1, 1)))
+            fell = bool(d.qpos[2] < .55 or tilt > 25)
+            if fell and not prev_fell:
+                falls += 1
+                legs[leg_now]['leg_fall'] += 1
+                if first_fall is None:
+                    first_fall = t
+            prev_fell = fell
+            if i % 10 == 0:
+                trace.append([round(t, 3), d.qpos[:3].round(4).tolist(), d.qpos[3:7].round(5).tolist(),
+                              status['stage'], int(bool(rack))])
+            if status['event']:
+                snap = dict(t=round(t, 3), stage=status['stage'],
+                            base=d.qpos[:3].round(4).tolist(), yaw_rad=float(np.arctan2(
+                                sonic.rotation(d.qpos[3:7])[1, 0], sonic.rotation(d.qpos[3:7])[0, 0])))
+                marks.setdefault(status['event'], snap)
+                stage_t[status['event']] = t
+            d.ctrl[:] = tau
+            mj.mj_step(m, d)
+            if status['done'] or status['fail']:
+                final = dict(t=round(t, 3), stage=status['stage'], fail=status['fail'], done=status['done'],
+                             reason=status.get('reason', ''))
+                break
+        else:
+            reason = 'time limit'
+    finally:
+        cam_renderer.close()
+    parent.send(None)
+    summary = parent.recv()
+    parent.close()
+    proc.join(timeout=10)
+    if proc.exitcode not in (0, None):
+        raise RuntimeError('mission controller failure')
+    wall = perf_counter() - wall0
+    t_s13 = stage_t.get('S13 dock ready')
+    t_dest = stage_t.get('Destination dock ready')
+    t_done = stage_t.get('mission done')
+    fail_name = [k for k in stage_t if str(k).startswith('failed')]
+    ev_names = list(stage_t)
+
+    def leg(name, t_start, t_end, goal_xy, goal_yaw, verdict_ok, falls_n, rack_ms, inv_ms, pairs):
+        if t_end is None:
+            return dict(success=False, ended=False, time_s=None, dock_error=None, falls=falls_n,
+                        rack_contact_ms=rack_ms, invalid_contact_ms=inv_ms, rack_contact_bodies=sorted(pairs),
+                        failure=final and final.get('reason') or reason or 'not reached')
+        snap = marks[name]
+        err = dict(x=round(snap['base'][0] - goal_xy[0], 4), y=round(snap['base'][1] - goal_xy[1], 4),
+                   yaw=round(float(wrap(snap['yaw_rad'] - goal_yaw)), 4))
+        ok = bool(verdict_ok and abs(err['x']) <= TOL_XY and abs(err['y']) <= TOL_XY and abs(err['yaw']) <= TOL_YAW
+                  and falls_n == 0 and rack_ms == 0 and inv_ms == 0)
+        return dict(success=ok, ended=True, time_s=round(t_end - t_start, 3), dock_error=err,
+                    falls=falls_n, rack_contact_ms=rack_ms, invalid_contact_ms=inv_ms,
+                    rack_contact_bodies=sorted(pairs), verdict_ok=bool(verdict_ok))
+
+    l1 = legs[1]
+    l2 = legs[2]
+    l3 = legs[3]
+    leg1 = leg('S13 dock ready', 0., t_s13, goal_s13[:2], 0., t_s13 is not None,
+               l1['leg_fall'], l1['rack_ms'], l1['invalid_ms'], l1['pairs'])
+    leg2 = leg('Destination dock ready', t_s13, t_dest, goal_d07[:2], 0., t_dest is not None,
+               l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
+    leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
+               l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
+    result = dict(seed=seed, legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
+                  full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
+                  events=[[t, n] for t, n in summary['events']], stage_marks=stage_t,
+                  controller_results=summary['results'], check_estimate=summary.get('check'),
+                  falls_total=falls, first_fall_s=first_fall, rack_contact_bodies=sorted(rack_pairs),
+                  sim_s=round(i * .001 + .001, 3), wall_s=round(wall, 2), rtf=round((i + 1) * .001 / wall, 3),
+                  start_truth=start_truth, seed_perturbed=bool(seed),
+                  trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
+                  fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), d07_goal=goal_d07[:3].tolist())
+    (out / 'trace.json').write_text(json.dumps(trace) + '\n')
+    result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
+    (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
+    print(json.dumps({k: result[k] for k in ('seed', 'legs', 'full_loop_s', 'controller_reason', 'wall_s')},
+                     default=str), flush=True)
+    return result
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--seed', type=int, required=True)
+    ap.add_argument('--max-s', type=float, default=150.)
+    a = ap.parse_args()
+    run(a.out, a.seed, max_s=a.max_s)
