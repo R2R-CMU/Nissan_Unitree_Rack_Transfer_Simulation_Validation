@@ -205,3 +205,43 @@ Known cost of the 4 mm lateral-uncertainty refusal, measured by the reviewer on 
 | S28–S30 stress, 69 part packets | 50 (0) | 27 (0) |
 
 The refusal removes the one bad accept but roughly halves availability on S28–S30. It is kept because reliability comes first. The right-wrist camera under study (61/69 accepted on S28–S30 development data) is the candidate to recover that availability. The threshold is not retuned here, because a new threshold would need a separate held-out check.
+
+## Sensor configuration: head (A) vs right-wrist camera (D), pillar slots (dev/sensors 7d768f1e)
+
+The comparison used S25–S30 and 30 draws per condition, with identical scene draws for both configurations. Each run had 138 views with the part present and 42 with it absent.
+
+Three conditions were run:
+- **clean:** no calibration error or stress applied.
+- **calibration:** extrinsic error of ±2 mm and ±0.5° per axis, and focal error of ±1%. The policy uses only the nominal calibration.
+- **stress:** calibration error plus about 14.5% depth dropout and a synthetic finger occluder. 100 ms latency was checked only as a gate.
+
+Development used seed 9001. Held-out seed 9101 was rendered once per condition.
+
+| Set | Config | Condition | Accepted | Accepted within 10 mm / 5° (world) | Worst accepted world error | False positives (absent) |
+|---|---|---|---:|---:|---:|---:|
+| dev | A head | clean | 103 | 103 | 9.0 mm | 0 |
+| dev | A head | calibration | 60 | 57 | 14.4 mm | 0 |
+| dev | A head | stress | 58 | 56 | 12.8 mm | 0 |
+| dev | D wrist | clean | 129 | 129 | 4.0 mm | 0 |
+| dev | D wrist | calibration | 114 | 111 | 12.3 mm | 0 |
+| dev | D wrist | stress | 109 | 107 | 11.5 mm | 0 |
+| held-out | A head | clean | 101 | 100 | 14.3 mm | 0 |
+| held-out | A head | calibration | 53 | 49 | 12.4 mm | 0 |
+| held-out | A head | stress | 49 | 45 | 12.4 mm | 0 |
+| held-out | D wrist | clean | 131 | 131 | 4.8 mm | 0 |
+| held-out | D wrist | calibration | 112 | 111 | 14.0 mm | 0 |
+| held-out | D wrist | stress | 105 | 101 | 14.1 mm | 0 |
+
+Under held-out stress, the wrist camera accepts about twice as many views as the head (105 vs 49 of 138). Neither configuration accepted a view where the part was absent.
+
+With calibration error, both configurations accept a few estimates outside 10 mm / 5° in the world frame (1–4 per run). The refusal gate does not model extrinsic error. A grasp that relies on these estimates needs a calibration-aware gate, or a close-range re-observation, before it can be trusted.
+
+Known deviations, recorded but not re-rendered:
+- Applied dropout was about 0.855 of its nominal rate.
+- The occluder covered 3.75–11.25% of the frame, against the 10–25% in the documentation.
+
+Not completed:
+- The fixed destination rack camera (C) has no matched or calibrated result. The best mount that stays off the dock and walk paths fully frames only 6 of 18 openings.
+- The walk tag fix was not run.
+
+The wrist mount here is on right_wrist_yaw_link, offset 40 mm along +y and looking along +x. The in-hand estimator study used a different, assumed mount, and the two are being aligned.
