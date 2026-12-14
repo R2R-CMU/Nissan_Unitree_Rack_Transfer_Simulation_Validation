@@ -1,0 +1,176 @@
+'use strict'
+const $=id=>document.getElementById(id), put=(id,t)=>{$(id).textContent=t}
+const el=(tag,name='',cls='')=>{const a=document.createElement(tag);a.textContent=name;a.className=cls;return a}
+const get=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Station unavailable');return r.json()}
+const labels={part1:'Short trim',part2:'Long trim',part3:'Pillar cover'}
+let cam='overview',cat,trial,chosen='',slot='S13',active=null,dev=false,vid='',picture='',t=0,pending=false,connected=false,frameBusy=false
+const stamp=s=>s?new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):''
+const v=$('film'),panel=document.querySelector('dialog')
+const nice=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'Waiting'
+function tab(){
+ dev=location.hash==='#developer'
+ $('operator').hidden=dev;$('developer').hidden=!dev
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash===(dev?'#developer':'#operator')))
+ if(cat)select(slot)
+}
+window.addEventListener('hashchange',tab);tab()
+function select(id){
+ slot=id;$('source').value=id
+ const order=cat.orders.find(o=>o.source===slot)
+ put('family',labels[order.part]);put('route',slot+' → '+order.destination+' planned')
+ for(const b of $('rack').children){b.classList.toggle('on',b.textContent===id);b.setAttribute('aria-pressed',b.textContent===id)}
+ put('start','Test pickup from '+id)
+}
+function makeCatalog(){
+ $('archive').href=cat.archive;$('review').href=cat.review
+ put('revision','Unitree G1 / Right Dex3-1     •     '+cat.revision)
+ for(const o of cat.orders){
+  const b=el('button',o.source,{part1:'short',part2:'long',part3:'pillar'}[o.part])
+  b.onclick=()=>select(o.source);$('rack').append(b);$('source').add(new Option(o.source,o.source))
+ }
+ $('source').onchange=e=>select(e.target.value)
+ for(const [name,label] of Object.entries(cat.cameras)){
+  const b=el('button',label);b.dataset.camera=name
+  b.onclick=async()=>{
+   cam=name;highlight()
+   if(active===chosen)await command('view')
+   showMedia()
+  }
+  $('cams').append(b)
+ }
+ select(slot);highlight()
+}
+function highlight(){for(const b of $('cams').children){b.classList.toggle('on',b.dataset.camera===cam);b.setAttribute('aria-pressed',b.dataset.camera===cam)}}
+function notice(kind,cause,tip,busy=false){
+ put('status',kind);put('cause',cause);put('tip',tip);$('notice').classList.toggle('busy',busy)
+}
+function controls(){
+ const busy=!!active
+ $('start').hidden=busy;$('start').disabled=pending||!connected
+ $('pause').hidden=$('stop').hidden=!busy
+ $('stop').disabled=$('pause').disabled=pending||!connected||chosen!==active
+ $('pause').textContent=trial?.trial?.state==='paused'?'Resume':'Pause'
+}
+async function command(action){
+ if(pending)return
+ pending=true;controls()
+ try{
+ const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({action,id:active,slot,camera:cam,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0})})
+ const data=await response.json()
+ if(!response.ok)throw Error(data.error||'Command rejected')
+ active=data.active
+ if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);notice('Simulation','Loading the full rack','The robot starts at the selected slot.',true)}
+ }catch(e){modal('Command rejected');$('details').append(el('p',e.message))}
+ finally{pending=false;controls()}
+}
+$('start').onclick=()=>command('start')
+$('pause').onclick=()=>command(trial?.trial?.state==='paused'?'run':'pause')
+$('stop').onclick=()=>command('stop')
+function clearMedia(text){
+ v.pause();v.removeAttribute('src');v.hidden=true;vid='';picture=''
+ $('live').hidden=true;$('wait').hidden=false;put('wait',text)
+}
+function showMedia(){
+ if(!trial||trial.trial?.id!==chosen)return
+ const id=chosen,name=cam,path='/media/'+id+'/'+name
+ if(trial.movies?.views?.[cam]){
+  if(vid===path)return
+  const when=vid.startsWith('/media/'+chosen+'/')?v.currentTime:0
+  const playing=!vid||!v.paused
+  vid=path;v.hidden=false;$('live').hidden=true;$('wait').hidden=true
+  v.onloadedmetadata=()=>{v.currentTime=when<v.duration?when:0;if(playing)v.play().catch(()=>{})}
+  v.src=path+'.mp4'
+ }else{
+  if(vid)clearMedia('Preparing recording')
+  if(picture!==path){$('live').hidden=true;picture=path;$('wait').hidden=false}
+  if(frameBusy)return
+  frameBusy=true;const image=new Image()
+  image.onload=()=>{frameBusy=false;if(!vid&&picture===path){$('live').src=image.src;$('live').hidden=false;$('wait').hidden=true}}
+  image.onerror=()=>{frameBusy=false}
+  image.src=path+'.jpg?t='+Date.now()
+  const enc=trial.encoding
+  put('wait',enc?.error?'Recording needs review':enc?.frames?'Encoding '+enc.frame+' / '+enc.frames+' frames':active===chosen?'Waiting for camera':'Preparing replay')
+ }
+}
+function stat(label,value){const div=el('div','','metric');div.append(el('span',label),el('b',value));return div}
+function update(){
+ const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
+ const running=['starting','running','paused'].includes(s.state)
+ put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
+ put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
+ put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
+ const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
+ put('pull',mm(a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
+ put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
+ $('diag').replaceChildren(stat('Controller','Docked pick'),stat('Engine',cfg.backend==='warp'?'MuJoCo Warp':'MuJoCo CPU'),
+  stat('Head camera',cfg.depth?'RGB + depth':'RGB only'),stat('Fit score',s.confidence?.toFixed(3)??'Pending'),
+  stat('Samples → grips',s.samples===undefined?'Pending':s.samples.toLocaleString()+' → '+s.library),
+  stat('IK rejections',s.rejected?.length??'Pending'),stat('Hand contact',a.contact_links?.length?a.contact_links.length+' links':a.stop?'None':'Pending'),
+  stat('Wall time',a.wall_seconds?a.wall_seconds.toFixed(2)+' s':'Running'))
+ if(running)notice(s.state==='paused'?'Paused':'Pickup test',nice(s.phase),'Physical simulation only. Carry and placement are disabled.',true)
+ else if(s.state==='error')notice('Trial interrupted',s.reason,'Open the trace before retrying.')
+ else if(s.state==='stopped')notice('Stopped by operator','Trial saved','Starting another test creates a new run.')
+ else if(a.clear_and_held)notice('Extraction only','Part held clear of the rack','Review the grip before testing a loaded walk. No placement was attempted.',true)
+ else if(!s.library&&s.library===0)notice('No grasp available','No safe finger clearance found','Review the opening and hand fit. The robot did not reach into the slot.')
+ else if(s.vision&&!s.vision.ok)notice('Pose uncertain',nice(s.reason),'Check visibility in the head camera before another test.')
+ else if(a.fixture_hits?.length)notice('Review contact','The robot touched the rack.','Inspect the right hand and check the approach before retrying.')
+ else notice('Pickup incomplete',nice(s.reason||'Review this pickup'),'Inspect the recording. The robot did not start carrying the part.')
+ controls();showMedia()
+}
+function modal(title){put('popup',title);$('details').replaceChildren();panel.showModal()}
+$('close').onclick=()=>panel.close()
+$('history').onclick=async()=>{
+ modal('Recorded trials');const q=el('input');q.placeholder='Search by date, time, slot, run ID or reason';q.type='search'
+ const area=el('div');$('details').append(q,area)
+ const items=(await get('/catalog')).runs
+ const fill=()=>{area.replaceChildren()
+ for(const x of items){
+  const name=x.slot+' / '+stamp(x.start)
+  if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
+  const row=el('button','','row')
+  row.append(el('b',name),el('span',x.id),el('span',(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':nice(x.status)))
+  row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
+  area.append(row)
+ }
+ if(!area.childElementCount)area.append(el('p','No matching trials.'))}
+ q.oninput=fill;fill();q.focus()
+}
+$('more').onclick=()=>{
+ if(!trial)return
+ modal('Run trace');const s=trial.trial, elms=$('details')
+ elms.append(el('p',s.id+' / '+(trial.cfg.revision||'').slice(0,10)))
+ if(trial.blend){const image=el('img');image.src='/media/'+chosen+'/blender.png';image.alt='Last recorded frame in Blender';elms.append(image)}
+ for(const e of s.events||[])elms.append(stat(e.phase,e.t.toFixed(3)+' s'))
+ elms.append(el('pre',JSON.stringify({vision:s.vision,estimated_pose:s.estimated_pose,grip:s.candidate,rejections:s.rejected,exit:s.exit_check,audit:s.audit,recording:trial.movies},null,2)))
+}
+$('kpi').onclick=()=>{
+ modal('Nissan KPI v2')
+ $('details').append(el('p','No reviewed transfer attempts. These engineering runs end at the source rack.'),
+ stat('Lost parts','At most 5 per 100 attempts'),stat('Misplaced parts','At most 5 per 100 attempts'),
+ stat('Median successful cycle, including return','At most 171.4 s'),
+ stat('Extra demonstrations at 90% success','At most 20% of the VLA count'),
+ stat('Onboard control and inference','Not met on the RTX 5090'),
+ el('p','A failed grasp, drop or timeout counts as lost in a scored attempt. Placement needs a human check of the opening, orientation, accessibility and retention while moving. The targets remain provisional.'))
+}
+let fetching=false
+async function refresh(){
+ if(fetching||pending)return
+ fetching=true
+ try{
+  if(!cat){
+   cat=await get('/catalog');makeCatalog()
+   chosen=cat.active||cat.runs.find(r=>r.videos&&r.stock&&['S13','S19'].includes(r.slot))?.id||cat.runs[0]?.id||''
+  }
+  const id=chosen
+  const data=await get('/state?id='+encodeURIComponent(id))
+  if(id!==chosen||pending)return
+  if(data.active&&data.active!==active&&chosen!==data.active){chosen=data.active;active=data.active;clearMedia('Joining run');return}
+  active=data.active
+  connected=true;$('network').className='';put('network','Connected')
+  if(data.trial){trial=data;update()}else controls()
+ }catch(e){connected=false;$('network').className='off';put('network','Disconnected');controls();console.error(e)}
+ finally{fetching=false}
+}
+async function loop(){await refresh();setTimeout(loop,active?130:700)}
+loop()

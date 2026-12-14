@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trim transfer | Simulation station</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="mark"><svg height="32" viewBox="0 0 36 34" aria-hidden="true"><path d="M1 2h18v6H7v19h12v6H1zM35 2H23v6h6v19h-6v6h12z" fill="#73ebc6"/><path d="M10 15h9v-4l7 6-7 6v-4h-9z" fill="white"/></svg><b>Trim transfer</b><i>Simulation</i></div>
+<nav><a href="#operator">Operator</a><a href="#developer">Developer</a></nav>
+<div class="right"><a id="archive" target="_blank" rel="noopener">Previous station ↗</a><span id="network">Connecting</span></div></header>
+<main>
+<section class="player">
+<div class="bar"><div><small id="mode">Recording</small><h1 id="title">Loading trial</h1></div>
+<button id="history">Recordings <span>⌄</span></button></div>
+<div class="stage"><video id="film" playsinline muted autoplay controls loop hidden></video><img id="live" alt="Simulated cell" hidden>
+<div id="wait">Loading camera</div></div>
+<div id="cams" role="group" aria-label="Cameras"></div>
+<div class="strip"><div><small>Stage</small><b id="phase">Waiting</b></div><div><small>Sim time</small><b id="sim">0.00 s</b></div><div><small>Pull</small><b id="pull">Pending</b></div><div><small>Lift</small><b id="lift">Pending</b></div><div><small>Rack contact</small><b id="support">Pending</b></div></div>
+</section>
+<aside>
+<div id="operator"><small>New pickup test</small><h2>Choose a source slot</h2>
+<div class="legend"><span>Long trim</span><span>Short trim</span><span>Pillar</span></div>
+<div id="rack"></div>
+<div class="route"><span id="route">S13 to D01</span><b id="family"></b></div>
+</div>
+<div id="developer" hidden>
+<div class="bar"><h2>Diagnostics</h2><button id="more">Trace</button></div>
+<div id="diag"></div>
+<div class="config"><label>New slot<select id="source" aria-label="Source slot"></select></label><label>Physics<select id="backend"><option value="native">MuJoCo</option><option value="warp">Warp</option></select></label><label>Seed<input id="seed" min="0" max="9999999" type="number" value="0"></label></div>
+</div>
+<div id="notice" role="status"><small id="status">Pickup test only</small><b id="cause">Start at the source rack.</b><span id="tip">Carry and placement are locked until the part clears the rack.</span></div>
+<div id="commands"><button id="start" disabled>Start pickup test</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Stop</button></div>
+</aside></main>
+<footer><span id="revision">G1 / Dex3-1</span><b>Engineering runs only. No scored transfers.</b><button id="kpi">Nissan KPI v2</button><a id="review" target="_blank" rel="noopener">Inspect workcell ↗</a></footer>
+<dialog><div class="bar"><h2 id="popup"></h2><button id="close" aria-label="Close">Close</button></div>
+<div id="details"></div></dialog>
+<script src="/app.js"></script></body></html>

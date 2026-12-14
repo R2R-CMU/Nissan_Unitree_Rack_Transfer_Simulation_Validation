@@ -96,9 +96,31 @@ class Controller:
         if self.pick and self.pick.done:self.info['reason']=self.pick.reason
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
-def run_policy(pipe,root,order,lib):
+class Mission:
+    """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
+    def __init__(self,root,order,lib,weights=None):
+        self.pick=Controller(root,order,lib)
+        self.approach=None
+        if weights:
+            from .approach import Approach
+            self.approach=Approach(root,order['source'],Path(weights))
+    def tick(self,obs):
+        if self.approach:
+            dock=self.approach
+            cmd,phase,effort,reason,data=dock.tick(obs)
+            if dock.ready and not reason:
+                p=self.pick
+                p.nom=dock.nom.copy()
+                p.imu=dock.imu.copy()
+                p.hold=Pick(p.root,p.slot,None,[],start=p.nom)
+                p.t=obs.t
+                self.approach=None
+            return cmd,phase,effort,reason,({'dock':data} if data else None)
+        return self.pick.tick(obs)
+
+def run_policy(pipe,root,order,lib,weights=None):
     try:
-        worker=Controller(root,order,lib)
+        worker=Mission(root,order,lib,weights)
         pipe.send('ready')
         while True:
             data=pipe.recv()

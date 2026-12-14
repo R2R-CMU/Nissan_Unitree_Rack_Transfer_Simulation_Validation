@@ -36,6 +36,10 @@ def simulate(folder,config,live=False):
     db=Inventory()
     order=db.next(config['slot'])
     slot=order['source']; pid=order['part']; seed=config['seed']
+    walk=config.get('walk',False)
+    if walk and (slot!='S13' or not config['stock'] or not config['depth']):
+        raise ValueError('Walk-to-pick requires full stock, depth and S13')
+    weights=os.environ['TRIM_MODELS'] if walk else None
     xml=scene_for(slot,config['profile'],config['stock'])
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -53,15 +57,22 @@ def simulate(folder,config,live=False):
         raise ValueError('Regenerate the library for this shape')
     (folder/'scene.xml').write_text(xml)
     save(folder/'order.json',dict(order=order,config=config,weights=sha(libfile),asset_manifest=sha(ROOT/'SHA256SUMS'),
-         scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=True,
+         scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated'))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.
-    d.qpos[:50]=dock_qpos(ROOT,slot)
+    if walk:
+        from .approach import start_qpos
+        d.qpos[:50]=start_qpos(ROOT,y=db.slots[slot]['pos'][1]+.32)
+    else:d.qpos[:50]=dock_qpos(ROOT,slot)
     if seed:
         rng=np.random.default_rng(seed)
-        d.qpos[:2]+=rng.uniform(-.003,.003,2)
+        if walk:
+            d.qpos[:2]+=rng.uniform([-.075,-.03],[.075,.03])
+            angle=rng.uniform(-.055,.055)
+            d.qpos[3:7]=[np.cos(angle/2),0.,0.,np.sin(angle/2)]
+        else:d.qpos[:2]+=rng.uniform(-.003,.003,2)
         for offset in range(50,m.nq,7):
             d.qpos[offset:offset+2]+=rng.uniform(-.002,.002,2)
             yaw=np.empty(4);mj.mju_axisAngle2Quat(yaw,np.array([0.,0.,1.]),rng.uniform(-.00872,.00872))
@@ -76,12 +87,15 @@ def simulate(folder,config,live=False):
     obj=m.geom_bodyid==body
     ctx=mp.get_context('spawn')
     a,b=ctx.Pipe()
-    proc=ctx.Process(target=run_policy,args=(b,ROOT,order,lib))
+    proc=ctx.Process(target=run_policy,args=(b,ROOT,order,lib,weights))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    walking=walk
+    observe_at=None if walk else 650
+    if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
     def event(phase):
         nonlocal stage
@@ -98,7 +112,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(16500):
+            for k in range(27000 if walk else 16500):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':
@@ -110,7 +124,15 @@ def simulate(folder,config,live=False):
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
                 rgb=depth=None
-                if k==650:
+                if walking and k%100==0:
+                    mj.mj_forward(m,d)
+                    rgb,depth=capture(renderer,d)
+                    if seed:
+                        depth+=rng.normal(0,.0006,depth.shape)
+                        depth[rng.random(depth.shape)<.05]=0.
+                    np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
+                    rgb=None
+                if k==observe_at:
                     event('Register head image')
                     rgb,depth=capture(renderer,d)
                     if not config['depth']:depth=None
@@ -122,7 +144,12 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
-                if packet is not None:
+                if packet is not None and 'dock' in packet:
+                    s.update(packet)
+                    with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
+                    if packet['dock']['ready']:
+                        walking=False;observe_at=k+1
+                elif packet is not None:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
                 if stage!=phase:event(phase)
@@ -130,9 +157,9 @@ def simulate(folder,config,live=False):
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
-                if k==650:
+                if k==observe_at:
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
-                if k>=650:
+                if observe_at is not None and k>=observe_at:
                     poses.append(d.xpos[body].copy()-pose0)
                     g=d.contact.geom
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
@@ -217,10 +244,11 @@ if __name__=='__main__':
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--stock',action='store_true')
     p.add_argument('--rgb',action='store_true')
+    p.add_argument('--walk',action='store_true')
     p.add_argument('--live',action='store_true')
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk),a.live)
