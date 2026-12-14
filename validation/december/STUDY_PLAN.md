@@ -302,3 +302,38 @@ Passing this amendment's rule would support the re-estimate route of Amendment 1
 - The board is not rendered into the MuJoCo scene. Observations are simulated by projecting the board corners with the physical camera and adding the measured pixel noise.
 - Reachability, collision freedom, and the wrist visibility of the mount are assumed and must be checked on the robot.
 - The encoder and image noise levels remain assumptions.
+
+## Amendment 4e (14 December 2026, before any 4e run; supersedes the 4d calibration procedure, not the gates)
+
+**Reason.** Amendment 4d fails on dev. Draw 5007 has a calibration error of 4.2 mm against a propagated origin sigma of 1.7 mm, which undercovers. Draw 5009 accepts nothing. The calibration procedure therefore needs a QA step that a technician could run, and the covariance must be inflated by what the QA observes. Both changes use sensor data only. Truth is not used to set any threshold or retry.
+
+**1. Calibration QA (leave-one-pose-out, LOO).**
+- After solving X with N = 30 poses, each pose i is held out in turn. X and the board's base pose are re-estimated from the other poses, using `B_j = W_j X C_j` (board in base) averaged over j ≠ i. The predicted board pose in camera for pose i is `Ĉ_i = X⁻¹ W_i⁻¹ T̂_base_board`.
+- The LOO residual is the translation difference `‖Ĉ_i − C_i‖` (PnP pose of pose i) and the rotation difference.
+- **Pre-registered QA threshold:** the QA passes only if the median LOO translation residual is at most 1.5 mm and the maximum is at most 3.0 mm. The rotation residual is reported and is not gated.
+- Threshold basis: the 4d dev draws and the measured corner noise. Corner noise σ_px = 0.382 px gives a per-pose board translation noise of about 0.5 to 1 mm, and the 4d draws calibrated to 0.6 to 4.2 mm. The thresholds are the coordinator's pre-registered values and were not tuned on truth.
+- **Retries.** On QA failure, the technician recalibrates with a fresh greedy pose set (a new candidate draw, seed + 1000·r for retry r). At most 2 retries (3 attempts in total). A draw that fails all 3 is reported as a failure and gets no estimate.
+- Every attempt is counted in the calibration cost (motion time, below).
+
+**2. Honest covariance.** The propagated calibration covariance is multiplied by `infl²`, where
+`infl = max(1, RMS_LOO_obs / RMS_LOO_pred)`.
+- `RMS_LOO_obs` is the root mean square of the LOO translation residuals.
+- `RMS_LOO_pred = sqrt(trace(Σ_t,X))`, the translation uncertainty of X from the bootstrap, which is the prediction of the LOO residual scale.
+- The inflation can only increase the covariance. It is applied in the 4b propagation (lever arm unchanged).
+
+**3. Pose set.** N = 30 greedy poses, candidates from joint perturbation of up to ±0.8 rad (widened from ±0.5 rad). Report the achieved minimum and median pairwise rotation spread. A second base stance is **not** implemented in this amendment: a base move changes the world-to-base frame, so it would need a world-frame odometry model that the dev simulation does not have. This is stated as a limit, not claimed.
+
+**Dev evaluation (only).**
+- Draws 5000 to 5009, same as 4d. Each draw runs the full QA cycle (at most 3 attempts).
+- Report per draw: QA verdict, retries used, final calibration error (translation, rotation), LOO RMS observed and predicted, inflation factor, and the origin sigma after inflation.
+- S13 re-evaluation table (fix-D-S13-s0, 70 hold frames, offline): accepted, out of gate, median and worst error, and refusal reasons. A draw that is refused entirely is reported as availability, and is not a pass.
+- **Pass rule (unchanged).** Zero accepted frames out of gate for each draw (or draw failure with no estimate counted separately). Accepted frames must be at least 1 per draw. An over-inflated covariance that refuses everything is not a pass.
+
+**Held-out.** Seeds 611 to 615 with new calibration draws are run only if dev passes and the coordinator confirms.
+
+**Cost.** Calibration cost is counted per attempt. Each attempt is 30 poses at an assumed 3 s each, about 90 s of motion. The assumed frequency is once per shift plus QA retries. Per-pick cost is zero. Both are assumptions and must be measured on the robot.
+
+**Limits.**
+- Simulation only (projection, no MuJoCo board). Visibility and reachability are assumed.
+- The LOO prediction uses the same kinematics as the estimator, so a kinematic model error would not appear in the LOO residual.
+- The QA threshold is pre-registered from the coordinator's values; its derivation from the noise model is approximate.
