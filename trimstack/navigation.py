@@ -35,7 +35,7 @@ DEST_POST = 'target_post1_0'
 SRC_POST = 'source_post1_0'
 START = np.array([-1.45, 1.2725, 0.])       # aisle start pose (start_qpos nominal)
 STEP_BACK_LEG1_M = .35                      # leave the S13 dock
-STEP_BACK_LEG3_M = 1.10                     # leave the destination dock to the aisle start range
+STEP_BACK_LEG3_M = .18                      # round 9: step back only far enough to turn at the dock (visual stop)
 STAND_S = 1.0                               # SONIC stand before the first primitive (as in loco_study)
 ARM_RAMP_S = 1.0                            # arms return to the hanging zero pose before any leg move
 CHECK_S = 1.0                               # start-pose visual check window
@@ -280,12 +280,23 @@ class MissionSkill(LocoSkill):
                 return np.zeros(3)
             err = wrap(p['heading'] - self.yaw_u)
             return np.array([p['speed'], 0., np.clip(1.2 * err, -.3, .3)])
+        if p['kind'] == 'walk_to':
+            # Round 9: LocoSkill.walk_to commands WALK_SPEED (0.20 m/s), below the gait threshold for short moves.
+            delta = p['goal'] - self.p
+            dist = float(np.linalg.norm(delta))
+            if dist < .05 + FORWARD_LEAD:
+                return np.zeros(3)
+            R = sonic.rotation(self.quat)[:2, :2]
+            body = R.T @ delta / dist
+            return np.array([*(body * MISSION_WALK_SPEED), 0.])
         return super()._twist()
 
     def _timeout(self):
         p = self.prim
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
+        if p['kind'] == 'walk_to':
+            return MOVE_TIMEOUT + float(np.linalg.norm(p['goal'] - p['p0'])) / .1
         return super()._timeout()
 
 
@@ -545,6 +556,12 @@ class Mission:
         x_est = -rng_m
         dx, dy = START[0] - x_est, START[1] - y_est
         self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
+        if abs(dx) <= .075 and abs(dy) <= .075 and abs(bias) <= .02:
+            # Round 9: already inside the start tolerance; a short correction would stall below the gait threshold.
+            self.results.append(dict(kind='start_check', ok=True, reason='within tolerance, correction skipped',
+                                     x_est=x_est, y_est=y_est, correction=[float(dx), float(dy)], bias=bias, n=len(fits)))
+            self.act = None
+            return
         psi = float(wrap(self.skill.heading))
         yaw_at_check = float(self.skill.yaw_u)
         c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
