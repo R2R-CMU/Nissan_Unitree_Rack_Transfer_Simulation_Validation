@@ -120,3 +120,29 @@ Measured with the motion planner (`motion.Pick`) at the real docks, using the li
 The planner also refuses any pull longer than 0.54 m. Full extraction of either part therefore needs a backward step while the hand holds a part that is still supported, in addition to a grasp that can carry it. Earlier full-robot trials pulled the pillar about 84 mm and the long trim about 93 mm, so the pillar result above still has to be reconciled with them.
 
 An under-grasp search (thumb above the protruding section, fingers underneath) was found to contain three modelling errors and is being redone. It has no valid result yet.
+
+## Under-grasp frontier for the long trim (14 December 2026, fixture bench)
+
+Setup:
+- The part is pulled to 0.36 m in the fixture.
+- The thumb goes above the protruding section and the fingers underneath. Closure is stepped with PD control, not a kinematic jump.
+- Contacts must be opposed and clean, with no palm contact.
+- Clearance of the open hand is a hard limit: at least 5 mm to the part and 10 mm to the rack.
+- Pad forces are bounded by one joint-torque polytope per digit.
+- Gravity is applied from the settled pose.
+- Positive control: the library end pinches reproduce. Level-carry load multiple is 0 for the long trim and 0.64 for the pillar.
+
+Results over 1,600 finalists:
+
+| Outcome | Count |
+|---|---:|
+| Failed the clearance limit | 208 |
+| Not opposed or not clean | 804 |
+| Palm contact during closure | 21 |
+| Opposed and clean closures | 567 |
+| …of which carry at least 1.3× weight, released friction profile | 161 |
+| …of which carry at least 1.3× weight, part-only friction (0.65) | 6 |
+
+This is a static result only. A dynamic bench trial of these poses is running, and reach from the dock has not been checked yet.
+
+With the feet planted, the planner reaches pulls of 0.10 m for the long trim and 0.08 m for the pillar. These match the earlier full-robot pulls of 93 mm and 84 mm. Reaching the regrasp pull distance would need a backward step of about 0.26 m for the long trim and 0.07 m for the pillar. The current walking controller only steps forward.
