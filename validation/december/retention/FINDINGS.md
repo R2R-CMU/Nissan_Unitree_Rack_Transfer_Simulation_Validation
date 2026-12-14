@@ -107,3 +107,16 @@ Across all 144 trials there were zero left-arm contacts and zero fixture contact
 The COM-under-pinch turn cut the residual COM-to-pinch offset on S19 from about 60 mm to about 1 mm, but hold drift did not fall. So the gravity moment about the pinch is not the main driver. Open hypothesis, not yet shown: internal tangential load from the squeeze itself, since the summed pad normal force is about 21 N against a 1.3 N part.
 
 Every trial used the same grasp geometry (library candidate part1-83-66784, closure variants). Under the released solver, that grasp with any of the five turns fails the retention screen. Other library grasps have not been tested. A sensor replay of a fresh trial on the study code was exact (zero command difference).
+
+## Arm reach with the feet planted (14 December 2026)
+
+Measured with the motion planner (`motion.Pick`) at the real docks, using the library candidates:
+
+| Part | Withdrawal the planner can plan | Needed for a full draw |
+|---|---|---|
+| Long trim, S01–S12 | 0.20 m in all 12 rows. At 0.30 m: wrist IK, rack collision and path-continuity rejections | about 0.87 m |
+| Pillar cover, S25–S30 | No candidate at 0.12 or 0.20 m. Rejections were wrist IK and torso–elbow self-collision | about 0.55 m |
+
+The planner also refuses any pull longer than 0.54 m. Full extraction of either part therefore needs a backward step while the hand holds a part that is still supported, in addition to a grasp that can carry it. Earlier full-robot trials pulled the pillar about 84 mm and the long trim about 93 mm, so the pillar result above still has to be reconciled with them.
+
+An under-grasp search (thumb above the protruding section, fingers underneath) was found to contain three modelling errors and is being redone. It has no valid result yet.
