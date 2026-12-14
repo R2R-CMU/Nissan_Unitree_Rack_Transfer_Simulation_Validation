@@ -23,7 +23,7 @@ import mujoco as mj
 import numpy as np
 
 from .approach import Approach, start_qpos
-from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
+from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, VIS_LOST, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
@@ -45,6 +45,9 @@ GAP_BIN_M = .01
 GAP_MIN_GROUP_M = .10                       # minimum width of the occupied group below the gap
 GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds as rack_front)
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
+CHECK_X_M = .05                             # round 12: start-check x skip and walk threshold (success tolerance .075; 5013 ended at .077). y keeps .075: sidesteps are unreliable in SONIC
+CHECK_WALKS_MAX = 2                         # round 12: walk corrections per leg
+CHECK_TURNS_MAX = 3                         # round 12: yaw turn corrections per leg (a turn stops inside YAW_TOL, so each may need repeating)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
@@ -299,19 +302,57 @@ class MissionSkill(LocoSkill):
         return bool(still)
 
     def _visual(self, joints, depth):
-        """LocoSkill range fit, plus (round 11) the gap-edge lateral fit for a target-range back-walk."""
-        super()._visual(joints, depth)
+        """Target-range back-walk: visual range fit with reacquisition (round 12), plus the gap-edge lateral fit."""
         p = self.prim
-        if p is None or p['kind'] != 'vis_back' or 'target_range' not in p or depth is None:
+        if p is None or p['kind'] != 'vis_back' or 'target_range' not in p:
+            return super()._visual(joints, depth)
+        if depth is None:
             return
-        hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
-        if hit is not None:
-            y_new = float(p['src_edge'] - hit[2])          # world y of the robot (estimate frame, heading near 0)
+        self.vd.qpos[:] = 0.
+        self.vd.qpos[2] = self.height
+        self.vd.qpos[3:7] = self.quat
+        self.vd.qpos[7:] = joints
+        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias)
+        direct = hit is not None
+        if self.mode == 'moving':
+            self.moving_blocks += 1
+        if hit is None and p['r'] is not None:
+            # Reacquire after a lost fit: sensor-only sweep over ranges at or beyond the last accepted range (the robot backs away).
+            for cand in p['r'] + np.arange(0., .31, .05):
+                h = rack_front(self.m, self.vd, depth, float(cand), self.last_bias)
+                if h is not None and h[0] >= p['r'] - .05 and abs(h[0] - p['r']) <= .25:
+                    hit = h
+                    break
+        if hit is None:
+            if p['last_hit'] is None:
+                p['last_hit'] = self.t
+            if self.mode == 'moving' and p['r0'] is not None and self.t - p['last_hit'] > VIS_LOST:
+                self._finish(False, 'rack front lost')
+            return
+        distance, bias = float(hit[0]), float(hit[1])
+        if direct and p['r'] is not None and abs(distance - p['r']) > .06:
+            return
+        self.last_range, self.last_bias = distance, bias
+        if self.mode == 'moving':
+            self.visible_blocks += 1
+        if p['r0'] is None:
+            p['r0'] = distance
+        p['r'] = distance
+        p['travel'] = distance - p['r0']
+        p['last_hit'] = self.t
+        hit_y = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
+        if hit_y is not None:
+            y_new = float(p['src_edge'] - hit_y[2])       # world y of the robot (estimate frame, heading near 0)
             fresh = 'y_vis' in p and self.t - p['y_t'] < .3
             if not fresh or abs(y_new - p['y_vis']) <= .06:    # jump gate: reject a lateral fit more than 0.06 m from the last
                 p['y_vis'] = y_new
                 p['y_t'] = self.t
                 self.y_vis_last = (y_new, self.t)
+
+    def walk_to(self, x, y):
+        """Round 12: body-frame walk with a heading hold on the heading at the call."""
+        super().walk_to(x, y)
+        self.prim['yaw_hold'] = float(self.yaw_u)
 
     def walk_hold(self, distance, heading, speed=None):
         """speed None keeps WALK_SPEED (the characterised default)."""
@@ -330,7 +371,7 @@ class MissionSkill(LocoSkill):
             err = wrap(p['yaw_hold'] - self.yaw_u)
             # Lateral servo on the visual gap edge to the aisle start y (DestApproach gains and clip).
             vy = 0.
-            if 'y_vis' in p and self.t - p['y_t'] < .3:
+            if p.get('lateral', True) and 'y_vis' in p and self.t - p['y_t'] < .3:
                 vy = float(np.clip(1.35 * (START[1] - p['y_vis']), -.135, .135))
             return np.array([-BACK_SPEED, vy, np.clip(1.2 * err, -.3, .3)])
         if p['kind'] == 'walk_hold':
@@ -350,7 +391,8 @@ class MissionSkill(LocoSkill):
                 return np.zeros(3)
             R = sonic.rotation(self.quat)[:2, :2]
             body = R.T @ delta / dist
-            return np.array([*(body * MISSION_WALK_SPEED), 0.])
+            # Round 12: heading hold on the heading at the call (a correction walk drifted 0.19 rad without it).
+            return np.array([*(body * MISSION_WALK_SPEED), float(np.clip(1.2 * wrap(p['yaw_hold'] - self.yaw_u), -.3, .3))])
         return super()._twist()
 
     def _timeout(self):
@@ -390,7 +432,9 @@ class Mission:
         self.check = None
         self.debug = [] if os.environ.get('NAV_DEBUG_LOG') else None
         self.vis_to_active = False
-        self.check_corrections = 0      # round 11: visual re-check after each start correction (at most two)
+        self.check_corrections = 0      # round 11: visual re-check after each start correction
+        self.check_walks = 0            # round 12: walk corrections (at most CHECK_WALKS_MAX)
+        self.check_turns = 0            # round 12: yaw corrections (at most CHECK_TURNS_MAX)
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
 
     # ---- utilities -----------------------------------------------------
@@ -730,29 +774,35 @@ class Mission:
         psi = float(wrap(self.skill.heading))
         yaw_at_check = float(self.skill.yaw_u)
         yaw_abs = float(wrap(psi + bias))          # absolute yaw of the robot (the start yaw is 0)
-        if abs(dx) <= .075 and abs(dy) <= .075 and abs(yaw_abs) <= CHECK_YAW_M:
+        xy_bad = abs(dx) > CHECK_X_M or abs(dy) > .075
+        yaw_bad = abs(yaw_abs) > CHECK_YAW_M
+        if not xy_bad and not yaw_bad:
             # Round 9: already inside the start tolerance; a short correction would stall below the gait threshold.
             self.results.append(dict(kind='start_check', ok=True, reason='within tolerance, correction skipped',
                                      x_est=x_est, y_est=y_est, correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs,
                                      n=len(fits)))
             self.act = None
             return
-        if self.check_corrections >= 2:
+        if (xy_bad and self.check_walks >= CHECK_WALKS_MAX) or (yaw_bad and self.check_turns >= CHECK_TURNS_MAX):
             self.stage = 'failed'
             status.update(fail=True, reason='start check: correction limit reached')
             status['event'] = self._event('failed start check (limit)')
             return
         self.plan = []
         self.check_corrections += 1
-        if abs(dx) > .075 or abs(dy) > .075:
+        if xy_bad:
+            self.check_walks += 1
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
-            self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
+            # Round 12: corrections below 0.10 m are commanded in full (a 0.6 gain on 0.075 m fell under the walk's own stop).
+            g = 1. if np.hypot(dx, dy) < .10 else CORRECT_GAIN
+            self.skill.walk_to(g * (c * dx - sn * dy), g * (sn * dx + c * dy))
             self.act = ('walk_to',)
         else:
             self.act = None
-        if abs(yaw_abs) > CHECK_YAW_M:
+        if yaw_bad:
+            self.check_turns += 1
             self.plan.append(('turn_fix_abs', yaw_at_check - (psi + bias)))
-        self.plan.append(('check', ))               # visual re-check after the correction (closed loop, max 2 corrections)
+        self.plan.append(('check', ))               # visual re-check after each correction (closed loop, bounded budgets)
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
                                  correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=len(fits)))
 
