@@ -749,3 +749,28 @@ Gate 1 is not met under `release`. Under the `stick` bracket the hold screen pas
 - **Sensor finding:** fixing this needs a lateral reference. Options are a rack-mounted camera or AprilTag (both allowed), a yawed approach that keeps the rack in view, or a better odometry model. This feeds the minimum-sensor study.
 
 **Still unexplained:** why the front fit is lost beyond about 0.9 m (seed 5008).
+
+### Unloaded loop, round 13 adopted (aca77c72; merged to main 8a82a076)
+
+**Adoption rule.** The rule was written to PLAN.json after the seeds 21–80 dev panel and before the holdout ran (disclosed): adopt if the candidate passes at least as many holdout seeds as the baseline, and has no fall and no rack contact that the baseline lacks.
+
+**Paired holdout, seeds 5060–5099:**
+
+| | Candidate | Baseline |
+|---|---|---|
+| Pass | 32/40 (Wilson 0.65–0.90) | 30/40 (Wilson 0.60–0.86) |
+| Falls | 0 | 0 |
+| Rack contacts | 0 | 0 |
+| Median / p95 loop time | 77.9 / 82.6 s | 77.7 / 82.7 s |
+
+- The two discordant seeds both favour the candidate. On 5077 and 5086 the baseline hit a settle timeout. Sign test p = 0.5, so the evidence is weak.
+- Candidate failures (8):
+  - S13 corridor: 5061, 5076, 5084
+  - start check rejected: 5066, 5099
+  - return pose x off by 0.079 m: 5072
+  - visual back-walk: 5082, 5088
+- **Seen seeds 5000–5059, candidate rerun:** 51/60, identical to the baseline.
+- **Untuned perturbed total for the candidate:** 32/40 + 51/60 = 83/100.
+- **Review and replay.** The full-diff review found 0 HIGH issues. One MEDIUM (a possible stall on retry) was checked against the data, and no stall occurred. The frozen build replays sensor data exactly.
+- **Still open:** S13 corridor misses (about 5%); aisle x drift, which the head camera cannot observe; and loss of the rack front beyond about 0.9 m.
+- **Note:** dev/nav2 commit 96964d67 carries a Haiku co-author trailer, which is inconsistent with the other commits. It was not rewritten.
