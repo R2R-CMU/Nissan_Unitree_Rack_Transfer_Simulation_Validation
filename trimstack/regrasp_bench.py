@@ -97,7 +97,9 @@ class Fixture(Bench):
         self.R = R
         C_src = np.array(s["pos"])
         self.C_src = C_src
-        self.initial = self._seat(s, src_rack["geoms"], setback, C_src, R)
+        # Engine placement pose (the seat used by trimstack.engine), pulled by d = 0.006 - setback.
+        shift = 0.006 - setback
+        self.initial = T(R, np.array(pl["pos"]) - np.array([shift, 0.0, 0.0]) - C_src)
         self.com_offset = np.array(meta.get("com_m", [0.0, 0.0, 0.0]))
         self.dest_fit = True
         self.dest_seat = None
@@ -121,7 +123,7 @@ class Fixture(Bench):
             self._rack_boxes(w, dst_rack["geoms"], self.dest, C_src)
         arm = xml.find(f".//body[@name='{WRIST}']")
         arm.remove(arm.find("joint"))
-        arm.set("pos", "-.32 0 0")
+        arm.set("pos", "-.32 0 .5")  # parked above the part; a -x/0 park overlaps a pulled part
         arm.insert(0, ET.Element("freejoint", name="wrist_axis"))
         for name in sorted({g.get("mesh") for g in arm.iter("geom") if g.get("mesh")}):
             e = xml.find(f".//mesh[@name='{name}']")
@@ -136,7 +138,15 @@ class Fixture(Bench):
             quat=_nums(pose(self.initial)[3:]),
         )
         ET.SubElement(body, "freejoint")
-        body.append(ET.parse(self.directory / "drop.xml").find(".//inertial"))
+        part_props = next(x for x in scene["parts"] if x["id"] == pid)
+        I = np.array(part_props["inertia_kg_m2"])
+        ET.SubElement(
+            body,
+            "inertial",
+            pos=_nums(part_props["com_m"]),
+            mass=str(part_props["mass_kg"]),
+            fullinertia=_nums(I[[0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]]),
+        )
         for i, f in enumerate(meta["collision_files"]):
             key = f"h{i}"
             ET.SubElement(
@@ -219,7 +229,7 @@ class Fixture(Bench):
         )
         self.qready = np.array([0.0, -0.66, -1.15, 0.02, 0.05, 0.02, 0.05])
         d.qpos[self.qi] = self.qready
-        self.update(np.array([-0.32, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]), self.qready)
+        self.update(np.array([-0.32, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0]), self.qready)
         self.settle()
         self.rest = d.qpos.copy()
         self.T = Tq(d.qpos[-7:])
@@ -250,8 +260,7 @@ class Fixture(Bench):
                 continue
             p = np.asarray(g["pos"]) - C
             h = np.asarray(g["size"]) / 2
-            if np.any(abs(p[1:]) - h[1:] > half[1:] + 0.08):
-                continue
+            # All contact geoms of the rack, as build.add_rack writes them for the engine.
             ET.SubElement(
                 w,
                 "geom",
@@ -327,11 +336,11 @@ class Trace:
         if ((a == 0) & (z != 5)).any():
             self.bad.add("rack")
             self.rack_hits += 1
-        if (a == 1).any():
+        if ((a == 1) & (z == 5)).any():
             self.bad.add("palm")
         if not grip:
             return
-        digits = set(a[a > 0])
+        digits = set(a[(z == 5) & (a > 0)])
         self.grip_n += 1
         self.opp_n += int(2 in digits and (3 in digits or 4 in digits))
         W = np.linalg.inv(F.part_T()) @ F.hand_T()
@@ -401,13 +410,17 @@ def seated_error(Tp, seat):
 # Trial ----------------------------------------------------------------------
 
 
-def run_trial(F, pull, reg, push, d1, seed, clear_m, direct=False):
+def run_trial(F, pull, reg, push, d1, seed, clear_m, direct=False, first_pose="observed"):
     """One continuous trial. F is a fresh source Fixture with the part at rest in its slot."""
     tr = Trace(F)
     rng = np.random.default_rng(seed)
     out = {"stages": {}, "notes": {}}
     part0 = F.part_T()
-    est0 = F.initial  # first grasp from the CAD seat pose (work order), not truth
+    est_first = observe(part0, rng)  # always draw first so later observations pair across modes
+    if first_pose == "cad":
+        est0 = F.initial  # work-order seat pose (no sag); a documented alternative
+    else:
+        est0 = est_first  # head-camera stand-in, as the engine does (not truth)
     h = _wxyz_pose(est0 @ np.asarray(pull["T_part_hand"]))
     pre = h.copy()
     pre[0] -= pull.get("approach_m", 0.08)
@@ -420,6 +433,7 @@ def run_trial(F, pull, reg, push, d1, seed, clear_m, direct=False):
     _segment(F, tr, 1150, pre, h, qo, qo)
     tr.begin("grasp")
     _segment(F, tr, 520, h, h, qo, qc, grip=True)
+    tr.opp_n = tr.grip_n = 0  # gate on the settled 220-step window only
     _segment(F, tr, 220, h, h, qc, qc, grip=True)
     tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
     if direct:
@@ -461,6 +475,7 @@ def run_trial(F, pull, reg, push, d1, seed, clear_m, direct=False):
         _segment(F, tr, 1200, retract, pre_r, qo, qo_r)
         _segment(F, tr, 700, pre_r, hr, qo_r, qo_r)
         _segment(F, tr, 520, hr, hr, qo_r, qc_r, grip=True)
+        tr.opp_n = tr.grip_n = 0  # opposition gate counts the settled confirm window only
         _segment(F, tr, 220, hr, hr, qc_r, qc_r, grip=True)
         tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
         out["stages"]["regrasp"] = {"opposition": round(tr.opposition(), 4), "pass": bool(not tr.bad and tr.opposition() >= 0.9)}
@@ -518,7 +533,7 @@ def _insert(F, tr, out, pull, push, qc_r, rng):
     entry = seat.copy()
     entry[0, 3] += (-(ext + 0.05)) - seat_min_x  # rear end 50 mm outside the mouth
     tr.begin("carry")
-    tr.ref = rel.copy()
+    tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()  # evaluator baseline from truth
     tr.drift_t = tr.drift_r = 0.0
     h0 = _wxyz_pose(F.hand_T())
     h1 = _wxyz_pose(entry @ rel)
@@ -682,15 +697,15 @@ def com_offsets(c):
 def settle_probe(root, pid, slot, d, profile="parts", package=None):
     """Static probe: teleport to depth d, settle, no hand. Reports tilt and stays-on-shelf."""
     F = pulled_fixture(root, pid, slot, d, profile, package)
+    teleport = F.initial.copy()  # the teleported pose, before any settling in the constructor
     # Static probe with the hand parked far away (no hand contact), as in pullout.py.
-    far = np.array([-0.9, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
+    far = np.array([-0.32, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0])  # park above the part; a -x park sweeps through the protruding front end
     F.d.qpos[:7] = far
     F.d.qpos[F.qi] = F.qready
     mj.mj_forward(F.m, F.d)
-    part_init = F.part_T().copy()
     for _ in range(2000):
         F.step(far, F.qready)
-    F.initial = part_init
+    F.initial = teleport
     return {
         "d_m": round(d, 4),
         "com_x_m": round(float(F.com_world()[0]), 4),
@@ -769,7 +784,9 @@ def attempt_job(spec):
         impr = STICK_IMPRATIO if spec["solver"] == "stick" else RELEASE_IMPRATIO
         F = Fixture(root, spec["pid"], spec["slot"], spec["dest"], spec["profile"], impratio=impr)
         pull_used = reg if direct else pull
-        out = run_trial(F, pull_used, reg, pull_used, spec["d1"], spec["seed"], _clear_m(root, spec["pid"]), direct=direct)
+        fp = spec.get("first_pose", "observed")
+        rec["first_pose"] = fp
+        out = run_trial(F, pull_used, reg, pull_used, spec["d1"], spec["seed"], _clear_m(root, spec["pid"]), direct=direct, first_pose=fp)
         rec.update(out)
     except Exception as exc:  # recorded, never dropped
         rec["error"] = f"{type(exc).__name__}: {exc}"
@@ -802,3 +819,30 @@ def run_plan(plan_path, out_dir, workers=8):
                 f.write(json.dumps(rec) + "\n")
                 f.flush()
     return len(plan["attempts"])
+
+
+def control_reclose(F, pull, seed=0, hold_steps=220):
+    """Positive control (c): grasp with the library pinch, open (release), re-close at the identical
+    pose with no motion and no noise. Returns the opposition over the settled final window."""
+    tr = Trace(F)
+    part0 = F.part_T()
+    h = _wxyz_pose(part0 @ np.asarray(pull["T_part_hand"]))
+    pre = h.copy()
+    pre[0] -= pull.get("approach_m", 0.08)
+    qo, qc = _qarr(pull, "open"), _qarr(pull, "close")
+    F.d.qpos[:7] = pre
+    F.d.qpos[F.qi] = qo
+    mj.mj_forward(F.m, F.d)
+    tr.begin("approach")
+    _segment(F, tr, 1150, pre, h, qo, qo)
+    tr.begin("grasp")
+    _segment(F, tr, 520, h, h, qo, qc, grip=True)
+    _segment(F, tr, hold_steps, h, h, qc, qc, grip=True)
+    tr.begin("release")
+    _segment(F, tr, 400, h, h, qc, qo)
+    tr.begin("reclose")
+    _segment(F, tr, 520, h, h, qo, qc, grip=True)
+    tr.opp_n = tr.grip_n = 0
+    _segment(F, tr, hold_steps, h, h, qc, qc, grip=True)
+    return {"opposition_final_window": round(tr.opposition(), 4), "flags": sorted(tr.bad),
+            "history": [[s_, f_] for s_, f_ in tr.history if f_]}
