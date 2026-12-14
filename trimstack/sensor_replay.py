@@ -98,7 +98,7 @@ def replay_design(folder,design):
     for name in files:
         digest=hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
         require(digest==source.get(name), 'Policy version mismatch in '+name)
-    # Do not pass configuration, seeds, run filenames or historical outputs to Mission.
+    # Do not pass seeds, run filenames or historical outputs to Mission. Only the fixed turn profile is passed.
     order=meta['order']
     lib=json.loads((folder/'library.json').read_text())
     require(lib['part_id']==order['part'], 'Library mismatch')
@@ -110,7 +110,7 @@ def replay_design(folder,design):
         require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
-    policy=Mission(design,job,library,weights)
+    policy=Mission(design,job,library,weights,config.get('turn'))
     observed_at=None if walk else 650
     predicted=[]
     phases=[]

@@ -7,6 +7,7 @@ from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos
+from .motion import TURN_PROFILES
 
 def scene_for(slot,profile,stock):
     if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
@@ -100,7 +101,7 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn')))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -113,6 +114,7 @@ def simulate(folder,config,live=False):
     continuous=longest=0;rear=np.inf;rear_history=[]
     hand=m.body('right_wrist_yaw_link').id
     ref=None;drift=angle=0.;lastdraw=None;turned=False
+    refc=None;closure=None;closure_max=[0.,0.]
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
     def event(phase):
         nonlocal stage
@@ -199,6 +201,16 @@ def simulate(folder,config,live=False):
                     continuous=continuous+1 if opposed and not support and rear<-.01 else 0
                     longest=max(longest,continuous)
                     if stage=='withdraw':lastdraw=-float(poses[-1][0])*1000
+                    # Evaluator-only: wrist-relative drift from the last grip-closure tick.
+                    w=d.xmat[hand].reshape(3,3)
+                    if stage in ('close','check grip'):
+                        refc=(w.T@(d.xpos[body]-d.xpos[hand]),w.T@d.xmat[body].reshape(3,3))
+                    elif refc is not None:
+                        cp=w.T@(d.xpos[body]-d.xpos[hand]); cr=w.T@d.xmat[body].reshape(3,3)
+                        cd=float(np.linalg.norm(cp-refc[0])*1000)
+                        ca=float(np.degrees(np.arccos(np.clip((np.trace(refc[1].T@cr)-1)*.5,-1,1))))
+                        closure=(cd,ca)
+                        closure_max=[max(closure_max[0],cd),max(closure_max[1],ca)]
                     if stage=='turn trim downward':turned=True
                     if turned:
                         min_clearance=min(min_clearance,-rear)
@@ -261,6 +273,11 @@ def simulate(folder,config,live=False):
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
+    if closure is not None:
+        outcome.update(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
+            closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
+            closure_screen=bool(closure[0]<=5. and closure[1]<=3.))
+    if info.get('turn') is not None:outcome['turn']=info['turn']
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
@@ -296,9 +313,10 @@ if __name__=='__main__':
     p.add_argument('--rgb',action='store_true')
     p.add_argument('--walk',action='store_true')
     p.add_argument('--live',action='store_true')
+    p.add_argument('--turn',choices=sorted(TURN_PROFILES),default=None)
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {})),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'turn':a.turn} if a.turn else {})),a.live)

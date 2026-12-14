@@ -76,3 +76,15 @@ Total planned release trials: 40 + 60 + 60 + 72 = 232 (with 16 stick trials). At
 **Not in this amendment.** Moving the turn earlier, into the withdraw. This would need a new phase structure and is deferred to a later amendment. The 14 mm of drift accumulated during the start of the withdraw is reported as part of the closure-to-end figure.
 
 **Seeds and data.** All engine seeds are in 0–999. Trial outputs go to a new private directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. The live archive `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 2, revision 1 (13 December 2026, still before any trial of this study)
+
+Reason: an independent code review of the uncommitted turn code found the following problems. Each is corrected here before any trial runs, so no trial of this study is affected.
+
+- **Pinch rule replaced.** The pinch is the mean of the three finger pad geoms (`pad_thumb`, `pad_index`, `pad_middle`) at the closed posture, by kinematics. The earlier rule used link origins, which sit 32–36 mm proximal of the pads and skew the target. The sentence above that uses link origins no longer applies.
+- **Profiles apply after the baseline selection.** Stage 0 is the unmodified baseline selection of candidate and posture, identical to HEAD (path hashes checked for S13 and S19). Stage 1 applies the profile's turn at that same posture only, with the 1.30 rad fallback. A profile therefore changes the turn and nothing else. If stage 1 is infeasible, the baseline turn is kept and the trial is marked a configuration mismatch. The earlier two-pass posture search is withdrawn.
+- **Attempt control.** The COM-under-pinch search keeps only candidates with the COM below the pinch (lever z < 0 in the world frame) and tries at most the 1200 best by residual offset. Each attempt is one kinematic turn, about 3–4 ms when it fails.
+- **Logged target.** Each `com` trial records its ideal (pitch, roll, offset) from the grid, the realized target, and the number of attempts. A realized target far from the ideal means the wrist IK limit was binding, and this is reported.
+- **Not changed.** Profiles, seeds, counts, selection rule and pass criterion are as declared above. The duration profiles (`com_fast`, `baseline_fast`) change joint speed; that is a stated confound, reported as such.
+
+**Predicted limits, recorded before any trial (from planning checks only).** At the S13 baseline posture [0.85, 0.30, 0.40], `pitch175` is kinematically infeasible (wrist IK), so it falls back to 1.30 rad on S13–S18 and its 4 S13 trials are mismatches by construction. On the same posture `com` reaches only pitch 1.61 / roll −0.075 (47.5 mm residual) against an ideal of 1.78 / +0.15 (about 1 mm). On S19 the `com` target is reached at the ideal. These are reported as configuration results, not as a test of the hypothesis at the ideal target. Fallback trials are counted as failures.
