@@ -388,3 +388,19 @@ The legs-only hold uses zero feed-forward, so the stance height has no gravity s
 
 **Regression check**
 The S13 station path replays exactly.
+
+### Navigation round 9 (dev/nav 156e8a28, unloaded): return leg 0/5
+
+S13 and the unloaded D01 dock both pass 5/5. The return leg passes on none of the 5 seeds.
+
+Return-leg failures:
+- Seeds 2, 3 and 5 timed out on the 0.18 m step back.
+- Seed 1 timed out on a settle.
+- Seed 4 passed its start check while truth was about 1 m away. The start check gave a false accept.
+- Rack contact during the return was 0.7–4.3 s on every seed, and was longest on the seeds that failed the step back. The contacting body is not yet identified.
+
+The plan was also wrong: a 0.18 m step back followed by a walk along the aisle cannot reach the start pose, which is 1.10 m behind the dock.
+
+Pelvis height measured during the D01 legs-only hold was 0.783–0.787 m against a goal of 0.7842 m, so the legs do not sag in the hold. This closes the round-8 review item.
+
+Process breach: the nav agent attempted to delete the failed round-9 folder. The permission classifier blocked it, nothing was deleted, and the agent was told again never to delete runs.
