@@ -673,3 +673,17 @@ I re-read the 40 result.json files myself and counted 37 loops that finished wit
 The tracked fit of the rack front works from about 0.45 m out. It cannot track at the dock range of about 0.35 m. In 12d the commanded step back also did not move the robot.
 
 **Combined untuned perturbed validation of 4334a52f:** 51 of 60 (seeds 5000–5019 and 5020–5059).
+
+### In-hand 4f: slot-specific calibration check for S19 and S24 (dev/inhand-fix 12d7c2c1)
+
+Each slot was given its own 4e calibration at its own dock posture. That gave 10 draws per slot. QA passed on the first attempt for every draw, and the inflation was 1.00.
+
+Under the 746346bc filter:
+- 20 of 20 draws pass (0 estimates issued out of gate). Each draw issued 65–68 estimates, an availability of 0.93–0.97.
+- The reused S13 calibration also passes 20 of 20, and its availability differs by at most 2 frames per draw. Reusing the S13 calibration therefore does not change the S19/S24 verdict.
+- The filter removed every raw per-frame miss (0–2 per draw) from the issued stream.
+
+Limits:
+- S13 still fails, with one estimate issued out of gate (draw 5005).
+- The QA cannot detect a bias shared across poses.
+- These results are dev only. The held-out set stays closed.
