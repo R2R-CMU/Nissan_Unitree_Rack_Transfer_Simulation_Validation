@@ -36,7 +36,9 @@ class Inventory:
         self.scene=read(root/'scene.json')
         self.byid={p['id']:p for p in self.scene['parts']}
         self.slots={s['id']:s for r in self.scene['racks'] for s in r['slots']}
-        self.available={s['slot']:s['part'] for s in self.scene['placements']}
+        # Requested SKU comes from the nominal source-slot plan, never actual stocking.
+        # A camera observation must still establish presence and pose.
+        self.available={k:s['part'] for k,s in self.slots.items() if k.startswith('S')}
         self.filled={}
         if len(self.available)!=30 or len(self.slots)!=48:raise ValueError("Unexpected rack release")
     def next(self,src,requested=None):

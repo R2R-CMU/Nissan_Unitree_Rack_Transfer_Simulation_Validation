@@ -42,17 +42,62 @@ def image(path, keys):
     return rgb,depth
 
 
+def frame_clock(ticks, times, count):
+    require(ticks.ndim==1 and times.shape==ticks.shape and
+            (not ticks.size or ticks.dtype.kind in 'iu') and times.dtype.kind=='f',
+            'Invalid camera clock schema')
+    require(np.all((ticks>=0)&(ticks<count)) and np.all(ticks[1:]>ticks[:-1]),
+            'Unordered, repeated or out-of-range camera tick')
+    age=ticks*.001-times
+    require(np.isfinite(times).all() and np.all(times>=0.) and
+            np.all((age>=-1e-9)&(age<=.150000001)) and np.all(times[1:]>times[:-1]),
+            'Invalid, stale or repeated image capture time')
+    return dict(zip(ticks.tolist(),times.tolist()))
+
+
+def sample(t,row,rgb,depth,frame_s):
+    return Sample(t,row[:43].copy(),row[43:86].copy(),row[86:89].copy(),
+                  row[89:92].copy(),rgb,depth,frame_s)
+
+
+def terminal_check(policy,folder,k):
+    with np.load(folder/'terminal.npz',allow_pickle=False) as packet:
+        require(sorted(packet.files)==['frame_s','sensors','t'],'Invalid exit schema')
+        row,t,frame=packet['sensors'],packet['t'],packet['frame_s']
+        require(row.shape==(92,) and t.shape==frame.shape==() and
+                t.dtype.kind==frame.dtype.kind=='f' and abs(float(t)-k*.001)<1e-9,
+                'Invalid exit sample or clock')
+        bus_check(row[None,:],.001)
+        frame_s=frame_clock(np.array([k]),frame[None],k+1)[k]
+    rgb,depth=image(folder/'end_sensor.npz',['rgb','depth'])
+    cmd,phase,_,reason,data=policy.tick(sample(float(t),row,rgb,depth,frame_s))
+    require(cmd is None and phase=='Check extraction' and
+            isinstance(data,dict) and isinstance(data.get('exit_check'),dict) and
+            data.get('reason')==reason, 'Exit must return a decision without a motor command')
+    # Read the reference only after the final policy decision.
+    saved=json.loads((folder/'exit.json').read_text())
+    return reason, (saved['exit_check']==data['exit_check'] and saved['reason']==reason)
+
+
 def replay(folder):
+    from tempfile import TemporaryDirectory
+    from .sensor_contract import design_tree
+    with TemporaryDirectory(prefix='trim-replay-') as work:
+        return replay_design(folder,design_tree(ROOT,work))
+
+
+def replay_design(folder,design):
+    from .sensor_contract import public_job
     meta=json.loads((folder/'order.json').read_text())
     config=meta['config']
     source=config['source']
     walk=not meta['robot_docked']
-    files=['policy.py','motion.py','vision.py','grasps.py','job.py']
+    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
     if walk:
         files+=['approach.py','approach_align.py','unloaded.py','unloaded_dock.py']
     for name in files:
         digest=hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-        require(digest==source[name], 'Policy version mismatch in '+name)
+        require(digest==source.get(name), 'Policy version mismatch in '+name)
     # Do not pass configuration, seeds, run filenames or historical outputs to Mission.
     order=meta['order']
     lib=json.loads((folder/'library.json').read_text())
@@ -61,7 +106,11 @@ def replay(folder):
     with np.load(folder/'bus.npz',allow_pickle=False) as packet:
         require(sorted(packet.files)==['ctrl','dt','sensors'],'Invalid bus schema')
         rows=bus_check(packet['sensors'],packet['dt'])
-    policy=Mission(ROOT,order,lib,weights)
+    with np.load(folder/'frames.npz',allow_pickle=False) as packet:
+        require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
+        captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
+    job,library=public_job(order,lib)
+    policy=Mission(design,job,library,weights)
     observed_at=None if walk else 650
     predicted=[]
     phases=[]
@@ -74,8 +123,9 @@ def replay(folder):
             dock_frames+=1
         elif k==observed_at:
             rgb,depth=image(folder/'sensors.npz',['rgb','depth'] if config['depth'] else ['rgb'])
-        obs=Sample(round(k*.001,6),row[:43].copy(),row[43:86].copy(),
-                   row[86:89].copy(),row[89:92].copy(),rgb,depth)
+        require((k in captures)==(rgb is not None or depth is not None),
+                'Image and capture clock disagree at tick '+str(k))
+        obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
         cmd,phase,_,reason,data=policy.tick(obs)
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
@@ -85,6 +135,12 @@ def replay(folder):
         predicted.append(cmd.copy())
         if reason:
             require(k+1==len(rows),'Replay ended before saved bus')
+    exit_reason=exit_exact=None
+    if reason=='visual lift confirmation required' and config['depth']:
+        exit_reason,exit_exact=terminal_check(policy,folder,len(rows))
+    else:
+        require(not (folder/'terminal.npz').exists() and not (folder/'exit.json').exists(),
+                'Unexpected terminal decision')
     # Validation only. No logged output is ever fed back to the policy.
     predicted=np.asarray(predicted)
     with np.load(folder/'bus.npz',allow_pickle=False) as packet:
@@ -95,7 +151,9 @@ def replay(folder):
                 ticks=len(rows),scalars=int(logged.size),docking_frames=dock_frames,
                 observed_ms=observed_at if observed_at is not None and observed_at<len(rows) else None,
                 final_command_status=reason or phases[-1],
-                exact=bool(same.all()),different_commands=int((~same.all(axis=1)).sum()),
+                terminal_status=exit_reason,terminal_exact=exit_exact,
+                exact=bool(same.all() and exit_exact is not False),
+                different_commands=int((~same.all(axis=1)).sum()),
                 max_abs_delta=float(np.max(np.abs(predicted-logged))))
 
 
@@ -105,6 +163,9 @@ def negatives():
         ('extra_sensor_column',lambda:bus_check(np.zeros((2,93)),.001)),
         ('nonfinite_encoder',lambda:bus_check(np.full((2,92),np.nan),.001)),
         ('wrong_clock',lambda:bus_check(np.zeros((2,92)),.002)),
+        ('repeated_capture',lambda:frame_clock(np.array([100,200]),np.array([.1,.1]),201)),
+        ('stale_capture',lambda:frame_clock(np.array([200]),np.array([.049]),201)),
+        ('future_capture',lambda:frame_clock(np.array([200]),np.array([.201]),201)),
         ('invalid_policy_schema',lambda:Controller.tick(None,{'t':0.})),
     ]:
         try:
@@ -127,7 +188,7 @@ if __name__=='__main__':
     p.add_argument('--out',type=Path)
     a=p.parse_args()
     checks=negatives()
-    evidence=dict(scope='Offline sensor replay only. No terminal no-command check or task score.',
+    evidence=dict(scope='Sensor replay including the exit decision when requested. No task score.',
                   boundary_checks=checks,trials=[])
     for name in a.runs:
         require(name not in ('.','..') and Path(name).name==name, 'Expected a run ID')

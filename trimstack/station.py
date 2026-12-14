@@ -156,6 +156,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok():return self.send_error(403)
         url=urlsplit(self.path);path=url.path
         if path=='/favicon.ico':self.send_response(204);self.end_headers();return
+        if path in ('/whole-body-old','/whole-body-old/'):
+            # Keep legacy root-relative assets and API requests on their own server.
+            self.send_response(302)
+            self.send_header('Location', self.server.archive + ('?' + url.query if url.query else ''))
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return
         if path in ('/','/whole-body','/whole-body/'):return self.file(WEB/'index.html')
         if path in ('/style.css','/app.js'):return self.file(WEB/path[1:])
         if path=='/health':return self.json(dict(service='trimstack',revision=REV,active=ACTIVE,manifest=self.server.manifest))
@@ -164,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/catalog':
             index()
             return self.json(dict(runs=CATALOG,active=ACTIVE,cameras=CAMERAS,revision=REV,
-                orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive=self.server.archive,review=self.server.review))
+                orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review))
         if path in ('/state','/api/whole-body'):
             name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or (CATALOG[0]['id'] if CATALOG else '')
             if not name:return self.json({'active':ACTIVE})

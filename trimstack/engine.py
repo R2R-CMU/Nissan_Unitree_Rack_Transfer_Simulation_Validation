@@ -1,7 +1,9 @@
 """Run a docked, sensor-driven manipulation trial. Only the evaluator accesses truth."""
 import argparse, sys, os, json, hashlib, time, re, subprocess, multiprocessing as mp
 from pathlib import Path
-from contextlib import closing
+from tempfile import TemporaryDirectory
+from .sensor_contract import design_tree, public_job, validate
+from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos
@@ -20,12 +22,13 @@ def model(xml):
     return mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
 
 def capture(renderer,d):
+    frame_s=round(float(d.time),6)
     renderer.update_scene(d,camera='g1_head_rgb')
     rgb=renderer.render().copy()
     renderer.enable_depth_rendering()
     try:depth=renderer.render().copy()
     finally:renderer.disable_depth_rendering()
-    return rgb,depth
+    return rgb,depth,frame_s
 
 def encode_jpeg(path,rgb):
     tmp=path.with_suffix('.tmp.jpg')
@@ -87,12 +90,17 @@ def simulate(folder,config,live=False):
     obj=m.geom_bodyid==body
     ctx=mp.get_context('spawn')
     a,b=ctx.Pipe()
-    proc=ctx.Process(target=run_policy,args=(b,ROOT,order,lib,weights))
+    hands=HandAudit(m)
+    public_order,public_library=public_job(order,lib)
+    design=TemporaryDirectory(prefix='trim-design-')
+    inputs=design_tree(ROOT,design.name)
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    ticks=[];captured=[]
     walking=walk
     observe_at=None if walk else 650
     if walk:(folder/'docking').mkdir()
@@ -126,10 +134,10 @@ def simulate(folder,config,live=False):
                     if status=='stop':reason='Operator stopped simulation';break
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
-                rgb=depth=None
+                rgb=depth=frame_s=None
                 if walking and k%100==0:
                     mj.mj_forward(m,d)
-                    rgb,depth=capture(renderer,d)
+                    rgb,depth,frame_s=capture(renderer,d)
                     if seed:
                         depth+=rng.normal(0,.0006,depth.shape)
                         depth[rng.random(depth.shape)<.05]=0.
@@ -137,13 +145,16 @@ def simulate(folder,config,live=False):
                     rgb=None
                 if k==observe_at:
                     event('Register head image')
-                    rgb,depth=capture(renderer,d)
+                    rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
                     np.savez_compressed(folder/'sensors.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
                     encode_jpeg(folder/'head.jpg',rgb)
                     pose0=d.xpos[body].copy()
+                if frame_s is not None:
+                    ticks.append(k);captured.append(frame_s)
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth)
+                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s)
+                validate(sample)
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
@@ -159,6 +170,7 @@ def simulate(folder,config,live=False):
                 if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
+                hands.observe(d.contact.geom,k)
                 if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
                 if k==observe_at:
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
@@ -174,7 +186,7 @@ def simulate(folder,config,live=False):
                         hit=g[robot[g[:,side]] & obj[g[:,other]]]
                         digits.update(m.body(m.geom_bodyid[i]).name for i in hit[:,side])
                     fingers.update(digits)
-                    opposed=any('thumb' in n for n in digits) and any('index' in n or 'middle' in n for n in digits)
+                    opposed=hands.opposed(digits)
                     gaps.append([touch,support])
                     rear=float((bounds@d.xmat[body,:3]).max()+d.xpos[body,0])
                     rear_history.append(rear)
@@ -202,12 +214,16 @@ def simulate(folder,config,live=False):
                     s.update(seconds=round(d.time,3),effort=round(effort,4));save(folder/'state.json',s)
                 if reason:break
             else:reason='Trial timeout'
-            end_rgb,end_depth=capture(renderer,d)
+            end_rgb,end_depth,end_s=capture(renderer,d)
             encode_jpeg(folder/'end.jpg',end_rgb)
             if reason=='visual lift confirmation required' and config['depth']:
                 event('Check extraction')
-                a.send(Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth))
+                terminal=Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
+                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s)
+                validate(terminal)
+                np.savez(folder/'terminal.npz',t=terminal.t,frame_s=end_s,
+                         sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel]))
+                a.send(terminal)
                 _,_,_,reason,info=reply()
                 s.update(info);save(folder/'exit.json',info)
             np.savez_compressed(folder/'end_sensor.npz',rgb=end_rgb,**({'depth':end_depth} if config['depth'] else {}))
@@ -216,7 +232,9 @@ def simulate(folder,config,live=False):
         except (EOFError,BrokenPipeError,ConnectionResetError):pass
         a.close();proc.join(4)
         if proc.is_alive():proc.terminate();proc.join()
+        design.cleanup()
         if frames:
+            np.savez(folder/'frames.npz',ticks=np.asarray(ticks,dtype=np.int64),frame_s=np.asarray(captured,dtype=float))
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
             np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history)
@@ -225,13 +243,14 @@ def simulate(folder,config,live=False):
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
         'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
         'solver_warnings':sum(int(x.number) for x in d.warning)}
+    outcome.update(hands.report())
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
     if poses:
         idle=np.arange(len(init_parts))!=(int(slot[1:])-1 if config['stock'] else 0)
         shifts=np.linalg.norm((d.qpos[50:].reshape(-1,7)-init_parts)[idle,:3],axis=1)
         outcome.update(peak_control_nm=round(float(np.abs(ctrl).max()),3),
             rack_free_hold_ms=continuous,longest_free_hold_ms=longest,final_rear_mm=round(rear*1000,2),
-            clear_and_held=bool(continuous>=500 and not contacts and reason not in ('Trial timeout','Operator stopped simulation')),
+            clear_and_held=bool(continuous>=500 and hands.clean and not contacts and reason not in ('Trial timeout','Operator stopped simulation')),
             neighbor_drift_mm=round(float(shifts.max(initial=0)*1000),3),
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
@@ -240,7 +259,7 @@ def simulate(folder,config,live=False):
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
             min_floor_clearance_mm=round(min_height*1000,2),min_front_clearance_mm=round(min_clearance*1000,2),
-            retention_screen=bool(held_ticks>=6998 and continuous>=6998 and not contacts and
+            retention_screen=bool(held_ticks>=6998 and continuous>=6998 and hands.clean and not contacts and
                 min_clearance>.01 and min_height>.05 and drift<=5. and angle<=3.))
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)

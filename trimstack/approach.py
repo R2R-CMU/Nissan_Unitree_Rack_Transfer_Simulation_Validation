@@ -118,9 +118,9 @@ class Approach:
         if abs(bias)>.18 or abs(self.edge_y-edge-self.goal[1])>.24:
             return
         self.range,self.bias,self.y=distance,bias,self.edge_y-edge
-        self.last_seen=obs.t
+        self.last_seen=obs.frame_s
         self.info.update(range_m=distance,lateral_m=float(self.y),heading_bias_rad=bias,
-                         support_pixels=n,frame_s=obs.t)
+                         support_pixels=n,frame_s=obs.frame_s)
 
     def _walk(self,obs):
         d,job=self.d,self.job

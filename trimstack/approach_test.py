@@ -71,7 +71,7 @@ def run(root,weights,out,x,y,yaw,seed,align=False):
                 depths.append(depth.copy())
             obs=Sample(i*.001,d.qpos[7:50].copy(),d.qvel[6:49].copy(),
                        d.sensor('imu-pelvis-angular-velocity').data.copy(),
-                       d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth)
+                       d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,i*.001 if depth is not None else None)
             parent.send(obs)
             tau,phase,reason,info=parent.recv()
             if info is not None:

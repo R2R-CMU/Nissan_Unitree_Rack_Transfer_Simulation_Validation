@@ -7,8 +7,9 @@ from .job import read,sha
 from .motion import Pick,observe_qpos as dock_qpos
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
 from .grasps import rank
+from .sensor_contract import validate
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Sample:
     t: float
     joints: np.ndarray
@@ -17,6 +18,7 @@ class Sample:
     accel: np.ndarray
     rgb: np.ndarray|None=None
     depth: np.ndarray|None=None
+    frame_s: float|None=None
 
 class Controller:
     def __init__(self,root,order,lib):
@@ -34,7 +36,7 @@ class Controller:
     def observe(self,obs):
         self.observed=True
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
-        spec=make_spec(self.root,self.slot,q,obs.t,obs.t)
+        spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
         result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
@@ -63,7 +65,7 @@ class Controller:
         # Bound the unseen end even if grip feedback is positive. The grasp
         # transform is a hypothesis only. It is never proof of retention.
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
-        spec=make_spec(self.root,self.slot,q,obs.t,obs.t)
+        spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
         s,part,path,T=_inputs(spec)
         arm=self.pick.arm
         arm.d.qpos[:]=q
@@ -99,12 +101,19 @@ class Controller:
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
     def __init__(self,root,order,lib,weights=None):
+        self.last_tick=self.last_image=None
         self.pick=Controller(root,order,lib)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights))
     def tick(self,obs):
+        validate(obs,self.last_tick)
+        if obs.frame_s is not None:
+            if self.last_image is not None and obs.frame_s <= self.last_image:
+                raise ValueError('Repeated or reordered image')
+            self.last_image=obs.frame_s
+        self.last_tick=obs.t
         if self.approach:
             dock=self.approach
             cmd,phase,effort,reason,data=dock.tick(obs)
