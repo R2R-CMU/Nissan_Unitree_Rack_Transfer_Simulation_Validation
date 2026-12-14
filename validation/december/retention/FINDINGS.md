@@ -728,3 +728,24 @@ Limits:
 | Near-COM regrasp | Infeasible: clearance, then load capacity |
 
 Gate 1 is not met under `release`. Under the `stick` bracket the hold screen passes, but about 11–14 mm of drift remains from closure. The owner's decision on the solver profile is pending.
+
+### Unloaded loop, round 13 (dev/nav2 aca77c72): S13 re-approach retry and a 6 s mission settle timeout
+
+**Paired dev panel, seeds 21–80** (counts were recorded in PLAN.json before the run):
+
+| Build | Pass | Failing seeds |
+|---|---|---|
+| Candidate (aca77c72) | 55/60 | 31, 35, 62, 63, 76 |
+| Baseline (4334a52f) | 52/60 | 24, 31, 35, 53, 58, 62, 63, 76 |
+
+- The candidate's failures were two corridor misses, a turn timeout, and two start-check failures.
+- The three discordant seeds (24, 53, 58) all favour the candidate, and the candidate has no regressions (sign test p ≈ 0.25).
+- On seeds 1–20 both builds scored 16/20, and they passed the same set of seeds.
+
+**Aisle x-servo from head depth: not possible.**
+- During the sideways walk_to_y, the rack face lies about 90° off the head camera's axis, so it is outside the field of view.
+- As a result, the aisle x drift (about 0.13 m over 1.3 m) cannot be observed from the head camera. This drift is the cause of classes 3 and 4.
+- The patch is saved at /home/r2r/nav2-work/round13c_servo_inert.diff and was not applied.
+- **Sensor finding:** fixing this needs a lateral reference. Options are a rack-mounted camera or AprilTag (both allowed), a yawed approach that keeps the rack in view, or a better odometry model. This feeds the minimum-sensor study.
+
+**Still unexplained:** why the front fit is lost beyond about 0.9 m (seed 5008).
