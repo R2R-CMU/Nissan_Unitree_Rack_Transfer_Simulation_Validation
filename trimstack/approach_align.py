@@ -54,7 +54,7 @@ def _plan(arm,start,goal):
 
 
 class AlignedApproach(Approach):
-    brake_lead=.05
+    brake_lead=.065
 
     def _begin_transition(self):
         q=self._estimated_pose()

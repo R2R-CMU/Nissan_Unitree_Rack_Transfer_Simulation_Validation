@@ -83,6 +83,7 @@ function showMedia(){
  if(trial.movies?.views?.[cam]){
   if(vid===path)return
   const when=vid.startsWith('/media/'+chosen+'/')?v.currentTime:0
+  const addr=new URL(location.href);addr.searchParams.set('run',chosen);addr.searchParams.set('view',name);window.history.replaceState(null,'',addr)
   const playing=!vid||!v.paused
   vid=path;v.hidden=false;$('live').hidden=true;$('wait').hidden=true
   v.onloadedmetadata=()=>{v.currentTime=when<v.duration?when:0;if(playing)v.play().catch(()=>{})}
@@ -177,8 +178,9 @@ async function refresh(){
  fetching=true
  try{
   if(!cat){
-   cat=await get('/catalog');makeCatalog()
-   chosen=cat.active||cat.runs.find(r=>r.id==='walk13d'&&r.videos)?.id||cat.runs.find(r=>r.videos&&r.stock&&['S13','S19'].includes(r.slot))?.id||cat.runs[0]?.id||''
+   const query=new URLSearchParams(location.search)
+   cat=await get('/catalog');if(Object.hasOwn(cat.cameras,query.get('view')))cam=query.get('view');makeCatalog()
+   chosen=cat.active||cat.runs.find(r=>r.id===query.get('run'))?.id||cat.runs.find(r=>r.videos)?.id||cat.runs[0]?.id||''
   }
   const id=chosen
   const data=await get('/state?id='+encodeURIComponent(id))
