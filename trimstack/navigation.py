@@ -590,8 +590,11 @@ def _worker(pipe, root, weights):
     pipe.close()
 
 
-def _rack_contacts(m, d):
-    """Robot-to-rack contacts in the plant (evaluator only). Robot is the pelvis tree; racks and fixtures are source*/target* bodies."""
+def _rack_contacts(m, d, pairs=None):
+    """Robot-to-rack contacts in the plant (evaluator only). Robot is the pelvis tree; racks and fixtures are source*/target* bodies.
+
+    If pairs is a list, it receives (robot body, rack geom, rack body) for each contact.
+    """
     pelvis = m.body('pelvis').id
     rack = []
     for a, b in d.contact.geom:
@@ -599,10 +602,13 @@ def _rack_contacts(m, d):
         ra, rb = m.body_rootid[ba], m.body_rootid[bb]
         if (ra == pelvis) == (rb == pelvis):
             continue
+        robot_g, other_g = (a, b) if ra == pelvis else (b, a)
         other = bb if ra == pelvis else ba
         name = m.body(other).name
         if name.startswith(('source', 'target')):
             rack.append(name)
+            if pairs is not None:
+                pairs.append((m.body(m.geom_bodyid[robot_g]).name, m.geom(other_g).name, name))
     return rack
 
 
@@ -645,6 +651,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     trace = []
     # Diagnostic only (NAV_DEBUG_LOG): truth is logged by the parent for analysis and never sent to the controller.
     debug_truth = [] if os.environ.get('NAV_DEBUG_LOG') else None
+    contact_log = []   # evaluator only: time, stage, leg and the robot body / rack geom pairs of each contact step
     falls = 0
     prev_fell = False
     first_fall = None
@@ -683,7 +690,10 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                 leg_now = 3
             # Evaluator checks on the plant state at this physics step.
             ground, invalid = _score(m, d)
-            rack = _rack_contacts(m, d)
+            pairs_now = []
+            rack = _rack_contacts(m, d, pairs_now)
+            if rack:
+                contact_log.append([round(t, 3), status['stage'], leg_now, pairs_now[:3]])
             legs[leg_now]['rack_ms'] += int(bool(rack))
             legs[leg_now]['invalid_ms'] += int(invalid)
             legs[leg_now]['pairs'].update(rack)
@@ -767,7 +777,8 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                   start_truth=start_truth, seed_perturbed=bool(seed),
                   trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
                   fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), dest_goal=goal_dest[:3].tolist(),
-                  dest_debug=summary.get('dest_debug'), debug_truth=debug_truth)
+                  dest_debug=summary.get('dest_debug'), debug_truth=debug_truth,
+                  contact_log=contact_log[:600], contact_steps=len(contact_log))
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
