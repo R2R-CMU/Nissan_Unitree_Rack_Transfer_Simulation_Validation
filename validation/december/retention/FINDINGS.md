@@ -30,3 +30,27 @@ This is a linear program over pad contacts, the friction cone, torsional frictio
 Known modelling simplifications bias these margins upward, so the two infeasible verdicts are conservative. A pull with the rear still supported needs only friction-level force and is feasible for all three parts.
 
 **Next primitive, under test:** pull with the part still supported, release, regrasp near the centre of mass, then complete the withdrawal. Insertion runs the same steps in reverse.
+
+## Paired solver bracket (26 engine runs, revision 038c0fa2, native MuJoCo)
+
+The same slots and seeds were run under both solvers. The pairs are reported separately and never pooled. No run passes gate 1 under either solver.
+
+| Case | Released solver | impratio 50 (bracket) |
+|---|---|---|
+| Stocked holds, S13 and S19, seeds 0–3 (8 pairs) | Hold screen 0/8. Hold drift 19.9–26.8 mm. Drift from closure to end of hold 44–52 mm | Hold screen 8/8. Hold drift 2.4–3.7 mm. Drift from closure to end of hold 11–13 mm, above the 5 mm gate |
+| Perturbed short trims that lost the grip (S13-811, S19-811) | Opposition lost during withdrawal in 2/2 | Held in 2/2; screen passed; 11 mm from closure |
+| Full-draw bench, long trim (top 10) and pillar (all 6) | 0/10 and 0/6 | 0/10 and 0/6; travel changed by less than 3 mm |
+| S13 walk then pick, seed 0 | Docked at 6.8 s, no fall | Docked at 6.8 s, no fall. Base path within 4.4 mm of the released run |
+
+All 26 runs had zero left-arm contacts. In the 8 paired holds, every run withdrew 508–512 mm, with no fixture contact after docking.
+
+**What creep explains:**
+- the drift during the hold;
+- the hold-screen failures;
+- the two lost grips, one seed each.
+
+**What creep does not explain:**
+- about 11 mm of drift that builds up between closing the grip and the start of the hold;
+- the full-draw failures of the long trim and the pillar.
+
+The end pinch therefore fails the gate measured from grip closure, whichever solver is used.
