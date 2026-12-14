@@ -191,3 +191,5 @@ Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the
 **Torsion correction.** The Amendment 5 addendum's full-cone numbers used the wrong index. That addendum is superseded by these results. The corrected ratio (friction[2]) gives the same hold shares as the sliding-only ratio to within 0.01 (baseline S13 s0: 0.814 vs 0.815).
 
 **Review.** The torsion-review report (`a70ced2756d37cd6f`) found the friction index and spin-sign issues. Both are fixed in commit 5813251b. Its MEDIUM point about the recheck script not reading `cone_ratio_full` is addressed by `motion_table.py`, which reads the corrected field. A review of the 5b code (motion, policy, engine, motion_table) was run after these results.
+
+**Correction to the 5b reading (appended, 14 December 2026).** Half-profile release withdraw slip with full-cone ratio below 0.9 is 84–99% across the four trials (S13 s2 is 84%). Turn slip below 0.9 is 96–100%. The 15% figure for turn slip at ratio ≥ 0.95 is the baseline S19 seed 0 value, not the half profile, which is 0%. The conclusion is unchanged: under release the closure drift is mostly inside the cone.
