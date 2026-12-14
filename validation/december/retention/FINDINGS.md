@@ -594,3 +594,16 @@ Notes:
 - The 4e thresholds were partly informed by truth.
 - The 4g proposal's power study was withdrawn by its own review, because it injected an additive bias and its null hypothesis was wrong.
 - A duplicate 4f section (c01b376d) was written by a second agent that the coordinator briefed by mistake. That section is withdrawn in writing, and its unused code is preserved as a diff.
+
+### Retention mechanism, Amendment 5 (dev/cradle 262e39ca; 4 trials per profile)
+
+| | Hold drift | Closure-to-end drift | Hold screen | Gate 1 |
+|---|---|---|---|---|
+| Release | 19–27 mm, 6.6–9.0° | 44–52 mm | 0/4 pass | 0/4 pass |
+| Stick (bracket) | 2.4–3.6 mm, 1.3–1.5° | about 11–13 mm | 4/4 pass | 0/4 pass (closure screen fails) |
+
+**Mechanism.** The pre-registered rule classifies the hold slip under release as soft-contact creep in 2 of 4 trials and mixed in the other 2. Across these trials, 61–100% of the slip path stays inside the friction cone. The pre-hold drift is different: 25–53% of its slip path is at the cone limit during the withdraw and turn phases, and it persists under stick. It is real contact slip, so a solver setting cannot remove it.
+
+**Cradle.** Not measured. All 13 library grasps place the wrist 0.32–0.37 m from the part's centre of mass, and the palm reaches only 21–84 mm ahead of the wrist, so palm support cannot be reached from the current library. A thumb-over, fingers-under normal couple near the centre of mass could carry the gravity moment of about 0.26 N·m with about 4.6 N of normal load. That is untested.
+
+**Correction to my earlier status message.** I described the hold slip as "mostly creep". The rule-based count is 2 creep and 2 mixed.
