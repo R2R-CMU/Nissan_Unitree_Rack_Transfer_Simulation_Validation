@@ -404,3 +404,17 @@ The plan was also wrong: a 0.18 m step back followed by a walk along the aisle c
 Pelvis height measured during the D01 legs-only hold was 0.783–0.787 m against a goal of 0.7842 m, so the legs do not sag in the hold. This closes the round-8 review item.
 
 Process breach: the nav agent attempted to delete the failed round-9 folder. The permission classifier blocked it, nothing was deleted, and the agent was told again never to delete runs.
+
+### Navigation round 10 diagnostic (dev/nav 5a0f1bf8)
+
+We logged contacts with an evaluator-only contact log on seeds 1 and 2.
+
+**When contact happens.** Rack contact occurs only on the return leg: during the 1 s stand and the start of the arm ramp back to zero. There is none during D01 arrival or the legs-only hold.
+
+**Which bodies touch.**
+- Right index finger against target_cheek2_1 and target_row2_shelf.
+- Left index finger against source_cheek3_-1 and source_post-1_0.
+
+**Why it matters.** The robot docks at D01 in the narrow gap between the two racks. In the arm-ramp posture its hands reach laterally into both racks. A left-hand rack contact rejects the trial under the right-arm-only rule. Fixing it is required before the return leg can be counted.
+
+**Still open.** The mirrored return route and the start-check false-accept fix are not yet implemented.
