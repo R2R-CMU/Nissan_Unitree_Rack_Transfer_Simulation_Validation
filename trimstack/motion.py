@@ -245,8 +245,43 @@ class _Arm:
             mass = .45 * part['mass_kg']
             masses = np.linspace(0, mass, len(track)) if name=='lift' else np.full(len(track), mass)
             path.append((name,seconds,*self.bank(track,masses,point+np.asarray(relative))))
-        path.append(('hold for visual check',.75 if long_pull else .42,path[-1][2][-1:],path[-1][3][-1:]))
+        if long_pull:
+            try:
+                path.append(self.hang(q, part, candidate))
+            except Unreachable:
+                path.append(self.hang(q, part, candidate, pitch=1.30))
+        path.append(('hold for visual check',7. if long_pull else .42,path[-1][2][-1:],path[-1][3][-1:]))
         return path
+
+    def hang(self, q, part, candidate, pitch=1.45):
+        """Reduce the gravity moment after full withdrawal. Feet remain planted.
+
+        Check the complete part box against both rack fronts at each nominal
+        orientation. This is a predicted clearance, not proof of retention.
+        """
+        self.ff(q)
+        hand = self.d.xpos[self.hand].copy()
+        R = self.d.xmat[self.hand].reshape(3,3).copy()
+        H = np.linalg.inv(np.asarray(candidate['T_part_hand']))
+        com = np.asarray(part['com_m'])
+        half = .5*np.asarray(part['size_m'])
+        poses, centers = [], []
+        for u in np.linspace(0.,1.,32):
+            c,s = np.cos(pitch*u),np.sin(pitch*u)
+            r = np.array([[c,0,s],[0,1.,0],[-s,0,c]])@R
+            x = hand + u*np.array([.05,-.04,0.])
+            Q = r@H[:3,:3]
+            p = x + r@H[:3,3]
+            extent = np.abs(Q)@half
+            if p[0]+extent[0] > -.015 or p[2]-extent[2] < .08:
+                raise Unreachable('insufficient predicted clearance for turning trim')
+            q = self.solve(q,x,r)
+            poses.append(q.copy())
+            centers.append(p + Q@com)
+        if np.max(np.abs(np.diff(poses,axis=0))) > .23:
+            raise Unreachable('discontinuous wrist turn')
+        weight = part['mass_kg']*np.linspace(.45,1.,len(poses))
+        return ('turn trim downward',1.65,*self.bank(poses,weight,centers))
 
 
 class Pick:
@@ -372,7 +407,7 @@ class Pick:
                     self.obstruction = self.obstruction+dt if err[-7:].max()>.045 or err[29:36].max()>.09 else 0.
                     if self.obstruction>.040:
                         self._finish('early contact during approach')
-                if name in ('lift','withdraw','hold for visual check'):
+                if name in ('lift','withdraw','turn trim downward','hold for visual check'):
                     self.lost = self.lost + dt if self.grip_effort < .045 else 0.
                     if self.lost>.065:
                         self._finish('opposed finger load lost')

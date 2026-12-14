@@ -23,6 +23,8 @@ def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
 
 
 class Approach:
+    brake_lead=.065
+
     def __init__(self, root, slot, weights):
         if slot != 'S13':
             raise ValueError('Outer-edge localization qualified only for S13')
@@ -128,7 +130,7 @@ class Approach:
         if self.t>=.5 and self.halt is None:
             if self.t-self.last_seen>.3:
                 self.reason='Rack lost'
-            elif self.range < -self.goal[0]+.065:
+            elif self.range < -self.goal[0]+self.brake_lead:
                 self.stage='SONIC brake and settle'
                 self.halt=self.t
             elif self.t>=5.6:

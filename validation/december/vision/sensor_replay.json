@@ -1,0 +1,65 @@
+{
+  "scope": "Offline sensor replay only. No terminal no-command check or task score.",
+  "boundary_checks": {
+    "extra_sensor_column": true,
+    "nonfinite_encoder": true,
+    "wrong_clock": true,
+    "invalid_policy_schema": true,
+    "stale": true,
+    "future": true
+  },
+  "trials": [
+    {
+      "run": "rowC-S13-0-native-standard",
+      "revision": "952278c1",
+      "walk": false,
+      "ticks": 10095,
+      "scalars": 434085,
+      "docking_frames": 0,
+      "observed_ms": 650,
+      "final_command_status": "visual lift confirmation required",
+      "exact": true,
+      "different_commands": 0,
+      "max_abs_delta": 0.0
+    },
+    {
+      "run": "cell-20261214T001358-af61e3",
+      "revision": "952278c1",
+      "walk": true,
+      "ticks": 16333,
+      "scalars": 702319,
+      "docking_frames": 69,
+      "observed_ms": 6801,
+      "final_command_status": "visual lift confirmation required",
+      "exact": true,
+      "different_commands": 0,
+      "max_abs_delta": 0.0
+    },
+    {
+      "run": "shiftC-S28-811-native-standard",
+      "revision": "952278c1",
+      "walk": false,
+      "ticks": 651,
+      "scalars": 27993,
+      "docking_frames": 0,
+      "observed_ms": 650,
+      "final_command_status": "no feasible grasp at this dock",
+      "exact": true,
+      "different_commands": 0,
+      "max_abs_delta": 0.0
+    },
+    {
+      "run": "walkC-2181",
+      "revision": "952278c1",
+      "walk": true,
+      "ticks": 12394,
+      "scalars": 532942,
+      "docking_frames": 70,
+      "observed_ms": 6901,
+      "final_command_status": "no opposed finger load",
+      "exact": true,
+      "different_commands": 0,
+      "max_abs_delta": 0.0
+    }
+  ]
+}

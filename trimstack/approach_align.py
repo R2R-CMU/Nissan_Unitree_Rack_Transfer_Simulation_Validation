@@ -54,6 +54,8 @@ def _plan(arm,start,goal):
 
 
 class AlignedApproach(Approach):
+    brake_lead=.05
+
     def _begin_transition(self):
         q=self._estimated_pose()
         if np.max(abs(q[:2]-self.goal[:2]))>.09:

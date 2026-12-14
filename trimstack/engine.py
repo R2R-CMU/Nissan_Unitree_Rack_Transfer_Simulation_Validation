@@ -97,6 +97,9 @@ def simulate(folder,config,live=False):
     observe_at=None if walk else 650
     if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
+    hand=m.body('right_wrist_yaw_link').id
+    ref=None;drift=angle=0.;lastdraw=None;turned=False
+    held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
     def event(phase):
         nonlocal stage
         stage=phase;events.append({'t':round(d.time,4),'phase':phase})
@@ -112,7 +115,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(27000 if walk else 16500):
+            for k in range(34000 if walk else 22500):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':
@@ -177,6 +180,20 @@ def simulate(folder,config,live=False):
                     rear_history.append(rear)
                     continuous=continuous+1 if opposed and not support and rear<-.01 else 0
                     longest=max(longest,continuous)
+                    if stage=='withdraw':lastdraw=-float(poses[-1][0])*1000
+                    if stage=='turn trim downward':turned=True
+                    if turned:
+                        min_clearance=min(min_clearance,-rear)
+                        low=float((bounds@d.xmat[body,6:9]).min()+d.xpos[body,2])
+                        min_height=min(min_height,low)
+                    if turned and stage=='hold for visual check':
+                        held_ticks+=1;opposed_ticks+=int(opposed and not support)
+                        w=d.xmat[hand].reshape(3,3)
+                        pos=w.T@(d.xpos[body]-d.xpos[hand])
+                        rot=w.T@d.xmat[body].reshape(3,3)
+                        if ref is None:ref=(pos.copy(),rot.copy())
+                        drift=max(drift,float(np.linalg.norm(pos-ref[0])*1000))
+                        angle=max(angle,float(np.degrees(np.arccos(np.clip((np.trace(ref[1].T@rot)-1)*.5,-1,1)))))
                 if live and (k%80==0 or reason):
                     for name in dict.fromkeys(['overview', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source']):
                         if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
@@ -218,6 +235,13 @@ def simulate(folder,config,live=False):
             neighbor_drift_mm=round(float(shifts.max(initial=0)*1000),3),
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
+    if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
+    if turned:
+        outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
+            grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
+            min_floor_clearance_mm=round(min_height*1000,2),min_front_clearance_mm=round(min_clearance*1000,2),
+            retention_screen=bool(held_ticks>=6998 and continuous>=6998 and not contacts and
+                min_clearance>.01 and min_height>.05 and drift<=5. and angle<=3.))
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)

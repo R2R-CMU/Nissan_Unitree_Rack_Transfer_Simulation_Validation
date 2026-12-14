@@ -19,7 +19,7 @@ def one(name):
     for k in ('pose_error_mm','final_pull_mm','peak_lift_mm','final_rear_mm','rack_free_hold_ms',
               'longest_free_hold_ms','supported_by_rack','clear_and_held','neighbor_drift_mm',
               'sim_seconds','wall_seconds','peak_control_nm','grip_drift_mm','grip_angle_deg',
-              'extended_hold','retention_screen','peak_contacts','peak_constraints'):
+              'extended_hold','withdraw_mm','min_floor_clearance_mm','min_front_clearance_mm','hold_ms','opposed_ms','retention_screen','peak_contacts','peak_constraints'):
         if k in metrics:summary[k]=metrics[k]
     summary['artifacts']={n:sha(f/n) for n in ['config.json','library.json','audit.json','bus.npz','trajectory.npz'] if (f/n).is_file()}
     return summary
