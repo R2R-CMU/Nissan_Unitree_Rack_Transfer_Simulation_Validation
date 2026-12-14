@@ -346,3 +346,13 @@ Offline, the fix recovers the saved frame to within 1 mm. Keeping the reviewer's
 **Safety.** No falls and no rack contacts.
 
 **Regression check.** The S13 walk on the final commit replays exactly.
+
+### Navigation round 6 (dev/nav 53b18c34, unloaded)
+
+The leg-2 walk now stops 0.30 m short of its odometry target. With that change the destination rack is acquired from the first frame, and the acquired distance matches truth to about 1 cm.
+
+Across the five seeds, none docked:
+- 3 seeds stopped on "unexpected stance height". The cause has not been diagnosed.
+- 2 seeds stopped 0.43 m from the front against a goal of 0.347 m. That is 0.08 m outside the 0.075 m corridor.
+
+There were no falls and no rack contacts. The S13 path replays exactly.
