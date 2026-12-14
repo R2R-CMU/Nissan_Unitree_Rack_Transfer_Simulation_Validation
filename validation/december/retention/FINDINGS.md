@@ -774,3 +774,18 @@ Gate 1 is not met under `release`. Under the `stick` bracket the hold screen pas
 - **Review and replay.** The full-diff review found 0 HIGH issues. One MEDIUM (a possible stall on retry) was checked against the data, and no stall occurred. The frozen build replays sensor data exactly.
 - **Still open:** S13 corridor misses (about 5%); aisle x drift, which the head camera cannot observe; and loss of the rack front beyond about 0.9 m.
 - **Note:** dev/nav2 commit 96964d67 carries a Haiku co-author trailer, which is inconsistent with the other commits. It was not rewritten.
+
+### Sensor study: aisle-x reference for the unloaded loop (dev/nav-tag 9f22aff8, 14 December 2026)
+
+Question: can an allowed sensor observe the robot's cross-aisle (x) drift during the sideways walks? The head camera cannot.
+
+- **Rack-face AprilTags, seen by the head camera: closed.** The head is pitched about 47° down with a 42° vertical field of view. Head frames rendered from the baseline trace (seed 5075) show no rack pixels in the middle of either sideways leg. Rack faces appear only at the ends of each walk.
+- **Rack-mounted RGB-D camera (source-rack far end, looking down the aisle), measuring the robot body against an empty-aisle background: failed its accuracy gate.** The gate was pre-registered as p95 ≤ 3 cm. PLAN.json was written before the measurement but committed after the design runs; this is disclosed in RESULTS.json.
+  - Calibration seeds 21–23: the best raw estimator (median body x) had p95 10.4 cm and leg-2 bias +5.3 cm.
+  - With an oracle constant bias removed, p95 is still 7.9 cm.
+  - Error is largest when the robot is close to the camera and seen obliquely.
+  - The gate seeds were not run.
+- **Code state.** The channel code is kept with its flag OFF. The fuse path is disabled by assertion after review: the reviewer found two HIGH bugs in it, a 1 ms/100 ms update and the wrong servo target. With the flag OFF and in log-only mode, the seed-21 trace is identical to the round-13 baseline.
+- **Rack-front loss near 0.9 m.** It is not reproduced on any dev seed. All instances (about 3%) are on validation seeds. The stale-window hypothesis was tested and withdrawn: in the pelvis frame the rack front fit recovers the true range at 0.6–1.2 m.
+- **Minimum sensor set for the unloaded loop so far:** head RGB-D, encoders and IMU. No tested rack sensor earned a place.
+- **Still open:** a body-model fit for the rack camera, a single correction at the end of each walk, and a yawed walk.
