@@ -1,0 +1,193 @@
+{
+ "status": "Source stress, S25-S30, 30 draws per condition, 138 present and 42 absent views per run. Development seed 9001 and held-out seed 9101 (rendered once). Item 2 (matched rack camera C) and item 3 (SONIC walk) NOT run.",
+ "scoring": "accepted = estimator accepted; within_10mm_5deg on camera-relative truth; world_* on world truth in the nominal camera frame (includes calibration and base error)",
+ "dev_9001": {
+  "A_calib": {
+   "name": "A_calib",
+   "present": 138,
+   "accepted": 60,
+   "within_10mm_5deg": 59,
+   "world_within_10mm_5deg": 57,
+   "world_max_mm": 14.43,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 78
+  },
+  "A_clean": {
+   "name": "A_clean",
+   "present": 138,
+   "accepted": 103,
+   "within_10mm_5deg": 103,
+   "world_within_10mm_5deg": 103,
+   "world_max_mm": 8.95,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 35
+  },
+  "A_lat100": {
+   "name": "A_lat100",
+   "present": 138,
+   "accepted": 58,
+   "within_10mm_5deg": 57,
+   "world_within_10mm_5deg": 56,
+   "world_max_mm": 12.76,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 80
+  },
+  "A_stress": {
+   "name": "A_stress",
+   "present": 138,
+   "accepted": 58,
+   "within_10mm_5deg": 57,
+   "world_within_10mm_5deg": 56,
+   "world_max_mm": 12.76,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 80
+  },
+  "D_calib": {
+   "name": "D_calib",
+   "present": 138,
+   "accepted": 114,
+   "within_10mm_5deg": 114,
+   "world_within_10mm_5deg": 111,
+   "world_max_mm": 12.28,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 24
+  },
+  "D_clean": {
+   "name": "D_clean",
+   "present": 138,
+   "accepted": 129,
+   "within_10mm_5deg": 129,
+   "world_within_10mm_5deg": 129,
+   "world_max_mm": 4.02,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 9
+  },
+  "D_lat100": {
+   "name": "D_lat100",
+   "present": 138,
+   "accepted": 109,
+   "within_10mm_5deg": 108,
+   "world_within_10mm_5deg": 107,
+   "world_max_mm": 11.5,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 29
+  },
+  "D_stress": {
+   "name": "D_stress",
+   "present": 138,
+   "accepted": 109,
+   "within_10mm_5deg": 108,
+   "world_within_10mm_5deg": 107,
+   "world_max_mm": 11.5,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 29
+  }
+ },
+ "heldout_9101": {
+  "A_calib": {
+   "name": "A_calib",
+   "present": 138,
+   "accepted": 53,
+   "within_10mm_5deg": 53,
+   "world_within_10mm_5deg": 49,
+   "world_max_mm": 12.43,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 85
+  },
+  "A_clean": {
+   "name": "A_clean",
+   "present": 138,
+   "accepted": 101,
+   "within_10mm_5deg": 99,
+   "world_within_10mm_5deg": 100,
+   "world_max_mm": 14.27,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 37
+  },
+  "A_lat100": {
+   "name": "A_lat100",
+   "present": 138,
+   "accepted": 49,
+   "within_10mm_5deg": 48,
+   "world_within_10mm_5deg": 45,
+   "world_max_mm": 12.42,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 89
+  },
+  "A_stress": {
+   "name": "A_stress",
+   "present": 138,
+   "accepted": 49,
+   "within_10mm_5deg": 48,
+   "world_within_10mm_5deg": 45,
+   "world_max_mm": 12.42,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 89
+  },
+  "D_calib": {
+   "name": "D_calib",
+   "present": 138,
+   "accepted": 112,
+   "within_10mm_5deg": 112,
+   "world_within_10mm_5deg": 111,
+   "world_max_mm": 14.0,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 26
+  },
+  "D_clean": {
+   "name": "D_clean",
+   "present": 138,
+   "accepted": 131,
+   "within_10mm_5deg": 131,
+   "world_within_10mm_5deg": 131,
+   "world_max_mm": 4.81,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 7
+  },
+  "D_lat100": {
+   "name": "D_lat100",
+   "present": 138,
+   "accepted": 105,
+   "within_10mm_5deg": 104,
+   "world_within_10mm_5deg": 101,
+   "world_max_mm": 14.14,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 33
+  },
+  "D_stress": {
+   "name": "D_stress",
+   "present": 138,
+   "accepted": 105,
+   "within_10mm_5deg": 104,
+   "world_within_10mm_5deg": 101,
+   "world_max_mm": 14.14,
+   "absent": 42,
+   "false_positive": 0,
+   "refused": 33
+  }
+ },
+ "caveats": [
+  "Calibration: wrist and head cameras get extrinsic +-2 mm and +-0.5 deg per axis (uniform) and focal +-1 percent per view, from a separate generator. Policy spec uses nominal FK.",
+  "dropout parameter 0.15 gives an effective extra zero-depth fraction of about 0.145 (0.15 nominal minus the base 5 percent is applied independently; reviewer finding, not fixed in this run).",
+  "Synthetic finger occluder covers about 3.75-11.25 percent of the frame (docstring says 10-25 percent; reviewer finding, not fixed in this run).",
+  "Latency is a gate check only: the scene is static, so 100 ms changes only the 150 ms age gate. No stale-pose error is measured.",
+  "Stress set: no moving-arm motion blur, no real finger kinematics; the occluder is a skin-coloured rectangle.",
+  "wrist_stress_evaluate raises KeyError on wrist_stress_capture output (no T_world_nominal); the matched runs use stress_capture and are not affected.",
+  "Seed derivation: calib seed view_seed+101 and scene seed share no streams in stress_capture, but dest_matched_capture derives crng from view_seed+101 (overlaps seed 202, reserved held-out dest seed). Not used in any run reported here."
+ ]
+}
