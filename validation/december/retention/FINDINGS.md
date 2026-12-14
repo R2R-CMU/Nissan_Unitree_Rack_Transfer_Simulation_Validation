@@ -307,3 +307,16 @@ The heading "contradiction" reported earlier was a logging error. The IMU headin
 | Safety | No falls, no rack contact |
 
 The new gap-aware destination front fit has not yet worked in a live run.
+
+### In-hand estimator with extrinsic uncertainty (Amendment 4b, dev/inhand-fix 7c49b12c), dev S13 seed 0
+
+The test used the wrist camera, the sensors D mount and 70 hold frames.
+
+| Condition | Accepted | Accepted out of gate (5 mm / 3°) | Median error | Worst error |
+|---|---:|---:|---:|---:|
+| Nominal calibration | 42 | 0 | 0.8 mm | 2.5 mm |
+| 10 extrinsic draws (±2 mm, ±0.5°) | 39–50 per draw | 13 in total, across 4 of 10 draws | 1.3–4.6 mm | up to 6.0 mm |
+
+Under 4b the covariance is consistent: chi-square p95 is at or below 7.81 for every draw. The failure comes from a single extrinsic offset shared by every frame of a trial, and no per-frame gate can remove a bias of that kind. A closer re-observation would not help either, because the bias stays the same at every range.
+
+The planned fix is Amendment 4c: an on-robot hand-eye calibration (AX=XB) against a rack-mounted AprilTag, with its residual propagated into the covariance. The gate is unchanged. The S19 and S24 development evaluations are still running.
