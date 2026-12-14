@@ -1,0 +1,41 @@
+# December simulation checkpoint
+
+**No go for hardware.** The current program tests an approach and pickup from the source rack. It does not transfer a part to a kit rack. There are no human-reviewed Nissan KPI attempts. The data below are development experiments, including replays, partial pulls, aborted trials and repetitions. They must never be pooled to calculate a production success rate.
+
+## What the station actually does
+
+The serving build is `2383cc96`. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
+
+For S13 the robot walks with SONIC and uses depth to estimate the front plane and lateral edge of the rack. It aligns its torso while keeping the feet planted. A simulated head camera and depth sensor, encoders and inertial readings supply the observation stream. An isolated process estimates the part pose, ranks right-hand grips against the estimated scene and computes joint torques. There are no stickers or special part textures. This is a local approach to one opening. No general route planner, continuous object tracking, loaded walk or return is implied.
+
+The controller turns a fully withdrawn short trim down to reduce the moment at the wrist. This changed the failure mode. In eight earlier single-part extended holds, all horizontal grips slipped free. The downward turn retained contact at the nominal openings, but the part still moved in the hand. The true contact and displacement checks below use the evaluator only. The controller never receives their results. Carry stays disabled even if a short grip check passes.
+
+## Measurements
+
+| Test | What happened |
+| --- | --- |
+| Snapshot study | Head depth and CAD registration passed 30/30 nominal and 87/90 perturbed stocked views within 10 mm and 5°. All 60 empty slots were rejected. The three misses were on S27 and S30. Sensor settings are simulated. |
+| Grasp generation | Short-draw fixture passes on both contact profiles were 13/26 short, 14/26 long and 6/6 pillar using an inverse search for the pillar. Full withdrawals passed for 3/26, 0/100 and 0/6. Three synthetic variants produced one common full-draw pass on the first family and none on the other two. These figures count candidates, not transfers. |
+| rowC | One fresh, stocked, docked trial at each of 30 slots. All 12 short trims met the brief extraction check. None of the 12 long trims or six pillars cleared the rack. Their short pulls were 92.4–94.1 mm and 83.8–84.6 mm respectively. The programs intentionally limit the draw where full extraction failed offline. No robot-to-rack hits were recorded in this matrix. |
+| holdD | Twelve nominal short trims stayed clear after turning downward. The pre-turn pull was 508.0–511.1 mm. All 12 failed the internal 5 mm and 3° drift screen. Peak wrist-relative drift during the seven-second hold was 19.9–25.7 mm and 6.9–8.4°. These figures exclude slip before the hold. |
+| shiftD | Two perturbed seeds at six representative slots. Two of four short-trim grips lost opposing contact and the other two drifted. The long trims stayed supported. Three pillar trials had no reachable grasp. The fourth produced a partial pull. |
+| Walking | Three earlier perturbed approaches to S13 yielded two brief extractions and one missed grasp with shelf contact. In a later test a shorter brake lead produced another shelf contact. The station reverted to 65 mm. A lateral unloaded gait test failed. |
+| pairedC | Three isolated CPU and GPU pairs. Maximum sampled difference in object position was 8.09 mm at S13, 0.20 mm at S07 and 0.82 mm at S28. The S13 runs differed by 24 control steps. There were no recorded solver warnings. The engines are not equivalent at insertion tolerances. Verify GPU contact capacity and differences before extending the study. |
+
+The docked shift tests used ±3 mm base translation, ±2 mm part translation and ±0.5° part yaw. Walking perturbations used up to 75 mm fore-aft and 30 mm lateral offset, ±0.055 rad yaw, 0.6 mm depth noise and 5% dropout during approach. These are narrow development ranges, with no proof of plant coverage. The synthetic shapes are related to the original scans. They do not establish generalization to arbitrary parts. A single camera with simulated aligned depth is the working configuration. The edge-only RGB fallback does not attempt a metric pose. The six-case FoundationPose comparison missed the pose gate on all six with that configuration. Neither result establishes the minimum physical sensor set.
+
+## Inspect the result on the 5090
+
+Start with the operator URL and append `?run=walk13e&view=follow#developer`. Switch to **Right hand** during withdrawal. The corresponding station run is `cell-20261214T002312-c5cef1`. The operator and command-line launches generated identical bus and trajectory hashes. Replaying 24,234 ticks supplied by the sensor logs generated exactly the same 1,042,062 torque values. The six negative checks include stale and future timestamps, an unexpected sensor column and nonfinite inputs. This is a reproducibility check. It cannot prove end-to-end success.
+
+The station run withdrew the trim **507.1 mm** before the wrist turn. The change in the center coordinate after turning also includes rotation and must not be reported as extraction travel. During the seven-second hold the part moved **23.9 mm and 8.3°** in the hand. The run took **24.234 seconds simulated and 67.65 seconds wall time** excluding subsequent replay encoding. The matching command-line run took 70.72 seconds. These measurements were made while other test jobs were active. Playback is 25 frames per second. Neither run includes the rest of a transfer cycle.
+
+The archive check covered 179 development trials and 1,253 full trial MP4s, seven views each. The videos use the same recorded simulation poses. Ten trials also have Blender scene files and first, middle and last frame transform checks with a rendered final still. The MP4s are from MuJoCo. They are not full Blender animations. The geometry, weights, original official files, recordings and controller logs stay on the workstation.
+
+* [Numerical outcomes for all trials](development.json) and [recording checksums and coverage](archive.json)
+* [Head-camera measurements](vision/sensor.json), [approach tests](vision/approach.json), [sensor replay tests](vision/sensor_replay.json) and [deployed policy replay](vision/live_sensor_replay.json)
+* [Grasp experiments and reproduction](grasps/README.md) and [next agent instructions](../../NEXT_AGENT.md)
+
+## Acceptance decision
+
+No lost or misplaced rate and no median full cycle are available. The tentative limits are five lost and five misplaced per 100 attempts separately and 171.4 seconds median from Start through return. Human placement and retention review remains open. A failed grasp, drop or timeout in a scored trial counts as lost. There is no matched VLA comparison at the prescribed demonstration levels and no verified 20% ratio. Desktop computation does not satisfy the onboard requirement. The next decision depends on grasp stability, perception under occlusion, full withdrawal for the long trim and pillar, and genuine loaded control. Physical deployment remains out of scope.

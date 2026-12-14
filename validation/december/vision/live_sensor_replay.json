@@ -1,0 +1,26 @@
+{
+  "scope": "Offline sensor replay only. No terminal no-command check or task score.",
+  "boundary_checks": {
+    "extra_sensor_column": true,
+    "nonfinite_encoder": true,
+    "wrong_clock": true,
+    "invalid_policy_schema": true,
+    "stale": true,
+    "future": true
+  },
+  "trials": [
+    {
+      "run": "walk13e",
+      "revision": "2383cc96",
+      "walk": true,
+      "ticks": 24234,
+      "scalars": 1042062,
+      "docking_frames": 69,
+      "observed_ms": 6801,
+      "final_command_status": "visual lift confirmation required",
+      "exact": true,
+      "different_commands": 0,
+      "max_abs_delta": 0.0
+    }
+  ]
+}
