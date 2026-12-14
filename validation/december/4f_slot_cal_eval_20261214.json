@@ -1,0 +1,593 @@
+{
+ "description": "Amendment 4f in-force rule (746346bc: K=5, W=0.5 s, M=3, S=10.5 mm) on slot-specific 4e calibrations for S19 and S24, dev draws 5000-5009, compared with the reused-S13-calibration results (c) from validation/december/4f_eval_filter_20261214.json. Truth used only for the gate.",
+ "gate": "5 mm and 3 deg, evaluator only",
+ "pass_rule": "zero issued out of gate per draw",
+ "calibration_qa": {
+  "S19": {
+   "5000": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.962933121551443,
+    "final_err_r_deg": 0.28511886582020296,
+    "infl": 1.0
+   },
+   "5001": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.654690265616317,
+    "final_err_r_deg": 0.08759513451812077,
+    "infl": 1.0
+   },
+   "5002": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.2890602539351144,
+    "final_err_r_deg": 0.17942378977460816,
+    "infl": 1.0
+   },
+   "5003": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.7491793513768498,
+    "final_err_r_deg": 0.10879787484480949,
+    "infl": 1.0
+   },
+   "5004": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.3945447524939163,
+    "final_err_r_deg": 0.049493095481773566,
+    "infl": 1.0
+   },
+   "5005": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 2.463721249267533,
+    "final_err_r_deg": 0.16950725801604544,
+    "infl": 1.0
+   },
+   "5006": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.4869118386103837,
+    "final_err_r_deg": 0.06661084694798158,
+    "infl": 1.0
+   },
+   "5007": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.0896551804877053,
+    "final_err_r_deg": 0.20981794254292116,
+    "infl": 1.0
+   },
+   "5008": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.8716218440918102,
+    "final_err_r_deg": 0.10230323979479675,
+    "infl": 1.0
+   },
+   "5009": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.165344599534135,
+    "final_err_r_deg": 0.1776371438662219,
+    "infl": 1.0
+   }
+  },
+  "S24": {
+   "5000": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.962933121551443,
+    "final_err_r_deg": 0.28511886582020296,
+    "infl": 1.0
+   },
+   "5001": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.654690265616317,
+    "final_err_r_deg": 0.08759513451812077,
+    "infl": 1.0
+   },
+   "5002": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.2890602539351144,
+    "final_err_r_deg": 0.17942378977460816,
+    "infl": 1.0
+   },
+   "5003": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.7491793513768498,
+    "final_err_r_deg": 0.10879787484480949,
+    "infl": 1.0
+   },
+   "5004": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.3945447524939163,
+    "final_err_r_deg": 0.049493095481773566,
+    "infl": 1.0
+   },
+   "5005": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 2.463721249267533,
+    "final_err_r_deg": 0.16950725801604544,
+    "infl": 1.0
+   },
+   "5006": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 0.4869118386103837,
+    "final_err_r_deg": 0.06661084694798158,
+    "infl": 1.0
+   },
+   "5007": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.0896551804877053,
+    "final_err_r_deg": 0.20981794254292116,
+    "infl": 1.0
+   },
+   "5008": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.8716218440918102,
+    "final_err_r_deg": 0.10230323979479675,
+    "infl": 1.0
+   },
+   "5009": {
+    "verdict": "PASS",
+    "retries": 0,
+    "final_err_t_mm": 1.165344599534135,
+    "final_err_r_deg": 0.1776371438662219,
+    "infl": 1.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "slot": "S19",
+   "draw": 5000,
+   "slot_cal": {
+    "issued": 66,
+    "issued_out_gate": 0,
+    "availability": 0.9429,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 2.314
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 3.859
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5001,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 4.45
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 4.667
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5002,
+   "slot_cal": {
+    "issued": 65,
+    "issued_out_gate": 0,
+    "availability": 0.9286,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.281
+   },
+   "reused_S13_cal_c": {
+    "issued": 65,
+    "issued_out_gate": 0,
+    "availability": 0.9286,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.134
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5003,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.535
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 2.812
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5004,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 4.365
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 2,
+    "verdict": "PASS",
+    "worst_err_mm": 3.592
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5005,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 2,
+    "verdict": "PASS",
+    "worst_err_mm": 4.758
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 3,
+    "verdict": "PASS",
+    "worst_err_mm": 4.891
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5006,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.963
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.179
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5007,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.727
+   },
+   "reused_S13_cal_c": {
+    "issued": 65,
+    "issued_out_gate": 0,
+    "availability": 0.9286,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.053
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5008,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.174
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 3,
+    "verdict": "PASS",
+    "worst_err_mm": 4.541
+   }
+  },
+  {
+   "slot": "S19",
+   "draw": 5009,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.761
+   },
+   "reused_S13_cal_c": {
+    "issued": 66,
+    "issued_out_gate": 0,
+    "availability": 0.9429,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 4.063
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5000,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 2.324
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 4.086
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5001,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.293
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 3.862
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5002,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 3.667
+   },
+   "reused_S13_cal_c": {
+    "issued": 65,
+    "issued_out_gate": 0,
+    "availability": 0.9286,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 3.412
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5003,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 3.502
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 2.74
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5004,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.223
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.506
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5005,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 4.199
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 2,
+    "verdict": "PASS",
+    "worst_err_mm": 4.133
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5006,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.769
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.794
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5007,
+   "slot_cal": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.089
+   },
+   "reused_S13_cal_c": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.39
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5008,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 3.386
+   },
+   "reused_S13_cal_c": {
+    "issued": 64,
+    "issued_out_gate": 0,
+    "availability": 0.9143,
+    "latency_s": 0.2,
+    "raw_out_gate": 4,
+    "verdict": "PASS",
+    "worst_err_mm": 4.312
+   }
+  },
+  {
+   "slot": "S24",
+   "draw": 5009,
+   "slot_cal": {
+    "issued": 68,
+    "issued_out_gate": 0,
+    "availability": 0.9714,
+    "latency_s": 0.2,
+    "raw_out_gate": 1,
+    "verdict": "PASS",
+    "worst_err_mm": 4.114
+   },
+   "reused_S13_cal_c": {
+    "issued": 67,
+    "issued_out_gate": 0,
+    "availability": 0.9571,
+    "latency_s": 0.2,
+    "raw_out_gate": 0,
+    "verdict": "PASS",
+    "worst_err_mm": 2.706
+   }
+  }
+ ]
+}
