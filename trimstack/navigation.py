@@ -45,6 +45,7 @@ GAP_BIN_M = .01
 GAP_MIN_GROUP_M = .10                       # minimum width of the occupied group below the gap
 GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds as rack_front)
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
+MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
 def _body_points(d, depth, last_range):
@@ -161,8 +162,10 @@ class DestApproach(Approach):
 class MissionSkill(LocoSkill):
     """LocoSkill with one added primitive: walk forward while holding an IMU heading (in the odometry frame)."""
 
-    def walk_hold(self, distance, heading):
-        self._begin('walk_hold', distance=float(distance), heading=float(heading))
+    def walk_hold(self, distance, heading, speed=None):
+        """speed None keeps WALK_SPEED (the characterised default)."""
+        self._begin('walk_hold', distance=float(distance), heading=float(heading),
+                    speed=WALK_SPEED if speed is None else float(speed))
 
     def _twist(self):
         p = self.prim
@@ -171,7 +174,7 @@ class MissionSkill(LocoSkill):
             if travelled >= p['distance'] - FORWARD_LEAD:
                 return np.zeros(3)
             err = wrap(p['heading'] - self.yaw_u)
-            return np.array([WALK_SPEED, 0., np.clip(1.2 * err, -.3, .3)])
+            return np.array([p['speed'], 0., np.clip(1.2 * err, -.3, .3)])
         return super()._twist()
 
     def _timeout(self):
@@ -240,7 +243,7 @@ class Mission:
     # ---- stage transitions ----------------------------------------------
     def _leg1_done(self, joints):
         y_rack = float(self.app.y)
-        self._new_skill(self.app.imu, -float(self.app.range), y_rack, self.app.range, self.app.bias, joints)
+        self._new_skill(self.app.imu, -float(self.app.range), y_rack, self.app.range, 0., joints)
         self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
                      ('walk_to_y', self.goal_d07[1], -HALF_PI), ('turn', HALF_PI)]
         self.stage = 'leg2_skill'
@@ -256,7 +259,7 @@ class Mission:
 
     def _dest_done(self, joints):
         y_rack = float(self.dest.y)
-        self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, self.dest.bias, joints)
+        self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
         self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG3_M), ('turn', HALF_PI),
                      ('walk_to_y', START[1], HALF_PI), ('turn', -HALF_PI), ('check', )]
         self.stage = 'leg3_skill'
@@ -388,16 +391,22 @@ class Mission:
             # Distance from the current odometry y to the target y, at the moment the walk starts.
             direction = -1. if item[2] < 0 else 1.
             dist = direction * (float(item[1]) - float(skill.p[1]))
+            if dist < -.10:
+                self.stage = 'failed'
+                status.update(fail=True, reason='walk_to_y overshoot')
+                status['event'] = self._event('failed walk_to_y overshoot')
+                return
             if dist <= .05:
                 self.act = None
                 return self._advance(status, joints)
-            skill.walk_hold(dist, item[2])
+            skill.walk_hold(dist, item[2], speed=MISSION_WALK_SPEED)
             self.act = ('walk_hold',)
-        elif kind == 'turn_fix':
-            if abs(item[1]) < .02:
+        elif kind == 'turn_fix_abs':
+            angle = float(wrap(item[1] - skill.yaw_u))   # measured at the moment the turn starts
+            if abs(angle) < .02:
                 self.act = None
                 return self._advance(status, joints)
-            skill.turn_in_place(item[1])
+            skill.turn_in_place(angle)
             self.act = ('turn',)
 
     def _finish_check(self, status):
@@ -416,10 +425,11 @@ class Mission:
         dx, dy = START[0] - x_est, START[1] - y_est
         self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
         psi = float(wrap(self.skill.heading))
-        c, sn = np.cos(-psi), np.sin(-psi)              # walk_to takes body-frame offsets
+        yaw_at_check = float(self.skill.yaw_u)
+        c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
         self.skill.walk_to(c * dx - sn * dy, sn * dx + c * dy)
         self.act = ('walk_to',)
-        self.plan = [('turn_fix', -(psi + bias))]
+        self.plan = [('turn_fix_abs', yaw_at_check - (psi + bias))]
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
                                  correction=[float(dx), float(dy)], bias=bias, n=len(fits)))
 
@@ -568,6 +578,9 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     summary = parent.recv()
     parent.close()
     proc.join(timeout=10)
+    if proc.is_alive():
+        proc.terminate()
+        raise RuntimeError('mission controller did not exit')
     if proc.exitcode not in (0, None):
         raise RuntimeError('mission controller failure')
     wall = perf_counter() - wall0
