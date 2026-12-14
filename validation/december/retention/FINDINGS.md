@@ -289,3 +289,21 @@ The mission was: dock at S13, step back, turn −90°, walk 1.31 m, dock at D07,
 - **Safety:** there were no falls, robot–rack contacts or non-foot contacts.
 
 The destination rack front can be told apart from the source rack front from the D07 stance, because there is an empty band between them. A gap-aware variant of the front fit was added, but it has not been tested live. The blocker is the walk primitive when the robot starts away from heading 0, so there is no full-loop time yet.
+
+### Navigation round 4 (dev/nav 09dbf995, unloaded)
+
+**Cause of the walk stall.** After a step back, a 0.20 m/s walk request sits at SONIC's gait threshold and stalls. With a step back, 0.20 m/s made 0/2 runs and covered only 0.46–0.61 m. At 0.28 m/s it made 2/2 runs, covering 1.30–1.37 m with less than 0.05 m lateral error. Mission walks now use 0.28 m/s.
+
+The heading "contradiction" reported earlier was a logging error. The IMU heading matches truth to within about 0.01 rad.
+
+**Full mission, 5 seeds:**
+
+| Leg | Result |
+|---|---|
+| S13 dock | 5/5 |
+| Step back, turn and walk toward the destination | 3/5 completed; 2 runs hit a turn-settle timeout |
+| Destination visual approach | 0/3, the rack was lost from view |
+| Return to start | Not reached |
+| Safety | No falls, no rack contact |
+
+The new gap-aware destination front fit has not yet worked in a live run.
