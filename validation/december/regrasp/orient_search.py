@@ -56,8 +56,7 @@ part = C.PARTS['part1']
 COM_P = np.array(part['com_m'], float)
 M_PART = part['mass_kg']
 vis = trimesh.load(str(ROOT / 'parts/part1/visual.stl'), force='mesh')
-np.random.seed(0)
-SAMPLES, FID = trimesh.sample.sample_surface_even(vis, 300000)
+SAMPLES, FID = trimesh.sample.sample_surface_even(vis, 300000, seed=0)
 SN = vis.face_normals[FID]
 KD = cKDTree(SAMPLES)
 RS = C.quat2mat(C.SRC_Q['part1'])

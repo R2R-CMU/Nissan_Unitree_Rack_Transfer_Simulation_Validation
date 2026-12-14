@@ -9,7 +9,7 @@ recs = [r for r in json.load(open(REG + '/orient_search.json'))['results']
         if r.get('ik') == 'ok' and r['clear_rack_nonunused_mm'] > 10 and r['clear_rack_mm'] <= 10]
 print('stow-dependent candidates', len(recs))
 
-def part_sd_vertices(q, body_prefixes):
+def part_sd_vertices(q, body_prefixes, w):
     """min signed distance (mm) of hand-link mesh vertices to the part outer surface; positive = outside."""
     arm.d.qpos[:] = q
     mujoco.mj_forward(m_app, arm.d)
@@ -24,7 +24,7 @@ def part_sd_vertices(q, body_prefixes):
         adr, n = m_app.mesh_vertadr[mid], m_app.mesh_vertnum[mid]
         vl = m_app.mesh_vert[adr:adr + n]
         vw = arm.d.geom_xpos[g] + vl @ arm.d.geom_xmat[g].reshape(3, 3).T
-        sd, _, _ = sdf_world(vw, 0.0)
+        sd, _, _ = sdf_world(vw, w)
         best = min(best, float(sd.min()))
     return best * 1000
 
@@ -49,7 +49,7 @@ for ri, r in enumerate(recs):
         qf = set_fingers(qi, cfg)
         pg = clearance_pergeom(qf)
         dr = min(p[1] for p in pg)
-        sdm = part_sd_vertices(qf, ['right_hand_', 'right_wrist'])
+        sdm = part_sd_vertices(qf, ['right_hand_', 'right_wrist'], r['w_mm'] / 1000.0)
         rec = dict(site_x=r['site_x'], w_mm=r['w_mm'], e=r['e_deg'], psi=r['psi_deg'], phi=r['phi_deg'],
                    clear_all_mm=round(dr*1000, 1), hand_vertex_sd_min_mm=round(sdm, 2), thumb_idx=ti, cfg=cfg)
         if best is None or (rec['clear_all_mm'] > best['clear_all_mm']):
