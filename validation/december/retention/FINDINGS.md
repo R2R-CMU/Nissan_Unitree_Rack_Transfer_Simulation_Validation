@@ -447,3 +447,25 @@ Error flattens from 60 mm upward.
 - More calibration poses.
 - A calibration QA check that uses only sensor data: leave-one-pose-out prediction of the board pose. If it exceeds a threshold, the robot recalibrates.
 - Covariance inflation scaled by the observed residuals.
+
+### Navigation round 10b–10e (dev/nav 5785225e, unloaded)
+
+| Stage | Result |
+|---|---|
+| S13 dock | 5/5 |
+| Unloaded D01 dock | 5/5 |
+| Rack contact | 0 steps in every leg of every seed (the return now starts with no arm ramp at the dock) |
+| Return to start | 0/5 |
+
+Return failures:
+- **Start check, 2 seeds:** the rack fit disagreed with odometry by about 0.7 m, and the new odometry gate rejected the fit. A wrong pose was not accepted.
+- **Walk settle, 2 seeds:** the robot timed out settling after a walk.
+- **Odometry step back, 1 seed:** the robot timed out settling after the step back.
+
+The visual step back from D01 stalls because the head cannot see a rack front at 0.35 m in that posture. The odometry step back does settle.
+
+Process breaches:
+- The nav agent attempted to delete a run folder a second time. The permission classifier blocked it, and nothing was deleted.
+- The round-10b counts were recorded after launch, not before. This is disclosed in PLAN.json.
+
+The nav work was handed to a fresh agent.
