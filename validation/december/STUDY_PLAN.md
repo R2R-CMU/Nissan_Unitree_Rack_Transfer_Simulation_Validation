@@ -43,3 +43,42 @@ Reason: a diagnostic on archived holdD runs and one instrumented S13 rerun showe
   - Also reported for every trial: drift from grip closure to the end of the hold.
   - Before loaded walking, the policy must either bound that pre-hold drift to ≤ 5 mm / 3°, or re-estimate the held pose from permitted sensors after extraction, with the estimate within 5 mm / 3° of truth (evaluator-only check).
 - **Changing the served default.** Changing the station's default physics settings is a decision for the project owner. It is not made by an agent.
+
+## Amendment 5 (14 December 2026, branch dev/cradle, before any cradle or mechanism physics run)
+
+**Reason.** Gate 1 still fails under the released solver for the short trim: 0 of 136 holds in the retention record, and the in-hand route (Amendments 4 to 4g on the in-hand branches) tracks the drift without reducing it. This amendment asks whether a right-hand-only carry can be gravity-supported, and measures where the creep and slip sit on the existing best grasp. The numbering continues past the highest amendment on the in-hand branches (4g, proposal only). Amendments 2 and 3 are on `dev/retention`, not on `main`.
+
+### Part A. Offline cradle feasibility (recorded before any physics run)
+
+Computed from `library.json` (`T_part_hand`, `contacts`) and `scene.json` (part `com_m`, `size_m`, `mass_kg`) for part1 (short curved trim, 0.452 m long, 0.135 kg, COM at part x = +0.006 m).
+
+- All 13 library end grasps place the wrist origin at part x = −0.32 to −0.36 m, and every contact point at part x between −0.22 and −0.13 m. The COM is 0.33 to 0.37 m from the wrist origin.
+- A palm-supported cradle needs the COM above the palm, which lies within about 0.1 m of the wrist origin. No library grasp meets this. Gravity cannot carry the part on the palm from the current pinch.
+- Consequence: the palm-up cradle is a finger-torque grip, which is the vertical-hang and downward-turn class already measured as lost (FINDINGS, 24/24 and the Amendment 2 sweep).
+- The pinch-then-palm transfer needs a grasp near the centre of mass (part x about 0). The library has no such candidate. Generating one is a new library build, not a posture change.
+
+**Prediction recorded here:** no library grasp can be palm-supported at the withdraw posture, so this amendment declares **no cradle physics trial**. A cradle is reported as not measured, with the reason above. It is not reported as a pass or as a failure of gate 1.
+
+### Part B. Mechanism diagnostic on the existing best grasp (dev only)
+
+**Hypothesis.** Under `release`, the hold drift is creep inside the friction cone (ratio |f_t|/(mu f_n) < 0.9 at the pads), not sliding at the cone limit. The cradle question is secondary to this.
+
+**Measures (evaluator only, read-only, no effect on control).**
+- Per pad contact (`pad_thumb`, `pad_index`, `pad_middle`), every physics step from `observe_at` to the end of the run: normal force, tangential force, `mu = contact.friction[0]`, ratio, and the tangential relative velocity of the part at the contact point, computed from `mj_objectVelocity` and the contact position.
+- Closure drift (Amendment 2 definition): wrist-relative pose at the last `check grip` tick, `closure_end` at the final hold tick, `closure_max` over all later ticks.
+- Integrated slip path per contact (mm), split by ratio bin (r < 0.9, 0.9 ≤ r < 0.95, r ≥ 0.95) and by phase (closure to hold start, hold).
+
+**Decision rule for the mechanism (fixed here).**
+- *Creep:* at least 80% of the integrated slip path in the hold, summed over contacts, has r < 0.9, and the median r of the slipping contacts is below 0.9.
+- *Cone-limit slip:* at least 50% of the hold slip path has r ≥ 0.95.
+- Otherwise the result is reported as mixed. The verdict is the measured split, with no reclassification.
+
+**Attempts.** S13 engine seeds 0, 1, 2 and S19 seed 0, release, `--stock`, native, baseline turn: 4 trials. The same four under `stick`: 4 trials, reported as a pair and never pooled. Total 8 trials. No trial is re-run. Seeds are in 0–999. Perturbed validation (5000–5999) and blind holdout seeds are not run.
+
+### Part C. Pass rule (unchanged)
+
+A trial passes gate 1 only if the retention screen passes (7 s hold, at most 5 mm and 3°, no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin) and the closure screen passes (at most 5 mm and 3° from grip closure). Both are required. A hold-only pass is "hold screen only" and does not pass gate 1. The `stick` bracket never counts as a pass. These 8 trials are diagnostics, so the expected gate-1 count from them is zero by design.
+
+### Output
+
+Private run directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. `/home/r2r/nissan-dec-runs` is not written.
