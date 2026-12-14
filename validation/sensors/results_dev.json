@@ -1,0 +1,60 @@
+{
+ "status": "development seeds only; held-out (rng 201, 9101) NOT rendered; C and A destination scenes are not matched; C has no calibration error; see caveats",
+ "dest_A_head_rng101": {
+  "scenes": 18,
+  "patterns": "empty,full,rand (108 packets x 18 openings)",
+  "empty_truth_decisions": 1116,
+  "empty_proven": 57,
+  "empty_proven_rate": 0.051,
+  "empty_as_occupied": 128,
+  "empty_as_occupied_rate": 0.115,
+  "occupied_as_empty": 0,
+  "occupied_correct_pose": 0,
+  "run": "/home/r2r/nissan-dev-sensors-scratch/runs/A_dest_rng101 (not in repo)"
+ },
+ "dest_C_rack_camera_rng101": {
+  "views": 108,
+  "empty_truth": 60,
+  "empty_proven": 48,
+  "empty_proven_rate": 0.8,
+  "empty_as_occupied": 8,
+  "occupied_truth": 48,
+  "occupied_as_empty": 0,
+  "occupied_correct_pose": 0,
+  "caveats": [
+   "scenes are NOT identical to A (rng draws differ after the first pattern)",
+   "no calibration error on the rack camera",
+   "single view per scene vs 18 dock views"
+  ]
+ },
+ "source_A_head_stress_S28_30_rng9001_draws30": {
+  "present": 69,
+  "accepted": 27,
+  "refused": 42,
+  "absent": 21,
+  "false_positive": 0,
+  "accepted_mm_p50_p95_max": [
+   1.55,
+   2.77,
+   2.88
+  ],
+  "note": "does not reproduce the stored 23-26/90 refusals"
+ },
+ "source_D_wrist_stress_S28_30_rng9001_draws30": {
+  "present": 69,
+  "accepted": 61,
+  "refused": 8,
+  "absent": 21,
+  "false_positive": 0,
+  "accepted_mm_p50_p95_max": [
+   0.31,
+   0.81,
+   2.65
+  ],
+  "caveats": [
+   "same draw counts as A; scene equivalence by construction, not separately verified per image",
+   "wrist camera mount and wrist FK carry no calibration error",
+   "nominal encoder pose used for the spec; truth from the simulated camera"
+  ]
+ }
+}

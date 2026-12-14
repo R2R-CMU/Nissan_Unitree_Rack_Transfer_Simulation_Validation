@@ -35,7 +35,7 @@ POSE_MIN_INLIER = .90  # registration inlier fraction required for a destination
 POSE_MIN_POINTS = 150
 
 
-def expected_depth(root, q, K, shape):
+def expected_depth(root, q, K, shape, cam_name='g1_head_rgb'):
     """Empty-map expected OpenCV depth, world hit point and geometry id for every pixel.
 
     Rays are cast from the head camera through the pixel grid. Misses get depth 3 m and a
@@ -45,7 +45,7 @@ def expected_depth(root, q, K, shape):
     d = mj.MjData(m)
     d.qpos[:] = q
     mj.mj_forward(m, d)
-    cam = d.cam('g1_head_rgb')
+    cam = d.cam(cam_name)
     R = cam.xmat.reshape(3, 3) @ np.diag([1., -1., -1.])
     h, w = shape
     v, u = np.mgrid[0:h, 0:w].astype(float)
@@ -58,7 +58,7 @@ def expected_depth(root, q, K, shape):
     dist = np.zeros(n)
     origin = np.ascontiguousarray(cam.xpos, float)
     mj.mj_multiRay(m, d, origin, world.ravel().copy(), None, True,
-                   int(m.cam_bodyid[cam.id]), geom, dist, None, n, 100.)
+                   (int(m.cam_bodyid[cam.id]) if m.cam_bodyid[cam.id] else -1), geom, dist, None, n, 100.)
     hit = dist > 0
     expected = np.where(hit, dist * unit_z, 3.)
     points = np.where(hit[:, None], origin + world * dist[:, None], np.nan)
