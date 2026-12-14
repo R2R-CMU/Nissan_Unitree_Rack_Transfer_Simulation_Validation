@@ -34,4 +34,11 @@ def row(folder):
 
 
 if __name__ == '__main__':
-    print(json.dumps([row(p) for p in sys.argv[1:]], indent=1))
+    seen, rows = set(), []
+    for path in sys.argv[1:]:
+        name = Path(path).name
+        if name in seen:
+            continue  # each trial folder is counted once
+        seen.add(name)
+        rows.append(row(path))
+    print(json.dumps(rows, indent=1))

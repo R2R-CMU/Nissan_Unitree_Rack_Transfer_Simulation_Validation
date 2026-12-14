@@ -203,3 +203,19 @@ Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the
 **Attempts (unchanged design).** Same 16 motion trials as Amendment 5b: S13 seeds 0–2 and S19 seed 0, two profiles, release and stick, ids `cr-G-*`. Plus one baseline regression probe, `cr-G-probe-S13-s0`, which must reproduce 19.882 mm. No trial is re-run. Pass rule unchanged.
 
 **Duplicate rows.** The results table contained `cr-E-S19-s0-rel` and `cr-E-S19-s0-stick` twice (26 rows). The table is now deduplicated by folder, so it holds the 24 pre-registered valid trials.
+
+### Amendment 5b correction 2 results (set G, dev only, 14 December 2026)
+
+Set G is the only valid motion evidence. Set F is withdrawn (confounded). The baseline regression probe reproduces 19.882 mm exactly. The deduplicated table `motion_table.json` lists 25 unique folders: 8 baseline (set E, including the S13 seed 0 probe), 1 baseline regression probe (set G), and 16 motion trials (set G).
+
+| Profile | Release, hold drift mm / deg (S13 s0, s1, s2, S19 s0) | Release, closure-to-end mm / deg | Stick, hold screen | Notes |
+|---|---|---|---|---|
+| Baseline | 19.9, 26.8, 19.3, 25.7 | 45.8, 51.5, 45.2, 44.3 | 4 of 4 hold-only pass | reference |
+| Half (√2 stretch, quintic on lift, withdraw and turn only) | 13.5, 22.1, 14.7, 21.4 | 48.2, 55.2, 49.1, 46.8 | 4 of 4 hold-only pass | +2.05 s. Hold drift falls about 25–35%; closure-to-end does not |
+| Quarter (2× stretch, same shape) | 6.7, 21.1, 7.8, 14.3 | 51.1, 60.4, 52.7, 49.0 | 0 of 4 (all four stop at the 22.5 s cap, hold 6.3–6.6 s) | +4.5 s. Hold numbers are partial. Not gate evidence |
+
+- **Gate 1 under release: 0 of 12 motion trials pass.** The closure screen fails in every motion trial. The retention screen fails under release in all 8 half and quarter trials. The quarter hold is incomplete in all 8 runs.
+- **Stick, half profile:** 4 of 4 hold-only passes, labelled "hold screen only". Closure drift 10.8–13.9 mm fails the closure screen. Bracket only. Not counted.
+- **Removing the shape from closure** removed the earlier S13 s1 stick fixture contact in the half profile. The set-F result was therefore partly an artefact of the closure segment.
+
+**Reading (unchanged in direction).** Gentler withdraw and turn reduce hold drift under release by 25–35% at half acceleration, and by more at quarter, but the closure-to-end drift does not fall. The earlier premise, that pre-hold slip is at the cone limit under release, is still not supported (withdraw slip below ratio 0.9 is 98–100% in set G half). Part 2 remains offline only. Its reachability is unresolved.
