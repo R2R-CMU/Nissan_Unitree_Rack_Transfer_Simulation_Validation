@@ -219,3 +219,5 @@ Set G is the only valid motion evidence. Set F is withdrawn (confounded). The ba
 - **Removing the shape from closure** removed the earlier S13 s1 stick fixture contact in the half profile. The set-F result was therefore partly an artefact of the closure segment.
 
 **Reading (unchanged in direction).** Gentler withdraw and turn reduce hold drift under release by 25–35% at half acceleration, and by more at quarter, but the closure-to-end drift does not fall. The earlier premise, that pre-hold slip is at the cone limit under release, is still not supported (withdraw slip below ratio 0.9 is 98–100% in set G half). Part 2 remains offline only. Its reachability is unresolved.
+
+**Correction (appended).** In set G, half-profile release withdraw slip with full-cone ratio below 0.9 is 82–99% (S13 s2 is 82%), not 98–100%. The conclusion that release closure drift is mostly inside the cone still holds. The sentence attributing the removed S13 s1 stick fixture contact to the closure segment is a conjecture, not a result. I did not test its cause.
