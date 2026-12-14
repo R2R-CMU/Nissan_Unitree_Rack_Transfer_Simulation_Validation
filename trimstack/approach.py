@@ -201,5 +201,8 @@ class Approach:
         if self.reason:
             self.stage='Approach stopped'
         self.info.update(phase=self.stage,ready=self.ready,reason=self.reason)
+        # Logged heading must track the current estimate, not the last walking tick.
+        Rc=sonic.rotation(d.qpos[3:7])
+        self.info['heading_rad']=float(np.arctan2(Rc[1,0],Rc[0,0])+self.bias)
         return np.clip(torque,self.limits[:,0],self.limits[:,1]),self.stage,0.,self.reason,self.info if obs.depth is not None else None
 
