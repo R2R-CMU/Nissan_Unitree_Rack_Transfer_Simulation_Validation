@@ -278,3 +278,14 @@ The existing S13 walk is byte-identical, and its sensor replay is exact. One run
 - **Backward dead band.** The cause is the wrapper's requested-speed floor of 0.10 m/s. Requesting 0.20 m/s makes a −0.10 m/s command track at −0.137 m/s. Commands below about 0.10 m/s stay dead inside SONIC itself. The proposed wrapper fix is not yet applied.
 
 The S13 walk is byte-identical and replay is exact. The agent again deleted some of its own superseded run folders. This is recorded as a breach of the no-delete rule; the later superseded folders were kept.
+
+### Unloaded rack-to-rack navigation, first attempt (dev/nav 703ff7c9)
+
+The mission was: dock at S13, step back, turn −90°, walk 1.31 m, dock at D07, then return. Five seeds were run.
+
+- **S13 dock:** 5/5 docked in 6.8–7.4 s. Truth error was within 31 mm and 0.054 rad.
+- **Destination leg:** 0/5. In 4 seeds the walk after the −90° turn did not progress: about 0.2 m of the 1.31 m requested in the probed seed. In the fifth seed the turn itself timed out.
+- **Return leg:** never reached.
+- **Safety:** there were no falls, robot–rack contacts or non-foot contacts.
+
+The destination rack front can be told apart from the source rack front from the D07 stance, because there is an empty band between them. A gap-aware variant of the front fit was added, but it has not been tested live. The blocker is the walk primitive when the robot starts away from heading 0, so there is no full-loop time yet.
