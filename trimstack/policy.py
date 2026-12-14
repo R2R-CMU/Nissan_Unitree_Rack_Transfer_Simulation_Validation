@@ -59,7 +59,8 @@ class Controller:
             self.info['forced']=self.force
         self.info['ranked']=len(options)
         if not options:
-            self.info['reason']='No collision-free grasp in this library'
+            self.info['reason']=(f'forced candidate {self.force} not in ranked options' if self.force
+                                 else 'No collision-free grasp in this library')
             return
         self.pick=Pick(self.root,self.slot,T,options,start=self.nom,turn=self.turn_profile)
         self.info['rejected']=self.pick.rejected

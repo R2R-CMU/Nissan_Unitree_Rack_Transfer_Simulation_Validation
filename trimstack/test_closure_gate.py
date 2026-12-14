@@ -26,7 +26,7 @@ class TestClosureGate(unittest.TestCase):
         corrected = closure_outcome((audit['closure_end_mm'], audit['closure_end_deg']),
                                     (audit['closure_max_mm'], audit['closure_max_deg']), False)
         self.assertFalse(corrected['closure_screen'])
-        self.assertFalse(corrected['closure_hold_reached'])
+        self.assertNotIn('closure_hold_reached', corrected)
 
 
 class TestForcedCandidateGate(unittest.TestCase):

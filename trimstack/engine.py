@@ -40,7 +40,6 @@ def closure_outcome(closure,closure_max,hold_reached):
     """Closure fields for the audit. The screen counts only when the hold was reached (Amendment 3, Task 5)."""
     return dict(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
         closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
-        closure_hold_reached=bool(hold_reached),
         closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
 
 def check_forced_candidate(config,live,store):
@@ -49,11 +48,13 @@ def check_forced_candidate(config,live,store):
     if 'force_candidate' not in config:return
     if config.get('dev_diagnostic')!='amendment-3':raise ValueError('forced candidate needs dev_diagnostic=amendment-3')
     if live:raise ValueError('forced candidate refused on the live station path')
-    if Path(store).resolve()==(Path.home()/'nissan-dec-runs').resolve() or Path(store).resolve()==Path('/home/r2r/nissan-dec-runs'):
+    archive=Path('/home/r2r/nissan-dec-runs').resolve(); st=Path(store).resolve()
+    if st==archive or st.is_relative_to(archive) or st==(Path.home()/'nissan-dec-runs').resolve():
         raise ValueError('forced candidate refused on the archive or station store')
     if not re.fullmatch(r'part[0-9]+-[0-9]+-[0-9]+-c[0-9]+',str(config['force_candidate'])):raise ValueError('bad candidate id')
 
 def simulate(folder,config,live=False):
+    check_forced_candidate(config,live,STORE)
     db=Inventory()
     order=db.next(config['slot'])
     slot=order['source']; pid=order['part']; seed=config['seed']
@@ -294,6 +295,7 @@ def simulate(folder,config,live=False):
     if closure is not None:
         outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if info.get('turn') is not None:outcome['turn']=info['turn']
+    if config.get('force_candidate'):outcome['forced']=config['force_candidate']
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
@@ -337,6 +339,7 @@ if __name__=='__main__':
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
+    check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {})),a.live)
