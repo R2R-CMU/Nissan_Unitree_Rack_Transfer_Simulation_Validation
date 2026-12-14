@@ -369,3 +369,22 @@ Results over five seeds:
 - There were no falls and no rack contacts, and the S13 replay is exact.
 
 Next: an unloaded destination dock that settles on the legs only, then the return leg. The arm path for loaded placement is still open work.
+
+### Navigation round 8 (dev/nav 5eb69cc5, unloaded): both racks docked 5/5
+
+| Leg | Result |
+|---|---|
+| S13 dock | 5/5, 6.8–7.4 s, truth error ≤ 31 mm and 0.054 rad |
+| Unloaded D01 dock | 5/5, reached at 32.6–34.1 s mission time. Legs-only settle with the arms in walking posture; the same corridor, heading, height and settle checks as Approach. Truth error ≤ 60 mm and 0.074 rad |
+| Return to start | 0/5 |
+| Falls | 0 |
+
+**Return-leg failures**
+- Three seeds timed out on the 1.10 m visual step back from D01. Backward walking tracks at about 70% and has a dead band.
+- Two seeds passed the start check and then timed out in the final small correction walk. The likely cause is the same: a sub-threshold walk speed stall, not yet diagnosed.
+
+**Open review item (MEDIUM)**
+The legs-only hold uses zero feed-forward, so the stance height has no gravity support. The height and tilt checks still passed on every seed, but sag was not measured. Feed-forward at the D01 stance raised Unreachable, because the arm model places the left shoulder inside source post −1.
+
+**Regression check**
+The S13 station path replays exactly.
