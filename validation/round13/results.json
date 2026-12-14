@@ -1,0 +1,517 @@
+{
+ "holdout": {
+  "n": 40,
+  "cand_pass": 32,
+  "base_pass": 30,
+  "cand_wilson95": [
+   0.652,
+   0.895
+  ],
+  "base_wilson95": [
+   0.598,
+   0.858
+  ],
+  "both": 30,
+  "cand_only": [
+   5077,
+   5086
+  ],
+  "base_only": [],
+  "cand_falls": 0,
+  "base_falls": 0,
+  "cand_rack_runs": [],
+  "base_rack_runs": [],
+  "cand_loop_median_s": 77.9,
+  "cand_loop_p95_s": 82.6,
+  "base_loop_median_s": 77.7,
+  "base_loop_p95_s": 82.7,
+  "cand_failures": [
+   [
+    5061,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5066,
+    "start check rejected: fit disagrees with odometry"
+   ],
+   [
+    5072,
+    ""
+   ],
+   [
+    5076,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5082,
+    "vis_back: move timeout"
+   ],
+   [
+    5084,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5088,
+    "vis_back: rack front lost"
+   ],
+   [
+    5099,
+    "start check rejected: fit disagrees with odometry"
+   ]
+  ],
+  "base_failures": [
+   [
+    5061,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5066,
+    "start check rejected: fit disagrees with odometry"
+   ],
+   [
+    5072,
+    ""
+   ],
+   [
+    5076,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5077,
+    "walk_hold: settle timeout"
+   ],
+   [
+    5082,
+    "vis_back: move timeout"
+   ],
+   [
+    5084,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5086,
+    "walk_hold: settle timeout"
+   ],
+   [
+    5088,
+    "vis_back: rack front lost"
+   ],
+   [
+    5099,
+    "start check rejected: fit disagrees with odometry"
+   ]
+  ],
+  "adopt_rule_met": true,
+  "rows": [
+   {
+    "seed": 5060,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 77.60000000000001,
+    "base_loop_s": 77.60000000000001,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5061,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5062,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 69.84,
+    "base_loop_s": 69.84,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5063,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 83.26,
+    "base_loop_s": 83.26,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5064,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 78.74,
+    "base_loop_s": 78.74,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5065,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 84.76,
+    "base_loop_s": 84.76,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5066,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5067,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 77.94,
+    "base_loop_s": 77.94,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5068,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 81.92,
+    "base_loop_s": 81.92,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5069,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 74.58,
+    "base_loop_s": 74.58,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5070,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 75.36,
+    "base_loop_s": 75.36,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5071,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 82.0,
+    "base_loop_s": 82.0,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5072,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": 79.94,
+    "base_loop_s": 79.94,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5073,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 76.34,
+    "base_loop_s": 76.34,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5074,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 78.92,
+    "base_loop_s": 78.92,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5075,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 74.24,
+    "base_loop_s": 74.24,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5076,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5077,
+    "cand": true,
+    "base": false,
+    "cand_loop_s": 79.42,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5078,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 74.94,
+    "base_loop_s": 74.94,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5079,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 75.48,
+    "base_loop_s": 75.48,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5080,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 79.0,
+    "base_loop_s": 79.0,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5081,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 74.54,
+    "base_loop_s": 74.54,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5082,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5083,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 80.60000000000001,
+    "base_loop_s": 80.60000000000001,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5084,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5085,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 75.16,
+    "base_loop_s": 75.16,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5086,
+    "cand": true,
+    "base": false,
+    "cand_loop_s": 79.28,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5087,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 75.8,
+    "base_loop_s": 75.8,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5088,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5089,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 80.68,
+    "base_loop_s": 80.68,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5090,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 79.74,
+    "base_loop_s": 79.74,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5091,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 77.24,
+    "base_loop_s": 77.24,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5092,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 77.88,
+    "base_loop_s": 77.88,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5093,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 79.36,
+    "base_loop_s": 79.36,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5094,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 71.0,
+    "base_loop_s": 71.0,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5095,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 80.62,
+    "base_loop_s": 80.62,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5096,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 78.32000000000001,
+    "base_loop_s": 78.32000000000001,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5097,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 70.86,
+    "base_loop_s": 70.86,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5098,
+    "cand": true,
+    "base": true,
+    "cand_loop_s": 72.9,
+    "base_loop_s": 72.9,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   },
+   {
+    "seed": 5099,
+    "cand": false,
+    "base": false,
+    "cand_loop_s": null,
+    "base_loop_s": null,
+    "cand_rack_ms": 0,
+    "base_rack_ms": 0
+   }
+  ]
+ },
+ "seen": {
+  "n": 60,
+  "cand_pass": 51,
+  "cand_wilson95": [
+   0.739,
+   0.919
+  ],
+  "base_pass_recorded": 51,
+  "cand_loop_median_s": 77.6,
+  "cand_loop_p95_s": 84.5,
+  "cand_failures": [
+   [
+    5003,
+    "vis_back: rack front lost"
+   ],
+   [
+    5008,
+    "vis_back: rack front lost"
+   ],
+   [
+    5009,
+    "start check: correction limit reached"
+   ],
+   [
+    5013,
+    ""
+   ],
+   [
+    5015,
+    "start check: correction limit reached"
+   ],
+   [
+    5028,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5043,
+    "S13 approach: Stopped outside the approach corridor"
+   ],
+   [
+    5045,
+    "Destination approach: Stopped outside the approach corridor"
+   ],
+   [
+    5047,
+    ""
+   ]
+  ]
+ }
+}
