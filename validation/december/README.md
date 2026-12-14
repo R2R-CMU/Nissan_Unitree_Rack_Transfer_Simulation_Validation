@@ -8,13 +8,14 @@ The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:
 
 **Unloaded rack-to-rack loop (no part).** This is a separate run type. The robot walks from the aisle start to S13 and docks there. It then steps back, turns, walks to destination D01 and docks with its arms held in the walking posture. Finally it returns to the start. Only head depth, encoders and the IMU are used.
 - **Development seeds:** 10/10 loops completed.
-- **Perturbed validation:** 15/20 completed. This set was never used for tuning. The Wilson 95% interval is 53–89%. The median loop time was 79.6 s and the p95 was 85.8 s.
+- **Perturbed validation:** 15/20 completed on seeds 5000–5019 (Wilson 95% 53–89%, median 79.6 s, p95 85.8 s). A second untuned set, seeds 5020–5059, completed 36/40 (Wilson 95% 77–96%, median 77.1 s, p95 83.6 s). That is 51/60 combined, with the same code throughout.
 - **Safety:** no falls and no rack contact in any run.
 - **Failures:**
   - two seeds lost the rack front during the visual back-walk;
   - on one seed the final position check did not converge;
   - one seed missed the x tolerance by 2 mm;
-  - on one seed the existing S13 approach ended outside its stance tolerance.
+  - on seeds 5020–5059, two settle timeouts after walking and one 38 ms touch of the source rack on the return leg;
+  - on two seeds (5009, 5028) the existing S13 approach ended outside its stance tolerance.
 - **Limitations:** the robot carries no part in this mode, and the loaded transfer is not implemented. Crouched observation stances (D07–D18) are not built yet. The arm path to the D01 observation pose collides with the shelf.
 
 For S13 the robot walks with SONIC and uses depth to estimate the front plane and lateral edge of the rack. It aligns its torso while keeping the feet planted. A simulated head camera and depth sensor, encoders and inertial readings supply the observation stream. An isolated process estimates the part pose, ranks right-hand grips against the estimated scene and computes joint torques. There are no stickers or special part textures. This is a local approach to one opening. No general route planner, continuous object tracking, loaded walk or return is implied.

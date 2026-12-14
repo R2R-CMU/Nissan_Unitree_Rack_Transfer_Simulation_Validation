@@ -655,3 +655,21 @@ Retention status under release:
 - the near-COM regrasp is geometrically blocked.
 
 Gate 1 is not met. The owner's decision on solver profile is pending.
+
+### Unloaded loop: validation of 4334a52f on seeds 5020–5059 (40 new perturbed seeds; counts in PLAN.json before launch; no code or parameter changes)
+
+**Result:** 36 of 40 full loops passed (Wilson 95% CI 0.769–0.960), with 0 falls. Over the 36 passes, the loop time had a median of 77.1 s, a p95 of 83.6 s and a maximum of 85.2 s.
+
+I re-read the 40 result.json files myself and counted 37 loops that finished with a loop time. One of those 37, seed 5047, finished but is counted as a failure because of rack contact.
+
+**Failures:**
+- **5028:** the S13 approach ended with the stance outside its tolerance. This is the same class of failure as 5009.
+- **5041:** the return leg timed out while settling.
+- **5045:** the destination leg timed out while settling.
+- **5047:** the return leg touched source_cart for 38 ms. The final position error was within tolerance.
+
+**Round 12 changes (return-leg back-walk tracking), dev/nav f612bf85:** these made things worse. On seeds 5000–5019 they passed 3 of 20 (CI 0.05–0.36), with one fall and one contact, against 15 of 20 for the baseline. They are kept as WIP commits only.
+
+The tracked fit of the rack front works from about 0.45 m out. It cannot track at the dock range of about 0.35 m. In 12d the commanded step back also did not move the robot.
+
+**Combined untuned perturbed validation of 4334a52f:** 51 of 60 (seeds 5000–5019 and 5020–5059).
