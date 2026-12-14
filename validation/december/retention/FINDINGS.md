@@ -245,3 +245,26 @@ Not completed:
 - The walk tag fix was not run.
 
 The wrist mount here is on right_wrist_yaw_link, offset 40 mm along +y and looking along +x. The in-hand estimator study used a different, assumed mount, and the two are being aligned.
+
+## SONIC locomotion characterization, unloaded (dev/loco 190ac876)
+
+Five seeds per condition. Truth was used for scoring only. No condition produced a fall, and peak tilt was about 5°.
+
+| Command | Achieved (mean) | Fraction of command |
+|---|---|---|
+| vx −0.05 / −0.10 m/s | −0.007 / −0.008 m/s | dead band |
+| vx −0.15 m/s | −0.035 m/s | 23% |
+| vx −0.20 m/s | −0.141 m/s | 70% |
+| vy ±0.10 m/s | +0.022 / −0.019 m/s | about 20% |
+| wz +0.30 / −0.30 rad/s | +0.165 / −0.108 rad/s | 55% / 36% |
+| Turn to +90° / +180° | 1.41 / 3.05 rad final yaw, saturated at about 0.29 rad/s | 10% / 3% short |
+| vx +0.20 m/s (control) | +0.163 m/s | 82% |
+
+Skill prototypes, three seeds each:
+- **step_back:** for a 0.26 m target, truth was 0.26–0.32 m. For a 0.07 m target it was −0.09 to +0.005 m. Leg odometry drifts up to 0.2 m because the planted ankle slides, so a step-back near a rack must stop on head-depth rack distance, not odometry.
+- **turn_in_place:** ends 0.10–0.17 rad short.
+- **walk_to 0.30 m:** 2 of 3 runs settled, with 0.03–0.21 rad heading drift.
+
+**Supported step-back, development diagnostic.** An external +x load of 1.4 or 2.7 N was applied at the right wrist in the plant only, not on any policy path. There were no falls, the minimum pelvis height was 0.75 m, and the hand moved about 8–9 mm relative to the pelvis. That drift has no no-load control yet, so it cannot be attributed to the load.
+
+The existing S13 walk is byte-identical, and its sensor replay is exact. One run folder was deleted by the agent and then rerun; this breaks the no-delete rule and is recorded here.
