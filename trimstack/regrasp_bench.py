@@ -119,6 +119,17 @@ class Fixture(Bench):
         assets = ET.SubElement(world, "asset")
         w = ET.SubElement(world, "worldbody")
         self._rack_boxes(w, src_rack["geoms"], s, C_src)
+        ET.SubElement(
+            w,
+            "geom",
+            type="plane",
+            name="floor",
+            size="6 6 .1",
+            pos=_nums([0.0, 0.0, -C_src[2]]),
+            contype="8",
+            conaffinity="23",
+            friction=".9 .005 .001",
+        )
         if self.dest is not None:
             self._rack_boxes(w, dst_rack["geoms"], self.dest, C_src)
         arm = xml.find(f".//body[@name='{WRIST}']")
@@ -227,6 +238,7 @@ class Fixture(Bench):
         self.curr = np.array(
             [m.geom("pad_" + k).id for k in ["thumb", "index", "middle"]]
         )
+        self.floor_id = m.geom("floor").id
         self.qready = np.array([0.0, -0.66, -1.15, 0.02, 0.05, 0.02, 0.05])
         d.qpos[self.qi] = self.qready
         self.update(np.array([-0.32, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0]), self.qready)
@@ -317,6 +329,7 @@ class Trace:
         self.hold_t = 0.0
         self.hold_r = 0.0
         self.lost_stage = None
+        self.floor_hits = 0
 
     def begin(self, stage):
         self.history.append((self.stage, sorted(self.bad)))
@@ -338,6 +351,14 @@ class Trace:
             self.rack_hits += 1
         if ((a == 1) & (z == 5)).any():
             self.bad.add("palm")
+        ct = F.d.contact
+        fl = F.floor_id
+        on_floor = ((ct.geom[:, 0] == fl) & (F.groups[ct.geom[:, 1]] == 5)) | (
+            (ct.geom[:, 1] == fl) & (F.groups[ct.geom[:, 0]] == 5)
+        )
+        if on_floor.any():
+            self.bad.add("floor")
+            self.floor_hits += 1
         if not grip:
             return
         digits = set(a[(z == 5) & (a > 0)])
@@ -609,14 +630,14 @@ def pulled_fixture(root, pid, slot, d1, profile="parts", package=None):
     return Fixture(root, pid, slot, None, profile, setback=0.006 - d1, package=package)
 
 
-def com_targets(F, kind, offsets=(-0.05, 0.0, 0.05)):
+def com_targets(F, kind, offsets=(-0.05, 0.0, 0.05), x_abs_mm=None):
     """Pad target pairs (thumb first) at COM-region sections of the pulled part."""
     com = F.com_world()
     v = 1000 * (F.verts @ F.part_T()[:3, :3].T + F.part_T()[:3, 3])
     rt, rf = 1000 * F.m.geom_size[F.curr[:2], 0]
     targets = []
-    for dxo in offsets:
-        xc = round(float(com[0]) * 1000 + dxo * 1000)
+    for dxo in (offsets if x_abs_mm is None else (None,)):
+        xc = round(float(com[0]) * 1000 + dxo * 1000) if x_abs_mm is None else round(float(x_abs_mm))
         slab = v[abs(v[:, 0] - xc) <= 2.1]
         if len(slab) < 8:
             continue
@@ -641,11 +662,11 @@ def com_targets(F, kind, offsets=(-0.05, 0.0, 0.05)):
     return targets
 
 
-def build_bank(F, kind, seeds=(113, 783), max_per_target=2):
+def build_bank(F, kind, seeds=(113, 783), max_per_target=2, x_abs_mm=None):
     """Inverse search over COM-region targets, screened by the released rack geometry."""
     bank, rejects = [], {}
     inv = np.linalg.inv(F.part_T())
-    for j, target in enumerate(com_targets(F, kind)):
+    for j, target in enumerate(com_targets(F, kind, x_abs_mm=x_abs_mm)):
         for seed in seeds:
             h, q, _ = _inverse(F, target, seed)
             for digit in (0, 1):
@@ -846,3 +867,85 @@ def control_reclose(F, pull, seed=0, hold_steps=220):
     _segment(F, tr, hold_steps, h, h, qc, qc, grip=True)
     return {"opposition_final_window": round(tr.opposition(), 4), "flags": sorted(tr.bad),
             "history": [[s_, f_] for s_, f_ in tr.history if f_]}
+
+
+def _pitch_quat(h, theta):
+    """Hand pose h (wxyz) rotated by theta about the world Y axis through its own origin."""
+    R_h = Rot.from_quat(np.roll(h[3:], -1)).as_matrix()
+    R_y = Rot.from_rotvec([0.0, theta, 0.0]).as_matrix()
+    q = Rot.from_matrix(R_y @ R_h).as_quat()
+    return np.r_[h[:3], np.roll(q, 1)]
+
+
+def run_hang(F, pull, d_pitch, theta_deg, sign, extra_m=0.10, seed=0, first_pose="cad", hold_steps=2000):
+    """Pull with the end pinch to d_pitch, then pitch the wrist about Y while withdrawing.
+
+    sign=+1 or -1 chooses the pitch direction. Returns per-stage flags and the hang metrics.
+    Floor clearance is measured from the part vertices in world coordinates (floor at z=0).
+    """
+    tr = Trace(F)
+    part0 = F.part_T()
+    est0 = F.initial if first_pose == "cad" else part0
+    h = _wxyz_pose(est0 @ np.asarray(pull["T_part_hand"]))
+    pre = h.copy()
+    pre[0] -= pull.get("approach_m", 0.08)
+    qo, qc = _qarr(pull, "open"), _qarr(pull, "close")
+    F.d.qpos[:7] = pre
+    F.d.qpos[F.qi] = qo
+    mj.mj_forward(F.m, F.d)
+    tr.begin("approach")
+    _segment(F, tr, 1150, pre, h, qo, qo)
+    tr.begin("grasp")
+    tr.opp_n = tr.grip_n = 0
+    _segment(F, tr, 520, h, h, qo, qc, grip=True)
+    _segment(F, tr, 220, h, h, qc, qc, grip=True)
+    tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
+    tr.begin("pull")
+    end = _shift(h, -d_pitch)
+    _segment(F, tr, int(1000 * d_pitch / 0.15) + 300, h, end, qc, qc, grip=True)
+    tr.begin("pitch")
+    tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
+    tr.drift_t = tr.drift_r = 0.0
+    n = int(1000 * (extra_m + abs(theta_deg) * np.pi / 180 * 1.0) / 0.12) + 1500
+    v = np.linspace(0, 1, n)
+    v = v * v * (3.0 - 2.0 * v)
+    theta = sign * np.radians(theta_deg)
+    for k in range(n):
+        sk = v[k]
+        p = end.copy()
+        p[0] -= extra_m * sk
+        p = _pitch_quat(p, theta * sk)
+        p[3:] /= np.linalg.norm(p[3:])
+        F.step(p, qc)
+        tr.check(grip=True)
+    pitch_max_mm = round(tr.drift_t * 1000, 3)
+    pitch_max_deg = round(float(np.degrees(tr.drift_r)), 3)
+    tr.begin("hang-hold")
+    tr.ref = np.linalg.inv(F.part_T()) @ F.hand_T()
+    tr.drift_t = tr.drift_r = 0.0
+    p_end = p.copy()
+    _segment(F, tr, hold_steps, p_end, p_end, qc, qc, grip=True, hold=True)
+    tr.flush()
+    # Geometry in world coordinates: floor z = 0, part vertices from the settled pose.
+    Tp = F.part_T()
+    world = (F.verts @ Tp[:3, :3].T + Tp[:3, 3])
+    world[:, 2] += F.C_src[2]  # bench z -> world z
+    z_min = float(world[:, 2].min())
+    com_world = F.com_world() + np.array([0, 0, F.C_src[2]])
+    hand_z = float(F.hand_T()[2, 3] + F.C_src[2])
+    return {
+        "flags_by_stage": [[s_, f_] for s_, f_ in tr.history if f_],
+        "opposition": round(tr.opposition(), 4),
+        "drift_closure_mm": round(tr.drift_t * 1000, 3),
+        "drift_closure_deg": round(float(np.degrees(tr.drift_r)), 3),
+        "floor_clearance_mm": round(z_min * 1000, 2),
+        "com_height_m": round(float(com_world[2]), 4),
+        "com_x_m": round(float(F.com_world()[0]), 4),
+        "hand_height_m": round(hand_z, 4),
+        "com_below_pinch_mm": round(float((F.hand_T()[2, 3] - F.part_T()[2, 3]) * 1000), 2),
+        "tilt_from_vertical_deg": round(float(np.degrees(np.arccos(np.clip(abs((Tp[:3, :3] @ np.array([1.0, 0, 0]))[2]), 0, 1)))), 2),
+        "pitch_max_drift_mm": pitch_max_mm,
+        "pitch_max_drift_deg": pitch_max_deg,
+        "lost_stage": tr.lost_stage,
+        "stop_flags": sorted(tr.bad),
+    }
