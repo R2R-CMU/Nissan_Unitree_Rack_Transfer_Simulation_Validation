@@ -187,3 +187,21 @@ Current position for the long trim and pillar:
 - **Grasp:** no right-hand grasp tested completes a full draw under the released solver. Under the stiffer bracket, one under-grasp pose completes 2 of 4 noise draws.
 - **Reach:** with the feet planted, the planner reaches 0.10 m (long trim) and 0.08 m (pillar). A full draw would also need a backward step while holding.
 - **Locomotion:** a backward step while holding is being developed.
+
+## Head-camera fixes merged to main (14 December 2026)
+
+Four dev/vision changes were cherry-picked with corrected attribution: S27/S30 registration seeds and wall-band retry, the lateral observability refusal, the live heading log, and walk-phase rack-contact evaluation. Review fixes were applied on top. Integration checks on the final code:
+
+| Run | Pose error | Pull | Walk/rack contacts | Left contacts | Hold drift | Replay |
+|---|---:|---:|---:|---:|---:|---|
+| S13 walk, seed 0 | 1.0 mm | 509 mm | 0 | 0 | 20.8 mm (fail) | exact, 0 differing commands |
+| S13 walk, seed 1 (final code) | 2.3 mm | 503 mm | 0 | 0 | 57.2 mm, opposition lost before end of hold (fail) | exact, 0 differing commands |
+
+Known cost of the 4 mm lateral-uncertainty refusal, measured by the reviewer on existing development stress packets (truth used only for scoring):
+
+| Set | Accepted before (bad) | Accepted after (bad) |
+|---|---:|---:|
+| S25–S30 stress, 90 part packets | 77 (1, 12.9 mm) | 67 (0) |
+| S28–S30 stress, 69 part packets | 50 (0) | 27 (0) |
+
+The refusal removes the one bad accept but roughly halves availability on S28–S30. It is kept because reliability comes first. The right-wrist camera under study (61/69 accepted on S28–S30 development data) is the candidate to recover that availability. The threshold is not retuned here, because a new threshold would need a separate held-out check.
