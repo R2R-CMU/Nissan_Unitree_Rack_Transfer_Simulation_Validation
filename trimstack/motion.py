@@ -242,11 +242,11 @@ class _Arm:
             raise Unreachable(why)
         q = closure[-1]
         long_pull = pull_m > .30
-        duration = (2.70 if long_pull else .95) * arm.time_scale
+        duration = (2.70 if long_pull else .95) * self.time_scale
         span = np.linspace(0.,1.,75 if long_pull else 12)
         delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
         for name, seconds, relative in [
-                ('lift', .6 * arm.time_scale, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
+                ('lift', .6 * self.time_scale, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
                 ('withdraw', duration, delta)]:
             track = []
             for ri, dp in enumerate(relative):

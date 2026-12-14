@@ -160,3 +160,34 @@ Torsion does not change the hold verdict. Under release the hold slip is inside 
 ### Output
 
 Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the live archive). `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5b results (dev only, 14 December 2026)
+
+**Attempts and validity.** Set C (`cr-C-*`, corrected torsion index) crashed before any physics because of a `self` / `arm` bug in `plan`. Set D (`cr-D-*`) crashed for the same reason. Set E (`cr-E-*`) has valid baseline runs (8, including the S13 seed 0 probe that reproduces 19.882 mm). Its motion runs are invalid: `Pick` set the time scale on the wrong object, so only the quintic ease was applied. Set F (`cr-F-*`) is the fix. All crashed, invalid and superseded folders stay on disk, are not overwritten and are not counted. The valid counts are 8 baseline and 16 motion trials, which is the pre-registered 24.
+
+**Measured (valid trials). Values are hold drift mm / deg, and closure-to-end mm / deg.**
+
+| Slot, seed | Solver | Baseline | Half accel (√2 stretch, quintic), +2.05 s | Quarter accel (2× stretch, quintic), +4.5 s |
+|---|---|---|---|---|
+| S13 s0 | release | 19.9 / 7.0; 45.8 / 14.7 | 12.5 / 4.8; 47.9 / 15.4 | 5.3 / 3.2; 52.0 / 16.9 (hold cut at 6.55 s) |
+| S13 s1 | release | 26.8 / 9.0; 51.5 / 16.8 | 23.1 / 7.6; 55.5 / 18.0 | 22.7 / 10.4; 60.5 / 19.8 (hold cut at 6.43 s) |
+| S13 s2 | release | 19.3 / 6.6; 45.2 / 14.6 | 14.4 / 5.3; 49.0 / 15.8 | 7.5 / 4.5; 52.2 / 17.1 (hold cut at 6.56 s) |
+| S19 s0 | release | 25.7 / 8.4; 44.3 / 14.6 | 18.2 / 6.5; 48.7 / 16.2 | 10.5 / 4.4; 51.7 / 17.1 (hold cut at 6.09 s) |
+| S13 s0, s1, s2, S19 s0 | stick | 2.4–3.6 / 1.3–1.5; closure 11.1–13.2 | 2.7–3.5 / 1.1–1.5; closure 10.8–12.9. Retention screen passes 3 of 4 (S13 s1 fails: fixture contact at `source_row3_shelf`) | 2.6–3.4 / 1.1–1.2; closure 10.3–13.2. Trial timeout in all 4, no retention screen |
+
+- **Gate 1 under release: 0 of 12 pass** (baseline 0 of 4, half 0 of 4, quarter 0 of 4). The closure screen fails in all of them.
+- **Stick (bracket, never counted):** the half profile gives a hold-only pass in 3 of 4 trials. None passes the closure screen. This is "hold screen only", so it does not pass gate 1.
+- **Cycle-time cost** (simulated seconds, from the audit): half adds 2.05 s, quarter adds 4.5 s, against 18.0 s for the baseline. This is the extra stretch of lift, withdraw and turn. The hold is fixed at 7 s.
+- **Quarter runs are not evaluable.** The engine's trial loop stops at 22,500 ticks (22.5 s), so all eight quarter runs stopped at 6.1–6.6 s of hold. Their hold numbers are partial and are not gate evidence. Fixing this needs a declared change to the cap, which I did not make.
+
+**Reading.** Slower motion reduces the hold drift by about 25–40% at half acceleration, and more at quarter, but it does not reduce the drift from grip closure. Closure-to-end rose slightly in every half trial. This is consistent with the offline estimate below. Half-profile release slip is inside the cone, not at the cone limit: 94–99% of withdraw slip and 100% of turn slip have full-cone ratio below 0.9 (full torsional ratio, corrected index).
+
+**Premise check.** The working premise that pre-hold slip is at the cone limit during withdraw and turn holds only under stick, where 25–50% of that slip has ratio ≥ 0.95. Under release it does not: withdraw slip at ratio ≥ 0.95 is 1–5%, and turn slip is mostly below 0.9 except S19 seed 0, where it is 15%. The closure drift under release is therefore not cone-limit slip. It is the same soft-contact behaviour seen in the hold.
+
+**Offline inertial check (computed after the runs were launched; recorded here, not used to select the profile).** The part's own inertial load at peak withdraw acceleration is 0.056 N for the baseline, which is 4.3% of its 1.32 N weight. Half acceleration gives 2.1% and quarter gives 1.0%. So the inertial load is small. Slip at the cone limit cannot be driven mainly by the part's translation, and gentler translation is not expected to remove it.
+
+**Part 2 (near-COM normal couple).** Offline, the gravity moment about the pinch is 0.265 N·m (1.32 N × 0.20 m). A thumb-over, fingers-under vertical-normal couple across the 40–57 mm x-spacing of the contacts needs 4.7–6.6 N total normal load. That is below the roughly 21 N squeeze now used. This is a magnitude check only, not an LP. The LP with joint torque limits and friction cones was not built, and the wrist-IK and rack-clearance check for a staged regrasp was not run. Its reachability is therefore **not resolved**. No Part 2 trial was run, because Part 2 required the offline check to pass first.
+
+**Torsion correction.** The Amendment 5 addendum's full-cone numbers used the wrong index. That addendum is superseded by these results. The corrected ratio (friction[2]) gives the same hold shares as the sliding-only ratio to within 0.01 (baseline S13 s0: 0.814 vs 0.815).
+
+**Review.** The torsion-review report (`a70ced2756d37cd6f`) found the friction index and spin-sign issues. Both are fixed in commit 5813251b. Its MEDIUM point about the recheck script not reading `cone_ratio_full` is addressed by `motion_table.py`, which reads the corrected field. A review of the 5b code (motion, policy, engine, motion_table) was run after these results.
