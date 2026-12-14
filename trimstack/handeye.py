@@ -97,3 +97,34 @@ def bootstrap_covariance(W, C, X, rng=None, n=BOOTSTRAP):
         deltas.append(np.r_[dt, dr])
     D = np.asarray(deltas)
     return np.cov(D.T, bias=False), len(deltas)
+
+
+def _mean_pose(Ts):
+    """Chordal average of poses: mean translation, rotation projected from the mean of the rotations."""
+    t = np.mean([T[:3, 3] for T in Ts], axis=0)
+    M = np.mean([T[:3, :3] for T in Ts], axis=0)
+    U, _, Vt = np.linalg.svd(M)
+    R = U @ Vt
+    if np.linalg.det(R) < 0:
+        U[:, -1] *= -1
+        R = U @ Vt
+    return _pose(R, t)
+
+
+def loo_qa(W, C, med_mm=1.5, max_mm=3.0):
+    """Leave-one-pose-out QA (Amendment 4e). For each pose, X and the board pose in base are re-estimated from
+    the other poses; the predicted board pose in camera is compared with that pose's PnP pose.
+    Uses sensor data only (wrist poses from encoders, PnP poses from the image)."""
+    N = len(W)
+    rt, rr = [], []
+    for i in range(N):
+        idx = [j for j in range(N) if j != i]
+        X = solve_ax_xb([W[j] for j in idx], [C[j] for j in idx])
+        Tb = _mean_pose([W[j] @ X @ C[j] for j in idx])   # board in base from each other pose
+        Chat = _inv(X) @ _inv(W[i]) @ Tb                   # predicted board in camera for pose i
+        rt.append(np.linalg.norm(Chat[:3, 3] - C[i][:3, 3]) * 1000.)
+        rr.append(np.degrees(np.linalg.norm(Rotation.from_matrix(Chat[:3, :3].T @ C[i][:3, :3]).as_rotvec())))
+    rt, rr = np.asarray(rt), np.asarray(rr)
+    rms = float(np.sqrt(np.mean(rt ** 2)))
+    return dict(median_mm=float(np.median(rt)), max_mm=float(rt.max()), rms_mm=rms,
+                rot_median_deg=float(np.median(rr)), passed=bool(np.median(rt) <= med_mm and rt.max() <= max_mm))

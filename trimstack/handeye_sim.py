@@ -265,7 +265,7 @@ def simulate_board(root, q0, seed, tag_m, sigma_px, n_poses=18, max_normal_deg=6
     err_r = np.degrees(np.linalg.norm(Rotation.from_matrix(X_true[:3, :3].T @ X[:3, :3]).as_rotvec()))
     return dict(ok=True, X=X, X_true=X_true, cov=cov, bootstrap=nb, residual=res, spread_min_deg=float(_spread(W)),
                 cond=_conditioning(W, C), err_t_norm_mm=float(np.linalg.norm(err_t)), err_r_deg=float(err_r),
-                pose_tilt_err_median_deg=float(np.median(Ctrue_err)), candidates=len(cands), n_poses=len(W))
+                pose_tilt_err_median_deg=float(np.median(Ctrue_err)), candidates=len(cands), n_poses=len(W), W=W, C=C)
 
 
 def simulate_single_4c(root, q0, seed, sigma_px):
