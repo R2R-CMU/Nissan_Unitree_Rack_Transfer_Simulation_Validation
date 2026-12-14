@@ -430,3 +430,37 @@ Each evaluation first re-runs the per-frame estimator to save `T_wrist_part`, `o
 - Simulation only: no MuJoCo board, the visibility and reachability of the calibration poses are assumed, and the encoder and image noise levels remain assumptions.
 
 **8. Proposed, not implemented (a new amendment would be needed).** An independent calibration check that uses only permitted sensors. Place a second, separate rack tag at a known nominal offset from the first board, and observe it with the same wrist camera from the same poses. The residual between the observed and nominal offset gives a check that is independent of the board's pose and of the board-to-base model used by the LOO QA. It can detect a bias shared by all poses, which the 4e QA cannot. It would be a new amendment with its own pre-registered threshold and N.
+
+## Amendment 4f addendum (14 December 2026, before any 4f result; clarifies, does not change, the 4f rule)
+
+**Status of the 4e inputs to 4f (stated plainly).**
+- The 4e covariance inflation is **inert**. `RMS_LOO_pred = sqrt(trace Σ_t,X)` is not on the scale of the leave-one-pose-out residual, so `infl = 1.00` on every 4e draw. The inflation is not evidence of anything.
+- The 4e leave-one-pose-out QA **cannot detect a bias shared by all poses**. In a synthetic test a 4 mm shared offset still passes QA. The 4e QA pass is therefore not evidence that the calibration is correct.
+- 4f therefore filters frames from an **uninflated and unvalidated** calibration. Any 4f result on the 4e draws is a statement about that calibration, not about a validated one.
+- The 4e thresholds (QA 1.5 / 3.0 mm) were partly set with reference to dev truth, so the 4e dev result is **not confirmatory**. The 4f result on the same draws inherits that.
+
+**Provenance of the 4e driver.** `validation/december/calib4e_driver_20261214.py` is a copy of `diag/calib4e.py` made on 14 December. The original was modified at 06:40, after it produced `calib4e.json` at 04:49, so the copy is **not byte-identical** to the run that produced the 4e results. sha256 of both: `db5dd8b09010b7be54e9f50314d4c8145f6fa03e1dec71ebc155a353730207bb`. The original is left untouched.
+
+**Operative 4f rule and a conflict to resolve.** Two 4f sections exist in this file. The rule used by every 4f result is the one committed in `746346bc` (K = 5, W = 0.5 s, M = 3, S = 10.5 mm), implemented in `trimstack/inhand_filter.py`. The earlier section committed in `c01b376d` (W = 1.0 s, m = 5, s = 3.5 mm) is **not used by any result** and is not implemented in the filter. Its withdrawal is a coordinator decision and is not made here. Any uncommitted filter code outside `trimstack/inhand_filter.py` is not part of 4f.
+
+## Amendment 4g (proposal, text only; no run; no calibrated estimate counts toward gate 1 until it passes)
+
+**Reason.** The 4e leave-one-pose-out QA cannot see a bias shared by all poses (see the 4f addendum). A check that does not reuse the solved X's own data is needed before any calibrated in-hand estimate can count.
+
+**Method.**
+- A second, separate rack AprilTag board B is placed at a **known nominal offset** from the first board A. The nominal offset is recorded when the rack is set up.
+- At N = 30 new arm poses (not the calibration poses), the wrist camera observes both boards. Predicted pose of B in the camera: `X̂⁻¹ W_i⁻¹ T_base_B`, with `T_base_B = T_base_A ∘ offset_nominal`. Observed pose: PnP on board B.
+- The residual per pose is `r_i = observed − predicted` (3-D translation, mm).
+- **Statistic:** `T = N · ‖mean(r)‖² / s²`, with `s` the per-pose residual sigma from the noise model, taken from the 4e per-pose board noise (corner noise σ_px = 0.382 px gives about 0.5 to 1 mm per pose). `s = 1.0 mm` for the threshold.
+- **Pre-registered threshold:** `T > χ²₃(0.999) = 16.27` fails the check. The check alpha is 0.001 on the null.
+- Pass: the check passes only if `T ≤ 16.27`. A failed check blocks use of the calibration; the technician recalibrates.
+
+**Synthetic power study (run as a synthetic study, 20 000 Monte Carlo trials per cell, `validation/december/4g_power_20261214.py`).** Null false-positive rate is 0.001 at `s = 1.0 mm` and 0.0011 at `s = 2.0 mm`. Power against a shared bias of 2, 3, 4 and 5 mm along a random direction, with N = 30:
+- `s = 1.0 mm`: 1.00 at every offset tested.
+- `s = 2.0 mm`: 0.95 at 2 mm, 1.00 at 3, 4 and 5 mm.
+
+**Limits (stated next to the result).**
+- This is the statistic only. It assumes the nominal offset of board B is known exactly. Rack placement uncertainty is **not** modelled; a real check needs the placement uncertainty measured, and it enters as a systematic term that could mask or mimic a bias.
+- The per-pose sigma `s` is an assumption from the 4e corner-noise model and is not measured on the robot.
+- The check is a synthetic study. It does not establish that the physical rack, board B's visibility from the wrist, or the new poses are feasible. These are assumed and must be verified on the robot.
+- Any power figure above is conditional on the noise model and the exact offset. It is not a claim about the physical system.
