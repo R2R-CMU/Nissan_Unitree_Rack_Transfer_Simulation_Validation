@@ -1,0 +1,37 @@
+{
+  "status": "rack-camera channel CLOSED at the accuracy gate (PLAN.json accuracy_gate, fail_action). No fusion run, no dev panel, no 5100-5199 validation were run.",
+  "plan_commit_note": "PLAN.json was written before any gate measurement but committed after the design runs (disclosed).",
+  "replay_check": {
+    "seed": 21,
+    "OFF_trace_sha256_prefix": "1ae927b2839d",
+    "LOG_trace_sha256_prefix": "1ae927b2839d",
+    "round13_baseline_dev_panel_trace_sha256_prefix": "1ae927b2839d",
+    "round13_candidate_dev_panel_trace_sha256_prefix": "1ae927b2839d",
+    "result": "OFF and log-only trace identical, and identical to the round-13 runs (control unchanged by the channel; the channel only observes)."
+  },
+  "estimator_design_frames": {
+    "seeds_used": [21, 22, 23],
+    "note": "design data = calibration seeds (PLAN calibration_dev 21-26; 24-26 not run). Evaluator truth used only to score variants.",
+    "variants_p95_abs_error_m_both_legs": {
+      "A_x_extent_midpoint": 0.149,
+      "C_median_x": 0.104,
+      "B_ray_centroid_median_depth": 0.112,
+      "D_front_surface": 0.289,
+      "E_front_midpoint": 0.293
+    },
+    "leg2_mean_bias_m": {"A": 0.062, "C": 0.053, "B": 0.057},
+    "best_variant_after_oracle_constant_bias_removal": {"variant": "C_median_x", "median_bias_m": 0.038, "p95_abs_m": 0.079, "p50_abs_m": 0.013}
+  },
+  "accuracy_gate": {
+    "criterion": "p95 <= 0.030 m and coverage >= 0.90",
+    "result": "FAIL. Best variant p95 0.104 m raw, 0.079 m even with an oracle constant bias. Coverage leg 3 about 0.91 (seed 21 log run)."
+  },
+  "failure_mode_of_estimator": "Error grows when the robot is close to the camera and seen obliquely, and during partial views; the midpoint of the visible x extent is not the pelvis centre. Gait arm and leg posture was included (full joints rendered).",
+  "rack_camera_placement": "source rack aisle end, (0.05, 0.02, 1.30) m, aimed (-1.0, 0.8, 0.85); body visible for legs 2 and 3 (renders checked).",
+  "front_fit_loss_study": {
+    "dev_reproduction": "not achieved: 0 of 60 round-13 dev seeds (21-80) show 'rack front lost'; all observed instances are validation seeds 5003, 5008, 5088 (about 3 percent).",
+    "geometry_check": "in the controller pelvis frame, rack_front recovered the true distance at 0.6-1.2 m for a centred stance; the earlier stale-window hypothesis was tested in the wrong (world) frame and is withdrawn.",
+    "not_done": "a dev-seed run with per-frame vis_back gate logging; expected cost about 50 or more runs to find one dev instance."
+  },
+  "not_run": ["fusion implementation test", "dev panel 37-66", "paired validation 5100-5199", "reviewer (runs before report)"]
+}

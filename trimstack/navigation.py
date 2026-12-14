@@ -29,6 +29,7 @@ from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
 from .unloaded_dock import rack_front
 from .vision import intrinsics
+from . import rack_cam
 
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
 DEST_POST = 'target_post1_0'
@@ -57,6 +58,9 @@ ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
+RACK_GAIN = .6                              # rack-camera aisle-x servo gain (m/s per m), fuse mode only
+RACK_VY_MAX = .10                           # clip on the lateral command from the rack camera (m/s)
+RACK_LATENCY_S = .10                        # the rack estimate reaches the controller 100 ms after capture
 MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
@@ -281,6 +285,9 @@ class DestApproach(Approach):
 
 
 class MissionSkill(LocoSkill):
+    rack = None                 # latest rack-camera estimate (dict) or None; set by Mission.step
+    aisle_x_on = False          # walk_to_y servo armed (fuse mode)
+    aisle_x_target = None
     """LocoSkill with one added primitive: walk forward while holding an IMU heading (in the odometry frame)."""
 
     LOG = None      # diagnostic only (NAV_SETTLE_LOG): per-block settle criteria, set by Mission
@@ -330,6 +337,8 @@ class MissionSkill(LocoSkill):
 
     def walk_hold(self, distance, heading, speed=None):
         """speed None keeps WALK_SPEED (the characterised default)."""
+        self.aisle_x_on = False          # set by Mission for walk_to_y only, and only in fuse mode
+        self.aisle_x_target = None
         self._begin('walk_hold', distance=float(distance), heading=float(heading),
                     speed=WALK_SPEED if speed is None else float(speed))
 
@@ -353,7 +362,14 @@ class MissionSkill(LocoSkill):
             if travelled >= p['distance'] - FORWARD_LEAD:
                 return np.zeros(3)
             err = wrap(p['heading'] - self.yaw_u)
-            return np.array([p['speed'], 0., np.clip(1.2 * err, -.3, .3)])
+            vy = 0.
+            if self.aisle_x_on and self.rack is not None and self.rack.get('x') is not None:
+                # Rack-camera aisle-x servo: the first fresh estimate sets nothing; the target is the nominal
+                # x of the dock (leg 2) or of the start (leg 3). Lateral is the body left axis (-sin yaw, cos yaw).
+                x_est = self.rack['x']
+                e = self.aisle_x_target - x_est
+                vy = float(np.clip(RACK_GAIN * (-np.sin(self.yaw_u)) * e, -RACK_VY_MAX, RACK_VY_MAX))
+            return np.array([p['speed'], vy, np.clip(1.2 * err, -.3, .3)])
         if p['kind'] == 'walk_to':
             # Round 9: LocoSkill.walk_to commands WALK_SPEED (0.20 m/s), below the gait threshold for short moves.
             delta = p['goal'] - self.p
@@ -380,9 +396,10 @@ class MissionSkill(LocoSkill):
 class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
-    def __init__(self, root, weights):
+    def __init__(self, root, weights, rack_mode=''):
         self.root = Path(root)
         self.weights = weights
+        self.rack_mode = rack_mode
         self.m = _model(self.root)
         self.qa, self.va, self.limits = _joint_set(self.m)
         self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
@@ -468,8 +485,10 @@ class Mission:
         return self._event('Destination dock ready')
 
     # ---- per-millisecond step -------------------------------------------
-    def step(self, t, joints, rates, gyro, accel, depth, frame_s):
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rack=None):
         self.ms = int(round(t * 1000))
+        if self.skill is not None:
+            self.skill.rack = rack          # None unless the rack channel is on
         self.gyro_buf = (self.gyro_buf + [np.asarray(gyro, float)])[-20:]
         self.accel_buf = (self.accel_buf + [np.asarray(accel, float)])[-20:]
         status = dict(stage=self.stage, event=None, fail=False, done=False, reason='')
@@ -678,6 +697,9 @@ class Mission:
                 self.act = None
                 return self._advance(status, joints)
             skill.walk_hold(dist, item[2], speed=MISSION_WALK_SPEED)
+            if self.rack_mode == 'fuse':
+                skill.aisle_x_on = True
+                skill.aisle_x_target = float((self.goal_dest if abs(item[1] - self.goal_dest[1]) < 1e-9 else START)[0])
             self.act = ('walk_hold',)
         elif kind == 'turn_fix_abs':
             angle = float(wrap(item[1] - skill.yaw_u))   # measured at the moment the turn starts
@@ -776,15 +798,16 @@ class Mission:
                     dest_debug=self.debug, settle_log=MissionSkill.LOG)
 
 
-def _worker(pipe, root, weights):
-    mission = Mission(root, weights)
+def _worker(pipe, root, weights, rack_mode=''):
+    mission = Mission(root, weights, rack_mode)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
         if packet is None:
             break
-        t, joints, rates, gyro, accel, depth, frame_s = packet
-        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s)
+        t, joints, rates, gyro, accel, depth, frame_s = packet[:7]
+        rack = packet[7] if len(packet) > 7 else None
+        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s, rack)
         pipe.send((tau, status))
     pipe.send(mission.summary())
     pipe.close()
@@ -819,12 +842,19 @@ def _pose_error(d, goal_xy, goal_yaw):
                 yaw=float(wrap(yaw - goal_yaw)))
 
 
-def run(out, seed, root=None, weights=None, max_s=150.):
+def run(out, seed, root=None, weights=None, max_s=150., rack=None):
+    """rack: '' (channel off, the baseline), 'log' (rack camera measured and logged only), or 'fuse' (also servoes
+    aisle x during walk_to_y). None reads NAV_RACK_CAM, default ''."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
     weights = os.environ['TRIM_MODELS'] if weights is None else weights
-    m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    rack_mode = os.environ.get('NAV_RACK_CAM', '') if rack is None else rack
+    assert rack_mode in ('', 'log'), rack_mode   # 'fuse' is closed: the accuracy gate failed (validation/nav_tag/RESULTS.json)
+    if rack_mode:
+        m = rack_cam.with_camera(root / 'g1_free.xml')
+    else:
+        m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     d.qpos[:50] = start_qpos(root)
@@ -839,7 +869,7 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, rack_mode))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -861,6 +891,17 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     final = None
     wall0 = perf_counter()
     cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
+    rack_log = []          # evaluator only: capture time, estimate, pelvis x truth at capture, leg
+    rack_rng = np.random.default_rng(seed + 7_000_003)   # own stream: the head sequence is unchanged
+    rack_queue = []        # (capture time, estimate) waiting for the 100 ms latency to pass
+    rack_info = None
+    rack_save = [] if (rack_mode and os.environ.get('NAV_RACK_SAVE')) else None   # evaluator dump for offline design
+    if rack_mode:
+        rack_info = rack_cam.perturb_scene(m, np.random.default_rng(seed + 9_000_011))
+        rack_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
+        rack_renderer.enable_depth_rendering()
+        rack_R, rack_o = rack_cam.nominal_pose()
+        rack_bg = rack_cam.background_depth(m, rack_renderer, d.qpos.copy()).astype(np.float32)
     try:
         for i in range(int(round(max_s / .001))):
             t = i * .001
@@ -877,11 +918,33 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                     depth[rng.random(depth.shape) < .05] = 0.
                 depth = depth.astype(np.float32)
                 frame = t
+                if rack_mode:
+                    rack_renderer.update_scene(d, camera=rack_cam.CAM_NAME)
+                    rack_renderer.enable_depth_rendering()
+                    rd = rack_renderer.render().astype(np.float32)
+                    rack_renderer.disable_depth_rendering()
+                    rd = rd + rack_rng.normal(0, .003 + .002 * rd)
+                    rd[rack_rng.random(rd.shape) < .03] = 0.
+                    est = rack_cam.estimate(rd, rack_bg, rack_R, rack_o)
+                    if rack_save is not None:
+                        rack_save.append((t, rd.copy(), float(d.qpos[0]), leg_now))
+                    rack_queue.append((t, est))
+                    rack_log.append([round(t, 3), None if est is None else est['x'],
+                                     0 if est is None else est['n'], round(float(d.qpos[0]), 4), leg_now])
             joints = d.qpos[7:50].copy()
             rates = d.qvel[6:49].copy()
             gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
             accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
-            parent.send((t, joints, rates, gyro, accel, depth, frame))
+            if rack_mode:
+                # the newest estimate captured at least RACK_LATENCY_S ago, as the controller would receive it
+                due = [e for (tc, e) in rack_queue if tc <= t - RACK_LATENCY_S + 1e-9]
+                rack_now = due[-1] if due else None
+                if due:
+                    rack_queue[:] = [(tc, e) for (tc, e) in rack_queue if tc > t - RACK_LATENCY_S + 1e-9]
+                rack_pkt = None if rack_now is None or rack_now.get('x') is None else dict(x=rack_now['x'], n=rack_now['n'])
+                parent.send((t, joints, rates, gyro, accel, depth, frame, rack_pkt))
+            else:
+                parent.send((t, joints, rates, gyro, accel, depth, frame))
             resp = parent.recv()
             tau, status = resp
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
@@ -929,6 +992,8 @@ def run(out, seed, root=None, weights=None, max_s=150.):
             reason = 'time limit'
     finally:
         cam_renderer.close()
+        if rack_mode:
+            rack_renderer.close()
     parent.send(None)
     summary = parent.recv()
     parent.close()
@@ -979,6 +1044,12 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                   fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), dest_goal=goal_dest[:3].tolist(),
                   dest_debug=summary.get('dest_debug'), debug_truth=debug_truth, settle_log=summary.get('settle_log'),
                   contact_log=contact_log[:600], contact_steps=len(contact_log))
+    if rack_mode:
+        result['rack_cam'] = dict(mode=rack_mode, calibration=rack_info, log=rack_log, latency_s=RACK_LATENCY_S)
+        if rack_save is not None:
+            np.savez_compressed(Path(os.environ['NAV_RACK_SAVE']) / f'rack_{seed}.npz', bg=rack_bg,
+                                t=np.array([x[0] for x in rack_save]), depth=np.stack([x[1] for x in rack_save]).astype(np.float32),
+                                truth_x=np.array([x[2] for x in rack_save]), leg=np.array([x[3] for x in rack_save]))
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')

@@ -1,0 +1,52 @@
+{
+  "study": "unloaded rack-to-rack navigation: rack-mounted depth camera for aisle x (dev/nav-tag), simulation only",
+  "registered_before": "any gate measurement and any validation seed of this study",
+  "baseline": {"revision": "1d6c0052 (main, round 13 adopted)", "flag": "NAV_RACK_CAM unset or empty (channel OFF)"},
+  "configurations": {
+    "A_baseline": {"rack": "", "description": "round-13 navigation, no rack channel"},
+    "B_rack_log": {"rack": "log", "description": "rack camera measured and logged, NOT used by control. Must reproduce A's trace exactly (check)."},
+    "C_rack_fuse": {"rack": "fuse", "description": "B plus aisle-x servo during walk_to_y in legs 2 and 3"}
+  },
+  "rack_camera": {
+    "placement": "bracket on the source rack aisle end (x=0.05, y=0.02, z=1.30 m world); aim (-1.0, 0.8, 0.85); fovy 42; 270x480 depth",
+    "note": "placement chosen from renders of the walk (dev seed 21 and the round-13 traces); the robot is visible for legs 2 and 3",
+    "estimator": "background subtraction (empty aisle captured once at calibration with the physical camera), robot pixels = background minus depth > 5 cm, back-projection with NOMINAL pose, torso band z 0.80-1.25 m, centre of the 3rd-97th percentile of x, n >= 300",
+    "truth_use": "none in the estimator; the evaluator logs truth only"
+  },
+  "evaluator_only_model": {
+    "calibration_error": "camera position +-2 mm per axis and rotation +-0.5 deg per axis, drawn per seed from a separate stream (seed + 9000011); applied to the physical camera and the background only",
+    "depth_noise": "sigma = 3 mm + 0.2 percent of depth, per pixel, separate stream (seed + 7000003); head depth stream unchanged",
+    "dropout": "3 percent of pixels set to 0 (invalid)",
+    "latency": "estimate captured at t reaches the controller at t + 0.100 s",
+    "occlusion": "by the robot's own body, and by the rack geometry in the render; no extra occluder"
+  },
+  "fusion": {
+    "where": "walk_hold during walk_to_y, legs 2 and 3 only (fuse mode)",
+    "target_x": "nominal dock x (leg 2, from design observe_qpos of D01) or START x (leg 3)",
+    "law": "vy = clip(0.6 * (-sin yaw) * (target_x - x_est), -0.10, 0.10) added to the existing walk_hold twist",
+    "calibration_offset": "a single constant offset = median(x_est - x_truth) over the calibration seeds 21-26 (log mode), subtracted from x_est before the law"
+  },
+  "seeds": {
+    "sanity_debug": [21],
+    "calibration_dev": [21, 22, 23, 24, 25, 26],
+    "accuracy_gate_dev": [27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+    "dev_panel_tuning": [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66],
+    "validation_paired": "5100-5199 (100 seeds, perturbed as in the round-13 engine), same seeds for A and C",
+    "not_touched": "900001-900400 (blind holdout); 5000-5099 are spent"
+  },
+  "accuracy_gate": {
+    "metric": "per capture with n >= 300 in legs 2 and 3: |x_est_calibrated(t_capture) - x_truth(t_capture)|; the estimate is compared with the truth at the same capture time",
+    "pass": "p95 <= 0.030 m over the accuracy_gate_dev seeds AND coverage >= 0.90 (fraction of leg 2 and 3 captures, 0.1 s cadence, with a valid estimate)",
+    "fail_action": "the channel is closed and reported; no fusion run"
+  },
+  "metrics": {
+    "primary": "pass (full loop: all three legs success, zero rack contact, zero falls) per seed",
+    "secondary": ["aisle x error at the end of leg 2 walk_to_y (truth vs nominal dock x)", "aisle x error at the return pose", "median and p95 loop time", "falls", "rack contacts", "failure classes"],
+    "intervals": "Wilson 95 percent for pass proportions; sign test (two-sided) on discordant pairs"
+  },
+  "adoption_rule": "Adopt C_rack_fuse iff, on the paired validation seeds 5100-5199: (i) pass(C) - pass(A) > 0 with a one-sided exact sign test p <= 0.05 on discordant seeds; (ii) no fall and no rack contact that A lacks; (iii) median loop time of C not more than 5 s above A. Otherwise not adopted, and the result is reported as is.",
+  "targeted_failure_classes": ["return pose x miss (aisle x drift during the leg 3 walk)", "destination corridor / dock x error from leg 2 drift"],
+  "not_targeted": ["S13 corridor misses and start-check rejections (before walk_to_y)", "vis_back rack front lost (see the separate loss study)"],
+  "run_budget": "each run about 364 s wall; at most 4 simulations at once; configuration A and C on identical seeds",
+  "sensor_replay": "the navigation Mission has no policy sensor replay; replay here is the trace hash on the same seed (A vs B must match exactly). Rack channel fused runs are checked by determinism (two identical reruns of one seed)."
+}
