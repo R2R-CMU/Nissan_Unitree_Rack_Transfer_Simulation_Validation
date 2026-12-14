@@ -193,3 +193,13 @@ Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the
 **Review.** The torsion-review report (`a70ced2756d37cd6f`) found the friction index and spin-sign issues. Both are fixed in commit 5813251b. Its MEDIUM point about the recheck script not reading `cone_ratio_full` is addressed by `motion_table.py`, which reads the corrected field. A review of the 5b code (motion, policy, engine, motion_table) was run after these results.
 
 **Correction to the 5b reading (appended, 14 December 2026).** Half-profile release withdraw slip with full-cone ratio below 0.9 is 84–99% across the four trials (S13 s2 is 84%). Turn slip below 0.9 is 96–100%. The 15% figure for turn slip at ratio ≥ 0.95 is the baseline S19 seed 0 value, not the half profile, which is 0%. The conclusion is unchanged: under release the closure drift is mostly inside the cone.
+
+### Amendment 5b correction 2 (dev only, 14 December 2026, before any set-G trial)
+
+**Reason.** An independent review found that the quintic ease in set F applied to every segment in the path, not only lift, withdraw and turn. It therefore also changed `align`, `guarded approach`, `close` and `check grip`. Closure is the reference for closure drift, so the set-F closure results are confounded and are not evidence about the gentler withdraw. The set-F results are withdrawn. They stay on disk as `cr-F-*`.
+
+**Fix.** The profile shape now applies only to `lift`, `withdraw` and `turn trim downward` (`MOTION_SEGMENTS`). All other segments keep the released cubic. The baseline profile is unchanged, so it still reproduces 19.882 mm for S13 seed 0 release.
+
+**Attempts (unchanged design).** Same 16 motion trials as Amendment 5b: S13 seeds 0–2 and S19 seed 0, two profiles, release and stick, ids `cr-G-*`. Plus one baseline regression probe, `cr-G-probe-S13-s0`, which must reproduce 19.882 mm. No trial is re-run. Pass rule unchanged.
+
+**Duplicate rows.** The results table contained `cr-E-S19-s0-rel` and `cr-E-S19-s0-stick` twice (26 rows). The table is now deduplicated by folder, so it holds the 24 pre-registered valid trials.

@@ -93,6 +93,9 @@ MOTION_PROFILES = {
 }
 
 
+MOTION_SEGMENTS = ('lift', 'withdraw', 'turn trim downward')
+
+
 def ease(u, shape):
     if shape == 'quintic':
         return (10. - 15. * u + 6. * u * u) * u * u * u
@@ -415,7 +418,9 @@ class Pick:
                 self.phase = name
                 self.t += dt
                 u = min(1., self.t/duration)
-                frac = ease(u, self.arm.shape)*(len(angles)-1)
+                # The profile shape applies only to the segments it stretches. All other segments keep the released cubic.
+                shape = self.arm.shape if name in MOTION_SEGMENTS else 'smoothstep'
+                frac = ease(u, shape)*(len(angles)-1)
                 k = int(frac)
                 a2 = min(k+1,len(angles)-1)
                 self.target = angles[k] + (frac-k)*(angles[a2]-angles[k])
