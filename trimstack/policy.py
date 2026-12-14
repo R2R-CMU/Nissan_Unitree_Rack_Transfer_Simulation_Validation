@@ -5,9 +5,14 @@ import numpy as np
 import mujoco as mj
 from .job import read,sha
 from .motion import Pick,observe_qpos as dock_qpos
-from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
+from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_design
 from .grasps import rank
 from .sensor_contract import validate
+from .inhand import estimate_in_hand,refused
+
+def cad_path(root,slot):
+    slots,parts=_design(str(Path(root).resolve()))
+    return str(Path(root)/parts[slots[slot]['part']]['visual'])
 
 @dataclass(frozen=True, slots=True)
 class Sample:
@@ -21,8 +26,9 @@ class Sample:
     frame_s: float|None=None
 
 class Controller:
-    def __init__(self,root,order,lib,turn=None,force=None):
+    def __init__(self,root,order,lib,turn=None,force=None,cam='g1_head_rgb'):
         self.root=Path(root)
+        self.cam=cam  # in-hand camera (Amendment 4); the head is the default
         self.turn_profile=turn
         self.force=force  # dev-only (Amendment 3); None in every default run
         self.slot=order['source']
@@ -35,6 +41,14 @@ class Controller:
         self.pick=None
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
+        self.in_hand_hist=[]
+    def in_hand(self,obs):
+        """Read-only in-hand estimate from encoders and one depth frame. Never alters the command."""
+        prior=np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'],float))
+        result=estimate_in_hand(self.root,self.cam,obs.depth,obs.joints,prior,
+                                cad_path(self.root,self.slot),obs.t-obs.frame_s)
+        self.info['in_hand']=result
+        return result
     def observe(self,obs):
         self.observed=True
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
@@ -96,20 +110,29 @@ class Controller:
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
         if obs.rgb is not None and not self.observed:self.observe(obs)
-        elif obs.depth is not None and self.pick and self.pick.candidate is not None:
+        elif obs.rgb is not None and obs.depth is not None and self.pick and self.pick.candidate is not None:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
         policy=self.pick or self.hold
         cmd=policy.step(obs.joints,obs.rates,self.imu,.001)
         phase=policy.phase if self.pick else 'Settle at source'
         if self.pick and self.pick.done:self.info['reason']=self.pick.reason
+        # Depth-only frames during the hold: an information output. The command is unchanged.
+        if obs.rgb is None and obs.depth is not None:
+            if self.pick and self.pick.candidate is not None and self.pick.phase=='hold for visual check':
+                result=self.in_hand(obs)
+            else:
+                result=refused(self.cam,'outside hold phase' if self.pick and self.pick.candidate is not None
+                               else 'no grasp candidate')
+                self.info['in_hand']=result
+            return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':result}
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,turn=None,force=None):
+    def __init__(self,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb'):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib,turn,force)
+        self.pick=Controller(root,order,lib,turn,force,cam)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -134,9 +157,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,turn=None,force=None):
+def run_policy(pipe,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb'):
     try:
-        worker=Mission(root,order,lib,weights,turn,force)
+        worker=Mission(root,order,lib,weights,turn,force,cam)
         pipe.send('ready')
         while True:
             data=pipe.recv()

@@ -38,6 +38,15 @@ class TestSensorContract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(s)
 
+    def test_hold_depth_only_frame(self):
+        depth = np.ones((540,960),np.float32)
+        hold = replace(self.valid,rgb=None,depth=depth,frame_s=.98)
+        validate(hold)
+        for s in (replace(hold,depth=depth.astype(np.float64)),replace(hold,frame_s=None),
+                  replace(hold,frame_s=.79),replace(hold,depth=np.ones((270,480),np.float32))):
+            with self.assertRaises(ValueError):
+                validate(s)
+
     def test_work_order_and_files(self):
         with tempfile.TemporaryDirectory() as t:
             root = design_tree(ROOT,t)

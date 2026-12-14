@@ -92,7 +92,7 @@ def replay_design(folder,design):
     config=meta['config']
     source=config['source']
     walk=not meta['robot_docked']
-    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
+    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py']
     if walk:
         files+=['approach.py','approach_align.py','unloaded.py','unloaded_dock.py']
     for name in files:
@@ -110,7 +110,15 @@ def replay_design(folder,design):
         require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
-    policy=Mission(design,job,library,weights,config.get('turn'))
+    cam=config.get('in_hand_cam','g1_head_rgb')
+    policy=Mission(design,job,library,weights,config.get('turn'),cam=cam)
+    # Amendment 4: depth-only hold frames and their recorded in-hand outputs.
+    hold_frames=set(int(f.stem) for f in (folder/'hold').glob('*.npz')) if (folder/'hold').exists() else set()
+    recorded={}
+    if (folder/'in_hand.json').exists():
+        recorded={r['k']:r for r in json.loads((folder/'in_hand.json').read_text())}
+    require(set(recorded)==hold_frames,'Hold frames and recorded in-hand outputs disagree')
+    hold_checked=0;hold_same=True
     observed_at=None if walk else 650
     predicted=[]
     phases=[]
@@ -123,12 +131,18 @@ def replay_design(folder,design):
             dock_frames+=1
         elif k==observed_at:
             rgb,depth=image(folder/'sensors.npz',['rgb','depth'] if config['depth'] else ['rgb'])
+        elif k in hold_frames:
+            rgb,depth=image(folder/'hold'/f'{k:05d}.npz',['depth'])
         require((k in captures)==(rgb is not None or depth is not None),
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
         cmd,phase,_,reason,data=policy.tick(obs)
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
+        if data and 'in_hand' in data:
+            require(k in hold_frames,'In-hand output without a hold frame at tick '+str(k))
+            hold_checked+=1
+            hold_same=hold_same and json.loads(json.dumps(data['in_hand'],allow_nan=False))==recorded[k]['in_hand']
         require(np.shape(cmd)==(43,) and np.isfinite(cmd).all(),'Invalid replay torque')
         if not phases or phases[-1]!=phase:
             phases.append(phase)
@@ -152,7 +166,8 @@ def replay_design(folder,design):
                 observed_ms=observed_at if observed_at is not None and observed_at<len(rows) else None,
                 final_command_status=reason or phases[-1],
                 terminal_status=exit_reason,terminal_exact=exit_exact,
-                exact=bool(same.all() and exit_exact is not False),
+                hold_frames=len(hold_frames),hold_checked=hold_checked,hold_exact=bool(hold_same and hold_checked==len(recorded)),
+                exact=bool(same.all() and exit_exact is not False and hold_same and hold_checked==len(recorded)),
                 different_commands=int((~same.all(axis=1)).sum()),
                 max_abs_delta=float(np.max(np.abs(predicted-logged))))
 

@@ -57,6 +57,14 @@ def design_tree(root, target):
     return target
 
 
+# Image streams the policy may receive (Amendment 4 adds the last one).
+#   head rgb+depth : one observation at the registration tick and the exit frame.
+#   hold depth     : depth-only frames from the configured in-hand camera every 100 ticks
+#                    while the policy is in 'hold for visual check'. Information only; the
+#                    command never depends on them. Recorded as hold/*.npz and replayed.
+IMAGE_STREAMS = ('head rgb+depth', 'hold depth (head or wrist_cam, depth only)')
+
+
 def validate(sample, previous=None):
     from .policy import Sample
     if type(sample) is not Sample:

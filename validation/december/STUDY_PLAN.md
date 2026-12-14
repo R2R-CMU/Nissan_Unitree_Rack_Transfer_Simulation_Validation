@@ -128,3 +128,48 @@ With six candidates and four trials each, the statistic is weak. A non-separatin
 ### Task 5 note (dated, same session)
 
 `closure_screen` is now true only when the hold was reached. Its old value on `r12-S16-s4-rel` (true, with `closure_end_mm` 0.0) came from a drift reference taken on the same tick and from a trial that never lifted. Archived outcomes are not rewritten; the regression check reads them and reports the corrected value.
+
+## Amendment 4 (13 December 2026, frozen before any Amendment 4 trial)
+
+Reason: Amendment 1 requires, before loaded walking, either a bounded pre-hold drift or a re-estimate of the held pose from permitted sensors, within 5 mm and 3 degrees of truth (evaluator only). The retention findings show the held part moves 44 to 52 mm from grip closure to the end of the hold, so the grasp transform is not a usable pose after extraction. This amendment defines an in-hand estimate of T_wrist_part (part pose in the right wrist frame) and its pass rule. It is information only. It does not alter the command, the hold, or any screen. It does not pass gate 1.
+
+**Development changes before this freeze (disclosed).** On dev seed 0, slot S13, offline frames of one engineering trial, the following were changed before this amendment: (a) a camera-kinematics bug was fixed (camera poses need `mj_camlight` after `mj_kinematics`); (b) the coverage gate (fraction of CAD samples visible) was replaced by an explanation gate (fraction of observed points within 20 mm of the posed CAD), because visible CAD coverage measures view extent, not fit quality; (c) the multi-start grid was widened from plus or minus 60 mm and 12 degrees to plus or minus 75 mm and 15 degrees per axis, because the true offsets at the hold were 31 to 48 mm and 10 to 16 degrees. No threshold was tuned on the held-out seeds, and no held-out run has been made.
+
+### Configurations (fixed)
+
+- **A, head.** The head RGB-D camera (`g1_head_rgb`). Head depth is sent only at the hold ticks, as in the observation schema.
+- **D, head plus right wrist.** The right-wrist camera `wrist_cam` is added as the in-hand source, only because the head gap is established. Mount: body `right_wrist_yaw_link`, position (0.046, 0, 0) m in the wrist frame, aimed at (0.35, 0.09, -0.06) m in that frame, 960 by 540, fovy 42, depth only. The mount is built by `inhand_study.build_wrist_root` from `sensor_variants.build` (copied from dev/sensors). The exact dev/sensors mount is not in that branch. This mount is the one that gave visible part pixels on S13 seed 0. The variant is a scene variant only and never a release file. Its physics is unchanged, and the head trial's control is identical to the baseline.
+- **Head gap.** On the probe trajectory, the head camera sees 0 part pixels for every hold frame, against 8,000 to 14,000 during the rack phase. The head estimate therefore refuses every hold frame, and this is reported, not repaired.
+
+### Estimator (frozen)
+
+- Inputs: 43 joint encoders through approach kinematics (base at identity, which cancels), one depth frame from the configured camera with 0.6 mm sigma noise and 5 percent dropout, the grasp-library prior `inv(T_part_hand)` of the selected candidate, the public CAD, and the frame age (at most 150 ms).
+- Robot FK masks every robot mesh vertex within 12 mm. The region is the CAD radius plus 120 mm around the prior.
+- Multi-start: 7 by 7 by 7 translations (plus or minus 75 mm), 7 rotations (identity and plus or minus 15 degrees about each axis). The top 24 are refined by point-to-plane ICP.
+- Accept only if all of these hold: at least 150 points; at least 60 inliers within 3 mm; RMS residual at most 2.5 mm; within 120 mm and 40 degrees of the prior; no distinct second minimum with at least 95 percent of the inliers and a pose differing by more than 5 mm or 3 degrees (refuse as ambiguous); origin sigma at most 2.5 mm per axis and rotation sigma at most 1.5 degrees; explained fraction at least 0.5.
+- Covariance: `s^2 inv(J^T J)` at the origin, from the inliers. The 2.35 mm backside offset in the CAD repair note is a known model error. The estimator does not add a floor for it. Any overconfidence is measured, not assumed away.
+
+### Evaluation (frozen)
+
+- Truth is read from the simulator at the same tick as the capture. It is never sent to the policy. Error is the origin distance and the rotation angle of `E_est^T E_true`, with `E_true` expressed in the wrist frame.
+- Hold frames: every 100 ticks (100 ms) during `hold for visual check`, about 70 per trial. Depth noise uses an independent stream seeded 90001 plus the engine seed. It applies to every seed, including seed 0.
+- Unit of account: one accepted hold frame is one case. Trials are reported separately. Trials that never reach the hold are counted as trials with no estimate.
+- Reporting: separately per camera and per solver. Never pooled across cameras or solvers.
+
+### Splits and attempt counts
+
+- **Development: engine seeds 0 to 4, slots S13 to S24, solvers release and stick, cameras A and D.** That is 12 by 5 by 2 by 2 = 240 trials, each run once.
+- **Held-out: engine seeds 611 to 615, same slots, solvers and cameras.** That is 240 trials, run once after the development study and after this amendment's freeze. Seeds 611 to 615 were checked against every archived config and are unused.
+- No trial is deleted or re-run. A trial that fails before the hold is a failure with no estimate. A trial refused by the estimator is kept with its reason.
+
+### Pass rule (frozen, held-out only)
+
+For each camera and solver separately:
+1. Accepted hold frames, at least 1, and at least 95 percent of them within 5 mm and 3 degrees; and
+2. zero accepted hold frames outside 5 mm or 3 degrees.
+
+A set with zero accepted frames does not pass. The accepted fraction and every refusal reason are reported beside the pass decision. The development study is reported without a pass decision. It sets no threshold.
+
+### Interpretation
+
+Passing this amendment's rule would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp, change the served physics, or alter the retention screen. Under `stick`, a pass is a bracket result, as in Amendment 1.

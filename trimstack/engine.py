@@ -5,8 +5,10 @@ from tempfile import TemporaryDirectory
 from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
+from scipy.spatial.transform import Rotation
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos
+from .inhand import CAMERAS,GATE
 from .motion import TURN_PROFILES
 
 def scene_for(slot,profile,stock):
@@ -21,6 +23,21 @@ def scene_for(slot,profile,stock):
 def model(xml):
     # Only the asset search path changes. MJCF names and coordinates are unchanged.
     return mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
+
+def capture_depth(renderer,d,cam):
+    """Depth-only frame for the in-hand estimate. Same clock convention as capture()."""
+    frame_s=round(float(d.time),6)
+    renderer.update_scene(d,camera=cam)
+    renderer.enable_depth_rendering()
+    try:depth=renderer.render().copy()
+    finally:renderer.disable_depth_rendering()
+    return depth,frame_s
+
+def hold_noise(depth,rng):
+    """Same depth model as the walk frames: 0.6 mm sigma and 5 percent dropout. Declared in Amendment 4."""
+    depth=depth+rng.normal(0,.0006,depth.shape).astype(np.float32)
+    depth[rng.random(depth.shape)<.05]=0.
+    return depth
 
 def capture(renderer,d):
     frame_s=round(float(d.time),6)
@@ -59,6 +76,8 @@ def simulate(folder,config,live=False):
     order=db.next(config['slot'])
     slot=order['source']; pid=order['part']; seed=config['seed']
     walk=config.get('walk',False)
+    cam=config.get('in_hand_cam','g1_head_rgb')
+    if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
     weights=os.environ['TRIM_MODELS'] if walk else None
@@ -87,7 +106,9 @@ def simulate(folder,config,live=False):
     save(folder/'order.json',dict(order=order,config=config,weights=sha(libfile),asset_manifest=sha(ROOT/'SHA256SUMS'),
          scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
-         joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated'))
+         joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
+         in_hand_cam=cam,in_hand_depth_hz=100 if not walk else None,
+         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else []))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.
     if walk:
@@ -119,13 +140,15 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate')))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate'),cam))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
     ticks=[];captured=[]
+    hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={}
+    if not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
     if walk:(folder/'docking').mkdir()
@@ -169,6 +192,13 @@ def simulate(folder,config,live=False):
                         depth[rng.random(depth.shape)<.05]=0.
                     np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
                     rgb=None
+                if not walk and stage=='hold for visual check' and k%100==0:
+                    # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
+                    depth,frame_s=capture_depth(renderer,d,cam)
+                    depth=hold_noise(depth,hold_rng)
+                    np.savez(folder/'hold'/f'{k:05d}.npz',depth=depth)
+                    w=d.xmat[hand].reshape(3,3)
+                    hold_pending[k]=dict(truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -189,6 +219,17 @@ def simulate(folder,config,live=False):
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
                     if packet['dock']['ready']:
                         walking=False;observe_at=k+1
+                elif packet is not None and 'in_hand' in packet:
+                    est=packet['in_hand'];truth=hold_pending.pop(k)
+                    err=None
+                    if est['ok']:
+                        Te=np.asarray(est['T_wrist_part'],float)
+                        err=dict(err_mm=round(float(np.linalg.norm(Te[:3,3]-np.asarray(truth['truth_t']))*1000),4),
+                                 err_deg=round(float(np.degrees(np.linalg.norm(Rotation.from_matrix(Te[:3,:3].T@np.asarray(truth['truth_R'])).as_rotvec()))),4))
+                    hold_records.append(dict(k=k,t=truth['t'],in_hand=est))
+                    hold_truth.append(dict(k=k,t=truth['t'],truth_t_m=truth['truth_t'],truth_R=truth['truth_R'],
+                                           **({} if err is None else dict(err)),
+                                           in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
                 elif packet is not None:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
@@ -264,6 +305,7 @@ def simulate(folder,config,live=False):
                 _,_,_,reason,info=reply()
                 s.update(info);save(folder/'exit.json',info)
             np.savez_compressed(folder/'end_sensor.npz',rgb=end_rgb,**({'depth':end_depth} if config['depth'] else {}))
+            if hold_pending:raise RuntimeError('In-hand reply missing for hold frames '+str(sorted(hold_pending)))
     finally:
         try:a.send(None)
         except (EOFError,BrokenPipeError,ConnectionResetError):pass
@@ -302,6 +344,17 @@ def simulate(folder,config,live=False):
             min_floor_clearance_mm=round(min_height*1000,2),min_front_clearance_mm=round(min_clearance*1000,2),
             retention_screen=bool(held_ticks>=6998 and continuous>=6998 and hands.clean and not contacts and
                 min_clearance>.01 and min_height>.05 and drift<=5. and angle<=3.))
+    if hold_records or hold_truth:
+        save(folder/'in_hand.json',hold_records)
+        save(folder/'in_hand_truth.json',hold_truth)
+        acc=[h for h in hold_truth if 'err_mm' in h]
+        reasons={}
+        for r in hold_records:reasons[r['in_hand']['reason']]=reasons.get(r['in_hand']['reason'],0)+1
+        outcome['in_hand']=dict(camera=cam,gate_mm=5.,gate_deg=3.,frames=len(hold_records),accepted=sum(1 for r in hold_records if r['in_hand']['ok']),
+            refused_by_reason=reasons,accepted_in_gate=sum(h['in_gate'] for h in acc),accepted_out_gate=sum(not h['in_gate'] for h in acc),
+            worst_accepted_err_mm=max((h['err_mm'] for h in acc),default=None),worst_accepted_err_deg=max((h['err_deg'] for h in acc),default=None),
+            median_accepted_err_mm=float(np.median([h['err_mm'] for h in acc])) if acc else None,
+            median_accepted_err_deg=float(np.median([h['err_deg'] for h in acc])) if acc else None)
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)
@@ -335,6 +388,7 @@ if __name__=='__main__':
     p.add_argument('--turn',choices=sorted(TURN_PROFILES),default=None)
     p.add_argument('--id',required=True)
     p.add_argument('--force-candidate',default=None)
+    p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default='g1_head_rgb')
     p.add_argument('--dev-diagnostic',default=None)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
@@ -342,4 +396,5 @@ if __name__=='__main__':
     check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'turn':a.turn} if a.turn else {}),
-        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {})),a.live)
+        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
+        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {})),a.live)
