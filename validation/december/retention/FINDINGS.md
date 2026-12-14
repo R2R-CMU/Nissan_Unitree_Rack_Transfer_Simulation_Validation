@@ -554,3 +554,14 @@ I checked these figures against the result.json files (mission_end done, fail Fa
 - **5015:** the start check reached its correction limit.
 
 **Comparison with dev:** dev scored 10/10, so these failures are generalisation failures. Seeds 5000–5019 now count as used. Any fix must be judged on fresh perturbed seeds from 5020 onward.
+
+### (from dev/nav) Unloaded navigation: destination observe poses (round 7)
+
+
+- Open capability: crouching from a walk to a low observe pose is not built. D07 (base z 0.7416, knee 0.8) is
+  unreachable with the existing S13 transition, which keeps the measured leg angles by design. D07–D18 and
+  S25–S30 docking after walking needs a separate crouch behaviour before those rows can be used.
+- Destination set to D01 (standing observe pose, base z 0.7842, same lateral y as D07, order.json destination D01).
+- Corridor fix in DestApproach only: creep at 0.20 m/s inside 0.25 m of the goal, brake 0.03 m before it.
+- Blocked at D01: the arm path from the walking posture to the D01 observe pose collides with target_row2_shelf
+  (and right_hand_index_1_link or pad_index). Five of five seeds refused in Approach's transition. Not fixed.

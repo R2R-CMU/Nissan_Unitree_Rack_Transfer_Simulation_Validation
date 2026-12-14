@@ -21,7 +21,7 @@ function select(id){
  for(const b of $('rack').children){b.classList.toggle('on',b.textContent===id);b.setAttribute('aria-pressed',b.textContent===id)}
  $('approach').hidden=id!=='S13'
  if(id!=='S13')$('walk').checked=false
- put('start',$('walk').checked?'Walk to S13 and pick':'Test pickup from '+id)
+ put('start',kindChoice()==='unloaded'?'Start unloaded loop':$('walk').checked?'Walk to S13 and pick':'Test pickup from '+id)
 }
 function makeCatalog(){
  $('archive').href=cat.archive;$('review').href=cat.review
@@ -51,25 +51,27 @@ function controls(){
  $('history').disabled=false
  $('history').textContent=busy&&chosen!==active?'Live trial':'Recordings ⌄'
  $('start').hidden=busy;$('start').disabled=pending||!connected
- $('pause').hidden=$('stop').hidden=!busy
+ $('pause').hidden=$('stop').hidden=!busy||trial?.cfg?.mode==='unloaded'
  $('stop').disabled=$('pause').disabled=pending||!connected||chosen!==active
- $('approach').hidden=busy||slot!=='S13'
+ $('approach').hidden=busy||slot!=='S13'||kindChoice()==='unloaded'
  $('pause').textContent=trial?.trial?.state==='paused'?'Resume':'Pause'
 }
 async function command(action){
  if(pending)return
+ if(action==='view'&&trial?.cfg?.mode==='unloaded')return
  pending=true;controls()
  try{
  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0})})
+  body:JSON.stringify(Object.assign({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0},kindChoice()==='unloaded'?{mode:'unloaded'}:{}))})
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'Command rejected')
  active=data.active
- if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);notice('Simulation','Loading the full rack',$('walk').checked?'SONIC will approach the rack.':'The robot starts at the selected slot.',true)}
+ if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);if(kindChoice()==='unloaded')notice('Simulation','Starting unloaded loop','Physical simulation only. No part is handled.',true);else notice('Simulation','Loading the full rack',$('walk').checked?'SONIC will approach the rack.':'The robot starts at the selected slot.',true)}
  }catch(e){modal('Command rejected');$('details').append(el('p',e.message))}
  finally{pending=false;controls()}
 }
 $('walk').onchange=()=>select(slot)
+document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=()=>{const loop=kindChoice()==='unloaded';$('loopnote').hidden=!loop;$('source').disabled=loop;select(slot)})
 $('start').onclick=()=>command('start')
 $('pause').onclick=()=>command(trial?.trial?.state==='paused'?'run':'pause')
 $('stop').onclick=()=>command('stop')
@@ -101,8 +103,23 @@ function showMedia(){
  }
 }
 function stat(label,value){const div=el('div','','metric');div.append(el('span',label),el('b',value));return div}
+function kindChoice(){return document.querySelector('input[name=kind]:checked')?.value||'pickup'}
+function updateLoop(s,cfg){
+ const loop=s.loop||{}, running=['starting','running'].includes(s.state)
+ put('title','Unloaded loop / seed '+cfg.seed+(s.start?' / '+stamp(s.start):''))
+ put('mode',running?'Simulation in progress':'Unloaded rack-to-rack loop (no part)')
+ put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
+ put('pull','No part');put('lift','No part');put('support','No part')
+ put('wait','No camera stream for the unloaded loop')
+ $('diag').replaceChildren()
+ if(running)notice('Simulation','Unloaded loop running','Physical simulation only. No part is handled.',true)
+ else if(s.state==='complete')notice('Loop complete',(loop.full_loop_s??0).toFixed(1)+' s, all three legs passed','Truth end errors are in the run result, not on the robot.')
+ else if(s.state==='error')notice('Loop failed',nice(s.reason||'Failed leg'),'Inspect the station log for this run.')
+ controls()
+}
 function update(){
  const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
+ if(cfg.mode==='unloaded')return updateLoop(s,cfg)
  const running=['starting','running','paused'].includes(s.state)
  put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
  put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
