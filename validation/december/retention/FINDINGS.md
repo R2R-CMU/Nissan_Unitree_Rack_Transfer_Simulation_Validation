@@ -495,3 +495,22 @@ The nav work was handed to a fresh agent.
 **Next: Amendment 4f, registered before any run**
 - The policy uses a causal filtered in-hand estimate built from its own history: the median of recent accepted frames, refused when their spread is too large. The isolated frames above would then not reach the policy.
 - Held-out stays closed until dev passes.
+
+### Independent review of Amendment 4e (Opus reviewer)
+
+The review found two high-severity and three medium-severity problems. No ground truth leaked into the QA, retry or inflation decisions.
+
+**HIGH 1: covariance inflation never applies.** The predicted leave-one-out (LOO) RMS, sqrt(trace Σ_X), is not on the same scale as the observed LOO residual. The observed residual (0.48–1.05 mm) was always below the predicted value (1.09–1.64 mm), so the inflation factor was 1.00 on all 10 draws.
+
+**HIGH 2: the QA check has almost no power to detect a bad calibration.** Each fold re-solves X, so a shared X offset is absorbed.
+- A noise-free 4 mm offset produced an LOO median of 0.5–1.5 mm, which is at or below the 1.5 mm pass threshold.
+- In a synthetic Monte Carlo at a 0.1 rad pose spread, 125 of 147 calibrations with errors of at least 4 mm passed QA.
+- The 4e "QA PASS on all draws" result is therefore not evidence of calibration quality. The S13 table measures only the move to N=30 poses.
+
+**MEDIUM: truth-informed thresholds.** The QA thresholds were partly based on 4d truth errors measured on the same dev draws. The dev result is therefore not confirmatory.
+
+**MEDIUM: driver provenance.** The 4e driver script is untracked, and it was modified after it produced the reported results.
+
+**MEDIUM: missing reporting.** The median rotation spread and the post-inflation sigma per draw were not reported.
+
+**Consequence.** A calibration check that is independent of the solved X is required before any calibrated in-hand estimate counts toward gate 1. For example, an independent check could predict a second rack tag at a known nominal offset.
