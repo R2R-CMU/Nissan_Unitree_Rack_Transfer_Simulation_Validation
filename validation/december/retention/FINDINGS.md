@@ -73,3 +73,20 @@ No attempt got past the regrasp. The bench failed its own positive controls, so 
 The bench is being rebuilt through the engine's scene path. All three controls must pass before any negative result is reported. Next candidates after that:
 - a vertical hang from the end pinch after the part tips over the shelf lip;
 - an under-hook on the protruding section.
+
+## Revised bench, 14 December 2026: what holds and what does not
+
+**Bench controls, after the rebuild on the engine scene path:**
+- The short-trim lean of 15.7° also appears in the engine, so it is real.
+- Releasing and re-closing the same pinch gives full opposition for all three parts. The earlier value of 0.6 came from averaging over the closing ramp.
+- The long trim stays flat on the shelf up to a 0.40 m pull. The pillar stays flat up to 0.15 m.
+
+**End pinch, measured on the bench:**
+- With an exact first grasp, the long trim draws to about 0.60 m before the grip is lost. A full draw needs about 0.87 m.
+- Full draws: 0/32 for the long trim, 0/24 for the pillar.
+
+**Vertical hang from the end pinch:** lost in 24/24 attempts, under both solvers and in both turn directions. The pinch normals are lateral, so turning the part toward vertical loads the grip in torsion about the pinch axis, and torsional friction cannot carry that.
+
+**Static capacity:** re-checked independently. For the library long-trim pinches, the linear program solves to optimality at a load multiple of 0, and a load multiple of 1 is infeasible. That is a genuine result, not an unbounded-solver artefact.
+
+**Still open:** a grasp whose normals carry the moment as a couple. The thumb goes on top of the protruding section and the fingers underneath. Pad limits will be derived from the real joint-torque polytope.
