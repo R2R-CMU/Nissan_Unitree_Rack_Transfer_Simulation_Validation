@@ -23,7 +23,8 @@ def _kinematics(root):
 @lru_cache(3)
 def _design(root):
     scene=json.loads((Path(root)/'scene.json').read_text())
-    return {s['id']:s for s in scene['racks'][0]['slots']},{p['id']:p for p in scene['parts']}
+    # Source (S01-S30) and destination (D01-D18) openings share one id space.
+    return {s['id']:s for r in scene['racks'] for s in r['slots']},{p['id']:p for p in scene['parts']}
 
 def make_spec(root,slot,qpos_robot_est,now_s=0.,frame_s=None):
     """qpos_robot_est = estimated floating root wxyz pose and 43 joint encoders.
