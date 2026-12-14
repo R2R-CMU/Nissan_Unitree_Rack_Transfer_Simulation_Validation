@@ -4,7 +4,18 @@
 
 ## What the station actually does
 
-The initial build was `2383cc96`. The updated [simulation station](http://100.122.29.80:8770/whole-body) serves `c532ecd0`. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
+The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:8770/whole-body) now serves `82d07ad9`. The earlier builds were `c532ecd0` and `7cd39a2d`, and both are kept for rollback. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
+
+**Unloaded rack-to-rack loop (no part).** This is a separate run type. The robot walks from the aisle start to S13 and docks there. It then steps back, turns, walks to destination D01 and docks with its arms held in the walking posture. Finally it returns to the start. Only head depth, encoders and the IMU are used.
+- **Development seeds:** 10/10 loops completed.
+- **Perturbed validation:** 15/20 completed. This set was never used for tuning. The Wilson 95% interval is 53–89%. The median loop time was 79.6 s and the p95 was 85.8 s.
+- **Safety:** no falls and no rack contact in any run.
+- **Failures:**
+  - two seeds lost the rack front during the visual back-walk;
+  - on one seed the final position check did not converge;
+  - one seed missed the x tolerance by 2 mm;
+  - on one seed the existing S13 approach ended outside its stance tolerance.
+- **Limitations:** the robot carries no part in this mode, and the loaded transfer is not implemented. Crouched observation stances (D07–D18) are not built yet. The arm path to the D01 observation pose collides with the shelf.
 
 For S13 the robot walks with SONIC and uses depth to estimate the front plane and lateral edge of the rack. It aligns its torso while keeping the feet planted. A simulated head camera and depth sensor, encoders and inertial readings supply the observation stream. An isolated process estimates the part pose, ranks right-hand grips against the estimated scene and computes joint torques. There are no stickers or special part textures. This is a local approach to one opening. No general route planner, continuous object tracking, loaded walk or return is implied.
 
