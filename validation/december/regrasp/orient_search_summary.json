@@ -1,0 +1,2005 @@
+{
+ "stats": {
+  "combos": 325728000,
+  "reach_fail": 317450310,
+  "dir_fail": 7903487,
+  "span_fail": 0,
+  "surf_fail": 42803,
+  "surf_ok": 39081,
+  "ik_fail": 411,
+  "ik_ok": 38670,
+  "clear_fail": 38670,
+  "floor_fail": 0,
+  "geo_pass": 0,
+  "lp_run": 0
+ },
+ "n_records": 39081,
+ "n_ik_ok": 38670,
+ "max_rack_clearance_mm": 9.5,
+ "max_nonunused_clearance_mm": 13.1,
+ "note": "Full per-candidate results (~22 MB) kept out of git in orient_search.json. Top 60 by all-links rack clearance below. No candidate has lambda: none passed the geometric gate.",
+ "top_by_rack_clearance": [
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 165,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.077,
+    1.0006,
+    1.0163
+   ],
+   "wrist_x_mm": -77.0,
+   "clear_to_front_mm": 67.0,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 9.5,
+   "clear_rack_nonunused_mm": 9.5,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 165,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.057,
+    1.0006,
+    1.0163
+   ],
+   "wrist_x_mm": -57.0,
+   "clear_to_front_mm": 47.0,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 8.2,
+   "clear_rack_nonunused_mm": 8.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    5,
+    1
+   ],
+   "wrist_world": [
+    -0.0778,
+    0.972,
+    1.0169
+   ],
+   "wrist_x_mm": -77.8,
+   "clear_to_front_mm": 67.8,
+   "sep_pad_mm": 59.3,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 7.3,
+   "clear_rack_nonunused_mm": 7.3,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 150,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    5
+   ],
+   "wrist_world": [
+    -0.0807,
+    0.9702,
+    1.0415
+   ],
+   "wrist_x_mm": -80.7,
+   "clear_to_front_mm": 70.7,
+   "sep_pad_mm": 59.3,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 7.1,
+   "clear_rack_nonunused_mm": 7.1,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 330,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0809,
+    0.9529,
+    1.0172
+   ],
+   "wrist_x_mm": -80.9,
+   "clear_to_front_mm": 70.9,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 6.7,
+   "clear_rack_nonunused_mm": 6.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 150,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    5
+   ],
+   "wrist_world": [
+    -0.0784,
+    0.9715,
+    1.0091
+   ],
+   "wrist_x_mm": -78.4,
+   "clear_to_front_mm": 68.4,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 6.5,
+   "clear_rack_nonunused_mm": 6.5,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0824,
+    0.9371,
+    1.0195
+   ],
+   "wrist_x_mm": -82.4,
+   "clear_to_front_mm": 72.4,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 6.4,
+   "clear_rack_nonunused_mm": 6.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    1
+   ],
+   "wrist_world": [
+    -0.0789,
+    0.924,
+    1.0166
+   ],
+   "wrist_x_mm": -78.9,
+   "clear_to_front_mm": 68.9,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 6.0,
+   "clear_rack_nonunused_mm": 6.0,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "thumb-over index+middle-under couple",
+   "e_deg": -30,
+   "psi_deg": 0,
+   "phi_deg": 75,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "combo": [
+    14,
+    13,
+    14
+   ],
+   "wrist_world": [
+    -0.0207,
+    0.9414,
+    1.0461
+   ],
+   "wrist_x_mm": -20.7,
+   "clear_to_front_mm": 10.7,
+   "sep_pad_mm": 58.8,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.173,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.9,
+   "clear_rack_nonunused_mm": 5.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 30,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    5,
+    0
+   ],
+   "wrist_world": [
+    -0.0822,
+    0.9552,
+    1.0429
+   ],
+   "wrist_x_mm": -82.2,
+   "clear_to_front_mm": 72.2,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.8,
+   "clear_rack_nonunused_mm": 5.8,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 165,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    3,
+    5
+   ],
+   "wrist_world": [
+    -0.0665,
+    0.9787,
+    1.0122
+   ],
+   "wrist_x_mm": -66.5,
+   "clear_to_front_mm": 56.5,
+   "sep_pad_mm": 59.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.6,
+   "clear_rack_nonunused_mm": 6.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0624,
+    0.9371,
+    1.0195
+   ],
+   "wrist_x_mm": -62.4,
+   "clear_to_front_mm": 52.4,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.5,
+   "clear_rack_nonunused_mm": 6.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0624,
+    0.9356,
+    1.0191
+   ],
+   "wrist_x_mm": -62.4,
+   "clear_to_front_mm": 52.4,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.5,
+   "clear_rack_nonunused_mm": 6.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 15,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0565,
+    0.9043,
+    1.0487
+   ],
+   "wrist_x_mm": -56.5,
+   "clear_to_front_mm": 46.5,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.4,
+   "clear_rack_nonunused_mm": 5.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 15,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0765,
+    0.9043,
+    1.0487
+   ],
+   "wrist_x_mm": -76.5,
+   "clear_to_front_mm": 66.5,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.4,
+   "clear_rack_nonunused_mm": 5.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.082,
+    0.9282,
+    1.0172
+   ],
+   "wrist_x_mm": -82.0,
+   "clear_to_front_mm": 72.0,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.4,
+   "clear_rack_nonunused_mm": 5.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-index",
+   "e_deg": 10,
+   "psi_deg": -30,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "index"
+   ],
+   "combo": [
+    19,
+    18
+   ],
+   "wrist_world": [
+    -0.0112,
+    0.9742,
+    1.0167
+   ],
+   "wrist_x_mm": -11.2,
+   "clear_to_front_mm": 1.2,
+   "sep_pad_mm": 65.9,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.3,
+   "clear_rack_nonunused_mm": 5.3,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 150,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    2
+   ],
+   "wrist_world": [
+    -0.0795,
+    0.9663,
+    1.0451
+   ],
+   "wrist_x_mm": -79.5,
+   "clear_to_front_mm": 69.5,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.2,
+   "clear_rack_nonunused_mm": 5.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    5
+   ],
+   "wrist_world": [
+    -0.0778,
+    0.9175,
+    1.0188
+   ],
+   "wrist_x_mm": -77.8,
+   "clear_to_front_mm": 67.8,
+   "sep_pad_mm": 59.3,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.2,
+   "clear_rack_nonunused_mm": 5.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0807,
+    0.936,
+    1.019
+   ],
+   "wrist_x_mm": -80.7,
+   "clear_to_front_mm": 70.7,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.2,
+   "clear_rack_nonunused_mm": 5.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0566,
+    0.9766,
+    1.0176
+   ],
+   "wrist_x_mm": -56.6,
+   "clear_to_front_mm": 46.6,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 5.0,
+   "clear_rack_nonunused_mm": 5.0,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": -30,
+   "psi_deg": -30,
+   "phi_deg": 60,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    14,
+    13
+   ],
+   "wrist_world": [
+    -0.0221,
+    0.9835,
+    1.0552
+   ],
+   "wrist_x_mm": -22.1,
+   "clear_to_front_mm": 12.1,
+   "sep_pad_mm": 65.9,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.9,
+   "clear_rack_nonunused_mm": 4.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 30,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0837,
+    0.9321,
+    1.051
+   ],
+   "wrist_x_mm": -83.7,
+   "clear_to_front_mm": 73.7,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.9,
+   "clear_rack_nonunused_mm": 4.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 15,
+   "phi_deg": 345,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0565,
+    0.9055,
+    1.0476
+   ],
+   "wrist_x_mm": -56.5,
+   "clear_to_front_mm": 46.5,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.9,
+   "clear_rack_nonunused_mm": 4.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 150,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    5
+   ],
+   "wrist_world": [
+    -0.0822,
+    0.9701,
+    1.0438
+   ],
+   "wrist_x_mm": -82.2,
+   "clear_to_front_mm": 72.2,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.8,
+   "clear_rack_nonunused_mm": 4.8,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0837,
+    0.9577,
+    1.0493
+   ],
+   "wrist_x_mm": -83.7,
+   "clear_to_front_mm": 73.7,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.8,
+   "clear_rack_nonunused_mm": 4.8,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 210,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0809,
+    0.9357,
+    1.0192
+   ],
+   "wrist_x_mm": -80.9,
+   "clear_to_front_mm": 70.9,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.7,
+   "clear_rack_nonunused_mm": 4.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0566,
+    0.9784,
+    1.018
+   ],
+   "wrist_x_mm": -56.6,
+   "clear_to_front_mm": 46.6,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.6,
+   "clear_rack_nonunused_mm": 4.6,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    0
+   ],
+   "wrist_world": [
+    -0.0766,
+    0.9784,
+    1.018
+   ],
+   "wrist_x_mm": -76.6,
+   "clear_to_front_mm": 66.6,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.6,
+   "clear_rack_nonunused_mm": 4.6,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0807,
+    0.9322,
+    1.0191
+   ],
+   "wrist_x_mm": -80.7,
+   "clear_to_front_mm": 70.7,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.6,
+   "clear_rack_nonunused_mm": 4.6,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0536,
+    0.9835,
+    1.0196
+   ],
+   "wrist_x_mm": -53.6,
+   "clear_to_front_mm": 43.6,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.6,
+   "clear_rack_nonunused_mm": 4.6,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 30,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    10,
+    2
+   ],
+   "wrist_world": [
+    -0.0681,
+    0.9337,
+    1.0309
+   ],
+   "wrist_x_mm": -68.1,
+   "clear_to_front_mm": 58.1,
+   "sep_pad_mm": 65.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.5,
+   "clear_rack_nonunused_mm": 4.5,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 210,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0539,
+    0.9841,
+    1.0195
+   ],
+   "wrist_x_mm": -53.9,
+   "clear_to_front_mm": 43.9,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.4,
+   "clear_rack_nonunused_mm": 4.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 20,
+   "psi_deg": 15,
+   "phi_deg": 330,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    2
+   ],
+   "wrist_world": [
+    -0.0614,
+    0.908,
+    0.9863
+   ],
+   "wrist_x_mm": -61.4,
+   "clear_to_front_mm": 51.4,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.3,
+   "clear_rack_nonunused_mm": 4.3,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0536,
+    0.9856,
+    1.02
+   ],
+   "wrist_x_mm": -53.6,
+   "clear_to_front_mm": 43.6,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.2,
+   "clear_rack_nonunused_mm": 4.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 180,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    1
+   ],
+   "wrist_world": [
+    -0.0736,
+    0.9856,
+    1.02
+   ],
+   "wrist_x_mm": -73.6,
+   "clear_to_front_mm": 63.6,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.2,
+   "clear_rack_nonunused_mm": 4.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    1
+   ],
+   "wrist_world": [
+    -0.0589,
+    0.9226,
+    1.0162
+   ],
+   "wrist_x_mm": -58.9,
+   "clear_to_front_mm": 48.9,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.2,
+   "clear_rack_nonunused_mm": 5.5,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 210,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0539,
+    0.9856,
+    1.0198
+   ],
+   "wrist_x_mm": -53.9,
+   "clear_to_front_mm": 43.9,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.1,
+   "clear_rack_nonunused_mm": 4.1,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 15,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    2,
+    0
+   ],
+   "wrist_world": [
+    -0.0511,
+    0.9007,
+    1.0468
+   ],
+   "wrist_x_mm": -51.1,
+   "clear_to_front_mm": 41.1,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.1,
+   "clear_rack_nonunused_mm": 4.1,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 210,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    0
+   ],
+   "wrist_world": [
+    -0.0739,
+    0.9856,
+    1.0198
+   ],
+   "wrist_x_mm": -73.9,
+   "clear_to_front_mm": 63.9,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 4.0,
+   "clear_rack_nonunused_mm": 4.0,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    3
+   ],
+   "wrist_world": [
+    -0.0691,
+    0.9188,
+    1.0201
+   ],
+   "wrist_x_mm": -69.1,
+   "clear_to_front_mm": 59.1,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    5,
+    0
+   ],
+   "wrist_world": [
+    -0.0788,
+    0.9463,
+    1.0151
+   ],
+   "wrist_x_mm": -78.8,
+   "clear_to_front_mm": 68.8,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    5,
+    5
+   ],
+   "wrist_world": [
+    -0.0775,
+    0.9569,
+    1.0258
+   ],
+   "wrist_x_mm": -77.5,
+   "clear_to_front_mm": 67.5,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 15,
+   "phi_deg": 330,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    5
+   ],
+   "wrist_world": [
+    -0.0713,
+    0.9037,
+    1.02
+   ],
+   "wrist_x_mm": -71.3,
+   "clear_to_front_mm": 61.3,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.06,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 15,
+   "phi_deg": 30,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    2,
+    0
+   ],
+   "wrist_world": [
+    -0.0513,
+    0.9092,
+    1.0429
+   ],
+   "wrist_x_mm": -51.3,
+   "clear_to_front_mm": 41.3,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 41.1,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 7.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.04,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 225,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    3,
+    0
+   ],
+   "wrist_world": [
+    -0.0119,
+    0.9712,
+    1.0235
+   ],
+   "wrist_x_mm": -11.9,
+   "clear_to_front_mm": 1.9,
+   "sep_pad_mm": 69.0,
+   "W_axis_mm": 40.6,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.04,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 225,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    3,
+    0
+   ],
+   "wrist_world": [
+    -0.0319,
+    0.9712,
+    1.0235
+   ],
+   "wrist_x_mm": -31.9,
+   "clear_to_front_mm": 21.9,
+   "sep_pad_mm": 69.0,
+   "W_axis_mm": 40.6,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.9,
+   "clear_rack_nonunused_mm": 3.9,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": 10,
+   "psi_deg": -30,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    1,
+    14
+   ],
+   "wrist_world": [
+    -0.0125,
+    0.9843,
+    1.0098
+   ],
+   "wrist_x_mm": -12.5,
+   "clear_to_front_mm": 2.5,
+   "sep_pad_mm": 66.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.8,
+   "clear_rack_nonunused_mm": 3.8,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    1
+   ],
+   "wrist_world": [
+    -0.0822,
+    0.9242,
+    1.0503
+   ],
+   "wrist_x_mm": -82.2,
+   "clear_to_front_mm": 72.2,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.7,
+   "clear_rack_nonunused_mm": 3.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": 10,
+   "psi_deg": -15,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    1,
+    14
+   ],
+   "wrist_world": [
+    -0.013,
+    0.9542,
+    1.0099
+   ],
+   "wrist_x_mm": -13.0,
+   "clear_to_front_mm": 3.0,
+   "sep_pad_mm": 66.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.7,
+   "clear_rack_nonunused_mm": 3.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 15,
+   "phi_deg": 330,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    2
+   ],
+   "wrist_world": [
+    -0.0691,
+    0.9032,
+    1.0201
+   ],
+   "wrist_x_mm": -69.1,
+   "clear_to_front_mm": 59.1,
+   "sep_pad_mm": 63.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.7,
+   "clear_rack_nonunused_mm": 3.7,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    1
+   ],
+   "wrist_world": [
+    -0.0589,
+    0.924,
+    1.0166
+   ],
+   "wrist_x_mm": -58.9,
+   "clear_to_front_mm": 48.9,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.6,
+   "clear_rack_nonunused_mm": 6.0,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": -30,
+   "psi_deg": -15,
+   "phi_deg": 75,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    23,
+    14
+   ],
+   "wrist_world": [
+    -0.016,
+    0.9591,
+    1.0467
+   ],
+   "wrist_x_mm": -16.0,
+   "clear_to_front_mm": 6.0,
+   "sep_pad_mm": 63.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.5,
+   "clear_rack_nonunused_mm": 3.6,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": -30,
+   "psi_deg": -30,
+   "phi_deg": 60,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    14,
+    14
+   ],
+   "wrist_world": [
+    -0.0153,
+    0.9818,
+    1.0566
+   ],
+   "wrist_x_mm": -15.3,
+   "clear_to_front_mm": 5.3,
+   "sep_pad_mm": 65.5,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.4,
+   "clear_rack_nonunused_mm": 3.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    6,
+    2
+   ],
+   "wrist_world": [
+    -0.0726,
+    0.9261,
+    1.0508
+   ],
+   "wrist_x_mm": -72.6,
+   "clear_to_front_mm": 62.6,
+   "sep_pad_mm": 59.4,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.4,
+   "clear_rack_nonunused_mm": 3.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 0,
+   "psi_deg": 0,
+   "phi_deg": 15,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    6,
+    1
+   ],
+   "wrist_world": [
+    -0.0768,
+    0.9345,
+    1.0457
+   ],
+   "wrist_x_mm": -76.8,
+   "clear_to_front_mm": 66.8,
+   "sep_pad_mm": 64.3,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.4,
+   "clear_rack_nonunused_mm": 3.4,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 20,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 15,
+   "phi_deg": 330,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    0,
+    5
+   ],
+   "wrist_world": [
+    -0.0513,
+    0.9037,
+    1.02
+   ],
+   "wrist_x_mm": -51.3,
+   "clear_to_front_mm": 41.3,
+   "sep_pad_mm": 64.6,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.3,
+   "clear_rack_nonunused_mm": 3.3,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 195,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    1
+   ],
+   "wrist_world": [
+    -0.0797,
+    0.9413,
+    1.0211
+   ],
+   "wrist_x_mm": -79.7,
+   "clear_to_front_mm": 69.7,
+   "sep_pad_mm": 57.0,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.3,
+   "clear_rack_nonunused_mm": 3.3,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch index-middle",
+   "e_deg": 10,
+   "psi_deg": 0,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "index",
+    "middle"
+   ],
+   "combo": [
+    1,
+    2
+   ],
+   "wrist_world": [
+    -0.0751,
+    0.9205,
+    1.0209
+   ],
+   "wrist_x_mm": -75.1,
+   "clear_to_front_mm": 65.1,
+   "sep_pad_mm": 58.7,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.2,
+   "clear_rack_nonunused_mm": 3.2,
+   "floor_mm": 100.0
+  },
+  {
+   "site_x": -0.08,
+   "w_mm": 40,
+   "family": "pinch thumb-middle",
+   "e_deg": 10,
+   "psi_deg": -30,
+   "phi_deg": 0,
+   "axis": "z",
+   "digits": [
+    "thumb",
+    "middle"
+   ],
+   "combo": [
+    1,
+    17
+   ],
+   "wrist_world": [
+    -0.0193,
+    0.9752,
+    1.0231
+   ],
+   "wrist_x_mm": -19.3,
+   "clear_to_front_mm": 9.3,
+   "sep_pad_mm": 67.1,
+   "W_axis_mm": 40.7,
+   "resid_mm": 0.0,
+   "ik": "ok",
+   "ff_ok": true,
+   "ff_note": "",
+   "clear_rack_mm": 3.0,
+   "clear_rack_nonunused_mm": 3.0,
+   "floor_mm": 100.0
+  }
+ ]
+}
