@@ -21,9 +21,10 @@ class Sample:
     frame_s: float|None=None
 
 class Controller:
-    def __init__(self,root,order,lib,turn=None):
+    def __init__(self,root,order,lib,turn=None,force=None):
         self.root=Path(root)
         self.turn_profile=turn
+        self.force=force  # dev-only (Amendment 3); None in every default run
         self.slot=order['source']
         self.nom=dock_qpos(self.root,self.slot)
         self.imu=self.nom[3:7].copy()
@@ -53,6 +54,9 @@ class Controller:
             options.sort(key=lambda c:(c.get('bench_full') and c['sort_score']>=cutoff,
                                       c.get('closure_allowance_rad',0.) if c['sort_score']>=cutoff else 0.,
                                       c['sort_score']),reverse=True)
+        if self.force:
+            options=[c for c in options if c['id']==self.force]
+            self.info['forced']=self.force
         self.info['ranked']=len(options)
         if not options:
             self.info['reason']='No collision-free grasp in this library'
@@ -102,9 +106,9 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,turn=None):
+    def __init__(self,root,order,lib,weights=None,turn=None,force=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib,turn)
+        self.pick=Controller(root,order,lib,turn,force)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -129,9 +133,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,turn=None):
+def run_policy(pipe,root,order,lib,weights=None,turn=None,force=None):
     try:
-        worker=Mission(root,order,lib,weights,turn)
+        worker=Mission(root,order,lib,weights,turn,force)
         pipe.send('ready')
         while True:
             data=pipe.recv()
