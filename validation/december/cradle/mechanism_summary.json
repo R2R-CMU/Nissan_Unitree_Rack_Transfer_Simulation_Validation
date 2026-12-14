@@ -1,0 +1,402 @@
+[
+ {
+  "id": "cr-A-S13-s0-rel",
+  "solver": "release",
+  "grip_drift_mm": 19.882,
+  "grip_angle_deg": 6.955,
+  "closure_end_mm": 45.757,
+  "closure_end_deg": 14.704,
+  "retention_screen": false,
+  "closure_screen": false,
+  "nan_ratio_rows": 0,
+  "hold": {
+   "slip_path_mm": 24.837,
+   "share": {
+    "r<0.9": 0.8148351224604858,
+    "0.9<=r<0.95": 0.06997438696506535,
+    "r>=0.95": 0.1151904905744489
+   },
+   "median_ratio_when_slipping": 0.598,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 1.51
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 33.661,
+   "share": {
+    "r<0.9": 0.8832634253830102,
+    "0.9<=r<0.95": 0.011978717436832976,
+    "r>=0.95": 0.10475785718015668
+   },
+   "median_ratio_when_slipping": 0.202,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 17.469
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 13.742,
+    "mean_cone_ratio": 0.566,
+    "mean_normal_n": 1.176
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 7.297,
+    "mean_cone_ratio": 0.655,
+    "mean_normal_n": 2.881
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 3.798,
+    "mean_cone_ratio": 0.342,
+    "mean_normal_n": 5.216
+   }
+  }
+ },
+ {
+  "id": "cr-A-S13-s1-rel",
+  "solver": "release",
+  "grip_drift_mm": 26.825,
+  "grip_angle_deg": 8.974,
+  "closure_end_mm": 51.499,
+  "closure_end_deg": 16.814,
+  "retention_screen": false,
+  "closure_screen": false,
+  "nan_ratio_rows": 0,
+  "hold": {
+   "slip_path_mm": 24.304,
+   "share": {
+    "r<0.9": 0.7987808532850487,
+    "0.9<=r<0.95": 0.023879498310915726,
+    "r>=0.95": 0.17733964840403557
+   },
+   "median_ratio_when_slipping": 0.487,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 7.986
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 34.057,
+   "share": {
+    "r<0.9": 0.9360042836913308,
+    "0.9<=r<0.95": 0.007604111164747061,
+    "r>=0.95": 0.05639160514392207
+   },
+   "median_ratio_when_slipping": 0.221,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 16.0
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 8.939,
+    "mean_cone_ratio": 0.246,
+    "mean_normal_n": 1.419
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 8.77,
+    "mean_cone_ratio": 0.8,
+    "mean_normal_n": 2.34
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 6.595,
+    "mean_cone_ratio": 0.378,
+    "mean_normal_n": 3.621
+   }
+  }
+ },
+ {
+  "id": "cr-A-S13-s2-rel",
+  "solver": "release",
+  "grip_drift_mm": 19.325,
+  "grip_angle_deg": 6.601,
+  "closure_end_mm": 45.183,
+  "closure_end_deg": 14.637,
+  "retention_screen": false,
+  "closure_screen": false,
+  "nan_ratio_rows": 0,
+  "hold": {
+   "slip_path_mm": 27.17,
+   "share": {
+    "r<0.9": 0.9993111429515846,
+    "0.9<=r<0.95": 5.666735431604347e-05,
+    "r>=0.95": 0.0006321896940992335
+   },
+   "median_ratio_when_slipping": 0.416,
+   "peak_ratio": 0.994,
+   "peak_slip_mm_s": 1.227
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 48.349,
+   "share": {
+    "r<0.9": 0.7787642414926431,
+    "0.9<=r<0.95": 0.04608526766198053,
+    "r>=0.95": 0.17515049084537643
+   },
+   "median_ratio_when_slipping": 0.247,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 13.97
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 16.357,
+    "mean_cone_ratio": 0.454,
+    "mean_normal_n": 1.712
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 6.791,
+    "mean_cone_ratio": 0.403,
+    "mean_normal_n": 4.552
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 4.021,
+    "mean_cone_ratio": 0.138,
+    "mean_normal_n": 6.115
+   }
+  }
+ },
+ {
+  "id": "cr-A-S19-s0-rel",
+  "solver": "release",
+  "grip_drift_mm": 25.727,
+  "grip_angle_deg": 8.432,
+  "closure_end_mm": 44.257,
+  "closure_end_deg": 14.587,
+  "retention_screen": false,
+  "closure_screen": false,
+  "nan_ratio_rows": 100,
+  "hold": {
+   "slip_path_mm": 23.73,
+   "share": {
+    "r<0.9": 0.6064667877916164,
+    "0.9<=r<0.95": 0.010778985468625098,
+    "r>=0.95": 0.38275422673975845
+   },
+   "median_ratio_when_slipping": 0.476,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 1.416
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 33.073,
+   "share": {
+    "r<0.9": 0.8619524798002826,
+    "0.9<=r<0.95": 0.016019538771384196,
+    "r>=0.95": 0.12202798142833296
+   },
+   "median_ratio_when_slipping": 0.254,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 17.146
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 13.623,
+    "mean_cone_ratio": 0.653,
+    "mean_normal_n": 0.645
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 7.926,
+    "mean_cone_ratio": 0.525,
+    "mean_normal_n": 4.273
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 2.181,
+    "mean_cone_ratio": 0.095,
+    "mean_normal_n": 7.534
+   }
+  }
+ },
+ {
+  "id": "cr-A-S13-s0-stick",
+  "solver": "stick",
+  "grip_drift_mm": 3.292,
+  "grip_angle_deg": 1.352,
+  "closure_end_mm": 11.067,
+  "closure_end_deg": 3.646,
+  "retention_screen": true,
+  "closure_screen": false,
+  "nan_ratio_rows": 4,
+  "hold": {
+   "slip_path_mm": 2.91,
+   "share": {
+    "r<0.9": 1.0,
+    "0.9<=r<0.95": 0.0,
+    "r>=0.95": 0.0
+   },
+   "median_ratio_when_slipping": 0.648,
+   "peak_ratio": 0.673,
+   "peak_slip_mm_s": 0.19
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 20.357,
+   "share": {
+    "r<0.9": 0.6496618727119117,
+    "0.9<=r<0.95": 0.0360578789906256,
+    "r>=0.95": 0.31428024829746276
+   },
+   "median_ratio_when_slipping": 0.547,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 18.908
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 1.881,
+    "mean_cone_ratio": 0.627,
+    "mean_normal_n": 2.608
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 0.659,
+    "mean_cone_ratio": 0.214,
+    "mean_normal_n": 9.433
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 0.369,
+    "mean_cone_ratio": 0.097,
+    "mean_normal_n": 14.485
+   }
+  }
+ },
+ {
+  "id": "cr-A-S13-s1-stick",
+  "solver": "stick",
+  "grip_drift_mm": 3.641,
+  "grip_angle_deg": 1.46,
+  "closure_end_mm": 11.234,
+  "closure_end_deg": 3.8,
+  "retention_screen": true,
+  "closure_screen": false,
+  "nan_ratio_rows": 1,
+  "hold": {
+   "slip_path_mm": 3.125,
+   "share": {
+    "r<0.9": 0.9991644890103657,
+    "0.9<=r<0.95": 0.0007128388109771723,
+    "r>=0.95": 0.0001226721786571313
+   },
+   "median_ratio_when_slipping": 0.563,
+   "peak_ratio": 0.969,
+   "peak_slip_mm_s": 0.291
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 21.822,
+   "share": {
+    "r<0.9": 0.6249204851242989,
+    "0.9<=r<0.95": 0.10082412730960157,
+    "r>=0.95": 0.2742553875660994
+   },
+   "median_ratio_when_slipping": 0.572,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 15.779
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 1.934,
+    "mean_cone_ratio": 0.505,
+    "mean_normal_n": 2.626
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 0.66,
+    "mean_cone_ratio": 0.225,
+    "mean_normal_n": 8.702
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 0.531,
+    "mean_cone_ratio": 0.138,
+    "mean_normal_n": 14.822
+   }
+  }
+ },
+ {
+  "id": "cr-A-S13-s2-stick",
+  "solver": "stick",
+  "grip_drift_mm": 3.158,
+  "grip_angle_deg": 1.397,
+  "closure_end_mm": 11.292,
+  "closure_end_deg": 3.751,
+  "retention_screen": true,
+  "closure_screen": false,
+  "nan_ratio_rows": 8,
+  "hold": {
+   "slip_path_mm": 2.894,
+   "share": {
+    "r<0.9": 1.0,
+    "0.9<=r<0.95": 0.0,
+    "r>=0.95": 0.0
+   },
+   "median_ratio_when_slipping": 0.605,
+   "peak_ratio": 0.654,
+   "peak_slip_mm_s": 0.19
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 23.906,
+   "share": {
+    "r<0.9": 0.5492224317624983,
+    "0.9<=r<0.95": 0.06222089322367842,
+    "r>=0.95": 0.38855667501382335
+   },
+   "median_ratio_when_slipping": 0.563,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 20.299
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 1.891,
+    "mean_cone_ratio": 0.603,
+    "mean_normal_n": 2.782
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 0.628,
+    "mean_cone_ratio": 0.203,
+    "mean_normal_n": 9.445
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 0.375,
+    "mean_cone_ratio": 0.098,
+    "mean_normal_n": 14.712
+   }
+  }
+ },
+ {
+  "id": "cr-A-S19-s0-stick",
+  "solver": "stick",
+  "grip_drift_mm": 2.422,
+  "grip_angle_deg": 1.272,
+  "closure_end_mm": 13.213,
+  "closure_end_deg": 4.59,
+  "retention_screen": true,
+  "closure_screen": false,
+  "nan_ratio_rows": 1,
+  "hold": {
+   "slip_path_mm": 3.109,
+   "share": {
+    "r<0.9": 1.0,
+    "0.9<=r<0.95": 0.0,
+    "r>=0.95": 0.0
+   },
+   "median_ratio_when_slipping": 0.5,
+   "peak_ratio": 0.554,
+   "peak_slip_mm_s": 0.188
+  },
+  "closure_to_hold": {
+   "slip_path_mm": 39.858,
+   "share": {
+    "r<0.9": 0.44848644267676085,
+    "0.9<=r<0.95": 0.02431257726234817,
+    "r>=0.95": 0.527200980060891
+   },
+   "median_ratio_when_slipping": 0.647,
+   "peak_ratio": 1.0,
+   "peak_slip_mm_s": 18.335
+  },
+  "per_body_hold": {
+   "right_hand_index_1_link": {
+    "slip_path_mm": 2.198,
+    "mean_cone_ratio": 0.495,
+    "mean_normal_n": 2.142
+   },
+   "right_hand_middle_1_link": {
+    "slip_path_mm": 0.423,
+    "mean_cone_ratio": 0.148,
+    "mean_normal_n": 8.276
+   },
+   "right_hand_thumb_2_link": {
+    "slip_path_mm": 0.488,
+    "mean_cone_ratio": 0.126,
+    "mean_normal_n": 15.005
+   }
+  }
+ }
+]

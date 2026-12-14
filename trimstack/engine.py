@@ -35,6 +35,39 @@ def encode_jpeg(path,rgb):
     if not cv2.imwrite(str(tmp),cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)):raise IOError(str(path))
     tmp.replace(path)
 
+def closure_outcome(closure,closure_max,hold_reached):
+    """Closure fields for the audit (Amendment 2 definition). The screen counts only when the hold was reached."""
+    return dict(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
+        closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
+        closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
+
+def pad_contacts(m,d,obj,robot):
+    """Evaluator only, read-only. One row per right-hand pad/link contact with the selected part.
+
+    Returns (geom, body, normal N, tangential N, mu, cone ratio |f_t|/(mu f_n),
+    tangential relative slip m/s, normal relative speed m/s, positive = part separating from the pad). mj_contactForce and
+    mj_objectVelocity do not change simulator state.
+    """
+    rows=[]
+    for i in range(d.ncon):
+        c=d.contact[i]
+        g0,g1=int(c.geom[0]),int(c.geom[1])
+        if obj[g0] and robot[g1]:pg,og=g1,g0
+        elif obj[g1] and robot[g0]:pg,og=g0,g1
+        else:continue
+        f=np.zeros(6);mj.mj_contactForce(m,d,i,f)
+        R=np.asarray(c.frame).reshape(3,3)
+        fn=float(f[0]);ft=float(np.hypot(f[1],f[2]));mu=float(c.friction[0])
+        ratio=ft/(mu*fn) if fn>1e-9 else float('nan')
+        vel=[]
+        for gid in (pg,og):
+            res=np.zeros(6);mj.mj_objectVelocity(m,d,mj.mjtObj.mjOBJ_GEOM,gid,res,0)
+            vel.append(res[3:]+np.cross(res[:3],c.pos-d.geom_xpos[gid]))
+        vrel=vel[1]-vel[0]
+        rows.append((m.geom(pg).name,m.body(m.geom_bodyid[pg]).name,fn,ft,mu,ratio,
+                     float(np.hypot(vrel@R[1],vrel@R[2])),(1. if pg==g0 else -1.)*float(vrel@R[0])))
+    return rows
+
 def simulate(folder,config,live=False):
     db=Inventory()
     order=db.next(config['slot'])
@@ -116,6 +149,8 @@ def simulate(folder,config,live=False):
     hand=m.body('right_wrist_yaw_link').id
     ref=None;drift=angle=0.;lastdraw=None;turned=False
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
+    refc=None;closure=None;closure_max=[0.,0.];hold_reached=False
+    mech=[] if config.get('mechanism') else None
     def event(phase):
         nonlocal stage
         stage=phase;events.append({'t':round(d.time,4),'phase':phase})
@@ -211,6 +246,19 @@ def simulate(folder,config,live=False):
                     continuous=continuous+1 if opposed and not support and rear<-.01 else 0
                     longest=max(longest,continuous)
                     if stage=='withdraw':lastdraw=-float(poses[-1][0])*1000
+                    # Evaluator-only: wrist-relative drift from the last grip-closure tick (Amendment 2).
+                    w=d.xmat[hand].reshape(3,3)
+                    if stage in ('close','check grip'):
+                        refc=(w.T@(d.xpos[body]-d.xpos[hand]),w.T@d.xmat[body].reshape(3,3))
+                    elif refc is not None:
+                        cp=w.T@(d.xpos[body]-d.xpos[hand]);cr=w.T@d.xmat[body].reshape(3,3)
+                        cd=float(np.linalg.norm(cp-refc[0])*1000)
+                        ca=float(np.degrees(np.arccos(np.clip((np.trace(refc[1].T@cr)-1)*.5,-1,1))))
+                        closure=(cd,ca);closure_max=[max(closure_max[0],cd),max(closure_max[1],ca)]
+                    if stage=='hold for visual check':hold_reached=True
+                    if mech is not None:
+                        for row in pad_contacts(m,d,obj,robot):
+                            mech.append((k,round(d.time,4),stage)+row)
                     if stage=='turn trim downward':turned=True
                     if turned:
                         min_clearance=min(min_clearance,-rear)
@@ -256,6 +304,12 @@ def simulate(folder,config,live=False):
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
             np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history)
+            if mech:
+                cols=list(zip(*mech))
+                np.savez_compressed(folder/'mechanism.npz',k=np.asarray(cols[0],dtype=np.int64),t=np.asarray(cols[1],dtype=float),
+                    phase=np.asarray(cols[2],dtype=str),geom=np.asarray(cols[3],dtype=str),body=np.asarray(cols[4],dtype=str),
+                    normal_n=np.asarray(cols[5],dtype=float),tangential_n=np.asarray(cols[6],dtype=float),mu=np.asarray(cols[7],dtype=float),
+                    cone_ratio=np.asarray(cols[8],dtype=float),slip_t_mps=np.asarray(cols[9],dtype=float),normal_speed_mps=np.asarray(cols[10],dtype=float))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
@@ -274,6 +328,7 @@ def simulate(folder,config,live=False):
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
+    if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
@@ -308,10 +363,11 @@ if __name__=='__main__':
     p.add_argument('--stock',action='store_true')
     p.add_argument('--rgb',action='store_true')
     p.add_argument('--walk',action='store_true')
+    p.add_argument('--mechanism',action='store_true')
     p.add_argument('--live',action='store_true')
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {})),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'mechanism':True} if a.mechanism else {})),a.live)

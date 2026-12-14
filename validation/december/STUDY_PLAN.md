@@ -82,3 +82,27 @@ A trial passes gate 1 only if the retention screen passes (7 s hold, at most 5 m
 ### Output
 
 Private run directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5 results (dev only, 14 December 2026; run dir `/home/r2r/nissan-dev-6bI5wyUz`, raw logs kept there)
+
+Eight trials were run under Part B, all from the pre-registered set. No trial was re-run. Part A is offline only. No cradle physics trial was run, as Part A declared.
+
+| Trial | Solver | Hold drift mm / deg | Closure end mm / deg | Retention screen | Closure screen | Hold slip path r<0.9 / 0.9–0.95 / ≥0.95 | Mechanism rule |
+|---|---|---|---|---|---|---|---|
+| S13 seed 0 | release | 19.88 / 6.96 | 45.76 / 14.70 | fail | fail | 0.81 / 0.07 / 0.12 | creep (≥80%, median r 0.60) |
+| S13 seed 1 | release | 26.83 / 8.97 | 51.50 / 16.81 | fail | fail | 0.80 / 0.02 / 0.18 | creep, borderline at 80% |
+| S13 seed 2 | release | 19.33 / 6.60 | 45.18 / 14.64 | fail | fail | 1.00 / 0.00 / 0.00 | creep |
+| S19 seed 0 | release | 25.73 / 8.43 | 44.26 / 14.59 | fail | fail | 0.61 / 0.01 / 0.38 | mixed (neither rule met) |
+| S13 seed 0 | stick (bracket) | 3.29 / 1.35 | 11.07 / 3.65 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 1 | stick (bracket) | 3.64 / 1.46 | 11.23 / 3.80 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 2 | stick (bracket) | 3.16 / 1.40 | 11.29 / 3.75 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S19 seed 0 | stick (bracket) | 2.42 / 1.27 | 13.21 / 4.59 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+
+Gate 1 under release: 0 of 4 pass. Under stick, 4 of 4 pass the hold screen only. None passes the closure screen, so none passes gate 1 under either profile. The stick results are a bracket and are not counted.
+
+Readings:
+- Under release the hold slip is mostly inside the cone (median cone ratio of slipping contacts 0.42–0.60 in S13 trials). This matches the creep diagnosis for the hold. Under the rule, three of four trials are creep and S19 is mixed.
+- About 11 mm of closure-to-hold drift remains under stick, and closure-to-hold slip under stick sits at the cone limit for 27–53% of its path (contact ratio ≥ 0.95, pre-hold). So the pre-hold drift is not solver creep. It is contact slip during closure and withdrawal that the friction limit does not fully prevent.
+- Cradle: Part A gives a COM 0.33–0.37 m from every library wrist origin and no library grasp near the centre of the part, so this study does not measure a cradle. This is a limit of the current grasp library, not a measured pass or failure of the cradle.
+
+Review and fixes: an independent review of `engine.py` found one MEDIUM item, the sign of the logged normal relative speed. It was fixed before the commit. The eight trials above were run before the fix. Their `normal_speed_mps` column is unsigned, and no result in this amendment uses that column. The review found no other issues.
