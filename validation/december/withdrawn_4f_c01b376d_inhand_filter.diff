@@ -1,0 +1,37 @@
+diff --git a/trimstack/inhand.py b/trimstack/inhand.py
+index 912169ea..eb279bad 100644
+--- a/trimstack/inhand.py
++++ b/trimstack/inhand.py
+@@ -288,3 +288,32 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
+         return dict(base, reason='weak covariance', T_candidate=(_pose(R, t)).tolist())
+     return dict(base, ok=True, T_wrist_part=T.tolist(), reason='registered',
+                 prior_offset_mm=round(off_mm, 3), prior_offset_deg=round(rot_deg, 3))
++
++
++# ---------------- Amendment 4f: causal median-and-chordal filter over accepted hold frames ----------------
++FILTER = dict(k=5, window_frames=10, m=5, spread_mm=3.5)
++
++
++def _chordal_mean(Rs):
++    U, _, Vt = np.linalg.svd(np.mean(Rs, axis=0))
++    R = U @ Vt
++    if np.linalg.det(R) < 0:
++        U[:, -1] *= -1
++        R = U @ Vt
++    return R
++
++
++def filter_issue(accepted, n, cfg=FILTER):
++    """accepted: list of (frame_index, T_wrist_part) for accepted frames at or before frame n, in order.
++    Returns the issued 4x4 estimate, or None (refused). Uses no future frames and no truth."""
++    if len(accepted) < cfg['k']:
++        return None
++    use = accepted[-cfg['k']:]
++    if n - use[0][0] >= cfg['window_frames']:
++        return None
++    Ts = np.asarray([T for _, T in use], float)
++    t_med = np.median(Ts[:, :3, 3], axis=0)
++    spread = np.max(np.linalg.norm(Ts[:, :3, 3] - t_med, axis=1)) * 1000.
++    if spread > cfg['spread_mm']:
++        return None
++    return _pose(_chordal_mean(Ts[:, :3, :3]), t_med)

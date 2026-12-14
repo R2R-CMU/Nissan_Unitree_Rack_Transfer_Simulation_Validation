@@ -499,3 +499,9 @@ Per-draw values (median and worst translation error in mm, worst rotation error 
 - **The synthetic power study in `4g_power_20261214.py` is withdrawn as evidence.** It injects the bias as an additive mean on the residual, so its high power follows from that assumption. It does not show that a bias through X̂ and T_base_A can be seen.
 - **The null is wrong.** The null in the study is "X̂ exact". With s = 1 mm and N = 30 the threshold is a mean residual of about 0.74 mm, and the 4e calibration errors of 0.34 to 3.29 mm would mostly be rejected. No false-positive rate against in-gate calibration error was reported. The threshold must be set from an acceptable bias, and the study re-run through X̂ and T_base_A, before 4g is registered. That is a new amendment, not this text.
 - **No calibrated estimate counts toward gate 1 until it has passed a 4g check registered on this basis.**
+
+## Withdrawal of the first "Amendment 4f" section (commit c01b376d, line 341), 14 December 2026
+
+The coordinator mistakenly sent the 4f instruction to two agents. The first 4f section, at line 341 (commit c01b376d: W = 1.0 s, m = 5, s = 3.5 mm), was written by the earlier in-hand agent. It is **withdrawn**. No result was computed under it. The only 4f rule in force is the section at line 378 (commit 746346bc: K = 5, W = 0.5 s, M = 3, S = 10.5 mm). All 4f results are computed under that rule.
+
+The earlier agent also left a filter implementation, uncommitted, in trimstack/inhand.py. Nothing called it. It is kept verbatim as validation/december/withdrawn_4f_c01b376d_inhand_filter.diff and removed from inhand.py, so that trimstack/inhand_filter.py is the only implementation.
