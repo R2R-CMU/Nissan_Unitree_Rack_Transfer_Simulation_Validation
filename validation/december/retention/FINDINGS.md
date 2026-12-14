@@ -54,3 +54,22 @@ All 26 runs had zero left-arm contacts. In the 8 paired holds, every run withdre
 - the full-draw failures of the long trim and the pillar.
 
 The end pinch therefore fails the gate measured from grip closure, whichever solver is used.
+
+## Regrasp near the centre of mass: inconclusive (fixture bench, 464 attempts)
+
+A floating-hand bench tested three steps:
+1. pull with the part's rear still supported;
+2. release the part;
+3. regrasp near the centre of mass.
+
+No attempt got past the regrasp. The bench failed its own positive controls, so these negatives are **not** evidence of a physical limit.
+
+| Control | Engine reference | Bench result |
+|---|---|---|
+| Short trim end pinch, initial pull | 16/16, 508–512 mm, no fixture contact | 0/16, rack contact at approach |
+| Short trim rest pose | 240/240 clean settles in the release | Leans 15.7° |
+| Re-closing the identical pinch, long trim and pillar | n/a | Opposition 0.59–0.66 against a 0.9 gate, including with zero noise |
+
+The bench is being rebuilt through the engine's scene path. All three controls must pass before any negative result is reported. Next candidates after that:
+- a vertical hang from the end pinch after the part tips over the shelf lip;
+- an under-hook on the protruding section.
