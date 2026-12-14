@@ -146,3 +146,22 @@ Results over 1,600 finalists:
 This is a static result only. A dynamic bench trial of these poses is running, and reach from the dock has not been checked yet.
 
 With the feet planted, the planner reaches pulls of 0.10 m for the long trim and 0.08 m for the pillar. These match the earlier full-robot pulls of 93 mm and 84 mm. Reaching the regrasp pull distance would need a backward step of about 0.26 m for the long trim and 0.07 m for the pillar. The current walking controller only steps forward.
+
+## Squeeze load and grasp ranking (Amendment 3, 14 December 2026)
+
+The existing instrumented S13 hold, released solver, was split into the part of each pad's tangential force that balances gravity and the internal part produced by the squeeze. Ratio of internal to gravity tangential load, per pad, by two methods (minimum-norm / LP):
+- thumb: 1.1 / 0.8
+- middle: 5.7 / 4.9
+- index: 4.2 / no gravity share
+
+Over the hold, the summed internal tangential load falls from 9.6 N to 4.0 N. The gravity share stays at 2.4–2.8 N, and the slip rate falls from 0.81 to 0.34 mm/s. With impratio 50, a similar internal load of about 10.5 N slips at only 0.08 mm/s. So the squeeze supplies most of the tangential load, and the solver's contact compliance sets how fast that load turns into creep.
+
+An offline closure model ranked the 13 short-trim library grasps by predicted internal load. It was declared before the run and then tested on S13 and S19 (seeds 0–1, released solver, 24 trials):
+- Only the reference geometry (66784) reached the hold: 6 of 24 trials. Its hold drift was 19.9–26.8 mm.
+- The other forced grasps were either unplannable at the dock or lost opposition before the hold.
+- The rank correlation was 0.13 for hold drift and 0.50 for drift since closure, below the 0.7 threshold declared beforehand.
+- The ranking term was therefore not adopted.
+
+A fresh trial on the study code replayed exactly.
+
+**Status of gate 1.** Under the released solver, no library grasp tested reaches the hold within the screen. Raising impratio, which changes the solver only and leaves friction unchanged, cuts the hold drift to about 3 mm. Whether the released contact compliance or the stiffer setting better represents the real part and hand is a decision for the project owner.
