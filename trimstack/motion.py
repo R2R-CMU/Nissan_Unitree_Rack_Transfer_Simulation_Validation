@@ -301,7 +301,24 @@ class Pick:
                         ready[19:21] = [-.25, -.20]
                     if slot_info['row'] == 1:
                         ready[:19] = dock_qpos(root,slot)[:19]
-                    segments = arm.plan(ready, rec, part, T, cand, lift, pull_m)
+                    # Nearby torso poses absorb small estimated roll changes without
+                    # forcing the wrist beyond its stops. Each attempt must pass the
+                    # same joint, collision and loaded equilibrium checks.
+                    postures = [ready[19:22].copy()]
+                    if full and not crouched:
+                        postures += [[.80,.21,.35],[.60,.30,.40],[.85,.25,.46],[.60,0.,.40],[.30,0.,.40],[.75,.12,.46]]
+                    if full and crouched:
+                        postures += [[.60,0.,.46], [.30,0.,.46], [.75,.12,.46]]
+                    for stance in postures:
+                        ready[19:22] = stance
+                        try:
+                            segments = arm.plan(ready, rec, part, T, cand, lift, pull_m)
+                        except Unreachable as exc:
+                            failure = str(exc)
+                        else:
+                            break
+                    else:
+                        raise Unreachable(failure)
                     if not np.allclose(ready, self.initial_qpos):
                         orient = np.linspace(self.initial_qpos, ready, 40)
                         # Keep left arm clear of the hip until the torso returns upright.

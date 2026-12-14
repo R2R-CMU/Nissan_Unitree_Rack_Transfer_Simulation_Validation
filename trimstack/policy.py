@@ -102,7 +102,7 @@ class Mission:
         self.pick=Controller(root,order,lib)
         self.approach=None
         if weights:
-            from .approach import Approach
+            from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights))
     def tick(self,obs):
         if self.approach:

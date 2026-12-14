@@ -71,10 +71,13 @@ def action(data):
             if not 0<=seed<10000000:raise ValueError('Choose a seed from 0 to 9999999')
             camera=data.get('camera','overview')
             if camera not in CAMERAS:raise ValueError('Unknown camera')
-            args=dict(slot=slot,backend=backend,seed=seed,depth=True,profile='standard',stock=True)
+            walk=data.get('walk') is True
+            if walk and slot!='S13':raise ValueError('Walking approach available on S13 only')
+            args=dict(slot=slot,backend=backend,seed=seed,depth=True,profile='standard',stock=True,walk=walk)
             name=datetime.now(timezone.utc).strftime('cell-%Y%m%dT%H%M%S-')+uuid.uuid4().hex[:6]
             f=valid(name);f.mkdir()
             save(f/'state.json',dict(id=name,state='starting',start=utc(),order=order,phase='Loading workcell',seconds=0.,backend=backend))
+            args['port']=PORT
             save(f/'config.json',args)
             write_control(f,camera,'camera')
             ACTIVE=name
@@ -152,6 +155,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok():return self.send_error(403)
         url=urlsplit(self.path);path=url.path
+        if path=='/favicon.ico':self.send_response(204);self.end_headers();return
         if path in ('/','/whole-body','/whole-body/'):return self.file(WEB/'index.html')
         if path in ('/style.css','/app.js'):return self.file(WEB/path[1:])
         if path=='/health':return self.json(dict(service='trimstack',revision=REV,active=ACTIVE,manifest=self.server.manifest))
@@ -176,21 +180,25 @@ class Handler(BaseHTTPRequestHandler):
             if ext=='mp4':return self.file(folder/'movies'/(cam+'.mp4'))
             if ext=='jpg':
                 p=folder/(cam+'.jpg')
-                if not p.is_file():p=folder/'head.jpg'
+                if not p.is_file() and cam=='g1_head_rgb':p=folder/'head.jpg'
                 if not p.is_file():self.send_response(204);self.end_headers();return
                 return self.file(p)
         return self.send_error(404)
 def main():
+    global PORT
     parser=argparse.ArgumentParser()
     parser.add_argument('--bind',default='127.0.0.1');parser.add_argument('--port',type=int,default=8870)
     a=parser.parse_args()
     if a.bind!='127.0.0.1' and ipaddress.ip_address(a.bind) not in ipaddress.ip_network('100.64.0.0/10'):
         raise ValueError('Simulation is private to the team')
+    PORT=a.port
     STORE.mkdir(exist_ok=True)
     manifest=verify()
+    # Only one instance at a given port may recover runs from that port.
     # Recover only UI runs we own after an interruption. Never overwrite a completed audit.
     for f in STORE.glob('cell-*/state.json'):
         s=read(f)
+        if optional(f.parent/'config.json').get('port')!=a.port:continue
         if s['state'] in ('starting','running','paused') and not (f.parent/'audit.json').exists():
             s.update(state='error',reason='Service interrupted',end=utc());save(f,s)
     index()

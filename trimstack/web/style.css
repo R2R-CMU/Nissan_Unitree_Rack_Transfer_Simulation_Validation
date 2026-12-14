@@ -50,3 +50,4 @@ dialog .bar{position:sticky;top:-23px;padding:8px 0;background:white;z-index:2}
 @media(max-width:1020px){main{grid-template-columns:minmax(0,1fr) 320px;gap:10px;padding:10px 10px 0}#cams{display:grid;grid-template-columns:repeat(4,1fr)}#cams button{padding:6px 3px}.right a,.mark i{display:none}.strip small{font-size:10px}footer span{display:none}}
 @media(max-width:800px),(max-height:530px){body{height:auto;min-height:100dvh}main{display:flex;flex-direction:column}aside{min-height:540px}.stage{aspect-ratio:16/9}.mark{font-size:15px;gap:6px}nav{gap:5px;font-size:13px}.right{display:none}footer{flex-wrap:wrap}footer b{text-align:left}.bar button{padding:8px}.strip{gap:4px}.strip b{font-size:12px}.strip small{font-size:9px}}
 
+#approach{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}#approach input{accent-color:#006651;width:17px;height:17px;margin:0}

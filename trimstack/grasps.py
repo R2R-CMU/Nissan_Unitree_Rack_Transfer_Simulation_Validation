@@ -1,14 +1,22 @@
 """CAD to wrist contacts. Only rank() runs online; no MuJoCo dependency there."""
 
-from pathlib import Path
-from collections import Counter
-import json
 import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+
 import numpy as np
 
 
 def rank(
-    library, T_world_part, limit=5, *, feasible=None, validated_only=False, **kwargs
+    library,
+    T_world_part,
+    limit=5,
+    *,
+    feasible=None,
+    validated_only=False,
+    clearance_mm=0.0,
+    previous_clusters=(),
 ):
     """T_a_b maps b coordinates into a. Feasible callback is evaluated in the estimated world."""
     T = np.asarray(T_world_part, dtype=float)
@@ -20,11 +28,25 @@ def rank(
         or np.linalg.det(T[:3, :3]) <= 0
     ):
         raise ValueError("Invalid estimated part frame")
+    if limit < 1 or clearance_mm < 0:
+        raise ValueError("Positive shortlist and nonnegative margin required")
+    skipped = {tuple(k) for k in previous_clusters}
     result = []
     for c in library["candidates"]:
         if validated_only and not c.get("validated", False):
             continue
+        if tuple(c.get("cluster", ())) in skipped:
+            continue
+        if c.get("sampled_rack_lower_mm", 0.0) < clearance_mm:
+            continue
         A = T @ np.asarray(c["T_part_hand"])
+        if (
+            A.shape != (4, 4)
+            or not np.isfinite(A).all()
+            or not np.allclose(A[3], [0, 0, 0, 1])
+            or not np.isclose(np.linalg.det(A[:3, :3]), 1.0, atol=1e-4)
+        ):
+            raise ValueError("Invalid candidate transform")
         p = {**c, "T_world_hand": A.tolist()}
         if feasible is None or feasible(p):
             result.append(p)
@@ -121,7 +143,7 @@ def _screen(b, pose0, openq, closeq, details=False):
 
 def _sample(b, seed, count, mode="wide"):
     tight = mode == "aligned"
-    from .grasp_bench import Rot, NAMES, T, pose
+    from .grasp_bench import NAMES, Rot, T
 
     rng = np.random.default_rng(seed)
     inv = np.linalg.inv(b.T)
@@ -180,26 +202,26 @@ def _sample(b, seed, count, mode="wide"):
             continue
         q, ts = checked
         touched = [
-            dict(
-                digit=["thumb", "index", "middle"][j - 2],
-                closure_fraction=a,
-                point_part_m=(inv[:3, :3] @ p + inv[:3, 3]).tolist(),
-                normal_part=(inv[:3, :3] @ u).tolist(),
-            )
+            {
+                "digit": ["thumb", "index", "middle"][j - 2],
+                "closure_fraction": a,
+                "point_part_m": (inv[:3, :3] @ p + inv[:3, 3]).tolist(),
+                "normal_part": (inv[:3, :3] @ u).tolist(),
+            }
             for j, (a, p, u) in ts.items()
         ]
         H = inv @ T(mat[i], xyz[i])
         candidates.append(
-            dict(
-                id=f"{b.pid}-{seed}-{i}",
-                T_part_hand=H.tolist(),
-                open=dict(zip(NAMES, opened[i].tolist())),
-                close=dict(zip(NAMES, closed[i].tolist())),
-                approach_m=0.08,
-                quality=float(q),
-                validated=False,
-                contacts=touched,
-            )
+            {
+                "id": f"{b.pid}-{seed}-{i}",
+                "T_part_hand": H.tolist(),
+                "open": dict(zip(NAMES, opened[i].tolist())),
+                "close": dict(zip(NAMES, closed[i].tolist())),
+                "approach_m": 0.08,
+                "quality": float(q),
+                "validated": False,
+                "contacts": touched,
+            }
         )
     return candidates, reasons
 
@@ -265,7 +287,7 @@ def _contact_review(b, c, approved=(), keepout=()):
     gaps = []
     for h in c["contacts"]:
         p = np.array(h["point_part_m"])
-        d, i = b.tree.query(p)
+        d, _ = b.tree.query(p)
         idx = b.tree.query_ball_point(p, d + b.radius + 1e-9)
         near = closest_point(b.triangles[idx], np.broadcast_to(p, (len(idx), 3)))
         dist = np.linalg.norm(near - p, axis=1)
@@ -319,7 +341,7 @@ def _geometry(b, candidates, spec):
             if moment > spec.get("wrist_limit_Nm", 5.0):
                 reason = "wrist-moment"
             if reason:
-                rejects.append(dict(id=p["id"], reason=reason))
+                rejects.append({"id": p["id"], "reason": reason})
                 continue
             axis = b.T[:3, :3].T @ np.asarray([1.0, 0.0, 0.0])
             pre = T(p=-p["approach_m"] * axis) @ F
@@ -416,9 +438,19 @@ def _bench_tests(root, pid, spec, commands, profile, stress=False):
 
 
 def _check_design(b, spec):
-    from .grasp_ingest import validate_mesh, check_inertia
     from .grasp_bench import Rot
+    from .grasp_ingest import check_inertia, validate_mesh
 
+    if "quat_wxyz" in spec and (
+        len(spec["quat_wxyz"]) != 4
+        or not np.isclose(np.linalg.norm(spec["quat_wxyz"]), 1.0)
+    ):
+        raise ValueError("Invalid support orientation")
+    for k in ("approved_contact_boxes_m", "keep_out_boxes_m"):
+        for box in spec.get(k, []):
+            v = np.asarray(box)
+            if v.shape != (2, 3) or not np.isfinite(v).all() or np.any(v[0] > v[1]):
+                raise ValueError("Invalid contact box")
     if b.meta.get("units") != "m":
         raise ValueError("Expected a metric mesh")
     mass = b.meta["mass_kg"]
@@ -428,14 +460,14 @@ def _check_design(b, spec):
     check_inertia(b.meta["inertia_kg_m2"])
     mesh = validate_mesh(
         b.directory / "visual.stl",
-        dict(
-            units="m",
-            mass_kg=mass,
-            mass_bounds_kg=spec.get("mass_bounds_kg", [mass, mass]),
-            payload_limit_kg=spec.get("payload_limit_kg", 2.0),
-            material=spec.get("material", "polymer, uncalibrated"),
-            friction=spec.get("friction", 0.65),
-        ),
+        {
+            "units": "m",
+            "mass_kg": mass,
+            "mass_bounds_kg": spec.get("mass_bounds_kg", [mass, mass]),
+            "payload_limit_kg": spec.get("payload_limit_kg", 2.0),
+            "material": spec.get("material", "polymer, uncalibrated"),
+            "friction": spec.get("friction", 0.65),
+        },
     )
     if not np.allclose(mesh.extents, b.meta["size_m"], atol=0.0001):
         raise ValueError("CAD bounds and metadata disagree")
@@ -521,8 +553,9 @@ def _check_design(b, spec):
 
 
 def _signature(root, b, spec, placement, program):
-    from .grasp_bench import digest, hand_hash
     import mujoco
+
+    from .grasp_bench import digest, hand_hash
 
     root = Path(root)
     model = {}
@@ -535,25 +568,27 @@ def _signature(root, b, spec, placement, program):
         model[profile] = hashlib.sha256(
             "".join(digest(d / k) for k in names).encode()
         ).hexdigest()
-    signature = dict(
-        version=2,
-        part_id=b.pid,
-        mesh_sha256=digest(b.directory / "visual.stl"),
-        hand_sha256=hand_hash(root, spec.get("hand_mjcf")),
-        profiles_sha256=model,
-        source_sha256={
+    signature = {
+        "version": 2,
+        "part_id": b.pid,
+        "mesh_sha256": digest(b.directory / "visual.stl"),
+        "hand_sha256": hand_hash(root, spec.get("hand_mjcf")),
+        "profiles_sha256": model,
+        "source_sha256": {
             n: digest(Path(__file__).with_name(n))
             for n in ("grasps.py", "grasp_bench.py", "grasp_ingest.py")
         },
-        rack_layout_sha256=digest(root / "scene.json"),
-        physics_sha256=digest(spec.get("hand_mjcf", root / "trial.xml")),
-        placement=placement,
-        program=program,
-        mujoco=mujoco.__version__,
-        numpy=np.__version__,
-        settings={k: v for k, v in spec.items() if k not in ("package", "hand_mjcf")},
-        stress=STRESS,
-    )
+        "rack_layout_sha256": digest(root / "scene.json"),
+        "physics_sha256": digest(spec.get("hand_mjcf", root / "trial.xml")),
+        "placement": placement,
+        "program": program,
+        "mujoco": mujoco.__version__,
+        "numpy": np.__version__,
+        "settings": {
+            k: v for k, v in spec.items() if k not in ("package", "hand_mjcf")
+        },
+        "stress": STRESS,
+    }
     identifier = hashlib.sha256(
         json.dumps(signature, sort_keys=True, allow_nan=False).encode()
     ).hexdigest()
@@ -621,7 +656,7 @@ def _rerank(commands, results):
             + 0.65 * min(1, force / 1.5)
             + 4 * contact
             - 0.1 * slip
-            - 4 * rot
+            - 16 * rot
             - 1.8 * abs(load - 0.6)
         )
         queue.append(
@@ -674,21 +709,22 @@ def _build(
         "closure_survivors": len(candidates),
         "bench_budget": len(commands),
         "status": status,
+        "holdout": bool(spec.get("synthetic", False)),
         "transport_qualified": 0,
         "candidates": retained,
     }
     if save is not None:
         save = Path(save)
         save.mkdir(exist_ok=True, parents=True)
-        proof = dict(
-            key=lib["artifact_key"],
-            commands=commands,
-            rejected=rejected,
-            tests=reports,
-            excluded_by_budget=[
+        proof = {
+            "key": lib["artifact_key"],
+            "commands": commands,
+            "rejected": rejected,
+            "tests": reports,
+            "excluded_by_budget": [
                 x for x in candidates if x["id"] not in {c["id"] for c in commands}
             ],
-        )
+        }
         for stem, obj in (("_trials", proof), ("", lib)):
             p = save / (b.pid + stem + ".json")
             tmp = p.with_suffix(".tmp")
@@ -701,8 +737,14 @@ def generate(
     root, part_id, seed=37, count=None, *, spec=None, save=None, validate=True
 ):
     """Offline library generation. Count overrides the standard three-seed search."""
+    import re
+
     from .grasp_bench import Bench
 
+    if not re.fullmatch("[A-Za-z0-9_-]+", part_id):
+        raise ValueError("Invalid part ID")
+    if count is not None and count < 1:
+        raise ValueError("Require a positive sample budget")
     spec = spec or {}
     b = Bench(root, part_id, spec=spec)
     design = _check_design(b, spec)
@@ -715,6 +757,7 @@ def generate(
 
 if __name__ == "__main__":
     import argparse
+
     from .grasp_ingest import package
 
     parser = argparse.ArgumentParser(description=__doc__)

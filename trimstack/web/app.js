@@ -19,7 +19,9 @@ function select(id){
  const order=cat.orders.find(o=>o.source===slot)
  put('family',labels[order.part]);put('route',slot+' → '+order.destination+' planned')
  for(const b of $('rack').children){b.classList.toggle('on',b.textContent===id);b.setAttribute('aria-pressed',b.textContent===id)}
- put('start','Test pickup from '+id)
+ $('approach').hidden=id!=='S13'
+ if(id!=='S13')$('walk').checked=false
+ put('start',$('walk').checked?'Walk to S13 and pick':'Test pickup from '+id)
 }
 function makeCatalog(){
  $('archive').href=cat.archive;$('review').href=cat.review
@@ -49,6 +51,7 @@ function controls(){
  $('start').hidden=busy;$('start').disabled=pending||!connected
  $('pause').hidden=$('stop').hidden=!busy
  $('stop').disabled=$('pause').disabled=pending||!connected||chosen!==active
+ $('approach').hidden=busy||slot!=='S13'
  $('pause').textContent=trial?.trial?.state==='paused'?'Resume':'Pause'
 }
 async function command(action){
@@ -56,14 +59,15 @@ async function command(action){
  pending=true;controls()
  try{
  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({action,id:active,slot,camera:cam,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0})})
+  body:JSON.stringify({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0})})
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'Command rejected')
  active=data.active
- if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);notice('Simulation','Loading the full rack','The robot starts at the selected slot.',true)}
+ if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);notice('Simulation','Loading the full rack',$('walk').checked?'SONIC will approach the rack.':'The robot starts at the selected slot.',true)}
  }catch(e){modal('Command rejected');$('details').append(el('p',e.message))}
  finally{pending=false;controls()}
 }
+$('walk').onchange=()=>select(slot)
 $('start').onclick=()=>command('start')
 $('pause').onclick=()=>command(trial?.trial?.state==='paused'?'run':'pause')
 $('stop').onclick=()=>command('stop')
@@ -103,7 +107,7 @@ function update(){
  const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
  put('pull',mm(a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
  put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
- $('diag').replaceChildren(stat('Controller','Docked pick'),stat('Engine',cfg.backend==='warp'?'MuJoCo Warp':'MuJoCo CPU'),
+ $('diag').replaceChildren(stat('Controller',cfg.walk?'SONIC + pick':'Docked pick'),stat('Engine',cfg.backend==='warp'?'MuJoCo Warp':'MuJoCo CPU'),
   stat('Head camera',cfg.depth?'RGB + depth':'RGB only'),stat('Fit score',s.confidence?.toFixed(3)??'Pending'),
   stat('Samples → grips',s.samples===undefined?'Pending':s.samples.toLocaleString()+' → '+s.library),
   stat('IK rejections',s.rejected?.length??'Pending'),stat('Hand contact',a.contact_links?.length?a.contact_links.length+' links':a.stop?'None':'Pending'),
@@ -112,6 +116,7 @@ function update(){
  else if(s.state==='error')notice('Trial interrupted',s.reason,'Open the trace before retrying.')
  else if(s.state==='stopped')notice('Stopped by operator','Trial saved','Starting another test creates a new run.')
  else if(a.clear_and_held)notice('Extraction only','Part held clear of the rack','Review the grip before testing a loaded walk. No placement was attempted.',true)
+ else if(s.dock&&!s.dock.ready)notice('Approach stopped',nice(s.reason),'Review position and heading before another test.')
  else if(!s.library&&s.library===0)notice('No grasp available','No safe finger clearance found','Review the opening and hand fit. The robot did not reach into the slot.')
  else if(s.vision&&!s.vision.ok)notice('Pose uncertain',nice(s.reason),'Check visibility in the head camera before another test.')
  else if(a.fixture_hits?.length)notice('Review contact','The robot touched the rack.','Inspect the right hand and check the approach before retrying.')
@@ -142,7 +147,7 @@ $('more').onclick=()=>{
  elms.append(el('p',s.id+' / '+(trial.cfg.revision||'').slice(0,10)))
  if(trial.blend){const image=el('img');image.src='/media/'+chosen+'/blender.png';image.alt='Last recorded frame in Blender';elms.append(image)}
  for(const e of s.events||[])elms.append(stat(e.phase,e.t.toFixed(3)+' s'))
- elms.append(el('pre',JSON.stringify({vision:s.vision,estimated_pose:s.estimated_pose,grip:s.candidate,rejections:s.rejected,exit:s.exit_check,audit:s.audit,recording:trial.movies},null,2)))
+ elms.append(el('pre',JSON.stringify({dock:s.dock,vision:s.vision,estimated_pose:s.estimated_pose,grip:s.candidate,rejections:s.rejected,exit:s.exit_check,audit:s.audit,recording:trial.movies},null,2)))
 }
 $('kpi').onclick=()=>{
  modal('Nissan KPI v2')

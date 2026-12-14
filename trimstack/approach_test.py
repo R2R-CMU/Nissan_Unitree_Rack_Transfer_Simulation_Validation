@@ -12,8 +12,12 @@ from .vision import estimate, make_spec
 from .unloaded import _score, sonic
 
 
-def control(pipe,root,weights):
-    agent=Approach(root,'S13',weights)
+def control(pipe,root,weights,align):
+    if align:
+        from .approach_align import AlignedApproach
+        agent=AlignedApproach(root,'S13',weights)
+    else:
+        agent=Approach(root,'S13',weights)
     pipe.send('ready')
     while True:
         try:
@@ -35,14 +39,14 @@ def control(pipe,root,weights):
     pipe.close()
 
 
-def run(root,weights,out,x,y,yaw,seed):
+def run(root,weights,out,x,y,yaw,seed,align=False):
     out.mkdir(parents=True,exist_ok=False)
     m=mj.MjModel.from_xml_path(str(root/'g1_free.xml'))
     d=mj.MjData(m)
     d.qpos[:50]=start_qpos(root,x,y,yaw)
     mj.mj_forward(m,d)
     parent,child=mp.get_context('spawn').Pipe()
-    proc=mp.get_context('spawn').Process(target=control,args=(child,root,weights))
+    proc=mp.get_context('spawn').Process(target=control,args=(child,root,weights,align))
     proc.start()
     child.close()
     assert parent.recv()=='ready'
@@ -106,7 +110,7 @@ def run(root,weights,out,x,y,yaw,seed):
                 rtf=d.time/wall,final_position=d.qpos[:3].tolist(),final_error_xyyaw=err,
                 drift_m=drift,peak_tilt_deg=tilt,unexpected_contacts_at_50hz=invalid,
                 warnings=int(d.warning.number.sum()),trace_sha256=sonic.file_sha256(out/'trace.npz'),
-                code_sha256=sonic.file_sha256(Path(__file__).with_name('approach.py')),
+                code_sha256=sonic.file_sha256(Path(__file__).with_name('approach_align.py' if align else 'approach.py')),
                 reason=reason,events=events,last=status[-1])
     (out/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     print(json.dumps(result),flush=True)
@@ -119,6 +123,7 @@ if __name__=='__main__':
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--pose',nargs=3,type=float,default=[-1.45,1.2725,0.])
     p.add_argument('--seed',type=int,default=0)
+    p.add_argument('--align',action='store_true')
     a=p.parse_args()
-    run(a.root,a.weights,a.out,*a.pose,a.seed)
+    run(a.root,a.weights,a.out,*a.pose,a.seed,a.align)
 

@@ -5,6 +5,8 @@ from .job import STORE,ROOT,save,sha,utc
 from pathlib import Path
 
 def matrix(suite):
+    if suite=='sling':
+        return [(f'S{i:02}',0,'standard',True,'native',True) for i in range(13,25)]
     if suite=='stock':
         return [(f'S{i:02}',0,'standard',True,'native',True) for i in range(1,31)]
     if suite=='shift':
@@ -17,7 +19,7 @@ def matrix(suite):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('name');p.add_argument('suite',choices=['stock','paired','shift','ablations'])
+    p.add_argument('name');p.add_argument('suite',choices=['stock','paired','shift','ablations','sling'])
     p.add_argument('--jobs',type=int,default=1)
     args=p.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]{1,30}',args.name):p.error('bad name')

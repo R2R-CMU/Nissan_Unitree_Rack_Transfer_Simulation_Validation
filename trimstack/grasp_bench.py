@@ -1,13 +1,13 @@
 """Offline geometry and dynamic hand test. No runtime object state is exported to the controller."""
 
-from pathlib import Path
-import json
-import copy
 import hashlib
+import json
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import mujoco as mj
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
-import mujoco as mj
 
 WRIST = "right_wrist_yaw_link"
 NAMES = [
@@ -24,7 +24,11 @@ NAMES = [
 ]
 
 
-def T(R=np.eye(3), p=np.zeros(3)):
+def T(R=None, p=None):
+    if R is None:
+        R = np.eye(3)
+    if p is None:
+        p = np.zeros(3)
     m = np.eye(4)
     m[:3, :3], m[:3, 3] = R, p
     return m
@@ -39,7 +43,7 @@ def pose(matrix):
 
 
 def nums(seq):
-    return " ".join("%.13g" % x for x in seq)
+    return " ".join(f"{x:.13g}" for x in seq)
 
 
 def digest(p):
@@ -52,7 +56,7 @@ def hand_hash(root, robot=None):
     tree = ET.parse(robot)
     wrist = tree.find(f".//body[@name='{WRIST}']")
     h = hashlib.sha256(ET.tostring(wrist))
-    for name in sorted(set(g.get("mesh") for g in wrist.iter("geom") if g.get("mesh"))):
+    for name in sorted({g.get("mesh") for g in wrist.iter("geom") if g.get("mesh")}):
         path = tree.find(f".//mesh[@name='{name}']").get("file")
         h.update((robot.parent / path).read_bytes())
     return h.hexdigest()
@@ -148,9 +152,7 @@ class Bench:
         arm.remove(arm.find("joint"))
         arm.set("pos", "-.32 0 0")
         arm.insert(0, ET.Element("freejoint", name="wrist_axis"))
-        for name in sorted(
-            set(g.get("mesh") for g in arm.iter("geom") if g.get("mesh"))
-        ):
+        for name in sorted({g.get("mesh") for g in arm.iter("geom") if g.get("mesh")}):
             e = xml.find(f".//mesh[@name='{name}']")
             e.set("file", str((hand.parent / e.get("file")).resolve()))
             assets.append(e)
@@ -375,7 +377,6 @@ def run(
     max_angle = 0.0
     support_samples = 0
     hold_samples = 0
-    transitions = []
     from collections import deque
 
     delayed = deque([(pre, q)] * int(delay_ms))
@@ -496,28 +497,28 @@ def run(
     rate = opposed / max(contacts, 1)
     if rate < 0.9:
         bad.add("opposition")
-    return dict(
-        id=c["id"],
-        phase=phase,
-        draw_m=round(float(travel), 6),
-        protocol="partial" if partial else "full",
-        lift_opposition=bool(picked),
-        digit_gap_lower_mm=round(float(min_gap) * 1000, 3),
-        peak_load_fraction=max_load.round(4).tolist(),
-        saturation_fraction=(saturated / max(steps, 1)).round(4).tolist(),
-        peak_moment_Nm=round(peak_moment, 4),
-        peak_slip_mm=round(max_slip * 1000, 3),
-        peak_angle_rad=round(max_angle, 4),
-        rack_support_fraction=round(support_samples / hold_samples, 4)
+    return {
+        "id": c["id"],
+        "phase": phase,
+        "draw_m": round(float(travel), 6),
+        "protocol": "partial" if partial else "full",
+        "lift_opposition": bool(picked),
+        "digit_gap_lower_mm": round(float(min_gap) * 1000, 3),
+        "peak_load_fraction": max_load.round(4).tolist(),
+        "saturation_fraction": (saturated / max(steps, 1)).round(4).tolist(),
+        "peak_moment_Nm": round(peak_moment, 4),
+        "peak_slip_mm": round(max_slip * 1000, 3),
+        "peak_angle_rad": round(max_angle, 4),
+        "rack_support_fraction": round(support_samples / hold_samples, 4)
         if hold_samples
         else None,
-        failure=sorted(bad),
-        passed=not bad,
-        slip_mm=np.round(slip * 1000, 3).tolist(),
-        rotation_rad=round(theta, 4),
-        opposition=round(rate, 4),
-        pad_group_mean_force_N=np.round(np.mean(ft, axis=0), 3).tolist()
+        "failure": sorted(bad),
+        "passed": not bad,
+        "slip_mm": np.round(slip * 1000, 3).tolist(),
+        "rotation_rad": round(theta, 4),
+        "opposition": round(rate, 4),
+        "pad_group_mean_force_N": np.round(np.mean(ft, axis=0), 3).tolist()
         if ft
         else None,
-        hist=hist,
-    )
+        "hist": hist,
+    }

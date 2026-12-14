@@ -25,6 +25,7 @@
 <div class="config"><label>New slot<select id="source" aria-label="Source slot"></select></label><label>Physics<select id="backend"><option value="native">MuJoCo</option><option value="warp">Warp</option></select></label><label>Seed<input id="seed" min="0" max="9999999" type="number" value="0"></label></div>
 </div>
 <div id="notice" role="status"><small id="status">Pickup test only</small><b id="cause">Start at the source rack.</b><span id="tip">Carry and placement are locked until the part clears the rack.</span></div>
+<label id="approach"><input type="checkbox" id="walk"> Walk to S13 before pickup</label>
 <div id="commands"><button id="start" disabled>Start pickup test</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Stop</button></div>
 </aside></main>
 <footer><span id="revision">G1 / Dex3-1</span><b>Engineering runs only. No scored transfers.</b><button id="kpi">Nissan KPI v2</button><a id="review" target="_blank" rel="noopener">Inspect workcell ↗</a></footer>

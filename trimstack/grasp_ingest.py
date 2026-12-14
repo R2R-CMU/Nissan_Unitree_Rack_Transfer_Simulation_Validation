@@ -1,11 +1,13 @@
 """Offline CAD ingress. The frozen workcell is read-only; all extra files go to a new package."""
 
 import json
-from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 import numpy as np
 from scipy.spatial import ConvexHull, QhullError
+
 from .grasp_bench import digest, nums
 
 
@@ -108,19 +110,19 @@ def package(mesh_path, output, pid, spec):
         d.mkdir(parents=True, exist_ok=False)
         mesh.export(d / "visual.stl")
         files = contact_meshes(mesh, d, target)
-        m = dict(
-            id=pid,
-            units="m",
-            mass_kg=spec["mass_kg"],
-            size_m=mesh.extents.tolist(),
-            com_m=mesh.center_mass.tolist(),
-            inertia_kg_m2=mesh.moment_inertia.tolist(),
-            collision_files=files,
-            visual="visual.stl",
-            input_sha256=digest(mesh_path),
-            inertia_model="uniform effective density over the closed solid",
-            contact_note="Recursive convex surface patches. Check exact skin at contacts. No inferred clips.",
-        )
+        m = {
+            "id": pid,
+            "units": "m",
+            "mass_kg": spec["mass_kg"],
+            "size_m": mesh.extents.tolist(),
+            "com_m": mesh.center_mass.tolist(),
+            "inertia_kg_m2": mesh.moment_inertia.tolist(),
+            "collision_files": files,
+            "visual": "visual.stl",
+            "input_sha256": digest(mesh_path),
+            "inertia_model": "uniform effective density over the closed solid",
+            "contact_note": "Recursive convex surface patches. Check exact skin at contacts. No inferred clips.",
+        }
         (d / "properties.json").write_text(json.dumps(m, indent=2, allow_nan=False))
         xml = ET.Element("mujoco", model=pid)
         ET.SubElement(xml, "compiler", inertiafromgeom="false")
