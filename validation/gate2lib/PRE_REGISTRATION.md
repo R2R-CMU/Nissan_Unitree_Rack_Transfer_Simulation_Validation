@@ -123,3 +123,9 @@ Pass = G1 ∧ … ∧ G9.
 
 - A0 (pre-freeze, before any trial): driver fixes listed under "Driver freeze". These are not amendments to a result, since no trial had run.
 - Any driver change after this freeze requires a committed amendment here before a re-run, with the new sha256.
+
+## A1: replay with per-stage flags (after run1, same driver)
+
+- Reason: run1 stored only combined flags, so the failure classes A–E could not be assigned. The replay used the same driver (sha256 unchanged, `9c1da696…`) with a wrapper that saves `tr.history` per trial.
+- Result: all 28 scalars (pull, passed, loss, flags, hold drift, digit peaks) matched run1 exactly, and stderr was empty. The replay traces replace run1's traces in the summary checksums.
+- No pre-registered gate, rule or seed changed. The replay is the same trials, not new ones.

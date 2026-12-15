@@ -1,648 +1,490 @@
 {
  "0": {
-  "cand_index": 0,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.0068,
-  "dist_grasp_to_com_m": 0.3615,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 26.72,
-   "index": 26.72
-  },
+  "digits": 3,
+  "M_total_Nm": 0.91,
+  "M_along_axis_roll_Nm": 0.0068,
+  "M_perp_Nm": 0.91,
+  "payload_cap_Nm": 1.2025,
+  "lp_min_unbalanced_moment_Nm": 0.5526,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": false,
     "loss_pull_m": 0.001,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      0.0,
      0.0,
      0.0
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.0,
-    "cap_total_Nm": 0.0,
-    "ratio_demand_over_cap": null,
-    "rot_frac": 0.079,
+    "rot_at_loss_deg_roll": 0.13,
+    "rot_at_loss_deg_perp": 1.51,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.824,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      7.47,
      2.23,
      5.78
     ],
-    "cap_sliding_Nm": 0.36385,
-    "cap_torsion_proj_Nm": 0.01494,
-    "cap_total_Nm": 0.37879,
-    "ratio_demand_over_cap": 0.02,
-    "rot_frac": 0.108,
+    "rot_at_loss_deg_roll": 0.65,
+    "rot_at_loss_deg_perp": 7.63,
     "passed": false
    }
   }
  },
  "1": {
-  "cand_index": 1,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.0902,
-  "dist_grasp_to_com_m": 0.3397,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 28.85,
-   "index": 28.85
-  },
+  "digits": 3,
+  "M_total_Nm": 0.881,
+  "M_along_axis_roll_Nm": 0.0902,
+  "M_perp_Nm": 0.877,
+  "payload_cap_Nm": 1.1455,
+  "lp_min_unbalanced_moment_Nm": 0.5677,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.827,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      5.19,
      2.58,
      2.63
     ],
-    "cap_sliding_Nm": 0.25547,
-    "cap_torsion_proj_Nm": 0.00498,
-    "cap_total_Nm": 0.26045,
-    "ratio_demand_over_cap": 0.35,
-    "rot_frac": 0.595,
+    "rot_at_loss_deg_roll": 8.89,
+    "rot_at_loss_deg_perp": 11.2,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.825,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      4.25,
      1.79,
      2.44
     ],
-    "cap_sliding_Nm": 0.20728,
-    "cap_torsion_proj_Nm": 0.0042,
-    "cap_total_Nm": 0.21148,
-    "ratio_demand_over_cap": 0.43,
-    "rot_frac": 0.665,
+    "rot_at_loss_deg_roll": 10.39,
+    "rot_at_loss_deg_perp": 9.49,
     "passed": false
    }
   }
  },
  "2": {
-  "cand_index": 2,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.0248,
-  "dist_grasp_to_com_m": 0.3535,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 26.1,
-   "index": 26.1
-  },
+  "digits": 3,
+  "M_total_Nm": 0.902,
+  "M_along_axis_roll_Nm": 0.0248,
+  "M_perp_Nm": 0.901,
+  "payload_cap_Nm": 1.1755,
+  "lp_min_unbalanced_moment_Nm": 0.5728,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.828,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      7.93,
      2.84,
      4.64
     ],
-    "cap_sliding_Nm": 0.33181,
-    "cap_torsion_proj_Nm": 0.01258,
-    "cap_total_Nm": 0.34439,
-    "ratio_demand_over_cap": 0.07,
-    "rot_frac": 0.588,
+    "rot_at_loss_deg_roll": 6.18,
+    "rot_at_loss_deg_perp": 10.93,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.828,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      8.86,
      3.42,
      5.1
     ],
-    "cap_sliding_Nm": 0.37793,
-    "cap_torsion_proj_Nm": 0.01417,
-    "cap_total_Nm": 0.3921,
-    "ratio_demand_over_cap": 0.06,
-    "rot_frac": 0.543,
+    "rot_at_loss_deg_roll": 5.84,
+    "rot_at_loss_deg_perp": 10.76,
     "passed": false
    }
   }
  },
  "3": {
-  "cand_index": 3,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.1559,
-  "dist_grasp_to_com_m": 0.3427,
-  "lever_mm": {
-   "thumb": 0.0,
-   "index": 23.97,
-   "middle": 23.97
-  },
+  "digits": 3,
+  "M_total_Nm": 0.855,
+  "M_along_axis_roll_Nm": 0.1559,
+  "M_perp_Nm": 0.841,
+  "payload_cap_Nm": 1.168,
+  "lp_min_unbalanced_moment_Nm": 0.5789,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": false,
     "loss_pull_m": 0.003,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      0.0,
      0.18,
      0.0
     ],
-    "cap_sliding_Nm": 0.0073,
-    "cap_torsion_proj_Nm": 0.00014,
-    "cap_total_Nm": 0.00744,
-    "ratio_demand_over_cap": 20.94,
-    "rot_frac": 0.33,
+    "rot_at_loss_deg_roll": 1.08,
+    "rot_at_loss_deg_perp": 2.98,
     "passed": false
    },
    "351": {
     "engaged": false,
     "loss_pull_m": 0.001,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      0.0,
      0.06,
      0.0
     ],
-    "cap_sliding_Nm": 0.00253,
-    "cap_torsion_proj_Nm": 5e-05,
-    "cap_total_Nm": 0.00258,
-    "ratio_demand_over_cap": 60.42,
-    "rot_frac": 0.276,
+    "rot_at_loss_deg_roll": 0.38,
+    "rot_at_loss_deg_perp": 1.5,
     "passed": false
    }
   }
  },
  "4": {
-  "cand_index": 4,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.0515,
-  "dist_grasp_to_com_m": 0.3518,
-  "lever_mm": {
-   "middle": 23.36,
-   "thumb": 0.0,
-   "index": 23.36
-  },
+  "digits": 3,
+  "M_total_Nm": 0.898,
+  "M_along_axis_roll_Nm": 0.0515,
+  "M_perp_Nm": 0.897,
+  "payload_cap_Nm": 1.1819,
+  "lp_min_unbalanced_moment_Nm": 0.4221,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.827,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      8.44,
      2.91,
      5.55
     ],
-    "cap_sliding_Nm": 0.33621,
-    "cap_torsion_proj_Nm": 0.01709,
-    "cap_total_Nm": 0.35329,
-    "ratio_demand_over_cap": 0.15,
-    "rot_frac": 0.313,
+    "rot_at_loss_deg_roll": 6.7,
+    "rot_at_loss_deg_perp": 10.03,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.823,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      7.67,
      3.17,
      5.29
     ],
-    "cap_sliding_Nm": 0.33595,
-    "cap_torsion_proj_Nm": 0.01652,
-    "cap_total_Nm": 0.35247,
-    "ratio_demand_over_cap": 0.15,
-    "rot_frac": 0.651,
+    "rot_at_loss_deg_roll": 11.28,
+    "rot_at_loss_deg_perp": 8.25,
     "passed": false
    }
   }
  },
  "5": {
-  "cand_index": 5,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.0852,
-  "dist_grasp_to_com_m": 0.3595,
-  "lever_mm": {
-   "middle": 26.36,
-   "thumb": 0.0,
-   "index": 26.36
-  },
+  "digits": 3,
+  "M_total_Nm": 0.906,
+  "M_along_axis_roll_Nm": 0.0852,
+  "M_perp_Nm": 0.902,
+  "payload_cap_Nm": 1.2056,
+  "lp_min_unbalanced_moment_Nm": 0.564,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": false,
     "loss_pull_m": -0.008,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      0.0,
      0.83,
      0.0
     ],
-    "cap_sliding_Nm": 0.03719,
-    "cap_torsion_proj_Nm": 0.00263,
-    "cap_total_Nm": 0.03981,
-    "ratio_demand_over_cap": 2.14,
-    "rot_frac": 0.149,
+    "rot_at_loss_deg_roll": 0.76,
+    "rot_at_loss_deg_perp": 3.18,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.768,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      12.13,
      4.89,
      4.56
     ],
-    "cap_sliding_Nm": 0.42304,
-    "cap_torsion_proj_Nm": 0.03122,
-    "cap_total_Nm": 0.45426,
-    "ratio_demand_over_cap": 0.19,
-    "rot_frac": 0.152,
+    "rot_at_loss_deg_roll": 5.76,
+    "rot_at_loss_deg_perp": 3.34,
     "passed": false
    }
   }
  },
  "6": {
-  "cand_index": 6,
-  "digits": [
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.107,
-  "dist_grasp_to_com_m": 0.3739,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 0.0
-  },
+  "digits": 2,
+  "M_total_Nm": 0.905,
+  "M_along_axis_roll_Nm": 0.107,
+  "M_perp_Nm": 0.899,
+  "payload_cap_Nm": 1.2215,
+  "lp_min_unbalanced_moment_Nm": 0.8035,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.28219,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.798,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      7.71,
      0.0,
      7.85
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.02045,
-    "cap_total_Nm": 0.02045,
-    "ratio_demand_over_cap": 5.23,
-    "rot_frac": 0.965,
+    "rot_at_loss_deg_roll": 11.43,
+    "rot_at_loss_deg_perp": 4.53,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.814,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      7.44,
      0.0,
      7.42
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.01964,
-    "cap_total_Nm": 0.01964,
-    "ratio_demand_over_cap": 5.45,
-    "rot_frac": 0.95,
+    "rot_at_loss_deg_roll": 11.56,
+    "rot_at_loss_deg_perp": 4.89,
     "passed": false
    }
   }
  },
  "7": {
-  "cand_index": 7,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.304,
-  "dist_grasp_to_com_m": 0.3458,
-  "lever_mm": {
-   "thumb": 0.0,
-   "index": 21.54,
-   "middle": 21.54
-  },
+  "digits": 3,
+  "M_total_Nm": 0.859,
+  "M_along_axis_roll_Nm": 0.304,
+  "M_perp_Nm": 0.804,
+  "payload_cap_Nm": 1.1777,
+  "lp_min_unbalanced_moment_Nm": 0.5251,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.826,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      4.92,
      4.59,
      4.41
     ],
-    "cap_sliding_Nm": 0.32965,
-    "cap_torsion_proj_Nm": 0.01774,
-    "cap_total_Nm": 0.34739,
-    "ratio_demand_over_cap": 0.88,
-    "rot_frac": 0.376,
+    "rot_at_loss_deg_roll": 1.31,
+    "rot_at_loss_deg_perp": 9.25,
     "passed": false
    },
    "351": {
     "engaged": false,
     "loss_pull_m": 0.001,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      0.0,
      0.0,
      0.0
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.0,
-    "cap_total_Nm": 0.0,
-    "ratio_demand_over_cap": null,
-    "rot_frac": 0.398,
+    "rot_at_loss_deg_roll": 0.33,
+    "rot_at_loss_deg_perp": 0.79,
     "passed": false
    }
   }
  },
  "8": {
-  "cand_index": 8,
-  "digits": [
-   "index",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.24,
-  "dist_grasp_to_com_m": 0.372,
-  "lever_mm": {
-   "thumb": 0.0,
-   "index": 0.0
-  },
+  "digits": 2,
+  "M_total_Nm": 0.908,
+  "M_along_axis_roll_Nm": 0.24,
+  "M_perp_Nm": 0.876,
+  "payload_cap_Nm": 1.2107,
+  "lp_min_unbalanced_moment_Nm": 0.5927,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.819,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      4.11,
      3.72,
      0.0
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00773,
-    "cap_total_Nm": 0.00773,
-    "ratio_demand_over_cap": 31.03,
-    "rot_frac": 0.695,
+    "rot_at_loss_deg_roll": 8.96,
+    "rot_at_loss_deg_perp": 8.38,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.819,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      3.32,
      2.8,
      0.0
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00618,
-    "cap_total_Nm": 0.00618,
-    "ratio_demand_over_cap": 38.81,
-    "rot_frac": 0.725,
+    "rot_at_loss_deg_roll": 8.33,
+    "rot_at_loss_deg_perp": 8.4,
     "passed": false
    }
   }
  },
  "9": {
-  "cand_index": 9,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.2651,
-  "dist_grasp_to_com_m": 0.3626,
-  "lever_mm": {
-   "thumb": 0.0,
-   "index": 24.24,
-   "middle": 24.24
-  },
+  "digits": 3,
+  "M_total_Nm": 0.901,
+  "M_along_axis_roll_Nm": 0.2651,
+  "M_perp_Nm": 0.861,
+  "payload_cap_Nm": 1.2098,
+  "lp_min_unbalanced_moment_Nm": 0.5905,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.824,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      3.68,
      2.93,
      0.0
     ],
-    "cap_sliding_Nm": 0.12069,
-    "cap_torsion_proj_Nm": 0.00508,
-    "cap_total_Nm": 0.12576,
-    "ratio_demand_over_cap": 2.11,
-    "rot_frac": 0.659,
+    "rot_at_loss_deg_roll": 7.1,
+    "rot_at_loss_deg_perp": 10.45,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.825,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      3.95,
      3.24,
      0.07
     ],
-    "cap_sliding_Nm": 0.13624,
-    "cap_torsion_proj_Nm": 0.00559,
-    "cap_total_Nm": 0.14183,
-    "ratio_demand_over_cap": 1.87,
-    "rot_frac": 0.475,
+    "rot_at_loss_deg_roll": 4.1,
+    "rot_at_loss_deg_perp": 10.37,
     "passed": false
    }
   }
  },
  "10": {
-  "cand_index": 10,
-  "digits": [
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.1303,
-  "dist_grasp_to_com_m": 0.368,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 0.0
-  },
+  "digits": 2,
+  "M_total_Nm": 0.894,
+  "M_along_axis_roll_Nm": 0.1303,
+  "M_perp_Nm": 0.884,
+  "payload_cap_Nm": 1.207,
+  "lp_min_unbalanced_moment_Nm": 0.6192,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.818,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      5.52,
      0.0,
      5.71
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00796,
-    "cap_total_Nm": 0.00796,
-    "ratio_demand_over_cap": 16.37,
-    "rot_frac": 0.942,
+    "rot_at_loss_deg_roll": 10.93,
+    "rot_at_loss_deg_perp": 5.68,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.819,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      5.67,
      0.0,
      5.7
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00806,
-    "cap_total_Nm": 0.00806,
-    "ratio_demand_over_cap": 16.17,
-    "rot_frac": 0.945,
+    "rot_at_loss_deg_roll": 10.79,
+    "rot_at_loss_deg_perp": 6.57,
     "passed": false
    }
   }
  },
  "11": {
-  "cand_index": 11,
-  "digits": [
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.2283,
-  "dist_grasp_to_com_m": 0.3672,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 0.0
-  },
+  "digits": 2,
+  "M_total_Nm": 0.906,
+  "M_along_axis_roll_Nm": 0.2283,
+  "M_perp_Nm": 0.877,
+  "payload_cap_Nm": 1.1882,
+  "lp_min_unbalanced_moment_Nm": 0.562,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.826,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      6.26,
      0.0,
      3.26
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.006,
-    "cap_total_Nm": 0.006,
-    "ratio_demand_over_cap": 38.06,
-    "rot_frac": 0.308,
+    "rot_at_loss_deg_roll": 1.86,
+    "rot_at_loss_deg_perp": 10.24,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.825,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      4.93,
      0.0,
      5.61
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00576,
-    "cap_total_Nm": 0.00576,
-    "ratio_demand_over_cap": 39.63,
-    "rot_frac": 0.984,
+    "rot_at_loss_deg_roll": 12.27,
+    "rot_at_loss_deg_perp": 4.33,
     "passed": false
    }
   }
  },
  "12": {
-  "cand_index": 12,
-  "digits": [
-   "index",
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.2827,
-  "dist_grasp_to_com_m": 0.358,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 22.6,
-   "index": 22.6
-  },
+  "digits": 3,
+  "M_total_Nm": 0.891,
+  "M_along_axis_roll_Nm": 0.2827,
+  "M_perp_Nm": 0.845,
+  "payload_cap_Nm": 1.1997,
+  "lp_min_unbalanced_moment_Nm": 0.5858,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.825,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      6.21,
      6.47,
      3.2
     ],
-    "cap_sliding_Nm": 0.37129,
-    "cap_torsion_proj_Nm": 0.01181,
-    "cap_total_Nm": 0.38309,
-    "ratio_demand_over_cap": 0.74,
-    "rot_frac": 0.561,
+    "rot_at_loss_deg_roll": 3.5,
+    "rot_at_loss_deg_perp": 6.79,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.825,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      5.76,
      4.67,
      0.17
     ],
-    "cap_sliding_Nm": 0.18605,
-    "cap_torsion_proj_Nm": 0.0083,
-    "cap_total_Nm": 0.19435,
-    "ratio_demand_over_cap": 1.45,
-    "rot_frac": 0.409,
+    "rot_at_loss_deg_roll": 10.04,
+    "rot_at_loss_deg_perp": 14.9,
     "passed": false
    }
   }
  },
  "13": {
-  "cand_index": 13,
-  "digits": [
-   "middle",
-   "thumb"
-  ],
-  "tau_g_Nm": 0.1543,
-  "dist_grasp_to_com_m": 0.3677,
-  "lever_mm": {
-   "thumb": 0.0,
-   "middle": 0.0
-  },
+  "digits": 2,
+  "M_total_Nm": 0.902,
+  "M_along_axis_roll_Nm": 0.1543,
+  "M_perp_Nm": 0.888,
+  "payload_cap_Nm": 1.1974,
+  "lp_min_unbalanced_moment_Nm": 0.1132,
+  "lp_unbalanced_moment_no_friction_limit_Nm": 0.0,
   "trials": {
    "342": {
     "engaged": true,
     "loss_pull_m": 0.547,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      2.47,
      0.0,
      4.0
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00197,
-    "cap_total_Nm": 0.00197,
-    "ratio_demand_over_cap": 78.36,
-    "rot_frac": 0.962,
+    "rot_at_loss_deg_roll": 11.5,
+    "rot_at_loss_deg_perp": 5.98,
     "passed": false
    },
    "351": {
     "engaged": true,
     "loss_pull_m": 0.673,
-    "N_before_loss_N": [
+    "N_thumb_index_middle_before_loss": [
      1.92,
      0.0,
      3.75
     ],
-    "cap_sliding_Nm": 0.0,
-    "cap_torsion_proj_Nm": 0.00171,
-    "cap_total_Nm": 0.00171,
-    "ratio_demand_over_cap": 90.08,
-    "rot_frac": 0.988,
+    "rot_at_loss_deg_roll": 12.24,
+    "rot_at_loss_deg_perp": 5.17,
     "passed": false
    }
   }
