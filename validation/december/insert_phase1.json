@@ -1,0 +1,49 @@
+{
+  "purpose": "Insertion feasibility Phase 1 (analysis only, no simulation run, no code change). Gate-1 closure drift per axis and destination clearances for part1.",
+  "source_runs": "300 gate-1 relook confirmatory trials (seeds 5600-5899, 25 per slot S13-S24), trajectory qpos re-evaluated with the workcell model. Evaluator-only truth used for analysis, never by the policy.",
+  "drift_metric": {
+    "definition": "Part body pose relative to the right wrist (right_wrist_yaw_link), in the wrist frame, at each hold tick, minus the same quantity at the last check-grip tick before lift (closure reference, as in engine.closure_outcome). Sampled at the 25 Hz trajectory rate.",
+    "frame": "wrist (hand) frame, not destination slot frame. The hand-to-destination transform at insertion is not defined by the gate-1 hold, so no slot-frame conversion was applied.",
+    "trials": 300,
+    "hold_ticks_per_trial": 175
+  },
+  "closure_drift_wrist_frame": {
+    "translation_norm_mm": {"median": 11.04, "p95": 14.98, "max": 16.50},
+    "per_axis_abs_mm": {
+      "x_depth": {"p95": 3.29, "max": 4.09},
+      "y_lateral": {"p95": 13.36, "max": 16.10},
+      "z_vertical": {"p95": 6.66, "max": 7.98}
+    },
+    "rotation_deg": {
+      "angle_p95": 4.82, "angle_max": 6.96,
+      "roll_p95": 2.42, "roll_max": 3.55,
+      "pitch_p95": 4.54, "pitch_max": 5.21,
+      "yaw_p95": 2.65, "yaw_max": 3.37
+    },
+    "consistency_note": "Median 11.0 mm is consistent with the reported 12.4 mm closure-end median (a different sample rate and reference)."
+  },
+  "hold_drift_code_metric_reference": "Gate-1 hold drift as reported in validation/december/README.md: median 2.77 mm, p95 3.78 mm, max 4.89 mm. This is a different quantity (hold drift, not closure drift) and is not compared here.",
+  "part1_geometry_mm": {
+    "lateral": 81.2, "vertical_in_source_orientation": 170.4, "length_along_depth": 451.6
+  },
+  "clearances_half_per_side_mm": {
+    "S13_S24_hang_sling_region": {"lateral": 24.9, "vertical": 10.8, "note": "Sampled clear 131x192 mm at 64 and 420 mm depth; nominal 135x200. Assumes source orientation."},
+    "D01_D12_destination": {"lateral": 26.9, "vertical": 54.8, "note": "Clear 135x280 mm along full 824 mm depth. Assumes source orientation; the scene mode for part1 is 'lean 90902 pair', so single-part orientation is unverified."}
+  },
+  "tip_rotation_lever_mm": {"half_length": 226, "note": "Rotation of 1 deg moves the far tip about 3.9 mm. Worst p95 pitch 4.5 deg gives about 18 mm at the tip, which exceeds the S13 vertical clearance. Lateral yaw 2.65 deg p95 gives about 10 mm at the tip."},
+  "feasibility_read": {
+    "S13_reinsertion_without_inhand": "Not feasible on these numbers. Median closure translation (11 mm) plus tip rotation exceeds the 10.8 mm vertical half-clearance.",
+    "D01_placement_without_inhand": "Lateral p95 13.4 mm plus yaw tip shift about 10 mm is about 23 mm, against 26.9 mm half-clearance. Marginal, and it excludes head rack-front error, which is unmeasured. Vertical is comfortable (54.8 mm)."
+  },
+  "destination_orientation_part1": {
+    "scene_json": "No explicit destination quaternion exists for D01-D18. The only fallback is grasps.py, which uses the source placement quaternion (wxyz 0.7071, 0.7071, 0, 0) when no destination_quat is given. That orientation fits D01-D12 (extent check passes).",
+    "docs": "CHANGES.md gives the opening table and says D01-D12 accept 90900 or 90902 'as single long trim or two short trim pieces in the required left/right arrangement'. The mode string for part1 is 'lean 90902 pair'. The required single-part orientation is not stated anywhere in the release.",
+    "reorientation_needed": "Unknown from the release. The source orientation fits, so no reorientation is required on geometry alone. Whether Nissan requires a specific single-part orientation or a left/right pair arrangement is open and must be confirmed."
+  },
+  "caveats": [
+    "Closure drift is measured in the wrist frame, not the slot frame.",
+    "Per-axis values are the max over all 300 runs and all hold ticks.",
+    "Rotation lever estimates assume a rigid part. Clearances ignore the 2 mm sling narrowing at the source in the destination comparison.",
+    "No insertion, release or placement simulation was run. Phase 2 was not started."
+  ]
+}

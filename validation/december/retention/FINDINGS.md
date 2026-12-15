@@ -1432,3 +1432,15 @@ With the correct mapping:
   - Without an in-hand estimate, closure drift is 12.4 mm median and 15.7 mm p95 (no per-axis split yet). Tip rotation adds about 4 mm per degree. That exceeds the S13 vertical clearance, but fits well inside the D01–D12 vertical clearance.
   - With the dev in-hand estimate, the worst error is 3.6 mm, though not adopted.
 - **Decision:** re-insertion at the source is not a fair bench. The destination rack (D01–D12) is the realistic target, and getting there requires loaded walking. Amendment 6 still requires the in-hand re-estimate before loaded walking, and that requirement is not relaxed.
+
+**Insertion Phase 1 follow-up: closure drift per axis** (validation/december/insert_phase1.json; 300 gate-1 confirmatory runs; truth for evaluation only; wrist frame).
+
+| Axis | p95 | Max | Clearance per side at D01–D12 |
+|---|---|---|---|
+| Depth | 3.3 mm | 4.1 mm | — |
+| Lateral | 13.4 mm | 16.1 mm | ±26.9 mm |
+| Vertical | 6.7 mm | 8.0 mm | ±54.8 mm |
+
+- **Rotation:** p95 4.8° and max 7.0° (pitch p95 4.5°, yaw p95 2.7°). The translation norm has a median of 11.0 mm.
+- **At D01–D12 without an in-hand estimate:** vertical is comfortable. Lateral is **marginal**: about 23 mm including yaw at the tip, against 26.9 mm, before any head rack-front error, which is unmeasured. Source re-insertion is infeasible.
+- **Open owner question:** scene.json defines no single-part orientation for the D slots; their mode is "lean 90902 pair". The source orientation fits geometrically. Nissan's required orientation and pairing at the destination is needed before any placement scoring is pre-registered.
