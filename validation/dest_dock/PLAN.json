@@ -212,5 +212,33 @@
       "Reviewer (final, no HIGH): MEDIUM stand-up completion does not check pelvis height against walk_z (crouch-only code). MEDIUM stand-up contacts are counted in leg 2 (crouch-only). LOW failed stand-up event name in the parent stage map. These touch only the crouch path, which phase 3 does not run; they are open and recorded, not fixed, to keep the code frozen for this pre-registration."
     ],
     "concurrency": "At most 3 sims. Dropped to 2 while the 1-minute load is above 60. Nothing killed."
+  },
+  "phase4": {
+    "status": "Registered before any phase-4 evaluation run. Diagnosis used dev seeds 100-111 (reproduction) and read-only phase-3 logs (clues only, not evaluation).",
+    "diagnosis": {
+      "symptom": "Return-leg 'turn: move timeout' under stick (5/40 paired seeds: 5230, 5244, 5246, 5252, 5254) and release (2/40: 5220, 5223). Stick and release both show it.",
+      "mechanism": "The final in-place turn reaches the 0.05 rad IMU tolerance edge and creeps there. In the move phase the PI twist is nonzero but small, and the planner ignores small yaw commands, so the heading stalls at 0.05-0.07 rad (the stall lasts about 2 s in seed 106) until the move watchdog (2 s + |dyaw|/0.25) fires. In the settle phase the minimum step of 0.2 rad/s is applied, but the move phase never gets there.",
+      "evidence": [
+        "All 9 turn timeouts in phase 3 end with heading residual 0.049-0.056 rad (YAW_TOL 0.05). Passing runs end inside tolerance.",
+        "Dev seed 106 under stick: heading 0.182 at t 62.6-64.9 s (stalled), 0.058 at 67.1 s, timeout at 67.2 s. The same seed under release passes through 0.063-0.069 and completes."
+      ],
+      "ruled_out": "Foot slip and SONIC saturation are not the cause here: the heading is stationary, not oscillating, and the tilt, gyro and rate checks pass. The difference between arms is the trajectory, not a structural stick effect."
+    },
+    "fix": {
+      "name": "turn deadband breaker (MissionSkill.TURN_FIX_BAND)",
+      "definition": "In the move phase of a turn, when YAW_TOL <= |heading error| < band (band 0.15 rad), the twist is sign(err) * 0.2 rad/s, the minimum step already used in settle. Otherwise unchanged.",
+      "flag": "navigation --turn-fix 0.15 (default off; None leaves the code path unchanged).",
+      "arm_scope": "Evaluated under stick only."
+    },
+    "dev_evaluation": {
+      "seeds": "100-119 (20). Baseline stick on 100-111 already run; baseline stick on 112-119 added. Fix arm: stick + --turn-fix 0.15 on 100-119.",
+      "decision_rule": "Fix holds if: (a) turn timeouts in the fix arm are fewer than in baseline on the same seeds, (b) the full-loop pass count in the fix arm is not lower than baseline, (c) zero falls and zero rack or invalid contact in the fix arm, and (d) no new failure class appears."
+    },
+    "validation": {
+      "seeds": "5260-5299 (40, fresh). Paired: stick baseline vs stick + --turn-fix 0.15.",
+      "conditional": "Run only if the dev decision rule holds.",
+      "metrics": "Full-loop pass with Wilson 95%, McNemar exact (paired), median/p95 loop time, falls, contacts, every failure with class."
+    },
+    "concurrency": "At most 3 sims. Drop to 2 when load above 60. Nothing killed."
   }
 }

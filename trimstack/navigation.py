@@ -284,6 +284,7 @@ class MissionSkill(LocoSkill):
     """LocoSkill with one added primitive: walk forward while holding an IMU heading (in the odometry frame)."""
 
     LOG = None      # diagnostic only (NAV_SETTLE_LOG): per-block settle criteria, set by Mission
+    TURN_FIX_BAND = None   # phase 4 (opt-in --turn-fix): rad. None = unchanged. Turn heading error in [YAW_TOL, band) uses the minimum step.
     y_vis_last = None   # round 11: (visual y, time) of the last gap-edge fit during a target-range back-walk
 
     def _stop_check(self, gyro, rates):
@@ -335,6 +336,13 @@ class MissionSkill(LocoSkill):
 
     def _twist(self):
         p = self.prim
+        if self.TURN_FIX_BAND is not None and p is not None and p['kind'] == 'turn' and self.mode == 'moving':
+            # Deadband fix: the planner ignores yaw commands near the tolerance edge, so a small PI twist stalls the
+            # turn at 0.05-0.07 rad until the watchdog. The minimum step from the settle phase carries it through.
+            err = p['target'] - self.yaw_u
+            if YAW_TOL <= abs(err) < self.TURN_FIX_BAND:
+                return np.array([0., 0., np.sign(err) * .2])
+        p = self.prim
         if p['kind'] == 'vis_back' and 'target_range' in p:
             # Round 11: stop when the head-depth range (rack_front, visual) reaches the target; waits for a fit.
             if p['r'] is None:
@@ -380,7 +388,7 @@ class MissionSkill(LocoSkill):
 class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
-    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False):
+    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None):
         self.root = Path(root)
         self.weights = weights
         self.dest_slot = dest_slot
@@ -409,6 +417,7 @@ class Mission:
         self.vis_to_active = False
         self.check_corrections = 0      # round 11: visual re-check after each start correction (at most two)
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
+        MissionSkill.TURN_FIX_BAND = float(turn_fix) if turn_fix else None
 
     # ---- utilities -----------------------------------------------------
     def _torque(self, tq, joints, rates):
@@ -807,8 +816,8 @@ class Mission:
                     dest_debug=self.debug, settle_log=MissionSkill.LOG)
 
 
-def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False):
-    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch)
+def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -850,7 +859,8 @@ def _pose_error(d, goal_xy, goal_yaw):
                 yaw=float(wrap(yaw - goal_yaw)))
 
 
-def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release'):
+def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
+        turn_fix=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -875,7 +885,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1004,7 +1014,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
-    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot,
+    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot, turn_fix=turn_fix,
                   crouch_code_sha256=sonic.file_sha256(Path(__file__).with_name('crouch.py')) if crouch else None,
                   legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
                   full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
@@ -1033,5 +1043,6 @@ if __name__ == '__main__':
     ap.add_argument('--dest-slot', default=DEST_SLOT)
     ap.add_argument('--crouch', action='store_true')
     ap.add_argument('--solver', choices=['release', 'stick'], default='release')
+    ap.add_argument('--turn-fix', type=float, default=None, help='phase 4: turn deadband band in rad (off by default)')
     a = ap.parse_args()
-    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver)
+    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix)
