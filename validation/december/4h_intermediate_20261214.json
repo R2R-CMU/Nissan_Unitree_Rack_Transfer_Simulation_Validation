@@ -28,5 +28,21 @@
   "of": 20,
   "err_t_mm_min": 0.3048730553205346,
   "err_t_mm_max": 2.406979179990677
+ },
+ "stick_dev_decomposition_S13_seed0_draws_0_19": {
+  "note": "Dev only (draws 0-19, engine seed 0, stick). Exact-X reference = estimator with nominal FK camera, T_candidate of refused frames (60 of 70 frames). Filter = registered 4f rule 746346bc, unchanged.",
+  "exact_X_candidate_median_mm": 0.941,
+  "exact_X_candidate_worst_mm": 2.775,
+  "raw_accepted_calibrated_out_of_gate": 0,
+  "raw_worst_mm_max": 3.55,
+  "filter_draws_passed": "20 of 20",
+  "filter_issued_out_of_gate": 0,
+  "filter_worst_issued_mm_max": 2.94,
+  "not_done": [
+   "calibration-check amendment and power/FP study",
+   "S13 diagnosis write-up beyond decomposition",
+   "held-out seeds 611-615 under stick",
+   "reviewer review"
+  ]
  }
 }
