@@ -376,8 +376,9 @@ def simulate(folder,config,live=False):
 
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
-    config=dict(config,revision=revision(),**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}),
-                **({'index_clear':INDEX_CLEAR_M} if INDEX_CLEAR_M>0 and 'index_clear' not in config else {}),
+    # Always record the effective policy settings, so a replay never depends on the replayer's env.
+    config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
+    config=dict(config,revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)

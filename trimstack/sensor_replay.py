@@ -92,7 +92,9 @@ def replay_design(folder,design):
     config=meta['config']
     source=config['source']
     from . import policy as _policy
-    # A recorded run without the key was made with re-look off, whatever the replayer's env says.
+    # A recorded run without the 'relook' key was made with re-look off, whatever the replayer's env says.
+    # index_clear: runs recorded before the key was always written (pre-08ffb16b) relied on TRIM_INDEX_CLEAR_DEV,
+    # so the env fallback is kept for that key only; any mismatch shows up as a command divergence, not a silent pass.
     settings=_policy.settings_for(dict(config,relook=bool(config.get('relook',False))))
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
@@ -113,7 +115,7 @@ def replay_design(folder,design):
         require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
-    policy=Mission(design,job,library,weights,_policy.settings_for(config))
+    policy=Mission(design,job,library,weights,settings)
     observed_at=None if walk else 650
     predicted=[]
     phases=[]
