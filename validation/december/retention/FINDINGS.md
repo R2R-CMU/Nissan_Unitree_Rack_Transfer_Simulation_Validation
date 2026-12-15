@@ -1070,3 +1070,20 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
   - Planning time: p50 9.8 s, p95 13.0 s, max 14.0 s.
 - **Earlier dev iterations** (35/36 each) and the nominal 32/36 are listed in the amendment.
 - **Next:** dev-48 on fresh seeds 124–139, a reviewer pass, then the confirmatory 5400–5499 run under `stick`, X = 0.95.
+
+**Nav round 14 (NAV_FIX_RANGE): negative, stopped early** (dev/nav-tag 2ea34c3d; pre-registered at 5aea6911).
+- **Dev check** (23 seeds): fix 13/23 vs baseline 13/23. The fix rescued 0 of 3 front-loss seeds; seed 170 changed to a move timeout.
+- **Validation 5500–5559**, stopped after the dev check showed no effect: base 35/43 (Wilson 0.67–0.90) vs fix 33/42 (0.64–0.88). Paired McNemar p = 1.0.
+- **Failures:**
+
+  | Class | Base seeds | Fix seeds |
+  |---|---|---|
+  | Move timeout | 5505, 5506, 5514 | 5505, 5506, 5514 |
+  | S13 corridor | 5515, 5533, 5536 | 5515, 5533, 5536 |
+  | Rack touch | 5539 | 5539 |
+  | Start-check limit | 5509 | — |
+  | Front loss | — | 5509, 5526 |
+
+- **Safety and timing:** no falls. Loop time median about 78 s, p95 89.8 s.
+- **Solver profile caveat:** the navigation path has no solver option and ran with the g1_free.xml model options, not `stick`. Navigation under the gate profile `stick` has been measured only in the dest-dock loop study, at 30/40.
+- **Not done:** a correction for the return-pose miss; seed 195's front loss remains unexplained.
