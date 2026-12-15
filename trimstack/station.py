@@ -120,9 +120,9 @@ def action(data):
             walk=data.get('walk') is True
             if walk and slot!='S13':raise ValueError('Walking approach available on S13 only')
             args=dict(slot=slot,backend=backend,seed=seed,depth=True,profile='standard',stock=True,walk=walk)
-            # Validated part1 settings (gate 1, S13-S24, 300/300 confirmatory). Explicit config, not env knobs.
+            # Validated part1 settings (gate 1, native, S13-S24). Explicit config, not env knobs.
             # Loaded carry is not enabled here; walk and other slots keep their previous defaults.
-            if not walk and slot in VALIDATED_SLOTS:
+            if not walk and backend=='native' and slot in VALIDATED_SLOTS:
                 args.update(solver='stick',index_clear=0.005,relook=True,relook_max=2)
             name=datetime.now(timezone.utc).strftime('cell-%Y%m%dT%H%M%S-')+uuid.uuid4().hex[:6]
             f=valid(name);f.mkdir()

@@ -18,8 +18,9 @@ def settings_for(config):
     # Explicit per-trial settings. Keys absent from the config fall back to the dev env knobs,
     # so older recorded runs replay under the same conditions as before.
     relook=bool(config.get('relook',RELOOK))
-    return dict(relook=relook,relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0,
-                index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+    relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
+    if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
+    return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)

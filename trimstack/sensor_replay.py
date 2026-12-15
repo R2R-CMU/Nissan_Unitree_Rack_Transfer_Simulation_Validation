@@ -92,8 +92,8 @@ def replay_design(folder,design):
     config=meta['config']
     source=config['source']
     from . import policy as _policy
-    settings=_policy.settings_for(config)
-    require(settings['relook']==bool(config.get('relook',_policy.RELOOK)),'Re-look flag does not match the recorded run')
+    # A recorded run without the key was made with re-look off, whatever the replayer's env says.
+    settings=_policy.settings_for(dict(config,relook=bool(config.get('relook',False))))
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
     if walk:

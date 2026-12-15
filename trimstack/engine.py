@@ -7,6 +7,7 @@ from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
+from .motion import INDEX_CLEAR_M
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock):
@@ -86,9 +87,9 @@ def simulate(folder,config,live=False):
     xml=scene_for(slot,config['profile'],config['stock'])
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
-    # 'stick' is a development bracket only: higher impratio suppresses soft-contact
-    # creep inside the friction cone. Friction, geometry and mass are unchanged.
-    # The released settings ('release') remain the pass criterion.
+    # 'stick' (impratio 50) suppresses soft-contact creep inside the friction cone.
+    # Friction, geometry and mass are unchanged. The station serves 'stick' for validated
+    # part1 slots (gate 1, Amendment 6); other trials keep the 'release' default.
     solver=config.get('solver','release')
     if solver=='stick':m.opt.impratio=50.
     elif solver!='release':raise ValueError('Unknown solver profile')
@@ -376,6 +377,7 @@ def simulate(folder,config,live=False):
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
     config=dict(config,revision=revision(),**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}),
+                **({'index_clear':INDEX_CLEAR_M} if INDEX_CLEAR_M>0 and 'index_clear' not in config else {}),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
