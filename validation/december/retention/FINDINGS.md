@@ -1040,3 +1040,10 @@ The registration is landing in the right place but is then rejected by the inlie
 2. Re-check all 36.
 3. Write Amendment 7.
 4. Run 48 dev trials, a reviewer pass, then the confirmatory 5400–5499.
+
+**Clearance re-check** (dev only; dev/gate1-stick e3a63c39): code 326b39a1, which adds a signed surface distance and a 10 s planning bound.
+- **Result:** 35/36 completed, and all 35 pass retention with zero index contact during the approach.
+- **S18-106:** no grasp, because the planning bound was hit on every candidate. Counted as a failure, so the 36/36 gate is not met.
+- **Planning time:** p50 19.2 s, p95 25.3 s, max 27.0 s. This adds directly to cycle time.
+- **Records:** an aborted intermediate batch (clrb-*) was deleted before it was recorded. That breaks the rule against deleting failed trials. It is disclosed in the feasibility JSON and cannot be restored.
+- **Next (dev):** a bounded search over a fixed set of offset directions, with a fallback to the best-clearance or nominal path. Then the 36 re-check and Amendment 7.
