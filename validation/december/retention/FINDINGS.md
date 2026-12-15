@@ -1409,3 +1409,10 @@ With the correct mapping:
 - **Re-look count:** confirm300-summary.json gives `relook_triggered_trials: 0`, and no re-look move or half-surface refusal appears in any state file. "Fired in 0 of 300" therefore holds.
 - **Correction:** seed 5431 is a spent confirmatory seed (5400–5499), not dev evidence. The only dev evidence for the re-look's benefit is S20 dev seed 95.
 - **Correction to the long-trim reach entry:** the "0.51 m planted pull" has a source. It is the **short-trim** withdrawal at S13–S24 (507.1 mm in the README, 510–515 mm here). So the 0.11–0.12 m long-trim planted pull may reflect the grasp, stance or solver rather than an arm limit. "Needs whole-body step-back" is **unsupported** until the reach script reproduces about 0.51 m on the short-trim grasp at S13 as a positive control.
+
+**Long-trim reach positive control** (dev/gate2-lib a5a285bf, which supersedes cc39b78a; kinematic only).
+- **Is the reach script valid?** Yes, once configured like the controller. With the waist fixed, it gives 0.40 m on the S13 short-trim grasp. With the controller's torso sweep and 0.012 rad joint buffer, it gives **0.51 m**, matching the controller. The earlier gap was waist use.
+- **Long trim at S01** (same settings): planted pull is about **0.12–0.13 m**. A 0.05 m base step-back gives 0.165–0.18 m. A 0.10 m step-back makes the grasp unreachable, confirming the earlier result rather than a solver artifact.
+- **Conclusion:** the planted-reach limit at the long-trim slots is real and specific to those slots. A single static step-back does not get close to the 0.865 m full pull, so "a step-back solves it" is **not supported**.
+- **What remains:** repeated shelf-supported pull–regrasp cycles to d1 = 0.36 m (about 3 cycles of 0.12 m), then a near-CoM grasp (about 55% on a floating hand). The last ~0.5 m, with the part off the shelf, would need backward walking while holding the part. None of this is tested.
+- **Status:** long trim stays parked. This is not a proven physical limit.
