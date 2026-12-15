@@ -1319,3 +1319,17 @@ With the correct mapping:
   - the step-back solve did not resolve, and may be a solver artifact.
 - **Implication:** extracting the long trim needs whole-body withdrawal, with the robot stepping back while it holds the shelf-supported part. That is a loaded-locomotion capability, which stays disabled until gate 1 passes. The near-CoM grasp also needs reliability work beyond about 55%.
 - **Status:** long-trim extraction is not achieved and is parked behind gate 1 and loaded walking.
+
+**Pillar (part3) feasibility, geometry and kinematics only** (dev/pillar eb267c90, 6e0fdaf2; no dynamic trials).
+
+| Quantity | Value |
+|---|---|
+| Size and mass | 0.494 × 0.244 × 0.071 m, 0.459 kg |
+| Full pull | 0.553 m |
+| Pull at which the CoM crosses the shelf front | 0.244 m |
+| Slot lift room | 8.7 mm |
+
+- **Library end grasps** (6, diagnostic, not validated): the static balance needs a total squeeze of 123–162 N, against an optimistic Dex3 capacity of about 78 N. Past a 0.244 m pull, this path is a static no-go.
+- **Planted-arm pull from the docked stance:** 0.462 m at row 5 and 0.231 m at row 6, against the 0.553 m needed.
+- **Near-CoM candidates:** the current generator does not produce any.
+- **Next:** generate near-CoM candidates, then run the cheap static, clearance and reach checks.
