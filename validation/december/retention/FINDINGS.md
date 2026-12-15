@@ -1243,3 +1243,14 @@ With the correct mapping:
 - **Prediction:** the pre-registered static-bound prediction did not predict outcomes. Closure depth within a base grasp did matter.
 - **Not gated but reported:** 29/30 trials had rack, palm or floor flags, and 29/30 had digit contacts up to 1.7 cm inside the mouth plane. A real gate would have to count these.
 - **Status:** this is the first evidence of a full right-hand long-trim extraction path in this model, not a reliable one.
+
+**Gate 2 run3 diagnosis** (dev/gate2-lib d5e08392, 8979857d; descriptive; an instrumented replay matched 30/30 trials).
+- **Stage (d) losses, 19:**
+  - 13 roll within the pinch, crossing the 0.2 rad criterion at about 12°;
+  - 6 had palm–part contact (wrist, 9–15 N);
+  - 0 were shelf drag (shelf friction 1–16 N, below a grip capacity of 8–72 N).
+  
+  Translational slip was under 3 mm in 17 of the 19.
+- **Closure depth:** on 83-48076 it changes only preload. Thumb force goes from about 3–5 N at c42 to about 12 N at c120, and grip capacity from 8–14 N to 34–37 N. Only c80 and c120 reach the full pull.
+- **Rack flags, 18 trials, at the near-CoM grasp:** fingers and wrist press on the rack lip with up to 93–162 N, because the digits are 1–2 cm inside the mouth plane. That force is not acceptable for a real gate.
+- **Stage (a) failures, 8:** 4 are real early grip losses with candidate 13. The other 4 stopped 0.5–5 mm short of the d1 gate.
