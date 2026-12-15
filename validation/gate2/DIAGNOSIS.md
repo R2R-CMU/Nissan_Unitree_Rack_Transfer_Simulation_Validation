@@ -141,3 +141,15 @@ Net reading: the stick losses are mostly rack-contact events (SNAG class) rather
 - **Loss instant.** In 13 of 14 losses the part has no contact with any rack box at the loss step, and no rack box overlaps its footprint within 2 mm vertically. The rack-force spikes used by the SNAG class happened earlier in the 200 ms window, so the part is in free air when opposition is lost. The SNAG label therefore describes an earlier contact, not the loss itself.
 - **The exception.** The rank 3 draw 1 trial (OTHER) has five part-rack contacts on S_shelf1 at the loss step, with normals +z. Part-local contact points are about x = -0.08 m (near the end of the trim, where the part's rear rests) and y = ±0.045 m (the edges). The contact is on the shelf top, not the front lip.
 - **Net.** The contact at loss is almost never with the rack. The mechanism of loss, which happens in free air after an earlier contact, is unresolved. This is the next thing to pin down.
+
+## Hypothesis H (pre-registered in H_pre_registration.md, commit e7c3d7ba, before evaluation)
+
+Result: **H not supported.** Evaluated per trial in `H_evaluation.json`.
+
+- (a) Shelf contact ends within 200 ms before loss: 10 of 16. Among the 12 SNAG losses, 10 pass (1–163 ms). Two end 279 and 497 ms before loss. The three OTHER trials fail: rank 3 draw 1 still touches the shelf at loss, and rank 2 has no shelf contact in the 500 ms window.
+- (b) CoM at or beyond the shelf front edge at loss: 14 of 16. The rank 3 trial fails. The CoM is 0.39–0.46 m beyond the edge at loss in the other 14. This is measured only at the loss instant, so it does not test timing.
+- (c) Angular velocity mainly about the pinch axis: **not evaluable.** No trial has a thumb-plus-other-digit contact pair at any step in the 200 ms before loss, so no pinch axis exists during the window.
+
+Reading: at the loss instant the fingers are not in two-digit contact with the part. The loss is a loss of the pinch itself, not a pivot about it, so H's mechanism does not apply. The data do not show what removes the fingers from the part. The implications (pinch axis parallel to gravity, reachability) are not applicable, because H failed. The library axis-versus-gravity check needs the grasp orientation, which is not stored in the library.
+
+Caveat: the CoM timing test would need CoM position over the preceding 500 ms, which is logged but not yet analysed against the edge crossing.
