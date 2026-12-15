@@ -1416,3 +1416,19 @@ With the correct mapping:
 - **Conclusion:** the planted-reach limit at the long-trim slots is real and specific to those slots. A single static step-back does not get close to the 0.865 m full pull, so "a step-back solves it" is **not supported**.
 - **What remains:** repeated shelf-supported pull–regrasp cycles to d1 = 0.36 m (about 3 cycles of 0.12 m), then a near-CoM grasp (about 55% on a floating hand). The last ~0.5 m, with the part off the shelf, would need backward walking while holding the part. None of this is tested.
 - **Status:** long trim stays parked. This is not a proven physical limit.
+
+**Insertion and release, Phase 1 (inventory and geometry; no code, no sims).**
+- **Existing code:** there is no insertion, placement or release skill in trimstack/. The earlier "240/240 insertion" and pair studies were hand-free placement studies.
+- **Clearances** (part1 in source orientation, 81 × 170 mm section):
+
+  | Openings | Vertical (per side) | Lateral (per side) |
+  |---|---|---|
+  | Source S13–S24, sling region | ±10.8 mm | ±24.9 mm |
+  | Destination D01–D12, along the depth axis | ±54.8 mm | ±26.9 mm |
+
+  The single-part orientation for the destination is still to be verified.
+- **KPI.md** gives qualitative placement checks only (correct slot, orientation, at the opening without overhang, stays in place), with no numeric tolerance. A truth-scored proxy is needed and will be pre-registered.
+- **Held-part uncertainty:**
+  - Without an in-hand estimate, closure drift is 12.4 mm median and 15.7 mm p95 (no per-axis split yet). Tip rotation adds about 4 mm per degree. That exceeds the S13 vertical clearance, but fits well inside the D01–D12 vertical clearance.
+  - With the dev in-hand estimate, the worst error is 3.6 mm, though not adopted.
+- **Decision:** re-insertion at the source is not a fair bench. The destination rack (D01–D12) is the realistic target, and getting there requires loaded walking. Amendment 6 still requires the in-hand re-estimate before loaded walking, and that requirement is not relaxed.
