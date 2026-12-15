@@ -1,0 +1,406 @@
+{
+ "scope": "Development feasibility, simulation only. Questions 1-2 of the pillar brief. Question 3 (dynamic bench) not run: gate not met.",
+ "part": {
+  "id": "part3",
+  "name": "Pillar trim",
+  "length_x_m": 0.4942,
+  "width_y_m": 0.2436,
+  "thickness_z_m": 0.0713,
+  "mass_kg": 0.459,
+  "weight_N": 4.503,
+  "com_grasp_distance_m": [
+   0.2105,
+   0.2125
+  ]
+ },
+ "slot": {
+  "mode": "insert",
+  "size_m": [
+   0.824,
+   0.275,
+   0.08
+  ],
+  "vertical_lift_room_mm": 8.7,
+  "side_room_total_mm": 15.7,
+  "slots": [
+   "S25",
+   "S26",
+   "S27",
+   "S28",
+   "S29",
+   "S30"
+  ]
+ },
+ "pull": {
+  "full_extraction_formula_m": "size[0] + 0.0585 = 0.5527 (motion.py Pick, long-pull branch, sling slots only)",
+  "pick_guard_max_m": 0.54,
+  "default_non_sling_pull_m": 0.085,
+  "note": "Full pillar pull exceeds the 0.54 m Pick guard, so Pick raises ValueError for a full extraction. Insert-mode default pull is 0.085 m, so no full pillar extraction is requested by default."
+ },
+ "library": {
+  "file": "/home/r2r/dec_grasp_dev/pinch_01/part3.json",
+  "candidates": 6,
+  "families": [
+   "113-1 thumb+middle",
+   "357-0 thumb+index"
+  ],
+  "status": "diagnostic draws only",
+  "validated": false,
+  "bench_full": false,
+  "bench_short": true,
+  "adverse_pass": false,
+  "transport_qualified": 0,
+  "holdout": false,
+  "experimental": true
+ },
+ "static_lp": {
+  "stick_profile_mu_s_1.7_mu_t_0.015_min_residual_Nm": 0.0,
+  "material_mu_0.65_min_residual_Nm": {
+   "113-1 family": 0.3256,
+   "357-0 family": 0.6566
+  },
+  "trim_reference_run1_residual_Nm": 0.5526,
+  "gravity_moment_approx_Nm": 0.95
+ },
+ "kinematic_grasp_at_slot": [
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c42",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 31.244,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c120",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 37.387,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c42",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S25",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S26",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S27",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.194,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S28",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S29",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c120",
+   "slot": "S30",
+   "grasp_ik": false,
+   "grasp_residual_mm": 0.03,
+   "stop": "grasp not reachable"
+  }
+ ],
+ "kinematic_ik_only_pull": [
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S25",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S26",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S27",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S28",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S29",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-113-1-c80",
+   "slot": "S30",
+   "ik_only_pull_m": 0.0,
+   "stop": "grasp IK",
+   "first_collision": null
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S25",
+   "ik_only_pull_m": 0.462,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S26",
+   "ik_only_pull_m": 0.462,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S27",
+   "ik_only_pull_m": 0.462,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S28",
+   "ik_only_pull_m": 0.402,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S29",
+   "ik_only_pull_m": 0.402,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
+  },
+  {
+   "candidate": "part3-pinch-0-357-0-c80",
+   "slot": "S30",
+   "ik_only_pull_m": 0.402,
+   "stop": "IK residual",
+   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
+  }
+ ],
+ "decision": "No plausible path under questions 1-2. Question 3 not run."
+}
