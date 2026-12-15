@@ -53,7 +53,7 @@ def run_one(profile, t, study):
     return t['id'], rc
 
 def run(profile, dev):
-    study = store() / 'studies' / ('gate1-dev-' if dev else 'gate1-') + profile
+    study = store() / 'studies' / (('gate1-dev-' if dev else 'gate1-') + profile)
     study.mkdir(parents=True, exist_ok=False)
     trials = trial_list(profile, dev)
     (study / 'plan.json').write_text(json.dumps(dict(profile=profile, dev=dev, trials=trials), indent=1))
