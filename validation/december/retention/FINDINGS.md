@@ -1462,3 +1462,16 @@ With the correct mapping:
 
 - **Consequence:** base placement alone cannot meet the ±26.9 mm lateral insertion clearance, even before in-hand drift. Insertion must be closed-loop: re-measure the rack opening at insertion time and correct with the arm. The rack-front estimate error at that moment is the quantity to measure.
 - **Next:** persist the policy-side estimate (range, y, bias and estimated pose at dock-ready) alongside the evaluator truth, in future dest-dock runs.
+
+**D01 rack-front estimate error at dock-ready** (dev/dest-dock; logging 5c50c00a; dev seeds 420–439, `stick`, turn offset 0.04; descriptive, with no decision rule).
+- **Completion:** 19/20 docked at D01. Seed 437 stopped outside the destination approach corridor. One other run later hit a return-turn move timeout.
+- **Estimate minus truth** (dest-local frame):
+
+  | Axis | Mean | Median abs | Max abs |
+  |---|---|---|---|
+  | Range | −0.44 mm | 0.43 mm | 0.55 mm |
+  | Lateral | −0.32 mm | 0.31 mm | 0.87 mm |
+  | Yaw | −0.02° | 0.02° | 0.03° |
+
+- **Caveat:** the navigation depth stream in this runner models **no depth noise, dropout or camera extrinsic/calibration error**. The only perturbation is the walk start. So these numbers are a lower bound and say little about a real camera.
+- **Next:** before any insertion-budget claim, the rack-front estimate needs evaluation under realistic depth noise and head-camera extrinsic error. That is the brief's "calibration errors, occlusion, noise" requirement. Rack AprilTags are the allowed alternative if the error is too large.
