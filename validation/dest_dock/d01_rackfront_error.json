@@ -1,0 +1,137 @@
+{
+ "study": "dest-dock D01 policy rack-front estimate versus simulator truth",
+ "scope": "Simulation only. Analysis of recorded runs; no new simulations. Statistics only; no coordinates.",
+ "estimate_recorded": false,
+ "estimate_recorded_note": "The policy rack-front estimate (range, lateral edge, heading from DestApproach/rack_front_gap; self.info and _estimated_pose) is not written to result.json or trace.json. dest_debug and debug_truth are populated only when NAV_DEBUG_LOG is set, and no run in the directory has them. The trace holds evaluator base pose and stage only. The estimate error therefore cannot be computed from the recorded runs.",
+ "measured_quantity": "Final docked base pose error at the Destination dock ready event (simulator truth minus design goal), from legs.dest_dock.dock_error. Used for evaluation only. Recorded per run.",
+ "completion_rule": "Only runs with a Destination dock ready event (D01 dock completed) contribute to the error statistics. Pass/fail is not applied to the statistics.",
+ "arms": {
+  "v5_base_stick": {
+   "n_runs": 40,
+   "seed_min": 5260,
+   "seed_max": 5299,
+   "n_dock_ready": 37,
+   "failures_by_stage": {
+    "Destination approach": 2,
+    "S13 approach": 1
+   },
+   "plane_distance_abs_x_m": {
+    "median": 0.0222,
+    "p95": 0.0535,
+    "max": 0.0603
+   },
+   "lateral_abs_y_m": {
+    "median": 0.0133,
+    "p95": 0.0353,
+    "max": 0.039
+   },
+   "yaw_abs_rad": {
+    "median": 0.0536,
+    "p95": 0.0945,
+    "max": 0.1037
+   }
+  },
+  "v5_off_stick_turn_offset_0.04": {
+   "n_runs": 40,
+   "seed_min": 5260,
+   "seed_max": 5299,
+   "n_dock_ready": 39,
+   "failures_by_stage": {
+    "S13 approach": 1
+   },
+   "plane_distance_abs_x_m": {
+    "median": 0.0204,
+    "p95": 0.0519,
+    "max": 0.0555
+   },
+   "lateral_abs_y_m": {
+    "median": 0.015,
+    "p95": 0.0358,
+    "max": 0.0431
+   },
+   "yaw_abs_rad": {
+    "median": 0.0496,
+    "p95": 0.1009,
+    "max": 0.1111
+   }
+  },
+  "earlier_phase1_stick_control_5200_5209": {
+   "n_runs": 10,
+   "seed_min": 5200,
+   "seed_max": 5209,
+   "n_dock_ready": 9,
+   "failures_by_stage": {
+    "S13 approach": 1
+   },
+   "plane_distance_abs_x_m": {
+    "median": 0.0107,
+    "p95": 0.0442,
+    "max": 0.0478
+   },
+   "lateral_abs_y_m": {
+    "median": 0.0108,
+    "p95": 0.0352,
+    "max": 0.0436
+   },
+   "yaw_abs_rad": {
+    "median": 0.0507,
+    "p95": 0.0756,
+    "max": 0.0823
+   }
+  },
+  "earlier_phase2_stick_control_5210_5219": {
+   "n_runs": 10,
+   "seed_min": 5210,
+   "seed_max": 5219,
+   "n_dock_ready": 9,
+   "failures_by_stage": {
+    "S13 approach": 1
+   },
+   "plane_distance_abs_x_m": {
+    "median": 0.024,
+    "p95": 0.0514,
+    "max": 0.0554
+   },
+   "lateral_abs_y_m": {
+    "median": 0.0108,
+    "p95": 0.0484,
+    "max": 0.0584
+   },
+   "yaw_abs_rad": {
+    "median": 0.038,
+    "p95": 0.0817,
+    "max": 0.1004
+   }
+  },
+  "earlier_phase3_stick_control_5220_5259": {
+   "n_runs": 40,
+   "seed_min": 5220,
+   "seed_max": 5259,
+   "n_dock_ready": 37,
+   "failures_by_stage": {
+    "S13 approach": 2,
+    "Destination approach": 1
+   },
+   "plane_distance_abs_x_m": {
+    "median": 0.0138,
+    "p95": 0.0436,
+    "max": 0.0625
+   },
+   "lateral_abs_y_m": {
+    "median": 0.016,
+    "p95": 0.0416,
+    "max": 0.055
+   },
+   "yaw_abs_rad": {
+    "median": 0.0405,
+    "p95": 0.0883,
+    "max": 0.1014
+   }
+  }
+ },
+ "notes": [
+  "Phase 1 run records carry no solver, dest_slot or turn metadata; they are grouped by directory name (stick_C0), as in PLAN.json.",
+  "Earlier phases ran on earlier code revisions and are reported separately, not pooled with v5.",
+  "Seed 5287 failed the S13 approach in both v5 arms; it never reached D01."
+ ]
+}
