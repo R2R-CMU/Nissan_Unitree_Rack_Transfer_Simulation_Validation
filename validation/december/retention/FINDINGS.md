@@ -983,3 +983,30 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
 - The bias budget derived from these, b_t ≈ 2.7 mm and b_r ≈ 1.9°, is provisional. It is conditional on registration succeeding and is not registered.
 
 **Consequence.** Whether a run registers is bimodal, and it splits by run, not by slot: S13-1 failed 70/70 while S19-1 registered 57 frames. The cause is not yet diagnosed. It may be the dump script, which was patched on 14 December, or the grip and hold state of individual runs. Gate 1 before loaded walking is therefore not demonstrated by the in-hand route and is under diagnosis. Drift from closure (12–17 mm) does not meet the 5 mm route.
+
+### Unloaded loop under `stick` vs `release`, paired (Amendment 6 §5; dev/dest-dock 8c66f9e3)
+
+Setup: baseline D01 standing loop on the default code path. Fresh seeds 5220–5259, each run under both profiles. Pre-registered as a measurement, not an adoption (d3b33cb7).
+
+| Profile | Full loop | Wilson 95% | Median / p95 loop |
+|---|---|---|---|
+| `release` | 35/40 | 73.9–94.5% | 78.7 / 84.4 s |
+| `stick` | 30/40 | 59.8–85.8% | 76.9 / 83.5 s |
+
+**Paired outcomes.** Both passed on 27 seeds and both failed on 2. 8 passed under `release` only and 3 under `stick` only. McNemar exact p = 0.23. The difference, −12.5 percentage points for `stick`, is not significant, and the comparison does not establish equivalence. Recounted by the coordinator from RESULTS.json.
+
+No falls and no rack or invalid contact in either arm.
+
+**Failures.**
+- `release`:
+  - 2 return-turn move timeouts;
+  - 2 S13 corridor stops;
+  - 1 destination corridor stop.
+- `stick`:
+  - 5 return-turn move timeouts;
+  - 2 S13 corridor stops;
+  - 1 destination corridor stop;
+  - 1 rack front lost;
+  - 1 start-check correction limit.
+
+The excess under `stick` is concentrated in return-turn move timeouts (5 vs 2). That is consistent with impratio 50 changing foot contact during turns. It has not been diagnosed.
