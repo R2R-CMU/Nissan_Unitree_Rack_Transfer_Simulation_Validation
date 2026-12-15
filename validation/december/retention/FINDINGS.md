@@ -1188,3 +1188,14 @@ With the correct mapping:
 - **Cause:** not depth noise, walls or hand contamination. The split is chaotic; camera jitter of 1e-6 to 1e-5 m moves it between 3 and 12.6 mm, and at this pose 21% of single looks are refused.
 - **No vision-refusal recovery existed;** a refusal ended the trial. A re-look from small waist offsets registered 9/9 views within the gate, but those were kinematic, not executed.
 - **Plan (Amendment 8):** an executed waist re-look on this refusal only, at most 2 re-looks, all gates unchanged, timed and counted in cycle time. Then dev checks, a reviewer pass, registration, and the third gate-1 confirmatory on fresh seeds 5600–5899 (n = 300, X = 0.95).
+
+**Gate 2: grasp-library pinch candidates on the floating-hand bench** (dev/gate2-lib ea1ffa64 pre-registration, c612afbd and 435b6720 results; 14 candidates × dev seeds 342 and 351; `stick`).
+- **Result:** 0/28 pass.
+  - 16 trials lose the part at 0.80–0.83 m of withdraw, about where the part's rear clears the rack mouth (0.823 m). This is a coincidence in position, not a tested mechanism.
+  - 4 lose it at the start of withdraw.
+- **Closest candidate (13):** full pull (0.870 and 0.872 m) with a hold drift of 2–3 mm. It fails the in-withdraw drift criterion because it rotates 23–26° during withdraw, and 96–99% of that rotation is about the pinch axis.
+- **No predictor among the candidates:**
+  - pinch-axis tilt to gravity spans only 66–89° across all 14 candidates, so every library pinch axis is near horizontal, and tilt does not predict the pull reached (n = 14, rho 0.04);
+  - three-digit grasps do no better than two-digit grasps.
+- **Working interpretation, not yet tested:** an end grasp must resist the trim's cantilever gravity torque about the pinch axis through pad torsional friction alone.
+- **Next:** a computed torque-versus-capacity bound, grasp-site distances from the centre of mass, then a pre-registered two-stage pull–release–regrasp-near-COM study (right hand only).
