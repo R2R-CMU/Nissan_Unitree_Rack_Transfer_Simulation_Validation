@@ -1129,3 +1129,17 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Hold drift:** median 2.68 mm, p95 3.81 mm. All 99 attempted holds pass. The confirmatory results file does not log index contact ticks, so the absence of index pushes on these seeds is shown only by the hold drift, not measured directly.
 - **Comparison:** the Amendment 6 confirmatory scored 97/100, with three hold-drift failures. The clearance rule removed that failure mode on fresh seeds; the remaining failure is in perception.
 - **Status:** gate 1 remains open, and loaded walking stays disabled.
+
+**Gate 1, next steps** (planned; nothing registered yet).
+- **Diagnose S20-5431 first.** Was the refusal correct against evaluator truth? Is it independent of the clearance flag? What is the base rate of this refusal across all run stores?
+- **Fix preference:** a bounded re-observe-and-retry recovery, with its time counted in cycle time. The half-surface threshold will not be loosened.
+- **Any new confirmatory** will be registered as the third gate-1 confirmatory, with 97/100 and 99/100 reported alongside and never pooled. It will use a larger n, fixed before data, so that one random failure does not decide it: at n = 300, X = 0.95 is met with up to 7 failures (Wilson lower bound 0.9526). Proposed seeds: 5600–5899, which are unused according to the plan files.
+
+**Gate 2 pinch timeline** (descriptive; dev/gate2-diag cd7ffeae). The thumb carries no force in these bench grasps, so "pinch" means index plus middle.
+- **Never formed:** in 8 of 16 trials the pinch never formed.
+- **Formed, then lost:** 8 trials.
+  - 4 lost the part while the pinch was still intact (drift within the pinch);
+  - 2 had the middle finger unload first, with no rack contact;
+  - 1 had rack contact (8.8 N) at the end of the pinch;
+  - 1 lost the part 645 ms before the last pinch step.
+- **Open:** whether the bench (`underhook_dynamic.py`) executes the grasp library's opposed-pinch candidates at all.
