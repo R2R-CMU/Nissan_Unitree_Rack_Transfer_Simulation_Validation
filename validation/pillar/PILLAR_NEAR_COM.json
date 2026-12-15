@@ -1,0 +1,83 @@
+{
+ "scope": "Simulation feasibility only: near-CoM regrasp candidates for the pillar trim (part3) at pull d1. No dynamic trials, no hardware. Sanitized scalars only.",
+ "branch": "dev/pillar",
+ "d1_m": 0.21,
+ "d1_rule": "CoM at least 0.03 m inside the shelf front plane (d1 <= 0.214 m).",
+ "stability_static": {
+  "com_inside_shelf_front_m": 0.034,
+  "support_length_beyond_front_edge_m": 0.29,
+  "com_margin_to_support_edge_m": 0.034,
+  "result": "CoM projects inside the shelf support patch with 34 mm margin to the front edge. Static check only."
+ },
+ "window": {
+  "rule": "sections within 0.08 m of CoM along the length, intersected with surface outside the pigeonhole mouth at d1",
+  "strip_width_m": 0.043,
+  "section_pairs_in_census": 40
+ },
+ "generator_change": {
+  "file": "private copy of trimstack/grasp_pinch.py (not in release)",
+  "change": "optional window argument on wall_targets and search, replacing the three fixed near-mouth sections with a grid; window=None is unchanged",
+  "other_settings": "design source check skipped at pulled pose; no dynamic validation (validate=False)"
+ },
+ "generation": {
+  "primary": {
+   "seeds": 8,
+   "sections_requested": 8,
+   "attempts": 128,
+   "rejections": {
+    "blocked-approach": 44,
+    "open-contact": 42,
+    "fixture": 42
+   },
+   "candidates": 0,
+   "note": "8 of 40 targets sampled; superseded by full_targets"
+  },
+  "diagnostic_not_counted": {
+   "note": "straight-line -x approach test removed, to see which rejection binds next",
+   "attempts": 128,
+   "rejections": {
+    "open-contact": 42,
+    "fixture": 42,
+    "one-sided": 28,
+    "oblique": 14,
+    "closing-on-rack": 2
+   },
+   "candidates": 0
+  },
+  "full_targets": {
+   "seeds": 2,
+   "section_targets": 40,
+   "attempts": 160,
+   "rejections": {
+    "blocked-approach": 34,
+    "open-contact": 64,
+    "fixture": 62
+   },
+   "candidates": 0,
+   "note": "all 40 window section-sign targets screened"
+  }
+ },
+ "checks_per_candidate": "not run: no candidates passed generation",
+ "candidates_passing_all_four": 0,
+ "binding_check": "generation screen at the open grasp posture (open-contact and fixture); see generation.full_targets",
+ "regression_checks": {
+  "lp_min_sum_normal_N_stick_113_family": 123.2,
+  "lp_min_sum_normal_N_stick_357_family": 161.8,
+  "station_357_end_grasp_remaining_pull_row5_m": 0.463,
+  "station_357_end_grasp_remaining_pull_row6_m": 0.231,
+  "row6_stop": "collision right_hip_roll_link / right_hand_middle_1_link",
+  "note": "Reproduces the prior feasibility numbers (0.462 and 0.231 m) within one 0.01 m step."
+ },
+ "limits": [
+  "Pads are lateral opposed pairs only; top and bottom pinches were not generated.",
+  "Part proxy in the station model is a bounding box; part-to-rack contact is exempt as shelf support.",
+  "The open-posture contacts were not decomposed further; the cause may be the pad geometry or the rack, not established here."
+ ],
+ "decision": "No near-CoM regrasp candidate survives generation at d1 = 0.21 m. Zero candidates pass all four checks. Q3 dynamic bench remains not run.",
+ "pipeline_defects_known": [
+  "checks.py palm body right_wrist_yaw_link not in HAND_BODIES (affects b and c if run)",
+  "checks.py grasp IK stops at first seed on collision instead of trying next seed",
+  "checks.py round(None) if stick LP infeasible",
+  "lp_minforce.py and lp.py torsion variable f5 is non-negative only (LP stricter than friction; a sign-free torsion would be a physics change, not made)"
+ ]
+}
