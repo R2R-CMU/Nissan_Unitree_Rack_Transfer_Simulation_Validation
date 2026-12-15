@@ -1,58 +1,62 @@
 {
  "study": "gate1-stick-clearance-feasibility-dev-36",
- "status": "DEV ONLY, NOT COUNTED. Stop at the dev gate.",
- "code": "326b39a1 (signed distance, 10 s planning bound); earlier runs on fddb7e58, f2d264a3, 8d603810",
- "rule": "min signed index surface distance to CAD at the estimated pose >= 5 mm along the approach; offset along the index-to-part normal at the closest waypoint, tapered to zero over the last 3 of 16 waypoints; thumb/middle/palm min distance no closer than nominal minus 1 mm; planning-time bound 10 s cumulative per planner; 8 reach evaluations",
- "final_run": {
-  "id_prefix": "clrd",
-  "completed": 35,
-  "planning_failure": 1,
-  "passed_retention": 35,
-  "index_contact_ticks_in_approach_max": 0,
-  "hold_drift_mm_range": [
-   2.131,
-   4.192
-  ],
-  "withdraw_mm_range": [
-   510.38,
-   511.43
-  ],
-  "planning_s": {
-   "n": 36,
-   "p50": 19.245,
-   "p95": 25.333,
-   "max": 26.978
-  },
-  "planning_failures": [
-   "S18-106: planning-time bound used on all candidate attempts; no grasp; run ended without a grasp"
-  ]
+ "status": "DEV ONLY, NOT COUNTED. Re-check passed 36/36; dev gate met.",
+ "code": "f5e3649e (bounded direction search)",
+ "completed": 36,
+ "passed_retention": 36,
+ "index_contact_ticks_max": 0,
+ "hold_drift_mm_range": [
+  2.131,
+  4.192
+ ],
+ "withdraw_mm_range": [
+  510.38,
+  512.6
+ ],
+ "direction_counts_by_index": {
+  "0": 35,
+  "2": 1
  },
- "nominal_retention_pass": 32,
- "n": 36,
+ "planning_s": {
+  "n": 36,
+  "p50": 9.813,
+  "p95": 12.993,
+  "max": 13.966
+ },
  "history": [
   {
    "batch": "clr-*",
-   "code": "fddb7e58 (1 mm scan, unbounded planning)",
+   "code": "fddb7e58 (1 mm scan, direction = normal only, unbounded planning)",
    "completed": 35,
-   "timeouts": [
+   "planning_failures": [
     "S18-106 (sensor reply 70 s)"
    ],
    "retention_pass": 35
   },
   {
    "batch": "clrc-*",
-   "code": "8d603810 (unsigned distance, 20 s bound)",
+   "code": "8d603810 (unsigned distance, 20 s bound, normal only)",
    "completed": 35,
-   "timeouts": [
+   "planning_failures": [
     "S18-106 (sensor reply 70 s)"
    ],
    "retention_pass": 35
   },
   {
+   "batch": "clrd-*",
+   "code": "326b39a1 (signed distance, 10 s bound, normal only)",
+   "completed": 35,
+   "planning_failures": [
+    "S18-106 (no grasp, planning bound used)"
+   ],
+   "retention_pass": 35,
+   "note": "Stopped at this gate; direction diagnostic on S18-106 led to the direction search."
+  },
+  {
    "batch": "clrb-*",
    "code": "f2d264a3 (budget check before scan; aborted)",
    "completed": null,
-   "note": "Aborted by me after part of the batch, because review found the budget-ordering bug. The run directories were deleted by me with rm -rf before this record was written. That breaks the keep-all-failures rule; they cannot be restored."
+   "note": "Aborted by me after part of the batch because review found the budget-ordering bug. The run directories were deleted by me with rm -rf before any record was written. This breaks the keep-all-failures rule; they cannot be restored. Disclosed here and in the amendment."
   }
  ],
  "trials": [
@@ -63,6 +67,7 @@
    "nominal_drift_mm": 6.714,
    "nominal_retention": false,
    "shift_mm": 4.75,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.23,
    "clr_drift_mm": 2.305,
@@ -79,6 +84,7 @@
    "nominal_drift_mm": 2.179,
    "nominal_retention": true,
    "shift_mm": 4.6,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.4,
    "clr_drift_mm": 2.309,
@@ -95,6 +101,7 @@
    "nominal_drift_mm": 5.262,
    "nominal_retention": false,
    "shift_mm": 5.68,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.92,
    "clr_drift_mm": 2.538,
@@ -111,6 +118,7 @@
    "nominal_drift_mm": 2.392,
    "nominal_retention": true,
    "shift_mm": 4.78,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.14,
    "clr_drift_mm": 2.449,
@@ -127,6 +135,7 @@
    "nominal_drift_mm": 3.497,
    "nominal_retention": true,
    "shift_mm": 5.59,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.97,
    "clr_drift_mm": 2.231,
@@ -143,6 +152,7 @@
    "nominal_drift_mm": 2.916,
    "nominal_retention": true,
    "shift_mm": 4.29,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.17,
    "clr_drift_mm": 3.245,
@@ -159,6 +169,7 @@
    "nominal_drift_mm": 2.506,
    "nominal_retention": true,
    "shift_mm": 4.81,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.49,
    "clr_drift_mm": 2.698,
@@ -175,6 +186,7 @@
    "nominal_drift_mm": 2.432,
    "nominal_retention": true,
    "shift_mm": 4.79,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.32,
    "clr_drift_mm": 2.574,
@@ -191,6 +203,7 @@
    "nominal_drift_mm": 3.182,
    "nominal_retention": true,
    "shift_mm": 4.26,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.65,
    "clr_drift_mm": 3.315,
@@ -207,6 +220,7 @@
    "nominal_drift_mm": 2.879,
    "nominal_retention": true,
    "shift_mm": 4.65,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.2,
    "clr_drift_mm": 2.321,
@@ -223,6 +237,7 @@
    "nominal_drift_mm": 2.489,
    "nominal_retention": true,
    "shift_mm": 4.79,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.24,
    "clr_drift_mm": 2.478,
@@ -239,6 +254,7 @@
    "nominal_drift_mm": 2.305,
    "nominal_retention": true,
    "shift_mm": 4.9,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.07,
    "clr_drift_mm": 2.584,
@@ -255,6 +271,7 @@
    "nominal_drift_mm": 3.125,
    "nominal_retention": true,
    "shift_mm": 4.62,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.47,
    "clr_drift_mm": 3.251,
@@ -271,6 +288,7 @@
    "nominal_drift_mm": 2.401,
    "nominal_retention": true,
    "shift_mm": 5.47,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.2,
    "clr_drift_mm": 2.583,
@@ -287,6 +305,7 @@
    "nominal_drift_mm": 3.235,
    "nominal_retention": true,
    "shift_mm": 4.25,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.76,
    "clr_drift_mm": 3.331,
@@ -303,6 +322,7 @@
    "nominal_drift_mm": 2.232,
    "nominal_retention": true,
    "shift_mm": 4.93,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.22,
    "clr_drift_mm": 2.524,
@@ -319,6 +339,7 @@
    "nominal_drift_mm": 3.904,
    "nominal_retention": true,
    "shift_mm": 4.32,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.43,
    "clr_drift_mm": 2.131,
@@ -335,6 +356,7 @@
    "nominal_drift_mm": 3.017,
    "nominal_retention": true,
    "shift_mm": 4.47,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.04,
    "clr_drift_mm": 3.619,
@@ -351,6 +373,7 @@
    "nominal_drift_mm": 2.483,
    "nominal_retention": true,
    "shift_mm": 5.53,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.2,
    "clr_drift_mm": 2.467,
@@ -367,6 +390,7 @@
    "nominal_drift_mm": 2.53,
    "nominal_retention": true,
    "shift_mm": 4.87,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.26,
    "clr_drift_mm": 2.546,
@@ -383,6 +407,7 @@
    "nominal_drift_mm": 5.895,
    "nominal_retention": false,
    "shift_mm": 4.45,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.79,
    "clr_drift_mm": 2.689,
@@ -399,6 +424,7 @@
    "nominal_drift_mm": 3.514,
    "nominal_retention": true,
    "shift_mm": 4.71,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.72,
    "clr_drift_mm": 3.55,
@@ -415,6 +441,7 @@
    "nominal_drift_mm": 2.433,
    "nominal_retention": true,
    "shift_mm": 4.7,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.31,
    "clr_drift_mm": 2.548,
@@ -431,6 +458,7 @@
    "nominal_drift_mm": 2.173,
    "nominal_retention": true,
    "shift_mm": 4.74,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.05,
    "clr_drift_mm": 2.515,
@@ -447,6 +475,7 @@
    "nominal_drift_mm": 3.191,
    "nominal_retention": true,
    "shift_mm": 4.5,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.55,
    "clr_drift_mm": 3.266,
@@ -463,6 +492,7 @@
    "nominal_drift_mm": 2.628,
    "nominal_retention": true,
    "shift_mm": 5.42,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.45,
    "clr_drift_mm": 2.635,
@@ -479,6 +509,7 @@
    "nominal_drift_mm": 3.156,
    "nominal_retention": true,
    "shift_mm": 5.49,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.57,
    "clr_drift_mm": 3.309,
@@ -495,6 +526,7 @@
    "nominal_drift_mm": 2.599,
    "nominal_retention": true,
    "shift_mm": 4.74,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.46,
    "clr_drift_mm": 2.56,
@@ -511,6 +543,7 @@
    "nominal_drift_mm": 6.764,
    "nominal_retention": false,
    "shift_mm": 4.83,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 511.03,
    "clr_drift_mm": 2.175,
@@ -527,6 +560,7 @@
    "nominal_drift_mm": 3.213,
    "nominal_retention": true,
    "shift_mm": 4.67,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.84,
    "clr_drift_mm": 4.192,
@@ -542,15 +576,16 @@
    "nominal_index_ticks": 41,
    "nominal_drift_mm": 4.105,
    "nominal_retention": true,
-   "shift_mm": null,
+   "shift_mm": 4.65,
+   "direction": 2,
    "clr_index_ticks": 0,
-   "clr_withdraw_mm": null,
-   "clr_drift_mm": null,
-   "clr_angle_deg": null,
-   "clr_retention": null,
+   "clr_withdraw_mm": 512.6,
+   "clr_drift_mm": 2.722,
+   "clr_angle_deg": 1.192,
+   "clr_retention": true,
    "clr_fixture_hits": 0,
    "clr_left_contact_steps": 0,
-   "clr_hold_ms": null
+   "clr_hold_ms": 6999
   },
   {
    "slot": "S18",
@@ -559,6 +594,7 @@
    "nominal_drift_mm": 2.66,
    "nominal_retention": true,
    "shift_mm": 4.75,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.58,
    "clr_drift_mm": 2.686,
@@ -575,6 +611,7 @@
    "nominal_drift_mm": 3.22,
    "nominal_retention": true,
    "shift_mm": 5.43,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.89,
    "clr_drift_mm": 3.202,
@@ -591,6 +628,7 @@
    "nominal_drift_mm": 2.228,
    "nominal_retention": true,
    "shift_mm": 4.0,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.38,
    "clr_drift_mm": 2.64,
@@ -607,6 +645,7 @@
    "nominal_drift_mm": 3.186,
    "nominal_retention": true,
    "shift_mm": 4.24,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.69,
    "clr_drift_mm": 3.28,
@@ -623,6 +662,7 @@
    "nominal_drift_mm": 3.047,
    "nominal_retention": true,
    "shift_mm": 6.13,
+   "direction": 0,
    "clr_index_ticks": 0,
    "clr_withdraw_mm": 510.81,
    "clr_drift_mm": 3.145,
