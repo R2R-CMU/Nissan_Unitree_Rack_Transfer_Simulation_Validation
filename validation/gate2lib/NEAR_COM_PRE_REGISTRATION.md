@@ -89,7 +89,17 @@ Only the sampling window differs between the generator copy and the original (th
 
 ## Amendments
 
-- None before the first trial.
+- **A1 (after run2, no trial is re-scored or deleted).** Run2 (16 trials, seeds 525 and 538, driver `9af5f1a8…`) was executed under this pre-registration. Two problems were found afterwards.
+  1. **Stale closure reference in stage (c).** The loss check during `c_close` used the stage-(a) closure reference, because the reference is reset only after `c_confirm`. This marks 14 of 16 trials as lost at `c_close` before a near-CoM grip exists. The stage-(c) loss labels in run2 are invalid. The fix would be to clear the reference at the start of stage (c). It is not applied, because the next problem prevents any valid stage-(c) result.
+  2. **The approach collides with the part.** With the pre-registered approach (retreat 0.10 m along −x, then pregrasp, then grasp), the open middle finger strikes the part's leading end about a third of the way through the approach (diagnostic probe: hand x ≈ −0.49 m, part leading end ≈ −0.35 m, contact on `right_hand_middle_0_link`). The generator's approach screen only tests the last 0.068 m of approach, so it does not see this sweep.
+- Results under A1, with the stage-(a) and (b) data valid and stage (c) not valid:
+  - A (pull to d1 reached, ≥ d1 − 10 mm): 13 of 16. Failures: 3/525 and 5/525 lost during stage (a), and 1/538 stopped at 0.349 m (11 mm short).
+  - B (release undisturbed, ≤ 5 mm and ≤ 3°): 12 of 13 trials that reached d1. The one failure was 6.06 mm / 7.2° (candidate 2, seed 525).
+  - C (near-CoM grasp formed, thumb and index both loaded at confirm): **0 of 16.** The thumb touches during approach (up to 4.7 N), and the middle finger hits the leading end.
+  - D and E (pull and hold after the grasp): not evaluable, since no grasp formed.
+  - Pass rule: 0 of 16 (not evaluable beyond stage C).
+- **Prediction status.** The static LP residual prediction (0.125–0.145 N·m) is **untested**, because no near-CoM grasp formed. The prediction is neither confirmed nor refuted.
+- The approach and collision question needs a new protocol, not a patch to this run. A full-path approach screen in the generator (or an over-the-top approach) must be pre-registered and validated before any further trial. Run2 is kept as executed. Run2 summary: `near_com_run2_summary.json` (scalars and stage fields, no coordinates).
 
 ## Data handling
 
