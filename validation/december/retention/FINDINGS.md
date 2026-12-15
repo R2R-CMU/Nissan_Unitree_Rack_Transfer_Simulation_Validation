@@ -1475,3 +1475,9 @@ With the correct mapping:
 
 - **Caveat:** the navigation depth stream in this runner models **no depth noise, dropout or camera extrinsic/calibration error**. The only perturbation is the walk start. So these numbers are a lower bound and say little about a real camera.
 - **Next:** before any insertion-budget claim, the rack-front estimate needs evaluation under realistic depth noise and head-camera extrinsic error. That is the brief's "calibration errors, occlusion, noise" requirement. Rack AprilTags are the allowed alternative if the error is too large.
+
+**In-hand discriminator diagnostic** (dev/inhand-g c9121e7a; dev only, descriptive; nothing registered; held-out seeds 611–615 untouched).
+- **Can a quality signal reject the 8 bad wrong-prior issues?** Not without losing most of the main stream. Residual RMS is the best signal: rejecting all 8 costs 59% of the 608 main issues. Inlier fraction, normal consistency, score margin and jump from the previous issue cost 96–100%.
+- **Real prior error at hold** (truth for evaluation only; 629 frames over 9 runs): translation 13–20 mm (median 15), rotation 3.6–5.5° (median 4.6°). The clean main stream therefore already ran at that realistic prior error.
+- **What the controls test:** the controls add 7–20 mm / 4–8° *on top of* that, so they test priors worse than any observed hold frame. The head-camera contribution to prior error is not measured.
+- **Status:** the pre-walk condition stays open. A choice of how to close it is needed; it will be registered before any evaluation.
