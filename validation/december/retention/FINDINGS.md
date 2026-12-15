@@ -852,3 +852,39 @@ Loaded walking stays disabled.
 - The deeper crouch classes (z 0.672 and 0.622) are feasible offline but were not run.
 - Reviewer items left open to keep the pre-registration valid: the ankle anchor is re-set at each waypoint, result.json lacks the profile and crouch fields, there is no joint-limit margin, and the deep-crouch support check is lateral only.
 - The branch commits carry a Haiku co-author trailer, which is inconsistent. They were not rewritten.
+
+### Crouch phase 2: stand-up and full loop via D07 (dev/dest-dock 1e78dbd4)
+
+**Stand-up.** A stand-up stage now reverses the crouch path back to walking height before the return leg. It is opt-in with `--crouch`.
+- Reviewer findings fixed:
+  - a single ankle anchor per transition;
+  - a 0.012 rad joint-limit margin;
+  - a HIGH torque jump at the start of the stand-up;
+  - a MEDIUM where the dock event was lost.
+- Only the pre-fix revision was reviewed. The fixes were checked by a dev run, not by a second review.
+- The default-path trace hash is unchanged (733b94a9).
+
+**Validation.** Run under `stick` on fresh paired seeds 5210–5219. The reduced slot set was declared in PLAN.json before the runs.
+
+| Configuration | Full loop | Dock | Median / p95 loop |
+|---|---|---|---|
+| Crouch at D07, stand-up, return | 6/10 (Wilson 31–83%) | 9/10 | 78.8 / 81.3 s |
+| Standing at D01 (control) | 7/10 (Wilson 40–89%) | 9/10 | 78.9 / 83.8 s |
+
+There were no falls and no rack contact.
+
+Failures:
+- **Upstream, both arms:** 5212 failed in the S13 corridor.
+- **D07 return:**
+  - 5210: rack front lost;
+  - 5214: turn settle timeout;
+  - 5218: start-check correction limit.
+- **D01 return:**
+  - 5216: start-check correction limit;
+  - 5218: rack front lost.
+
+Most loop failures happen on the return leg, in both arms. The unloaded loop under `stick` has not yet been compared with `release` on paired seeds (Amendment 6 §5). These n = 10 results hint that it may be lower than the round-13 `release` figures, but the intervals are too wide to conclude anything.
+
+**Not delivered.**
+- A lateral reference for D02–D06, D08–D18 and walked S25–S30. The front-face head-depth returns are dense, but the 3 mm dividers at 141 mm pitch are not separated by the current gap logic. Tags have not been re-checked at crouched stances.
+- The deep crouch classes (D13–D18) were not run.
