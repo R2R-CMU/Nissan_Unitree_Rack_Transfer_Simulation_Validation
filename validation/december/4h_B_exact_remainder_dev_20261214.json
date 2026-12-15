@@ -1,0 +1,65 @@
+{
+ "note": "Amendment 4h B, dev only, stick, simulation only. Exact-X remainder = estimator with nominal FK camera, T_candidate of frames that passed registration but were refused by covariance. Conditional on registration success; most runs have few such frames. Frames refused as low explanation carry no candidate and are excluded, so this is not an unconditional remainder.",
+ "runs": {
+  "g4h-stick-S13-1": {
+   "frames_with_candidate": 0
+  },
+  "g4h-stick-S13-2": {
+   "frames_with_candidate": 52,
+   "p95_mm": 1.543,
+   "worst_mm": 2.618,
+   "p95_deg": 0.944,
+   "worst_deg": 0.977
+  },
+  "g4h-stick-S19-0": {
+   "frames_with_candidate": 2,
+   "p95_mm": 1.742,
+   "worst_mm": 1.81,
+   "p95_deg": 0.744,
+   "worst_deg": 0.776
+  },
+  "g4h-stick-S19-1": {
+   "frames_with_candidate": 57,
+   "p95_mm": 2.458,
+   "worst_mm": 3.47,
+   "p95_deg": 1.09,
+   "worst_deg": 1.198
+  },
+  "g4h-stick-S19-2": {
+   "frames_with_candidate": 1,
+   "p95_mm": 1.202,
+   "worst_mm": 1.202,
+   "p95_deg": 0.876,
+   "worst_deg": 0.876
+  },
+  "g4h-stick-S24-0": {
+   "frames_with_candidate": 0
+  },
+  "g4h-stick-S24-1": {
+   "frames_with_candidate": 14,
+   "p95_mm": 2.325,
+   "worst_mm": 2.354,
+   "p95_deg": 1.323,
+   "worst_deg": 1.627
+  },
+  "g4h-stick-S24-2": {
+   "frames_with_candidate": 1,
+   "p95_mm": 1.131,
+   "worst_mm": 1.131,
+   "p95_deg": 1.087,
+   "worst_deg": 1.087
+  },
+  "pooled": {
+   "frames": 127,
+   "p95_mm": 2.264,
+   "worst_mm": 3.47,
+   "p95_deg": 1.057,
+   "worst_deg": 1.627
+  }
+ },
+ "derived_if_pooled": {
+  "b_t_mm_from_5_minus_p95": 2.736,
+  "b_r_deg_from_3_minus_p95": 1.943
+ },
+ "blocker": "Registration fails (low explanation) on most hold frames for 5 of 8 runs even with exact X: S13-1 70/70, S24-0 69/70, S19-2 69/70, S19-0 67/70, S24-2 69/70. The calibrated route cannot be measured or certified on those poses, independent of calibration."
+}
