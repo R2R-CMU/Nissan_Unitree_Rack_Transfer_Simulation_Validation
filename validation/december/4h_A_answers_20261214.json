@@ -1,0 +1,32 @@
+{
+  "note": "Amendment 4h intermediate, dev only, simulation only. Answers to coordinator questions A1-A3.",
+  "A1_release_vs_stick_accept": {
+    "release_accepted_of_70": 43,
+    "stick_accepted_of_70": 0,
+    "gate_limit": "max-axis sigma_t <= 2.5 mm (Amendment 4a/4b covariance gate)",
+    "sigma_t_max_axis_mm_median": {"release": 2.34, "stick": 2.54},
+    "sigma_t_max_axis_mm_p95": {"release": 2.66, "stick": 2.57},
+    "residual_mm_median": {"release": 0.66, "stick": 0.60},
+    "inliers_median": {"release": 649, "stick": 612},
+    "reading": "Frames match about equally well under both profiles. The 4b uncalibrated extrinsic covariance puts sigma_t at the 2.5 mm gate, so a small shift in held-pose geometry flips frames to weak covariance. Calibrated covariance removes this term."
+  },
+  "A2_live_path": {
+    "policy_py_line": 48,
+    "uses_calibrated_X": false,
+    "uses_4f_filter": false,
+    "offline_only": ["calibration X-hat (handeye_sim / dev_cal)", "WindowFilter (inhand_filter.py)"],
+    "wiring_needed": [
+      "policy-side calibration pass from observed tags and encoder FK, with QA",
+      "pass calibration= into estimate_in_hand",
+      "per-frame outputs fed to WindowFilter in the hold loop; only issued outputs reach control",
+      "sensor-replay check and reviewer pass before use (calibration state added to policy)"
+    ]
+  },
+  "A3_rotation_alongside_mm": {
+    "dev_stick_S13_seed0_calibrated_raw_worst_mm": 3.55,
+    "dev_stick_S13_seed0_calibrated_raw_worst_deg": 1.79,
+    "exact_X_candidate_worst_mm": 2.78,
+    "exact_X_candidate_worst_deg": 1.35,
+    "exact_X_candidate_median_mm": 0.94
+  }
+}
