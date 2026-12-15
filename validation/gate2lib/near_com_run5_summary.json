@@ -1,0 +1,7810 @@
+{
+ "study": "near_com_run5 (A3) dev feasibility: hand-rack force gate",
+ "driver_sha256": "1b1fe9e2e22e87d593fb9a6d7e96fea26ad39b3ef7651518ff77564528146b88",
+ "pre_registration": "validation/gate2lib/NEAR_COM_RUN5_PRE_REGISTRATION.md (commit 4eaa9fd2)",
+ "seeds": [
+  353,
+  344,
+  516,
+  106
+ ],
+ "candidates": [
+  {
+   "id": "part2-83-48076-c42",
+   "set": "run3",
+   "planned_margin_mm": -43.8
+  },
+  {
+   "id": "part2-83-48076-c80",
+   "set": "run3",
+   "planned_margin_mm": -43.8
+  },
+  {
+   "id": "part2-83-48076-c120",
+   "set": "run3",
+   "planned_margin_mm": -43.8
+  },
+  {
+   "id": "part2-83-48076",
+   "set": "run3",
+   "planned_margin_mm": -43.8
+  },
+  {
+   "id": "part2-123-28971-c42",
+   "set": "run3",
+   "planned_margin_mm": -19.81
+  },
+  {
+   "id": "part2-123-28971-c80",
+   "set": "run3",
+   "planned_margin_mm": -19.81
+  },
+  {
+   "id": "part2-123-28971-c120",
+   "set": "run3",
+   "planned_margin_mm": -19.81
+  },
+  {
+   "id": "part2-123-28971",
+   "set": "run3",
+   "planned_margin_mm": -19.81
+  },
+  {
+   "id": "part2-123-46610-c42",
+   "set": "run3",
+   "planned_margin_mm": -37.99
+  },
+  {
+   "id": "part2-123-46610-c80",
+   "set": "run3",
+   "planned_margin_mm": -37.99
+  },
+  {
+   "id": "part2-123-46610-c120",
+   "set": "run3",
+   "planned_margin_mm": -37.99
+  },
+  {
+   "id": "part2-123-114009-c42",
+   "set": "run3",
+   "planned_margin_mm": -8.03
+  },
+  {
+   "id": "part2-123-114009-c80",
+   "set": "run3",
+   "planned_margin_mm": -8.03
+  },
+  {
+   "id": "part2-123-114009-c120",
+   "set": "run3",
+   "planned_margin_mm": -8.03
+  },
+  {
+   "id": "part2-123-114009",
+   "set": "run3",
+   "planned_margin_mm": -8.03
+  },
+  {
+   "id": "part2-123-28971-x160",
+   "set": "deep",
+   "base": "part2-123-28971",
+   "deep_clipped_joints": [
+    "right_hand_thumb_1_joint"
+   ],
+   "closed_grasp_clear": true,
+   "planned_margin_mm": -19.81
+  },
+  {
+   "id": "part2-123-114009-x160",
+   "set": "deep",
+   "base": "part2-123-114009",
+   "deep_clipped_joints": [
+    "right_hand_thumb_1_joint"
+   ],
+   "closed_grasp_clear": true,
+   "planned_margin_mm": -8.03
+  },
+  {
+   "id": "part2-83-48076-x160",
+   "set": "deep",
+   "base": "part2-83-48076",
+   "deep_clipped_joints": [
+    "right_hand_thumb_2_joint"
+   ],
+   "closed_grasp_clear": false,
+   "planned_margin_mm": -43.8
+  }
+ ],
+ "stage_counts": {
+  "A": 55,
+  "B": 54,
+  "C": 50,
+  "D_fail": 41,
+  "E_fail": 20,
+  "gate_clean": 40,
+  "pass": 6,
+  "loss_d_pull": 44,
+  "loss_a_pull": 5,
+  "loss_None": 16,
+  "loss_e_hold": 2,
+  "loss_a_lift": 1
+ },
+ "trials": [
+  {
+   "cand": "part2-83-48076-c42",
+   "cand_index": 0,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 3.73,
+   "b_release_motion_deg": 4.3,
+   "b_drift_mm": 0.95,
+   "b_drift_deg": 0.39,
+   "b_undisturbed": true,
+   "planned_margin_mm": -37.89,
+   "c_digit_contact_max_x_m": 0.0395,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3664,
+   "d_travel_m": 0.2884,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.73,
+    "part_pull_m": 0.6008
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.25,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.543,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.6469,
+   "hold_drift_mm": 3.93,
+   "hold_drift_deg": 0.62,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c42",
+   "cand_index": 0,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3561,
+   "b_release_motion_mm": 9.4,
+   "b_release_motion_deg": 12.8,
+   "b_drift_mm": 1.97,
+   "b_drift_deg": 1.09,
+   "b_undisturbed": true,
+   "planned_margin_mm": -45.11,
+   "c_digit_contact_max_x_m": 0.0459,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3594,
+   "d_travel_m": 0.2779,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.61,
+    "part_pull_m": 0.5855
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.192,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.525,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.6363,
+   "hold_drift_mm": 8.43,
+   "hold_drift_deg": 1.4,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 5.776,
+   "hr_peak_single_N": 2.888,
+   "hr_peak_incl_floor_N": 5.776,
+   "hr_contact_ticks_cde": 972,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 5.064,
+    "c_close": 5.055,
+    "c_confirm": 4.163,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 5.776,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c42",
+   "cand_index": 0,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3598,
+   "b_release_motion_mm": 5.76,
+   "b_release_motion_deg": 6.27,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -40.45,
+   "c_digit_contact_max_x_m": 0.0419,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3594,
+   "d_travel_m": 0.5088,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.7,
+    "part_pull_m": 0.6016
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.25,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.796,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8691,
+   "hold_drift_mm": 0.08,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c42",
+   "cand_index": 0,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 6.25,
+   "b_release_motion_deg": 7.44,
+   "b_drift_mm": 0.3,
+   "b_drift_deg": 0.1,
+   "b_undisturbed": true,
+   "planned_margin_mm": -40.53,
+   "c_digit_contact_max_x_m": 0.0419,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3646,
+   "d_travel_m": 0.2506,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.71,
+    "part_pull_m": 0.6006
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.231,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.693,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.6119,
+   "hold_drift_mm": 931.56,
+   "hold_drift_deg": 59.3,
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c80",
+   "cand_index": 1,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.0754,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -328.33,
+   "c_digit_contact_max_x_m": 0.0708,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.0746,
+   "d_travel_m": -0.0004,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_pull",
+    "t_s": 3.46,
+    "part_pull_m": 0.0747
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.154,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.297,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.076,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 1681.767,
+   "hr_peak_single_N": 864.345,
+   "hr_peak_incl_floor_N": 1681.767,
+   "hr_contact_ticks_cde": 3642,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 794.757,
+    "c_close": 63.739,
+    "c_confirm": 65.882,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 1681.767,
+    "d_pull": 88.749,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c80",
+   "cand_index": 1,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3474,
+   "b_release_motion_mm": 0.45,
+   "b_release_motion_deg": 0.48,
+   "b_drift_mm": 0.12,
+   "b_drift_deg": 0.04,
+   "b_undisturbed": true,
+   "planned_margin_mm": -54.17,
+   "c_digit_contact_max_x_m": 0.0562,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3492,
+   "d_travel_m": 0.531,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 13.01,
+    "part_pull_m": 0.6387
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.385,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.758,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8761,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 10.33,
+   "hr_peak_single_N": 9.96,
+   "hr_peak_incl_floor_N": 10.33,
+   "hr_contact_ticks_cde": 1027,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 2.414,
+    "c_close": 9.886,
+    "c_confirm": 9.96,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 10.33,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_close",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c80",
+   "cand_index": 1,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 7.28,
+   "b_release_motion_deg": 8.41,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -44.15,
+   "c_digit_contact_max_x_m": 0.0455,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3603,
+   "d_travel_m": 0.5196,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.88,
+    "part_pull_m": 0.6287
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.818,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8809,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c80",
+   "cand_index": 1,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3604,
+   "b_release_motion_mm": 9.43,
+   "b_release_motion_deg": 10.27,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.05,
+   "b_undisturbed": true,
+   "planned_margin_mm": -44.94,
+   "c_digit_contact_max_x_m": 0.0464,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3597,
+   "d_travel_m": 0.5063,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.85,
+    "part_pull_m": 0.6206
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.826,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8638,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 2.484,
+   "hr_peak_single_N": 1.242,
+   "hr_peak_incl_floor_N": 2.484,
+   "hr_contact_ticks_cde": 599,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 2.307,
+    "c_close": 2.118,
+    "c_confirm": 1.517,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 2.484,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c120",
+   "cand_index": 2,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3499,
+   "b_release_motion_mm": 6.88,
+   "b_release_motion_deg": 7.8,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -50.49,
+   "c_digit_contact_max_x_m": 0.0526,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3509,
+   "d_travel_m": 0.6416,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.8,
+    "part_pull_m": 0.6089
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.423,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.83,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.9901,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 11.122,
+   "hr_peak_single_N": 6.884,
+   "hr_peak_incl_floor_N": 11.122,
+   "hr_contact_ticks_cde": 957,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 6.884,
+    "c_close": 10.95,
+    "c_confirm": 11.122,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 10.93,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c120",
+   "cand_index": 2,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3585,
+   "b_release_motion_mm": 6.14,
+   "b_release_motion_deg": 6.51,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -42.57,
+   "c_digit_contact_max_x_m": 0.0438,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3619,
+   "d_travel_m": 0.6675,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 13.05,
+    "part_pull_m": 0.6507
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.992,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.828,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 1.0414,
+   "hold_drift_mm": 1366.0,
+   "hold_drift_deg": 68.36,
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c120",
+   "cand_index": 2,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.0487,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -354.59,
+   "c_digit_contact_max_x_m": 0.0716,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.0473,
+   "d_travel_m": -0.0003,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_pull",
+    "t_s": 3.24,
+    "part_pull_m": 0.0475
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 0.909,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 0.967,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.258,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.049,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 1707.742,
+   "hr_peak_single_N": 606.542,
+   "hr_peak_incl_floor_N": 1707.742,
+   "hr_contact_ticks_cde": 3738,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 73.076,
+    "c_close": 76.786,
+    "c_confirm": 76.843,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 1707.742,
+    "d_pull": 76.631,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076-c120",
+   "cand_index": 2,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3577,
+   "b_release_motion_mm": 5.31,
+   "b_release_motion_deg": 5.66,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -42.47,
+   "c_digit_contact_max_x_m": 0.0438,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3626,
+   "d_travel_m": 0.704,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 13.01,
+    "part_pull_m": 0.6439
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.423,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.832,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 1.0688,
+   "hold_drift_mm": 447.15,
+   "hold_drift_deg": 21.02,
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076",
+   "cand_index": 3,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 5.81,
+   "b_release_motion_deg": 6.99,
+   "b_drift_mm": 0.78,
+   "b_drift_deg": 0.27,
+   "b_undisturbed": true,
+   "planned_margin_mm": -43.93,
+   "c_digit_contact_max_x_m": 0.0449,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3613,
+   "d_travel_m": 0.5022,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.68,
+    "part_pull_m": 0.5995
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.423,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8639,
+   "hold_drift_mm": 4.44,
+   "hold_drift_deg": 1.97,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076",
+   "cand_index": 3,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 6.99,
+   "b_release_motion_deg": 7.75,
+   "b_drift_mm": 0.11,
+   "b_drift_deg": 0.16,
+   "b_undisturbed": true,
+   "planned_margin_mm": -39.7,
+   "c_digit_contact_max_x_m": 0.0404,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3608,
+   "d_travel_m": 0.587,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.98,
+    "part_pull_m": 0.6401
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.85,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.9444,
+   "hold_drift_mm": 2.54,
+   "hold_drift_deg": 0.12,
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076",
+   "cand_index": 3,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3603,
+   "b_release_motion_mm": 6.83,
+   "b_release_motion_deg": 7.62,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -41.92,
+   "c_digit_contact_max_x_m": 0.0428,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3606,
+   "d_travel_m": 0.5029,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.72,
+    "part_pull_m": 0.6019
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.269,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.423,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8608,
+   "hold_drift_mm": 4.65,
+   "hold_drift_deg": 2.61,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-83-48076",
+   "cand_index": 3,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3573,
+   "b_release_motion_mm": 8.03,
+   "b_release_motion_deg": 8.66,
+   "b_drift_mm": 0.05,
+   "b_drift_deg": 0.07,
+   "b_undisturbed": true,
+   "planned_margin_mm": -45.27,
+   "c_digit_contact_max_x_m": 0.0459,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.357,
+   "d_travel_m": 0.5064,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.72,
+    "part_pull_m": 0.6019
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8624,
+   "hold_drift_mm": 5.12,
+   "hold_drift_deg": 2.55,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c42",
+   "cand_index": 4,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 6.74,
+   "b_release_motion_deg": 7.39,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -17.13,
+   "c_digit_contact_max_x_m": 0.0197,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3633,
+   "d_travel_m": 0.3307,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.13,
+    "part_pull_m": 0.5186
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.392,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.6915,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c42",
+   "cand_index": 4,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3603,
+   "b_release_motion_mm": 7.26,
+   "b_release_motion_deg": 7.96,
+   "b_drift_mm": 0.03,
+   "b_drift_deg": 0.04,
+   "b_undisturbed": true,
+   "planned_margin_mm": -16.38,
+   "c_digit_contact_max_x_m": 0.019,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3634,
+   "d_travel_m": 0.6364,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.17,
+    "part_pull_m": 0.5242
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.192,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.38,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.997,
+   "hold_drift_mm": 0.81,
+   "hold_drift_deg": 0.04,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 6.913,
+   "hr_peak_single_N": 6.913,
+   "hr_peak_incl_floor_N": 6.913,
+   "hr_contact_ticks_cde": 187,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 6.913,
+    "c_close": 3.032,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c42",
+   "cand_index": 4,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3466,
+   "b_release_motion_mm": 0.57,
+   "b_release_motion_deg": 0.58,
+   "b_drift_mm": 0.08,
+   "b_drift_deg": 0.03,
+   "b_undisturbed": true,
+   "planned_margin_mm": -35.19,
+   "c_digit_contact_max_x_m": 0.032,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3452,
+   "d_travel_m": 0.67,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.26,
+    "part_pull_m": 0.5227
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.231,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.35,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 1.0166,
+   "hold_drift_mm": 0.26,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 73.934,
+   "hr_peak_single_N": 34.3,
+   "hr_peak_incl_floor_N": 73.934,
+   "hr_contact_ticks_cde": 1288,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 73.934,
+    "c_close": 71.626,
+    "c_confirm": 67.229,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 67.229,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c42",
+   "cand_index": 4,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3604,
+   "b_release_motion_mm": 5.33,
+   "b_release_motion_deg": 6.24,
+   "b_drift_mm": 0.3,
+   "b_drift_deg": 0.13,
+   "b_undisturbed": true,
+   "planned_margin_mm": -21.84,
+   "c_digit_contact_max_x_m": 0.0244,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3586,
+   "d_travel_m": 0.3463,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.3,
+    "part_pull_m": 0.544
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.404,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.707,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c80",
+   "cand_index": 5,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3484,
+   "b_release_motion_mm": 0.07,
+   "b_release_motion_deg": 0.04,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -31.46,
+   "c_digit_contact_max_x_m": 0.0306,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3452,
+   "d_travel_m": 0.5831,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.46,
+    "part_pull_m": 0.5588
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.994,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.455,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.9323,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 33.386,
+   "hr_peak_single_N": 16.425,
+   "hr_peak_incl_floor_N": 33.386,
+   "hr_contact_ticks_cde": 1193,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 30.931,
+    "c_close": 33.386,
+    "c_confirm": 29.951,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 29.952,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c80",
+   "cand_index": 5,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 3.8,
+   "b_release_motion_deg": 4.8,
+   "b_drift_mm": 0.75,
+   "b_drift_deg": 0.26,
+   "b_undisturbed": true,
+   "planned_margin_mm": -15.74,
+   "c_digit_contact_max_x_m": 0.0179,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3631,
+   "d_travel_m": 0.5127,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.12,
+    "part_pull_m": 0.5187
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.385,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.43,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8748,
+   "hold_drift_mm": 5.59,
+   "hold_drift_deg": 0.25,
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c80",
+   "cand_index": 5,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3599,
+   "b_release_motion_mm": 7.14,
+   "b_release_motion_deg": 7.86,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -19.79,
+   "c_digit_contact_max_x_m": 0.0215,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3606,
+   "d_travel_m": 0.4916,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.05,
+    "part_pull_m": 0.5084
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.385,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.43,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8531,
+   "hold_drift_mm": 38.0,
+   "hold_drift_deg": 1.64,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 1.846,
+   "hr_peak_single_N": 1.846,
+   "hr_peak_incl_floor_N": 1.846,
+   "hr_contact_ticks_cde": 94,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 1.846,
+    "c_close": 0.87,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c80",
+   "cand_index": 5,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3603,
+   "b_release_motion_mm": 7.36,
+   "b_release_motion_deg": 8.08,
+   "b_drift_mm": 0.03,
+   "b_drift_deg": 0.04,
+   "b_undisturbed": true,
+   "planned_margin_mm": -20.21,
+   "c_digit_contact_max_x_m": 0.022,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3572,
+   "d_travel_m": 0.3442,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.91,
+    "part_pull_m": 0.4903
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.25,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.434,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.7052,
+   "hold_drift_mm": 4.01,
+   "hold_drift_deg": 0.17,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 11.228,
+   "hr_peak_single_N": 11.228,
+   "hr_peak_incl_floor_N": 11.228,
+   "hr_contact_ticks_cde": 273,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 11.228,
+    "c_close": 6.509,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c120",
+   "cand_index": 6,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3604,
+   "b_release_motion_mm": 8.77,
+   "b_release_motion_deg": 9.72,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -22.03,
+   "c_digit_contact_max_x_m": 0.0238,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3562,
+   "d_travel_m": 0.5962,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.03,
+    "part_pull_m": 0.5079
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.459,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.9578,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.719,
+   "hr_peak_single_N": 0.719,
+   "hr_peak_incl_floor_N": 0.719,
+   "hr_contact_ticks_cde": 26,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.719,
+    "c_close": 0.074,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c120",
+   "cand_index": 6,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 9.28,
+   "b_release_motion_deg": 10.23,
+   "b_drift_mm": 0.28,
+   "b_drift_deg": 0.4,
+   "b_undisturbed": true,
+   "planned_margin_mm": -18.28,
+   "c_digit_contact_max_x_m": 0.0204,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3609,
+   "d_travel_m": 0.3821,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.07,
+    "part_pull_m": 0.5112
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.477,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.7432,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c120",
+   "cand_index": 6,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3541,
+   "b_release_motion_mm": 5.05,
+   "b_release_motion_deg": 5.59,
+   "b_drift_mm": 0.13,
+   "b_drift_deg": 0.19,
+   "b_undisturbed": true,
+   "planned_margin_mm": -28.1,
+   "c_digit_contact_max_x_m": 0.029,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3501,
+   "d_travel_m": 0.4959,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.05,
+    "part_pull_m": 0.5045
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.481,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8507,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 24.011,
+   "hr_peak_single_N": 9.974,
+   "hr_peak_incl_floor_N": 24.011,
+   "hr_contact_ticks_cde": 1086,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 24.011,
+    "c_close": 23.625,
+    "c_confirm": 11.249,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 11.283,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-c120",
+   "cand_index": 6,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3546,
+   "b_release_motion_mm": 5.82,
+   "b_release_motion_deg": 6.26,
+   "b_drift_mm": 0.09,
+   "b_drift_deg": 0.1,
+   "b_undisturbed": true,
+   "planned_margin_mm": -26.11,
+   "c_digit_contact_max_x_m": 0.0279,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3554,
+   "d_travel_m": 0.6184,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.01,
+    "part_pull_m": 0.4984
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.473,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.9733,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.0,
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 12.629,
+   "hr_peak_single_N": 6.357,
+   "hr_peak_incl_floor_N": 12.629,
+   "hr_contact_ticks_cde": 1027,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 11.947,
+    "c_close": 12.629,
+    "c_confirm": 7.725,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 7.728,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971",
+   "cand_index": 7,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3595,
+   "b_release_motion_mm": 6.45,
+   "b_release_motion_deg": 8.7,
+   "b_drift_mm": 1.98,
+   "b_drift_deg": 0.72,
+   "b_undisturbed": true,
+   "planned_margin_mm": -15.45,
+   "c_digit_contact_max_x_m": 0.0165,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3666,
+   "d_travel_m": 0.4905,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.76,
+    "part_pull_m": 0.4725
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.577,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.659,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.854,
+   "hold_drift_mm": 6.27,
+   "hold_drift_deg": 3.03,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 1.617,
+   "hr_peak_single_N": 1.617,
+   "hr_peak_incl_floor_N": 1.617,
+   "hr_contact_ticks_cde": 71,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 1.617,
+    "c_close": 0.695,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971",
+   "cand_index": 7,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 3.75,
+   "b_release_motion_deg": 4.23,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -16.21,
+   "c_digit_contact_max_x_m": 0.0176,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3662,
+   "d_travel_m": 0.4901,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.97,
+    "part_pull_m": 0.498
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.577,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.529,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8525,
+   "hold_drift_mm": 3.03,
+   "hold_drift_deg": 4.53,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971",
+   "cand_index": 7,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 4.42,
+   "b_release_motion_deg": 5.46,
+   "b_drift_mm": 0.45,
+   "b_drift_deg": 0.16,
+   "b_undisturbed": true,
+   "planned_margin_mm": -17.05,
+   "c_digit_contact_max_x_m": 0.019,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3652,
+   "d_travel_m": 0.4917,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.89,
+    "part_pull_m": 0.4884
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.5,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.596,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.519,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8543,
+   "hold_drift_mm": 5.55,
+   "hold_drift_deg": 3.17,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971",
+   "cand_index": 7,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3569,
+   "b_release_motion_mm": 8.34,
+   "b_release_motion_deg": 9.87,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.06,
+   "b_undisturbed": true,
+   "planned_margin_mm": -22.5,
+   "c_digit_contact_max_x_m": 0.0239,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3573,
+   "d_travel_m": 0.4984,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.75,
+    "part_pull_m": 0.4684
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.577,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.608,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.644,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8565,
+   "hold_drift_mm": 7.87,
+   "hold_drift_deg": 3.55,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 12.669,
+   "hr_peak_single_N": 12.669,
+   "hr_peak_incl_floor_N": 12.669,
+   "hr_contact_ticks_cde": 251,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 12.669,
+    "c_close": 7.472,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c42",
+   "cand_index": 8,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 6.08,
+   "b_release_motion_deg": 7.84,
+   "b_drift_mm": 1.17,
+   "b_drift_deg": 0.38,
+   "b_undisturbed": true,
+   "planned_margin_mm": -36.12,
+   "c_digit_contact_max_x_m": 0.0352,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3632,
+   "d_travel_m": 0.4973,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.096,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.667,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8513,
+   "hold_drift_mm": 14.36,
+   "hold_drift_deg": 6.67,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 46.222,
+   "hr_peak_single_N": 46.222,
+   "hr_peak_incl_floor_N": 46.222,
+   "hr_contact_ticks_cde": 1406,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 46.222,
+    "c_close": 25.449,
+    "c_confirm": 25.565,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 25.262,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c42",
+   "cand_index": 8,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3463,
+   "b_release_motion_mm": 0.18,
+   "b_release_motion_deg": 0.13,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -49.84,
+   "c_digit_contact_max_x_m": 0.0445,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3481,
+   "d_travel_m": 0.5059,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "e_hold",
+    "t_s": 19.91,
+    "part_pull_m": 0.8457
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.173,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.096,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.588,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8452,
+   "hold_drift_mm": 21.09,
+   "hold_drift_deg": 11.98,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 102.768,
+   "hr_peak_single_N": 48.757,
+   "hr_peak_incl_floor_N": 102.768,
+   "hr_contact_ticks_cde": 1407,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 88.729,
+    "c_close": 100.459,
+    "c_confirm": 102.662,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 102.768,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c42",
+   "cand_index": 8,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3603,
+   "b_release_motion_mm": 8.21,
+   "b_release_motion_deg": 9.05,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -37.23,
+   "c_digit_contact_max_x_m": -0.0494,
+   "c_contacts_outside_mouth": true,
+   "obs_pull_a_m": 0.3597,
+   "d_travel_m": 0.4798,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 14.88,
+    "part_pull_m": 0.8303
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.517,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.647,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8392,
+   "hold_drift_mm": 40.61,
+   "hold_drift_deg": 27.85,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 90.759,
+   "hr_peak_single_N": 57.845,
+   "hr_peak_incl_floor_N": 90.759,
+   "hr_contact_ticks_cde": 1592,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 90.506,
+    "c_close": 90.759,
+    "c_confirm": 90.712,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 90.374,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c42",
+   "cand_index": 8,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3601,
+   "b_release_motion_mm": 5.18,
+   "b_release_motion_deg": 5.67,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.02,
+   "b_undisturbed": true,
+   "planned_margin_mm": -34.28,
+   "c_digit_contact_max_x_m": 0.033,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3633,
+   "d_travel_m": 0.4965,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.25,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.549,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8514,
+   "hold_drift_mm": 10.65,
+   "hold_drift_deg": 5.11,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 39.031,
+   "hr_peak_single_N": 39.031,
+   "hr_peak_incl_floor_N": 39.031,
+   "hr_contact_ticks_cde": 1330,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 39.031,
+    "c_close": 13.51,
+    "c_confirm": 14.666,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 14.677,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c80",
+   "cand_index": 9,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 4.45,
+   "b_release_motion_deg": 5.52,
+   "b_drift_mm": 0.81,
+   "b_drift_deg": 0.28,
+   "b_undisturbed": true,
+   "planned_margin_mm": -37.03,
+   "c_digit_contact_max_x_m": 0.0366,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3586,
+   "d_travel_m": 0.5054,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 14.44,
+    "part_pull_m": 0.8238
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.998,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8628,
+   "hold_drift_mm": 0.69,
+   "hold_drift_deg": 0.53,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 42.354,
+   "hr_peak_single_N": 42.354,
+   "hr_peak_incl_floor_N": 42.354,
+   "hr_contact_ticks_cde": 1387,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 42.354,
+    "c_close": 28.751,
+    "c_confirm": 29.125,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 28.869,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c80",
+   "cand_index": 9,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3588,
+   "b_release_motion_mm": 6.7,
+   "b_release_motion_deg": 9.17,
+   "b_drift_mm": 2.02,
+   "b_drift_deg": 0.78,
+   "b_undisturbed": true,
+   "planned_margin_mm": -35.85,
+   "c_digit_contact_max_x_m": 0.0158,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3626,
+   "d_travel_m": 0.4831,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.173,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.998,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8401,
+   "hold_drift_mm": 0.59,
+   "hold_drift_deg": 0.42,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 93.325,
+   "hr_peak_single_N": 49.771,
+   "hr_peak_incl_floor_N": 93.325,
+   "hr_contact_ticks_cde": 1560,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 90.358,
+    "c_close": 93.325,
+    "c_confirm": 90.829,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 90.337,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c80",
+   "cand_index": 9,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3443,
+   "b_release_motion_mm": 0.09,
+   "b_release_motion_deg": 0.1,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -52.07,
+   "c_digit_contact_max_x_m": 0.0435,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3469,
+   "d_travel_m": 0.5094,
+   "a_pull_reached": false,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.173,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8485,
+   "hold_drift_mm": 1.51,
+   "hold_drift_deg": 1.64,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 117.289,
+   "hr_peak_single_N": 52.692,
+   "hr_peak_incl_floor_N": 117.289,
+   "hr_contact_ticks_cde": 1566,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 91.048,
+    "c_close": 115.35,
+    "c_confirm": 117.213,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 117.289,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c80",
+   "cand_index": 9,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": -0.0084,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -408.29,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": -0.0087,
+   "d_travel_m": 0.0,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_pull",
+    "t_s": 2.51,
+    "part_pull_m": -0.0112
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": -0.0105,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 176.651,
+   "hr_peak_single_N": 149.138,
+   "hr_peak_incl_floor_N": 176.651,
+   "hr_contact_ticks_cde": 3942,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 90.003,
+    "c_close": 90.001,
+    "c_confirm": 90.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 176.651,
+    "d_pull": 90.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c120",
+   "cand_index": 10,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3603,
+   "b_release_motion_mm": 5.57,
+   "b_release_motion_deg": 6.35,
+   "b_drift_mm": 0.52,
+   "b_drift_deg": 0.25,
+   "b_undisturbed": true,
+   "planned_margin_mm": -35.95,
+   "c_digit_contact_max_x_m": 0.0359,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3594,
+   "d_travel_m": 0.5062,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8601,
+   "hold_drift_mm": 1.56,
+   "hold_drift_deg": 1.54,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 27.249,
+   "hr_peak_single_N": 27.249,
+   "hr_peak_incl_floor_N": 27.249,
+   "hr_contact_ticks_cde": 1254,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 11.462,
+    "c_close": 27.249,
+    "c_confirm": 27.1,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 26.59,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c120",
+   "cand_index": 10,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 7.54,
+   "b_release_motion_deg": 8.45,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -36.41,
+   "c_digit_contact_max_x_m": 0.0161,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.363,
+   "d_travel_m": 0.4829,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.423,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8428,
+   "hold_drift_mm": 0.7,
+   "hold_drift_deg": 0.61,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 94.63,
+   "hr_peak_single_N": 50.467,
+   "hr_peak_incl_floor_N": 94.63,
+   "hr_contact_ticks_cde": 1562,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 90.315,
+    "c_close": 94.63,
+    "c_confirm": 92.449,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 92.204,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c120",
+   "cand_index": 10,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3592,
+   "b_release_motion_mm": 8.29,
+   "b_release_motion_deg": 9.67,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -38.32,
+   "c_digit_contact_max_x_m": 0.0156,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.358,
+   "d_travel_m": 0.4856,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8449,
+   "hold_drift_mm": 1.15,
+   "hold_drift_deg": 0.86,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 93.125,
+   "hr_peak_single_N": 62.665,
+   "hr_peak_incl_floor_N": 93.125,
+   "hr_contact_ticks_cde": 1618,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 90.408,
+    "c_close": 93.125,
+    "c_confirm": 92.654,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 91.246,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-46610-c120",
+   "cand_index": 10,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": -0.0095,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -411.42,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": -0.0112,
+   "d_travel_m": -0.0,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_lift",
+    "t_s": 2.07,
+    "part_pull_m": -0.0095
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 0.467,
+     "lost": true
+    },
+    "a_pull": {
+     "opp": 0.033,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": -0.0096,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 220.005,
+   "hr_peak_single_N": 144.244,
+   "hr_peak_incl_floor_N": 220.005,
+   "hr_contact_ticks_cde": 3965,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 104.124,
+    "c_close": 104.079,
+    "c_confirm": 90.501,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 220.005,
+    "d_pull": 90.526,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c42",
+   "cand_index": 11,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3599,
+   "b_release_motion_mm": 8.11,
+   "b_release_motion_deg": 8.98,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -10.56,
+   "c_digit_contact_max_x_m": 0.0125,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3585,
+   "d_travel_m": 0.5035,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 14.59,
+    "part_pull_m": 0.836
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.269,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.683,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.996,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8617,
+   "hold_drift_mm": 5.26,
+   "hold_drift_deg": 2.27,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c42",
+   "cand_index": 11,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 5.65,
+   "b_release_motion_deg": 7.4,
+   "b_drift_mm": 1.97,
+   "b_drift_deg": 0.98,
+   "b_undisturbed": true,
+   "planned_margin_mm": -5.13,
+   "c_digit_contact_max_x_m": 0.0076,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3632,
+   "d_travel_m": 0.5007,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.5,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.954,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8483,
+   "hold_drift_mm": 5.87,
+   "hold_drift_deg": 2.36,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": false,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c42",
+   "cand_index": 11,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 2.26,
+   "b_release_motion_deg": 2.06,
+   "b_drift_mm": 7.78,
+   "b_drift_deg": 9.16,
+   "b_undisturbed": false,
+   "planned_margin_mm": -5.53,
+   "c_digit_contact_max_x_m": 0.0083,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3602,
+   "d_travel_m": 0.5036,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "e_hold",
+    "t_s": 18.25,
+    "part_pull_m": 0.8617
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.564,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 0.457,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8607,
+   "hold_drift_mm": 19.88,
+   "hold_drift_deg": 8.29,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c42",
+   "cand_index": 11,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3463,
+   "b_release_motion_mm": 0.46,
+   "b_release_motion_deg": 0.44,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.01,
+   "b_undisturbed": true,
+   "planned_margin_mm": -19.46,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3499,
+   "d_travel_m": 0.0,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 10.89,
+    "part_pull_m": 0.2685
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.2685,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 41.072,
+   "hr_peak_single_N": 24.389,
+   "hr_peak_incl_floor_N": 41.072,
+   "hr_contact_ticks_cde": 1052,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 41.072,
+    "c_close": 39.4,
+    "c_confirm": 38.749,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 38.652,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c80",
+   "cand_index": 12,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3583,
+   "b_release_motion_mm": 8.4,
+   "b_release_motion_deg": 9.37,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -7.9,
+   "c_digit_contact_max_x_m": 0.0088,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3606,
+   "d_travel_m": 0.5045,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.996,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8577,
+   "hold_drift_mm": 2.12,
+   "hold_drift_deg": 0.89,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009-c80",
+   "cand_index": 12,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 2.85,
+   "b_release_motion_deg": 3.57,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.01,
+   "b_undisturbed": true,
+   "planned_margin_mm": -4.79,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3608,
+   "d_travel_m": 0.0,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 10.87,
+    "part_pull_m": 0.2697
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.2697,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c80",
+   "cand_index": 12,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3602,
+   "b_release_motion_mm": 3.49,
+   "b_release_motion_deg": 3.95,
+   "b_drift_mm": 0.82,
+   "b_drift_deg": 0.3,
+   "b_undisturbed": true,
+   "planned_margin_mm": -4.57,
+   "c_digit_contact_max_x_m": 0.0073,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3661,
+   "d_travel_m": 0.4997,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.992,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 0.999,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8565,
+   "hold_drift_mm": 7.6,
+   "hold_drift_deg": 3.99,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c80",
+   "cand_index": 12,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.0499,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -319.75,
+   "c_digit_contact_max_x_m": 0.0157,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.0512,
+   "d_travel_m": -0.0003,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_pull",
+    "t_s": 2.85,
+    "part_pull_m": 0.0126
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.096,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.272,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.053,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 145.521,
+   "hr_peak_single_N": 145.521,
+   "hr_peak_incl_floor_N": 145.521,
+   "hr_contact_ticks_cde": 3748,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 92.013,
+    "c_close": 92.92,
+    "c_confirm": 92.131,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 145.521,
+    "d_pull": 91.882,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-c120",
+   "cand_index": 13,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3601,
+   "b_release_motion_mm": 2.91,
+   "b_release_motion_deg": 3.71,
+   "b_drift_mm": 0.33,
+   "b_drift_deg": 0.12,
+   "b_undisturbed": true,
+   "planned_margin_mm": -6.06,
+   "c_digit_contact_max_x_m": 0.008,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3632,
+   "d_travel_m": 0.5028,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.385,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8604,
+   "hold_drift_mm": 2.2,
+   "hold_drift_deg": 0.88,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009-c120",
+   "cand_index": 13,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3605,
+   "b_release_motion_mm": 10.17,
+   "b_release_motion_deg": 10.74,
+   "b_drift_mm": 0.06,
+   "b_drift_deg": 0.09,
+   "b_undisturbed": true,
+   "planned_margin_mm": -9.78,
+   "c_digit_contact_max_x_m": 0.0119,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3581,
+   "d_travel_m": 0.5083,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.5,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8663,
+   "hold_drift_mm": 2.24,
+   "hold_drift_deg": 0.91,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009-c120",
+   "cand_index": 13,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 6.63,
+   "b_release_motion_deg": 7.16,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -9.5,
+   "c_digit_contact_max_x_m": 0.0109,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3585,
+   "d_travel_m": 0.5074,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8671,
+   "hold_drift_mm": 2.04,
+   "hold_drift_deg": 0.82,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009-c120",
+   "cand_index": 13,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 5.87,
+   "b_release_motion_deg": 6.46,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -9.96,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3565,
+   "d_travel_m": -0.0001,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 10.86,
+    "part_pull_m": 0.2868
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.2868,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009",
+   "cand_index": 14,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.356,
+   "b_release_motion_mm": 7.38,
+   "b_release_motion_deg": 8.12,
+   "b_drift_mm": 0.01,
+   "b_drift_deg": 0.01,
+   "b_undisturbed": true,
+   "planned_margin_mm": -10.36,
+   "c_digit_contact_max_x_m": 0.0118,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3569,
+   "d_travel_m": 0.5093,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8655,
+   "hold_drift_mm": 2.1,
+   "hold_drift_deg": 0.85,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009",
+   "cand_index": 14,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 5.5,
+   "b_release_motion_deg": 6.3,
+   "b_drift_mm": 0.3,
+   "b_drift_deg": 0.1,
+   "b_undisturbed": true,
+   "planned_margin_mm": -4.37,
+   "c_digit_contact_max_x_m": null,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3634,
+   "d_travel_m": -0.0,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 10.87,
+    "part_pull_m": 0.2743
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.404,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.2743,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009",
+   "cand_index": 14,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.0673,
+   "b_release_motion_mm": 0.0,
+   "b_release_motion_deg": 0.0,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -300.12,
+   "c_digit_contact_max_x_m": 0.0197,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.0704,
+   "d_travel_m": 0.4392,
+   "a_pull_reached": false,
+   "loss": {
+    "stage": "a_pull",
+    "t_s": 2.79,
+    "part_pull_m": 0.0086
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.058,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.297,
+     "lost": true
+    },
+    "b_open": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.5,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.806,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.5082,
+   "hold_drift_mm": 0.09,
+   "hold_drift_deg": 0.05,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 142.58,
+   "hr_peak_single_N": 142.58,
+   "hr_peak_incl_floor_N": 142.58,
+   "hr_contact_ticks_cde": 3672,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 88.095,
+    "c_close": 91.056,
+    "c_confirm": 91.725,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 142.58,
+    "d_pull": 93.826,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_transit_x",
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009",
+   "cand_index": 14,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3581,
+   "b_release_motion_mm": 7.82,
+   "b_release_motion_deg": 8.48,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -11.39,
+   "c_digit_contact_max_x_m": 0.0141,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3594,
+   "d_travel_m": 0.4942,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.7,
+    "part_pull_m": 0.4318
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.346,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.558,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.976,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.6861,
+   "hold_drift_mm": 0.55,
+   "hold_drift_deg": 0.36,
+   "flags": [
+    "lost"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-x160",
+   "cand_index": 15,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 8.14,
+   "b_release_motion_deg": 9.03,
+   "b_drift_mm": 0.04,
+   "b_drift_deg": 0.04,
+   "b_undisturbed": true,
+   "planned_margin_mm": -21.95,
+   "c_digit_contact_max_x_m": 0.0231,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.358,
+   "d_travel_m": 0.5084,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.92,
+    "part_pull_m": 0.4958
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.654,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.984,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8715,
+   "hold_drift_mm": 2.09,
+   "hold_drift_deg": 3.93,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-x160",
+   "cand_index": 15,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3584,
+   "b_release_motion_mm": 6.96,
+   "b_release_motion_deg": 9.42,
+   "b_drift_mm": 1.92,
+   "b_drift_deg": 0.75,
+   "b_undisturbed": true,
+   "planned_margin_mm": -21.13,
+   "c_digit_contact_max_x_m": 0.0217,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3566,
+   "d_travel_m": 0.5068,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.75,
+    "part_pull_m": 0.4743
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.25,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.654,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.984,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.868,
+   "hold_drift_mm": 9.92,
+   "hold_drift_deg": 7.18,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 7.462,
+   "hr_peak_single_N": 7.462,
+   "hr_peak_incl_floor_N": 7.462,
+   "hr_contact_ticks_cde": 186,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 7.462,
+    "c_close": 4.855,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": "c_approach2",
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": false
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-x160",
+   "cand_index": 15,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3563,
+   "b_release_motion_mm": 7.65,
+   "b_release_motion_deg": 10.0,
+   "b_drift_mm": 2.09,
+   "b_drift_deg": 0.67,
+   "b_undisturbed": true,
+   "planned_margin_mm": -19.53,
+   "c_digit_contact_max_x_m": 0.0203,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3609,
+   "d_travel_m": 0.504,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.87,
+    "part_pull_m": 0.4857
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.269,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.654,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.974,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8639,
+   "hold_drift_mm": 5.52,
+   "hold_drift_deg": 5.76,
+   "flags": [
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": false,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-28971-x160",
+   "cand_index": 15,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3606,
+   "b_release_motion_mm": 6.59,
+   "b_release_motion_deg": 7.11,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -21.09,
+   "c_digit_contact_max_x_m": 0.0217,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3605,
+   "d_travel_m": 0.5056,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 11.89,
+    "part_pull_m": 0.492
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.365,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.654,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.994,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.8703,
+   "hold_drift_mm": 2.48,
+   "hold_drift_deg": 0.91,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-x160",
+   "cand_index": 16,
+   "seed": 353,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3598,
+   "b_release_motion_mm": 10.28,
+   "b_release_motion_deg": 10.77,
+   "b_drift_mm": 0.03,
+   "b_drift_deg": 0.05,
+   "b_undisturbed": true,
+   "planned_margin_mm": -9.97,
+   "c_digit_contact_max_x_m": 0.0083,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3608,
+   "d_travel_m": -0.0,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 10.87,
+    "part_pull_m": 0.2909
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.481,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.308,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 0.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 0.0,
+     "lost": true
+    }
+   },
+   "pull_end_m": 0.2909,
+   "hold_drift_mm": 0.0,
+   "hold_drift_deg": 0.01,
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-x160",
+   "cand_index": 16,
+   "seed": 344,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3542,
+   "b_release_motion_mm": 7.01,
+   "b_release_motion_deg": 7.72,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -14.03,
+   "c_digit_contact_max_x_m": 0.0128,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.353,
+   "d_travel_m": 0.5158,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.442,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.538,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8552,
+   "hold_drift_mm": 3.07,
+   "hold_drift_deg": 1.29,
+   "flags": [
+    "palm",
+    "rack"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 1.322,
+   "hr_peak_single_N": 1.322,
+   "hr_peak_incl_floor_N": 1.322,
+   "hr_contact_ticks_cde": 46,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 1.322,
+    "c_close": 0.481,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": true
+  },
+  {
+   "cand": "part2-123-114009-x160",
+   "cand_index": 16,
+   "seed": 516,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3604,
+   "b_release_motion_mm": 7.11,
+   "b_release_motion_deg": 7.93,
+   "b_drift_mm": 0.0,
+   "b_drift_deg": 0.0,
+   "b_undisturbed": true,
+   "planned_margin_mm": -8.58,
+   "c_digit_contact_max_x_m": 0.0068,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3584,
+   "d_travel_m": 0.5109,
+   "a_pull_reached": true,
+   "loss": null,
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 0.997,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.288,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.519,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.8476,
+   "hold_drift_mm": 2.29,
+   "hold_drift_deg": 1.04,
+   "flags": [
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": false,
+    "hold_screen": true,
+    "no_loss": true,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  },
+  {
+   "cand": "part2-123-114009-x160",
+   "cand_index": 16,
+   "seed": 106,
+   "mouth_x": 0.00035640584601188095,
+   "closure_clipped_max_rad": 0.0,
+   "a_pull_m": 0.3602,
+   "b_release_motion_mm": 6.58,
+   "b_release_motion_deg": 7.47,
+   "b_drift_mm": 0.47,
+   "b_drift_deg": 0.16,
+   "b_undisturbed": true,
+   "planned_margin_mm": -5.96,
+   "c_digit_contact_max_x_m": 0.0062,
+   "c_contacts_outside_mouth": false,
+   "obs_pull_a_m": 0.3604,
+   "d_travel_m": 0.5097,
+   "a_pull_reached": true,
+   "loss": {
+    "stage": "d_pull",
+    "t_s": 12.1,
+    "part_pull_m": 0.5176
+   },
+   "stages": {
+    "a_approach": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "a_close": {
+     "opp": 0.462,
+     "lost": false
+    },
+    "a_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_lift": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "a_pull": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "b_open": {
+     "opp": 0.327,
+     "lost": false
+    },
+    "b_retreat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_approach2": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_close": {
+     "opp": 0.596,
+     "lost": false
+    },
+    "c_confirm": {
+     "opp": 1.0,
+     "lost": false
+    },
+    "c_transit_lat": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "c_transit_x": {
+     "opp": 0.0,
+     "lost": false
+    },
+    "d_pull": {
+     "opp": 1.0,
+     "lost": true
+    },
+    "e_hold": {
+     "opp": 1.0,
+     "lost": false
+    }
+   },
+   "pull_end_m": 0.872,
+   "hold_drift_mm": 2.66,
+   "hold_drift_deg": 1.07,
+   "flags": [
+    "lost",
+    "palm"
+   ],
+   "left_contacts": 0,
+   "hr_peak_sum_N": 0.0,
+   "hr_peak_single_N": 0.0,
+   "hr_peak_incl_floor_N": 0.0,
+   "hr_contact_ticks_cde": 0,
+   "hr_peak_by_stage_N": {
+    "c_approach2": 0.0,
+    "c_close": 0.0,
+    "c_confirm": 0.0,
+    "c_transit_lat": 0.0,
+    "c_transit_x": 0.0,
+    "d_pull": 0.0,
+    "e_hold": 0.0
+   },
+   "hr_first_fail_stage": null,
+   "gates": {
+    "full_pull": true,
+    "hold_screen": true,
+    "no_loss": false,
+    "no_left": true,
+    "hand_rack_force_le_5N": true
+   },
+   "passed": false
+  }
+ ],
+ "trace_sha256": {
+  "run3_traces_sha256": {
+   "part2-123-46610-c80_101": "65f45d871b9ad40096f12c733441cf1d49a80003922b20378b9f26abb0e8bd54",
+   "part2-123-46610-c42_928": "e3d32dd81f4e1973aad5d719b26c98572ab52dac50d943bace8dbcbcc6e4343f",
+   "part2-83-48076-c80_928": "07660a6893840f4e3e72e9a0bdce2b93b121e320f88cf819a04b62f894632de9",
+   "part2-123-114009-c120_101": "45c15f45db8d8828b29a2420d1308cd29248e37f31a44790aa330edd6bd0a17c",
+   "part2-83-48076-c42_928": "b4c333abd2405a1ae465adcc980e77f137d90cdb2c7a8f35c7f3718d12e9adbd",
+   "part2-123-28971-c42_101": "54d3b0625efa02e455c32142f25664f561f814451762c3308a118097bf58e2ae",
+   "part2-123-114009_928": "6a58fda29af554d86803c866cdb9559f2cd8308c967284f8d62f797bdbb894dc",
+   "part2-123-46610-c120_928": "7494f302a5079e6df1a02ccc1be0f642876565d391172ea5138c9ca63295b3fb",
+   "part2-123-114009-c42_928": "d10d5dec92067703c0babacd986a909908fff7aa1833d7a7e55dc26bcb98976d",
+   "part2-123-46610-c80_928": "62997c2af88e4a19e13aaca6bd32bbecd0953dfcefde8d458d2eafbf373b875f",
+   "part2-123-114009-c80_928": "dab252c944e5044a9137b8fcdc7366e45464ef377e51dccf767f9be65fef5b08",
+   "part2-83-48076-c120_101": "1d4924603bbf0d3035c06309b3457b816b3824a363bdd30e4783ed5fabf6d1c9",
+   "part2-123-28971_101": "f930e722390d0f4e1c5b9e115ad3bc8bec31254560dc86a7cd9327829b8d4740",
+   "part2-123-114009_101": "e6d7d6adba8899561254b59a744c5e70eb0a78ebf5c357a5f5771f5cbb69bead",
+   "part2-123-28971-c80_928": "016b7a73e86d98dc3d1ff708acbc364219dcdc6703cbc60faa85abca2d7ba97f",
+   "part2-123-46610-c42_101": "819e2f3510bc987ad7067fb71ae4dec6b987aff4e26e748c3b8b61b55ca5a06f",
+   "part2-123-28971-c80_101": "9f68679f8e8aa8ab019f6f07dca4644964021a3c4f1bac7e8450d0296085c74a",
+   "part2-123-28971-c120_928": "c42ab8e5956a2ead920682b9784821cba77cbf660ecc97b011707439dea118cf",
+   "part2-123-114009-c42_101": "726f54c6d42e955d9b974538495bd4753fa26c36afe62e266ef46ebd10121d69",
+   "part2-123-46610-c120_101": "0abbcd28a045055e9ce91355c8eac82fc5bc07d49b3e719d4ecdb5336879cbaa",
+   "part2-83-48076-c120_928": "2a6cd66e2fa65848162f61b5e4a8d6c864eacf66df792cfaa207563f2add1f78",
+   "part2-123-114009-c120_928": "643e3f6eacaef01a6549d0df87c8bc325993f25bde1e71636cba25ef2b7754d3",
+   "part2-123-114009-c80_101": "716a27dff26d8d1ccd572eb8bcfc0078854125605b5065815c3743c99b2a280e",
+   "part2-123-28971-c42_928": "10c2d4542dd8ab03b5eb7436e3b6170e777eee26e01cce9b0c8a92adca19858a",
+   "part2-83-48076-c80_101": "fb67297703310e27f81e86b8cddffa4ecde66c9c7219ea5041478f75485864f1",
+   "part2-83-48076-c42_101": "312817d8fb950a6f8ef4d0164ca3728898aef7887f7505e4d7da5003cbe9a0b1",
+   "part2-83-48076_101": "eeda36789e04f7689ef1e24249b880f3f8755ee75500b6b73584a4a83d04cd81",
+   "part2-123-28971_928": "b9a1c146705f65f9b0886a30a85f299264604c5b1c613c39bc790f469d94a51f",
+   "part2-123-28971-c120_101": "8714a47a10a5587cabad8f6bb65bfffdacb3146b1e497c213b109a283c29dd54",
+   "part2-83-48076_928": "525f7f70ac10ac53a2b5100119449b3b9e3074a4ea4a013fc5e19a138bad548b"
+  },
+  "run5_traces_sha256": {
+   "part2-123-46610-c80_516": "1862a06ca9bd2ba5d732eef1aa24736afd9272940464cec59bd8d303d2beac8c",
+   "part2-83-48076-c80_344": "9f646ffd4678464f3800a7d97204eec128e0bf5b504a6835e0d7002a78b0a171",
+   "part2-123-28971-x160_353": "1e3d5f1a6b30284d399e4edb4058ff34e99844f90b86968adcde24458a603b47",
+   "part2-123-114009-c80_344": "93b9dcc7f89312687d86822e41f8666f1dae577770bc7f070add62dc0e45847e",
+   "part2-123-114009-x160_516": "763be86e71a697c3b3cccaad6af2f246902af80d10677d0422912a03c2ebce91",
+   "part2-83-48076-c80_106": "bd4259b14e8858e528e3e16a0e7d5a0ba91ec1e977b4bd53788c120e46421399",
+   "part2-123-28971-c120_516": "ad5cde2edde175030be715a92d3f261125a7ecf705bb7df4507ec0ae42dc7183",
+   "part2-83-48076_106": "f558f42afe1429d45ee9242c84417087c2a0b8e92aa0ef194bf5da9447886a5c",
+   "part2-83-48076-c120_353": "906cde1d6c0660468a0335a58a198a81eaa90dfed173f95aea9c6e1fe2e1ff6c",
+   "part2-123-114009-c80_353": "eb5646ead7eecb669cef784761fb5f91a5453df962894fd9cbe9915530858e68",
+   "part2-83-48076-c120_344": "1063b5fb866f0c43a9704995625d00fcb4095a08a8b3e4868766ba287d8e6ef5",
+   "part2-123-28971-c80_353": "8d5967f7560dafab76604d966bf64838ad6f2d8142795a8722b969dd69923a86",
+   "part2-83-48076_353": "f2891c78ddd6b0d119408f3f184a3c0ccb5f2f7148363556b0e41d62ffaae27e",
+   "part2-123-114009_106": "9e4937a428831a91f86600872d9937537fe248431133ff8ac0aee0b1d7b3f152",
+   "part2-123-114009-c120_353": "11a83233d2115b5a03b43ebe15af5251ac133e19d7501c4f98c7cde7d3cb706f",
+   "part2-123-46610-c42_516": "264166ff47c952e7f24ea55613d2f67126c726a62ef69125fad3bd274a36a4a0",
+   "part2-123-114009-c120_344": "fbb4caf0dc3d48f8045d0ac7a1277c0f56e155b829c41bd080975e02b234bcfa",
+   "part2-123-28971-c80_516": "6e0c70a71bc205ebca74da078f68b124be2d2b920291e151cc55f405153d12b9",
+   "part2-123-28971-c120_344": "e9c6e9daeee99b86b84f8f0b2fa8706596e165559130399d3cc037a918cd6274",
+   "part2-123-46610-c120_353": "25b9abf5664993f52b4afdec00aeaa0f7031eed99f9f0e60d5e1500ed19233a6",
+   "part2-123-46610-c42_353": "8e54e654a464eb7bdbdf17ee4397ca00b715d2e9d61917471d53454ebf3318d2",
+   "part2-83-48076-c80_353": "ca7a1c583ba671bf1737fc9adad70bb9c6bc6ed6e9fc3c0a1ed25c5bd3e8f9e9",
+   "part2-83-48076-c120_106": "3be6bba369bacac4457435fe4bccca19267fa42cd7ce13d5207f49b6f1379cd3",
+   "part2-123-28971-c80_344": "03fbfc6b383031da233eb42edff9cdc798566680e49af48e74c22a432266d39e",
+   "part2-123-28971-x160_516": "f5d24c82cfdcbbf5aa5dcd12c72fc7009729eba9fd176114fcdaec91e8dad17d",
+   "part2-83-48076-c120_516": "2a53433542c384fb1edba61059d48f55ea30df0535c43521e2e664a635c517d2",
+   "part2-123-114009-c120_106": "e73a2175976055bc680b4ac5258323501d3cda11290956af63bf14051473c40b",
+   "part2-123-28971_106": "d8b5741e3213b35658739f47c4e4a6c5f268c88149a1e8807b4ca8fed436fb1a",
+   "part2-83-48076-c42_353": "a54cefb7026ff1d0344276cf3bb59e623458d65ff20bdd81351c647ac47ba53e",
+   "part2-123-114009-x160_106": "cb05f81e812658396ac6ade68bd5650fcecf23d334a3a69c09f7df3d51fbc429",
+   "part2-123-46610-c80_106": "733dafcaf3a0f18d534aa2b5413810747b967d95a6c8d6302ec5d1b59331bdc7",
+   "part2-123-28971_353": "947451ef126767fc9f71a1d4d64af32f2f6734e01f9b862b2971069feafac7b3",
+   "part2-123-28971_344": "4385ec353cd4e074ee3459e142e4d99d152e8dd61ac51a8da2690e0eabc1e37d",
+   "part2-83-48076_344": "22b98daa581898d7620637b72ffe9c69101d5056550697b513bed598be983663",
+   "part2-123-114009_353": "390f588d342b5d25ac82bc014b5205f2f560f3cfc39eecdeca1e325c8930b956",
+   "part2-83-48076-c42_344": "ca6e1d8c0f72eb78db577e36f2bc7bd891809ee07884869f416cfe71253c744d",
+   "part2-123-46610-c42_344": "d2d93b490e9c2b4783c9516c14ba54ca0c8612d9c9bddde483e3d5f35cc0eff3",
+   "part2-123-114009-c80_106": "bf07065847ae83d514031c2de960065eafea791faca6f405b286916541856f11",
+   "part2-123-114009-c42_344": "b214c73d5cad7e5427f02fbb33f095f582a72e08dbaac13b3994fa4314097680",
+   "part2-123-114009-c42_353": "dd0d263820dc5b19d3c1c6ddc1a19b9642800c43d5876822a6e6ca229a378b64",
+   "part2-123-114009_344": "ec7c22a7267917bae1d56cf74c09626c06bc43e99d131df80081b4aa4ad2407b",
+   "part2-123-28971_516": "8994660206269df7a08d26d0eecc102f026a78c6d0a9333a00a7667a20c07124",
+   "part2-83-48076-c80_516": "71d9d10ae17a1b618b6cc0841f1a48caf1534e8cfe8d862f156fd36f0c59d030",
+   "part2-123-114009-x160_353": "faee90216e46a23d9ff16cc2ac58fc5470ca4ba7b126195b73f70ebf85b15d6c",
+   "part2-123-114009-c42_106": "d9526d38ace08326962bbe52d639a633a422c841ba4d649d76fe7c79055075dd",
+   "part2-123-114009-x160_344": "96ee37d816af1b9ba4e1d2b58e388f3a771dc7985cfa36807d8ee88c161781c4",
+   "part2-123-46610-c120_344": "627e662670b1a5ecb599d7a49b675be38ce215d1ad048edb3efadc2d97757ad0",
+   "part2-123-28971-c42_353": "2e3e44bf313133f0bbb83e34d8e699b08c0a5c9cab3849d9648f9094bf23edd5",
+   "part2-123-114009-c120_516": "37dcdbf6c7ef9c3366aa66a62f6ee1842ce22aec43384e3c21ba5ade1f2a52bf",
+   "part2-123-46610-c120_516": "163e94ec02b5b721d5c4cfb3cc69f633a76b6f6b23b6723bad49677948dec597",
+   "part2-123-46610-c42_106": "66b1e5c0234989c067294e01683bef104c1c524a37d2138886fea316ef3f61dd",
+   "part2-123-114009-c42_516": "a91aab01d38d204ecfd06996011f5ee70d028a383da4f98a14f482831a7772af",
+   "part2-123-46610-c80_344": "37794882b4362121bc2aca48dec6fc47181800ccac4316630ce40f988cb074d5",
+   "part2-83-48076_516": "ce09e519b32ecd787a52d8ef3c85fc2da577bef1a6422037b91a023237c47b95",
+   "part2-123-28971-x160_344": "7f0e90b9d764ce1acea11c3b2d0dc7bc37e6a1d63b8fb084423fa367e9561242",
+   "part2-83-48076-c42_106": "8dda20fdc41e328d29b6a84f18b0f80744fde996fd9dfdec4ac89a68568f65a0",
+   "part2-123-28971-c120_353": "308c1c44c8048fd760e3190a1b95d6d99385fcdc472f206a2b9fe8ffabf00b91",
+   "part2-123-46610-c120_106": "4e2199bed3ee907c459597c52aea9749990d932e939d0c2651dbce3e8ab47ba2",
+   "part2-123-28971-c42_106": "3c3a807c52a5dc511f5c09e2d478f8671c0155f70d818430dd9d62b5ae1b572d",
+   "part2-83-48076-c42_516": "cd7300a3103f4e761a3fda9bc3ebe68b2ce9bd09a070710c76c74b60a2736cb4",
+   "part2-123-28971-c120_106": "c033be778dea9d74364ebb9b553ce6e15c38b896ad603f8c0f91835bbe006f04",
+   "part2-123-46610-c80_353": "52d0b64d1565ce0eb3319141fa7c5dae40bcdebb68ffd107fcdee7096d1198c4",
+   "part2-123-114009-c80_516": "ea6706f39c87af70788e033b26ca01544440460872be7d97b47de6991787f60e",
+   "part2-123-28971-c80_106": "dc7dce333239ae0d04007c4e5a64666f29743af312c89a736aff4d52c3d39501",
+   "part2-123-28971-c42_516": "76d6b0789a9afaac595b002fb4f65bc5b97fb6975096010ba846cf2fbef528d4",
+   "part2-123-114009_516": "e8ece5a6a1df4dab7eb63eb6e884c5d49d7bbd07c54e7cbaba3994cd8cfd5590",
+   "part2-123-28971-x160_106": "000b38d0dc978ed27777ce7a969f72339656b56f4777279e6712f7ae4486b033",
+   "part2-123-28971-c42_344": "5731d20b4d41a4d59fe805f79395f679210d2219dba6b8dbeae5207c79b52c12"
+  }
+ }
+}
