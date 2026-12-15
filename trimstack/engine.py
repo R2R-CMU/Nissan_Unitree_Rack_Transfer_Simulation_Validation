@@ -35,6 +35,13 @@ def encode_jpeg(path,rgb):
     if not cv2.imwrite(str(tmp),cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)):raise IOError(str(path))
     tmp.replace(path)
 
+def closure_outcome(closure,closure_max,hold_reached):
+    """Evaluator-only closure fields. Drift is wrist-relative, measured from the last grip-closure tick.
+    The closure screen is reported, not part of the retention pass rule (Amendment 1 and 6)."""
+    return dict(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
+        closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
+        closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
+
 def simulate(folder,config,live=False):
     db=Inventory()
     order=db.next(config['slot'])
@@ -114,7 +121,8 @@ def simulate(folder,config,live=False):
     if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
     hand=m.body('right_wrist_yaw_link').id
-    ref=None;drift=angle=0.;lastdraw=None;turned=False
+    ref=None;drift=angle=0.;lastdraw=None;turned=False;hold_reached=False
+    refc=None;closure=None;closure_max=[0.,0.]
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
     def event(phase):
         nonlocal stage
@@ -211,7 +219,18 @@ def simulate(folder,config,live=False):
                     continuous=continuous+1 if opposed and not support and rear<-.01 else 0
                     longest=max(longest,continuous)
                     if stage=='withdraw':lastdraw=-float(poses[-1][0])*1000
+                    # Evaluator-only: wrist-relative drift from the last grip-closure tick.
+                    w=d.xmat[hand].reshape(3,3)
+                    if stage in ('close','check grip'):
+                        refc=(w.T@(d.xpos[body]-d.xpos[hand]),w.T@d.xmat[body].reshape(3,3))
+                    elif refc is not None:
+                        cp=w.T@(d.xpos[body]-d.xpos[hand]); cr=w.T@d.xmat[body].reshape(3,3)
+                        cd=float(np.linalg.norm(cp-refc[0])*1000)
+                        ca=float(np.degrees(np.arccos(np.clip((np.trace(refc[1].T@cr)-1)*.5,-1,1))))
+                        closure=(cd,ca)
+                        closure_max=[max(closure_max[0],cd),max(closure_max[1],ca)]
                     if stage=='turn trim downward':turned=True
+                    if stage=='hold for visual check':hold_reached=True
                     if turned:
                         min_clearance=min(min_clearance,-rear)
                         low=float((bounds@d.xmat[body,6:9]).min()+d.xpos[body,2])
@@ -274,6 +293,7 @@ def simulate(folder,config,live=False):
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
+    if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
