@@ -948,3 +948,25 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
 - Inside the window, fits track truth to under 1 cm.
 
 **Proposed fix (not yet tested):** remove the 0.5 m clamp, and re-acquire over a wider range sweep when the front is lost.
+
+### Gate 1 fix search (dev only; dev/gate1-stick through b78a9a0f)
+
+**Pusher.** Contact logging across the 36-trial dev set shows that the right index finger pushes the part during the guarded approach.
+- The response scales with the amount of index contact. The six withdraws under 506 mm have 63–90 index approach ticks; two at about 508 mm have 37–41; the rest have 0–3 and are thumb-led.
+- Correlation of index ticks with withdraw distance: −0.98. With grip drift: +0.87.
+
+**Joint-error stop: rejected.** Index tracking error during contact (median 1.4 mrad) overlaps the no-contact noise (p99 2.1 mrad), so it cannot detect the contact.
+
+**Index pre-flex (offset as a fraction of open-to-closed travel): rejected.**
+- Fraction 0.5: 0/12 grasps.
+- Fraction 0.25: 6/12 grasps; only 2 avoided the push.
+- Fraction 0.1: 8/12 grasps. All six normal seeds screen-passed, but none of the six short seeds did.
+- A first run with absolute offsets gave 0/36. That was an overshoot bug, since fixed; the result is kept in the record.
+- The dev knob is guarded: the station refuses to start if it is set nonzero.
+
+**Next: a stop on contact from a simulated index/thumb pad tactile sensor.**
+- The real Dex3-1 has tactile arrays. The policy receives only one scalar per pad, with the sensor model stated in the amendment.
+- After the stop, lift and withdraw are re-anchored to the encoder-measured wrist pose. If that path is unreachable, the attempt aborts cleanly.
+- To be registered before any evaluation, then 48 dev trials, a reviewer pass and the confirmatory 5400–5499 run.
+
+**Related, from dev/inhand-g.** The live policy does not yet use the calibrated in-hand estimate or the 4f filter (policy.py uses nominal X). The calibration and filter exist offline only. The in-hand route to gate 1 therefore also needs wiring into the policy, followed by a review and a replay check.
