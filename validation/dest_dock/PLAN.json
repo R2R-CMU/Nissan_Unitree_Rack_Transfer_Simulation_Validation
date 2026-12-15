@@ -239,6 +239,27 @@
       "conditional": "Run only if the dev decision rule holds.",
       "metrics": "Full-loop pass with Wilson 95%, McNemar exact (paired), median/p95 loop time, falls, contacts, every failure with class."
     },
-    "concurrency": "At most 3 sims. Drop to 2 when load above 60. Nothing killed."
+    "concurrency": "At most 3 sims. Drop to 2 when load above 60. Nothing killed.",
+    "dev_result_variant_A": {
+      "arm": "stick + --turn-fix 0.15 on dev 100-119 vs stick baseline (100-119).",
+      "baseline": {
+        "pass": 14,
+        "turn_timeouts": 1,
+        "n": 20
+      },
+      "fix_A": {
+        "pass": 10,
+        "turn_timeouts": 8,
+        "n": 20
+      },
+      "decision": "Variant A does NOT hold (decision rule failed: more turn timeouts and fewer passes). Not evaluated on validation seeds. Kept as a negative result under --turn-fix."
+    },
+    "variant_B_registered": {
+      "name": "move-to-settle handover band (MissionSkill.TURN_HANDOVER, flag --turn-handover 0.08)",
+      "definition": "In the move phase of a turn, zero twist once |heading error| < 0.08 rad. This ends the move phase and hands over to settle, which already applies the 0.05 tolerance hold and the 0.12 rad settle-timeout acceptance. Default (None) is unchanged.",
+      "arm_scope": "stick only",
+      "dev_evaluation": "Dev seeds 100-119, stick + --turn-handover 0.08. Same decision rule as above.",
+      "validation": "Conditional on the dev rule. Seeds 5260-5299, paired against stick baseline, 40 seeds."
+    }
   }
 }
