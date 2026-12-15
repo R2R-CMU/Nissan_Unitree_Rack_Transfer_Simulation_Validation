@@ -1199,3 +1199,15 @@ With the correct mapping:
   - three-digit grasps do no better than two-digit grasps.
 - **Working interpretation, not yet tested:** an end grasp must resist the trim's cantilever gravity torque about the pinch axis through pad torsional friction alone.
 - **Next:** a computed torque-versus-capacity bound, grasp-site distances from the centre of mass, then a pre-registered two-stage pull–release–regrasp-near-COM study (right hand only).
+
+**Correction to the gate 2 library-bench entry above** (dev/gate2-lib 3cdba3cb). A replay with per-stage flags reproduced all 28 scalars. Corrected classes for the 28 trials (0 pass):
+
+| Class | Trials | Detail |
+|---|---|---|
+| No pinch formed | 5 | all three-digit grasps; candidate 3 never engaged |
+| Grip lost during withdraw | 23 | 19 at 0.80–0.83 m of pull, 5 at 0.55–0.77 m |
+| Grip lost during hold | 0 | |
+
+- **Approach contact:** 18 trials had rack or palm contact before withdraw.
+- **Grasp sites:** every library grasp site sits 0.34–0.36 m from the part's centre of mass, at the part's end.
+- **Candidate 13:** keeps opposition throughout and its hold drift is in the gate. It fails the pre-registered rule because it rotates 16–26° in the grip during withdraw.
