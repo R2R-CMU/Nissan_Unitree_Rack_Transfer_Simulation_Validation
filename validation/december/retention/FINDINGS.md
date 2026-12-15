@@ -917,3 +917,14 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
   - placement uncertainty from the registered docked-shift model (±3 mm base, ±2 mm part, ±0.5° yaw);
   - the check uses permitted inputs only.
   The owner may override this.
+
+### Gate 1 diagnosis (dev seeds 100–111 at S15/S17/S18, stick, 36 trials; dev/gate1-stick 66030132)
+
+**Where the short withdraw comes from.** It is created before grip closure. During the guarded approach the hand pushes the part forward by between 2 and 17 mm.
+- Withdraws that end short show a push of 15–17 mm; normal withdraws show about 2.5 mm.
+- Correlation of withdraw distance with the approach push: −0.99. Correlation of hold drift with the approach push: +0.90. (Recomputed by the coordinator from diagnosis-dev.json.)
+- During the withdraw itself, wrist and part each travel about 520 mm and stay within 1.5 mm of each other. Withdraw tracking lag, shelf drag and in-hand slip during the withdraw are therefore ruled out.
+
+**Not yet separated.** The logs do not show whether a finger or the rack lip is what pushes the part.
+
+**Status.** No fix has been registered, and the confirmatory 5400–5499 run has not started. It will run only after a fix amendment has been evaluated on dev seeds.
