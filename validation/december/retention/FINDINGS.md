@@ -1094,3 +1094,11 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Closure drift:** median 14.6 mm / 4.7°, p95 16.2 mm / 5.1°. This is the part's shift during finger closure, and it exceeds the 5 mm / 3° pre-walk limit. So loaded walking still needs the in-hand re-estimate (Amendment 4j route), even if gate 1 passes.
 - **Review:** no HIGH findings. Two MEDIUM findings fixed (wall-time guard, normal sign), recorded in the Amendment 7 addendum (cecb9999). Five LOW findings recorded, not fixed.
 - **Confirmatory 5400–5499:** with n = 100, the Wilson lower bound reaches 0.95 only at 100/100 (99/100 gives 0.9455). It is the next step.
+
+**Gate 2 (long trim and pillar) diagnosis from existing records** (dev/gate2-diag 9a636493; no new simulations).
+- **The 0/32 `release` and 2/32 `stick` records** are all long-trim trials on a floating-hand bench, which removes arm reach. No pillar trial is in that bench.
+  - Of the 30 `stick` failures, 24 lost grip during withdraw, 3 were pushed in during the approach and 2 lost grip during the hold.
+- **Station rowC stops** (long trim 92–94 mm, pillar 84 mm) are planner pull limits (motion.py), not measured reach.
+- **Full long-trim extraction is about 0.87 m.** The largest measured docked pull is about 0.51 m, so a single planted pull is short by at least 0.33 m.
+- **Offline pillar:** 6/6 lost grip.
+- **Next:** an evaluator-instrumented bench rerun to find where grip is lost: a snag on the rack versus gravity-moment slip. Plus a pinch-force bound against the Dex3 actuator limits.
