@@ -9,11 +9,13 @@ from scipy.spatial.transform import Rotation
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos
 from .inhand import CAMERAS,GATE
+from .inhand_calibration import load_calibration,check_calibration
+from .inhand_study import build_wrist_root
 from .motion import TURN_PROFILES
 
-def scene_for(slot,profile,stock):
+def scene_for(slot,profile,stock,root=ROOT):
     if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
-    if stock:return (ROOT/'g1_free.xml').read_text()
+    if stock:return (Path(root)/'g1_free.xml').read_text()
     sys.path.insert(0,str(ROOT/'tools'))
     from build import make,with_fine_contacts
     sc=read(ROOT/'scene.json')
@@ -59,6 +61,39 @@ def closure_outcome(closure,closure_max,hold_reached):
         closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
         closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
 
+def hold_error(est,truth):
+    """Evaluator-only comparison of a wrist-to-part estimate with the simulator truth at the same frame."""
+    if not est['ok'] or est.get('T_wrist_part') is None:return None
+    Te=np.asarray(est['T_wrist_part'],float)
+    return dict(err_mm=round(float(np.linalg.norm(Te[:3,3]-np.asarray(truth['truth_t']))*1000),4),
+                err_deg=round(float(np.degrees(np.linalg.norm(Rotation.from_matrix(Te[:3,:3].T@np.asarray(truth['truth_R'])).as_rotvec()))),4))
+
+def wrist_result(folder,hold_records,hold_truth,hold_issued):
+    """Evaluator-side result.json for the wrist configuration: raw and issued error against truth, per hold frame.
+    Nothing here is read by the policy, and no command depends on it."""
+    raw={r['k']:(r,t) for r,t in zip(hold_records,hold_truth)}
+    issued={h['k']:h for h in hold_issued}
+    rows=[]
+    for k in sorted(raw):
+        r,t=raw[k]; i=issued.get(k)
+        rows.append(dict(k=k,t=t['t'],raw_ok=r['in_hand']['ok'],raw_reason=r['in_hand']['reason'],
+                         raw_err_mm=None if 'err_mm' not in t else t['err_mm'],raw_err_deg=None if 'err_deg' not in t else t['err_deg'],
+                         issued=None if i is None or i['issued'] is None else True,
+                         issued_err_mm=None if i is None or i['err'] is None else i['err']['err_mm'],
+                         issued_err_deg=None if i is None or i['err'] is None else i['err']['err_deg']))
+    def stats(vals):
+        vals=[v for v in vals if v is not None]
+        return dict(count=len(vals),median=round(float(np.median(vals)),4) if vals else None,max=round(float(np.max(vals)),4) if vals else None)
+    ir=[x for x in rows if x['issued']]
+    summary=dict(frames=len(rows),raw_accepted=sum(x['raw_ok'] for x in rows),
+                 raw_refused_by_reason={k:sum(1 for x in rows if not x['raw_ok'] and x['raw_reason']==k) for k in sorted({x['raw_reason'] for x in rows if not x['raw_ok']})},
+                 issued=len(ir),issued_out_of_gate=sum(1 for x in ir if x['issued_err_mm'] is not None and (x['issued_err_mm']>5. or x['issued_err_deg']>3.)),
+                 raw_err_mm=stats([x['raw_err_mm'] for x in rows]),raw_err_deg=stats([x['raw_err_deg'] for x in rows]),
+                 issued_err_mm=stats([x['issued_err_mm'] for x in ir]),issued_err_deg=stats([x['issued_err_deg'] for x in ir]))
+    save(folder/'result.json',dict(scope='Evaluator-side truth comparison of the wrist in-hand path. Read-only: no command depends on it.',
+                                   gate_mm=5.,gate_deg=3.,summary=summary,frames=rows))
+    return summary
+
 def check_forced_candidate(config,live,store):
     """Dev-only forcing of one library candidate (Amendment 3). Refused on the live path, the archive store,
     and any config that does not carry the declared diagnostic marker. Default is off."""
@@ -80,8 +115,19 @@ def simulate(folder,config,live=False):
     if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
+    # Amendment 4 wrist configuration (flag inhand_wrist, off by default). The model is a run-local
+    # scene variant with the wrist camera; TRIM_ROOT is never written. Flag off: vroot is ROOT.
+    wrist=bool(config.get('inhand_wrist',False))
+    if wrist and (cam!='wrist_cam' or walk or not config['stock'] or not config['depth']):
+        raise ValueError('inhand_wrist needs wrist_cam, docked full stock and depth')
+    vroot=build_wrist_root(folder/'wrist_root') if wrist else ROOT
+    calibration=None
+    if wrist:
+        cal=load_calibration(folder/'inhand_calibration.json')
+        if cal['record']['wrist_approach_sha']!=sha(vroot/'approach.xml'):raise ValueError('Calibration is for another wrist model')
+        calibration=dict(X=cal['X'],cov=cal['cov'])  # the policy receives the estimator inputs only
     weights=os.environ['TRIM_MODELS'] if walk else None
-    xml=scene_for(slot,config['profile'],config['stock'])
+    xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
     # 'stick' is a development bracket only: higher impratio suppresses soft-contact
@@ -108,8 +154,9 @@ def simulate(folder,config,live=False):
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
          in_hand_cam=cam,in_hand_depth_hz=100 if (not walk and config['depth']) else None,
-         in_hand_approach_sha=sha(ROOT/'approach.xml'),
-         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else []))
+         in_hand_approach_sha=sha(vroot/'approach.xml'),
+         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else [],
+         **({'inhand_wrist':dict(calibration_sha=sha(folder/'inhand_calibration.json'),filter='Amendment 4f WindowFilter, unchanged')} if wrist else {})))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.
     if walk:
@@ -140,15 +187,15 @@ def simulate(folder,config,live=False):
     hands=HandAudit(m)
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
-    inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate'),cam))
+    inputs=design_tree(vroot,design.name)
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
     ticks=[];captured=[]
-    hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={}
+    hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
     if not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
@@ -224,12 +271,13 @@ def simulate(folder,config,live=False):
                         walking=False;observe_at=k+1
                 elif packet is not None and 'in_hand' in packet:
                     est=packet['in_hand'];truth=hold_pending.pop(k)
-                    err=None
-                    if est['ok']:
-                        Te=np.asarray(est['T_wrist_part'],float)
-                        err=dict(err_mm=round(float(np.linalg.norm(Te[:3,3]-np.asarray(truth['truth_t']))*1000),4),
-                                 err_deg=round(float(np.degrees(np.linalg.norm(Rotation.from_matrix(Te[:3,:3].T@np.asarray(truth['truth_R'])).as_rotvec()))),4))
-                    hold_records.append(dict(k=k,t=truth['t'],in_hand=est))
+                    err=hold_error(est,truth)
+                    # Wrist configuration only: the Amendment 4f issued estimate (information only).
+                    issued=packet.get('in_hand_issued','absent')
+                    if issued!='absent':
+                        hold_issued.append(dict(k=k,t=truth['t'],issued=issued,err=hold_error(dict(ok=issued is not None,
+                            T_wrist_part=None if issued is None else issued['T']),truth)))
+                    hold_records.append(dict(k=k,t=truth['t'],in_hand=est,**({} if issued=='absent' else dict(in_hand_issued=issued))))
                     hold_truth.append(dict(k=k,t=truth['t'],truth_t_m=truth['truth_t'],truth_R=truth['truth_R'],
                                            **({} if err is None else dict(err)),
                                            in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
@@ -361,6 +409,7 @@ def simulate(folder,config,live=False):
     if hold_records or hold_truth:
         save(folder/'in_hand.json',hold_records)
         save(folder/'in_hand_truth.json',hold_truth)
+        if wrist:wrist_result(folder,hold_records,hold_truth,hold_issued)
         acc=[h for h in hold_truth if 'err_mm' in h]
         reasons={}
         for r in hold_records:reasons[r['in_hand']['reason']]=reasons.get(r['in_hand']['reason'],0)+1
@@ -404,11 +453,19 @@ if __name__=='__main__':
     p.add_argument('--force-candidate',default=None)
     p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default='g1_head_rgb')
     p.add_argument('--dev-diagnostic',default=None)
+    p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
+    p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     a=p.parse_args()
+    if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in ('g1_head_rgb','wrist_cam')):
+        p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
+    if a.inhand_wrist:a.in_hand_cam='wrist_cam'
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
+    if a.inhand_wrist:
+        # The per-shift calibration is copied into the run folder before the run, so replay reads the same input.
+        save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
-        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {})),a.live)
+        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {}),**({'inhand_wrist':True} if a.inhand_wrist else {})),a.live)

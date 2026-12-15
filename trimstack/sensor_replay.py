@@ -82,8 +82,11 @@ def terminal_check(policy,folder,k):
 def replay(folder):
     from tempfile import TemporaryDirectory
     from .sensor_contract import design_tree
+    meta=json.loads((folder/'order.json').read_text())
+    # The wrist configuration replays against the run's own scene variant (approach.xml with wrist_cam).
+    source_root=folder/'wrist_root' if meta['config'].get('inhand_wrist') else ROOT
     with TemporaryDirectory(prefix='trim-replay-') as work:
-        return replay_design(folder,design_tree(ROOT,work))
+        return replay_design(folder,design_tree(source_root,work))
 
 
 def replay_design(folder,design):
@@ -93,6 +96,9 @@ def replay_design(folder,design):
     source=config['source']
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py']
+    wrist=bool(config.get('inhand_wrist'))
+    if wrist:
+        files+=['inhand_filter.py','inhand_calibration.py']
     if walk:
         files+=['approach.py','approach_align.py','unloaded.py','unloaded_dock.py']
     for name in files:
@@ -113,7 +119,13 @@ def replay_design(folder,design):
     cam=config.get('in_hand_cam','g1_head_rgb')
     if 'in_hand_approach_sha' in meta:
         require(sha(design/'approach.xml')==meta['in_hand_approach_sha'],'Scene variant approach.xml differs from the recorded run')
-    policy=Mission(design,job,library,weights,config.get('turn'),cam=cam)
+    calibration=None
+    if wrist:
+        from .inhand_calibration import load_calibration
+        cal=load_calibration(folder/'inhand_calibration.json')
+        require(sha(folder/'inhand_calibration.json')==meta['inhand_wrist']['calibration_sha'],'Calibration differs from the recorded run')
+        calibration=dict(X=cal['X'],cov=cal['cov'])
+    policy=Mission(design,job,library,weights,config.get('turn'),cam=cam,calibration=calibration,issue=wrist)
     # Amendment 4: depth-only hold frames and their recorded in-hand outputs.
     hold_frames=set(int(f.stem) for f in (folder/'hold').glob('*.npz')) if (folder/'hold').exists() else set()
     recorded={}
@@ -144,7 +156,10 @@ def replay_design(folder,design):
         if data and 'in_hand' in data:
             require(k in hold_frames,'In-hand output without a hold frame at tick '+str(k))
             hold_checked+=1
-            hold_same=hold_same and json.loads(json.dumps(data['in_hand'],allow_nan=False))==recorded[k]['in_hand']
+            same_k=json.loads(json.dumps(data['in_hand'],allow_nan=False))==recorded[k]['in_hand']
+            if wrist:
+                same_k=same_k and json.loads(json.dumps(data['in_hand_issued'],allow_nan=False))==recorded[k]['in_hand_issued']
+            hold_same=hold_same and same_k
         require(np.shape(cmd)==(43,) and np.isfinite(cmd).all(),'Invalid replay torque')
         if not phases or phases[-1]!=phase:
             phases.append(phase)

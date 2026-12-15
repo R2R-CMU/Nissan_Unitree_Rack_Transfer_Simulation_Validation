@@ -9,6 +9,7 @@ from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_desi
 from .grasps import rank
 from .sensor_contract import validate
 from .inhand import estimate_in_hand,refused
+from .inhand_filter import WindowFilter
 
 def cad_path(root,slot):
     slots,parts=_design(str(Path(root).resolve()))
@@ -26,9 +27,13 @@ class Sample:
     frame_s: float|None=None
 
 class Controller:
-    def __init__(self,root,order,lib,turn=None,force=None,cam='g1_head_rgb'):
+    def __init__(self,root,order,lib,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False):
         self.root=Path(root)
         self.cam=cam  # in-hand camera (Amendment 4); the head is the default
+        # Amendment 4c calibration X and Sigma_X (policy input, from the registered procedure) and the
+        # Amendment 4f causal filter. Both are off unless the wrist configuration is selected.
+        self.calibration=calibration
+        self.filter=WindowFilter() if issue else None
         self.turn_profile=turn
         self.force=force  # dev-only (Amendment 3); None in every default run
         self.slot=order['source']
@@ -43,12 +48,19 @@ class Controller:
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
         self.in_hand_hist=[]
     def in_hand(self,obs):
-        """Read-only in-hand estimate from encoders and one depth frame. Never alters the command."""
+        """Read-only in-hand estimate from encoders and one depth frame. Never alters the command.
+        With the wrist configuration the raw estimate also goes through the Amendment 4f filter; the
+        issued estimate is information only and is returned beside the raw result."""
         prior=np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'],float))
         result=estimate_in_hand(self.root,self.cam,obs.depth,obs.joints,prior,
-                                cad_path(self.root,self.slot),obs.t-obs.frame_s)
+                                cad_path(self.root,self.slot),obs.t-obs.frame_s,calibration=self.calibration)
         self.info['in_hand']=result
-        return result
+        if self.filter is None:
+            return result
+        issued=self.filter.update(obs.frame_s,np.asarray(result['T_wrist_part']) if result['ok'] else None)
+        if issued is not None:
+            issued=dict(t=issued['t'],T=issued['T'].tolist(),n=issued['n'],spread_mm=issued['spread_mm'])
+        return result,issued
     def observe(self,obs):
         self.observed=True
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
@@ -120,19 +132,23 @@ class Controller:
         # Depth-only frames during the hold: an information output. The command is unchanged.
         if obs.rgb is None and obs.depth is not None:
             if self.pick and self.pick.candidate is not None and self.pick.phase=='hold for visual check':
-                result=self.in_hand(obs)
+                out=self.in_hand(obs)
             else:
                 result=refused(self.cam,'outside hold phase' if self.pick and self.pick.candidate is not None
                                else 'no grasp candidate')
                 self.info['in_hand']=result
-            return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':result}
+                out=(result,None) if self.filter is not None else result
+            if self.filter is None:
+                return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':out}
+            result,issued=out
+            return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':result,'in_hand_issued':issued}
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb'):
+    def __init__(self,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib,turn,force,cam)
+        self.pick=Controller(root,order,lib,turn,force,cam,calibration,issue)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -157,9 +173,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb'):
+def run_policy(pipe,root,order,lib,weights=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False):
     try:
-        worker=Mission(root,order,lib,weights,turn,force,cam)
+        worker=Mission(root,order,lib,weights,turn,force,cam,calibration,issue)
         pipe.send('ready')
         while True:
             data=pipe.recv()
