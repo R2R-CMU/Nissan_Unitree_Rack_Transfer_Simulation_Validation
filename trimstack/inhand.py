@@ -169,12 +169,64 @@ def _score(Vs, Ns, tree, R, t, c, thr=.003):
     return int(np.isfinite(dist).sum())
 
 
-def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None, calibration=None):
+SELECTIONS = (None, '4j', '4l')
+RATIO_4L = 1.05        # Amendment 4l section 2: distinct fit with r_j <= 1.05 r_selected is ambiguous
+MIN_BAND_4L = 60       # Amendment 4l section 1: fewer band points than this gives r = inf
+
+
+def dense_residual(V, N, P, R, t, c):
+    """Amendment 4l section 1: robust dense residual of one refined fit (metres).
+
+    Poses the dense CAD set (V, N), culls to front-facing samples, takes the nearest-sample
+    point-to-plane distance of every observed point within the 10 mm band, and returns
+    1.4826 * median |d| over band points, with the band count. Fewer than 60 band points gives inf.
+    """
+    X, Nw = _front(V @ R.T + t, N @ R.T, c)
+    if len(X) < 20:
+        return np.inf, 0
+    dist, k = cKDTree(X).query(P, distance_upper_bound=GATE['band_mm'] / 1000.)
+    band = np.isfinite(dist)
+    n_band = int(band.sum())
+    if n_band < MIN_BAND_4L:
+        return np.inf, n_band
+    rb = np.einsum('ij,ij->i', Nw[k[band]], P[band] - X[k[band]])
+    return float(1.4826 * np.median(np.abs(rb))), n_band
+
+
+def select_4l(residuals, scores):
+    """Amendment 4l section 1: index of argmin dense residual; exact ties go to the higher sparse score."""
+    return min(range(len(residuals)), key=lambda i: (residuals[i], -scores[i]))
+
+
+def ambiguous_4l(fits, residuals, sel, R, t):
+    """Amendment 4l section 2. fits: list of (R_i, t_i) refined poses; sel: index of the selected fit.
+
+    Distinct means more than ambiguity_mm / ambiguity_deg from the final (R, t), as in the current test.
+    The selected index is excluded. Refused when a distinct fit has r_j <= 1.05 * r_selected.
+    """
+    for j, (R2, t2) in enumerate(fits):
+        if j == sel:
+            continue
+        if np.linalg.norm(t2 - t) * 1000 > GATE['ambiguity_mm'] or _rot_angle(R2.T @ R) > GATE['ambiguity_deg']:
+            if residuals[j] <= RATIO_4L * residuals[sel]:
+                return True
+    return False
+
+
+def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None, calibration=None,
+                     selection=None):
     """Return one in-hand estimate. prior is T_wrist_part from the grasp library (4x4).
 
     extrinsic_error is an evaluator-only sensor-error model (4x4 applied to the camera-to-wrist
     transform). The policy never passes it; the default None is the nominal calibration.
+
+    selection: None (default) is the unchanged current behaviour (sparse 800-sample inlier association,
+    fits[0] chosen by sparse score, 0.95 support ambiguity test). '4j' uses the dense CAD set for the
+    inlier association and keeps fits[0] (Amendment 4j, the comparator). '4l' is '4j' plus the dense
+    residual selection and the 5% residual ambiguity test (Amendment 4l).
     """
+    if selection not in SELECTIONS:
+        raise ValueError('Unknown selection')
     base = refused(cam, '')
     if cam not in CAMERAS:
         raise ValueError('Unknown in-hand camera')
@@ -237,12 +289,22 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         R0, t1 = starts[i]
         R1, t2 = _icp(Vs, Ns, tree, P, R0, t1, c, 12, [.010, .010, .006, .006, .004, .003])
         fits.append((_score(Vs, Ns, tree, R1, t2, c), R1, t2))
-    fits.sort(key=lambda f: -f[0])
-    _, R, t = fits[0]
+    if selection == '4l':
+        # Amendment 4l: the refined fit with the smallest dense robust residual is selected.
+        residuals = [dense_residual(V, N, P, R1, t2, c)[0] for _, R1, t2 in fits]
+        sel = select_4l(residuals, [f[0] for f in fits])
+        _, R, t = fits[sel]
+        base.update(selection='4l', selected_dense_residual_mm=round(residuals[sel] * 1000., 4),
+                    fit_dense_residuals_mm=[None if not np.isfinite(r) else round(r * 1000., 4) for r in residuals])
+    else:
+        fits.sort(key=lambda f: -f[0])
+        _, R, t = fits[0]
     R, t = _icp(Vs, Ns, tree, P, R, t, c, 20, [.003])
     base['starts'] = len(starts)
     # Final association: each observed point is matched once, to its nearest front-facing CAD sample.
-    X, Nw = _front(Vs @ R.T + t, Ns @ R.T, c)
+    # Amendment 4j (selection '4j' and '4l'): the dense CAD set replaces the 800-sample set here.
+    Va, Na = (V, N) if selection in ('4j', '4l') else (Vs, Ns)
+    X, Nw = _front(Va @ R.T + t, Na @ R.T, c)
     if len(X) < 20:
         return dict(base, reason='weak CAD match')
     dist, k = cKDTree(X).query(P, distance_upper_bound=GATE['band_mm'] / 1000.)
@@ -258,11 +320,16 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         return dict(base, reason='weak CAD match')
     if base['inlier_fraction'] < GATE['inlier_fraction']:
         return dict(base, reason='low explanation')
-    # Second, distinct local minimum with almost the same support means the view is ambiguous.
-    for n2, R2, t2 in fits[1:]:
-        if n2 >= .95 * best_n and (np.linalg.norm(t2 - t) * 1000 > GATE['ambiguity_mm'] or
-                                    _rot_angle(R2.T @ R) > GATE['ambiguity_deg']):
+    if selection == '4l':
+        # Adapted ambiguity test (Amendment 4l section 2): replaces the 0.95 support test, same gate position.
+        if ambiguous_4l([(R2, t2) for _, R2, t2 in fits], residuals, sel, R, t):
             return dict(base, reason='ambiguous fit')
+    else:
+        # Second, distinct local minimum with almost the same support means the view is ambiguous.
+        for n2, R2, t2 in fits[1:]:
+            if n2 >= .95 * best_n and (np.linalg.norm(t2 - t) * 1000 > GATE['ambiguity_mm'] or
+                                        _rot_angle(R2.T @ R) > GATE['ambiguity_deg']):
+                return dict(base, reason='ambiguous fit')
     if scale_mm > GATE['residual_mm']:
         return dict(base, reason='residual too large')
     T = _pose(R, t)
