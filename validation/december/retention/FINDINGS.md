@@ -1495,3 +1495,16 @@ With the correct mapping:
   The "nearer than the typical prior" sentence in 4k_discriminator_dev_20261215.json is **wrong**: it compared offset size with prior error. A dated correction note is pending on dev/inhand-g. The main prior's error is mostly along part z (median −13.5 mm) and y (−5.3 mm); part x (the long axis) is only −1.4 mm.
 - **Q2, the 8 bad issued estimates:** these are not a slide along the long axis. They are dominated by about 5.6 mm of part-z error, the same sign as the prior's z error. Rotation is under 2° per axis. Similar raw −5 mm z spikes also appear in the main stream (14 raw out-of-gate frames); the filter rejects them there but lets some through when they recur under worse priors.
 - **'Weak covariance' gate:** it never fired in any 4j frame. On one spot re-run of a bad frame, sigma_t was 1.3–2.1 mm, below the limit.
+
+**In-hand control axes, Q3–Q4** (dev/inhand-g 8a65db93; dev only, descriptive; nothing registered).
+- **Q3, estimator covariance:** the estimator's per-axis covariance is effectively constant and carries no information about these errors.
+
+  | Frames | sx | sy | sz | Rotation |
+  |---|---|---|---|---|
+  | 8 bad | 1.20–1.23 mm | 1.98–2.00 mm | 2.09–2.10 mm | 0.31–0.38° |
+  | 126 main (sample) | 1.20–1.22 mm | 1.99–2.01 mm | 2.09–2.11 mm | 0.31–0.38° |
+
+  A covariance threshold catching all 8 would cost about 100% of main coverage. The weak-covariance gate never fired.
+- **Q4:** seeding each frame from the last issued estimate is unlikely to help, because the same spikes occur in the main stream.
+- **Reading:** the bad issues are a part-z bias of the same sign as the prior's z error. That pattern is consistent with the registration settling near the prior rather than in a blind spot. No separator found so far — not residual, inliers, normals, margin, jump or covariance. A data-dependent uncertainty, such as multi-start agreement, has not been tried.
+- **Correction:** the wrong "nearer than the typical prior" sentence now has a dated correction field.
