@@ -1,0 +1,74 @@
+{
+ "status": "kinematic screen only; no trials run; no pre-registration written",
+ "screens": {
+  "control_run3_window_d036": {
+   "d1": 0.36,
+   "n": 28,
+   "n_pass": 0,
+   "max_grasp_open_clear_mm": -34.49,
+   "max_grasp_closed_clear_mm": -23.65,
+   "max_pregrasp_clear_mm": 45.5,
+   "max_transit_clear_mm": -34.49,
+   "site_com_range_m": [
+    0.0563,
+    0.0674
+   ],
+   "joint_admissible": 28,
+   "transit_clear": 15
+  },
+  "d036_wide": {
+   "d1": 0.36,
+   "n": 203,
+   "n_pass": 0,
+   "max_grasp_open_clear_mm": -15.44,
+   "max_grasp_closed_clear_mm": -3.61,
+   "max_pregrasp_clear_mm": 64.56,
+   "max_transit_clear_mm": -15.44,
+   "site_com_range_m": [
+    0.0572,
+    0.1005
+   ],
+   "joint_admissible": 203,
+   "transit_clear": 103
+  },
+  "d037_wide": {
+   "d1": 0.37,
+   "n": 343,
+   "n_pass": 0,
+   "max_grasp_open_clear_mm": -9.35,
+   "max_grasp_closed_clear_mm": 5.64,
+   "max_pregrasp_clear_mm": 70.65,
+   "max_transit_clear_mm": -9.37,
+   "site_com_range_m": [
+    0.0583,
+    0.1004
+   ],
+   "joint_admissible": 343,
+   "transit_clear": 174
+  },
+  "d038_wide": {
+   "d1": 0.38,
+   "n": 601,
+   "n_pass": 0,
+   "max_grasp_open_clear_mm": 4.1,
+   "max_grasp_closed_clear_mm": 21.9,
+   "max_pregrasp_clear_mm": 84.1,
+   "max_transit_clear_mm": 4.1,
+   "site_com_range_m": [
+    0.05,
+    0.1018
+   ],
+   "joint_admissible": 601,
+   "transit_clear": 294
+  }
+ },
+ "notes": [
+  "d036_wide and d037/d038 screens were run with the pre-fix code (box extent over-stated; no 5 mm retreat lift); reviewer fixes applied in screen4.py but not re-verified",
+  "the 0.37/0.38 reruns with fixed code were blocked by a permission denial and not completed",
+  "trade-off run (d1 0.36, window to 0.15 m) was killed by PID before completion; no result",
+  "Dex3 finger mechanism: index/middle distal links extend ~5 cm past pad sites toward the mouth; pad centres match planned contacts within ~11 mm",
+  "joint limits (compiled model): thumb_0 -1.0472..1.0472 (actuator +-2.45); thumb_1 -1.0472..0.7243; thumb_2 -1.7453..0; index_0 0..1.5708; index_1 0..1.7453; middle_0 0..1.5708; middle_1 0..1.7453 (others +-1.4)",
+  "seeds drawn with default_rng(20261215).choice over range(1000) minus 14 excluded seeds: 353, 344, 516, 106 (not used)",
+  "LP residual reproduces near_com_prediction28 exactly (max diff 0.0); run3 transit screen agrees 28/28 with path_screen.json"
+ ]
+}
