@@ -816,7 +816,11 @@ Adoption required a Wilson 95% lower bound of at least 0.95, which needs 100/100
 **Observations**
 - The three failures fall on nearly consecutive seeds (5374, 5376, 5377). The cause will be diagnosed on dev seeds only, and any fix must be tested on new seeds. Seeds 5300–5399 are now spent.
 - Drift from closure always exceeds 5 mm, so the in-hand re-estimate route of Amendment 1 is required in every case. The pre-hold drift bound is not met.
-- The paired `release` set on the same trials is running and will be reported separately.
+- **Paired `release` set** (same 100 trials, reported separately and never pooled; dev/gate1-stick 37106d5c):
+  - 0/100 passed (Wilson 0–3.7%).
+  - Hold drift: median 20.3 mm, p95 24.6 mm; median 6.9°.
+  - Drift from closure: median 45.7 mm, p95 48.6 mm.
+  - This confirms on fresh seeds that the released contact compliance alone fails gate 1 at every short-trim slot.
 
 Loaded walking stays disabled.
 
