@@ -463,6 +463,19 @@ class Mission:
         return self._event('Destination approach started')
 
     def _dest_done(self, joints):
+        if self.crouch:
+            # Opt-in: stand back up to walking height first. The dock event is recorded now (dock metric unchanged).
+            ev = self._event('Destination dock ready')   # the dock happened even if the stand-up is blocked
+            if self.dest.begin_stand_up():
+                self.stage = 'stand_up'
+                return ev
+            self.stage = 'failed'
+            self._event('failed stand-up')
+            return 'Destination dock ready'
+        self._leg3(joints)
+        return self._event('Destination dock ready')
+
+    def _leg3(self, joints):
         y_rack = float(self.dest.y)
         self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
         # Round 10b: no stand and no arm ramp at the dock (the contact starts there). Step back with the arms
@@ -471,7 +484,6 @@ class Mission:
                      ('walk_to_y', START[1], HALF_PI, 0.), ('turn', -HALF_PI), ('aisle_fit', ),
                      ('vis_to', -float(START[0])), ('check', )]
         self.stage = 'leg3_skill'
-        return self._event('Destination dock ready')
 
     # ---- per-millisecond step -------------------------------------------
     def step(self, t, joints, rates, gyro, accel, depth, frame_s):
@@ -489,6 +501,17 @@ class Mission:
                 status['event'] = self._event('failed S13 approach')
                 self.stage = 'failed'
             return tau, status
+        if self.stage == 'stand_up':
+            tl = t - self.dest_t0
+            tau, _, _, reason, info = self.dest.tick(Sample(tl, joints.copy(), rates.copy(), gyro.copy(),
+                                                          accel.copy(), None, None, None))
+            if reason:
+                status.update(fail=True, reason='Stand-up: ' + str(reason))
+                status['event'] = self._event('failed stand-up')
+                self.stage = 'failed'
+            elif self.dest.stood:
+                self._leg3(joints)
+            return tau, status
         if self.stage == 'dest_approach':
             tl = t - self.dest_t0
             fs = tl if depth is not None else None
@@ -496,6 +519,8 @@ class Mission:
                                                           accel.copy(), None, depth, fs))
             if self.dest.ready:
                 status['event'] = self._dest_done(joints)
+                if self.stage == 'failed':
+                    status.update(fail=True, reason='Stand-up: ' + str(self.dest.reason))
             elif reason:
                 status.update(fail=True, reason='Destination approach: ' + str(reason))
                 status['event'] = self._event('failed destination approach')
@@ -979,7 +1004,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
-    result = dict(seed=seed, legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
+    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot,
+                  crouch_code_sha256=sonic.file_sha256(Path(__file__).with_name('crouch.py')) if crouch else None,
+                  legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
                   full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
                   events=[[t, n] for t, n in summary['events']], stage_marks=stage_t,
                   controller_results=summary['results'], check_estimate=summary.get('check'),

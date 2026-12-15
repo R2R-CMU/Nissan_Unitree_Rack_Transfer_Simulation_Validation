@@ -137,5 +137,47 @@
   "review_after_validation": {
     "reviewer_2": "No HIGH. MEDIUM: waypoint ankle targets are re-anchored to the previous solution (drift could accumulate; measured worst 2.1 mm at D17 and 0.46 mm at D07). MEDIUM: result.json does not record solver, crouch or dest_slot (mapping is by run name, see RESULTS.json). MEDIUM: _Arm.ff checks lateral support only, so fore-aft centre-of-mass shift at deep crouch is not checked. LOW: no joint-limit margin; per-component step clip.",
     "decision": "Not changed after validation started, to keep the pre-registration valid. Listed as limitations."
+  },
+  "phase2": {
+    "status": "pre-registered before phase-2 validation runs; code frozen at the commit that carries this file",
+    "changes_since_phase1": [
+      "Stand-up after the destination dock (CrouchDestApproach.begin_stand_up / tick; Mission stage 'stand_up'), so the loop continues to the return from a standing posture. Opt-in with crouch.",
+      "Single ankle anchor per transition (crouch_path no longer re-anchors per waypoint).",
+      "Joint-limit margin 0.012 rad (as _Arm.solve); per-joint IK step clip 0.05 rad.",
+      "result.json records solver, crouch, dest_slot and crouch_code_sha256."
+    ],
+    "phase1_results_note": "Phase-1 validation (5200-5209) ran on the earlier code (re-anchored waypoints, no stand-up). Reported as phase 1 only, not pooled with phase 2.",
+    "configurations": {
+      "P2_C1_crouch_stand_D07": "navigation --dest-slot D07 --crouch --solver stick: full loop (S13 dock, crouch dock D07, stand-up, return to start).",
+      "P2_C0_standing_D01": "navigation --solver stick: full loop with the standing dock at D01 (control, no crouch)."
+    },
+    "slot_set": {
+      "tested": [
+        "D07 (mid crouch, lateral gate passes)",
+        "D01 (standing control, lateral gate passes)"
+      ],
+      "reduced_from_brief": "The other destination slots (D02-D06, D08-D18) and S25-S30 are not run. They fail the lateral gate and no lateral reference is validated yet (see lateral_reference below). This slot reduction is declared here before validation, as the coordinator allowed."
+    },
+    "seeds": {
+      "validation": "5210-5219 (10 seeds), paired between P2_C1 and P2_C0",
+      "unspent": "5220-5299, not used in this phase",
+      "dev_used": "0 (stand-up and default-path checks); 0-2 in phase 1"
+    },
+    "pass_rule": {
+      "dock": "Destination dock ready event and dest_dock.success (|x|,|y| <= 0.075 m, |yaw| <= 0.16 rad, no falls, zero rack and invalid contact ms).",
+      "full_loop": "Dock pass and stand-up completes (no failed stand-up) and return_to_start.success, with zero falls and zero rack or invalid contact ms over the whole mission.",
+      "primary_metric": "full_loop pass count per configuration, Wilson 95%; median and p95 full_loop_s over full-loop passes; dock pass counted separately."
+    },
+    "failure_classes_added": [
+      "F11 stand-up blocked or could not stand up"
+    ],
+    "lateral_reference": {
+      "status": "Not delivered in phase 2.",
+      "evidence": "Destination front-face head-depth returns are dense at D02, D09 and D13 stances (for example 14k-41k points in the front band), so isolated divider edges are not identified with the current window and gap logic. Dividers are 3 mm thick at a 141 mm pitch (target_divider_*, cheeks at y -0.177 and -1.023). Gap-based fitting for interior openings needs a dedicated study. Tags were not checked in phase 2."
+    },
+    "limits": [
+      "10 seeds per configuration: intervals are wide.",
+      "Two slots only. The reduction is declared above."
+    ]
   }
 }
