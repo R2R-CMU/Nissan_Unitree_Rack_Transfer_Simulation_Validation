@@ -114,6 +114,7 @@ def simulate(folder,config,live=False):
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
+    contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
     walking=walk
     observe_at=None if walk else 650
@@ -205,6 +206,9 @@ def simulate(folder,config,live=False):
                     poses.append(d.xpos[body].copy()-pose0)
                     wrist_xyz.append(d.xpos[hand].copy());part_xyz.append(d.xpos[body].copy());stages.append(stage)
                     g=d.contact.geom
+                    if contact_log and stage in ('align','guarded approach','close','check grip'):
+                        for ga,gb in g[(obj[g[:,0]]|obj[g[:,1]])]:
+                            contact_rows.append([k,stage,m.body(m.geom_bodyid[ga]).name,m.geom(int(ga)).name,m.body(m.geom_bodyid[gb]).name,m.geom(int(gb)).name])
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
                     touch=bool((obj[g[:,0]] & robot[g[:,1]] | obj[g[:,1]] & robot[g[:,0]]).any())
                     digits=set()
@@ -276,6 +280,7 @@ def simulate(folder,config,live=False):
             np.savez(folder/'frames.npz',ticks=np.asarray(ticks,dtype=np.int64),frame_s=np.asarray(captured,dtype=float))
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
+            if contact_log:save(folder/'contacts.json',contact_rows)
             np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history,wrist=np.asarray(wrist_xyz,dtype=float).reshape(-1,3),part=np.asarray(part_xyz,dtype=float).reshape(-1,3),stage=np.asarray(stages,dtype=str))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
@@ -331,9 +336,10 @@ if __name__=='__main__':
     p.add_argument('--rgb',action='store_true')
     p.add_argument('--walk',action='store_true')
     p.add_argument('--live',action='store_true')
+    p.add_argument('--contact-log',action='store_true')
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {})),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {})),a.live)
