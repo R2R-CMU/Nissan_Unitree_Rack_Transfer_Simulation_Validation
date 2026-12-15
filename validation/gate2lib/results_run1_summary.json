@@ -1,5 +1,5 @@
 {
- "study": "gate2lib floating-hand withdrawal, 14 candidates x 2 dev seeds (342, 351)",
+ "study": "gate2lib run1 (replay with per-stage flags; scalars match run1 28/28)",
  "driver_sha256": "9c1da696a11026c1fdd485d818bb67edea9c1fc23935da8784815780e12bde72",
  "n_trials": 28,
  "trials": [
@@ -18,8 +18,6 @@
    "squeeze_axis_tilt_gravity_deg": 52.5,
    "sim_axis_end_confirm": null,
    "pull_end_m": 0.001,
-   "rear_end_x_m": 0.8131,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8188,
    "loss": {
     "t_s": 3.64,
@@ -41,11 +39,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 818.23,
    "closure_drift_deg_max": 3.12,
-   "rot_vector_end_deg_part": [
-    0.01,
-    0.05,
-    -1.51
-   ],
    "flags": [
     "lost",
     "rack"
@@ -61,11 +54,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.59,
-    -0.17,
-    -2.17
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -79,6 +67,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "80c98f1300c06fb50bf6bdcd33185aa7d5ec6e18f8d080dac3efe3a52de294cc"
   },
@@ -101,8 +132,6 @@
     "n_group34": 3
    },
    "pull_end_m": 0.7803,
-   "rear_end_x_m": -0.1481,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.62,
@@ -124,11 +153,6 @@
    "hold_drift_deg_holdref": 28.74,
    "closure_drift_mm_max": 1574.32,
    "closure_drift_deg_max": 179.68,
-   "rot_vector_end_deg_part": [
-    -0.55,
-    -4.15,
-    120.64
-   ],
    "flags": [
     "floor",
     "lost"
@@ -144,11 +168,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.88,
-    0.02,
-    -2.16
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -162,6 +181,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.99,
    "trace_sha256": "b21b41626018f157371954d18e5ab5b637b2a78dc7062c491c6f40e0e79e8b54"
   },
@@ -184,8 +239,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.1177,
-   "rear_end_x_m": -0.3603,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.64,
@@ -207,11 +260,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1367.56,
    "closure_drift_deg_max": 162.43,
-   "rot_vector_end_deg_part": [
-    127.91,
-    41.01,
-    19.55
-   ],
    "flags": [
     "floor",
     "lost",
@@ -228,11 +276,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.31,
-    -1.62,
-    1.96
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -246,6 +289,43 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "2259a9c1572d8588afa4c4bc7c5ed36db0caec1c547f47e2ba7a89bfce253e90"
   },
@@ -268,8 +348,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.2365,
-   "rear_end_x_m": -0.5542,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8641,
    "loss": {
     "t_s": 9.64,
@@ -291,11 +369,6 @@
    "hold_drift_deg_holdref": 4.17,
    "closure_drift_mm_max": 1328.93,
    "closure_drift_deg_max": 76.69,
-   "rot_vector_end_deg_part": [
-    -0.22,
-    -1.72,
-    50.16
-   ],
    "flags": [
     "floor",
     "lost",
@@ -313,11 +386,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -1.49,
-    -0.3,
-    2.83
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -331,6 +399,50 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.7,
    "trace_sha256": "e199320aa614ce70eda5972dec8a2a6c85ef6275ad62540bf54c65f0e52ea986"
   },
@@ -353,8 +465,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.1106,
-   "rear_end_x_m": -0.3497,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.64,
@@ -376,11 +486,6 @@
    "hold_drift_deg_holdref": 6.83,
    "closure_drift_mm_max": 1520.07,
    "closure_drift_deg_max": 146.59,
-   "rot_vector_end_deg_part": [
-    -0.67,
-    -5.08,
-    147.72
-   ],
    "flags": [
     "floor",
     "lost",
@@ -398,11 +503,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    2.25,
-    -0.29,
-    2.9
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -416,6 +516,47 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "4703ce8dbfb94d86bf553c38864e2cd8fda10258eb8083ac54e15be09df755a2"
   },
@@ -438,8 +579,6 @@
     "n_group34": 2
    },
    "pull_end_m": 0.9858,
-   "rear_end_x_m": -0.2233,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.63,
@@ -461,11 +600,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1515.94,
    "closure_drift_deg_max": 166.44,
-   "rot_vector_end_deg_part": [
-    46.59,
-    143.91,
-    67.97
-   ],
    "flags": [
     "floor",
     "lost",
@@ -483,11 +617,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    2.03,
-    2.9,
-    0.09
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -501,6 +630,50 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "2878271b92adffb4ec8d1a52490c0147306d27cf8680c2d0a7e180cf2b265807"
   },
@@ -519,8 +692,6 @@
    "squeeze_axis_tilt_gravity_deg": 38.47,
    "sim_axis_end_confirm": null,
    "pull_end_m": 0.0027,
-   "rear_end_x_m": 0.8122,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.7924,
    "loss": {
     "t_s": 3.81,
@@ -542,11 +713,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 790.59,
    "closure_drift_deg_max": 4.11,
-   "rot_vector_end_deg_part": [
-    0.01,
-    0.11,
-    -3.09
-   ],
    "flags": [
     "lost",
     "rack"
@@ -562,11 +728,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    2.9,
-    -1.92,
-    -0.67
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -580,6 +741,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "d1a5876e50ea29a11cc8c968a1805209369bbe3d6042093eb4f29faab08374d9"
   },
@@ -598,8 +802,6 @@
    "squeeze_axis_tilt_gravity_deg": 38.47,
    "sim_axis_end_confirm": null,
    "pull_end_m": 0.0007,
-   "rear_end_x_m": 0.8135,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.7982,
    "loss": {
     "t_s": 3.85,
@@ -621,11 +823,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 797.31,
    "closure_drift_deg_max": 3.07,
-   "rot_vector_end_deg_part": [
-    0.01,
-    0.05,
-    -1.55
-   ],
    "flags": [
     "lost",
     "rack"
@@ -641,11 +838,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -1.93,
-    2.56,
-    -0.04
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -659,6 +851,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -2.05,
    "trace_sha256": "e838e2a3a5644bca214261c572cd77e71e95393471287f262bff6780dbff2cf1"
   },
@@ -681,8 +916,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.0815,
-   "rear_end_x_m": -0.5663,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.63,
@@ -704,11 +937,6 @@
    "hold_drift_deg_holdref": 21.77,
    "closure_drift_mm_max": 1379.15,
    "closure_drift_deg_max": 145.34,
-   "rot_vector_end_deg_part": [
-    -92.31,
-    -77.49,
-    47.07
-   ],
    "flags": [
     "floor",
     "lost"
@@ -724,11 +952,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.89,
-    1.28,
-    -2.07
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -742,6 +965,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.81,
    "trace_sha256": "b90e532369e1f32a9e68562d9ac0e712837fed68934d21598dae6316e30b0221"
   },
@@ -764,8 +1023,6 @@
     "n_group34": 2
    },
    "pull_end_m": 0.9148,
-   "rear_end_x_m": -0.4418,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.6,
@@ -787,11 +1044,6 @@
    "hold_drift_deg_holdref": 20.66,
    "closure_drift_mm_max": 1512.32,
    "closure_drift_deg_max": 178.83,
-   "rot_vector_end_deg_part": [
-    -82.69,
-    -92.38,
-    56.28
-   ],
    "flags": [
     "floor",
     "lost",
@@ -808,11 +1060,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -0.38,
-    -1.0,
-    -1.45
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -826,6 +1073,47 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "palm"
+     ]
+    ],
+    [
+     "close",
+     [
+      "palm"
+     ]
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -1.53,
    "trace_sha256": "afcf0a7d17e10b3de5a1011821f0c60575f2bd6669bd2913683f4be06ea31ce4"
   },
@@ -844,8 +1132,6 @@
    "squeeze_axis_tilt_gravity_deg": 50.21,
    "sim_axis_end_confirm": null,
    "pull_end_m": -0.0075,
-   "rear_end_x_m": 0.8225,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8596,
    "loss": {
     "t_s": 3.09,
@@ -867,11 +1153,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 857.03,
    "closure_drift_deg_max": 2.27,
-   "rot_vector_end_deg_part": [
-    0.01,
-    0.11,
-    -3.26
-   ],
    "flags": [
     "lost",
     "rack"
@@ -887,11 +1168,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.7,
-    -0.94,
-    -0.24
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -905,6 +1181,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "c0052dd66111980e44950dd45a4a8fbce1f0b79deec012599dc643425a8f5946"
   },
@@ -927,8 +1246,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.1059,
-   "rear_end_x_m": -0.2927,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8595,
    "loss": {
     "t_s": 9.14,
@@ -950,11 +1267,6 @@
    "hold_drift_deg_holdref": 2.47,
    "closure_drift_mm_max": 1318.82,
    "closure_drift_deg_max": 93.49,
-   "rot_vector_end_deg_part": [
-    0.01,
-    0.01,
-    -0.11
-   ],
    "flags": [
     "floor",
     "lost",
@@ -971,11 +1283,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.59,
-    2.12,
-    -2.51
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -989,6 +1296,51 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "dbbee8b7edfc0d607417c3818e27784bf1e554e094d863e800a7414d97fed2e4"
   },
@@ -1010,8 +1362,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.3966,
-   "rear_end_x_m": -0.6673,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8646,
    "loss": {
     "t_s": 9.35,
@@ -1033,11 +1383,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1383.22,
    "closure_drift_deg_max": 179.58,
-   "rot_vector_end_deg_part": [
-    125.46,
-    49.19,
-    23.41
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1054,11 +1399,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    1.74,
-    2.27,
-    0.73
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1072,6 +1412,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.96,
    "trace_sha256": "bf13c67b272173d79cc8e3fe41884c36aa17bc2a24932e9f6138b237f2e93746"
   },
@@ -1093,8 +1476,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.3051,
-   "rear_end_x_m": -0.5844,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8649,
    "loss": {
     "t_s": 9.54,
@@ -1116,11 +1497,6 @@
    "hold_drift_deg_holdref": 3.04,
    "closure_drift_mm_max": 1347.64,
    "closure_drift_deg_max": 77.05,
-   "rot_vector_end_deg_part": [
-    -0.18,
-    -1.45,
-    42.24
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1137,11 +1513,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -0.88,
-    1.95,
-    -0.83
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1155,6 +1526,45 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "4a0f1379ace058928a01194c6afe26095e12a1d1d32362ee657cf61d257c3277"
   },
@@ -1177,8 +1587,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.1904,
-   "rear_end_x_m": -0.3851,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8651,
    "loss": {
     "t_s": 9.64,
@@ -1200,11 +1608,6 @@
    "hold_drift_deg_holdref": 4.56,
    "closure_drift_mm_max": 1418.56,
    "closure_drift_deg_max": 179.98,
-   "rot_vector_end_deg_part": [
-    -13.95,
-    -147.76,
-    90.72
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1221,11 +1624,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -1.97,
-    -0.77,
-    -0.55
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1239,6 +1637,47 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "palm"
+     ]
+    ],
+    [
+     "close",
+     [
+      "palm"
+     ]
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "fdff1740b41b8937cecf7945c61914d42e15469c29324dc95f8fcc14b2d2d733"
   },
@@ -1257,8 +1696,6 @@
    "squeeze_axis_tilt_gravity_deg": 45.14,
    "sim_axis_end_confirm": null,
    "pull_end_m": 0.0006,
-   "rear_end_x_m": 0.8131,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8113,
    "loss": {
     "t_s": 3.74,
@@ -1280,11 +1717,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 810.04,
    "closure_drift_deg_max": 2.89,
-   "rot_vector_end_deg_part": [
-    0.0,
-    0.03,
-    -0.85
-   ],
    "flags": [
     "lost",
     "rack"
@@ -1300,11 +1732,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.72,
-    0.69,
-    -0.33
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": false,
@@ -1318,6 +1745,49 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -2.05,
    "trace_sha256": "cae570af867d72101dab157ae0fffe8a5d95479e289c0b8271ed85a0de097e01"
   },
@@ -1339,8 +1809,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.1259,
-   "rear_end_x_m": -0.3475,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.6,
@@ -1362,11 +1830,6 @@
    "hold_drift_deg_holdref": 0.87,
    "closure_drift_mm_max": 1275.19,
    "closure_drift_deg_max": 54.89,
-   "rot_vector_end_deg_part": [
-    -0.11,
-    -0.91,
-    26.64
-   ],
    "flags": [
     "floor",
     "lost"
@@ -1382,11 +1845,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.95,
-    0.85,
-    -2.32
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1400,6 +1858,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "076824c6a70dd993545653b15379d97821789c542040a9719cf38e198e29e95c"
   },
@@ -1421,8 +1915,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.1588,
-   "rear_end_x_m": -0.3612,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.6,
@@ -1444,11 +1936,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1296.52,
    "closure_drift_deg_max": 59.31,
-   "rot_vector_end_deg_part": [
-    -0.08,
-    -0.64,
-    18.67
-   ],
    "flags": [
     "floor",
     "lost"
@@ -1464,11 +1951,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.37,
-    -2.4,
-    0.26
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1482,6 +1964,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "6220a6406c6799f06d13bf1263f1657fc8afc61492b631aa4c59c47f42e6da67"
   },
@@ -1504,8 +2022,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.1357,
-   "rear_end_x_m": -0.5804,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8643,
    "loss": {
     "t_s": 9.64,
@@ -1527,11 +2043,6 @@
    "hold_drift_deg_holdref": 15.67,
    "closure_drift_mm_max": 1615.64,
    "closure_drift_deg_max": 155.93,
-   "rot_vector_end_deg_part": [
-    87.42,
-    112.25,
-    53.1
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1548,11 +2059,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.43,
-    1.42,
-    -0.16
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1566,6 +2072,51 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "8d3960cf64ca99db8b214705717384c3cfd32b77c1ac46176b708c3fc09d690d"
   },
@@ -1588,8 +2139,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.0277,
-   "rear_end_x_m": -0.2887,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8642,
    "loss": {
     "t_s": 9.67,
@@ -1611,11 +2160,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1613.81,
    "closure_drift_deg_max": 166.69,
-   "rot_vector_end_deg_part": [
-    53.83,
-    139.59,
-    65.95
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1633,11 +2177,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    1.37,
-    2.0,
-    2.75
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1651,6 +2190,52 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "palm",
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -2.5,
    "trace_sha256": "ca65ff6629d5772878b8db7d4dcf76b271ae99ca56d9942f35d377e55017a729"
   },
@@ -1672,8 +2257,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.1699,
-   "rear_end_x_m": -0.3744,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8651,
    "loss": {
     "t_s": 9.58,
@@ -1695,11 +2278,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1306.02,
    "closure_drift_deg_max": 150.25,
-   "rot_vector_end_deg_part": [
-    131.39,
-    24.88,
-    11.95
-   ],
    "flags": [
     "floor",
     "lost"
@@ -1715,11 +2293,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.17,
-    0.85,
-    -2.23
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1733,6 +2306,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "700dd3745a56f9222060fa8db34504d01a862ca832b5255f4decf276d968e418"
   },
@@ -1754,8 +2363,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.1561,
-   "rear_end_x_m": -0.3541,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8651,
    "loss": {
     "t_s": 9.59,
@@ -1777,11 +2384,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1299.01,
    "closure_drift_deg_max": 141.62,
-   "rot_vector_end_deg_part": [
-    132.04,
-    20.48,
-    9.87
-   ],
    "flags": [
     "floor",
     "lost"
@@ -1797,11 +2399,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -0.94,
-    0.03,
-    2.73
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1815,6 +2412,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "40292ccb39127d247d5bc35e463118ab12e17af7eb94e7d8c27111b57c6a7c73"
   },
@@ -1836,8 +2469,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.0362,
-   "rear_end_x_m": -0.497,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.65,
@@ -1859,11 +2490,6 @@
    "hold_drift_deg_holdref": 0.01,
    "closure_drift_mm_max": 1579.11,
    "closure_drift_deg_max": 155.47,
-   "rot_vector_end_deg_part": [
-    89.51,
-    110.03,
-    52.05
-   ],
    "flags": [
     "floor",
     "lost",
@@ -1881,11 +2507,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    1.77,
-    0.45,
-    -2.01
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1899,6 +2520,47 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     [
+      "palm",
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "palm",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -1.43,
    "trace_sha256": "987141623823be50844dc4558dd824be0d77755becc070bb2201a22049ff1c5c"
   },
@@ -1920,8 +2582,6 @@
     "n_group34": 1
    },
    "pull_end_m": 1.2493,
-   "rear_end_x_m": -0.6232,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.64,
@@ -1943,11 +2603,6 @@
    "hold_drift_deg_holdref": 0.0,
    "closure_drift_mm_max": 1357.08,
    "closure_drift_deg_max": 179.4,
-   "rot_vector_end_deg_part": [
-    116.38,
-    71.26,
-    33.81
-   ],
    "flags": [
     "floor",
     "lost"
@@ -1963,11 +2618,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.56,
-    2.36,
-    -2.8
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -1981,6 +2631,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -1.82,
    "trace_sha256": "089d672545942939ba51b27e8f178c01dbdeceef0d3de9a7978433791f0172b0"
   },
@@ -2003,8 +2689,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.3829,
-   "rear_end_x_m": -0.7725,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 9.62,
@@ -2026,11 +2710,6 @@
    "hold_drift_deg_holdref": 0.07,
    "closure_drift_mm_max": 1345.45,
    "closure_drift_deg_max": 179.11,
-   "rot_vector_end_deg_part": [
-    114.95,
-    74.05,
-    35.12
-   ],
    "flags": [
     "floor",
     "lost"
@@ -2046,11 +2725,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    -2.08,
-    -1.56,
-    -0.04
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -2064,6 +2738,42 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.71,
    "trace_sha256": "dd11fde573ffa91d7d3003bfa0fd98903d222e4f936fb31abd6639a3d238edf7"
   },
@@ -2086,8 +2796,6 @@
     "n_group34": 2
    },
    "pull_end_m": 1.1283,
-   "rear_end_x_m": -0.358,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.8641,
    "loss": {
     "t_s": 9.64,
@@ -2109,11 +2817,6 @@
    "hold_drift_deg_holdref": 44.84,
    "closure_drift_mm_max": 1365.85,
    "closure_drift_deg_max": 179.47,
-   "rot_vector_end_deg_part": [
-    -109.82,
-    -31.02,
-    18.41
-   ],
    "flags": [
     "floor",
     "lost",
@@ -2130,11 +2833,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    0.6,
-    -2.69,
-    1.94
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -2148,6 +2846,51 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "lift",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "floor",
+      "lost",
+      "rack"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "floor",
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -4.46,
    "trace_sha256": "481b631470bc0ae2269b1146a4cfbd0e544c8a47e82f35df552cd8e1a790f192"
   },
@@ -2169,8 +2912,6 @@
     "n_group34": 1
    },
    "pull_end_m": 0.8705,
-   "rear_end_x_m": -0.0605,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 7.29,
@@ -2192,11 +2933,6 @@
    "hold_drift_deg_holdref": 1.37,
    "closure_drift_mm_max": 16.57,
    "closure_drift_deg_max": 22.77,
-   "rot_vector_end_deg_part": [
-    -21.66,
-    9.97,
-    -0.6
-   ],
    "flags": [
     "lost"
    ],
@@ -2211,11 +2947,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    1.59,
-    -1.46,
-    0.51
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -2229,6 +2960,40 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     []
+    ],
+    [
+     "close",
+     []
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": null,
    "trace_sha256": "0d9e2be2cec262db7c28fa1b2bb04440443e31bba6022d3065bfe3cb654f02d1"
   },
@@ -2250,8 +3015,6 @@
     "n_group34": 1
    },
    "pull_end_m": 0.8719,
-   "rear_end_x_m": -0.0636,
-   "mouth_x_m": 0.0004,
    "hand_travel_end_m": 0.865,
    "loss": {
     "t_s": 8.21,
@@ -2273,11 +3036,6 @@
    "hold_drift_deg_holdref": 0.84,
    "closure_drift_mm_max": 18.06,
    "closure_drift_deg_max": 26.19,
-   "rot_vector_end_deg_part": [
-    -25.67,
-    11.39,
-    0.89
-   ],
    "flags": [
     "lost",
     "rack"
@@ -2293,11 +3051,6 @@
    "left_contacts": 0,
    "left_bodies_in_model": 0,
    "nonfinite": false,
-   "noise_pos_mm": [
-    2.75,
-    1.05,
-    -1.28
-   ],
    "sim_steps": 17840,
    "gates": {
     "pull_ok": true,
@@ -2311,6 +3064,44 @@
     "no_left": true
    },
    "passed": false,
+   "stage_flags": [
+    [
+     "init",
+     []
+    ],
+    [
+     "approach",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "close",
+     [
+      "rack"
+     ]
+    ],
+    [
+     "confirm",
+     []
+    ],
+    [
+     "lift",
+     []
+    ],
+    [
+     "withdraw",
+     [
+      "lost"
+     ]
+    ],
+    [
+     "hold",
+     [
+      "lost"
+     ]
+    ]
+   ],
    "open_pose_min_hand_part_dist_mm": -0.69,
    "trace_sha256": "4e67368bfc4f1a9c1c7de8d43e034378c7d66d05263e4cd22ba4170af2017372"
   }
