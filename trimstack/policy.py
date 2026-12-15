@@ -19,6 +19,8 @@ class Sample:
     rgb: np.ndarray|None=None
     depth: np.ndarray|None=None
     frame_s: float|None=None
+    # Two scalars: normal force on the right index and thumb distal pads (N). Docked grasp runs only.
+    tactile: np.ndarray|None=None
 
 class Controller:
     def __init__(self,root,order,lib):
@@ -93,7 +95,7 @@ class Controller:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
         policy=self.pick or self.hold
-        cmd=policy.step(obs.joints,obs.rates,self.imu,.001)
+        cmd=policy.step(obs.joints,obs.rates,self.imu,.001,obs.tactile)
         phase=policy.phase if self.pick else 'Settle at source'
         if self.pick and self.pick.done:self.info['reason']=self.pick.reason
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None

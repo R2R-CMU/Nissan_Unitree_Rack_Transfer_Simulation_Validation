@@ -391,7 +391,7 @@ class Pick:
         self.done = True
         self.reason = reason
 
-    def step(self, q, qd, imu, dt=.001):
+    def step(self, q, qd, imu, dt=.001, tactile=None):
         """Input 43 encoder angles and speeds in joint order, pelvis IMU wxyz. Returns 43 torques."""
         a = self.arm
         sensed = np.asarray(q)[a.order]

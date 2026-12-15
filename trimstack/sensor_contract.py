@@ -70,6 +70,11 @@ def validate(sample, previous=None):
         if (type(a) is not np.ndarray or a.shape != (size,) or a.dtype != np.float64
                 or not np.isfinite(a).all()):
             raise ValueError('Invalid ' + name)
+    if sample.tactile is not None:
+        a = sample.tactile
+        if (type(a) is not np.ndarray or a.shape != (2,) or a.dtype != np.float64
+                or not np.isfinite(a).all() or (a < 0).any() or (a > 500).any()):
+            raise ValueError('Invalid tactile pads')
     if sample.rgb is None and sample.depth is None:
         if sample.frame_s is not None:
             raise ValueError('Frame time without an image')

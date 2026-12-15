@@ -42,6 +42,33 @@ def closure_outcome(closure,closure_max,hold_reached):
         closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
         closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
 
+TACTILE_PADS=('right_hand_index_1_link','right_hand_thumb_2_link')
+TACTILE_LATENCY_TICKS=20      # 20 ms transport delay
+TACTILE_NOISE_N=0.05          # 1 sigma Gaussian noise per pad (N)
+TACTILE_QUANT_N=0.05          # quantization step (N)
+TACTILE_MAX_N=500.
+
+def pad_normal_forces(m,d,pad_bodies):
+    """Sum of the normal contact force on each distal pad. A pad reports one scalar; it sees no part ID or position."""
+    out=np.zeros(2)
+    g=d.contact.geom
+    if not len(g): return out
+    f=np.zeros(6)
+    for i,(a,b) in enumerate(g):
+        for side,other in ((a,b),(b,a)):
+            body=m.geom_bodyid[side]
+            for pad_index,pad_body in enumerate(pad_bodies):
+                if body==pad_body:
+                    mj.mj_contactForce(m,d,i,f)
+                    out[pad_index]+=abs(f[0])
+    return out
+
+def tactile_reading(raw,rng):
+    """Noisy, quantized, clipped reading of the pad force (the only tactile signal the controller gets)."""
+    value=raw+rng.normal(0.,TACTILE_NOISE_N,2)
+    value=np.clip(value,0.,TACTILE_MAX_N)
+    return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N
+
 def simulate(folder,config,live=False):
     db=Inventory()
     order=db.next(config['slot'])
@@ -113,6 +140,9 @@ def simulate(folder,config,live=False):
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    pad_bodies=[m.body(n).id for n in TACTILE_PADS]
+    tact_rng=np.random.default_rng(90002+seed)
+    tact_buf=[np.zeros(2) for _ in range(TACTILE_LATENCY_TICKS)]
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
@@ -170,10 +200,11 @@ def simulate(folder,config,live=False):
                     pose0=d.xpos[body].copy()
                 if frame_s is not None:
                     ticks.append(k);captured.append(frame_s)
+                tactile=tactile_reading(tact_buf.pop(0),tact_rng)
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s)
+                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile)
                 validate(sample)
-                sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel]))
+                sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
                 if packet is not None and 'dock' in packet:
@@ -188,6 +219,7 @@ def simulate(folder,config,live=False):
                 if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
+                tact_buf.append(pad_normal_forces(m,d,pad_bodies))
                 hands.observe(d.contact.geom,k)
                 if walk and observe_at is None:
                     gw=d.contact.geom
@@ -262,10 +294,10 @@ def simulate(folder,config,live=False):
             if reason=='visual lift confirmation required' and config['depth']:
                 event('Check extraction')
                 terminal=Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s)
+                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng))
                 validate(terminal)
                 np.savez(folder/'terminal.npz',t=terminal.t,frame_s=end_s,
-                         sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel]))
+                         sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel,terminal.tactile]))
                 a.send(terminal)
                 _,_,_,reason,info=reply()
                 s.update(info);save(folder/'exit.json',info)
