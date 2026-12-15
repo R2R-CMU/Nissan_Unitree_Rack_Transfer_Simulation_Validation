@@ -1,0 +1,32 @@
+{
+ "note": "Dev-range sanitized summary (simulation only). Amendment-free intermediate record; no threshold or rule set here.",
+ "release_reproduction": {
+  "run": "S13 seed 0, release",
+  "physics_truth_identical_to_archived": true,
+  "pose_error_mm": 5.327,
+  "engine_inhand_accepted_now": 43,
+  "engine_inhand_accepted_archived": 65,
+  "cause": "worktree inhand.py carries Amendment 4b/4c extrinsic covariance absent at archived revision 0e5b924e"
+ },
+ "calibrated_dump_draw5000": {
+  "accept_flags_match": "70/70",
+  "accepted": 62,
+  "errors_identical": true,
+  "worst_mm": 3.864,
+  "worst_deg": 1.483
+ },
+ "stick_s13_seed0": {
+  "pose_error_mm": 3.765,
+  "engine_inhand_accepted": 0,
+  "refused": {
+   "weak covariance": 60,
+   "low explanation": 10
+  }
+ },
+ "dev_calibrations_S13_keys_0_19": {
+  "passed": 20,
+  "of": 20,
+  "err_t_mm_min": 0.3048730553205346,
+  "err_t_mm_max": 2.406979179990677
+ }
+}
