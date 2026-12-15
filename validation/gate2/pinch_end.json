@@ -1,0 +1,338 @@
+[
+ {
+  "rank": 3,
+  "seed": 44,
+  "draw": 0,
+  "loss_class": null,
+  "loss_t_s": null,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 3,
+  "seed": 44,
+  "draw": 1,
+  "loss_class": "OTHER",
+  "loss_t_s": 4.191,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 3.967,
+  "pinch_end_is_last_step": false,
+  "stage_at_pinch_end": "withdraw",
+  "withdraw_mm_at_pinch_end": -64.7,
+  "com_minus_front_mm": 117.5,
+  "loss_minus_pinch_end_ms": 224.0,
+  "first_digit_below_0p1N": "middle",
+  "first_drop_ms_rel_pinch_end": -87.0,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    0.0,
+    1.95,
+    0.0
+   ],
+   "middle": [
+    0.41,
+    1.2,
+    0.0
+   ]
+  },
+  "part_rot_change_deg_window": 5.18,
+  "hand_part_slip_mm_s_window": 28.6,
+  "rack_n_max_window_N": 8.772,
+  "mechanism": "rack contact in the window (snag or support)"
+ },
+ {
+  "rank": 11,
+  "seed": 1205,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 6.926,
+  "pinch_ever": true,
+  "first_pinch_stage": "withdraw",
+  "pinch_end_t": 15.79,
+  "pinch_end_is_last_step": true,
+  "stage_at_pinch_end": "hold",
+  "withdraw_mm_at_pinch_end": 552.1,
+  "com_minus_front_mm": -499.2,
+  "loss_minus_pinch_end_ms": -8864.0,
+  "first_digit_below_0p1N": null,
+  "first_drop_ms_rel_pinch_end": null,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    6.82,
+    6.85,
+    6.85
+   ],
+   "middle": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  "part_rot_change_deg_window": 49.07,
+  "hand_part_slip_mm_s_window": 0.1,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "pinch persists through the window; no digit unloads, no rack contact"
+ },
+ {
+  "rank": 11,
+  "seed": 1205,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.833,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 15.79,
+  "pinch_end_is_last_step": true,
+  "stage_at_pinch_end": "hold",
+  "withdraw_mm_at_pinch_end": 551.1,
+  "com_minus_front_mm": -498.1,
+  "loss_minus_pinch_end_ms": -7957.0,
+  "first_digit_below_0p1N": null,
+  "first_drop_ms_rel_pinch_end": null,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    8.18,
+    8.18,
+    8.18
+   ],
+   "middle": [
+    0.81,
+    0.81,
+    0.81
+   ]
+  },
+  "part_rot_change_deg_window": 46.39,
+  "hand_part_slip_mm_s_window": 0.1,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "pinch persists through the window; no digit unloads, no rack contact"
+ },
+ {
+  "rank": 30,
+  "seed": 113,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.765,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 8.41,
+  "pinch_end_is_last_step": false,
+  "stage_at_pinch_end": "withdraw",
+  "withdraw_mm_at_pinch_end": 515.1,
+  "com_minus_front_mm": -459.8,
+  "loss_minus_pinch_end_ms": -645.0,
+  "first_digit_below_0p1N": null,
+  "first_drop_ms_rel_pinch_end": null,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    0.0,
+    3.34,
+    0.0
+   ],
+   "middle": [
+    0.0,
+    3.82,
+    0.0
+   ]
+  },
+  "part_rot_change_deg_window": 50.55,
+  "hand_part_slip_mm_s_window": 575.7,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "pinch persists through the window; no digit unloads, no rack contact"
+ },
+ {
+  "rank": 30,
+  "seed": 113,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.796,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 6,
+  "seed": 113,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.918,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 7.948,
+  "pinch_end_is_last_step": false,
+  "stage_at_pinch_end": "withdraw",
+  "withdraw_mm_at_pinch_end": 477.0,
+  "com_minus_front_mm": -425.4,
+  "loss_minus_pinch_end_ms": -30.0,
+  "first_digit_below_0p1N": "middle",
+  "first_drop_ms_rel_pinch_end": -80.0,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    13.21,
+    7.45,
+    0.0
+   ],
+   "middle": [
+    16.16,
+    8.85,
+    0.0
+   ]
+  },
+  "part_rot_change_deg_window": 20.07,
+  "hand_part_slip_mm_s_window": 460.7,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "middle force falls to <0.1 N with no rack contact (finger release)"
+ },
+ {
+  "rank": 6,
+  "seed": 113,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.916,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 7.993,
+  "pinch_end_is_last_step": false,
+  "stage_at_pinch_end": "withdraw",
+  "withdraw_mm_at_pinch_end": 485.3,
+  "com_minus_front_mm": -433.6,
+  "loss_minus_pinch_end_ms": -77.0,
+  "first_digit_below_0p1N": "middle",
+  "first_drop_ms_rel_pinch_end": -88.0,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    11.95,
+    7.16,
+    0.0
+   ],
+   "middle": [
+    15.58,
+    9.48,
+    0.0
+   ]
+  },
+  "part_rot_change_deg_window": 21.1,
+  "hand_part_slip_mm_s_window": 539.6,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "middle force falls to <0.1 N with no rack contact (finger release)"
+ },
+ {
+  "rank": 30,
+  "seed": 1205,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.824,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 30,
+  "seed": 1205,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.789,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 24,
+  "seed": 1205,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.816,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 24,
+  "seed": 1205,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.862,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 17,
+  "seed": 1205,
+  "draw": 0,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.782,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 17,
+  "seed": 1205,
+  "draw": 1,
+  "loss_class": "SNAG",
+  "loss_t_s": 7.642,
+  "pinch_ever": false,
+  "mechanism": "pinch never formed (index and middle never both >0.05 N)"
+ },
+ {
+  "rank": 2,
+  "seed": 113,
+  "draw": 0,
+  "loss_class": "OTHER",
+  "loss_t_s": 14.18,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 15.79,
+  "pinch_end_is_last_step": true,
+  "stage_at_pinch_end": "hold",
+  "withdraw_mm_at_pinch_end": 542.8,
+  "com_minus_front_mm": -488.1,
+  "loss_minus_pinch_end_ms": -1610.0,
+  "first_digit_below_0p1N": null,
+  "first_drop_ms_rel_pinch_end": null,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    10.61,
+    10.59,
+    10.59
+   ],
+   "middle": [
+    8.65,
+    8.68,
+    8.68
+   ]
+  },
+  "part_rot_change_deg_window": 41.01,
+  "hand_part_slip_mm_s_window": 0.5,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "pinch persists through the window; no digit unloads, no rack contact"
+ },
+ {
+  "rank": 2,
+  "seed": 113,
+  "draw": 1,
+  "loss_class": "OTHER",
+  "loss_t_s": 11.354,
+  "pinch_ever": true,
+  "first_pinch_stage": "grasp",
+  "pinch_end_t": 15.79,
+  "pinch_end_is_last_step": true,
+  "stage_at_pinch_end": "hold",
+  "withdraw_mm_at_pinch_end": 554.4,
+  "com_minus_front_mm": -501.2,
+  "loss_minus_pinch_end_ms": -4436.0,
+  "first_digit_below_0p1N": null,
+  "first_drop_ms_rel_pinch_end": null,
+  "digit_N_minus100_0_plus100": {
+   "index": [
+    12.69,
+    12.67,
+    12.67
+   ],
+   "middle": [
+    13.5,
+    13.49,
+    13.49
+   ]
+  },
+  "part_rot_change_deg_window": 55.78,
+  "hand_part_slip_mm_s_window": 0.4,
+  "rack_n_max_window_N": 0.0,
+  "mechanism": "pinch persists through the window; no digit unloads, no rack contact"
+ }
+]

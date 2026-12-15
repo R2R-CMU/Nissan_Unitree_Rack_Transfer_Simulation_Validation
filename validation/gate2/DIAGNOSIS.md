@@ -153,3 +153,17 @@ Result: **H not supported.** Evaluated per trial in `H_evaluation.json`.
 Reading: at the loss instant the fingers are not in two-digit contact with the part. The loss is a loss of the pinch itself, not a pivot about it, so H's mechanism does not apply. The data do not show what removes the fingers from the part. The implications (pinch axis parallel to gravity, reachability) are not applicable, because H failed. The library axis-versus-gravity check needs the grasp orientation, which is not stored in the library.
 
 Caveat: the CoM timing test would need CoM position over the preceding 500 ms, which is logged but not yet analysed against the edge crossing.
+
+## Pinch timing and mechanisms (descriptive, no pre-registration; pinch_end.json)
+
+Definitions: the thumb carries no force in these grasps, so the pinch is index plus middle, both above 0.05 N. t_pinch_end is the last step with both above threshold. Mechanism is labelled descriptively from the 200 ms window.
+
+- **Pinch never formed** (index and middle never both above 0.05 N in any step): 8 trials. Of these, 7 lost opposition (no loss in rank 3 draw 0). The grasp was index-dominated.
+- **Pinch formed, then lost:** 8 trials.
+  - Middle unloads first, no rack contact, pinch ends 30–90 ms before loss: 2 trials (rank 6, draws 0 and 1).
+  - Rack contact during pinch end (8.8 N in window): 1 trial (rank 3 draw 1). Pinch ends 224 ms before loss, middle unloads first.
+  - Pinch still intact through loss (persists to end of run): 4 trials (rank 11 draws 0 and 1, rank 2 draws 0 and 1). Loss is drift within the pinch, not pinch loss.
+  - Loss before pinch end: 1 trial (rank 30 draw 0, loss 645 ms before the last pinch step).
+- **Premise check.** The claim that the two-digit pinch is gone more than 200 ms before loss holds for one trial (rank 3 draw 1, 224 ms). It does not hold generally: 4 trials keep the pinch through loss, and 3 lose it within 90 ms or after.
+
+Caveat: the 0.05 N threshold is descriptive. Pinch formation and end are sensitive to it.
