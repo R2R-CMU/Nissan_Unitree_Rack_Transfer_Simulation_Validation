@@ -1481,3 +1481,17 @@ With the correct mapping:
 - **Real prior error at hold** (truth for evaluation only; 629 frames over 9 runs): translation 13–20 mm (median 15), rotation 3.6–5.5° (median 4.6°). The clean main stream therefore already ran at that realistic prior error.
 - **What the controls test:** the controls add 7–20 mm / 4–8° *on top of* that, so they test priors worse than any observed hold frame. The head-camera contribution to prior error is not measured.
 - **Status:** the pre-walk condition stays open. A choice of how to close it is needed; it will be registered before any evaluation.
+
+**In-hand control axes, partial (Q1–Q2)** (fresh agent; analysis of saved streams; Q3 per-axis sigma still running).
+- **Q1, how the control priors are built:** each control is the grasp prior composed with a part-frame offset, so the offset adds to the prior's own error.
+
+  | Prior | Median error vs truth (626 hold frames) |
+  |---|---|
+  | Main | 15.0 mm / 4.6° |
+  | 7 mm / 4° control | 16.6 mm / 4.8° (larger than main on 626/626 frames) |
+  | 10 / 5 control | 18.1 mm |
+  | 20 / 8 control | 25.1 mm |
+
+  The "nearer than the typical prior" sentence in 4k_discriminator_dev_20261215.json is **wrong**: it compared offset size with prior error. A dated correction note is pending on dev/inhand-g. The main prior's error is mostly along part z (median −13.5 mm) and y (−5.3 mm); part x (the long axis) is only −1.4 mm.
+- **Q2, the 8 bad issued estimates:** these are not a slide along the long axis. They are dominated by about 5.6 mm of part-z error, the same sign as the prior's z error. Rotation is under 2° per axis. Similar raw −5 mm z spikes also appear in the main stream (14 raw out-of-gate frames); the filter rejects them there but lets some through when they recur under worse priors.
+- **'Weak covariance' gate:** it never fired in any 4j frame. On one spot re-run of a bad frame, sigma_t was 1.3–2.1 mm, below the limit.
