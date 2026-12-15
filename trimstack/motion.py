@@ -102,7 +102,7 @@ CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
 CLEAR_PRUNE_M = .02
 CLEAR_MAX_EVALS = 8  # reach evaluations per planner instance (bounds the policy tick time)
-CLEAR_WALL_S = 20.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
+CLEAR_WALL_S = 10.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
 CLEAR_TAPER_WAYPOINTS = 3  # the offset tapers to zero over the last 3 of 16 approach waypoints
 CLEAR_OTHER_TOL_M = .001
 INDEX_BODIES = ('right_hand_index_0_link', 'right_hand_index_1_link')
@@ -135,10 +135,14 @@ def _sample_sphere(r, n):
 
 
 class PartNear:
-    """Surface KD-tree at an estimated pose. Query points farther than CLEAR_PRUNE_M outside the part box
-    are skipped (reported as infinite): no decision here uses a distance above a few millimetres."""
-    def __init__(self, V_world):
+    """Signed surface distance to the CAD at an estimated pose. Negative means inside the part.
+
+    The sign comes from the outward normal of the nearest surface sample (the STL winding is outward:
+    positive signed volume, and the file normals agree with it). Query points farther than CLEAR_PRUNE_M
+    outside the part box are skipped and reported as +inf, which is safe for thresholds of a few mm."""
+    def __init__(self, V_world, N_world):
         self.data = V_world
+        self.normals = N_world
         self.tree = cKDTree(V_world)
         self.lo = V_world.min(0) - CLEAR_PRUNE_M
         self.hi = V_world.max(0) + CLEAR_PRUNE_M
@@ -149,16 +153,18 @@ class PartNear:
         idx = np.zeros(len(pts), dtype=int)
         if keep.any():
             d, i = self.tree.query(pts[keep])
-            dist[keep], idx[keep] = d, i
+            side = np.einsum('ij,ij->i', pts[keep]-self.data[i], self.normals[i])
+            dist[keep] = np.where(side < 0., -d, d)
+            idx[keep] = i
         return dist, idx
 
 
 def part_tree(T_world_part, visual_path):
     """Surface samples of the CAD at an estimated pose. Uses the same CAD sampler as the estimator."""
     from .vision import _cad
-    V = _cad(str(visual_path))[0]
+    V, N, _ = _cad(str(visual_path))
     T = np.asarray(T_world_part, float)
-    return PartNear(V @ T[:3,:3].T + T[:3,3])
+    return PartNear(V @ T[:3,:3].T + T[:3,3], N @ T[:3,:3].T)
 
 
 class _Arm:
@@ -255,6 +261,9 @@ class _Arm:
         and palm no closer to the estimated part than the nominal approach does (within CLEAR_OTHER_TOL_M).
         """
         m = INDEX_CLEAR_M
+        if self.clear_wall > CLEAR_WALL_S:
+            # Planning-time bound: once spent, later attempts in this planner are rejected before any clearance work.
+            raise Unreachable('index clearance planning time bound used')
         started = perf_counter()
         try:
             return self._clear_search(init, open_q, p, R, approach, tree, reach)
@@ -519,6 +528,7 @@ class _Arm:
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None):
+        started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
@@ -606,6 +616,7 @@ class Pick:
         self.target, self.ff = self.path[0][2][0], self.path[0][3][0]
         self.hold_reason = ('no feasible grasp at this dock' if T_world_part is not None
                             else 'part pose unavailable') if self.candidate is None else ''
+        self.plan_s = perf_counter() - started
 
     def _finish(self,reason):
         self.phase = 'hold'

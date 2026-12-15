@@ -65,7 +65,7 @@ class Controller:
         self.pick=Pick(self.root,self.slot,T,options,start=(q if self.retries else self.nom))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
-        if INDEX_CLEAR_M>0:self.info['index_clearance']=self.pick.clearance
+        if INDEX_CLEAR_M>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
