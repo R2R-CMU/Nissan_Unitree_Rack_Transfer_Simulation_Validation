@@ -6,7 +6,8 @@ from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
-from .policy import Sample,run_policy,dock_qpos
+from .policy import Sample,run_policy,dock_qpos,RELOOK
+OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock):
     if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
@@ -203,6 +204,12 @@ def simulate(folder,config,live=False):
                     rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
                     np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
+                    if RELOOK:
+                        # Evaluator-only record of the simulator state at the capture tick. Never sent to the policy.
+                        np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
+                        recapture_at=None
+                if RELOOK and k==observe_at:
+                    np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -219,6 +226,8 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                if OBS_ONLY and not reason and packet is not None and packet.get('vision') and packet['vision'].get('ok'):
+                    reason='observation only'
                 if packet is not None and packet.get('recapture_request') and recapture_at is None:
                     recapture_at=k+1
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
@@ -365,7 +374,7 @@ def simulate(folder,config,live=False):
 
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
-    config=dict(config,revision=revision(),
+    config=dict(config,revision=revision(),**({'relook':True,'relook_max':2} if RELOOK else {}),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)

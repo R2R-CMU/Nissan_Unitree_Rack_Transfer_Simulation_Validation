@@ -91,6 +91,8 @@ def replay_design(folder,design):
     meta=json.loads((folder/'order.json').read_text())
     config=meta['config']
     source=config['source']
+    from . import policy as _policy
+    require(_policy.RELOOK==bool(config.get('relook',False)),'Re-look flag does not match the recorded run')
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
     if walk:
@@ -126,6 +128,7 @@ def replay_design(folder,design):
             rgb,depth=image(folder/'sensors.npz',['rgb','depth'] if config['depth'] else ['rgb'])
         elif k==pending_recapture:
             rgb,depth=image(folder/f'recapture-{k:05d}.npz',['rgb','depth'] if config['depth'] else ['rgb'])
+            pending_recapture=None
         require((k in captures)==(rgb is not None or depth is not None),
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))

@@ -1,13 +1,54 @@
 """This process never receives a plant model, base or part poses, contacts, or evaluator data."""
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import numpy as np
 import mujoco as mj
 from .job import read,sha
-from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M
+from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
 from .grasps import rank
 from .sensor_contract import validate
+
+# Amendment 8 re-look. Off unless TRIM_RELOOK=1. Triggered only by the half-surface refusal, before any pick.
+# Each look is an executed waist move (50-vector indices: 19 waist yaw, 21 waist pitch), then a settle test.
+RELOOK=os.environ.get('TRIM_RELOOK','0')=='1'
+REFUSAL_REASON='observability refused: half-surface fits disagree'
+RELOOK_MAX=2
+RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
+RELOOK_DURATION=.5        # s, smooth move
+RELOOK_TIMEOUT=1.5        # s after the move; a timeout is a terminal refusal
+RELOOK_TOL=.02            # rad, max joint error at settle
+RELOOK_RATE=.05           # rad/s, max joint speed at settle
+RELOOK_HOLD=.1            # s the settle test must hold
+
+class WaistLook:
+    """Smooth waist move through the motor PD law, then a settle test. Inputs are encoders and the pelvis IMU only."""
+    def __init__(self,arm,q_now,moves):
+        self.arm=arm; self.t=0.; self.held=0.; self.fail=None; self.state='moving'
+        q_to=np.asarray(q_now,float).copy()
+        for idx,deg in moves:
+            q_to[idx]+=np.radians(deg)
+            lo,hi=[(arm.m.jnt_range[j]) for j in range(arm.m.njnt) if arm.m.jnt_qposadr[j]==idx][0]
+            if not lo<=q_to[idx]<=hi: raise ValueError('re-look move outside joint range')
+        self.angles,self.ff=arm.bank([np.asarray(q_now,float),q_to])
+    def step(self,joints,rates,imu,dt=.001):
+        a=self.arm
+        sensed=np.asarray(joints,float)[a.order]; qd=np.asarray(rates,float)[a.order]
+        if _matrix(np.asarray(imu,float))[2,2]<.94:
+            self.fail='pelvis tilt limit'; self.state='fail'
+            return np.zeros(43)
+        self.t+=dt
+        u=min(1.,self.t/RELOOK_DURATION); s=(3.-2.*u)*u*u
+        target=self.angles[0]+s*(self.angles[1]-self.angles[0]); ff=self.ff[0]+s*(self.ff[1]-self.ff[0])
+        cmd=np.clip(ff+a.kp*(target-sensed)-a.kd*qd,-a.limit,a.limit)
+        if self.t>=RELOOK_DURATION:
+            ok=np.abs(sensed-self.angles[1]).max()<RELOOK_TOL and np.abs(qd).max()<RELOOK_RATE
+            self.held=self.held+dt if ok else 0.
+            if self.held>=RELOOK_HOLD:self.state='settled'
+            elif self.t>=RELOOK_DURATION+RELOOK_TIMEOUT:
+                self.fail='look settle timeout'; self.state='fail'
+        return cmd
 
 @dataclass(frozen=True, slots=True)
 class Sample:
@@ -35,6 +76,9 @@ class Controller:
         self.pick=None
         self.retries=0
         self.recapture_pending=False
+        self.relooks=0
+        self.look=None
+        self.looks=[]
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
     def observe(self,obs):
@@ -45,6 +89,14 @@ class Controller:
         result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
+            if RELOOK and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<RELOOK_MAX:
+                self.relooks+=1
+                self.looks.append(dict(look=self.relooks,t_refusal=round(obs.t,4),split_mm=result.get('split_mm'),
+                                       sigma_y_mm=result.get('sigma_y_mm'),elapsed_ms=result.get('elapsed_ms'),
+                                       t_move_start=round(obs.t,4)))
+                self.info['looks']=self.looks
+                self.look=WaistLook(self.hold.arm,q,RELOOK_MOVES[self.relooks-1])
+                return
             self.info['reason']=result['reason']
             return
         T=np.linalg.inv(spec['T_camera_rack'])@np.asarray(result['T_camera_part'])
@@ -62,7 +114,7 @@ class Controller:
             self.info['reason']='No collision-free grasp in this library'
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if self.retries else self.nom))
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         if INDEX_CLEAR_M>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
@@ -100,6 +152,19 @@ class Controller:
         elif obs.depth is not None and self.pick and self.pick.candidate is not None:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
+        if self.look is not None:
+            cmd=self.look.step(obs.joints,obs.rates,self.imu)
+            if self.look.state=='settled':
+                self.looks[-1]['t_settled']=round(obs.t,4)
+                self.looks[-1]['move_settle_s']=round(self.look.t,4)
+                self.look=None
+                self.recapture_pending=True
+                self.info['looks']=self.looks
+                return cmd,'Look settled',0.,self.info['reason'],dict(self.info,recapture_request=True)
+            if self.look.state=='fail':
+                self.info['reason']=self.look.fail; self.look=None
+                return cmd,'Look failed',0.,self.info['reason'],self.info
+            return cmd,'Look move',0.,'',self.info
         policy=self.pick or self.hold
         cmd=policy.step(obs.joints,obs.rates,self.imu,.001,obs.tactile)
         phase=policy.phase if self.pick else 'Settle at source'
