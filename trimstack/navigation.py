@@ -286,6 +286,12 @@ class MissionSkill(LocoSkill):
     LOG = None      # diagnostic only (NAV_SETTLE_LOG): per-block settle criteria, set by Mission
     TURN_FIX_BAND = None   # phase 4 (opt-in --turn-fix): rad. None = unchanged. Turn heading error in [YAW_TOL, band) uses the minimum step.
     TURN_HANDOVER = None   # phase 4 variant B (opt-in --turn-handover): rad. Move phase hands a turn to settle inside this band.
+    TURN_OFFSET = None     # phase 4 candidate (opt-in --turn-offset): rad, aim turns this far beyond the requested angle.
+
+    def turn_in_place(self, angle):
+        if self.TURN_OFFSET is not None and angle:
+            angle = float(angle) + float(np.sign(angle)) * self.TURN_OFFSET
+        super().turn_in_place(angle)
     y_vis_last = None   # round 11: (visual y, time) of the last gap-edge fit during a target-range back-walk
 
     def _stop_check(self, gyro, rates):
@@ -393,7 +399,8 @@ class MissionSkill(LocoSkill):
 class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
-    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None):
+    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
+                 turn_offset=None):
         self.root = Path(root)
         self.weights = weights
         self.dest_slot = dest_slot
@@ -424,6 +431,7 @@ class Mission:
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
         MissionSkill.TURN_FIX_BAND = float(turn_fix) if turn_fix else None
         MissionSkill.TURN_HANDOVER = float(turn_handover) if turn_handover else None
+        MissionSkill.TURN_OFFSET = float(turn_offset) if turn_offset else None
 
     # ---- utilities -----------------------------------------------------
     def _torque(self, tq, joints, rates):
@@ -822,8 +830,9 @@ class Mission:
                     dest_debug=self.debug, settle_log=MissionSkill.LOG)
 
 
-def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None):
-    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover)
+def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
+                      turn_offset=turn_offset)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -866,7 +875,7 @@ def _pose_error(d, goal_xy, goal_yaw):
 
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
-        turn_fix=None, turn_handover=None):
+        turn_fix=None, turn_handover=None, turn_offset=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -891,7 +900,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1020,7 +1029,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
-    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot, turn_fix=turn_fix, turn_handover=turn_handover,
+    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot, turn_fix=turn_fix, turn_handover=turn_handover, turn_offset=turn_offset,
                   crouch_code_sha256=sonic.file_sha256(Path(__file__).with_name('crouch.py')) if crouch else None,
                   legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
                   full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
@@ -1051,6 +1060,7 @@ if __name__ == '__main__':
     ap.add_argument('--solver', choices=['release', 'stick'], default='release')
     ap.add_argument('--turn-fix', type=float, default=None, help='phase 4: turn deadband band in rad (off by default)')
     ap.add_argument('--turn-handover', type=float, default=None, help='phase 4 variant B: move-to-settle band (off by default)')
+    ap.add_argument('--turn-offset', type=float, default=None, help='phase 4 candidate: turn target offset in rad (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
-        turn_handover=a.turn_handover)
+        turn_handover=a.turn_handover, turn_offset=a.turn_offset)

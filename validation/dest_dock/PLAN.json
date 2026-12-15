@@ -280,6 +280,23 @@
       "decision": "Variant B does NOT hold: the zero-contact condition of the dev rule is violated on seed 114. Not run on validation seeds."
     },
     "outcome": "No fix is validated. No phase-4 validation run was made. The turn-timeout mechanism is characterised (deadband at the tolerance edge, see diagnosis). Variant A and variant B are both negative on dev. Both flags remain off by default.",
-    "crouch_medium_fixes": "Committed separately: stand-up completes only at walking height (encoder-FK within 0.02 m), and stand-up contacts are attributed to leg 3. Reviewed with no HIGH or MEDIUM findings. Dev check: D07 crouch seed 0 full loop passes, 77.1 s, zero contacts; default bitwise unchanged."
+    "crouch_medium_fixes": "Committed separately: stand-up completes only at walking height (encoder-FK within 0.02 m), and stand-up contacts are attributed to leg 3. Reviewed with no HIGH or MEDIUM findings. Dev check: D07 crouch seed 0 full loop passes, 77.1 s, zero contacts; default bitwise unchanged.",
+    "turn_primitive_study": {
+      "method": "Empty floor (racks, sources, parts collision-disabled), stick, dev seeds 1-2. Mission turn_in_place primitive (loco_study skillturn:<deg>) at -90, -45, -20, -5, +5, +20, +45, +90 degrees. Residual = truth turn minus commanded angle.",
+      "findings": [
+        "Residuals are small and mostly one-sided: undershoot 1.5-4 deg on -90, -45, -20, +20, +45, +90; overshoot +2 deg on +5. The turn stops when the heading error first falls inside the 0.05 rad (2.9 deg) tolerance, so the stop lands near the tolerance edge on the approach side.",
+        "Failures in the study: -20 deg settle timeout on both seeds (residual +4.0 deg), -5 deg move timeout on seed 2 (residual +3.3 deg).",
+        "The nine phase-3 turn timeouts all end at heading residual +0.049 to +0.056 rad, i.e. the same short-side sign. This matches the undershoot pattern for negative turns.",
+        "The +0.025 rad/s zero-command drift is of the same order as the negative-turn undershoot over 2-3 s, but it does not explain the +5 and +20 cases. A drift feedforward is not used: cancelling +0.025 would need a command of about -0.02 to -0.2, which the curve shows realises a positive rate (sign reversal). So a drift feedforward is undefined in the region it would act."
+      ],
+      "fix_candidate": {
+        "name": "turn target offset (MissionSkill.TURN_OFFSET, flag --turn-offset 0.04)",
+        "definition": "turn_in_place(angle) aims at angle + sign(angle) * 0.04 rad, so the move phase stops near the true angle instead of short of it.",
+        "arm_scope": "stick only, opt-in flag, default off.",
+        "post_hoc_check": "On the 16 study runs, mean absolute residual 2.18 deg -> 1.32 deg, but the maximum rises from 4.08 to 4.50 deg. This is a prediction, not a validated result.",
+        "dev_evaluation": "Dev seeds 100-119, stick + --turn-offset 0.04. Same decision rule as variants A and B: fewer turn timeouts than the stick baseline on the same seeds, pass count not lower, zero falls and zero rack or invalid contact in the arm, and no new failure class."
+      },
+      "validation": "Only if the dev rule holds: seeds 5260-5299 paired against stick baseline."
+    }
   }
 }
