@@ -1403,3 +1403,9 @@ With the correct mapping:
   - Closure drift is a median of 12.4 mm (p95 15.7 mm), so loaded walking still needs the in-hand re-estimate, which is not yet adopted.
   - Floating-base effects of walking are not tested here.
 - **Status:** the gate-1 hold criterion is met for the short trim at S13–S24. Loaded walking stays disabled until the in-hand re-estimate passes its own gate.
+
+**Audit of the gate-1 entry above (coordinator check against the raw run store):**
+- **Configuration:** all 300 run configs record `relook: true`, `relook_max: 2`, `solver: stick` and revision 7e79270e. Its code is identical to b3d236f8; that commit adds only docs and plans. Every trial's state records an active index-clearance shift of about 5 mm.
+- **Re-look count:** confirm300-summary.json gives `relook_triggered_trials: 0`, and no re-look move or half-surface refusal appears in any state file. "Fired in 0 of 300" therefore holds.
+- **Correction:** seed 5431 is a spent confirmatory seed (5400–5499), not dev evidence. The only dev evidence for the re-look's benefit is S20 dev seed 95.
+- **Correction to the long-trim reach entry:** the "0.51 m planted pull" has a source. It is the **short-trim** withdrawal at S13–S24 (507.1 mm in the README, 510–515 mm here). So the 0.11–0.12 m long-trim planted pull may reflect the grasp, stance or solver rather than an arm limit. "Needs whole-body step-back" is **unsupported** until the reach script reproduces about 0.51 m on the short-trim grasp at S13 as a positive control.
