@@ -101,10 +101,11 @@ INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
 CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
 CLEAR_PRUNE_M = .02
-CLEAR_MAX_EVALS = 8  # reach evaluations per planner instance (bounds the policy tick time)
-CLEAR_WALL_S = 10.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
+CLEAR_MAX_EVALS = 24  # reach evaluations per planner instance (bounds the policy tick time)
+CLEAR_WALL_S = 20.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
 CLEAR_TAPER_WAYPOINTS = 3  # the offset tapers to zero over the last 3 of 16 approach waypoints
 CLEAR_OTHER_TOL_M = .001
+OTHER_SAMPLES = 400  # per palm/thumb/middle mesh: enough for a 1 mm no-new-contact guard, 4x cheaper
 INDEX_BODIES = ('right_hand_index_0_link', 'right_hand_index_1_link')
 OTHER_BODIES = ('right_hand_palm_link', 'right_hand_thumb_0_link', 'right_hand_thumb_1_link',
                 'right_hand_thumb_2_link', 'right_hand_middle_0_link', 'right_hand_middle_1_link')
@@ -223,7 +224,8 @@ class _Arm:
                 if kind == 7:
                     mid = m.geom_dataid[g]
                     va, vn, fa, fn = m.mesh_vertadr[mid], m.mesh_vertnum[mid], m.mesh_faceadr[mid], m.mesh_facenum[mid]
-                    local = _sample_surface(m.mesh_vert[va:va+vn].astype(float), m.mesh_face[fa:fa+fn], 1500, g)
+                    local = _sample_surface(m.mesh_vert[va:va+vn].astype(float), m.mesh_face[fa:fa+fn],
+                                            OTHER_SAMPLES if bodies == OTHER_BODIES else 1500, g)
                 elif kind == 6:
                     local = _sample_box(m.geom_size[g].astype(float), 1500, g)
                 elif kind == 2:
@@ -239,6 +241,13 @@ class _Arm:
         mj.mj_kinematics(self.m, self.d)
         return np.vstack([self.d.geom_xpos[g] + local @ self.d.geom_xmat[g].reshape(3, 3).T
                           for g, local in self.finger_points(bodies)])
+
+    def _tree(self, estimate, visual):
+        """Estimated-pose part tree, built once per estimate (plan() runs once per posture attempt)."""
+        key = (np.asarray(estimate, float).tobytes(), str(visual))
+        if self.__dict__.get('_tree_key') != key:
+            self._tree_key, self._tree_val = key, part_tree(estimate, visual)
+        return self._tree_val
 
     def _reach(self, q, p, R, approach, offsets=None):
         """Joint configurations along the straight approach, with fingers already set open in q.
@@ -256,19 +265,27 @@ class _Arm:
         """Lateral offset of the approach that keeps every index surface point m from the estimated part.
 
         The offset is zero at the grasp pose and tapers over the last waypoints, so the grasp and the
-        tail keep the library transform exactly. Direction: index-to-part normal at the closest waypoint,
-        projected into the plane normal to the approach. Each trial offset must also leave thumb, middle
-        and palm no closer to the estimated part than the nominal approach does (within CLEAR_OTHER_TOL_M).
+        tail keep the library transform exactly. Directions are tried in a fixed order: the index-to-part
+        normal, then hand +y, -y, +z, -z (projected into the plane normal to the approach). The first
+        direction whose secant search reaches m is used. Thumb, middle and palm may not come closer than
+        the nominal approach does (within CLEAR_OTHER_TOL_M). If nothing reaches m within the planning
+        bound, the best trial is used when it improves on the nominal clearance, otherwise the nominal
+        path. Every outcome is logged in last_clearance['mode'].
         """
-        m = INDEX_CLEAR_M
-        if self.clear_wall > CLEAR_WALL_S:
-            # Planning-time bound: once spent, later attempts in this planner are rejected before any clearance work.
-            raise Unreachable('index clearance planning time bound used')
         started = perf_counter()
         try:
             return self._clear_search(init, open_q, p, R, approach, tree, reach)
         finally:
             self.clear_wall += perf_counter() - started
+
+    def _clear_directions(self, near_index, near_part, R):
+        """Fixed order: contact normal, hand +y, hand -y, hand +z, hand -z (projected to the plane normal to the approach)."""
+        dirs = []
+        for c in (near_index - near_part, R[:,1], -R[:,1], R[:,2], -R[:,2]):
+            v = np.r_[0., c[1], c[2]]
+            if np.linalg.norm(v) > 1e-9:
+                dirs.append(v/np.linalg.norm(v))
+        return dirs
 
     def _clear_search(self, init, open_q, p, R, approach, tree, reach):
         m = INDEX_CLEAR_M
@@ -284,42 +301,50 @@ class _Arm:
         def others_min(rs):
             return min(float(tree.query(self.finger_world(r, OTHER_BODIES))[0].min()) for r in rs)
         raw, near_index, near_part = scan(reach)
-        self.last_clearance = dict(raw_mm=round(1000*raw, 2), shift_mm=0.)
+        base = dict(raw_mm=round(1000*raw, 2), evals=self.clear_evals)
+        self.last_clearance = dict(base, mode='clear', shift_mm=0.)
         if raw >= m:
             return reach
-        direction = np.r_[0., (near_index-near_part)[1:]]
-        if np.linalg.norm(direction) < 1e-9:
-            raise Unreachable('index clearance %.1f mm: no lateral escape' % (1000*raw))
-        direction /= np.linalg.norm(direction)
-        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
-            # Bounded planning time: once the budget is spent, no further search in this planner.
-            raise Unreachable('index clearance search budget used')
+        dirs = self._clear_directions(near_index, near_part, R)
+        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S or not dirs:
+            self.last_clearance = dict(base, mode='bound_nominal', shift_mm=0.)
+            return reach
         taper = np.clip((15-np.arange(16))/float(CLEAR_TAPER_WAYPOINTS), 0., 1.)
         base_other = others_min(reach)
         seed = init.copy()
         seed[-7:] = open_q
-        step = max(CLEAR_MIN_STEP_M, m - raw)
-        while step <= CLEAR_RADIUS_M + 1e-9:
-            if self.clear_evals >= CLEAR_MAX_EVALS:
-                raise Unreachable('index clearance search budget used')
-            self.clear_evals += 1
-            offsets = [direction*step*w for w in taper]
-            try:
-                trial = self._reach(seed, p, R, approach, offsets)
-            except Unreachable:
+        best = None  # (clearance, trial, step, direction index)
+        for k, direction in enumerate(dirs):
+            step = max(CLEAR_MIN_STEP_M, m - raw)
+            while step <= CLEAR_RADIUS_M + 1e-9:
+                if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
+                    break
+                self.clear_evals += 1
+                offsets = [direction*step*w for w in taper]
+                try:
+                    trial = self._reach(seed, p, R, approach, offsets)
+                except Unreachable:
+                    break
+                clr = scan(trial)[0]
+                if others_min(trial) < base_other - CLEAR_OTHER_TOL_M:
+                    break
+                if best is None or clr > best[0]:
+                    best = (clr, trial, step, k)
+                if clr >= m:
+                    self.last_clearance = dict(base, mode='direct', direction=k, shift_mm=round(1000*float(step), 2),
+                                               dir_y=round(float(direction[1]), 3), dir_z=round(float(direction[2]), 3),
+                                               final_mm=round(1000*clr, 2), other_base_mm=round(1000*base_other, 2),
+                                               other_shift_mm=round(1000*others_min(trial), 2), evals=self.clear_evals)
+                    return trial
+                step += max(CLEAR_MIN_STEP_M, 1.2*(m - clr))
+            if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
                 break
-            clr = scan(trial)[0]
-            if others_min(trial) < base_other - CLEAR_OTHER_TOL_M:
-                break
-            if clr >= m:
-                self.last_clearance = dict(raw_mm=round(1000*raw, 2), shift_mm=round(1000*float(step), 2),
-                                           dir_y=round(float(direction[1]), 3), dir_z=round(float(direction[2]), 3),
-                                           final_mm=round(1000*clr, 2), other_base_mm=round(1000*base_other, 2),
-                                           other_shift_mm=round(1000*others_min(trial), 2),
-                                           evals=self.clear_evals)
-                return trial
-            step += max(CLEAR_MIN_STEP_M, 1.2*(m - clr))
-        raise Unreachable('index clearance %.1f mm not reached by offset' % (1000*raw))
+        if best is not None and best[0] > raw:
+            self.last_clearance = dict(base, mode='fallback_best', direction=best[3], shift_mm=round(1000*float(best[2]), 2),
+                                       final_mm=round(1000*best[0], 2), evals=self.clear_evals)
+            return best[1]
+        self.last_clearance = dict(base, mode='fallback_nominal', shift_mm=0., evals=self.clear_evals)
+        return reach
 
     def solve(self, seed, xyz, R):
         """Constrained damped least squares on the nominal robot and hand model."""
@@ -410,7 +435,7 @@ class _Arm:
         other = start.copy()
         other[36:43] = rec["qpos_at_target"][36:43]
         self.last_clearance = None
-        tree = part_tree(estimate, Path(self.root)/part['visual']) if INDEX_CLEAR_M > 0 else None
+        tree = self._tree(estimate, Path(self.root)/part['visual']) if INDEX_CLEAR_M > 0 else None
         for init in [start, other]:
             try:
                 q = init.copy()
