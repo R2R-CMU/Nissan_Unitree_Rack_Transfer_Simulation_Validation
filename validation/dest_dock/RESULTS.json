@@ -579,6 +579,679 @@
       }
     }
   },
+  "phase3_baseline_stick_vs_release": {
+    "note": "Baseline D01 unloaded loop, default code path, seeds 5220-5259, paired. Measurement, not adoption. Release is the pass criterion. McNemar exact two-sided p on discordant pairs.",
+    "paired": {
+      "both": 27,
+      "both_fail": 2,
+      "mcnemar_exact_p": 0.2265625,
+      "release_only": 8,
+      "stick_only": 3
+    },
+    "release": {
+      "median_loop_s": 78.7,
+      "n": 40,
+      "p95_loop_s": 84.4,
+      "pass_count": 35,
+      "wilson95": [
+        73.9,
+        94.5
+      ]
+    },
+    "runs": {
+      "p3_rel_5220": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5221": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.66,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5222": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 73.18,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5223": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5224": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.54,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5225": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.4,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5226": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 71.06,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5227": {
+        "failure": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5228": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 73.18,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5229": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.06,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5230": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 81.28,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5231": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 75.9,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5232": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 84.08,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5233": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.74,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5234": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.60000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5235": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.28,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5236": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 81.64,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5237": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 72.8,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5238": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 74.84,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5239": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 79.8,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5240": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 84.42,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5241": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 85.12,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5242": {
+        "failure": "dest_dock: Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5243": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.04,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5244": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.4,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5245": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 75.48,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5246": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.44,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5247": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 73.64,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5248": {
+        "failure": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5249": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 71.5,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5250": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.8,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5251": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 72.2,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5252": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.54,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5253": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 79.66,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5254": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 74.54,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5255": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 77.7,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5256": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 82.46000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5257": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.86,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5258": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 77.36,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_rel_5259": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 79.78,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5220": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.34,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5221": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.5,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5222": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 72.98,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5223": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 85.60000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5224": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 69.34,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5225": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.32000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5226": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 73.42,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5227": {
+        "failure": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5228": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 77.8,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5229": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.46000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5230": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5231": {
+        "failure": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5232": {
+        "failure": "dest_dock: Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5233": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 75.36,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5234": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 73.3,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5235": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 80.84,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5236": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.88,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5237": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 71.14,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5238": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 74.54,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5239": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 77.84,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5240": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 77.48,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5241": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 75.58,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5242": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.74,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5243": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 70.12,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5244": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5245": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 83.54,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5246": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5247": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.08,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5248": {
+        "failure": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5249": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 78.18,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5250": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.88,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5251": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 75.06,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5252": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5253": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 74.46000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5254": {
+        "failure": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5255": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 81.46000000000001,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5256": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.48,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5257": {
+        "failure": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full_loop_pass": false,
+        "full_loop_s": null,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5258": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 76.84,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      },
+      "p3_stk_5259": {
+        "failure": null,
+        "falls": 0,
+        "full_loop_pass": true,
+        "full_loop_s": 72.68,
+        "invalid_contact_ms": 0,
+        "rack_contact_ms": 0
+      }
+    },
+    "stick": {
+      "median_loop_s": 76.9,
+      "n": 40,
+      "p95_loop_s": 83.5,
+      "pass_count": 30,
+      "wilson95": [
+        59.8,
+        85.8
+      ]
+    },
+    "stick_minus_release_pass_rate": -0.125
+  },
   "runs": {
     "base2_pristine_s0": {
       "contact_steps": 0,
