@@ -1173,3 +1173,10 @@ With the correct mapping:
   
   Two seeds agree within 0.005 rad/s. The mission's own turn path reaches about 0.34 rad/s at the same command, so this curve does not describe the mission turn.
 - **Next:** measure the response on the mission's turn_in_place path. No primitive has been registered.
+
+**Hypothesis H re-scored with the corrected contact groups** (dev/gate2-diag 065b2e36; criteria unchanged from e7c3d7ba; 15 losses).
+- **(a)** Shelf contact ends within 200 ms before loss: 11/15.
+- **(b)** Centre of mass at or past the shelf front edge: 14/15. This does not discriminate, because the centre of mass is 0.39–0.46 m past the edge at most losses.
+- **(c)** Rotation mainly about the pinch axis: 12 of the 14 evaluable losses.
+- **All three:** 8/15.
+- **Verdict:** H as pre-registered ("for each loss") is not supported. Descriptively, most underhook-bench losses are a rotation of the part about the thumb–finger pinch axis after shelf support ends. This bench does not use grasp-library candidates.
