@@ -1,10 +1,15 @@
 {
- "study": "dest-dock D01 policy rack-front estimate versus simulator truth",
- "scope": "Simulation only. Analysis of recorded runs; no new simulations. Statistics only; no coordinates.",
- "estimate_recorded": false,
- "estimate_recorded_note": "The policy rack-front estimate (range, lateral edge, heading from DestApproach/rack_front_gap; self.info and _estimated_pose) is not written to result.json or trace.json. dest_debug and debug_truth are populated only when NAV_DEBUG_LOG is set, and no run in the directory has them. The trace holds evaluator base pose and stage only. The estimate error therefore cannot be computed from the recorded runs.",
- "measured_quantity": "Final docked base pose error at the Destination dock ready event (simulator truth minus design goal), from legs.dest_dock.dock_error. Used for evaluation only. Recorded per run.",
- "completion_rule": "Only runs with a Destination dock ready event (D01 dock completed) contribute to the error statistics. Pass/fail is not applied to the statistics.",
+ "study": "dest-dock D01 standing dock: policy rack-front estimate versus simulator truth",
+ "scope": "Analysis of recorded simulation runs only; no new simulations. Sanitized statistics only; no coordinates.",
+ "rack_front_estimate_recorded": false,
+ "rack_front_estimate_note": "Not recoverable. The policy estimate used by the corridor check (trimstack/approach.py _estimated_pose: range, lateral edge y and heading bias from unloaded_dock.rack_front and navigation.rack_front_gap) is written to no result.json or trace.json. dest_debug and debug_truth are populated only when NAV_DEBUG_LOG is set; no run has them. Run logs hold one summary line each and no estimate fields. Run directories contain only result.json and trace.json.",
+ "what_to_log": {
+  "policy_side": "At the Destination dock ready event, persist the last accepted DestApproach range, y, bias and frame_s, and the _estimated_pose() used by the corridor check. self.info already holds range_m, lateral_m and heading_bias_rad, but Mission does not write them to result.json.",
+  "evaluator_side": "Persist the truth base x, y and yaw at the same physics step (the existing debug_truth path, enabled for every run).",
+  "existing_path": "NAV_DEBUG_LOG already records per-frame fits and 100 ms truth, but it was off for every run in this directory."
+ },
+ "measured_quantity_reported": "Docked base pose error at the Destination dock ready event (simulator truth minus design goal), from legs.dest_dock.dock_error. Evaluation only. This is not the estimate error: it is the estimate error plus the unrecorded control residual, and the two cannot be separated from these runs. The corridor check allows the estimated pose to be up to 75 mm and 0.16 rad from the goal.",
+ "completion_rule": "Only runs with a Destination dock ready event contribute to the statistics. Dock tolerance was not applied to the statistics.",
  "arms": {
   "v5_base_stick": {
    "n_runs": 40,
@@ -15,20 +20,23 @@
     "Destination approach": 2,
     "S13 approach": 1
    },
-   "plane_distance_abs_x_m": {
-    "median": 0.0222,
-    "p95": 0.0535,
-    "max": 0.0603
-   },
-   "lateral_abs_y_m": {
-    "median": 0.0133,
-    "p95": 0.0353,
-    "max": 0.039
-   },
-   "yaw_abs_rad": {
-    "median": 0.0536,
-    "p95": 0.0945,
-    "max": 0.1037
+   "rack_front_estimate_error": null,
+   "docked_base_pose_error_vs_goal": {
+    "abs_x_mm": {
+     "median": 22.2,
+     "p95": 53.5,
+     "max": 60.3
+    },
+    "abs_y_mm": {
+     "median": 13.3,
+     "p95": 35.3,
+     "max": 39.0
+    },
+    "abs_yaw_deg": {
+     "median": 3.1,
+     "p95": 5.4,
+     "max": 5.9
+    }
    }
   },
   "v5_off_stick_turn_offset_0.04": {
@@ -39,20 +47,23 @@
    "failures_by_stage": {
     "S13 approach": 1
    },
-   "plane_distance_abs_x_m": {
-    "median": 0.0204,
-    "p95": 0.0519,
-    "max": 0.0555
-   },
-   "lateral_abs_y_m": {
-    "median": 0.015,
-    "p95": 0.0358,
-    "max": 0.0431
-   },
-   "yaw_abs_rad": {
-    "median": 0.0496,
-    "p95": 0.1009,
-    "max": 0.1111
+   "rack_front_estimate_error": null,
+   "docked_base_pose_error_vs_goal": {
+    "abs_x_mm": {
+     "median": 20.4,
+     "p95": 51.9,
+     "max": 55.5
+    },
+    "abs_y_mm": {
+     "median": 15.0,
+     "p95": 35.8,
+     "max": 43.1
+    },
+    "abs_yaw_deg": {
+     "median": 2.8,
+     "p95": 5.8,
+     "max": 6.4
+    }
    }
   },
   "earlier_phase1_stick_control_5200_5209": {
@@ -63,20 +74,23 @@
    "failures_by_stage": {
     "S13 approach": 1
    },
-   "plane_distance_abs_x_m": {
-    "median": 0.0107,
-    "p95": 0.0442,
-    "max": 0.0478
-   },
-   "lateral_abs_y_m": {
-    "median": 0.0108,
-    "p95": 0.0352,
-    "max": 0.0436
-   },
-   "yaw_abs_rad": {
-    "median": 0.0507,
-    "p95": 0.0756,
-    "max": 0.0823
+   "rack_front_estimate_error": null,
+   "docked_base_pose_error_vs_goal": {
+    "abs_x_mm": {
+     "median": 10.7,
+     "p95": 44.2,
+     "max": 47.8
+    },
+    "abs_y_mm": {
+     "median": 10.8,
+     "p95": 35.2,
+     "max": 43.6
+    },
+    "abs_yaw_deg": {
+     "median": 2.9,
+     "p95": 4.3,
+     "max": 4.7
+    }
    }
   },
   "earlier_phase2_stick_control_5210_5219": {
@@ -87,20 +101,23 @@
    "failures_by_stage": {
     "S13 approach": 1
    },
-   "plane_distance_abs_x_m": {
-    "median": 0.024,
-    "p95": 0.0514,
-    "max": 0.0554
-   },
-   "lateral_abs_y_m": {
-    "median": 0.0108,
-    "p95": 0.0484,
-    "max": 0.0584
-   },
-   "yaw_abs_rad": {
-    "median": 0.038,
-    "p95": 0.0817,
-    "max": 0.1004
+   "rack_front_estimate_error": null,
+   "docked_base_pose_error_vs_goal": {
+    "abs_x_mm": {
+     "median": 24.0,
+     "p95": 51.4,
+     "max": 55.4
+    },
+    "abs_y_mm": {
+     "median": 10.8,
+     "p95": 48.4,
+     "max": 58.4
+    },
+    "abs_yaw_deg": {
+     "median": 2.2,
+     "p95": 4.7,
+     "max": 5.8
+    }
    }
   },
   "earlier_phase3_stick_control_5220_5259": {
@@ -112,26 +129,30 @@
     "S13 approach": 2,
     "Destination approach": 1
    },
-   "plane_distance_abs_x_m": {
-    "median": 0.0138,
-    "p95": 0.0436,
-    "max": 0.0625
-   },
-   "lateral_abs_y_m": {
-    "median": 0.016,
-    "p95": 0.0416,
-    "max": 0.055
-   },
-   "yaw_abs_rad": {
-    "median": 0.0405,
-    "p95": 0.0883,
-    "max": 0.1014
+   "rack_front_estimate_error": null,
+   "docked_base_pose_error_vs_goal": {
+    "abs_x_mm": {
+     "median": 13.8,
+     "p95": 43.6,
+     "max": 62.5
+    },
+    "abs_y_mm": {
+     "median": 16.0,
+     "p95": 41.6,
+     "max": 55.0
+    },
+    "abs_yaw_deg": {
+     "median": 2.3,
+     "p95": 5.1,
+     "max": 5.8
+    }
    }
   }
  },
  "notes": [
-  "Phase 1 run records carry no solver, dest_slot or turn metadata; they are grouped by directory name (stick_C0), as in PLAN.json.",
+  "Early-phase records lack solver, dest_slot and turn metadata; they are grouped by directory name, as in PLAN.json.",
   "Earlier phases ran on earlier code revisions and are reported separately, not pooled with v5.",
-  "Seed 5287 failed the S13 approach in both v5 arms; it never reached D01."
+  "Seed 5287 failed at S13 in both v5 arms and never reached D01.",
+  "v5_base destination failures (corridor stops) at seeds 5260 and 5294 are excluded as not docked."
  ]
 }
