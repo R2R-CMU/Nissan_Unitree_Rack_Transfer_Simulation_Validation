@@ -1539,3 +1539,11 @@ With the correct mapping:
   - **Return to start: 9/20. Full loop: 8/20.** For comparison, 18/20 on seeds 420–439 without the model. The seeds differ, so this is not paired.
   - **Return failures:** rack not visible ×6, move timeout ×3, correction limit ×1.
 - **Reading:** head-camera-only navigation, specifically the return leg, is not robust to this sensor-error model. The lateral estimate error at the destination (p95 6.7 mm) also uses a quarter of the 26.9 mm insertion clearance before any carry drift. The brief asks for minimum-sensor experiments under realistic error, and this is the trigger for a controlled rack-AprilTag comparison. The next step is a paired ablation on seeds 440–459, noise only versus extrinsic only, to find which term breaks the return.
+
+**In-hand multistart diagnostic and Amendment 4l** (dev/inhand-g a3520519, 49df525f).
+- **Frame set:** 82 frames, each registered from 15 fixed starts.
+- **The right answer is always there:** every bad frame has an in-gate minimum, and the lowest dense-residual cluster is in gate on 82 of 82 frames. In-gate beats the wrong cluster on residual in 19 of 19 mixed frames.
+- **The wrong minima** sit about −5.4 mm along part z, about 85° from the view direction. They fit worse (residual 0.7–1.0 against 0.40–0.55 mm) but **tie on the sparse 800-sample score** that picks the fit. The fit selection, not the search, is the probable failure.
+- **Amendment 4l, registered before any evaluation:** select the refined fit by dense residual, and refuse as ambiguous when a distinct fit is within 5% residual.
+- **Its test:** fresh dev runs (S13/S19/S24 × seeds 760–762), with the main stream and four wrong-prior controls through the unchanged 4f filter. The mandatory result is zero out-of-gate issues.
+- **Not gate evidence:** the 9 diagnostic runs are now tuning data.
