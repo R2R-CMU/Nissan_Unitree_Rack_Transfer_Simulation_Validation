@@ -7,7 +7,6 @@ from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
-from .motion import INDEX_CLEAR_M
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock):
