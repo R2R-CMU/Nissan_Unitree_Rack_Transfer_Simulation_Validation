@@ -251,5 +251,149 @@
    "retention_screen": null,
    "index_approach_ticks": 1005
   }
- ]
+ ],
+ "fraction_0_1": {
+  "grasp_ok": 8,
+  "screen_pass": 6,
+  "n": 12,
+  "short_screen_pass": 2,
+  "note": "Short seeds (100,102,104 at S15 and S18; 104 and 108 at S17) : 0/6 screen pass. Normal seeds: 6/6 screen pass, drift 2.8-3.5 mm."
+ },
+ "fraction_0_25_membership": {
+  "grasped": [
+   "S15-102 (short)",
+   "S15-104 (short)",
+   "S17-104 (short)",
+   "S17-100 (normal)",
+   "S18-100 (normal)",
+   "S18-101 (normal)"
+  ],
+  "avoided_push": [
+   "S17-100 (index 19 approach ticks, withdraw 509.8)",
+   "S18-100 (index 15 approach ticks, withdraw 510.2)"
+  ]
+ },
+ "trials_fraction_0_1": [
+  {
+   "id": "ph-01-S15-100",
+   "fraction": 0.1,
+   "stop": "no opposed finger load",
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 262
+  },
+  {
+   "id": "ph-01-S15-101",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 508.65,
+   "grip_drift_mm": 2.816,
+   "retention_screen": true,
+   "index_approach_ticks": 33
+  },
+  {
+   "id": "ph-01-S15-102",
+   "fraction": 0.1,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 14.58,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 148
+  },
+  {
+   "id": "ph-01-S15-103",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 508.38,
+   "grip_drift_mm": 3.091,
+   "retention_screen": true,
+   "index_approach_ticks": 38
+  },
+  {
+   "id": "ph-01-S15-104",
+   "fraction": 0.1,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 160
+  },
+  {
+   "id": "ph-01-S17-100",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 510.9,
+   "grip_drift_mm": 3.158,
+   "retention_screen": true,
+   "index_approach_ticks": 0
+  },
+  {
+   "id": "ph-01-S17-101",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 506.42,
+   "grip_drift_mm": 3.451,
+   "retention_screen": true,
+   "index_approach_ticks": 54
+  },
+  {
+   "id": "ph-01-S17-104",
+   "fraction": 0.1,
+   "stop": "no opposed finger load",
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 286
+  },
+  {
+   "id": "ph-01-S17-108",
+   "fraction": 0.1,
+   "stop": "no opposed finger load",
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 261
+  },
+  {
+   "id": "ph-01-S18-100",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 510.85,
+   "grip_drift_mm": 3.203,
+   "retention_screen": true,
+   "index_approach_ticks": 0
+  },
+  {
+   "id": "ph-01-S18-101",
+   "fraction": 0.1,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 509.16,
+   "grip_drift_mm": 3.032,
+   "retention_screen": true,
+   "index_approach_ticks": 17
+  },
+  {
+   "id": "ph-01-S18-104",
+   "fraction": 0.1,
+   "stop": "no opposed finger load",
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 271
+  }
+ ],
+ "decision": "Pre-shape does not reach 12/12 at fraction 0.1 (9/12 grasp, 0/6 short seeds screen). Not registered. Tactile stop is the next option."
 }
