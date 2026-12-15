@@ -288,6 +288,8 @@ def simulate(folder,config,live=False):
         'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
         'solver_warnings':sum(int(x.number) for x in d.warning)}
     outcome.update(hands.report())
+    from .motion import PRESHAPE_INDEX_FRAC
+    outcome['preshape_index_frac']=PRESHAPE_INDEX_FRAC  # nonzero means a dev pre-flex run, never a gate run
     if walk:outcome.update(walk_fixture_contact_steps=walk_steps,walk_fixture_contacts=sorted(walk_names),walk_first_fixture_contact_s=walk_first)
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
     if poses:

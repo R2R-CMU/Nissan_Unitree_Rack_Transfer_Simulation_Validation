@@ -79,7 +79,9 @@ def _matrix(q):
     return buf.reshape(3, 3)
 
 
-PRESHAPE_INDEX_RAD = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
+# Dev-only: fraction of the open-to-closed travel to pre-flex the index. Must stay below 1 so the
+# pre-flex never passes the closed target. Zero (default) leaves the controller unchanged.
+PRESHAPE_INDEX_FRAC = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
 
 class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
@@ -196,11 +198,13 @@ class _Arm:
         shut_q = self.fingers_q(candidate['close'])
         # Index pre-flex during the approach so the index trails the thumb (amendment pending).
         # Zero by default. Dev feasibility only reads TRIM_PRESHAPE_DEV.
-        if PRESHAPE_INDEX_RAD:
+        if PRESHAPE_INDEX_FRAC:
+            if not 0 < PRESHAPE_INDEX_FRAC < 1:
+                raise ValueError('pre-shape fraction must be in (0, 1)')
             for name in ('right_hand_index_0_joint', 'right_hand_index_1_joint'):
                 j = self.fingers.index(name)
                 step = np.sign(shut_q[j]-open_q[j])
-                open_q[j] = np.clip(open_q[j] + step*PRESHAPE_INDEX_RAD, self.m.jnt_range[-7:][j,0], self.m.jnt_range[-7:][j,1])
+                open_q[j] = open_q[j] + step*PRESHAPE_INDEX_FRAC*abs(shut_q[j]-open_q[j])
         approach = max(.110 if self.sling else .085, float(candidate.get('approach_m', .09)))
         if approach > .22:
             raise Unreachable('approach too long at this dock')

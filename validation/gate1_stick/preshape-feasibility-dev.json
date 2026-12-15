@@ -1,223 +1,255 @@
 {
  "study": "gate1-stick-preshape-feasibility-dev",
- "note": "Dev only, seeds 100-111 at S15/S17/S18 (short and normal). Offsets 0.2, 0.4, 0.6 rad on right index. Not counted.",
- "result": "0 of 36 grasps closed; every run stopped at no opposed finger load. The pre-shape fallback fails on dev as implemented.",
+ "note": "Dev only, seeds 100-111 at S15/S17/S18 (6 short, 6 normal). Not counted.",
+ "history": [
+  "First batch (absolute offsets 0.2, 0.4, 0.6 rad): 0/36 grasps. Bug: offset exceeded the 0.134 rad open-to-closed travel, so the pre-flex passed the closed target. Not physics.",
+  "Corrected batch (fraction of open-to-closed travel, 0.25 and 0.5): close target verified to reach the closed posture (S15-101 at 0.25: target 0.048 to 0.148). The index is blocked at about 0.267 rad, about 0.12 rad short of target, so the pre-flex changes the index contact point. The pre-shape fails with a correct close."
+ ],
+ "corrected_result": {
+  "fraction_0_25_grasp_ok": 6,
+  "fraction_0_5_grasp_ok": 0,
+  "n_per_fraction": 12
+ },
  "trials": [
   {
-   "id": "pf-02-S15-100",
+   "id": "pg-025-S15-100",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 931,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 260
   },
   {
-   "id": "pf-02-S15-101",
+   "id": "pg-025-S15-101",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 1125,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 207
   },
   {
-   "id": "pf-02-S15-102",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 1088,
-   "grasp_ok": false
+   "id": "pg-025-S15-102",
+   "fraction": 0.25,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 206
   },
   {
-   "id": "pf-02-S15-103",
+   "id": "pg-025-S15-103",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 1072,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 239
   },
   {
-   "id": "pf-02-S15-104",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 981,
-   "grasp_ok": false
+   "id": "pg-025-S15-104",
+   "fraction": 0.25,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 189
   },
   {
-   "id": "pf-02-S17-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 1025,
-   "grasp_ok": false
+   "id": "pg-025-S17-100",
+   "fraction": 0.25,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 509.8,
+   "grip_drift_mm": 3.657,
+   "retention_screen": true,
+   "index_approach_ticks": 19
   },
   {
-   "id": "pf-02-S17-101",
+   "id": "pg-025-S17-101",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 1138,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 210
   },
   {
-   "id": "pf-02-S17-104",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 846,
-   "grasp_ok": false
+   "id": "pg-025-S17-104",
+   "fraction": 0.25,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": -32.38,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 203
   },
   {
-   "id": "pf-02-S17-108",
+   "id": "pg-025-S17-108",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 969,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 337
   },
   {
-   "id": "pf-02-S18-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 1079,
-   "grasp_ok": false
+   "id": "pg-025-S18-100",
+   "fraction": 0.25,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 510.21,
+   "grip_drift_mm": 3.401,
+   "retention_screen": true,
+   "index_approach_ticks": 15
   },
   {
-   "id": "pf-02-S18-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 1039,
-   "grasp_ok": false
+   "id": "pg-025-S18-101",
+   "fraction": 0.25,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 497.04,
+   "grip_drift_mm": 0.0,
+   "retention_screen": false,
+   "index_approach_ticks": 113
   },
   {
-   "id": "pf-02-S18-104",
+   "id": "pg-025-S18-104",
+   "fraction": 0.25,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 942,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 228
   },
   {
-   "id": "pf-04-S15-100",
+   "id": "pg-05-S15-100",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 420,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 906
   },
   {
-   "id": "pf-04-S15-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 458,
-   "grasp_ok": false
+   "id": "pg-05-S15-101",
+   "fraction": 0.05,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 43.99,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 237
   },
   {
-   "id": "pf-04-S15-102",
+   "id": "pg-05-S15-102",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 376,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 813
   },
   {
-   "id": "pf-04-S15-103",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 453,
-   "grasp_ok": false
+   "id": "pg-05-S15-103",
+   "fraction": 0.05,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 497.11,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 210
   },
   {
-   "id": "pf-04-S15-104",
+   "id": "pg-05-S15-104",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 477,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 1011
   },
   {
-   "id": "pf-04-S17-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 448,
-   "grasp_ok": false
+   "id": "pg-05-S17-100",
+   "fraction": 0.05,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 500.41,
+   "grip_drift_mm": 0.0,
+   "retention_screen": false,
+   "index_approach_ticks": 128
   },
   {
-   "id": "pf-04-S17-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 433,
-   "grasp_ok": false
+   "id": "pg-05-S17-101",
+   "fraction": 0.05,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 497.77,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 211
   },
   {
-   "id": "pf-04-S17-104",
+   "id": "pg-05-S17-104",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 515,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 1088
   },
   {
-   "id": "pf-04-S17-108",
+   "id": "pg-05-S17-108",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 355,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 944
   },
   {
-   "id": "pf-04-S18-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 455,
-   "grasp_ok": false
+   "id": "pg-05-S18-100",
+   "fraction": 0.05,
+   "stop": "opposed finger load lost",
+   "grasp_ok": true,
+   "withdraw_mm": 496.5,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 131
   },
   {
-   "id": "pf-04-S18-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 453,
-   "grasp_ok": false
+   "id": "pg-05-S18-101",
+   "fraction": 0.05,
+   "stop": "Grip and full clearance need independent confirmation",
+   "grasp_ok": true,
+   "withdraw_mm": 501.26,
+   "grip_drift_mm": 6.568,
+   "retention_screen": false,
+   "index_approach_ticks": 139
   },
   {
-   "id": "pf-04-S18-104",
+   "id": "pg-05-S18-104",
+   "fraction": 0.05,
    "stop": "no opposed finger load",
-   "index_approach_ticks": 512,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S15-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 878,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S15-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 938,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S15-102",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 874,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S15-103",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 883,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S15-104",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 914,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S17-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 931,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S17-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 836,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S17-104",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 845,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S17-108",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 895,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S18-100",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 940,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S18-101",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 990,
-   "grasp_ok": false
-  },
-  {
-   "id": "pf-06-S18-104",
-   "stop": "no opposed finger load",
-   "index_approach_ticks": 877,
-   "grasp_ok": false
+   "grasp_ok": false,
+   "withdraw_mm": null,
+   "grip_drift_mm": null,
+   "retention_screen": null,
+   "index_approach_ticks": 1005
   }
  ]
 }
