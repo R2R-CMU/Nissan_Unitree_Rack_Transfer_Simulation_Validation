@@ -1102,3 +1102,10 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Full long-trim extraction is about 0.87 m.** The largest measured docked pull is about 0.51 m, so a single planted pull is short by at least 0.33 m.
 - **Offline pillar:** 6/6 lost grip.
 - **Next:** an evaluator-instrumented bench rerun to find where grip is lost: a snag on the rack versus gravity-moment slip. Plus a pinch-force bound against the Dex3 actuator limits.
+
+**Gate 2 bench, reproduced and classified** (dev/gate2-diag 45268ff7, 0ffd137d).
+- **Reproduction:** the stored long-trim bench came from `underhook_dynamic.py` at 05d942e9, not from `dyn_trial.py`. The current code reproduces it 16/16, deterministically across fresh processes. The earlier "not reproduced" result used the wrong driver and is superseded.
+- **Loss classes** (rule pre-declared in SNAG_RULE.md; a spike of 2× the 500 ms median rack force plus tangential load, within 200 ms of loss): 12 SNAG, 3 OTHER, 1 short with no loss. "SNAG" here means a spike with tangential load; it is not a proven snag.
+- **Pinch:** only 2 of 16 trials had both pinch digits in contact during withdraw. In those two, the gravity moment at a 500 mm pull needs 6.6 N, against 84 N of pinch capacity (ratio 0.06–0.08).
+- **Interpretation:** the losses are dominated by the under-hooked part catching on the rack. Neither gravity nor actuator limits explain them.
+- **Next:** locate where the part catches, measure the lift room in the pigeonhole, and check whether the grasp library has reachable two-digit pinch candidates.
