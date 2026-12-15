@@ -6,6 +6,7 @@ visual verification. An obstruction or opposed finger effort alone is never
 a successful pickup. The entire base pose at docking is a navigation estimate.
 """
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -77,6 +78,8 @@ def _matrix(q):
     mj.mju_quat2Mat(buf, np.ascontiguousarray(q))
     return buf.reshape(3, 3)
 
+
+PRESHAPE_INDEX_RAD = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
 
 class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
@@ -191,6 +194,13 @@ class _Arm:
             raise Unreachable('invalid hand transform')
         open_q = self.fingers_q(candidate['open'])
         shut_q = self.fingers_q(candidate['close'])
+        # Index pre-flex during the approach so the index trails the thumb (amendment pending).
+        # Zero by default. Dev feasibility only reads TRIM_PRESHAPE_DEV.
+        if PRESHAPE_INDEX_RAD:
+            for name in ('right_hand_index_0_joint', 'right_hand_index_1_joint'):
+                j = self.fingers.index(name)
+                step = np.sign(shut_q[j]-open_q[j])
+                open_q[j] = np.clip(open_q[j] + step*PRESHAPE_INDEX_RAD, self.m.jnt_range[-7:][j,0], self.m.jnt_range[-7:][j,1])
         approach = max(.110 if self.sling else .085, float(candidate.get('approach_m', .09)))
         if approach > .22:
             raise Unreachable('approach too long at this dock')

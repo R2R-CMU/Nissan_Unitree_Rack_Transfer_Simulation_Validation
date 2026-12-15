@@ -1,0 +1,223 @@
+{
+ "study": "gate1-stick-preshape-feasibility-dev",
+ "note": "Dev only, seeds 100-111 at S15/S17/S18 (short and normal). Offsets 0.2, 0.4, 0.6 rad on right index. Not counted.",
+ "result": "0 of 36 grasps closed; every run stopped at no opposed finger load. The pre-shape fallback fails on dev as implemented.",
+ "trials": [
+  {
+   "id": "pf-02-S15-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 931,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S15-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1125,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S15-102",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1088,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S15-103",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1072,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S15-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 981,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S17-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1025,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S17-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1138,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S17-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 846,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S17-108",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 969,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S18-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1079,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S18-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 1039,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-02-S18-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 942,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S15-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 420,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S15-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 458,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S15-102",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 376,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S15-103",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 453,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S15-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 477,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S17-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 448,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S17-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 433,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S17-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 515,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S17-108",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 355,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S18-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 455,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S18-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 453,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-04-S18-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 512,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S15-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 878,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S15-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 938,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S15-102",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 874,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S15-103",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 883,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S15-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 914,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S17-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 931,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S17-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 836,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S17-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 845,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S17-108",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 895,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S18-100",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 940,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S18-101",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 990,
+   "grasp_ok": false
+  },
+  {
+   "id": "pf-06-S18-104",
+   "stop": "no opposed finger load",
+   "index_approach_ticks": 877,
+   "grasp_ok": false
+  }
+ ]
+}
