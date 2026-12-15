@@ -1087,3 +1087,10 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Safety and timing:** no falls. Loop time median about 78 s, p95 89.8 s.
 - **Solver profile caveat:** the navigation path has no solver option and ran with the g1_free.xml model options, not `stick`. Navigation under the gate profile `stick` has been measured only in the dest-dock loop study, at 30/40.
 - **Not done:** a correction for the return-pose miss; seed 195's front loss remains unexplained.
+
+**Amendment 7 dev-48** (dev/gate1-stick; fresh dev seeds 124–139 at S15, S17 and S18; `stick`; clearance m = 5 mm). Development result, not counted.
+- **Pass rate:** 48/48, Wilson 0.926–1.0, 16/16 at each slot.
+- **Hold drift:** median 2.59 mm, p95 3.43 mm. Hold angle: median 1.27°, p95 1.45°.
+- **Closure drift:** median 14.6 mm / 4.7°, p95 16.2 mm / 5.1°. This is the part's shift during finger closure, and it exceeds the 5 mm / 3° pre-walk limit. So loaded walking still needs the in-hand re-estimate (Amendment 4j route), even if gate 1 passes.
+- **Review:** no HIGH findings. Two MEDIUM findings fixed (wall-time guard, normal sign), recorded in the Amendment 7 addendum (cecb9999). Five LOW findings recorded, not fixed.
+- **Confirmatory 5400–5499:** with n = 100, the Wilson lower bound reaches 0.95 only at 100/100 (99/100 gives 0.9455). It is the next step.
