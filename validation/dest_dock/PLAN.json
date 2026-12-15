@@ -133,5 +133,9 @@
     },
     "primary_validation": "stick_C1_5200..5209 and stick_C0_5200..5209 (paired)",
     "dev_sanity": "dev_s0_stick_C1 and bitwise_default_s0b (default path trace must equal 733b94a9 for seed 0)"
+  },
+  "review_after_validation": {
+    "reviewer_2": "No HIGH. MEDIUM: waypoint ankle targets are re-anchored to the previous solution (drift could accumulate; measured worst 2.1 mm at D17 and 0.46 mm at D07). MEDIUM: result.json does not record solver, crouch or dest_slot (mapping is by run name, see RESULTS.json). MEDIUM: _Arm.ff checks lateral support only, so fore-aft centre-of-mass shift at deep crouch is not checked. LOW: no joint-limit margin; per-component step clip.",
+    "decision": "Not changed after validation started, to keep the pre-registration valid. Listed as limitations."
   }
 }
