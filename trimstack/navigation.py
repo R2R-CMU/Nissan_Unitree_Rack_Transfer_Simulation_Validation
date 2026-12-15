@@ -13,6 +13,7 @@ stances in reach.json and scene.json) and is used only as the reference for fits
 Truth (base pose, contacts, falls) is read only by the parent harness, for scoring.
 """
 import argparse
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -57,7 +58,20 @@ ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
-MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
+# Opt-in head-camera sensor-error model (--sensor-error / --sensor-latency). Off by default: the legacy stream is unchanged.
+# Depth noise: sigma_z = sqrt(FLOOR^2 + (z^2 * DISP / (f * BASELINE))^2), the stereo model eps_z = z^2 * eps_d / (f * B)
+# (Keselman et al., "Intel RealSense Stereoscopic Depth Cameras", arXiv:1705.05548, Eq. 2; disparity RMS 0.08 px static
+# and 70 mm baseline from its R200 unit, Sec. 4.2). f is the simulated head camera's focal length in pixels.
+# The 0.6 mm floor is the constant carried over from the earlier docked study. Dropout 5% is that study's value.
+SENSOR_FLOOR_M = .0006
+SENSOR_DISP_PX = .08
+SENSOR_BASELINE_M = .07
+SENSOR_DROPOUT = .05
+# Head-camera extrinsic error, drawn once per episode from the seed (uniform per-axis bounds). ASSUMED magnitudes,
+# not measured on any hardware; these are the residual sizes a hand-eye calibration might leave.
+EXTRINSIC_ROT_DEG = .5
+EXTRINSIC_TRANS_M = .003
+MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
 def _body_points(d, depth, last_range):
@@ -887,8 +901,38 @@ def _truth_at(snap, t0):
     return dict(t=round(snap['t'] - t0, 3), x=snap['base'][0], y=snap['base'][1], yaw=snap['yaw_rad'])
 
 
+def _head_extrinsic(m, seed):
+    """Perturb the g1_head_rgb camera pose on the parent's in-memory plant model only (the worker loads its own
+    model from the root, so the controller keeps nominal extrinsics). Returns the drawn error for the evaluator record."""
+    rng = np.random.default_rng([seed, 0x5E1])
+    rot = np.radians(rng.uniform(-EXTRINSIC_ROT_DEG, EXTRINSIC_ROT_DEG, 3))
+    trans = rng.uniform(-EXTRINSIC_TRANS_M, EXTRINSIC_TRANS_M, 3)
+    cid = m.camera('g1_head_rgb').id
+    q = np.zeros(4)
+    qe = np.array([1., 0., 0., 0.])
+    for axis, ang in zip(np.eye(3), rot):     # rotation about the camera's own x, y, z axes in turn
+        mj.mju_axisAngle2Quat(q, axis, ang)
+        tmp = np.zeros(4)
+        mj.mju_mulQuat(tmp, qe, q)
+        qe = tmp
+    quat = np.zeros(4)
+    mj.mju_mulQuat(quat, m.cam_quat[cid].copy(), qe)
+    m.cam_quat[cid] = quat
+    m.cam_pos[cid] = m.cam_pos[cid] + trans
+    return dict(rot_deg=np.degrees(rot).round(4).tolist(), trans_m=trans.round(6).tolist())
+
+
+def _sensor_depth(depth, rng, f_px):
+    """Per-pixel depth error (stereo quadratic model, floor in quadrature) and dropout, drawn on the simulator side."""
+    z = depth.astype(np.float64)
+    sig = np.sqrt(SENSOR_FLOOR_M ** 2 + (z ** 2 * SENSOR_DISP_PX / (f_px * SENSOR_BASELINE_M)) ** 2)
+    out = z + rng.normal(0., 1., z.shape) * sig
+    out[rng.random(z.shape) < SENSOR_DROPOUT] = 0.
+    return out.astype(np.float32)
+
+
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
-        turn_fix=None, turn_handover=None, turn_offset=None):
+        turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -934,6 +978,16 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     reason = ''
     final = None
     wall0 = perf_counter()
+    sensor_on = bool(sensor_error or sensor_latency)
+    extrinsic = None
+    f_px = None
+    if sensor_error:
+        cid = m.camera('g1_head_rgb').id
+        extrinsic = _head_extrinsic(m, seed)            # parent-side plant model only
+        f_px = (270 / 2.) / np.tan(np.radians(m.cam_fovy[cid]) / 2.)
+    srng = np.random.default_rng([seed, 0x5E2]) if sensor_error else None   # per-frame depth error, simulator side
+    consumed = [] if sensor_on else None                # sha256 of each depth array sent to the controller (replay record)
+    held = None                                         # one-frame latency buffer (depth, frame_s)
     cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
     try:
         for i in range(int(round(max_s / .001))):
@@ -946,15 +1000,23 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                 cam_renderer.enable_depth_rendering()
                 depth = cam_renderer.render().copy()
                 cam_renderer.disable_depth_rendering()
-                if seed:
+                if sensor_error:
+                    depth = _sensor_depth(depth, srng, f_px)
+                elif seed:
                     depth = depth + rng.normal(0, .0006, depth.shape)
                     depth[rng.random(depth.shape) < .05] = 0.
                 depth = depth.astype(np.float32)
                 frame = t
+                if sensor_latency:
+                    # One frame (100 ms) of latency: the controller gets the previous frame with its own timestamp.
+                    depth, frame, held = (held[0], held[1], (depth, frame)) if held is not None else (None, None, (depth, frame))
             joints = d.qpos[7:50].copy()
             rates = d.qvel[6:49].copy()
             gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
             accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
+            if consumed is not None and depth is not None:
+                consumed.append([round(t, 3), None if frame is None else round(float(frame), 3),
+                                 hashlib.sha256(depth.tobytes()).hexdigest()])
             parent.send((t, joints, rates, gyro, accel, depth, frame))
             resp = parent.recv()
             tau, status = resp
@@ -1057,6 +1119,15 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                   contact_log=contact_log[:600], contact_steps=len(contact_log),
                   dest_ready_estimate=summary.get('dest_ready_estimate') if _ESTIMATE_LOG else None,
                   dest_ready_truth=_truth_at(marks.get('Destination dock ready'), summary.get('dest_t0') or 0.) if _ESTIMATE_LOG else None)
+    if sensor_on:
+        # Evaluator record, written after the worker exits. The policy never received these parameters.
+        result['sensor_model'] = dict(
+            depth_noise=dict(floor_m=SENSOR_FLOOR_M, disparity_px=SENSOR_DISP_PX, baseline_m=SENSOR_BASELINE_M,
+                             focal_px=None if f_px is None else round(float(f_px), 3), dropout=SENSOR_DROPOUT,
+                             source='Keselman et al., arXiv:1705.05548, Eq. 2 and Sec. 4.2') if sensor_error else None,
+            head_extrinsic=extrinsic, latency_frames=1 if sensor_latency else 0,
+            consumed_frames=len(consumed), consumed_file='sensor_consumed.json')
+        (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
@@ -1076,6 +1147,9 @@ if __name__ == '__main__':
     ap.add_argument('--turn-fix', type=float, default=None, help='phase 4: turn deadband band in rad (off by default)')
     ap.add_argument('--turn-handover', type=float, default=None, help='phase 4 variant B: move-to-settle band (off by default)')
     ap.add_argument('--turn-offset', type=float, default=None, help='phase 4 candidate: turn target offset in rad (off by default)')
+    ap.add_argument('--sensor-error', action='store_true',
+                    help='head depth noise, dropout and per-episode head-camera extrinsic error (off by default)')
+    ap.add_argument('--sensor-latency', action='store_true', help='deliver the previous depth frame, one frame (100 ms) late (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
-        turn_handover=a.turn_handover, turn_offset=a.turn_offset)
+        turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency)
