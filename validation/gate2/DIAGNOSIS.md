@@ -179,3 +179,15 @@ The earlier pinch pass (`pinch_end.json`) mislabelled the digit groups. In the b
 - The bench poses (underhook frontier) are not library candidates. The nearest library open-joint pose is 1.4–2.1 rad away in joint norm for all 8 poses.
 
 Committed corrected output: `pinch_end_corrected.json`. Descriptive only.
+
+## H re-score with corrected contact groups (criteria unchanged from e7c3d7ba)
+
+Per-trial values in `H_rescore.json`. The pinch axis u is the unit vector from the thumb (group 2) contact centroid to the centroid of the index and middle (groups 3 and 4) contacts present in the step. The angular-velocity test uses the window-averaged angular velocity over the 200 ms before loss.
+
+Results over 15 losses (one trial, rank 3 draw 0, has no loss):
+- (a) shelf contact ends within 200 ms before loss: 11 of 15. Two fail: rank 30 draw 1 (497 ms), rank 24 draw 1 (279 ms). Rank 2 (two trials) has no shelf contact in the 500 ms window, which fails the literal criterion.
+- (b) CoM at or beyond the shelf front edge: 14 of 15. Rank 3 draw 1 fails (CoM 118 mm outboard).
+- (c) angular velocity mainly about the pinch axis: evaluable in 14 of 15 (rank 11 draw 0 has no pinch pair in the window). 12 of those 14 pass (fraction ≥ 0.5).
+- All three together: 8 of 15 losses.
+
+H as pre-registered ("for each loss") is **not supported**: 8 of 15 losses meet all three criteria. Criterion (b) is weak, because the CoM is already 0.39–0.46 m past the edge for most losses, so it does not discriminate. Criterion (a) fails for the two longest contact-to-loss gaps.
