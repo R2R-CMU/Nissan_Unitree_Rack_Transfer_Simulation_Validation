@@ -982,4 +982,4 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
 - On the 127 frames that do register: p95 2.26 mm / 1.06°, worst 3.47 mm / 1.63°.
 - The bias budget derived from these, b_t ≈ 2.7 mm and b_r ≈ 1.9°, is provisional. It is conditional on registration succeeding and is not registered.
 
-**Consequence.** As built, the in-hand re-estimate route to gate 1 has low availability at S19/S24 hold poses. The cause is the hold geometry and the registration, not calibration. The other route, drift from closure of at most 5 mm / 3°, also fails: 12–17 mm. Both gate-1 routes before loaded walking are currently blocked.
+**Consequence.** Whether a run registers is bimodal, and it splits by run, not by slot: S13-1 failed 70/70 while S19-1 registered 57 frames. The cause is not yet diagnosed. It may be the dump script, which was patched on 14 December, or the grip and hold state of individual runs. Gate 1 before loaded walking is therefore not demonstrated by the in-hand route and is under diagnosis. Drift from closure (12–17 mm) does not meet the 5 mm route.
