@@ -167,3 +167,15 @@ Definitions: the thumb carries no force in these grasps, so the pinch is index p
 - **Premise check.** The claim that the two-digit pinch is gone more than 200 ms before loss holds for one trial (rank 3 draw 1, 224 ms). It does not hold generally: 4 trials keep the pinch through loss, and 3 lose it within 90 ms or after.
 
 Caveat: the 0.05 N threshold is descriptive. Pinch formation and end are sensitive to it.
+
+## Correction to the pinch addendum above (supersedes it)
+
+The earlier pinch pass (`pinch_end.json`) mislabelled the digit groups. In the bench, group 1 holds other hand and wrist geoms, group 2 is the thumb, group 3 the index and group 4 the middle. The earlier pass read group 1 as "thumb" (always zero) and never logged group 4. So:
+
+- The "thumb carries no force" result and the "pinch never formed in 8 trials" result are artifacts. The thumb contacts the part in all 16 trials (summed normal force up to 65 N, a sum over contacts that has not been checked for penetration).
+- Corrected pinch (thumb plus index or middle above 0.05 N) forms in all 16 trials.
+- In 12 of 16 trials the pinch persists to the end of the run. Loss is then drift within an intact pinch, not pinch loss.
+- Pinch-end before loss: 2 trials, both with the index unloading first and no rack contact, 30 and 77 ms before loss (rank 6, draws 0 and 1). One trial has rack contact in the window (rank 3 draw 1, 4.5 N), and its pinch ends 99 ms after loss.
+- The bench poses (underhook frontier) are not library candidates. The nearest library open-joint pose is 1.4–2.1 rad away in joint norm for all 8 poses.
+
+Committed corrected output: `pinch_end_corrected.json`. Descriptive only.
