@@ -1061,3 +1061,12 @@ The 4i premise was wrong: the observed points were not mostly non-part points. A
 The low inlier fraction comes from the inlier test measuring distance to only 800 CAD samples, out of about 110,000 vertices. On one frame, 541 of 13,328 points fall within 3 mm of those samples. Against the dense front-facing CAD at the fitted pose, 98.3% fall within 3 mm (median 0.76 mm).
 
 Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gates unchanged. Because the fraction gate will then barely bind, a strengthened negative control with near-miss wrong priors will be registered before evaluation.
+
+**Amendment 7 registered** (dev/gate1-stick fd642af5, before any evaluation): planning-side index clearance m = 5 mm, with a bounded direction search and a fallback.
+- **Last dev re-check** (code f5e3649e, same 36 dev trials, not counted): 36/36 completed and all retained.
+  - zero index contact during the approach;
+  - hold drift 2.1–4.2 mm; withdraw 510.4–511.4 mm;
+  - no fixture or left-arm contact.
+  - Planning time: p50 9.8 s, p95 13.0 s, max 14.0 s.
+- **Earlier dev iterations** (35/36 each) and the nominal 32/36 are listed in the amendment.
+- **Next:** dev-48 on fresh seeds 124–139, a reviewer pass, then the confirmatory 5400–5499 run under `stick`, X = 0.95.
