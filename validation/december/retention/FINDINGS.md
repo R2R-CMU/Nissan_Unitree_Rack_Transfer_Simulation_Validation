@@ -1276,3 +1276,10 @@ With the correct mapping:
   - the site-distance trade-off run was killed before it finished;
   - no pre-registration was written;
   - run3's per-trace checksums are still missing.
+
+**Dest-dock turn offset (0.04 rad): the dev rule holds** (dev/dest-dock 5152ad57; registered in 24c36d45; dev seeds 100–119, `stick`).
+- **Offset:** 18/20 full loops, 0 turn timeouts, 0 falls, 0 contact.
+- **Baseline on the same seeds:** 14/20, 1 turn timeout.
+- **Where the 0.04 came from:** the empty-floor turn study (dev seeds 1–2), not tuned on 100–119.
+- **Process lapse:** the validation on 5260–5299 was launched from 24c36d45 (navigation.py unchanged since) before this dev result was committed. The result was committed before any validation output was read.
+- **Validation:** base versus offset on 40 paired seeds, running now.
