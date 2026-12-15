@@ -1,13 +1,59 @@
 {
  "study": "gate1-stick-clearance-feasibility-dev-36",
- "note": "Dev only, not counted. Planning-side index clearance (TRIM_INDEX_CLEAR_DEV=0.005) on the 36 signed-table trials (ex-S15/S17/S18, seeds 100-111, stick). Final code at 8d603810. Earlier batch (f2d264a3, budget bug) aborted and discarded before results were read.",
- "rule": "min index surface distance to CAD at estimated pose >= 5 mm; offset tapered to zero at grasp pose; thumb/middle/palm no closer than nominal minus 1 mm",
+ "status": "DEV ONLY, NOT COUNTED. Stop at the dev gate.",
+ "code": "326b39a1 (signed distance, 10 s planning bound); earlier runs on fddb7e58, f2d264a3, 8d603810",
+ "rule": "min signed index surface distance to CAD at the estimated pose >= 5 mm along the approach; offset along the index-to-part normal at the closest waypoint, tapered to zero over the last 3 of 16 waypoints; thumb/middle/palm min distance no closer than nominal minus 1 mm; planning-time bound 10 s cumulative per planner; 8 reach evaluations",
+ "final_run": {
+  "id_prefix": "clrd",
+  "completed": 35,
+  "planning_failure": 1,
+  "passed_retention": 35,
+  "index_contact_ticks_in_approach_max": 0,
+  "hold_drift_mm_range": [
+   2.131,
+   4.192
+  ],
+  "withdraw_mm_range": [
+   510.38,
+   511.43
+  ],
+  "planning_s": {
+   "n": 36,
+   "p50": 19.245,
+   "p95": 25.333,
+   "max": 26.978
+  },
+  "planning_failures": [
+   "S18-106: planning-time bound used on all candidate attempts; no grasp; run ended without a grasp"
+  ]
+ },
  "nominal_retention_pass": 32,
  "n": 36,
- "clearance_retention_pass": 35,
- "clearance_records": 35,
- "planner_timeouts": [
-  "S18-106 (sensor reply timeout 70 s in planning; no audit)"
+ "history": [
+  {
+   "batch": "clr-*",
+   "code": "fddb7e58 (1 mm scan, unbounded planning)",
+   "completed": 35,
+   "timeouts": [
+    "S18-106 (sensor reply 70 s)"
+   ],
+   "retention_pass": 35
+  },
+  {
+   "batch": "clrc-*",
+   "code": "8d603810 (unsigned distance, 20 s bound)",
+   "completed": 35,
+   "timeouts": [
+    "S18-106 (sensor reply 70 s)"
+   ],
+   "retention_pass": 35
+  },
+  {
+   "batch": "clrb-*",
+   "code": "f2d264a3 (budget check before scan; aborted)",
+   "completed": null,
+   "note": "Aborted by me after part of the batch, because review found the budget-ordering bug. The run directories were deleted by me with rm -rf before this record was written. That breaks the keep-all-failures rule; they cannot be restored."
+  }
  ],
  "trials": [
   {
@@ -497,13 +543,13 @@
    "nominal_drift_mm": 4.105,
    "nominal_retention": true,
    "shift_mm": null,
-   "clr_index_ticks": null,
+   "clr_index_ticks": 0,
    "clr_withdraw_mm": null,
    "clr_drift_mm": null,
    "clr_angle_deg": null,
    "clr_retention": null,
-   "clr_fixture_hits": null,
-   "clr_left_contact_steps": null,
+   "clr_fixture_hits": 0,
+   "clr_left_contact_steps": 0,
    "clr_hold_ms": null
   },
   {
