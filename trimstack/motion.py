@@ -82,6 +82,8 @@ def _matrix(q):
 # Dev-only: fraction of the open-to-closed travel to pre-flex the index. Must stay below 1 so the
 # pre-flex never passes the closed target. Zero (default) leaves the controller unchanged.
 PRESHAPE_INDEX_FRAC = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
+# Dev-only tactile stop threshold (N) on the index pad. 0 disables it. Amendment value is set before evaluation.
+PAD_STOP_N = float(os.environ.get('TRIM_PAD_STOP_DEV', '0') or 0)
 
 class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
@@ -103,6 +105,7 @@ class _Arm:
         self.limit = m.jnt_actfrcrange[self.motor, 1].copy()
         self.kp = np.zeros(43)
         self.kd = np.zeros(43)
+        self.ctx = None
         for i, j in enumerate(self.motor):
             name = m.joint(j).name
             if '_hand_' in name:
@@ -235,7 +238,40 @@ class _Arm:
                 path = None
         if path is None:
             raise Unreachable(why)
-        q = closure[-1]
+        self.ctx = dict(start=start.copy(), p=p.copy(), R=R.copy(), point=point.copy(), part=part,
+                        candidate=candidate, lift_m=lift_m, pull_m=pull_m, shut_q=shut_q.copy())
+        path.extend(self._tail(closure[-1], start, p, R, point, part, candidate, lift_m, pull_m))
+        return path
+
+    def reanchor(self, sensed, ctx, bank_index):
+        """Early tactile stop. Re-anchor the rest of the plan to the measured wrist pose.
+
+        Closure runs from the current arm pose to the library's closed fingers. Lift, withdraw
+        and hold are rebuilt as the same relative offsets from the measured wrist, with the
+        planned orientation. An unreachable or colliding tail raises Unreachable (grasp aborted).
+        """
+        q_joint = np.empty(43)
+        q_joint[self.order] = sensed
+        q = np.r_[ctx['start'][:7], q_joint]
+        self.d.qpos[:50] = q[:50]
+        mj.mj_kinematics(self.m, self.d)
+        p_meas = self.d.xpos[self.hand].copy()
+        closed = q.copy()
+        closed[-7:] = ctx['shut_q']
+        closure = np.linspace(q, closed, 18)
+        shift = p_meas - ctx['p']
+        try:
+            tail = self._tail(closed.copy(), ctx['start'], p_meas, ctx['R'], ctx['point'] + shift,
+                              ctx['part'], ctx['candidate'], ctx['lift_m'], ctx['pull_m'])
+        except Unreachable as exc:
+            raise Unreachable('%s (wrist shift %.1f mm)' % (exc, 1000*np.linalg.norm(shift)))
+        return ([('close', .52, *self.bank(closure)), ('check grip', .22, *self.bank(closure[-1:]))] + tail,
+                float(np.linalg.norm(shift)))
+
+    def _tail(self, q, start, p, R, point, part, candidate, lift_m, pull_m):
+        """Lift, withdraw, optional hang and hold from arm configuration q and hand pose (p, R).
+        Re-anchor uses the same code with the measured wrist pose after an early tactile stop."""
+        path = []
         long_pull = pull_m > .30
         duration = 2.70 if long_pull else .95
         span = np.linspace(0.,1.,75 if long_pull else 12)
@@ -403,6 +439,16 @@ class Pick:
             if _matrix(np.asarray(imu, dtype=float))[2,2] < .94:
                 self._finish('pelvis tilt limit')
             else:
+                if (PAD_STOP_N and tactile is not None and self.path[self.index][0] == 'guarded approach'
+                        and self.arm.ctx is not None and tactile[0] > PAD_STOP_N):
+                    try:
+                        segments, shift = self.arm.reanchor(sensed, self.arm.ctx, self.index)
+                    except Unreachable as exc:
+                        self._finish('grasp aborted: ' + str(exc))
+                        return np.zeros(43)
+                    self.path = self.path[:self.index] + segments
+                    self.reanchor_mm = round(1000*shift, 2)
+                    self.stop_index = self.index
                 name,duration,angles,ff = self.path[self.index]
                 self.phase = name
                 self.t += dt

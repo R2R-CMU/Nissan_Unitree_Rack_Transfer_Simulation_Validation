@@ -44,9 +44,11 @@ def closure_outcome(closure,closure_max,hold_reached):
 
 TACTILE_PADS=('right_hand_index_1_link','right_hand_thumb_2_link')
 TACTILE_LATENCY_TICKS=20      # 20 ms transport delay
-TACTILE_NOISE_N=0.05          # 1 sigma Gaussian noise per pad (N)
+TACTILE_NOISE_N=0.10          # 1 sigma Gaussian sensor noise per pad (N), modelled, not simulator noise
 TACTILE_QUANT_N=0.05          # quantization step (N)
 TACTILE_MAX_N=500.
+TACTILE_BIAS_STEP_N=0.0005    # slow bias drift per tick (random walk, N)
+TACTILE_BIAS_MAX_N=0.10       # bias drift bound (N)
 
 def pad_normal_forces(m,d,pad_bodies):
     """Sum of the normal contact force on each distal pad. A pad reports one scalar; it sees no part ID or position."""
@@ -55,19 +57,22 @@ def pad_normal_forces(m,d,pad_bodies):
     if not len(g): return out
     f=np.zeros(6)
     for i,(a,b) in enumerate(g):
-        for side,other in ((a,b),(b,a)):
-            body=m.geom_bodyid[side]
-            for pad_index,pad_body in enumerate(pad_bodies):
-                if body==pad_body:
-                    mj.mj_contactForce(m,d,i,f)
-                    out[pad_index]+=abs(f[0])
+        bodies={m.geom_bodyid[a],m.geom_bodyid[b]}
+        for pad_index,pad_body in enumerate(pad_bodies):
+            if pad_body in bodies:  # every contact on the pad, whatever the partner; counted once
+                mj.mj_contactForce(m,d,i,f)
+                out[pad_index]+=abs(f[0])
     return out
 
-def tactile_reading(raw,rng):
-    """Noisy, quantized, clipped reading of the pad force (the only tactile signal the controller gets)."""
-    value=raw+rng.normal(0.,TACTILE_NOISE_N,2)
+def tactile_reading(raw,rng,bias):
+    """Modelled pad sensor: slow bias drift, Gaussian noise, quantization, clipping.
+
+    Returns (reading, new_bias). The reading is the only tactile signal the controller gets.
+    """
+    bias=np.clip(bias+rng.normal(0.,TACTILE_BIAS_STEP_N,2),-TACTILE_BIAS_MAX_N,TACTILE_BIAS_MAX_N)
+    value=raw+bias+rng.normal(0.,TACTILE_NOISE_N,2)
     value=np.clip(value,0.,TACTILE_MAX_N)
-    return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N
+    return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N, bias
 
 def simulate(folder,config,live=False):
     db=Inventory()
@@ -143,6 +148,7 @@ def simulate(folder,config,live=False):
     pad_bodies=[m.body(n).id for n in TACTILE_PADS]
     tact_rng=np.random.default_rng(90002+seed)
     tact_buf=[np.zeros(2) for _ in range(TACTILE_LATENCY_TICKS)]
+    tact_bias=np.zeros(2)
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
@@ -200,7 +206,7 @@ def simulate(folder,config,live=False):
                     pose0=d.xpos[body].copy()
                 if frame_s is not None:
                     ticks.append(k);captured.append(frame_s)
-                tactile=tactile_reading(tact_buf.pop(0),tact_rng)
+                tactile,tact_bias=tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
                           d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile)
                 validate(sample)
@@ -294,7 +300,7 @@ def simulate(folder,config,live=False):
             if reason=='visual lift confirmation required' and config['depth']:
                 event('Check extraction')
                 terminal=Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng))
+                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)[0])
                 validate(terminal)
                 np.savez(folder/'terminal.npz',t=terminal.t,frame_s=end_s,
                          sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel,terminal.tactile]))

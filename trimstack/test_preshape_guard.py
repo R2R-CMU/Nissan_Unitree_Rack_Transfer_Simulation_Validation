@@ -14,13 +14,15 @@ class PreshapeGuard(unittest.TestCase):
         self.assertEqual(float(out), 0.0)
 
     def test_no_release_config_sets_it(self):
-        allowed = {'motion.py', 'station.py', 'test_preshape_guard.py'}  # station.py only refuses to start when it is set
+        allowed = {'motion.py', 'station.py', 'test_preshape_guard.py'}  # station.py only refuses to start when set
         hits = []
         for path in list((ROOT / 'trimstack').rglob('*.py')) + list((ROOT / 'trimstack').glob('*.service')):
             if path.name in allowed:
                 continue
-            if 'TRIM_PRESHAPE_DEV' in path.read_text(errors='ignore'):
-                hits.append(path.name)
+            text = path.read_text(errors='ignore')
+            for knob in ('TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV'):
+                if knob in text and path.name not in ('motion.py', 'station.py', 'test_preshape_guard.py'):
+                    hits.append(path.name + ':' + knob)
         self.assertEqual(hits, [], 'TRIM_PRESHAPE_DEV must not be set outside motion.py: ' + ', '.join(hits))
 
 if __name__ == '__main__':

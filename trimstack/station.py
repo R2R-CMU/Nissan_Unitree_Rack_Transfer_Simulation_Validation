@@ -265,6 +265,7 @@ def main():
     print('Simulation only',server.authority,REV,flush=True)
     server.serve_forever()
 if __name__=='__main__':
-    if os.environ.get('TRIM_PRESHAPE_DEV','0') not in ('','0'):
-        raise SystemExit('Refusing to serve: TRIM_PRESHAPE_DEV is a dev-only knob and must be unset on the station')
+    for knob in ('TRIM_PRESHAPE_DEV','TRIM_PAD_STOP_DEV'):
+        if os.environ.get(knob,'0') not in ('','0'):
+            raise SystemExit('Refusing to serve: '+knob+' is a dev-only knob and must be unset on the station')
     main()
