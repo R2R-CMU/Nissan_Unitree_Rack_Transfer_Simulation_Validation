@@ -1333,3 +1333,23 @@ With the correct mapping:
 - **Planted-arm pull from the docked stance:** 0.462 m at row 5 and 0.231 m at row 6, against the 0.553 m needed.
 - **Near-CoM candidates:** the current generator does not produce any.
 - **Next:** generate near-CoM candidates, then run the cheap static, clearance and reach checks.
+
+**Dest-dock turn offset: paired validation** (dev/dest-dock 2c8dfcfd; code 24c36d45; seeds 5260–5299, `stick`, unloaded loop with a D01 destination).
+
+| Arm | Pass | Wilson 95% | Median loop | p95 loop |
+|---|---|---|---|---|
+| Baseline | 29/40 | 57–84% | 79.4 s | 87.5 s |
+| Offset 0.04 rad | 35/40 | 74–95% | 79.0 s | 86.0 s |
+
+- **Paired outcomes:** 25 both pass, 10 offset only, 4 baseline only, 1 both fail. McNemar exact two-sided p = 0.18, so the +15-point difference is **not significant**.
+- **Safety:** 0 falls and 0 ms of rack or invalid contact in both arms. The offset arm had 0 turn timeouts, the baseline 1.
+- **Offset failures (5):**
+  - the visual back-walk on the return lost the rack front (5275, 5282);
+  - the start-check correction limit was hit (5285, 5288);
+  - an S13 corridor miss (5287, also failed in the baseline).
+- **Baseline failures (11):** destination or S13 corridor stops (3), a return turn timeout (1), the start-check correction limit (3), the back-walk lost the rack front (3), and a start-check rejection (1).
+- **Caveats:**
+  - 0.04 rad was chosen from dev characterization data (the empty-floor turn study), not fixed in advance.
+  - It is an empirical bias correction; the planner-level cause of the undershoot is not explained.
+  - The validation was launched before the dev result was committed. That result was committed before any validation output was read.
+- **Decision:** keep `--turn-offset` available but off by default. It is a candidate for the loaded-walk build, to be re-measured under load. Return-leg rack-front loss and start-check convergence are now the leading unloaded-loop failures.
