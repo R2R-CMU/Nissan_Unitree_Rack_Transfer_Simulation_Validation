@@ -1,0 +1,172 @@
+{
+ "note": "Amendment 4j streams with the unchanged 4f filter (K=5, W=0.5 s, M=3, S=10.5 mm; trimstack/inhand_filter.py). Dev only, stick, 9 runs, all 70 frames per stream. Issued estimates scored against truth (5 mm and 3 deg). Amendment 4k NOT registered: the main stream is clean (0 issued out of gate) but the wrong-prior controls issue 8 estimates out of gate (7/4: 5, 10/5: 1, 20/8: 2), so the issued level does not meet the negative-control criterion.",
+ "aggregate_9_runs": {
+  "main": {
+   "issued": 608,
+   "out": 0,
+   "worst_mm": 3.549382005934614,
+   "worst_deg": 1.8818256434492613,
+   "frac": [
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971
+   ],
+   "first": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "raw_bad": 14
+  },
+  "off7_4": {
+   "issued": 580,
+   "out": 5,
+   "worst_mm": 7.516940011454505,
+   "worst_deg": 3.5406215682663875,
+   "frac": [
+    0.971,
+    0.786,
+    0.9,
+    0.971,
+    0.971,
+    0.829,
+    0.971,
+    0.971,
+    0.971
+   ],
+   "first": [
+    0.2,
+    0.6,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "raw_bad": 41
+  },
+  "off10_5": {
+   "issued": 573,
+   "out": 1,
+   "worst_mm": 6.832389469801788,
+   "worst_deg": 2.953940607584786,
+   "frac": [
+    0.914,
+    0.929,
+    0.9,
+    0.826,
+    0.971,
+    0.857,
+    0.971,
+    0.971,
+    0.9
+   ],
+   "first": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "raw_bad": 34
+  },
+  "off20_8": {
+   "issued": 603,
+   "out": 2,
+   "worst_mm": 5.928884583312658,
+   "worst_deg": 2.226252094919175,
+   "frac": [
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.971,
+    0.899,
+    0.971,
+    0.971
+   ],
+   "first": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "raw_bad": 21
+  },
+  "flip180x": {
+   "issued": 0,
+   "out": 0,
+   "worst_mm": 0.0,
+   "worst_deg": 0.0,
+   "frac": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "first": [],
+   "raw_bad": 0
+  }
+ },
+ "main_raw_out_of_gate_frame_k_by_run": {
+  "g0-stick-S13-0": [],
+  "g4h-stick-S13-1": [
+   11300,
+   12000,
+   15000,
+   16900
+  ],
+  "g4h-stick-S13-2": [
+   13300,
+   13700
+  ],
+  "g4h-stick-S19-0": [
+   15300
+  ],
+  "g4h-stick-S19-1": [],
+  "g4h-stick-S19-2": [],
+  "g4h-stick-S24-0": [
+   11400,
+   18000
+  ],
+  "g4h-stick-S24-1": [
+   11700,
+   12100,
+   13100,
+   13400,
+   18000
+  ],
+  "g4h-stick-S24-2": []
+ },
+ "raw_out_of_gate_pattern": "Main: 14 raw out-of-gate frames, scattered (gaps of 2-4 frames within runs, e.g. S24-1 13100/13400). The filter issues nothing on any of them, so none reaches the issued stream.",
+ "runtime": "Per frame median 9.2 s measured in batch under load 30-50 with 2 parallel jobs. Single-frame profile (idle core) about 1.6 s total: _score 0.62 s over 2425 grid calls, occluder+mesh 0.34 s, FK 0.26 s, _front 0.17 s, ICP 0.13 s. The dense inlier test is not a hot spot. No speedup applied (accept flags unchanged)."
+}
