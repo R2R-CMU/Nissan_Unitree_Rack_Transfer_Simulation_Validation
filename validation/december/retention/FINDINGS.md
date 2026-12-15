@@ -1053,3 +1053,11 @@ The registration is landing in the right place but is then rejected by the inlie
 - **Why:** the region-of-interest box (CAD extents plus the search window plus a margin) contains all 4000 subsampled points. The denominator is therefore unchanged, and the fraction stays at 0.142–0.153.
 - **Criterion (a) and the negative control** (wrong-prior frames at 20 mm / 8°: 0 accepted) both hold, but only vacuously, because nothing was accepted.
 - **Next:** an evaluator-only breakdown of what the non-part points hit. If they are mostly the robot's own hand and arm, a robot self-filter (URDF plus encoders, a permitted input) will be registered as Amendment 4j.
+
+**Correction and root cause** (dev only; dev/inhand-g d0586f79).
+
+The 4i premise was wrong: the observed points were not mostly non-part points. An evaluator-only breakdown on 9 runs × 7 frames puts 100% of the cut points within 3 mm of the truth-posed CAD. None are on the robot, because the estimator already removes points within 12 mm of the robot.
+
+The low inlier fraction comes from the inlier test measuring distance to only 800 CAD samples, out of about 110,000 vertices. On one frame, 541 of 13,328 points fall within 3 mm of those samples. Against the dense front-facing CAD at the fitted pose, 98.3% fall within 3 mm (median 0.76 mm).
+
+Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gates unchanged. Because the fraction gate will then barely bind, a strengthened negative control with near-miss wrong priors will be registered before evaluation.
