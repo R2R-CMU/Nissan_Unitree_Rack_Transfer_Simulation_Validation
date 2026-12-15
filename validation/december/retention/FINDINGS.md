@@ -1019,3 +1019,24 @@ The registration is landing in the right place but is then rejected by the inlie
 - **Visibility.** Part visibility is about 9% on refused and registered frames alike, so view geometry is not the cause.
 
 **Coordinator decision.** The 0.15 gate will not be lowered. Instead, Amendment 4i will crop the cloud to a region of interest built from permitted inputs only: the CAD envelope at the prior in-hand pose plus the search window. The fraction will be computed over that crop. Before evaluation, it will be pre-registered with a false-acceptance check.
+
+### Gate 1: planning-side index clearance, feasibility (dev only; dev/gate1-stick 3271bc15)
+
+**Rule (estimated pose only).** Offset the guarded approach so the index-finger surface stays at least 5 mm from the CAD surface. The 5 mm comes from |mean| + 3·sd of the dev pose-error y. The offset is tapered to zero at the grasp, so the grasp itself is exact. The other fingers must not come closer than their nominal clearance. The rule is off by default, and with it off the traces are hash-identical to the baseline.
+
+**Diagnosis behind it.** Under the nominal plan, the estimated index clearance is only 1.1–1.7 mm on every trial, so the rule shifts the approach by about 4–6 mm on all trials for this grasp. It is not specific to pushers.
+
+**Feasibility on the same 36 dev trials (S15/S17/S18, seeds 100–111, stick).**
+- Nominal: 32/36 pass retention.
+- With the rule: 35/35 completed trials pass:
+  - zero index contact during the approach;
+  - withdraw 510.4–511.4 mm;
+  - hold drift 2.1–4.2 mm and 1.1–1.8°;
+  - no fixture or left-arm contact.
+- One new failure: S18-106 timed out in planning (70 s sensor reply). It counts as a failure.
+
+**Status.** Not registered. Next:
+1. Bound the planning time and use a signed distance.
+2. Re-check all 36.
+3. Write Amendment 7.
+4. Run 48 dev trials, a reviewer pass, then the confirmatory 5400–5499.
