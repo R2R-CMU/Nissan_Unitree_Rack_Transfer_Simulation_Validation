@@ -827,7 +827,9 @@ class Mission:
 
     def summary(self):
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
-                    dest_debug=self.debug, settle_log=MissionSkill.LOG)
+                    dest_debug=self.debug, settle_log=MissionSkill.LOG,
+                    dest_ready_estimate=getattr(self.dest, 'ready_estimate', None),
+                    dest_t0=self.dest_t0)
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None):
@@ -872,6 +874,17 @@ def _pose_error(d, goal_xy, goal_yaw):
     yaw = float(np.arctan2(sonic.rotation(d.qpos[3:7])[1, 0], sonic.rotation(d.qpos[3:7])[0, 0]))
     return dict(x=float(base[0] - goal_xy[0]), y=float(base[1] - goal_xy[1]),
                 yaw=float(wrap(yaw - goal_yaw)))
+
+
+_ESTIMATE_LOG = os.environ.get('TRIM_ESTIMATE_LOG', '1') != '0'   # record-only; '0' disables the output fields
+
+
+def _truth_at(snap, t0):
+    """Evaluator truth at the dock-ready step (parent process only; never sent to the controller).
+    t is relative to the destination approach start, the same base as the policy's frame_s."""
+    if snap is None:
+        return None
+    return dict(t=round(snap['t'] - t0, 3), x=snap['base'][0], y=snap['base'][1], yaw=snap['yaw_rad'])
 
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
@@ -1041,7 +1054,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                   trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
                   fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), dest_goal=goal_dest[:3].tolist(),
                   dest_debug=summary.get('dest_debug'), debug_truth=debug_truth, settle_log=summary.get('settle_log'),
-                  contact_log=contact_log[:600], contact_steps=len(contact_log))
+                  contact_log=contact_log[:600], contact_steps=len(contact_log),
+                  dest_ready_estimate=summary.get('dest_ready_estimate') if _ESTIMATE_LOG else None,
+                  dest_ready_truth=_truth_at(marks.get('Destination dock ready'), summary.get('dest_t0') or 0.) if _ESTIMATE_LOG else None)
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
