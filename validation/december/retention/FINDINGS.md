@@ -1220,3 +1220,26 @@ With the correct mapping:
 - **Bound:** a friction-limited static balance finds no equilibrium of the cantilever moment for 13 of 14 candidates once shelf support ends (residual 0.42–0.80 N·m). It uses the model's own parameters, unchanged: sliding 1.7, torsional 0.015, condim 4. This predicts the shelf-exit losses. Candidate 13 (residual 0.11 N·m) holds past shelf exit, which the bound does not explain.
 - **Grasp sites:** all 14 sit 0.34–0.37 m from the centre of mass, so no library regrasp can remove the cantilever.
 - **Conclusion:** end grasps from the current library cannot hold the long trim off the shelf in this model. A transfer needs grasp sites near the centre of mass. Those become accessible only after a partial, shelf-supported pull, which means generating new candidates rather than choosing differently among the existing ones.
+
+**Gate 2: first long-trim full extractions, near-CoM two-stage pull** (dev/gate2-lib, pre-registration 16162d0a, amendments A1 and A2 24073c52, run3 f75d384f; floating hand, `stick`, dev seeds 101 and 928; dev feasibility only).
+
+**Procedure:**
+1. Library end grasp, pull to d1 = 0.36 m. The centre of mass stays 0.052 m inside the shelf edge.
+2. Release.
+3. Regrasp with a generator candidate 0.056–0.067 m from the centre of mass. These are two-digit thumb–index grasps; the generator is changed only in its sampling window.
+4. Pull to 0.865 m and hold 7 s.
+
+**Run3: 30 trials, 15 closure variants that cleared a kinematic transit screen; 13 variants had no clear path and were not run.**
+
+| Stage | Result |
+|---|---|
+| (a) Pull to d1 | 22/30 |
+| (b) Released part undisturbed | 21/22 |
+| (c) Near-CoM grasp formed | 22/22 |
+| (d) Second pull | 19 losses at 0.47–0.65 m, before shelf exit; 1 more loss in the hold |
+
+- **Pass: 3/30**, all from base grasp 83-48076 at deeper closure: c80 on seed 101, c120 on seeds 101 and 928. Pulls were 0.856–0.866 m, with hold drift ≤ 2.1 mm.
+- **Run2** (16 trials, superseded by A2): the straight transit pushed the released part back in, so it counts only as evidence for stages (a) and (b).
+- **Prediction:** the pre-registered static-bound prediction did not predict outcomes. Closure depth within a base grasp did matter.
+- **Not gated but reported:** 29/30 trials had rack, palm or floor flags, and 29/30 had digit contacts up to 1.7 cm inside the mouth plane. A real gate would have to count these.
+- **Status:** this is the first evidence of a full right-hand long-trim extraction path in this model, not a reliable one.
