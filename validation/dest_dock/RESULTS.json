@@ -2,6 +2,583 @@
   "base_commit": "af40a30b",
   "code_commit": "f85db42f (see git log)",
   "note": "Sanitized numeric outcomes for dev and validation runs of the dest-dock study. Simulation only. Raw traces, meshes and geometry stay on the workstation.",
+  "phase2_stick_validation": {
+    "note": "D07 crouch with stand-up and return (P2_C1) and D01 standing control (P2_C0), seeds 5210-5219, paired. Phase-1 runs (5200-5209) were on the earlier code.",
+    "runs": {
+      "p2_C0_5210": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0104,
+          "y": 0.0017,
+          "yaw": 0.0154
+        },
+        "dock_success": true,
+        "dock_time_s": 34.4,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 81.56,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "27d637226e491c871bdcd66ce33f736c46080521734b73565cdc482b4b7edeb8"
+      },
+      "p2_C0_5211": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": 0.0149,
+          "y": 0.0094,
+          "yaw": 0.0537
+        },
+        "dock_success": true,
+        "dock_time_s": 30.2,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 71.04,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "cd0af812d25993deb1b27d8ff625123124b52317f7b1b91d0a41f06ff9dc20f2"
+      },
+      "p2_C0_5212": {
+        "controller_reason": "S13 approach: Stopped outside the approach corridor",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": null,
+        "dock_success": false,
+        "dock_time_s": null,
+        "failure": "S13 approach: Stopped outside the approach corridor",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "e91b16d6136f420bd4e6c161885de99e6b43d54dbf6b54130b524f0f38123a0b"
+      },
+      "p2_C0_5213": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": 0.0295,
+          "y": 0.0235,
+          "yaw": 0.0209
+        },
+        "dock_success": true,
+        "dock_time_s": 33.9,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 72.9,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "d69f1c91ad0c54820b05e7d404a7536eb1ece7bc0394e3ec058515865a6689ca"
+      },
+      "p2_C0_5214": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.024,
+          "y": 0.0333,
+          "yaw": 0.0469
+        },
+        "dock_success": true,
+        "dock_time_s": 35.1,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 83.8,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "fb1ef3d97efdebbe36dfee9c43784e59c1306002c4e76c6fab6291a017c1a545"
+      },
+      "p2_C0_5215": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0222,
+          "y": -0.0039,
+          "yaw": 0.0422
+        },
+        "dock_success": true,
+        "dock_time_s": 32.4,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 80.32000000000001,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "3cba2efe3dfd275793d953dd77c5e06de1baa4cc989a9243e75b8360b5ea747f"
+      },
+      "p2_C0_5216": {
+        "controller_reason": "start check: correction limit reached",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0036,
+          "y": -0.0584,
+          "yaw": -0.0008
+        },
+        "dock_success": true,
+        "dock_time_s": 29.1,
+        "failure": "start check: correction limit reached",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "a7ce564172d983574bce206576178bede3628ed4554662a443b70030b6c471b6"
+      },
+      "p2_C0_5217": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0454,
+          "y": -0.009,
+          "yaw": 0.038
+        },
+        "dock_success": true,
+        "dock_time_s": 32.7,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 77.32000000000001,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "a8464f3a62e8d57db9f84163f539490d03a4d875ad2be320dcbd4db1da1b4c83"
+      },
+      "p2_C0_5218": {
+        "controller_reason": "vis_back: rack front lost",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0275,
+          "y": 0.0143,
+          "yaw": 0.0118
+        },
+        "dock_success": true,
+        "dock_time_s": 30.6,
+        "failure": "vis_back: rack front lost",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "d24632c8f028316563673a0989925fbbb7d2872b087634cda161f6535c8cecbf"
+      },
+      "p2_C0_5219": {
+        "controller_reason": "",
+        "crouch": false,
+        "crouch_code_sha256": null,
+        "dest_slot": "D01",
+        "dock_error": {
+          "x": -0.0554,
+          "y": 0.0108,
+          "yaw": 0.1004
+        },
+        "dock_success": true,
+        "dock_time_s": 32.4,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 78.9,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "46a380124a92437ac9265e8ae00c249a362e4b4477cc5c2da76164d6c31134d3"
+      },
+      "p2_C1_5210": {
+        "controller_reason": "vis_back: rack front lost",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0174,
+          "y": 0.0077,
+          "yaw": 0.0152
+        },
+        "dock_success": true,
+        "dock_time_s": 34.4,
+        "failure": "vis_back: rack front lost",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "e99c243e379d60020b7dd869f6c40fc09f207bb9e66ea1cda6e55d3359d30283"
+      },
+      "p2_C1_5211": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": 0.0065,
+          "y": 0.0102,
+          "yaw": 0.0536
+        },
+        "dock_success": true,
+        "dock_time_s": 30.2,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 80.92,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "407193a3cf19e9db0710d8a65190db881e3151109af19cf8a0c20ad29a84e4f6"
+      },
+      "p2_C1_5212": {
+        "controller_reason": "S13 approach: Stopped outside the approach corridor",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": null,
+        "dock_success": false,
+        "dock_time_s": null,
+        "failure": "S13 approach: Stopped outside the approach corridor",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "e91b16d6136f420bd4e6c161885de99e6b43d54dbf6b54130b524f0f38123a0b"
+      },
+      "p2_C1_5213": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": 0.018,
+          "y": 0.0236,
+          "yaw": 0.021
+        },
+        "dock_success": true,
+        "dock_time_s": 33.9,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 76.86,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "bf0fa9cbb77b076473dd72c2a68831f0e721fd2f7164820247bef6a276a76eae"
+      },
+      "p2_C1_5214": {
+        "controller_reason": "turn: settle timeout",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0326,
+          "y": 0.039,
+          "yaw": 0.0467
+        },
+        "dock_success": true,
+        "dock_time_s": 35.1,
+        "failure": "turn: settle timeout",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "ce3b0629fa53a087285a735f3deb58658be6f0cce53d62db0a7c53c5479ea316"
+      },
+      "p2_C1_5215": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0305,
+          "y": 0.0012,
+          "yaw": 0.0416
+        },
+        "dock_success": true,
+        "dock_time_s": 32.4,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 78.74,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "943e634f83819d83b4af6c128c23a862010dfca959be35b80fce05e1cb0b6cb5"
+      },
+      "p2_C1_5216": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0128,
+          "y": -0.0558,
+          "yaw": -0.0008
+        },
+        "dock_success": true,
+        "dock_time_s": 29.1,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 75.54,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "3fa5474d9d8d2d673ad21355ed512dd78bf96f32e587ce63b4e42267d579dfa2"
+      },
+      "p2_C1_5217": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0511,
+          "y": -0.0124,
+          "yaw": 0.0378
+        },
+        "dock_success": true,
+        "dock_time_s": 32.7,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 81.32000000000001,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "3d24242138777cec89524ed60d10c9090299b8d29474e16b0b5822d4067205a7"
+      },
+      "p2_C1_5218": {
+        "controller_reason": "start check: correction limit reached",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.036,
+          "y": 0.0202,
+          "yaw": 0.0117
+        },
+        "dock_success": true,
+        "dock_time_s": 30.6,
+        "failure": "start check: correction limit reached",
+        "falls_total": 0,
+        "full_loop_s": null,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": false,
+        "solver": "stick",
+        "trace_sha256": "0702ceb15e04097fe20fb11852b7194a27a6591c19db7d745d31ea6bb9ea14b9"
+      },
+      "p2_C1_5219": {
+        "controller_reason": "",
+        "crouch": true,
+        "crouch_code_sha256": "7c162983c8a4e8325c5d4176ab60de0443592688de2bcf4b9ab3e2deccad4f2d",
+        "dest_slot": "D07",
+        "dock_error": {
+          "x": -0.0617,
+          "y": 0.0066,
+          "yaw": 0.0993
+        },
+        "dock_success": true,
+        "dock_time_s": 32.4,
+        "failure": null,
+        "falls_total": 0,
+        "full_loop_s": 78.9,
+        "invalid_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "rack_contact_ms": {
+          "dest_dock": 0,
+          "return_to_start": 0,
+          "s13_dock": 0
+        },
+        "return_success": true,
+        "solver": "stick",
+        "trace_sha256": "6c35b483afea17e6fd59a85bc50a93e9307723b9cb7d397d7a50daa3017ee935"
+      }
+    }
+  },
   "runs": {
     "base2_pristine_s0": {
       "contact_steps": 0,
