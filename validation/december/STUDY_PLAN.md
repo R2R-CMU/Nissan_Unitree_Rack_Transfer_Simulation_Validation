@@ -43,3 +43,687 @@ Reason: a diagnostic on archived holdD runs and one instrumented S13 rerun showe
   - Also reported for every trial: drift from grip closure to the end of the hold.
   - Before loaded walking, the policy must either bound that pre-hold drift to ≤ 5 mm / 3°, or re-estimate the held pose from permitted sensors after extraction, with the estimate within 5 mm / 3° of truth (evaluator-only check).
 - **Changing the served default.** Changing the station's default physics settings is a decision for the project owner. It is not made by an agent.
+
+## Amendments recorded on development branches (copied verbatim onto main, 14 December 2026)
+
+The texts below were committed on development branches before their runs, as each header says. They are copied here unchanged so that main holds the complete plan. Two branches both used the number 2: the dev/retention / dev/inhand-fix Amendment 2 (retention study) and the dev/regrasp Amendment 2 (dynamic bench trial). They are different amendments and are labelled by branch below.
+
+### From dev/inhand-fix (`12d7c2c1`): Amendments 2, 3, 4 to 4g, results and withdrawals
+## Amendment 2 (13 December 2026, before any physics run of this study)
+
+Reason: the archived holdD runs leave a 60 mm horizontal offset between the part centre of mass and the pinch at the start of the hold (S13/S19, nominal library grasp part1-83-66784-c80). The current turn is a fixed 1.45 rad pitch. A planning check from the withdraw pose, using only the planned grasp transform, the CAD mass centre and kinematic finger posture, gives a pitch-only minimum near 1.75 rad (about 27 mm residual) and about 0.15 rad roll for near zero offset. The hypothesis is that a smaller moment about the pinch reduces the tangential creep and the drift. This amendment tests that hypothesis under the released solver. It does not change friction, mass, geometry or the solver gate.
+
+**Pinch rule (policy-computable).** Pinch in the wrist frame is the mean of the origins of `right_hand_thumb_2_link`, `right_hand_index_1_link` and `right_hand_middle_1_link`, evaluated by kinematics at the candidate's closed posture. This is not the library contact centroid. The library centroid is not in the policy allowlist. The two differ by about 25 mm, which is a known limitation of this study. The CAD centre of mass comes from `scene.json` as before.
+
+**Turn profiles (`motion.TURN_PROFILES`, fixed per run, recorded in `config.json` as `turn`).**
+- `baseline`: fixed pitch 1.45 rad, 1.65 s. This is the current code path and must reproduce it.
+- `pitch175`: fixed pitch 1.75 rad, 1.65 s.
+- `com`: solved (pitch, roll), 1.65 s. Candidates are ranked by residual horizontal offset of the COM from the pinch (grid pitch 0.9–2.3 rad, roll ±0.6 rad). The first kinematically feasible candidate is used.
+- `com_fast`: as `com`, 1.0 s.
+- `baseline_fast`: fixed 1.45 rad, 1.0 s. This isolates turn speed.
+
+For profiles other than `baseline`, the policy first searches every grasp posture for the primary target. Only if none is feasible does it fall back to the fixed 1.30 rad turn. Every trial records its realized pitch, roll, duration, posture, fallback flag and fallback reason in `observation.json` and `audit.json`. A fallback is a configuration mismatch. It counts as a failure of that profile for that trial and is never reported as a pass of the intended profile.
+
+**Evaluator additions (no policy input change).** Drift is measured against the wrist-relative pose at the last tick in the `close` or `check grip` phase. `closure_end_mm/deg` is the value at the final hold tick. `closure_max_mm/deg` is the maximum over all ticks after closure. `closure_screen` is `closure_end ≤ 5 mm and ≤ 3°`.
+
+**Sweep (development).** Slots S13 and S19, engine seeds 0, 1, 2, 3, release solver, all five profiles = 40 trials. Stick bracket: `baseline` and the selected profile, same slots and seeds = 8 + 8 = 16 trials. Stick is reported only as a pair with release and is never pooled with it.
+
+**Selection rule for the best profile (fixed before the sweep is run).** Rank by the count of `retention_screen` passes under release. Break ties by the median `closure_end_mm` across the 8 trials. Fallback trials count as failures. If no profile passes any trial, the study reports that and continues only on `baseline` for the 12-slot run.
+
+**Twelve-slot run (development).** Selected profile, slots S13–S24, engine seeds 0–4, release = 60 trials. Same 12 slots, `baseline` for reference = 60 trials, release, to compare on the same seeds.
+
+**Perturbed short-trim seeds (development).** New seeds 117, 258 and 463, drawn from the development range 0–999, not from the perturbed validation split 5000–5999 and not reusing 811 or 932. Selected profile and `baseline`, slots S13–S24, release = 2 × 36 = 72 trials.
+
+Total planned release trials: 40 + 60 + 60 + 72 = 232 (with 16 stick trials). Attempt counts are fixed here. No trial is re-run to replace a failure.
+
+**Pass criterion for gate 1 (unchanged in substance).** A configuration passes a trial only if the hold screen passes and the closure screen passes under release, with no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin and no fallback. The alternative route is the hold screen plus the Amendment 1 re-estimation route. That route is not run in this amendment. A trial passing only the hold screen is reported as "hold screen only" and does not pass gate 1.
+
+**Not in this amendment.** Moving the turn earlier, into the withdraw. This would need a new phase structure and is deferred to a later amendment. The 14 mm of drift accumulated during the start of the withdraw is reported as part of the closure-to-end figure.
+
+**Seeds and data.** All engine seeds are in 0–999. Trial outputs go to a new private directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. The live archive `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 2, revision 1 (13 December 2026, still before any trial of this study)
+
+Reason: an independent code review of the uncommitted turn code found the following problems. Each is corrected here before any trial runs, so no trial of this study is affected.
+
+- **Pinch rule replaced.** The pinch is the mean of the three finger pad geoms (`pad_thumb`, `pad_index`, `pad_middle`) at the closed posture, by kinematics. The earlier rule used link origins, which sit 32–36 mm proximal of the pads and skew the target. The sentence above that uses link origins no longer applies.
+- **Profiles apply after the baseline selection.** Stage 0 is the unmodified baseline selection of candidate and posture, identical to HEAD (path hashes checked for S13 and S19). Stage 1 applies the profile's turn at that same posture only, with the 1.30 rad fallback. A profile therefore changes the turn and nothing else. If stage 1 is infeasible, the baseline turn is kept and the trial is marked a configuration mismatch. The earlier two-pass posture search is withdrawn.
+- **Attempt control.** The COM-under-pinch search keeps only candidates with the COM below the pinch (lever z < 0 in the world frame) and tries at most the 1200 best by residual offset. Each attempt is one kinematic turn, about 3–4 ms when it fails.
+- **Logged target.** Each `com` trial records its ideal (pitch, roll, offset) from the grid, the realized target, and the number of attempts. A realized target far from the ideal means the wrist IK limit was binding, and this is reported.
+- **Not changed.** Profiles, seeds, counts, selection rule and pass criterion are as declared above. The duration profiles (`com_fast`, `baseline_fast`) change joint speed; that is a stated confound, reported as such.
+
+**Predicted limits, recorded before any trial (from planning checks only).** At the S13 baseline posture [0.85, 0.30, 0.40], `pitch175` is kinematically infeasible (wrist IK), so it falls back to 1.30 rad on S13–S18 and its 4 S13 trials are mismatches by construction. On the same posture `com` reaches only pitch 1.61 / roll −0.075 (47.5 mm residual) against an ideal of 1.78 / +0.15 (about 1 mm). On S19 the `com` target is reached at the ideal. These are reported as configuration results, not as a test of the hypothesis at the ideal target. Fallback trials are counted as failures.
+
+**Sweep outcome and selection (recorded before any further trial).** Of the 40 release sweep trials, none passed the hold screen or the closure screen under any profile. Under the selection rule, no profile is selected, so the 12-slot and perturbed runs continue on `baseline` only, as stated above. The stick bracket is run for `baseline` only.
+
+## Amendment 3 (13 December 2026, before any Amendment 3 trial and before any ranking term is implemented)
+
+**Reason.** Gate 1 remains failed under the released solver (0 of 136 short-trim holds pass; every trial selected the same grasp, `part1-83-66784-c80` or its c42 variant). Two hypotheses are tested offline and then in a declared dev-only diagnostic: (H1) the creep is driven by the internal tangential load of the squeeze, not by gravity; (H2) the offline predicted creep drive of a library candidate orders its measured drift.
+
+### Part A. Offline results, completed before this amendment (no new physics run)
+
+Full numbers are in `validation/december/retention/amendment3/`.
+
+- **Task 1, internal versus gravity load (instrumented `diagS13B`, release, c80, hold 10.96 to 17.96 s).** Normals were recovered by re-running collision at the logged 25 Hz frames (match distance p95 0.02 mm). The wrench balance check: residual median 0.004 N against a 1.32 N weight. Per-pad internal/gravity tangential ratio (min-norm): thumb 1.06, middle 5.66, index 4.23. The LP split gives thumb 0.82, middle 4.88, and no tangential gravity share at the index (ratio undefined). Summed internal tangential load falls from 9.6 N (11 s) to 4.0 N (17 s) while the gravity share stays at 2.4 to 2.8 N, and slip falls from 0.81 to 0.34 mm/s. The impratio-50 control carries a similar internal load (about 10.5 N) at 0.08 mm/s. Interpretation: the internal load is necessary for the creep, but the rate per newton depends on solver compliance, so the mechanism is soft-contact creep under the squeeze. The direction check is dissipative: the total pad friction always opposes the slip (cos -1.0 by construction). Gravity alone cannot explain the decay, because its share is flat.
+- **Task 2, offline model (advisor formulation, `compliant_model.py`, `score_candidates.py`, frozen as `predicted_creep_drive_FROZEN.json`).** Unknowns are pad forces, joint deflection beyond the kinematic touch posture, and part twist (22 unknowns for three pads, solved exactly). The touch posture comes from inverting `grasps.soften`, using the library's `closure_fraction` as the touch fraction. Calibration:
+  - Stage A (joint torque = Jacobian transpose times contact forces, all hand-body contacts): correlation 0.9985 to 1.0, slope 0.96 to 1.04. This passes and confirms the Jacobians and the force sign.
+  - Stage A, pad contacts only: pad share of the joint torque is about 1.0 for thumb 1 and 2 and middle 0 and 1. For the index it is 0.23 to 0.28, so most index torque is carried by a non-pad link.
+  - Stage B (library points and normals mapped by the measured part and wrist poses, measured torques): thumb predicts 11.5 N and 0.14 (measured 11.1 N and 0.11), middle predicts 5.9 N and 0.76 (measured 5.2 N and 0.81). The index does not calibrate: model 5.1 N with ratio 0.46, against a link-dominated measured index. Measured contact point and normal differences: thumb 5 to 7 mm and 1 to 3 degrees, consistent with the 7 degree in-hand creep. The library index point is 2.5 mm and 34 degrees off the sim's index contact.
+  - Stage C (predicted overtravel and deflection against measured): thumb 1 and 2 torques within 7%, index within 10%, deflections within 0.01 rad for thumb and index. Middle torque is underpredicted by 34% and 52%. Stage C mismatch is stated here and does not block.
+- **Predicted ranking (frozen; primary = mean pad ratio of the tangential to normal internal force; secondary = summed tangential load in N).** Top to bottom: `28098-c80` 3.31 (15.5 N), `28098-c42` 2.67 (3.0 N), `66784-c42` 2.32 (5.3 N), `137929-c80` and `c42` 1.14 (15.0 and 3.4 N), `66784-c80` 1.11 (15.7 N), `35696-c120` 0.95, `35696-c80` 0.95, `100632-c42` 0.91, `35696-c42` 0.75 (middle pad dropped, normal negative), `37-8290` c80, c42 and c120 all 0.49 (tie; tie-break by secondary metric: c42 1.34 N, c80 6.32 N, c120 11.40 N).
+- **Caveats, stated before any run.** Two-pad candidates (`137929`, `100632`, `37-8290`) have one null direction (rank 16 of 17), so their ratios are minimum-norm, not unique. The ratio is unstable where the normal force is below about 1 N (`28098-c80`, index ratio 6.8, flagged as predicted slide since ratio over mu 1.7 exceeds 1). Ratios over 1.7 are flagged as predicted slide during closure. Torque clipping: none of the 13 candidates clips.
+
+### Part B. Declared diagnostic (dev only)
+
+- **Flag.** `engine` config gains `force_candidate` (a library ID taken from the command line, never from code) and `dev_diagnostic` (must equal `amendment-3`). Both are recorded in `config.json`. Defaults are off. The policy filters its ranked options to the forced ID after feasibility. If the forced candidate is infeasible at the dock, the trial is a failure with the reason recorded, and nothing is substituted. The flag is refused when the run is live (`--live`), when the store is the archive (`/home/r2r/nissan-dec-runs`) or the station store, or without `dev_diagnostic`. The trials use `--stock`, as the development holds did, so the stock scene is not refused by itself.
+- **Forced set (predeclared, from the frozen ranking).** Top three: `part1-83-28098-c80`, `part1-83-28098-c42`, `part1-83-66784-c42`. Bottom two (tie broken by secondary metric): `part1-37-8290-c42`, `part1-37-8290-c80`. Reference: `part1-83-66784-c80`, the candidate every development trial has selected.
+- **Slots and seeds.** S13 and S19, engine seeds 0 and 1, release solver, `--stock`, native backend, `turn` = baseline.
+- **Attempt count.** 6 candidates times 2 slots times 2 seeds = **24 trials**. No trial is re-run. Failed, lost and infeasible trials count as lost, and they stay in the table.
+- **Pass criterion (unchanged).** The retention screen (7 s hold, at most 5 mm and 3 degrees, no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin) and the closure screen (at most 5 mm and 3 degrees, measured from grip closure). Both must pass. A trial passing only the hold screen is "hold screen only".
+- **Measures.** Hold drift is `grip_drift_mm` and `grip_angle_deg`. Closure drift is `closure_end_mm` and `closure_end_deg`. Closure screen uses the Task 5 gate: `closure_screen` is true only when the hold was reached.
+
+### Separation rule (fixed before the run)
+
+Per candidate, take the median of the four trials (two slots times two seeds) for each measure, counting lost trials as the worst observed value in that slot. Let rho be the Spearman correlation between the frozen predicted mean ratio and the per-candidate median, across the six candidates. The predicted creep drive **separates** the candidates if and only if, for both hold drift and closure drift:
+1. rho is at least 0.7, and
+2. the median of the three predicted-top candidates exceeds the median of the two predicted-bottom candidates in both slots.
+
+With six candidates and four trials each, the statistic is weak. A non-separating result is reported as negative, and the ranking term in grasps.rank and policy is not implemented. If it separates, Task 4 applies, and any change to the default ranking is reported with the change in each seed's selected candidate.
+
+### Task 5 note (dated, same session)
+
+`closure_screen` is now true only when the hold was reached. Its old value on `r12-S16-s4-rel` (true, with `closure_end_mm` 0.0) came from a drift reference taken on the same tick and from a trial that never lifted. Archived outcomes are not rewritten; the regression check reads them and reports the corrected value.
+
+## Amendment 4 (13 December 2026, frozen before any Amendment 4 trial)
+
+Reason: Amendment 1 requires, before loaded walking, either a bounded pre-hold drift or a re-estimate of the held pose from permitted sensors, within 5 mm and 3 degrees of truth (evaluator only). The retention findings show the held part moves 44 to 52 mm from grip closure to the end of the hold, so the grasp transform is not a usable pose after extraction. This amendment defines an in-hand estimate of T_wrist_part (part pose in the right wrist frame) and its pass rule. It is information only. It does not alter the command, the hold, or any screen. It does not pass gate 1.
+
+**Development changes before this freeze (disclosed).** On dev seed 0, slot S13, offline frames of one engineering trial, the following were changed before this amendment: (a) a camera-kinematics bug was fixed (camera poses need `mj_camlight` after `mj_kinematics`); (b) the coverage gate (fraction of CAD samples visible) was replaced by an explanation gate (fraction of observed points within 20 mm of the posed CAD), because visible CAD coverage measures view extent, not fit quality; (c) the multi-start grid was widened from plus or minus 60 mm and 12 degrees to plus or minus 75 mm and 15 degrees per axis, because the true offsets at the hold were 31 to 48 mm and 10 to 16 degrees. No threshold was tuned on the held-out seeds, and no held-out run has been made.
+
+### Configurations (fixed)
+
+- **A, head.** The head RGB-D camera (`g1_head_rgb`). Head depth is sent only at the hold ticks, as in the observation schema.
+- **D, head plus right wrist.** The right-wrist camera `wrist_cam` is added as the in-hand source, only because the head gap is established. Mount: body `right_wrist_yaw_link`, position (0.046, 0, 0) m in the wrist frame, aimed at (0.35, 0.09, -0.06) m in that frame, 960 by 540, fovy 42, depth only. The mount is built by `inhand_study.build_wrist_root` from `sensor_variants.build` (copied from dev/sensors). The exact dev/sensors mount is not in that branch. This mount is the one that gave visible part pixels on S13 seed 0. The variant is a scene variant only and never a release file. Its physics is unchanged, and the head trial's control is identical to the baseline.
+- **Head gap.** On the probe trajectory, the head camera sees 0 part pixels for every hold frame, against 8,000 to 14,000 during the rack phase. The head estimate therefore refuses every hold frame, and this is reported, not repaired.
+
+### Estimator (frozen)
+
+- Inputs: 43 joint encoders through approach kinematics (base at identity, which cancels), one depth frame from the configured camera with 0.6 mm sigma noise and 5 percent dropout, the grasp-library prior `inv(T_part_hand)` of the selected candidate, the public CAD, and the frame age (at most 150 ms).
+- Robot FK masks every robot mesh vertex within 12 mm. The region is the CAD radius plus 120 mm around the prior.
+- Multi-start: 7 by 7 by 7 translations (plus or minus 75 mm), 7 rotations (identity and plus or minus 15 degrees about each axis). The top 24 are refined by point-to-plane ICP.
+- Accept only if all of these hold: at least 150 points; at least 60 inliers within 3 mm; RMS residual at most 2.5 mm; within 120 mm and 40 degrees of the prior; no distinct second minimum with at least 95 percent of the inliers and a pose differing by more than 5 mm or 3 degrees (refuse as ambiguous); origin sigma at most 2.5 mm per axis and rotation sigma at most 1.5 degrees; explained fraction at least 0.5.
+- Covariance: `s^2 inv(J^T J)` at the origin, from the inliers. The 2.35 mm backside offset in the CAD repair note is a known model error. The estimator does not add a floor for it. Any overconfidence is measured, not assumed away.
+
+### Evaluation (frozen)
+
+- Truth is read from the simulator at the same tick as the capture. It is never sent to the policy. Error is the origin distance and the rotation angle of `E_est^T E_true`, with `E_true` expressed in the wrist frame.
+- Hold frames: every 100 ticks (100 ms) during `hold for visual check`, about 70 per trial. Depth noise uses an independent stream seeded 90001 plus the engine seed. It applies to every seed, including seed 0.
+- Unit of account: one accepted hold frame is one case. Trials are reported separately. Trials that never reach the hold are counted as trials with no estimate.
+- Reporting: separately per camera and per solver. Never pooled across cameras or solvers.
+
+### Splits and attempt counts
+
+- **Development: engine seeds 0 to 4, slots S13 to S24, solvers release and stick, cameras A and D.** That is 12 by 5 by 2 by 2 = 240 trials, each run once.
+- **Held-out: engine seeds 611 to 615, same slots, solvers and cameras.** That is 240 trials, run once after the development study and after this amendment's freeze. Seeds 611 to 615 were checked against every archived config and are unused.
+- No trial is deleted or re-run. A trial that fails before the hold is a failure with no estimate. A trial refused by the estimator is kept with its reason.
+
+### Pass rule (frozen, held-out only)
+
+For each camera and solver separately:
+1. Accepted hold frames, at least 1, and at least 95 percent of them within 5 mm and 3 degrees; and
+2. zero accepted hold frames outside 5 mm or 3 degrees.
+
+A set with zero accepted frames does not pass. The accepted fraction and every refusal reason are reported beside the pass decision. The development study is reported without a pass decision. It sets no threshold.
+
+### Interpretation
+
+Passing this amendment's rule would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp, change the served physics, or alter the retention screen. Under `stick`, a pass is a bracket result, as in Amendment 1.
+
+## Amendment 4a (13 December 2026, before the held-out run; supersedes the estimator and mount of Amendment 4 for every result reported after this amendment)
+
+**Reason.** Opus review of commit 3fc9ad7f (the Amendment 4 estimator). HIGH: the CAD samples included back faces. The trim is a thin shell (median opposite-face separation 2.4 mm), so back-face samples matched the observed front surface and drove ICP 1.3 to 1.7 mm off the true pose. The covariance was overconfident for the same reason. The "2.35 mm backside offset" cited in Amendment 4 is a matching error, not model error. MEDIUM: each observed point could count many times, residuals were truncated at the 3 mm band, the residual gate was nearly vacuous, the robot mask used thinned vertices with gaps up to 48 mm, and the study summary matched by name prefix. LOW-MEDIUM: no frozen held-out set existed.
+
+**Changes (all in `trimstack/inhand.py`, `inhand_study.py`, `engine.py`, `sensor_replay.py`).**
+1. Back-face culling. At every ICP iteration and in every start score, only CAD samples whose posed normal faces the camera centre (n·(c−X) > 0) are used. The winding normals agree with the STL facet normals on 144,720 of 144,720 faces.
+2. Each observed point is counted once: its nearest front-facing CAD sample within 3 mm contributes to the information matrix.
+3. Residual scale is 1.4826 times the median absolute residual (MAD) over a 10 mm band, so the truncation at 3 mm no longer understates it. Gate: scale at most 2.5 mm.
+4. Explanation gate: the fraction of region observations within 3 mm of the posed front-facing CAD is at least 0.15. This threshold was set on the dev calibration frames; the lowest accepted value there was about 0.16.
+5. Robot mask. Area-sampled surface points (200,000 per model, by triangle area) plus every mesh vertex of every robot geom, transformed by encoder FK, masked within 12 mm.
+6. Covariance `s² (JᵀJ)⁻¹` with `s² = scale² + floor²` and a correlation factor C.
+   - Calibrated on dev only, on fix-cal-D-S13-s0 (engine seed 0, slot S13, sensors mount, commit 714bc01b). Of its 70 hold frames, 64 reached registration. The raw covariance (floor 0, C 1) gives a 95th-percentile chi-square(3) of 139, far above 7.81.
+   - Smallest grid point with 95th-percentile chi-square(3) at or below 7.81: **floor 3.0 mm, C 1.0** (p95 6.93, 98.4 percent of frames inside the ellipsoid). Median sigma after calibration is 1.2 mm; median error is 1.0 mm.
+   - Limitation: one trial and 64 frames. The floor is an empirical calibration, not a derived model error.
+7. Extrinsic calibration-error hook. `estimate_in_hand(..., extrinsic_error=E)` applies a 4x4 error to the camera-to-wrist transform. The policy never passes it; the default is nominal calibration.
+8. Driver. `SETS` has `dev` (seeds 0 to 4, pass decision not emitted) and `heldout` (seeds 611 to 615). `--seeds` and `--slots` overrides are removed. `summary.json` covers only run IDs listed in `plan.json`. A pass decision is emitted only for `heldout`.
+9. Engine. Hold capture is skipped when `depth` is false. `order.json` records the sha of the variant `approach.xml`, and the replay checks it.
+
+**Wrist mount (configuration D) changed.** The dev/sensors configuration-D mount at commit 7d768f1e is adopted: camera body on `right_wrist_yaw_link`, offset (0, +0.040, 0) m in the wrist frame, looking along +x with up along +z, 960 by 540, fovy 42, depth only. The dev/sensors branch does not contain the mount values; they are taken from the coordinator's description of that commit. It sees the held part during the hold: on the probe trajectory it shows a median of 57,537 part pixels and at least 200 px on every hold frame (17 of 17 sampled). The Amendment 4 mount (0.046, 0, 0) aimed at (0.35, 0.09, −0.06) also sees it (median 69,802 px). Both are recorded. Results under the Amendment 4 mount are superseded.
+
+**Extrinsic calibration-error condition (reported separately, both offline-dev and held-out).**
+- *Nominal:* the calibration is exact. The pass rule is applied to this condition.
+- *Extrinsic:* per trial, one random draw. Translation uniform ±2 mm per axis; rotation uniform ±0.5° about each axis. Seed 5000 plus the engine seed for dev, 7000 plus the engine seed for held-out. The draw is applied offline to the estimator's camera-to-wrist transform. This models a calibration error without changing the rendered frames, the physics or the policy input.
+- The same pass rule is applied to each condition separately. Neither is pooled.
+
+**Known limits, stated next to every result.**
+- Frame age is one 1 ms tick (the rendered frame reflects the previous step's kinematics). No camera intrinsic error is modelled apart from the extrinsic condition. No wrist-FK error is modelled.
+- The calibration uses one dev trial. The dev study run under Amendment 4 (run IDs `ih-dev-*`, commit 3fc9ad7f, Amendment 4 mount) is superseded for D. Its A (head) results remain valid: every hold frame refuses for lack of visible part.
+
+**Evaluations, in order.**
+1. Dev calibration trial (fix-cal-D-S13-s0) and its offline re-evaluation. Labelled as calibration, not as evidence.
+2. Fresh dev trial on the final commit (fix-D-S13-s0, engine seed 0, slot S13, sensors mount) with sensor replay. Labelled dev.
+3. Offline dev re-evaluation on the frames of 2, with nominal and extrinsic conditions. Labelled dev.
+4. Held-out: `SETS['heldout']`, seeds 611 to 615, slots S13 to S24, solvers release and stick, cameras A and D, 240 trials, run once from the frozen final commit, after this amendment is committed.
+5. Held-out offline nominal and extrinsic re-evaluation, reported separately.
+
+**Pass rule (unchanged from Amendment 4, applied to each condition separately, held-out only).** Per camera and solver: at least one accepted hold frame; at least 95 percent of accepted frames within 5 mm and 3 degrees; zero accepted frames outside 5 mm or 3 degrees. Zero accepted is not a pass. Dev results are never given a pass decision.
+
+**Interpretation.** As in Amendment 4: a pass would support the re-estimate route of Amendment 1 for that camera and solver only. It would not qualify any grasp or change the served physics.
+
+## Amendment 4b (14 December 2026, before any Amendment 4b evaluation)
+
+**Reason.** The dev extrinsic condition of Amendment 4a (one draw, seed 5000, ±2 mm / ±0.5°) produced 5 accepted frames out of gate (worst 7.19 mm) out of 64 accepted, because the pose covariance ignored calibration uncertainty of the wrist-to-camera transform. Calibration of a wrist camera is never exact on a robot, so the estimator must carry this uncertainty itself. The gates are not changed.
+
+**Uncertainty model (policy side; the policy never sees the evaluator's draw).**
+- The stated calibration tolerance is ±2 mm per translation axis and ±0.5° per rotation axis.
+- Each component is treated as uniform on its bound, so its standard deviation is bound/√3: `σ_t = 2 mm / √3 ≈ 1.155 mm` and `σ_r = 0.5° / √3 ≈ 0.289°` per axis, independent across axes and between translation and rotation.
+
+**Propagation to the part reference point (origin of the part body, as in Amendment 4a).**
+- Let `e = (e_t, e_r)` be the extrinsic error of the camera-to-wrist transform, with covariance `diag(σ_t² I, σ_r² I)`.
+- Let `d = t − c`, where `t` is the estimated part origin and `c` is the nominal camera centre, both in the wrist frame, and let `[d]×` be the skew matrix of `d`.
+- To first order the apparent part pose error is `δt = −e_t + [d]× e_r` and `δω = −e_r`.
+- The extrinsic covariance is therefore the 6×6 matrix `M diag(σ_t² I, σ_r² I) Mᵀ` with `M = [[−I, [d]×], [0, −I]]`, which evaluates to:
+  - translation block: `σ_t² I + σ_r² [d]× [d]×ᵀ` (the rotation lever arm, from the camera centre to the part origin),
+  - cross block: `−σ_r² [d]×`,
+  - rotation block: `σ_r² I`.
+- The total pose covariance used by the gates is the fit covariance (Amendment 4a) plus this extrinsic covariance. `MODEL_FLOOR_MM = 3.0` and `CORR_FACTOR = 1.0` are unchanged. They were calibrated on nominal dev frames in 4a and are not re-tuned here.
+
+**Gates (unchanged).** Accept only if the origin sigma is at most 2.5 mm per axis and the rotation sigma is at most 1.5° per axis, using the total covariance. Every other gate from 4a is unchanged.
+
+**Evaluation (dev frames only; no held-out run is part of this amendment).**
+- Dev trials: `fix-D-S13-s0` (4a, sensors mount, seed 0). Plus up to three more fresh dev trials on other S13–S24 slots with seed 0, run on the 4b commit only if coverage needs them.
+- Conditions reported separately, never pooled:
+  - *nominal* (no calibration error);
+  - *extrinsic draws* with seeds 5000 to 5009, one draw per seed, each drawn uniformly within ±2 mm and ±0.5° per axis (the same draw convention as 4a).
+- Per condition: accepted frames, accepted frames out of gate (5 mm or 3°), median and worst error. Also report the chi-square(3) consistency of the total covariance on the draws, as a diagnostic only.
+- Pass rule: unchanged from 4a and applied to each condition separately. A condition passes only if it has at least one accepted frame, at least 95 percent of accepted frames are within 5 mm and 3°, and zero accepted frames are out of gate. The dev evaluation is labelled dev and carries no pass decision.
+
+**If the rule still fails on dev.** The gate is not loosened. Report the failing condition and its out-of-gate frames. Name the physical step that would be needed: close-range re-observation of the held part, or a hand-eye calibration step the robot can perform on its own (for example, a fixed calibration target at the rack). No held-out run is authorised by this amendment.
+
+**Limits, stated next to every result.** Calibration tolerance and the uniform model are assumptions. The first-order lever arm ignores the second-order term. Dev evidence rests on the S13–S24 dev trials listed above.
+
+## Amendment 4c (14 December 2026, before any 4c run; supersedes the 4b uncalibrated extrinsic prior for every result reported after this amendment)
+
+**Reason.** Amendment 4b showed that a per-trial shared extrinsic bias cannot be removed by any per-frame gate (4 of 10 dev draws still produce out-of-gate accepted frames, up to 9 frames in one trial). The wrist-to-camera transform X must therefore be measured on the robot, and its residual, not a stated tolerance, must enter the pose covariance. The gates are not changed.
+
+**Method: on-robot hand-eye calibration (AX = XB, eye-in-hand).**
+- Unknown: X = T_wrist_cam, the camera pose in the right wrist frame.
+- Target: one AprilTag 36h11 plate, ID 0, 60 mm edge (the plate size used in dev/sensors), mounted on a rack surface only. Nothing is placed on a part. The plate location must be chosen from the dev/sensors tag study (`validation/sensors/tag_visibility.json`) and validated by the visibility check below. The rack geometry is not assumed to be known, and the target's world pose is not used.
+- Poses: N = 12 right-arm joint configurations, each joint perturbed uniformly within ±0.25 rad of the nominal dock posture. A configuration is accepted only if all four corners of the plate project inside the image with a 20 px margin, the plate normal is within 60° of the view ray, the depth is between 0.15 and 1.2 m, and the set spans at least 10° of rotation between poses. Collision freedom with the robot and rack, and reachability, must be checked on the robot before the calibration counts. The offline study does not check this (see limits).
+- Wrist poses `W_i` come from encoder FK (approach kinematics with the base at identity, which cancels). Each encoder reading is perturbed by independent Gaussian noise with σ_enc = 0.2 mrad (assumed, not measured).
+- Target poses `C_i` come from `cv2.solvePnP` (IPPE_SQUARE) on the detected corners, with the plate size and the wrist-camera intrinsics (fovy 42, 960 by 540). The corner noise σ_px is measured from synthetic renders of the 36h11 tag, with the cv2.aruco detector, under Gaussian pixel noise σ_I = 10/255 (assumed sensor noise). The measured σ_px enters the simulation; it is not assumed.
+- Solver: `cv2.calibrateHandEye` (PARK) on `(W_i, C_i)`.
+- Residual: for every pair `i < j`, `A_ij = C_i⁻¹ C_j` and `B_ij = W_i⁻¹ W_j`. Report the median and maximum of the rotation angle and translation of `A_ij X − X B_ij`.
+- Covariance: bootstrap over the N poses (300 resamples), solving X each time. The covariance is taken over the 6-vector of translation and rotation increment about the estimate, and is reported as σ_t and σ_r.
+
+**Propagation into the 4b covariance (replaces the uncalibrated prior, nothing else).** The calibration covariance `Σ_X` (6×6, translation and rotation of X in the wrist frame) replaces `diag(σ_t² I, σ_r² I)` from Amendment 4b. The extrinsic term is `M Σ_X Mᵀ` with `M = [[−I, [d]×], [0, −I]]` and lever arm `d = t − c`, exactly as in 4b. The total pose covariance is the fit covariance plus this term. The estimator uses the calibrated `X̂` as the camera-to-wrist transform. The gates are unchanged: origin sigma at most 2.5 mm per axis and rotation sigma at most 1.5° per axis, plus every 4a gate.
+
+**Evaluation (dev only).**
+- Frames: the 70 hold frames of `fix-D-S13-s0` (seed 0, slot S13, sensors mount, final 4a commit).
+- Calibration noise: for each seed k in 5000 to 5009, one simulated calibration (noise seed k). The uncalibrated draw of 4b is not used: the calibration measures the physical camera, so the uncalibrated draw is replaced by `X̂_k`.
+- Reported per condition: nominal (no calibration error, the 4b nominal), uncalibrated draw (4b, for comparison), and calibrated draw k (4c). Each row gives accepted frames, accepted out of gate (5 mm or 3°), median and worst error, and the calibration residual (median and maximum) and `σ_X`.
+- Pass rule unchanged: per condition, at least one accepted frame; at least 95 percent of accepted frames within 5 mm and 3°; zero accepted frames out of gate. Zero accepted is not a pass. Dev results carry no pass decision.
+
+**Held-out.** The held-out set (`heldout`, seeds 611 to 615) is run only after the dev evaluation of 4c passes the zero-out-of-gate rule for every calibrated draw in the table. The held-out calibration uses the same N, the same tolerances and the same pass rule.
+
+**Time cost (assumption, not measured).** One calibration is N = 12 poses. Each pose is assumed to take about 2.5 s of joint motion plus 0.5 s of dwell, so about 36 s of robot motion. The assumption is that the calibration runs once per shift at start-up, not per pick, and again after any event that may have moved the wrist camera (a collision, a power cycle, or a service action). Per-pick cost is assumed to be zero. Both figures must be measured on the robot.
+
+**Limits, stated next to every result.**
+- The tag is not rendered into the MuJoCo scene in the offline study. Tag observations are simulated by projecting the plate with the physical camera pose and adding the measured pixel noise. The offline study therefore checks the calibration mathematics, the noise propagation and the estimator, not the physical visibility of a rack plate.
+- Reachability and collision freedom of the calibration poses are assumed and must be checked on the robot.
+- The encoder noise σ_enc and the image noise σ_I are assumptions. The FK model error is taken as zero (the simulator and the estimator share the same kinematics).
+- Calibration uses the same approach kinematics as the estimator. A kinematic model error would not be seen by this calibration and would enter as a systematic error.
+
+## Amendment 4d (14 December 2026, before any 4d run; supersedes the 4c target and pose rules, not the gates)
+
+**Reason.** Amendment 4c failed on dev (calibration error 19 to 151 mm). The analysis points to conditioning: the AX=XB translation error scales roughly as (rotation noise times lever arm) divided by the rotation spread between poses. The 4c target gave 2 to 8° of tilt error per pose (a 60 mm single tag at 0.4 m is about 105 px), and the poses spanned at least 10°. Both are changed below.
+
+**Changes from 4c.**
+1. **Target: a multi-tag AprilTag board.** Three by two tags of 36h11, each 60 mm, with a 14 mm gap. The board is about 208 by 134 mm. Board PnP pools 24 corners. The board is mounted on a rack surface only, never on a part. Its mount position must be visible from the dock stance. The offline check is the geometric test below. `validation/sensors/tag_visibility.json` covers only head-camera plates, so it is not a wrist-visibility check; the wrist check is declared as a simulation assumption and must be verified on the robot.
+2. **Pose selection: greedy for rotation spread.** Candidate configurations are drawn by perturbing the right-arm joints of the dock posture uniformly within ±0.5 rad. Each candidate must pass the 4c visibility rules, applied to the board corners and normal, with a 60° normal limit. Poses are then chosen greedily to maximise the minimum pairwise relative rotation between the selected poses, stopping at N = 18 poses. Target: at least 30° spread, and 45° where kinematics and visibility allow. The achieved spread is reported.
+3. **Diagnostics (reported before and after).**
+   - Condition number of the AX=XB translation system, `M = [R_A − I]` stacked over all pairs, where `R_A` is the rotation of the relative camera motion.
+   - Condition number of the rotation axis system, stacked over pairs.
+   - Residuals: median and maximum of the AX−XB rotation and translation.
+   - **Target-size sweep.** Only the target size changes, with the same visibility rule. Tag edge sizes 30, 60, 90 and 120 mm; the board scales with them. Report error and conditioning against size, to test the conditioning explanation.
+
+**Unchanged rules.**
+- Simulation: the measured corner noise σ_px = 0.382 px is kept fixed across sizes. This is a declared simplification; it makes bigger targets better-conditioned, which is the mechanism under test. Encoder noise 0.2 mrad, and the propagation of the calibration covariance into the 4b origin covariance, are as in 4c.
+- Dev draws 5000 to 5009 only. No held-out run until the dev pass.
+- Gates unchanged: 5 mm and 3° out of gate, origin sigma at most 2.5 mm, and zero accepted out of gate for a dev pass.
+
+**Time cost (assumption, not measured).** 18 poses at about 3 s each is about 54 s of motion. The assumption is once per shift, with a recalibration after any event that may move the wrist camera. Per-pick cost is zero.
+
+**Limits.**
+- The board is not rendered into the MuJoCo scene. Observations are simulated by projecting the board corners with the physical camera and adding the measured pixel noise.
+- Reachability, collision freedom, and the wrist visibility of the mount are assumed and must be checked on the robot.
+- The encoder and image noise levels remain assumptions.
+
+## Amendment 4e (14 December 2026, before any 4e run; supersedes the 4d calibration procedure, not the gates)
+
+**Reason.** Amendment 4d fails on dev. Draw 5007 has a calibration error of 4.2 mm against a propagated origin sigma of 1.7 mm, which undercovers. Draw 5009 accepts nothing. The calibration procedure therefore needs a QA step that a technician could run, and the covariance must be inflated by what the QA observes. Both changes use sensor data only. Truth is not used to set any threshold or retry.
+
+**1. Calibration QA (leave-one-pose-out, LOO).**
+- After solving X with N = 30 poses, each pose i is held out in turn. X and the board's base pose are re-estimated from the other poses, using `B_j = W_j X C_j` (board in base) averaged over j ≠ i. The predicted board pose in camera for pose i is `Ĉ_i = X⁻¹ W_i⁻¹ T̂_base_board`.
+- The LOO residual is the translation difference `‖Ĉ_i − C_i‖` (PnP pose of pose i) and the rotation difference.
+- **Pre-registered QA threshold:** the QA passes only if the median LOO translation residual is at most 1.5 mm and the maximum is at most 3.0 mm. The rotation residual is reported and is not gated.
+- Threshold basis: the 4d dev draws and the measured corner noise. Corner noise σ_px = 0.382 px gives a per-pose board translation noise of about 0.5 to 1 mm, and the 4d draws calibrated to 0.6 to 4.2 mm. The thresholds are the coordinator's pre-registered values and were not tuned on truth.
+- **Retries.** On QA failure, the technician recalibrates with a fresh greedy pose set (a new candidate draw, seed + 1000·r for retry r). At most 2 retries (3 attempts in total). A draw that fails all 3 is reported as a failure and gets no estimate.
+- Every attempt is counted in the calibration cost (motion time, below).
+
+**2. Honest covariance.** The propagated calibration covariance is multiplied by `infl²`, where
+`infl = max(1, RMS_LOO_obs / RMS_LOO_pred)`.
+- `RMS_LOO_obs` is the root mean square of the LOO translation residuals.
+- `RMS_LOO_pred = sqrt(trace(Σ_t,X))`, the translation uncertainty of X from the bootstrap, which is the prediction of the LOO residual scale.
+- The inflation can only increase the covariance. It is applied in the 4b propagation (lever arm unchanged).
+
+**3. Pose set.** N = 30 greedy poses, candidates from joint perturbation of up to ±0.8 rad (widened from ±0.5 rad). Report the achieved minimum and median pairwise rotation spread. A second base stance is **not** implemented in this amendment: a base move changes the world-to-base frame, so it would need a world-frame odometry model that the dev simulation does not have. This is stated as a limit, not claimed.
+
+**Dev evaluation (only).**
+- Draws 5000 to 5009, same as 4d. Each draw runs the full QA cycle (at most 3 attempts).
+- Report per draw: QA verdict, retries used, final calibration error (translation, rotation), LOO RMS observed and predicted, inflation factor, and the origin sigma after inflation.
+- S13 re-evaluation table (fix-D-S13-s0, 70 hold frames, offline): accepted, out of gate, median and worst error, and refusal reasons. A draw that is refused entirely is reported as availability, and is not a pass.
+- **Pass rule (unchanged).** Zero accepted frames out of gate for each draw (or draw failure with no estimate counted separately). Accepted frames must be at least 1 per draw. An over-inflated covariance that refuses everything is not a pass.
+
+**Held-out.** Seeds 611 to 615 with new calibration draws are run only if dev passes and the coordinator confirms.
+
+**Cost.** Calibration cost is counted per attempt. Each attempt is 30 poses at an assumed 3 s each, about 90 s of motion. The assumed frequency is once per shift plus QA retries. Per-pick cost is zero. Both are assumptions and must be measured on the robot.
+
+**Limits.**
+- Simulation only (projection, no MuJoCo board). Visibility and reachability are assumed.
+- The LOO prediction uses the same kinematics as the estimator, so a kinematic model error would not appear in the LOO residual.
+- The QA threshold is pre-registered from the coordinator's values; its derivation from the noise model is approximate.
+
+## Amendment 4f (14 December 2026, before any 4f computation; applies to the policy's issued estimate, the gate is unchanged)
+
+**Reason.** Amendment 4e (and 4b) produce isolated out-of-gate accepted frames (4e: 3 in 622 accepted, each in a different draw; 4b S19/S24 show the same pattern). The policy must not issue a single frame as its estimate. It should issue a causal filtered estimate, using only frames already accepted, and refuse when the evidence does not agree. The gate is unchanged: 5 mm and 3°, evaluator only.
+
+**1. Causal filter (policy side).** Input: the per-frame accepted estimates `T_k` (wrist frame) from the hold, in time order. At frame n the filter uses only accepted frames at or before n.
+- Take the most recent k = 5 accepted frames. They must lie within a window of W = 1.0 s (10 frames at 100 ms). If fewer than m = 5 accepted frames exist in the window, no estimate is issued.
+- Translation: component-wise median of the five translations.
+- Rotation: chordal mean of the five rotations (mean matrix projected to SO(3)).
+- Spread check: refuse if any of the five translations lies more than s = 3.5 mm from the median. Otherwise issue the filtered estimate.
+
+**Derivation (no failing frames used).**
+- *Frame cadence.* Hold frames are at 100 ms, so 10 frames span 1.0 s. The hold is 7 s, so the window is about 1/7 of the hold.
+- *Drift within the window.* Hold creep decays with a time constant of 4 to 7 s (retention findings). The creep rate near hold start is about 0.3 to 1 mm/s, so drift across 1 s is at most about 1 mm. That is below the 3.5 mm spread threshold, and it does not bias the median by more than about 1 mm.
+- *Per-frame sigma.* The per-frame origin sigma is measured from the covariance of the 622 accepted S13 frames in the 4e run (dev). Median per-axis sigma is 1.29, 1.68 and 1.17 mm, and the median of the maximum axis is 1.68 mm. The spread threshold is s = 2 × 1.68 mm, rounded to 3.5 mm.
+- *Median of five.* For five independent frames with sigma 1.7 mm, the median has standard deviation about 1.25 × 1.7 / √5 ≈ 0.95 mm. A single outlier frame has no effect on the median of five.
+- *m = 5.* Requiring five accepted frames in the window reduces refusals from isolated gaps while keeping latency at about 0.4 s.
+- *Rotation.* The chordal mean is used because the gate is in degrees and the filter operates on the rotation mean. No rotation threshold is added beyond the gate.
+
+**2. Gate and metrics (evaluator only).** Each issued filtered estimate is compared with truth. The gate is within 5 mm and 3°. Reported:
+- **Pass rule.** Zero issued filtered estimates out of gate, on dev draws 5000 to 5009.
+- **Availability.** Fraction of the hold (frames from the first accepted frame onward, over all hold frames) for which an estimate is issued.
+- **Latency.** Time from hold start to the first issued estimate.
+- **Worst error** of the issued estimates.
+
+**3. Applied separately.**
+- **S13, 4e-calibrated** (fix-D-S13-s0, draws 5000–5009, 4e calibration with QA and inflation).
+- **S19 and S24, 4b uncalibrated** (the 4b draws, as in the earlier tables). Expect these to fail unless the filter helps.
+- **S19 and S24, 4e-calibrated** (new calibration runs on each slot's own dock posture, using the same draws 5000–5009). This is run only if the infrastructure allows, and it is reported separately. No calibration route is claimed for S19 or S24 without this run.
+
+**4. Limit: leave-one-out cannot detect a shared bias.** The 4e LOO QA predicts each pose from the same X, so a bias common to all poses cancels in the prediction and is not seen. The filter removes isolated outliers only. It cannot correct a shared bias, which can still produce in-gate but wrong estimates, or out-of-gate estimates whose errors agree across frames. Draw 5008 (3.3 mm error, median 3.5 mm) illustrates this.
+
+**Proposed independent calibration check (proposal only, not implemented).** Use a second, separate rack tag, with a known nominal offset from the first tag. Observe both tags from the same wrist pose. The tag-to-tag offset from the camera is then a check that does not depend on the calibrated X. Its discrepancy from the nominal offset gives a shared-bias check. The check uses permitted sensors only: rack tags observed by the wrist camera, with encoder FK. The tag offset must be a surveyed rack geometry, not truth.
+
+**Held-out.** Seeds 611 to 615 with fresh calibration draws are not run until dev passes and the coordinator gives the go.
+
+**Limits.** Simulation only. The filter is tested on recorded frames, not in a live policy run. The per-frame sigma is from the same dev trial (not independent). The derivation of m, k and W is from the cadence and the creep time constant, not tuned on outcomes.
+
+## Amendment 4f (14 December 2026, before any 4f result; adds a causal filter over the per-frame estimates; the estimator, the gates and the 4e calibration are unchanged)
+
+**Reason.** Amendment 4e gives 622 accepted frames with 3 out of gate on the dev draws 5000 to 5009. Those 3 frames are single-frame events, errors of 5.1 to 5.5 mm, and the frames around them are close to truth (medians about 1 to 2 mm). A policy that issues the per-frame estimate directly passes those 3 frames to the controller. This amendment adds a causal filter that the policy runs over its own accepted per-frame estimates. The filter addresses independent single-frame outliers. It does not address a bias shared by all frames of a trial, and it is not expected to.
+
+**1. Policy-side filter (causal).** Input at hold frame time `t_i`: the per-frame estimator's output `(ok_i, T_wrist_part_i)` and the frame time. Only frames with `ok_i = True` enter the filter; refused frames, including the `T_candidate` of a "weak covariance" refusal, never enter.
+- An estimate is **issued at frame t only when frame t itself is accepted** (`ok = True`). A refused current frame issues nothing.
+- Window: the accepted frames `t_j` with `t − W < t_j ≤ t`, capped at the most recent `k`.
+- Translation: the component-wise median of the window translations (numpy median, so an even count averages the middle two).
+- Rotation: the chordal mean. Take the arithmetic mean of the window rotation matrices and project it to SO(3) by SVD (`U diag(1, 1, det(U Vᵀ)) Vᵀ`).
+- Refusal: issue nothing when the window holds fewer than `m` accepted frames, or when the translation spread exceeds `s`. The spread is `max_j ‖t_j − median_t‖` over the window frames, Euclidean in the wrist frame.
+- The filter reads only per-frame estimates and frame times. It never reads truth, the part pose, the gates' truth comparison, or any evaluator file.
+
+**2. Pre-registered values.** `k = 5`, `W = 0.5 s`, `m = 3`, `s = 10.5 mm`.
+
+Derivation, from the noise model and the hold timing. None of these numbers is taken from the 3 failing frames or from any 4e, 4f or S19/S24 result.
+- **Noise.** The gate bounds every accepted frame's origin sigma at 2.5 mm per axis (Amendment 4a/4b, gate unchanged). That is the a priori per-frame sigma `σ_ref = 2.5 mm`, a cleaner input than any median from a results file. For a 3-D noise with per-axis sigma `σ_ref`, the 99 percent quantile of the distance from the mean is `√χ²₃(0.99) σ_ref = 3.37 σ_ref = 8.4 mm`.
+- **Drift.** The hold trajectory moves the part. A dev constant measured from the S13 nominal trial (truth trace, `fix-D-S13-s0`, frame interval 0.1 s) gives a maximum step of 0.48 mm per frame, a median of 0.30 mm per frame. This constant has the same status as `MODEL_FLOOR_MM`, a dev value, and the filter never reads truth. It is assumed to hold for S19 and S24 too, and that is not verified (see limits).
+- **Median noise.** The window median of `k` i.i.d. frames has per-axis sigma about `1.25 σ_ref / √k`. For `k = 5`, that is 1.4 mm per axis.
+- **Lag.** The window median lags the current frame by `(k − 1)/2` frames, 0.2 s at `k = 5`. The drift bias is at most `2 × 0.48 = 0.96 mm`, call it 1.0 mm. A window with refusals inside it lags by more, and this is the reason `W` caps the window at 0.5 s.
+- **`k` and `W`.** `k = 5` with `W = 0.5 s` keeps the median noise near 1.4 mm per axis and the lag near 1.0 mm. Together they keep the 3-D budget (median noise at 3 sigma per axis, about 4.2 mm, plus lag, about 1.0 mm) near the 5 mm gate. A larger `k` or `W` increases the lag by the same drift rate.
+- **`m = 3`.** The smallest count for which the component-wise median tolerates one outlier.
+- **`s = 10.5 mm`.** Rounded up from the noise-only distance allowance (8.4 mm) plus the drift allowance across the window (4 frames × 0.48 mm = 1.9 mm), giving 10.3 mm. The spread test is meant to refuse a window with two or more inconsistent frames, not healthy motion, so it must not refuse on the drift.
+
+These four values are frozen by this text. They are not tuned after any 4f result. If the frozen filter fails, the failure is reported as it is.
+
+**3. Scoring and semantics (fixed before any run).**
+- Each issued estimate at time `t` is scored against the truth at the same time `t` (the frame's own time), not at the window centre.
+- Availability: the number of hold frames with an issued estimate, divided by all 70 hold frames of the draw (refused frames count in the denominator).
+- Latency: the time from the first hold frame (k = 11000 ms, t = 11.0 s) to the first issued estimate. If nothing is issued in a draw, latency is reported as "none".
+- Worst error: the maximum over issued estimates of the translation error (mm) and the rotation error (degrees). Median error is reported as well.
+- Timestamps come from the frame index `k` in milliseconds (`t = k / 1000 s`), which is the same as the hold time base.
+- Gate for an issued estimate: 5 mm and 3°, unchanged.
+
+**4. Pass rule.** Per draw: at least one issued estimate, and zero issued estimates out of gate (5 mm or 3°). A draw with zero issued estimates does not pass (no vacuous pass). Overall pass for a condition: every dev draw 5000 to 5009 passes. Dev results carry the verdict fixed here and no held-out verdict.
+
+**5. Conditions evaluated, all dev.**
+- **(a)** The 4e-calibrated S13 frames (`fix-D-S13-s0`, 70 hold frames, draws 5000 to 5009, the calibrations in `calib4e_draws.json`).
+- **(b)** The uncalibrated 4b draws (seeds 5000 to 5009, extrinsic `draw:SEED`) on `fix-D-S19-s0` and `fix-D-S24-s0`, reported separately from (a).
+- **(c)** The 4e calibrated draws (`calib4e_draws.json`, keys 5000 to 5009) on `fix-D-S19-s0` and `fix-D-S24-s0`, if the calibration can be used for those slots. The calibration in `handeye_sim.py` simulates the wrist camera and a board with the S13 dock posture for pose selection. X is a property of the wrist camera, not of the slot, so the same 10 draws are reused. This is a reuse and not a re-run. The check that nothing slot-specific enters X is stated in the result.
+
+Each evaluation first re-runs the per-frame estimator to save `T_wrist_part`, `ok` and `k` for every frame. The existing 4b and 4e rows store only the error vector and not the rotation, so they cannot be filtered. The re-run must reproduce the existing per-frame `err_mm` and `ok` values of the 4e file for S13 draw 5000 exactly. If it does not, the filter is not run, and the difference is reported.
+
+**6. Expected behaviour, written before any run.**
+- Single-frame outliers of the 4e type are expected to be suppressed by the median, provided the window holds at least 3 accepted frames and its spread is at most 10.5 mm.
+- A bias shared by all frames of a trial, such as a calibration error or an uncalibrated extrinsic, is not removed by any median or window. The filter is **not expected to rescue** the 4b shared-bias failures on S19 and S24. A draw whose shared bias alone exceeds 5 mm is expected to remain out of gate under the filter.
+- A rotation error is not robust in this filter. The chordal mean has no outlier rejection, and the spread test looks at translation only. This is a stated limitation, not an added gate.
+
+**7. Limitations (stated next to every result).**
+- The drift constant is a dev value from S13 nominal. It may differ on S19 and S24, and the measured S19/S24 drift is reported as a check only. It does not change any pre-registered value.
+- The per-frame noise is bounded by the gate, not measured. The gate is conservative relative to the observed nominal error (median about 1 mm), so the allowance may be generous.
+- Errors in consecutive frames are correlated (the same ICP geometry, the same calibration bias), so the window median does not reduce the total error by `1/√k`. The derivation above does not claim it does.
+- Leave-one-pose-out QA (Amendment 4e) cannot detect a calibration bias shared by all poses, because the LOO residual is taken against the same kinematics and the same board model. A bias of this kind passes QA and enters every frame.
+- Simulation only: no MuJoCo board, the visibility and reachability of the calibration poses are assumed, and the encoder and image noise levels remain assumptions.
+
+**8. Proposed, not implemented (a new amendment would be needed).** An independent calibration check that uses only permitted sensors. Place a second, separate rack tag at a known nominal offset from the first board, and observe it with the same wrist camera from the same poses. The residual between the observed and nominal offset gives a check that is independent of the board's pose and of the board-to-base model used by the LOO QA. It can detect a bias shared by all poses, which the 4e QA cannot. It would be a new amendment with its own pre-registered threshold and N.
+
+## Amendment 4f addendum (14 December 2026, before any 4f result; clarifies, does not change, the 4f rule)
+
+**Status of the 4e inputs to 4f (stated plainly).**
+- The 4e covariance inflation is **inert**. `RMS_LOO_pred = sqrt(trace Σ_t,X)` is not on the scale of the leave-one-pose-out residual, so `infl = 1.00` on every 4e draw. The inflation is not evidence of anything.
+- The 4e leave-one-pose-out QA **cannot detect a bias shared by all poses**. In a synthetic test a 4 mm shared offset still passes QA. The 4e QA pass is therefore not evidence that the calibration is correct.
+- 4f therefore filters frames from an **uninflated and unvalidated** calibration. Any 4f result on the 4e draws is a statement about that calibration, not about a validated one.
+- The 4e thresholds (QA 1.5 / 3.0 mm) were partly set with reference to dev truth, so the 4e dev result is **not confirmatory**. The 4f result on the same draws inherits that.
+
+**Provenance of the 4e driver.** `validation/december/calib4e_driver_20261214.py` is a copy of `diag/calib4e.py` made on 14 December. The original was modified at 06:40, after it produced `calib4e.json` at 04:49, so the copy is **not byte-identical** to the run that produced the 4e results. sha256 of both: `db5dd8b09010b7be54e9f50314d4c8145f6fa03e1dec71ebc155a353730207bb`. The original is left untouched.
+
+**Operative 4f rule and a conflict to resolve.** Two 4f sections exist in this file. The rule used by every 4f result is the one committed in `746346bc` (K = 5, W = 0.5 s, M = 3, S = 10.5 mm), implemented in `trimstack/inhand_filter.py`. The earlier section committed in `c01b376d` (W = 1.0 s, m = 5, s = 3.5 mm) is **not used by any result** and is not implemented in the filter. Its withdrawal is a coordinator decision and is not made here. Any uncommitted filter code outside `trimstack/inhand_filter.py` is not part of 4f.
+
+## Amendment 4g (proposal, text only; no run; no calibrated estimate counts toward gate 1 until it passes)
+
+**Reason.** The 4e leave-one-pose-out QA cannot see a bias shared by all poses (see the 4f addendum). A check that does not reuse the solved X's own data is needed before any calibrated in-hand estimate can count.
+
+**Method.**
+- A second, separate rack AprilTag board B is placed at a **known nominal offset** from the first board A. The nominal offset is recorded when the rack is set up.
+- At N = 30 new arm poses (not the calibration poses), the wrist camera observes both boards. Predicted pose of B in the camera: `X̂⁻¹ W_i⁻¹ T_base_B`, with `T_base_B = T_base_A ∘ offset_nominal`. Observed pose: PnP on board B.
+- The residual per pose is `r_i = observed − predicted` (3-D translation, mm).
+- **Statistic:** `T = N · ‖mean(r)‖² / s²`, with `s` the per-pose residual sigma from the noise model, taken from the 4e per-pose board noise (corner noise σ_px = 0.382 px gives about 0.5 to 1 mm per pose). `s = 1.0 mm` for the threshold.
+- **Pre-registered threshold:** `T > χ²₃(0.999) = 16.27` fails the check. The check alpha is 0.001 on the null.
+- Pass: the check passes only if `T ≤ 16.27`. A failed check blocks use of the calibration; the technician recalibrates.
+
+**Synthetic power study (run as a synthetic study, 20 000 Monte Carlo trials per cell, `validation/december/4g_power_20261214.py`).** Null false-positive rate is 0.001 at `s = 1.0 mm` and 0.0011 at `s = 2.0 mm`. Power against a shared bias of 2, 3, 4 and 5 mm along a random direction, with N = 30:
+- `s = 1.0 mm`: 1.00 at every offset tested.
+- `s = 2.0 mm`: 0.95 at 2 mm, 1.00 at 3, 4 and 5 mm.
+
+**Limits (stated next to the result).**
+- This is the statistic only. It assumes the nominal offset of board B is known exactly. Rack placement uncertainty is **not** modelled; a real check needs the placement uncertainty measured, and it enters as a systematic term that could mask or mimic a bias.
+- The per-pose sigma `s` is an assumption from the 4e corner-noise model and is not measured on the robot.
+- The check is a synthetic study. It does not establish that the physical rack, board B's visibility from the wrist, or the new poses are feasible. These are assumed and must be verified on the robot.
+- Any power figure above is conditional on the noise model and the exact offset. It is not a claim about the physical system.
+
+## Amendment 4f results (dev only; 14 December 2026; rule of commit 746346bc)
+
+Source: `validation/december/4f_eval_filter_20261214.json` (evaluator `4f_eval_20261214.py`, estimator re-run by `4f_dump_20261214.py`). Pass per draw: at least one issued estimate and zero issued out of gate (5 mm or 3°). Availability is issued / 70 hold frames. Latency is from the draw's own first hold frame (11.0 s for S13, 11.5 s for S19 and S24). Dump check: the S13 re-run reproduces the 4e per-frame `ok` flags and `err_mm` on all 10 draws (max difference 8.9e-16 mm, 0 mismatches). The estimator is unchanged; the dumps were produced with `trimstack/inhand.py` as it stood on disk, which had uncommitted additions after `estimate_in_hand` that do not touch the estimate path.
+
+| Condition | Draws passed | Verdict | Issued | Issued out of gate | Raw accepted | Raw out of gate |
+|---|---|---|---|---|---|---|
+| (a) S13, 4e-calibrated | 9 / 10 | **FAIL** (draw 5005, one issued estimate at 5.02 mm) | 597 | 1 | 622 | 3 |
+| (b) S19, 4b uncalibrated | 10 / 10 | PASS, but see below | 45 | 0 | 116 | 3 |
+| (b) S24, 4b uncalibrated | 8 / 10 | **FAIL** (draw 5004 at 5.14 mm; draw 5008 issues nothing) | 51 | 1 | 122 | 9 |
+| (c) S19, 4e-calibrated | 10 / 10 | PASS | 667 | 0 | 687 | 9 |
+| (c) S24, 4e-calibrated | 10 / 10 | PASS | 669 | 0 | 689 | 8 |
+
+Per-draw values (median and worst translation error in mm, worst rotation error in degrees, availability, latency in seconds) are in the JSON. Headline points:
+- (a): the filter removed the raw out-of-gate frames of draws 5002 and 5006, but not the one in draw 5005. Draw 5005 fails under the pre-registered rule, with worst 5.02 mm.
+- (b) S19 passes on very few issued estimates: availability 2.9 to 23 %, latency up to 6.8 s, and four draws issue only 2 estimates. Its pass should not be read as evidence of a usable estimate.
+- (b) S24 fails on draw 5004 (one issued estimate out of gate) and on draw 5008 (no issued estimate, so no pass under the rule).
+- (c) uses the same 10 calibrations for both slots. The 4e calibration pipeline is slot-independent in simulation (`handeye_sim.simulate_board` takes the S13 dock posture and no slot), so the calibration is reused, not re-run. This is a reuse of the 4e calibration, which is uninflated and unvalidated (see the 4f addendum).
+
+**Drift check (reported, not used to change any parameter).** The evaluator-only maximum truth step per 0.1 s frame is 0.525 mm on S19 and 0.589 mm on S24, against the 0.48 mm assumed from S13. The window-lag bound at the assumed drift is therefore slightly exceeded on S19 and S24. This is a limitation of the derivation, not a reason to change K, W, M or S.
+
+**Limitations stated next to these results.** The calibration is uninflated and its QA cannot see a shared bias (4f addendum). The 4e thresholds were partly set with reference to dev truth, so these dev results are not confirmatory. The filter cannot remove a bias shared across frames, and the rotation output has no outlier rejection. The S19 pass rests on very few issued estimates. Simulation only.
+
+**Two pre-registered 4f rules are in this file.** The section committed in `c01b376d` (W = 1.0 s, m = 5, s = 3.5 mm) and the one committed in `746346bc` (K = 5, W = 0.5 s, M = 3, S = 10.5 mm) were both committed as "before any 4f result". Only the `746346bc` rule is evaluated above. The `c01b376d` rule is not evaluated in this file. Withdrawing it is a coordinator decision; these results are reported under the `746346bc` rule only, and the `c01b376d` section should be withdrawn in writing before anyone cites a 4f verdict.
+
+**Clarifications to the earlier text (interpretive, no value changed).**
+- Latency in §3 is defined from the draw's own first hold frame, as the code does. The fixed "11000 ms" wording applies to S13 only.
+- The 4e inflation and QA statements in the 4f addendum are as the reviewer confirmed from `calib4e.json` (infl = 1.0 on all draws).
+
+## Corrections to the Amendment 4g proposal (text only; no run)
+
+- **Independence is overstated.** The 4g prediction uses `T_base_B = T_base_A ∘ offset_nominal`, so it uses the same board-to-base model as the 4e LOO QA. It is not independent of that model. A bias that every board-A observation agrees with can largely be repeated in board B.
+- **The synthetic power study in `4g_power_20261214.py` is withdrawn as evidence.** It injects the bias as an additive mean on the residual, so its high power follows from that assumption. It does not show that a bias through X̂ and T_base_A can be seen.
+- **The null is wrong.** The null in the study is "X̂ exact". With s = 1 mm and N = 30 the threshold is a mean residual of about 0.74 mm, and the 4e calibration errors of 0.34 to 3.29 mm would mostly be rejected. No false-positive rate against in-gate calibration error was reported. The threshold must be set from an acceptable bias, and the study re-run through X̂ and T_base_A, before 4g is registered. That is a new amendment, not this text.
+- **No calibrated estimate counts toward gate 1 until it has passed a 4g check registered on this basis.**
+
+## Withdrawal of the first "Amendment 4f" section (commit c01b376d, line 341), 14 December 2026
+
+The coordinator mistakenly sent the 4f instruction to two agents. The first 4f section, at line 341 (commit c01b376d: W = 1.0 s, m = 5, s = 3.5 mm), was written by the earlier in-hand agent. It is **withdrawn**. No result was computed under it. The only 4f rule in force is the section at line 378 (commit 746346bc: K = 5, W = 0.5 s, M = 3, S = 10.5 mm). All 4f results are computed under that rule.
+
+The earlier agent also left a filter implementation, uncommitted, in trimstack/inhand.py. Nothing called it. It is kept verbatim as validation/december/withdrawn_4f_c01b376d_inhand_filter.diff and removed from inhand.py, so that trimstack/inhand_filter.py is the only implementation.
+
+### From dev/regrasp (`05d942e9`): Amendment 2 (dev/regrasp)
+## Amendment 2 (13 December 2026, before the dynamic bench trial)
+
+Scope: simulation only, right hand only, fixture bench (no dock, no reach). Question: does a static under-grasp frontier pose survive a dynamic extraction on the bench at d1 = 0.36 m?
+
+- **Poses.** Eight frontier poses from the stepped-closure frontier (`frontier_full`, DE 300 iterations, popsize 15, seeds 113/783/1205/44/807, xc -0.15 to -0.30, dy +-0.02). Each has sim level-carry at least 1.3 and passes clearance (>= 5 mm part, >= 10 mm rack), stepped closure, opposition, HandAudit-style clean contact. Chosen by spreading clearance bins (5-6, 6-8, 8-10, 10-20 mm), two per bin. Not chosen by load alone, because loads above about 5 are not verified.
+- **Sequence per trial.** Approach from a pre-pose 0.08 m behind the grasp; close with the PD actuators; hold 220 steps; lift 5 mm; withdraw 0.51 m (to a 0.87 m full draw from the seat); hold 7 s.
+- **Noise.** Four draws per pose: uniform +-3 mm per axis on the hand position and +-1 deg per axis on its rotation, applied to the grasp pose before the approach. Seeds are logged.
+- **Solvers.** Release (impratio 5) is the gate. Stick (impratio 50) is a reported bracket, never pooled. Total: 8 poses x 4 draws x 2 solvers = 64 trials.
+- **Outcome per trial.** Full draw (part displacement >= 0.51 m with no lost, rack, palm or floor flag). Drift from closure over the whole trial, and over the 7 s hold (screen 5 mm / 3 deg). Opposition fraction. Rack, palm and floor contacts. Failure stage.
+- **Deviations declared in advance.** The frontier poses were not constrained to palm-up, so the approach is the same -x pre-pose used by the frontier check, not a palm-up approach. The pitch toward the hang is not performed; the withdrawal is a straight translation. Both are reported as limits of this trial, not as passes of the full hang sequence.
+- **Reporting.** Every trial is reported, including failures. Nothing is re-run to replace a failure.
+
+### From dev/cradle (`f2e8b7ea`): Amendments 5 and 5b
+## Amendment 5 (14 December 2026, branch dev/cradle, before any cradle or mechanism physics run)
+
+**Reason.** Gate 1 still fails under the released solver for the short trim: 0 of 136 holds in the retention record, and the in-hand route (Amendments 4 to 4g on the in-hand branches) tracks the drift without reducing it. This amendment asks whether a right-hand-only carry can be gravity-supported, and measures where the creep and slip sit on the existing best grasp. The numbering continues past the highest amendment on the in-hand branches (4g, proposal only). Amendments 2 and 3 are on `dev/retention`, not on `main`.
+
+### Part A. Offline cradle feasibility (recorded before any physics run)
+
+Computed from `library.json` (`T_part_hand`, `contacts`) and `scene.json` (part `com_m`, `size_m`, `mass_kg`) for part1 (short curved trim, 0.452 m long, 0.135 kg, COM at part x = +0.006 m).
+
+- All 13 library end grasps place the wrist origin at part x = −0.32 to −0.36 m, and every contact point at part x between −0.22 and −0.13 m. The COM is 0.33 to 0.37 m from the wrist origin.
+- A palm-supported cradle needs the COM above the palm, which lies within about 0.1 m of the wrist origin. No library grasp meets this. Gravity cannot carry the part on the palm from the current pinch.
+- Consequence: the palm-up cradle is a finger-torque grip, which is the vertical-hang and downward-turn class already measured as lost (FINDINGS, 24/24 and the Amendment 2 sweep).
+- The pinch-then-palm transfer needs a grasp near the centre of mass (part x about 0). The library has no such candidate. Generating one is a new library build, not a posture change.
+
+**Prediction recorded here:** no library grasp can be palm-supported at the withdraw posture, so this amendment declares **no cradle physics trial**. A cradle is reported as not measured, with the reason above. It is not reported as a pass or as a failure of gate 1.
+
+### Part B. Mechanism diagnostic on the existing best grasp (dev only)
+
+**Hypothesis.** Under `release`, the hold drift is creep inside the friction cone (ratio |f_t|/(mu f_n) < 0.9 at the pads), not sliding at the cone limit. The cradle question is secondary to this.
+
+**Measures (evaluator only, read-only, no effect on control).**
+- Per pad contact (`pad_thumb`, `pad_index`, `pad_middle`), every physics step from `observe_at` to the end of the run: normal force, tangential force, `mu = contact.friction[0]`, ratio, and the tangential relative velocity of the part at the contact point, computed from `mj_objectVelocity` and the contact position.
+- Closure drift (Amendment 2 definition): wrist-relative pose at the last `check grip` tick, `closure_end` at the final hold tick, `closure_max` over all later ticks.
+- Integrated slip path per contact (mm), split by ratio bin (r < 0.9, 0.9 ≤ r < 0.95, r ≥ 0.95) and by phase (closure to hold start, hold).
+
+**Decision rule for the mechanism (fixed here).**
+- *Creep:* at least 80% of the integrated slip path in the hold, summed over contacts, has r < 0.9, and the median r of the slipping contacts is below 0.9.
+- *Cone-limit slip:* at least 50% of the hold slip path has r ≥ 0.95.
+- Otherwise the result is reported as mixed. The verdict is the measured split, with no reclassification.
+
+**Attempts.** S13 engine seeds 0, 1, 2 and S19 seed 0, release, `--stock`, native, baseline turn: 4 trials. The same four under `stick`: 4 trials, reported as a pair and never pooled. Total 8 trials. No trial is re-run. Seeds are in 0–999. Perturbed validation (5000–5999) and blind holdout seeds are not run.
+
+### Part C. Pass rule (unchanged)
+
+A trial passes gate 1 only if the retention screen passes (7 s hold, at most 5 mm and 3°, no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin) and the closure screen passes (at most 5 mm and 3° from grip closure). Both are required. A hold-only pass is "hold screen only" and does not pass gate 1. The `stick` bracket never counts as a pass. These 8 trials are diagnostics, so the expected gate-1 count from them is zero by design.
+
+### Output
+
+Private run directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5 results (dev only, 14 December 2026; run dir `/home/r2r/nissan-dev-6bI5wyUz`, raw logs kept there)
+
+Eight trials were run under Part B, all from the pre-registered set. No trial was re-run. Part A is offline only. No cradle physics trial was run, as Part A declared.
+
+| Trial | Solver | Hold drift mm / deg | Closure end mm / deg | Retention screen | Closure screen | Hold slip path r<0.9 / 0.9–0.95 / ≥0.95 | Mechanism rule |
+|---|---|---|---|---|---|---|---|
+| S13 seed 0 | release | 19.88 / 6.96 | 45.76 / 14.70 | fail | fail | 0.81 / 0.07 / 0.12 | creep (≥80%, median r 0.60) |
+| S13 seed 1 | release | 26.83 / 8.97 | 51.50 / 16.81 | fail | fail | 0.80 / 0.02 / 0.18 | creep, borderline at 80% |
+| S13 seed 2 | release | 19.33 / 6.60 | 45.18 / 14.64 | fail | fail | 1.00 / 0.00 / 0.00 | creep |
+| S19 seed 0 | release | 25.73 / 8.43 | 44.26 / 14.59 | fail | fail | 0.61 / 0.01 / 0.38 | mixed (neither rule met) |
+| S13 seed 0 | stick (bracket) | 3.29 / 1.35 | 11.07 / 3.65 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 1 | stick (bracket) | 3.64 / 1.46 | 11.23 / 3.80 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 2 | stick (bracket) | 3.16 / 1.40 | 11.29 / 3.75 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S19 seed 0 | stick (bracket) | 2.42 / 1.27 | 13.21 / 4.59 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+
+Gate 1 under release: 0 of 4 pass. Under stick, 4 of 4 pass the hold screen only. None passes the closure screen, so none passes gate 1 under either profile. The stick results are a bracket and are not counted.
+
+Readings:
+- Under release the hold slip is mostly inside the cone (median cone ratio of slipping contacts 0.42–0.60 in S13 trials). This matches the creep diagnosis for the hold. Under the rule, three of four trials are creep and S19 is mixed.
+- About 11 mm of closure-to-hold drift remains under stick, and closure-to-hold slip under stick sits at the cone limit for 27–53% of its path (contact ratio ≥ 0.95, pre-hold). So the pre-hold drift is not solver creep. It is contact slip during closure and withdrawal that the friction limit does not fully prevent.
+- Cradle: Part A gives a COM 0.33–0.37 m from every library wrist origin and no library grasp near the centre of the part, so this study does not measure a cradle. This is a limit of the current grasp library, not a measured pass or failure of the cradle.
+
+Review and fixes: an independent review of `engine.py` found one MEDIUM item, the sign of the logged normal relative speed. It was fixed before the commit. The eight trials above were run before the fix. Their `normal_speed_mps` column is unsigned, and no result in this amendment uses that column. The review found no other issues.
+
+### Amendment 5 addendum (dev only, 14 December 2026, after the advisor check of Amendment 5 results)
+
+**Corrections to the table above, from the unrounded logs (no new rule):**
+- S13 seed 1 hold share with r < 0.9 is 0.799 (not 0.80). It fails the ≥ 80% creep rule and is **mixed**. Creep by the rule: S13 seed 0 (0.815) and seed 2 (0.999). Mixed: S13 seed 1 (0.799) and S19 (0.606).
+- The "pad" and "all contacts" sets are identical in these logs. Every logged robot-part contact is on the three pad-bearing links. Named pad geoms (`pad_thumb`, `pad_index`, `pad_middle`) carry 35–51% of the hold slip path. The rest is on the unnamed collision geoms of the same links. The verdict uses all contacts on these links, as before.
+- The pre-hold bin in the first table included `close` and `check grip`. Per-phase recheck (`validation/december/cradle/mechanism_recheck.py`, `mechanism_recheck.json`) over lift, withdraw and turn gives r < 0.9 shares of 0.77–0.95 for release. The pre-hold cone-limit share is 0.04–0.18 under release, and 0.25–0.53 under stick.
+
+**Torsion added (set B, release and stick).** The first set used the sliding cone only. The pads are condim 4 with an elliptic cone. In MuJoCo `contact.friction[1]` is the torsional coefficient (0.015 m) and `friction[2]` is rolling, so the full cone ratio is sqrt((f_1/μ)² + (f_2/μ)² + (f_3/μ_tors)²)/f_n. Set B repeats the eight trials above with the same seeds and new ids (`cr-B-*`). Logging is read-only: all eight set-B drift and closure values match set A exactly.
+
+| Trial (set B) | Hold path r<0.9 / 0.9–0.95 / ≥0.95, full cone | Pre-hold r<0.9 / ≥0.95, full cone |
+|---|---|---|
+| S13 seed 0, release | 0.815 / 0.070 / 0.115 | 0.903 / 0.089 |
+| S13 seed 1, release | 0.799 / 0.024 / 0.177 | 0.958 / 0.039 |
+| S13 seed 2, release | 0.999 / 0.000 / 0.001 | 0.779 / 0.173 |
+| S19 seed 0, release | 0.606 / 0.011 / 0.383 | 0.871 / 0.113 |
+| S13 seeds 0, 1, 2 and S19 seed 0, stick | 1.000 / 0.000 / 0.000 (all four) | 0.45–0.67 / 0.25–0.53 |
+
+Torsion does not change the hold verdict. Under release the hold slip is inside the full elliptic cone for 60–100% of its path, the same as with the sliding-only ratio. Under stick, the hold slip is inside the full cone for 100% of the path. The integrated relative spin about the contact normal is logged (`spin_rad_s`), but it is summed over contacts and not interpreted here.
+
+**Verdict for Part B, release (pre-registered rule):** creep for 2 of 4 (S13 seeds 0 and 2), mixed for 2 of 4 (S13 seed 1, S19). No trial was reclassified. The creep finding is therefore a partial result, not a general one.
+
+**Part A status.** Offline, I checked the palm footprint from the hand geoms in the wrist frame (approach.xml, default pose): the palm geoms span about 21–84 mm ahead of the wrist origin and about ±5 mm laterally, while the fingers reach 150–197 mm. The part COM is 0.33 m from the wrist origin, so palm support is still impossible. The advisor pointed out that a cradle does not need palm support. A thumb-over, fingers-under pair of vertical normals can carry the gravity moment about the pinch. The moment is 1.32 N × 0.2 m ≈ 0.26 N·m. Spread across the 57 mm x-spacing of the contacts (thumb at x = −0.200 m, fingers at −0.164 and −0.143 m), this needs about 4.6 N of normal load. That is below the roughly 21 N squeeze currently used. So the cradle is not ruled out by magnitude. It is not tested, because it needs a new grasp posture and LP check, which are not in this amendment.
+
+**Cradle status.** Not measured. The open items are: a normal-couple (hook) grasp with an LP load check against the joint-torque polytope; a wrist-IK scan for that posture at the S13 and S19 withdraw postures; a `hang`-style clearance check; and a pre-registered sim budget with release and stick paired. These belong in a separate Amendment 5b before any trial.
+
+## Amendment 5b (14 December 2026, branch dev/cradle, before any 5b physics run)
+
+**Reason.** Amendment 5 found that the closure-to-end drift is pre-hold slip at the cone limit during withdraw and turn (stick, 25–53% of pre-hold path at r ≥ 0.95), not hold creep. This amendment tests whether lower peak acceleration on the same path reduces that slip. Part 2 tests whether a nearer-COM normal-couple grasp is physically reachable.
+
+**Corrections to Amendment 5 (declared, applied before any 5b run).**
+- MuJoCo 4.0.1 `contact.friction` is 5-wide: `[sliding1, sliding2, torsional (m), rolling1, rolling2]`. The Amendment 5 addendum used `friction[1]` as the torsional coefficient. That was wrong. The corrected code uses `friction[2]`, and the addendum's full-cone numbers are withdrawn. Set B is not valid evidence for the torsion conclusion.
+- The spin sign now follows the same geom-order convention as `normal_speed_mps`.
+- The logs now include raw torsion (`torsion_n`) and the torsional coefficient (`torsional_coeff_m`), so the full ratio can be recomputed from the npz.
+- Set C is the eight Amendment 5 Part B trials rerun with the corrected code, under new ids `cr-C-*`. These are a correction run of the same design and are not new attempts. Set B is retained and not used.
+
+### Part 1. Gentler motion on the existing best grasp (dev, run first)
+
+- **Design.** `motion.MOTION_PROFILES`. `slow_half_accel` stretches lift, withdraw and turn by √2 and uses a quintic ease (10u³ − 15u⁴ + 6u⁵). Peak acceleration then falls to about 0.5× (the quintic peak is 5.9 against 6 for the cubic). `slow_quarter_accel` stretches by 2 and uses the same ease, for about 0.25×. Path, waypoints, grasp, hold length (7 s) and all thresholds are unchanged. The baseline is the released cubic profile.
+- **Turn before full extraction.** Not tested in 5b. It needs a new phase structure and a rack-clearance check at partial pull. It is deferred to a later amendment.
+- **Attempts (dev seeds 0–2 and 0 only).** S13 seeds 0, 1, 2 and S19 seed 0. Two profiles, release and stick: 16 trials. Baseline reference: the same four slot–seed pairs under release and stick, from set C: 8 trials. Total 24. No trial is re-run.
+- **Measures.** Closure-to-end and hold drift, cycle-time cost (`sim_seconds` from the audit, against baseline), full cone ratio shares by phase (lift, withdraw, turn, hold), and the screens.
+- **Regression check.** The baseline profile must reproduce the set-B hold drift exactly (S13 seed 0 release: 19.882 mm).
+- **Pass rule.** Unchanged. Gate 1 requires the retention screen and the closure screen, both under release. Stick is a bracket, reported as a separate table and never counted. Hold-only passes are labelled as such.
+
+### Part 2. Near-COM normal-couple grasp (offline first; trials only if feasible)
+
+- **Load check.** Gravity moment about the pinch from the part COM (0.2 m, 1.32 N) is about 0.26 N·m. The check solves the per-digit LP (friction cone, torsion, joint limits) for a thumb-over, fingers-under couple. It includes the dynamic withdraw and turn loads from Part 1's profiles, computed as `m·a` at the part COM with the same ease.
+- **Reachability.** A staged regrasp, where the part is partly withdrawn so its inner end stays on its shelf, is checked against rack clearance. The check reports the wrist and finger distances to the rack front, and the IK rejection counts, as numbers.
+- **Trials.** Only if the offline check passes. Then the budget is 4 release trials (S13 seeds 0–1) and 4 stick trials, declared now. Otherwise no trial is run and the geometric reason with numbers is reported. A trial that is not run is reported as not run.
+
+### Output
+
+Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the live archive). `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5b results (dev only, 14 December 2026)
+
+**Attempts and validity.** Set C (`cr-C-*`, corrected torsion index) crashed before any physics because of a `self` / `arm` bug in `plan`. Set D (`cr-D-*`) crashed for the same reason. Set E (`cr-E-*`) has valid baseline runs (8, including the S13 seed 0 probe that reproduces 19.882 mm). Its motion runs are invalid: `Pick` set the time scale on the wrong object, so only the quintic ease was applied. Set F (`cr-F-*`) is the fix. All crashed, invalid and superseded folders stay on disk, are not overwritten and are not counted. The valid counts are 8 baseline and 16 motion trials, which is the pre-registered 24.
+
+**Measured (valid trials). Values are hold drift mm / deg, and closure-to-end mm / deg.**
+
+| Slot, seed | Solver | Baseline | Half accel (√2 stretch, quintic), +2.05 s | Quarter accel (2× stretch, quintic), +4.5 s |
+|---|---|---|---|---|
+| S13 s0 | release | 19.9 / 7.0; 45.8 / 14.7 | 12.5 / 4.8; 47.9 / 15.4 | 5.3 / 3.2; 52.0 / 16.9 (hold cut at 6.55 s) |
+| S13 s1 | release | 26.8 / 9.0; 51.5 / 16.8 | 23.1 / 7.6; 55.5 / 18.0 | 22.7 / 10.4; 60.5 / 19.8 (hold cut at 6.43 s) |
+| S13 s2 | release | 19.3 / 6.6; 45.2 / 14.6 | 14.4 / 5.3; 49.0 / 15.8 | 7.5 / 4.5; 52.2 / 17.1 (hold cut at 6.56 s) |
+| S19 s0 | release | 25.7 / 8.4; 44.3 / 14.6 | 18.2 / 6.5; 48.7 / 16.2 | 10.5 / 4.4; 51.7 / 17.1 (hold cut at 6.09 s) |
+| S13 s0, s1, s2, S19 s0 | stick | 2.4–3.6 / 1.3–1.5; closure 11.1–13.2 | 2.7–3.5 / 1.1–1.5; closure 10.8–12.9. Retention screen passes 3 of 4 (S13 s1 fails: fixture contact at `source_row3_shelf`) | 2.6–3.4 / 1.1–1.2; closure 10.3–13.2. Trial timeout in all 4, no retention screen |
+
+- **Gate 1 under release: 0 of 12 pass** (baseline 0 of 4, half 0 of 4, quarter 0 of 4). The closure screen fails in all of them.
+- **Stick (bracket, never counted):** the half profile gives a hold-only pass in 3 of 4 trials. None passes the closure screen. This is "hold screen only", so it does not pass gate 1.
+- **Cycle-time cost** (simulated seconds, from the audit): half adds 2.05 s, quarter adds 4.5 s, against 18.0 s for the baseline. This is the extra stretch of lift, withdraw and turn. The hold is fixed at 7 s.
+- **Quarter runs are not evaluable.** The engine's trial loop stops at 22,500 ticks (22.5 s), so all eight quarter runs stopped at 6.1–6.6 s of hold. Their hold numbers are partial and are not gate evidence. Fixing this needs a declared change to the cap, which I did not make.
+
+**Reading.** Slower motion reduces the hold drift by about 25–40% at half acceleration, and more at quarter, but it does not reduce the drift from grip closure. Closure-to-end rose slightly in every half trial. This is consistent with the offline estimate below. Half-profile release slip is inside the cone, not at the cone limit: 94–99% of withdraw slip and 100% of turn slip have full-cone ratio below 0.9 (full torsional ratio, corrected index).
+
+**Premise check.** The working premise that pre-hold slip is at the cone limit during withdraw and turn holds only under stick, where 25–50% of that slip has ratio ≥ 0.95. Under release it does not: withdraw slip at ratio ≥ 0.95 is 1–5%, and turn slip is mostly below 0.9 except S19 seed 0, where it is 15%. The closure drift under release is therefore not cone-limit slip. It is the same soft-contact behaviour seen in the hold.
+
+**Offline inertial check (computed after the runs were launched; recorded here, not used to select the profile).** The part's own inertial load at peak withdraw acceleration is 0.056 N for the baseline, which is 4.3% of its 1.32 N weight. Half acceleration gives 2.1% and quarter gives 1.0%. So the inertial load is small. Slip at the cone limit cannot be driven mainly by the part's translation, and gentler translation is not expected to remove it.
+
+**Part 2 (near-COM normal couple).** Offline, the gravity moment about the pinch is 0.265 N·m (1.32 N × 0.20 m). A thumb-over, fingers-under vertical-normal couple across the 40–57 mm x-spacing of the contacts needs 4.7–6.6 N total normal load. That is below the roughly 21 N squeeze now used. This is a magnitude check only, not an LP. The LP with joint torque limits and friction cones was not built, and the wrist-IK and rack-clearance check for a staged regrasp was not run. Its reachability is therefore **not resolved**. No Part 2 trial was run, because Part 2 required the offline check to pass first.
+
+**Torsion correction.** The Amendment 5 addendum's full-cone numbers used the wrong index. That addendum is superseded by these results. The corrected ratio (friction[2]) gives the same hold shares as the sliding-only ratio to within 0.01 (baseline S13 s0: 0.814 vs 0.815).
+
+**Review.** The torsion-review report (`a70ced2756d37cd6f`) found the friction index and spin-sign issues. Both are fixed in commit 5813251b. Its MEDIUM point about the recheck script not reading `cone_ratio_full` is addressed by `motion_table.py`, which reads the corrected field. A review of the 5b code (motion, policy, engine, motion_table) was run after these results.
+
+**Correction to the 5b reading (appended, 14 December 2026).** Half-profile release withdraw slip with full-cone ratio below 0.9 is 84–99% across the four trials (S13 s2 is 84%). Turn slip below 0.9 is 96–100%. The 15% figure for turn slip at ratio ≥ 0.95 is the baseline S19 seed 0 value, not the half profile, which is 0%. The conclusion is unchanged: under release the closure drift is mostly inside the cone.
+
+### Amendment 5b correction 2 (dev only, 14 December 2026, before any set-G trial)
+
+**Reason.** An independent review found that the quintic ease in set F applied to every segment in the path, not only lift, withdraw and turn. It therefore also changed `align`, `guarded approach`, `close` and `check grip`. Closure is the reference for closure drift, so the set-F closure results are confounded and are not evidence about the gentler withdraw. The set-F results are withdrawn. They stay on disk as `cr-F-*`.
+
+**Fix.** The profile shape now applies only to `lift`, `withdraw` and `turn trim downward` (`MOTION_SEGMENTS`). All other segments keep the released cubic. The baseline profile is unchanged, so it still reproduces 19.882 mm for S13 seed 0 release.
+
+**Attempts (unchanged design).** Same 16 motion trials as Amendment 5b: S13 seeds 0–2 and S19 seed 0, two profiles, release and stick, ids `cr-G-*`. Plus one baseline regression probe, `cr-G-probe-S13-s0`, which must reproduce 19.882 mm. No trial is re-run. Pass rule unchanged.
+
+**Duplicate rows.** The results table contained `cr-E-S19-s0-rel` and `cr-E-S19-s0-stick` twice (26 rows). The table is now deduplicated by folder, so it holds the 24 pre-registered valid trials.
+
+### Amendment 5b correction 2 results (set G, dev only, 14 December 2026)
+
+Set G is the only valid motion evidence. Set F is withdrawn (confounded). The baseline regression probe reproduces 19.882 mm exactly. The deduplicated table `motion_table.json` lists 25 unique folders: 8 baseline (set E, including the S13 seed 0 probe), 1 baseline regression probe (set G), and 16 motion trials (set G).
+
+| Profile | Release, hold drift mm / deg (S13 s0, s1, s2, S19 s0) | Release, closure-to-end mm / deg | Stick, hold screen | Notes |
+|---|---|---|---|---|
+| Baseline | 19.9, 26.8, 19.3, 25.7 | 45.8, 51.5, 45.2, 44.3 | 4 of 4 hold-only pass | reference |
+| Half (√2 stretch, quintic on lift, withdraw and turn only) | 13.5, 22.1, 14.7, 21.4 | 48.2, 55.2, 49.1, 46.8 | 4 of 4 hold-only pass | +2.05 s. Hold drift falls about 25–35%; closure-to-end does not |
+| Quarter (2× stretch, same shape) | 6.7, 21.1, 7.8, 14.3 | 51.1, 60.4, 52.7, 49.0 | 0 of 4 (all four stop at the 22.5 s cap, hold 6.3–6.6 s) | +4.5 s. Hold numbers are partial. Not gate evidence |
+
+- **Gate 1 under release: 0 of 12 motion trials pass.** The closure screen fails in every motion trial. The retention screen fails under release in all 8 half and quarter trials. The quarter hold is incomplete in all 8 runs.
+- **Stick, half profile:** 4 of 4 hold-only passes, labelled "hold screen only". Closure drift 10.8–13.9 mm fails the closure screen. Bracket only. Not counted.
+- **Removing the shape from closure** removed the earlier S13 s1 stick fixture contact in the half profile. The set-F result was therefore partly an artefact of the closure segment.
+
+**Reading (unchanged in direction).** Gentler withdraw and turn reduce hold drift under release by 25–35% at half acceleration, and by more at quarter, but the closure-to-end drift does not fall. The earlier premise, that pre-hold slip is at the cone limit under release, is still not supported (withdraw slip below ratio 0.9 is 98–100% in set G half). Part 2 remains offline only. Its reachability is unresolved.
+
+**Correction (appended).** In set G, half-profile release withdraw slip with full-cone ratio below 0.9 is 82–99% (S13 s2 is 82%), not 98–100%. The conclusion that release closure drift is mostly inside the cone still holds. The sentence attributing the removed S13 s1 stick fixture contact to the closure segment is a conjecture, not a result. I did not test its cause.
+
+## Amendment 6: owner decision on the gate solver profile (14 December 2026, before any run under this amendment)
+
+**Decision.** Amendment 1 left the choice of solver settings to the project owner. Several times on 14 December the coordinator asked the owner to choose between:
+
+- (a) scoring at impratio 50 together with wrist-camera in-hand estimation; or
+- (b) keeping impratio 5 and documenting a measured simulator-setup limit.
+
+The owner answered **"(a)"** in chat on 14 December 2026.
+
+**Effect.**
+1. **Gate profile.** The `stick` profile (impratio 50) becomes the gate profile for gate 1 and every later gate and KPI figure. Only the solver option changes. Friction coefficients, geometry, masses, the 1 ms timestep and all other options stay as released. The `release` profile (impratio 5) is still reported alongside wherever it is run. The two are never pooled.
+2. **No retroactive passes.** All earlier `stick` results were development brackets. They stay development evidence and do not count as confirmatory. This covers the hold drift of 2.4–3.6 mm on 4 Amendment 5 trials, the in-hand 4f results, and the under-grasp 2/32. Each gate now needs a fresh pre-registered run on unspent seeds under `stick`.
+3. **Gate 1 under this amendment.** The criteria are those of Amendment 1:
+   - the 7 s hold screen (≤ 5 mm and ≤ 3° wrist-relative), together with the other gate-1 conditions in the gate list;
+   - before loaded walking, either a bound of ≤ 5 mm / 3° on drift from closure, or a held-pose re-estimate from permitted sensors within 5 mm / 3° of truth (an evaluator-only check).
+
+   Known open items:
+   - S13 4f: 9/10 draws, with draw 5005 at 5.02 mm. The filter is not retuned on these draws.
+   - No calibrated estimate counts until a calibration check that can detect a shared bias has been registered and passed. That check is the corrected 4g, which must be built through X̂ and T_base_A with a threshold set from an acceptable bias.
+   - The in-hand held-out seeds 611–615 have not been run.
+   - Wrist-camera hold frames of the in-hand dev runs were deleted on 14 December under the standing disk authorization. Any re-scoring needs re-rendering.
+4. **Defaults and replay.** `engine.py` keeps `release` as its code default. Archived run configs have no `solver` key, so changing the default would replay them under different physics. The served station and every new study set the profile explicitly. Each run records its profile in `order.json`, and the station page states the profile.
+5. **One profile for the whole pipeline.** impratio also changes foot contact. The unloaded-loop results (round 13: 32/40 on seeds 5060–5099, 51/60 on 5000–5059) were measured under `release` and do not carry over. The navigation runner must be able to select the profile, and baseline navigation is re-validated under `stick`, paired on fresh seeds.
+6. **Unchanged.** This decision does not change gate 2. The long trim and pillar remain 0/32 full draws under `release` and 2/32 (one pose) under `stick`. Loaded walking stays disabled until gate 1 passes under this amendment.
