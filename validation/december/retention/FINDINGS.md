@@ -1283,3 +1283,23 @@ With the correct mapping:
 - **Where the 0.04 came from:** the empty-floor turn study (dev seeds 1–2), not tuned on 100–119.
 - **Process lapse:** the validation on 5260–5299 was launched from 24c36d45 (navigation.py unchanged since) before this dev result was committed. The result was committed before any validation output was read.
 - **Validation:** base versus offset on 40 paired seeds, running now.
+
+**Correction to the run3 and run3-diagnosis entries above:** the 3 run3 passes were base grasp **part2-123-114009** (c80 on seed 101; c120 on seeds 101 and 928), not 83-48076. I checked this against near_com_run3_summary.json, and the pre-registration now carries the correction. The closure-depth comparison in the run3 diagnosis entry refers to the 83-48076 base and should not be read as explaining the passes.
+
+**Gate 2 run5: near-CoM two-stage pull with a hand–rack force gate** (dev/gate2-lib 4eaa9fd2 pre-registration; 089806ad and 0ce68762 results; floating hand, `stick`, dev seeds 353, 344, 516 and 106).
+- **Result:** 6 of 68 pass. All 6 are the 114009 family, and all are gate-clean (hand–rack force ≤ 5 N in stages c–e).
+- **By variant on 114009:** c120 passes 3/4 (5/6 across run3 and run5), the base grasp 1/4, c80 1/4, x160 1/4 and c42 0/4.
+- **Gate effect:** the gate removed one pass that the run3 rule would have counted (27 N of rack contact).
+- **By stage:**
+
+  | Stage | Result |
+  |---|---|
+  | (a) Pull to d1 | 55/68 |
+  | (b) Release | 54/55 undisturbed |
+  | (c) Regrasp | 55/55 |
+  | (d) Second pull | 46 failures |
+  | (e) Hold | 2 failures |
+
+- **Preload:** a deeper closure did not clearly reduce roll losses.
+- **Disclosed deviations:** the x160 variants were also run in an unplanned smoke run on the run3 seeds; 83-48076-x160 was excluded by a kinematic test.
+- **Status:** this is a dev result on a single grasp family, chosen after seeing data. It needs a pre-registered replication on fresh seeds, and a check with the real arm instead of a floating hand.
