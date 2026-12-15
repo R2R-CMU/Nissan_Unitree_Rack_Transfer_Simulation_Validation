@@ -179,5 +179,34 @@
       "10 seeds per configuration: intervals are wide.",
       "Two slots only. The reduction is declared above."
     ]
+  },
+  "phase3": {
+    "status": "pre-registered before any phase-3 run. Code frozen at the commit that carries this section.",
+    "purpose": "Amendment 6 section 5: a paired stick-versus-release comparison of the baseline unloaded loop.",
+    "decision_statement": "This is a measurement, not an adoption. Stick is not adopted and the release profile remains the pass criterion. The paired difference is reported with a McNemar exact p-value. No decision on the profile is made in this phase.",
+    "configuration": {
+      "C_baseline": "Baseline unloaded loop, D01 standing dock, default code path (no --crouch, no dest_slot override, default crouch False).",
+      "release_arm": "navigation --seed N (solver release, the default).",
+      "stick_arm": "navigation --seed N --solver stick (impratio 50 on the physics model only)."
+    },
+    "seeds": {
+      "range": "5220-5259 (40 fresh perturbed seeds)",
+      "pairing": "identical seeds in both arms",
+      "forbidden": "5000-5199 spent/reserved; 900001+ not used; 5200-5219 used in phases 1-2"
+    },
+    "pass_rule": "Full loop pass: legs s13_dock, dest_dock and return_to_start all success; no falls (falls_total 0); zero rack_contact_ms and zero invalid_contact_ms in every leg; mission reaches 'mission done' (full_loop_s not null).",
+    "metrics": [
+      "Full-loop pass count with Wilson 95% CI, for each arm.",
+      "Median and p95 full_loop_s over full-loop passes, for each arm.",
+      "Falls, rack contacts (ms and bodies), invalid contacts, per arm.",
+      "Every failure per run with its class (leg and controller reason).",
+      "Paired table: both pass, stick only, release only, both fail; McNemar exact two-sided p-value on the discordant pairs (b = release pass and stick fail, c = stick pass and release fail; p = 2*P(X<=min(b,c)) with X~Binomial(b+c, 0.5), capped at 1)."
+    ],
+    "analysis_rules": "Report the paired difference in pass rate with the discordant counts. Do not pool with phases 1-2 (different code states). Do not reclassify any run.",
+    "limits": [
+      "40 paired seeds give limited power; a non-significant result is not evidence of equivalence.",
+      "Host load was high during phase 2; wall-time medians are affected by load and are reported as measured.",
+      "Lateral reference for D02-D18 is out of scope for this phase."
+    ]
   }
 }
