@@ -1252,6 +1252,315 @@
     },
     "stick_minus_release_pass_rate": -0.125
   },
+  "phase4_dev_turn_diagnosis": {
+    "baseline_stick": {
+      "d4base_stk_100": {
+        "controller_reason": "vis_back: rack front lost",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_101": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_102": {
+        "controller_reason": "start check: correction limit reached",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_103": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_104": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_105": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_106": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_107": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_108": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_109": {
+        "controller_reason": "Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_110": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_111": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_112": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_113": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_114": {
+        "controller_reason": "Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_115": {
+        "controller_reason": "start check rejected: fit disagrees with odometry",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4base_stk_116": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_117": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_118": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4base_stk_119": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      }
+    },
+    "note": "Dev seeds 100-119 only. Turn-timeout diagnosis and fix evaluation. Negative results, both flags off by default.",
+    "variant_A_turn_fix_stick": {
+      "d4fix_stk_100": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_101": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_102": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_103": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_104": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_105": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_106": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_107": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_108": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_109": {
+        "controller_reason": "Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_110": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_111": {
+        "controller_reason": "Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_112": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_113": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_114": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_115": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_116": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_117": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4fix_stk_118": {
+        "controller_reason": "turn: move timeout",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4fix_stk_119": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      }
+    },
+    "variant_B_turn_handover_stick": {
+      "d4hand_stk_100": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_101": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_102": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_103": {
+        "controller_reason": "vis_back: rack front lost",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4hand_stk_104": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_105": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_106": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_107": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_108": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_109": {
+        "controller_reason": "vis_back: rack front lost",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4hand_stk_110": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_111": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_112": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_113": {
+        "controller_reason": "Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4hand_stk_114": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4hand_stk_115": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_116": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_117": {
+        "controller_reason": "vis_back: rack front lost",
+        "falls": 0,
+        "full_loop_pass": false
+      },
+      "d4hand_stk_118": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      },
+      "d4hand_stk_119": {
+        "controller_reason": null,
+        "falls": 0,
+        "full_loop_pass": true
+      }
+    }
+  },
   "runs": {
     "base2_pristine_s0": {
       "contact_steps": 0,

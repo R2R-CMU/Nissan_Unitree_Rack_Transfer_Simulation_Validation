@@ -260,6 +260,26 @@
       "arm_scope": "stick only",
       "dev_evaluation": "Dev seeds 100-119, stick + --turn-handover 0.08. Same decision rule as above.",
       "validation": "Conditional on the dev rule. Seeds 5260-5299, paired against stick baseline, 40 seeds."
-    }
+    },
+    "dev_result_variant_B": {
+      "arm": "stick + --turn-handover 0.08 on dev 100-119.",
+      "baseline": {
+        "pass": 14,
+        "turn_timeouts": 1,
+        "n": 20
+      },
+      "variant_B": {
+        "pass": 15,
+        "turn_timeouts": 0,
+        "n": 20,
+        "contact_runs": [
+          "d4hand_stk_114: 149 ms rack and 149 ms invalid contact in the destination leg"
+        ],
+        "falls": 0
+      },
+      "decision": "Variant B does NOT hold: the zero-contact condition of the dev rule is violated on seed 114. Not run on validation seeds."
+    },
+    "outcome": "No fix is validated. No phase-4 validation run was made. The turn-timeout mechanism is characterised (deadband at the tolerance edge, see diagnosis). Variant A and variant B are both negative on dev. Both flags remain off by default.",
+    "crouch_medium_fixes": "Committed separately: stand-up completes only at walking height (encoder-FK within 0.02 m), and stand-up contacts are attributed to leg 3. Reviewed with no HIGH or MEDIUM findings. Dev check: D07 crouch seed 0 full loop passes, 77.1 s, zero contacts; default bitwise unchanged."
   }
 }
