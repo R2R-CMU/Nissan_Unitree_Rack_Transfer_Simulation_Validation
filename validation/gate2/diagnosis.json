@@ -3,9 +3,9 @@
  "gate2_scope_note": "The 64 dynamic-bench trials are all long trim (part2 fixture seated at S01), 8 poses x 4 draws x 2 solvers. No pillar trial is in this file.",
  "source_records": {
   "dynamic_bench": "dyn_results_v2.json (post review fixes; v1 superseded, gave 3/32 stick before fixes)",
-  "robot_station": "validation/december/development.json studies rowC, shiftD",
+  "robot_station": "development.json studies rowC, shiftD",
   "offline_grasp_tests": "dec_grasp_dev repro_01/part2_trials.json (long), pinch_01/part3_trials.json (pillar)",
-  "live_long_S07": "dec_motion_dev/split/live4.txt (16 attempts, 0.85 m pull)"
+  "live_long_S07": "live4.txt (16 attempts, 0.85 m pull)"
  },
  "gate2_counts": {
   "release_impratio5": {
@@ -14,9 +14,10 @@
    "full_draws": 0,
    "failures": 32,
    "failure_classes": {
-    "not_engaged_pushed_in": 3,
+    "not_engaged_at_lift": 1,
     "opposition_lost_hold": 1,
-    "opposition_lost_withdraw": 28
+    "opposition_lost_withdraw": 28,
+    "pushed_in_then_lost_at_withdraw_onset": 2
    },
    "flags_on_failures": {
     "floor_drop": 9,
@@ -36,10 +37,10 @@
    "full_draws": 2,
    "failures": 30,
    "failure_classes": {
-    "not_engaged_pushed_in": 3,
     "opposition_lost_hold": 2,
     "opposition_lost_withdraw": 24,
-    "short_withdraw_no_loss_flag": 1
+    "pushed_in_then_lost_at_withdraw_onset": 3,
+    "short_no_loss_flag_approach_push_in_inferred": 1
    },
    "flags_on_failures": {
     "floor_drop": 5,
@@ -190,7 +191,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.066,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "pushed_in_then_lost_at_withdraw_onset",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.64,
@@ -215,7 +216,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.001,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "pushed_in_then_lost_at_withdraw_onset",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.38,
@@ -240,7 +241,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.025,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "not_engaged_at_lift",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.0,
@@ -972,7 +973,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": 0.452,
    "full_draw": false,
-   "failure_class": "short_withdraw_no_loss_flag",
+   "failure_class": "short_no_loss_flag_approach_push_in_inferred",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.69,
@@ -995,7 +996,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.066,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "pushed_in_then_lost_at_withdraw_onset",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.62,
@@ -1020,7 +1021,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.019,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "pushed_in_then_lost_at_withdraw_onset",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.36,
@@ -1045,7 +1046,7 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.027,
    "full_draw": false,
-   "failure_class": "not_engaged_pushed_in",
+   "failure_class": "pushed_in_then_lost_at_withdraw_onset",
    "stage_opposition": {
     "approach": 0.0,
     "grasp": 0.31,
@@ -1683,11 +1684,15 @@
    "sling_not_full": 0.115,
    "non_sling": 0.085
   },
-  "reach_sweep_file": "/home/r2r/nissan-dev-icipY1vc/reach_sweep.json: planned at 0.20 m, no candidate at 0.30 m or more (S01-S12 part2)",
-  "feet_planted_reach_m_from_FINDINGS": {
+  "reach_sweep_file": "reach_sweep.json: part2 S01-S12 planned at 0.20 m, no candidate at 0.30 m or more; part3 S25-S30 no candidate at any length from 0.20 m",
+  "feet_planted_request_m_FINDINGS_unverified": {
    "long_trim": 0.1,
    "pillar": 0.08
   },
+  "short_trim_planted_pull_mm_rowC_range": [
+   505.28,
+   508.28
+  ],
   "engine_final_rear_rowC_S01_mm": 720.18,
   "pull_plus_engine_final_rear_S01_mm": 812.83
  },
@@ -1721,73 +1726,85 @@
     "slot": "S01",
     "seed": 811,
     "stop": "Far end still inside the source opening",
-    "pull_mm": 92.65
+    "pull_mm": 92.65,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S07",
     "seed": 811,
     "stop": "Far end still inside the source opening",
-    "pull_mm": 93.93
+    "pull_mm": 93.93,
+    "robot_fixture_contact": true
    },
    {
     "slot": "S13",
     "seed": 811,
     "stop": "opposed finger load lost",
-    "pull_mm": 517.07
+    "pull_mm": 517.07,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S19",
     "seed": 811,
     "stop": "opposed finger load lost",
-    "pull_mm": 514.65
+    "pull_mm": 514.65,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S25",
     "seed": 811,
     "stop": "no feasible grasp at this dock",
-    "pull_mm": -0.0
+    "pull_mm": -0.0,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S28",
     "seed": 811,
     "stop": "no feasible grasp at this dock",
-    "pull_mm": -0.0
+    "pull_mm": -0.0,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S01",
     "seed": 932,
     "stop": "Far end still inside the source opening",
-    "pull_mm": 92.44
+    "pull_mm": 92.44,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S07",
     "seed": 932,
     "stop": "Far end still inside the source opening",
-    "pull_mm": 93.81
+    "pull_mm": 93.81,
+    "robot_fixture_contact": true
    },
    {
     "slot": "S13",
     "seed": 932,
     "stop": "Grip and full clearance need independent confirmation",
-    "pull_mm": 802.35
+    "pull_mm": 802.35,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S19",
     "seed": 932,
     "stop": "Grip and full clearance need independent confirmation",
-    "pull_mm": 799.07
+    "pull_mm": 799.07,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S25",
     "seed": 932,
     "stop": "no feasible grasp at this dock",
-    "pull_mm": -0.0
+    "pull_mm": -0.0,
+    "robot_fixture_contact": false
    },
    {
     "slot": "S28",
     "seed": 932,
     "stop": "Far end still inside the source opening",
-    "pull_mm": 83.8
+    "pull_mm": 83.8,
+    "robot_fixture_contact": false
    }
   ]
  },
@@ -1838,19 +1855,9 @@
   "wrist_IK_failure": 1,
   "jump_unclassified": 1
  },
- "regrasp_branch_results": {
-  "dev/regrasp-orient orient_search_summary.json": {
-   "records": 38621,
-   "geometric_passes": 2,
-   "ik_ok": 38195,
-   "reach_fail_share_of_combos": 0.975,
-   "note": "near-COM pinch at S13; wrist must be at x <= -0.010 m"
-  },
-  "dev/regrasp-orient orient_stow_refine.json": {
-   "candidates": 44,
-   "feasible_stow": 0,
-   "note": "wrist intrusion; no feasible stow"
-  }
+ "long_trim_support_and_frontier": {
+  "pullout_part2_S01": "part held and supported through pull of 0.40 m (stays True to -0.400 m); fails from -0.42 m",
+  "under_grasp_frontier_FINDINGS": "1600 finalists: 567 opposed and clean closures, 161 carry at least 1.3x weight (released friction), 6 with part-only friction; dock reach not checked"
  },
  "seed_note": "pose_rank and seed fields are copied from record labels; not simulator seeds chosen by this diagnosis."
 }
