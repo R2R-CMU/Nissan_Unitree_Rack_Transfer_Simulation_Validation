@@ -1,0 +1,257 @@
+{
+ "scope": "Simulation only. Kinematic checks of the right arm (no dynamics, no part, no trim contact). Analysis, not a policy change.",
+ "run_under_test": "short-trim (part1) slot S13 extraction, controller run id g1s-relook300-S13-5600, solver stick, seed recorded in its config",
+ "positive_control": {
+  "description": "Reach script reach_pull.py (same functions, stroke step 10 mm, IK residual 2 mm / 1 deg, joint buffer 0.03 rad) run on the S13 short-trim grasp, from the run's docked stance (settle end) with the controller's grasp posture (includes the torso turn made by the orient-torso phase).",
+  "rows": [
+   {
+    "label": "A controller grasp posture at close (waist yaw 0.85 rad, hand closed)",
+    "grasp_ok": true,
+    "grasp_residual_mm": 0.0,
+    "pull_reached_m": 0.4,
+    "stop": "IK residual",
+    "margin_rad": 0.03,
+    "err_mm": 0.159,
+    "ang_deg": 0.108
+   },
+   {
+    "label": "A2 same as A, hand as docked (open)",
+    "grasp_ok": true,
+    "grasp_residual_mm": 0.0,
+    "pull_reached_m": 0.0,
+    "stop": "collision: S_divider_S13 / right_hand_thumb_2_link",
+    "margin_rad": 9.9,
+    "err_mm": 0.0,
+    "ang_deg": 0.0
+   },
+   {
+    "label": "B docked stance (waist 0) with arm and hand from grasp",
+    "grasp_ok": false,
+    "grasp_residual_mm": 234.295
+   }
+  ],
+  "reading": "Max planted pull with the script: 0.40 m, stopped by IK residual at the 0.03 rad joint buffer. The controller achieved about 0.51 m. The script under-reports the short-trim pull by about 0.11 m."
+ },
+ "controller_planner": {
+  "description": "trimstack/motion.py _Arm.plan (the controller's own withdraw planner) with the run's estimated pose, the run's library candidate and the planned pull request 0.510 m. Scan over requested pull in 0.02 m steps.",
+  "S13_planned_0510_ok": true,
+  "S13_scan": {
+   "case": "S13 short trim, controller planner, run estimate and candidate (run start qpos)",
+   "max_pass_m": 0.52,
+   "passes": [
+    0.1,
+    0.12,
+    0.14,
+    0.16,
+    0.18,
+    0.2,
+    0.22,
+    0.24,
+    0.26,
+    0.28,
+    0.3,
+    0.5,
+    0.52
+   ],
+   "first_fail": [
+    0.32,
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  "S01_long_trim_dock_stance": {
+   "case": "S01 long trim, controller planner, dock stance and dock torso",
+   "max_pass_m": 0.14,
+   "passes": [
+    0.1,
+    0.12,
+    0.14
+   ],
+   "first_fail": [
+    0.16,
+    "discontinuous withdraw"
+   ]
+  },
+  "S01_long_trim_with_S13_torso_turn": {
+   "case": "S01 long trim, S13-style torso [.85,.30,.40] (grasp IK check)",
+   "max_pass_m": null,
+   "passes": [],
+   "first_fail": [
+    0.1,
+    "wrist IK"
+   ]
+  },
+  "S01_base_step_back_scan": [
+   {
+    "case": "S01 long trim, controller planner, base x shift 0.00",
+    "passes": [
+     0.1,
+     0.12,
+     0.14
+    ],
+    "first_fail": [
+     0.16,
+     "discontinuous withdraw"
+    ]
+   },
+   {
+    "case": "S01 long trim, controller planner, base x shift -0.08",
+    "passes": [
+     0.1,
+     0.12,
+     0.14,
+     0.16,
+     0.18,
+     0.2
+    ],
+    "first_fail": [
+     0.22,
+     "wrist IK"
+    ]
+   },
+   {
+    "case": "S01 long trim, controller planner, base x shift -0.12",
+    "passes": [
+     0.1,
+     0.12,
+     0.14,
+     0.16,
+     0.18,
+     0.2,
+     0.22,
+     0.24
+    ],
+    "first_fail": [
+     0.26,
+     "wrist IK"
+    ]
+   },
+   {
+    "case": "S01 long trim, controller planner, base x shift -0.16",
+    "passes": [
+     0.1,
+     0.12,
+     0.14,
+     0.16,
+     0.18,
+     0.2,
+     0.22,
+     0.24
+    ],
+    "first_fail": [
+     0.26,
+     "discontinuous withdraw"
+    ]
+   }
+  ],
+  "S13_from_reach_json_stance": {
+   "case": "S13 controller planner from reach.json stance (base x -0.347)",
+   "passes": [],
+   "first_fail": [
+    0.1,
+    "rack or self collision: torso_link, right_elbow_link"
+   ]
+  }
+ },
+ "script_variants_on_S13": {
+  "description": "Reach-script pull, same grasp and docked stance as the positive control, with controller withdraw parameters added one at a time.",
+  "waist_held_and_swept": [
+   {
+    "buffer": 0.03,
+    "waist": "waist held at grasp",
+    "grasp_ok": true,
+    "pull_reached_m": 0.4,
+    "stop": "IK residual",
+    "margin_rad": 0.03
+   },
+   {
+    "buffer": 0.03,
+    "waist": "waist swept to exit torso",
+    "grasp_ok": true,
+    "pull_reached_m": 0.4,
+    "stop": "IK residual",
+    "margin_rad": 0.03
+   },
+   {
+    "buffer": 0.012,
+    "waist": "waist held at grasp",
+    "grasp_ok": true,
+    "pull_reached_m": 0.41,
+    "stop": "IK residual",
+    "margin_rad": 0.012
+   },
+   {
+    "buffer": 0.012,
+    "waist": "waist swept to exit torso",
+    "grasp_ok": true,
+    "pull_reached_m": 0.41,
+    "stop": "IK residual",
+    "margin_rad": 0.012
+   }
+  ],
+  "controller_lift_drift_pitch": [
+   {
+    "buffer": 0.012,
+    "lift_dy_pitch": "controller 14mm/6mm/-0.05rad",
+    "torso_sweep": false,
+    "pull_reached_m": 0.405,
+    "stop": "IK residual (withdraw)",
+    "margin_rad": 0.012
+   },
+   {
+    "buffer": 0.012,
+    "lift_dy_pitch": "controller 14mm/6mm/-0.05rad",
+    "torso_sweep": true,
+    "pull_reached_m": 0.438,
+    "stop": "IK residual (withdraw)",
+    "margin_rad": 0.012
+   },
+   {
+    "buffer": 0.03,
+    "lift_dy_pitch": "controller 14mm/6mm/-0.05rad",
+    "torso_sweep": false,
+    "pull_reached_m": 0.397,
+    "stop": "IK residual (withdraw)",
+    "margin_rad": 0.03
+   },
+   {
+    "buffer": 0.03,
+    "lift_dy_pitch": "controller 14mm/6mm/-0.05rad",
+    "torso_sweep": true,
+    "pull_reached_m": 0.422,
+    "stop": "IK residual (withdraw)",
+    "margin_rad": 0.03
+   }
+  ],
+  "wrist_link_origin_target_attempt": [
+   {
+    "case": "link-origin target, controller buffer 0.012, no sweep",
+    "pull_reached_m": 0.0,
+    "stop": "collision: S_cheek2_1 / right_wrist_pitch_link (lift)",
+    "margin_rad": 9.9
+   },
+   {
+    "case": "link-origin target, controller buffer 0.012, torso sweep",
+    "pull_reached_m": 0.0,
+    "stop": "collision: S_cheek2_1 / right_wrist_pitch_link (lift)",
+    "margin_rad": 9.9
+   },
+   {
+    "case": "link-origin target, script buffer 0.03, torso sweep",
+    "pull_reached_m": 0.0,
+    "stop": "collision: S_cheek2_1 / right_wrist_pitch_link (lift)",
+    "margin_rad": 9.9
+   }
+  ],
+  "note": "The wrist-link-origin variant collides at the first lift in this model convention, so it is inconclusive."
+ },
+ "long_trim_interpretation": {
+  "summary": "Controller planner on the insert-mode long trim: 0.14 m from the dock stance, 0.24 m with a 0.12 m base step-back. No tested variant reaches the 0.865 m full pull.",
+  "torso_turn_at_long_slot": "Grasp IK fails with the S13-style torso turn at the S01 slot, so the torso turn used at S13 is not available there."
+ },
+ "limits": [
+  "Kinematic only; no contact, balance or dynamics.",
+  "The S01 part pose for the planner was approximated from the S13 estimate translated to the S01 slot center.",
+  "Planner acceptance failures (discontinuous withdraw, insufficient clearance, wrist IK) are the controller's own checks, not measured physical limits.",
+  "The run's own exit check reports cleared False. The 0.51 m figure is the controller's planned and reported withdraw."
+ ]
+}
