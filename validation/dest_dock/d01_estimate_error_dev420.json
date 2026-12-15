@@ -1,0 +1,32 @@
+{
+ "note": "Descriptive dev measurement (no decision rule). Code dest-dock 5c50c00a, stick, --turn-offset 0.04, dev seeds 420-439, seed-perturbed walk start only. Error = policy rack-front estimate at Destination dock ready minus evaluator truth (dest-local frame). Caveat: the navigation depth stream in this runner has no modelled depth noise, dropout or camera extrinsic/calibration error, so this is a lower bound on real estimate error.",
+ "runs": 20,
+ "docked": 19,
+ "x_mm": {
+  "n": 19,
+  "mean": -0.44,
+  "median_abs": 0.43,
+  "p95_abs": 0.55,
+  "max_abs": 0.55
+ },
+ "y_mm": {
+  "n": 19,
+  "mean": -0.32,
+  "median_abs": 0.31,
+  "p95_abs": 0.87,
+  "max_abs": 0.87
+ },
+ "yaw_deg": {
+  "n": 19,
+  "mean": -0.02,
+  "median_abs": 0.02,
+  "p95_abs": 0.03,
+  "max_abs": 0.03
+ },
+ "not_docked": [
+  [
+   "s437",
+   null
+  ]
+ ]
+}
