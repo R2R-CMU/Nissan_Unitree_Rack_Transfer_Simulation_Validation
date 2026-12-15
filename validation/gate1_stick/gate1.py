@@ -10,9 +10,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-PLAN = json.loads((HERE / 'PLAN.json').read_text())
+PLAN_FILE = HERE / 'PLAN.json'  # --plan overrides; the pass rule is taken from whichever plan is used
+PLAN = json.loads(PLAN_FILE.read_text())
 PY = '/home/r2r/nissan-dec-runtime/bin/python'
 MAX_JOBS = 3
+MAX_LOAD = 40.0  # default back-off threshold; --max-load overrides
+OUT_TAG = None   # --tag: changes the id prefix, study directory and results file name
 
 def env():
     e = dict(os.environ)
@@ -28,7 +31,7 @@ def wait_for_capacity():
     while True:
         load = float(Path('/proc/loadavg').read_text().split()[0])
         mem = {l.split(':')[0]: int(l.split()[1]) for l in Path('/proc/meminfo').read_text().splitlines()}
-        if load < 40 and mem['MemAvailable'] / 1048576 >= 6:
+        if load < MAX_LOAD and mem['MemAvailable'] / 1048576 >= 6:
             return
         print('backing off: load %.1f, available %.1f GB' % (load, mem['MemAvailable'] / 1048576), flush=True)
         time.sleep(60)
@@ -37,7 +40,7 @@ def trial_list(profile, dev):
     if dev:
         return [dict(id=f"g1dev{profile[0]}-{t['slot']}-{t['seed']}", slot=t['slot'], seed=t['seed'])
                 for t in PLAN['dev_check']['trials']]
-    prefix = 'g1s' if profile == 'stick' else 'g1r'
+    prefix = ('g1s' if profile == 'stick' else 'g1r') + ('-' + OUT_TAG if OUT_TAG else '')
     return [dict(id=f"{prefix}-{t['slot']}-{t['seed']}", slot=t['slot'], seed=t['seed']) for t in PLAN['trials']]
 
 def run_one(profile, t, study):
@@ -53,7 +56,7 @@ def run_one(profile, t, study):
     return t['id'], rc
 
 def run(profile, dev):
-    study = store() / 'studies' / (('gate1-dev-' if dev else 'gate1-') + profile)
+    study = store() / 'studies' / (('gate1-dev-' if dev else 'gate1-') + profile + ('-' + OUT_TAG if OUT_TAG else ''))
     study.mkdir(parents=True, exist_ok=False)
     trials = trial_list(profile, dev)
     (study / 'plan.json').write_text(json.dumps(dict(profile=profile, dev=dev, trials=trials), indent=1))
@@ -135,7 +138,8 @@ def summarise(profile):
         out['per_slot'][slot] = dict(n=len(sub), passed=kk, wilson95=[round(x, 4) for x in wilson(kk, len(sub))])
     out['adoption'] = dict(X=PLAN['adoption']['X'], lower_bound=round(lo, 4),
                            gate1_pass=bool(lo >= PLAN['adoption']['X'] and n == PLAN['n']))
-    (HERE / ('results-%s.json' % profile)).write_text(json.dumps(out, indent=1) + '\n')
+    out_name = ('results-%s.json' % profile) if not OUT_TAG else ('results-%s-%s.json' % (profile, OUT_TAG))
+    (HERE / out_name).write_text(json.dumps(out, indent=1) + '\n')
     print(json.dumps({k: v for k, v in out.items() if k not in ('trials',)}, indent=1))
 
 if __name__ == '__main__':
@@ -143,7 +147,16 @@ if __name__ == '__main__':
     p.add_argument('cmd', choices=['run', 'summarise'])
     p.add_argument('--profile', choices=['stick', 'release'], required=True)
     p.add_argument('--dev', action='store_true')
+    p.add_argument('--plan', default=None, help='alternative pre-registered plan JSON (same schema)')
+    p.add_argument('--tag', default=None, help='suffix for run ids, study dir and results file')
+    p.add_argument('--max-load', type=float, default=None)
     a = p.parse_args()
+    if a.plan:
+        PLAN = json.loads(Path(a.plan).read_text())
+    if a.tag:
+        OUT_TAG = a.tag
+    if a.max_load is not None:
+        MAX_LOAD = a.max_load
     if a.cmd == 'run':
         run(a.profile, a.dev)
     else:

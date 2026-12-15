@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import mujoco as mj
 from .job import read,sha
-from .motion import Pick,observe_qpos as dock_qpos
+from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
 from .grasps import rank
 from .sensor_contract import validate
@@ -65,6 +65,7 @@ class Controller:
         self.pick=Pick(self.root,self.slot,T,options,start=(q if self.retries else self.nom))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
+        if INDEX_CLEAR_M>0:self.info['index_clearance']=self.pick.clearance
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
