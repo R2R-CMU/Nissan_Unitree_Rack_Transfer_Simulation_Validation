@@ -825,12 +825,17 @@ def _pose_error(d, goal_xy, goal_yaw):
                 yaw=float(wrap(yaw - goal_yaw)))
 
 
-def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False):
+def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release'):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
     weights = os.environ['TRIM_MODELS'] if weights is None else weights
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    # Solver profile (engine.py convention). 'release' leaves the model untouched; 'stick' is impratio 50 for the physics model only.
+    if solver == 'stick':
+        m.opt.impratio = 50.
+    elif solver != 'release':
+        raise ValueError('Unknown solver profile')
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     d.qpos[:50] = start_qpos(root)
@@ -1000,5 +1005,6 @@ if __name__ == '__main__':
     ap.add_argument('--max-s', type=float, default=150.)
     ap.add_argument('--dest-slot', default=DEST_SLOT)
     ap.add_argument('--crouch', action='store_true')
+    ap.add_argument('--solver', choices=['release', 'stick'], default='release')
     a = ap.parse_args()
-    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch)
+    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver)

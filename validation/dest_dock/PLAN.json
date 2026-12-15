@@ -109,5 +109,29 @@
     "The validation is 10 seeds per configuration, far below the 100 per slot stated in the brief. Wilson intervals are wide.",
     "A full mission costs about 5 to 7 minutes of wall time on the shared host, so the full 24-slot 100-seed design is not feasible in this session.",
     "Seeds 5210-5299 are unspent and may be used only under a later pre-registered amendment."
-  ]
+  ],
+  "solver_profile": {
+    "primary": "stick (impratio 50, physics model only; set by navigation.run(solver='stick') / --solver stick). Gate for this study per the owner.",
+    "secondary": "release (default impratio 5 from the XML; navigation default). Reported separately, never pooled with stick.",
+    "default_behaviour": "solver defaults to 'release' and leaves the model untouched, so existing runs are unchanged.",
+    "release_runs_started_before_declaration": {
+      "note": "Started before the solver declaration by an earlier queue under the default (release) profile. Kept, not discarded, reported as the release secondary, and not counted as primary validation.",
+      "dev": [
+        "dev_s0_final_C1 (crouch D07, seed 0)"
+      ],
+      "validation_release_secondary": [
+        "val_C0_5200",
+        "val_C1_5200",
+        "val_C0_5201",
+        "val_C1_5201",
+        "val_C1_5202",
+        "val_C0_5202",
+        "val_C1_5203",
+        "val_C0_5203"
+      ],
+      "queue_stopped_at": "seed 5203; seeds 5204-5209 under release were not started"
+    },
+    "primary_validation": "stick_C1_5200..5209 and stick_C0_5200..5209 (paired)",
+    "dev_sanity": "dev_s0_stick_C1 and bitwise_default_s0b (default path trace must equal 733b94a9 for seed 0)"
+  }
 }
