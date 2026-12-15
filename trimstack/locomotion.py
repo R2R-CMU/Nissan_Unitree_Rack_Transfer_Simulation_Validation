@@ -12,6 +12,9 @@ part poses or evaluator files are read here. This module is not wired into appro
 from pathlib import Path
 from types import SimpleNamespace
 
+import json
+import os
+
 import mujoco as mj
 import numpy as np
 
@@ -29,6 +32,7 @@ TURN_KI = .8
 TURN_WMAX = .42
 VIS_LEAD = .03           # Visual stop lead (m).
 VIS_LOST = .3            # Seconds without a rack-front fit before the step fails.
+FIT_LOG = os.environ.get('NAV_FIT_LOG') or None   # diagnostic only, default OFF: JSON lines per rack-front call
 DT = .02
 SETTLE_GYRO = .1
 SETTLE_RATE = .2
@@ -40,6 +44,33 @@ TILT_HOLD = .1
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def _fit_log(skill, depth, hit):
+    """Diagnostic (NAV_FIT_LOG=path): gate counts of unloaded_dock.rack_front for one call, appended as JSON."""
+    from .vision import intrinsics
+    p = skill.prim or {}
+    rec = dict(t=round(float(skill.t), 3), kind=p.get('kind'), mode=skill.mode,
+               last_range=None if skill.last_range is None else round(float(skill.last_range), 4),
+               hit=None if hit is None else [round(float(hit[0]), 4), round(float(hit[1]), 4)],
+               prim_r=None if p.get('r') is None else round(float(p['r']), 4),
+               r0=None if p.get('r0') is None else round(float(p['r0']), 4),
+               last_hit=None if p.get('last_hit') is None else round(float(p['last_hit']), 3))
+    rec['jump_rejected'] = bool(hit is not None and p.get('r') is not None and abs(float(hit[0]) - p['r']) > .06)
+    camera = skill.vd.cam('g1_head_rgb')
+    K = intrinsics(depth.shape)
+    v, u = np.nonzero((depth > .15) & (depth < 3.))
+    z = depth[v, u]
+    P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
+    P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
+    ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
+    rec['n_depth_valid'] = int(z.size)
+    rec['n_height_lateral_ok'] = int(ok.sum())
+    rec['n_gated'] = int((ok & (abs(P[:, 0] - skill.last_range) < .23) & (P[:, 0] > .18)).sum()) \
+        if skill.last_range is not None else None
+    rec['n_front_points_needed'] = 180
+    with open(FIT_LOG, 'a') as f:
+        f.write(json.dumps(rec) + '\n')
 
 
 class LocoSkill:
@@ -288,6 +319,11 @@ class LocoSkill:
         self.vd.qpos[3:7] = self.quat
         self.vd.qpos[7:] = joints
         hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias)
+        if FIT_LOG and depth is not None:
+            try:
+                _fit_log(self, depth, hit)     # read-only; a logging failure must never reach the control step
+            except Exception:
+                pass
         if self.mode == 'moving':
             self.moving_blocks += 1
         if hit is None:
