@@ -1,0 +1,113 @@
+{
+  "study": "dest-dock: unloaded walk-to-dock at destination openings with an opt-in crouch transition",
+  "scope_note": "Simulation only. No part is carried. Dock only; the return leg is recorded but is not a dock criterion.",
+  "base_commit": "af40a30b",
+  "code": {
+    "new_module": "trimstack/crouch.py (CrouchDestApproach, crouch_path per-waypoint warm-started IK, crouch_legs)",
+    "changed": "trimstack/navigation.py: Mission and run() gain dest_slot (default D01) and crouch (default False) parameters; CLI --dest-slot and --crouch. Default path is unchanged (see replay check).",
+    "review": "Reviewer (Opus) found no HIGH issues; MEDIUM straight-line joint interpolation (ankle drift 25 mm at D17) was fixed before validation with per-waypoint IK (measured drift 0.46 mm D07, 2.1 mm D17)."
+  },
+  "configurations": {
+    "C0_baseline_D01": {
+      "command": "python -m trimstack.navigation --out DIR --seed N",
+      "dest_slot": "D01",
+      "crouch": false,
+      "role": "round-13 standing dock; control for the destination leg"
+    },
+    "C1_crouch_D07": {
+      "command": "python -m trimstack.navigation --out DIR --seed N --dest-slot D07 --crouch",
+      "dest_slot": "D07",
+      "crouch": true,
+      "role": "mid-crouch destination (base z 0.7416, knee 0.80)"
+    }
+  },
+  "slot_status": {
+    "note": "dest_dock_qualifies() requires the dock y to lie beyond the +y end post of the destination rack (target_post1_0, edge y -0.150). Only D01 and D07 qualify with the current lateral reference.",
+    "D01": {
+      "stance_class": "standing",
+      "base_z": 0.7842,
+      "knee": 0.3,
+      "qualifies": true
+    },
+    "D07": {
+      "stance_class": "mid crouch",
+      "base_z": 0.7416,
+      "knee": 0.8,
+      "qualifies": true
+    },
+    "D02-D06": {
+      "stance_class": "standing",
+      "qualifies": false
+    },
+    "D08-D12": {
+      "stance_class": "mid crouch",
+      "base_z": 0.7416,
+      "qualifies": false
+    },
+    "D13-D16": {
+      "stance_class": "deep crouch",
+      "base_z": 0.6719,
+      "knee": 1.25,
+      "qualifies": false
+    },
+    "D17-D18": {
+      "stance_class": "deepest crouch",
+      "base_z": 0.6217,
+      "knee": 1.5,
+      "qualifies": false
+    },
+    "S25-S30": {
+      "stance_class": "deep/deepest crouch",
+      "qualifies": "not testable: Approach accepts only S13 (needs the c24ca54c lateral-reference generalization)"
+    },
+    "decision": "Only C1 (D07) and the C0 control are in scope for validation. The other slots are a capability limit of the lateral reference, recorded as not tested, not as failures."
+  },
+  "metrics": {
+    "dest_dock_success": "navigation.run legs.dest_dock.success",
+    "dock_error": "legs.dest_dock.dock_error x, y, yaw, evaluator truth minus design goal",
+    "dock_time_s": "legs.dest_dock.time_s, from 'Destination approach started' to 'Destination dock ready' events",
+    "falls": "falls_total and legs.dest_dock.falls",
+    "rack_contact_ms": "legs.dest_dock.rack_contact_ms, zero threshold: any contact step counts",
+    "invalid_contact_ms": "legs.dest_dock.invalid_contact_ms",
+    "registration": "the 'Destination dock ready' event (head-depth estimate accepted at the stance) plus the controller reason",
+    "return_leg": "legs.return_to_start: recorded only, not a dock criterion"
+  },
+  "pass_rule": {
+    "dock_pass": "dest_dock.success is true, which requires |x| and |y| <= 0.075 m, |yaw| <= 0.16 rad, no falls, zero rack_contact_ms and zero invalid_contact_ms. The 'Destination dock ready' event must occur.",
+    "any_contact": "Any rack or invalid contact step fails the run, however short (0 ms threshold)."
+  },
+  "failure_classes": [
+    "F1 corridor stop: 'Stopped outside the approach corridor'",
+    "F2 rack lost or no recent estimate",
+    "F3 crouch blocked: 'Crouch transition blocked' (IK or support/collision check)",
+    "F4 unexpected stance height",
+    "F5 could not settle at observation stance",
+    "F6 approach timeout or settle timeout",
+    "F7 fall",
+    "F8 contact: rack or invalid contact steps",
+    "F9 dock error outside tolerance",
+    "F10 other"
+  ],
+  "seeds": {
+    "dev_tuning_range": "0-999",
+    "dev_used_so_far": [
+      0,
+      1,
+      2
+    ],
+    "dev_use_declared": "D07 bring-up only (seeds 0-2 and the bitwise check on seed 0). No parameter was tuned after dev results; the code was fixed before validation.",
+    "validation_range": "5200-5299 (fresh perturbed)",
+    "validation_planned": "5200-5209 (10 seeds), identical seeds for C0 and C1 (paired)",
+    "validation_reserved_unspent": "5210-5299 remain unspent for the full 100-seed design; they are not used in this study",
+    "forbidden": "5000-5199 (spent or reserved) and 900001+"
+  },
+  "analysis": {
+    "per_configuration": "pass count, Wilson 95% CI, median and p95 dock_time_s (passing and failing runs with a dock time), every failure with its class",
+    "paired": "C1 versus C0 on the same seeds, reported as counts only; no pooling across slots"
+  },
+  "limitations_declared": [
+    "The validation is 10 seeds per configuration, far below the 100 per slot stated in the brief. Wilson intervals are wide.",
+    "A full mission costs about 5 to 7 minutes of wall time on the shared host, so the full 24-slot 100-seed design is not feasible in this session.",
+    "Seeds 5210-5299 are unspent and may be used only under a later pre-registered amendment."
+  ]
+}

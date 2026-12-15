@@ -380,14 +380,16 @@ class MissionSkill(LocoSkill):
 class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
-    def __init__(self, root, weights):
+    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False):
         self.root = Path(root)
         self.weights = weights
+        self.dest_slot = dest_slot
+        self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
         self.m = _model(self.root)
         self.qa, self.va, self.limits = _joint_set(self.m)
         self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
         self.goal_s13 = observe_qpos(self.root, 'S13')
-        self.goal_dest = observe_qpos(self.root, DEST_SLOT)
+        self.goal_dest = observe_qpos(self.root, dest_slot)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
@@ -447,8 +449,12 @@ class Mission:
         return self._event('S13 dock ready')
 
     def _start_dest(self):
-        self.dest = DestApproach(self.root, DEST_SLOT, self.weights,
-                                 range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        if self.crouch:
+            from .crouch import CrouchDestApproach as Dest
+        else:
+            Dest = DestApproach
+        self.dest = Dest(self.root, self.dest_slot, self.weights,
+                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
@@ -776,8 +782,8 @@ class Mission:
                     dest_debug=self.debug, settle_log=MissionSkill.LOG)
 
 
-def _worker(pipe, root, weights):
-    mission = Mission(root, weights)
+def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -819,7 +825,7 @@ def _pose_error(d, goal_xy, goal_yaw):
                 yaw=float(wrap(yaw - goal_yaw)))
 
 
-def run(out, seed, root=None, weights=None, max_s=150.):
+def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -835,11 +841,11 @@ def run(out, seed, root=None, weights=None, max_s=150.):
         d.qpos[3:7] = [np.cos(angle / 2), 0., 0., np.sin(angle / 2)]
     mj.mj_forward(m, d)
     goal_s13 = observe_qpos(root, 'S13')
-    goal_dest = observe_qpos(root, DEST_SLOT)
+    goal_dest = observe_qpos(root, dest_slot)
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -992,5 +998,7 @@ if __name__ == '__main__':
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--seed', type=int, required=True)
     ap.add_argument('--max-s', type=float, default=150.)
+    ap.add_argument('--dest-slot', default=DEST_SLOT)
+    ap.add_argument('--crouch', action='store_true')
     a = ap.parse_args()
-    run(a.out, a.seed, max_s=a.max_s)
+    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch)
