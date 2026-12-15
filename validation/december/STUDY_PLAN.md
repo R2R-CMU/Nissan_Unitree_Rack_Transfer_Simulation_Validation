@@ -848,3 +848,8 @@ If (a) or (b) fails, 4j is not adopted. A failure is reported and nothing is tun
 If (a) or (b) fails, 4l is not adopted, the failure is reported, and nothing is tuned on seeds 760–762.
 
 **6. Scope.** Dev only. 4l is not gate evidence. Amendment 6 §3 still requires the corrected 4g calibration check to be registered and passed, the estimator to be wired into the policy (branch dev/inhand-wire), and held-out seeds 611–615 on that path with exact replay. Seeds 611–615, 5000-series and 900001+ are not used.
+
+**4l clarification (15 December 2026, written before any 4l estimate exists; the evaluation runs have finished physics only).**
+- **Control streams:** criterion 5(b) is judged on the control streams run over all recorded hold frames through the 4f filter. The filter needs consecutive frames, and the 4j issued-level check that serves as comparator did the same: 608 / 580 / 573 / 603 issued, reproduced exactly by the scoring pipeline. The 10-frame subset rule of §4 is used only for the raw (pre-filter) accepted counts reported under 5(c).
+- **Calibration:** both arms run with `calibration=None` (the 4b covariance), as the 4j streams did, so the comparison isolates the selection change.
+- **Comparator caveat:** under the 4j selection, the old 0.95 ambiguity test compares a sparse score with a dense count and cannot trigger (reviewer MEDIUM on 8c2209c0). The 4j comparator is reported as it ran.
