@@ -1047,3 +1047,9 @@ The registration is landing in the right place but is then rejected by the inlie
 - **Planning time:** p50 19.2 s, p95 25.3 s, max 27.0 s. This adds directly to cycle time.
 - **Records:** an aborted intermediate batch (clrb-*) was deleted before it was recorded. That breaks the rule against deleting failed trials. It is disclosed in the feasibility JSON and cannot be restored.
 - **Next (dev):** a bounded search over a fixed set of offset directions, with a fallback to the best-clearance or nominal path. Then the 36 re-check and Amendment 7.
+
+**Amendment 4i result** (dev only; dev/inhand-g 0c3b2b6d): no pass.
+- **Availability:** 0 of about 70 hold frames accepted on each of the 9 `stick` dev runs.
+- **Why:** the region-of-interest box (CAD extents plus the search window plus a margin) contains all 4000 subsampled points. The denominator is therefore unchanged, and the fraction stays at 0.142–0.153.
+- **Criterion (a) and the negative control** (wrong-prior frames at 20 mm / 8°: 0 accepted) both hold, but only vacuously, because nothing was accepted.
+- **Next:** an evaluator-only breakdown of what the non-part points hit. If they are mostly the robot's own hand and arm, a robot self-filter (URDF plus encoders, a permitted input) will be registered as Amendment 4j.
