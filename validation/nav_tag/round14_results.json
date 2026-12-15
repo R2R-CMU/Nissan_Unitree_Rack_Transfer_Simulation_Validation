@@ -178,12 +178,12 @@
    5559
   ],
   "base": {
-   "n": 41,
-   "passed": 33,
-   "rate": 0.8049,
+   "n": 43,
+   "passed": 35,
+   "rate": 0.814,
    "wilson95": [
-    0.6599,
-    0.8977
+    0.6738,
+    0.9026
    ],
    "median_loop_s": 77.98,
    "p95_loop_s": 89.8,
@@ -197,14 +197,14 @@
    }
   },
   "fix": {
-   "n": 41,
-   "passed": 32,
-   "rate": 0.7805,
+   "n": 42,
+   "passed": 33,
+   "rate": 0.7857,
    "wilson95": [
-    0.6329,
-    0.88
+    0.6406,
+    0.8829
    ],
-   "median_loop_s": 77.44,
+   "median_loop_s": 77.9,
    "p95_loop_s": 89.8,
    "falls_runs": 0,
    "rack_contact_runs": 1,
@@ -216,10 +216,25 @@
    }
   },
   "paired": {
-   "n_paired": 41,
+   "n_paired": 42,
    "base_only_pass": 1,
    "fix_only_pass": 0,
    "mcnemar_exact_p": 1.0
+  }
+ },
+ "validation_status": {
+  "stopped_early": true,
+  "reason": "stopped early after the dev check showed no effect (fix rescued 0 of 3 front-loss seeds; dev paired 13/23 vs 13/23); no new validation seeds launched after this point; in-flight sims were allowed to finish",
+  "solver_profile": "navigation path does not expose --solver; sims ran with the model options from g1_free.xml, not engine impratio=50 (stick); the engine default is release and it does not set impratio",
+  "complete_counts": {
+   "base": [
+    35,
+    43
+   ],
+   "fix": [
+    33,
+    42
+   ]
   }
  }
 }
