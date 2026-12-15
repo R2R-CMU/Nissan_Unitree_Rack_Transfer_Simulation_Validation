@@ -1,0 +1,432 @@
+{
+ "study": "gate1-stick-clr-confirm100 (S20, seed 5431, profile stick, TRIM_INDEX_CLEAR_DEV=0.005)",
+ "scope": "Simulation only. Evaluator-side analysis. Ground truth used only for scoring, never by the policy.",
+ "policy_revision_of_run": "cecb999904a12251c7044473e3162739a3ee4a02",
+ "checkout_for_analysis": "afc174d3",
+ "q1_refusal_correct": {
+  "reproduced": {
+   "runs": [
+    "g1s-clr-confirm100-S20-5431 (original)",
+    "obs-clr-S20-5431 (rerun, flag on)",
+    "obs-noclr-S20-5431 (rerun, flag off)"
+   ],
+   "all_refused": true,
+   "reason": "observability refused: half-surface fits disagree",
+   "split_mm": 11.409846478315389,
+   "replay_of_recorded_inputs": "exact: 651 of 651 ticks identical commands, same refusal"
+  },
+  "pose_error_camera_frame_vs_truth": {
+   "note": "Robot-relative camera-frame CAD pose from the policy-exact replayed spec, scored against sim truth at the observation tick.",
+   "pass1_band0": {
+    "split_mm": 8.71,
+    "full_fit": {
+     "trans_mm": 3.01,
+     "rot_deg": 2.72,
+     "dxyz_mm": [
+      -1.45,
+      0.03,
+      -2.63
+     ]
+    },
+    "low_y_half": {
+     "trans_mm": 9.59,
+     "rot_deg": 3.22,
+     "dxyz_mm": [
+      -8.83,
+      1.58,
+      -3.37
+     ]
+    },
+    "high_y_half": {
+     "trans_mm": 3.45,
+     "rot_deg": 2.08,
+     "dxyz_mm": [
+      -0.13,
+      1.31,
+      -3.19
+     ]
+    }
+   },
+   "pass2_band0p02": {
+    "split_mm": 11.41,
+    "full_fit": {
+     "trans_mm": 5.38,
+     "rot_deg": 1.15,
+     "dxyz_mm": [
+      -4.75,
+      -0.14,
+      -2.54
+     ]
+    },
+    "low_y_half": {
+     "trans_mm": 3.46,
+     "rot_deg": 0.41,
+     "dxyz_mm": [
+      -3.0,
+      -0.01,
+      -1.73
+     ]
+    },
+    "high_y_half": {
+     "trans_mm": 14.65,
+     "rot_deg": 4.82,
+     "dxyz_mm": [
+      -14.19,
+      -1.59,
+      -3.27
+     ]
+    }
+   },
+   "gate": "10 mm and 5 deg (December snapshot criterion)",
+   "split_threshold_mm": 8.0
+  },
+  "verdict": "The final full fit (5.4 mm, 1.2 deg) is inside the 10 mm / 5 deg gate. The refusal was triggered by one half-surface fit (14.6 mm, 4.8 deg) that is outside the gate. The check refused an in-gate estimate."
+ },
+ "q2_clearance_flag_independent": {
+  "clearance_flag_on_vs_unset": {
+   "identical_bus_ctrl_sensors_trajectory_events": true,
+   "split_mm_on": 11.409846478315389,
+   "split_mm_off": 11.409846478315389,
+   "stop": "observability refused: half-surface fits disagree",
+   "sim_seconds": 0.651,
+   "note": "Clearance flag only changes motion planning after the observation tick; the trace up to the refusal is bit-identical."
+  }
+ },
+ "q3_base_rate": {
+  "scope": "Trial folders in run stores and results under the home directory with config.json and observation.json, excluding Aaron's directories and the analysis copies made for this task. Only trials that ran the split check (split_mm present).",
+  "trials_scanned_total": 1440,
+  "trials_that_ran_split_check": 783,
+  "refused": 1,
+  "refused_trials": [
+   "g1s-clr-confirm100-S20-5431"
+  ],
+  "by_profile": {
+   "stick": {
+    "refused": 1,
+    "trials": 637,
+    "wilson95": [
+     0.00028,
+     0.00884
+    ]
+   },
+   "release": {
+    "refused": 0,
+    "trials": 146,
+    "wilson95": [
+     0.0,
+     0.02564
+    ]
+   }
+  },
+  "by_slot_stick": {
+   "S20": {
+    "refused": 1,
+    "trials": 16,
+    "wilson95": [
+     0.01112,
+     0.28329
+    ]
+   },
+   "other_slots": {
+    "refused": 0,
+    "trials": 621
+   }
+  },
+  "all_stick_trials_wilson95": [
+   0.00023,
+   0.0072
+  ],
+  "confirm100": {
+   "trials": 100,
+   "refused": 1,
+   "split_below_8mm": 99,
+   "split_between_6p5_and_8mm": 7,
+   "max_passing_split_mm": 7.844
+  },
+  "results_json_mentions": [
+   "validation/gate1_stick/results-stick-clr-confirm100.json (the 5431 record)"
+  ]
+ },
+ "q4_why_fits_disagree": {
+  "depth_noise_draw": "Not a factor. The docked observation frame is the noiseless render. Noise and dropout are added only to walking frames in the engine. A fresh render at the trajectory state at 0.64 s matches the recorded depth except 2 edge pixels (max 0.17 m).",
+  "rack_edge_or_walls": "Not the cause. Pass 2 (2 cm wall band removed) is worse (11.41 mm vs 8.71 mm). 0 of 8880 mask points (band 0) lie more than 5 mm from the true part CAD surface, and 99th percentile is 1.3 mm.",
+  "hand_contamination": "Not the cause. No mask point is off the part surface, so the right fingers do not enter the mask. The fingers do cover the lower right of the slot ROI in the head image.",
+  "part_placement": "Typical. Across the 8 S20 confirm trials the part x varies 231.5 to 235.1 mm, y and z within 0.6 mm, and yaw about x 105.2 to 106.2 deg. Trial 5431 sits at (232.7, 788.7, 781.3) mm, yaw 105.2 deg, at the low end of the yaw range but not an outlier.",
+  "mechanism": "Half-surface fits disagree in translation, mainly camera-lateral (-11.2 mm of the 11.4 mm split vector), with 4.5 deg of rotation. The high-y half fit has a lateral error of -14.2 mm. The split value is sensitive to 1e-6 to 1e-5 m camera-translation jitter (6.7, 11.4, 12.6 and 3.1 mm across nearby evaluations), so the decision depends on which local minimum the optimiser reaches.",
+  "split_vs_accepted_error_all99": {
+   "spearman": 0.435,
+   "note": "split is only a weak predictor of true error among accepted trials"
+  }
+ },
+ "q5_recovery": {
+  "existing_mechanism": "Yes, partial. The engine has one recapture channel (recapture_at = request tick + 1, one capture only). The policy requests it only for the index-pad retry. A vision refusal sets the stop reason and ends the trial at once (engine loop breaks on reason). There is no re-observation on refusal.",
+  "recorded_frame_jitter": {
+   "1e-06": {
+    "looks": 50,
+    "refusal_fraction": 0.3,
+    "refused": 15,
+    "accepted_worst_trans_mm": 5.517,
+    "accepted_worst_rot_deg": 2.928
+   },
+   "1e-05": {
+    "looks": 50,
+    "refusal_fraction": 0.12,
+    "refused": 6,
+    "accepted_worst_trans_mm": 6.004,
+    "accepted_worst_rot_deg": 2.5
+   },
+   "pooled_refusal_fraction": 0.21,
+   "implied_failure_if_looks_were_independent": {
+    "N1": 0.21,
+    "N2": 0.0441
+   }
+  },
+  "end_frame_1ms_later": {
+   "reason": "registered",
+   "ok": true,
+   "split_mm": 6.643,
+   "points": 8880,
+   "elapsed_ms": 1742.0,
+   "err_trans_mm": 4.887,
+   "err_rot_deg": 0.984
+  },
+  "waist_kinematic_teleport_NOT_EXECUTED_MOTION": [
+   {
+    "waist_yaw_deg": 0,
+    "waist_pitch_deg": 0,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 6.64,
+     "final_err_mm": 4.64
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 2.73,
+      "final_err_mm": 1.97
+     },
+     {
+      "reason": "registered",
+      "split_mm": 5.33,
+      "final_err_mm": 1.27
+     },
+     {
+      "reason": "registered",
+      "split_mm": 4.89,
+      "final_err_mm": 5.41
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": -6,
+    "waist_pitch_deg": 0,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 4.13,
+     "final_err_mm": 5.8
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 5.09,
+      "final_err_mm": 1.64
+     },
+     {
+      "reason": "registered",
+      "split_mm": 0.82,
+      "final_err_mm": 1.29
+     },
+     {
+      "reason": "registered",
+      "split_mm": 2.51,
+      "final_err_mm": 4.21
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": -3,
+    "waist_pitch_deg": 0,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 7.49,
+     "final_err_mm": 0.48
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 2.07,
+      "final_err_mm": 0.92
+     },
+     {
+      "reason": "registered",
+      "split_mm": 4.27,
+      "final_err_mm": 3.01
+     },
+     {
+      "reason": "registered",
+      "split_mm": 1.8,
+      "final_err_mm": 5.08
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": 3,
+    "waist_pitch_deg": 0,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 6.47,
+     "final_err_mm": 6.14
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 1.9,
+      "final_err_mm": 3.13
+     },
+     {
+      "reason": "registered",
+      "split_mm": 7.89,
+      "final_err_mm": 1.71
+     },
+     {
+      "reason": "registered",
+      "split_mm": 2.11,
+      "final_err_mm": 4.19
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": 6,
+    "waist_pitch_deg": 0,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 1.55,
+     "final_err_mm": 1.67
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 7.43,
+      "final_err_mm": 3.88
+     },
+     {
+      "reason": "registered",
+      "split_mm": 5.86,
+      "final_err_mm": 4.02
+     },
+     {
+      "reason": "registered",
+      "split_mm": 6.28,
+      "final_err_mm": 1.89
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": 0,
+    "waist_pitch_deg": -4,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 5.9,
+     "final_err_mm": 4.52
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 4.26,
+      "final_err_mm": 5.16
+     },
+     {
+      "reason": "registered",
+      "split_mm": 1.83,
+      "final_err_mm": 1.74
+     },
+     {
+      "reason": "registered",
+      "split_mm": 2.14,
+      "final_err_mm": 3.12
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": 0,
+    "waist_pitch_deg": 4,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 3.79,
+     "final_err_mm": 1.71
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 6.59,
+      "final_err_mm": 2.42
+     },
+     {
+      "reason": "registered",
+      "split_mm": 7.82,
+      "final_err_mm": 2.69
+     },
+     {
+      "reason": "registered",
+      "split_mm": 4.14,
+      "final_err_mm": 2.58
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": -4,
+    "waist_pitch_deg": -4,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 7.4,
+     "final_err_mm": 1.71
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 2.11,
+      "final_err_mm": 4.54
+     },
+     {
+      "reason": "registered",
+      "split_mm": 4.24,
+      "final_err_mm": 4.01
+     },
+     {
+      "reason": "registered",
+      "split_mm": 5.39,
+      "final_err_mm": 1.18
+     }
+    ]
+   },
+   {
+    "waist_yaw_deg": 4,
+    "waist_pitch_deg": 4,
+    "clean": {
+     "reason": "registered",
+     "split_mm": 4.72,
+     "final_err_mm": 0.42
+    },
+    "noisy_0p6mm_5pct_dropout": [
+     {
+      "reason": "registered",
+      "split_mm": 3.71,
+      "final_err_mm": 0.65
+     },
+     {
+      "reason": "registered",
+      "split_mm": 5.96,
+      "final_err_mm": 6.27
+     },
+     {
+      "reason": "registered",
+      "split_mm": 4.13,
+      "final_err_mm": 1.76
+     }
+    ]
+   }
+  ],
+  "compute_ms_per_look_median": 2083.0,
+  "sim_time_cost": "Recapture channel: 1 tick. Waist move: not simulated (kinematic teleport only)."
+ }
+}
