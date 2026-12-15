@@ -733,3 +733,36 @@ The owner answered **"(a)"** in chat on 14 December 2026.
 **4f solver profile.** Amendment 6 §2 lists "the in-hand 4f results" among the `stick` development brackets. That is wrong. The 4f source runs were fix-D-S13-s0, fix-D-S13-S19 and fix-D-S13-S24, all at engine revision 0e5b924e. Their configs have no `solver` key, so they ran under the engine default, `release`. The 4f numbers are therefore `release` results, and nothing about in-hand estimation under `stick` has been measured yet. They still do not count toward gate 1.
 
 **4f slot calibrations.** The "slot-specific" 4f calibrations for S19 and S24 are identical. `observe_qpos` gives the same observation posture for both slots, so calib4e_S19.json and calib4e_S24.json contain the same draws. The S19 and S24 4f rows therefore reuse one calibration; they are not independent calibrations.
+
+## Amendment 4i (15 December 2026, before any 4i evaluation; changes the denominator of the inlier fraction only; gate 0.15 and 60-inlier minimum unchanged)
+
+**Reason.** Amendment 4h diagnostic (dev only, commit 95ae9d92). On the 9 stick dev runs, 425 of 439 low-explanation frames have final ICP pose within 5 mm / 3° of truth, and the inlier fraction sits at 0.144–0.153 against the 0.15 gate. Inlier counts are about 570 against a 60 minimum. The denominator is every observed point in the existing cut (within radius + 0.12 m of the prior origin), about 13,000 points, most of them not on the CAD. The defect is the denominator, not the gate. The gate is not lowered.
+
+**1. Rule (pre-registered).** The estimator is otherwise unchanged. The ICP, the search, the ambiguity test, the residual test, the prior test and the covariance gate are unchanged.
+- Build a box in the part frame at the grasp prior. Its centre is the prior origin. For axis i, the half-extent is
+  `h_i = max_v |v_i| + 0.075 m + sin(15°) · ρ_i + 0.020 m`,
+  where `max_v |v_i|` is the largest absolute coordinate of the CAD vertices along axis i, and `ρ_i = max_v sqrt(v_j² + v_k²)` over the two other axes.
+  - 0.075 m is the translation search window (Amendment 4a grid).
+  - `sin(15°) · ρ_i` is the lever of the ±15° rotation search on the far corners.
+  - 0.020 m is the sensor allowance, fixed here.
+- A point `p` (wrist frame) is in the ROI when `R0ᵀ(p − t0)` lies within `±h_i` on every axis. `R0, t0` are the prior rotation and origin.
+- `inlier_fraction_ROI = |inliers ∩ ROI| / |points ∩ ROI|`. The inliers are the existing inliers (3 mm to the front-facing posed CAD at the fitted pose). The point set is the existing cut after occluder culling and before the 4000-point subsample.
+- Gate: `inlier_fraction_ROI ≥ 0.15` and `inliers ≥ 60`, both unchanged. Every later gate is unchanged.
+- No truth, mask, segmentation or simulator ID is used. Only the CAD, the prior, the encoders and the depth frame enter.
+
+**2. Derivation (not tuned on outcomes).** The search window and the rotation lever are geometric. The 20 mm sensor allowance is a fixed round number, not chosen from any result. The CAD envelope is taken from the same vertices the estimator already loads.
+
+**3. Dev evaluation (fixed set).** Dev seeds only. Runs: stick, S13 seeds 1 and 2; S19 seeds 0, 1 and 2; S24 seeds 0, 1 and 2; S13 seed 0 (existing). Hold frames 70 per run. Seeds 5000-series and 900001+ are not used.
+
+**4. Measured.** For each run:
+- availability = accepted frames / 70;
+- accepted frames: p95 and worst translation (mm) and rotation (deg) against truth;
+- false acceptance: count of accepted frames outside 5 mm and 3°.
+
+**5. Success criteria (pre-registered).**
+- (a) mandatory: zero accepted frames outside 5 mm and 3° across the 9 runs;
+- (b) reported, not a pass condition: availability per run and the median across runs.
+
+If (a) fails, the amendment fails and nothing is adopted. A new amendment would be needed.
+
+**6. Scope.** Dev only. Adopting the rule in `policy.py` requires a reviewer pass and a sensor-replay check. Wrong-part and empty-hand controls are not included in this amendment; they are a separate step if they are needed to show that the gate rejects.
