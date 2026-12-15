@@ -169,8 +169,10 @@ def part_tree(T_world_part, visual_path):
 
 
 class _Arm:
-    def __init__(self, root):
+    def __init__(self, root, index_clear=None):
         self.root = Path(root)
+        # Planning-side index clearance (metres). Explicit per trial; the env default is for dev scripts only.
+        self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
         self.last_clearance = None
         self.clear_evals = 0
         self.clear_wall = 0.
@@ -295,7 +297,7 @@ class _Arm:
         return dirs
 
     def _clear_search(self, init, open_q, p, R, approach, tree, reach):
-        m = INDEX_CLEAR_M
+        m = self.index_clear
         def scan(rs):
             near = (np.inf, None, None)
             for r in rs:
@@ -442,7 +444,7 @@ class _Arm:
         other = start.copy()
         other[36:43] = rec["qpos_at_target"][36:43]
         self.last_clearance = None
-        tree = self._tree(estimate, Path(self.root)/part['visual']) if INDEX_CLEAR_M > 0 else None
+        tree = self._tree(estimate, Path(self.root)/part['visual']) if self.index_clear > 0 else None
         for init in [start, other]:
             try:
                 q = init.copy()
@@ -559,13 +561,13 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
-        self.arm = arm = _Arm(root)
+        self.arm = arm = _Arm(root, index_clear)
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''

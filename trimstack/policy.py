@@ -13,6 +13,13 @@ from .sensor_contract import validate
 # Amendment 8 re-look. Off unless TRIM_RELOOK=1. Triggered only by the half-surface refusal, before any pick.
 # Each look is an executed waist move (50-vector indices: 19 waist yaw, 21 waist pitch), then a settle test.
 RELOOK=os.environ.get('TRIM_RELOOK','0')=='1'
+
+def settings_for(config):
+    # Explicit per-trial settings. Keys absent from the config fall back to the dev env knobs,
+    # so older recorded runs replay under the same conditions as before.
+    relook=bool(config.get('relook',RELOOK))
+    return dict(relook=relook,relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0,
+                index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
@@ -64,8 +71,10 @@ class Sample:
     tactile: np.ndarray|None=None
 
 class Controller:
-    def __init__(self,root,order,lib):
+    def __init__(self,root,order,lib,settings=None):
         self.root=Path(root)
+        settings=settings or settings_for({})
+        self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
         self.slot=order['source']
         self.nom=dock_qpos(self.root,self.slot)
         self.imu=self.nom[3:7].copy()
@@ -89,7 +98,7 @@ class Controller:
         result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
-            if RELOOK and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<RELOOK_MAX:
+            if self.relook and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<self.relook_max:
                 self.relooks+=1
                 self.looks.append(dict(look=self.relooks,t_refusal=round(obs.t,4),split_mm=result.get('split_mm'),
                                        sigma_y_mm=result.get('sigma_y_mm'),elapsed_ms=result.get('elapsed_ms'),
@@ -114,10 +123,10 @@ class Controller:
             self.info['reason']='No collision-free grasp in this library'
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom))
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear)
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
-        if INDEX_CLEAR_M>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
+        if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
@@ -179,9 +188,9 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None):
+    def __init__(self,root,order,lib,weights=None,settings=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib)
+        self.pick=Controller(root,order,lib,settings)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -206,9 +215,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None):
     try:
-        worker=Mission(root,order,lib,weights)
+        worker=Mission(root,order,lib,weights,settings)
         pipe.send('ready')
         while True:
             data=pipe.recv()

@@ -92,7 +92,8 @@ def replay_design(folder,design):
     config=meta['config']
     source=config['source']
     from . import policy as _policy
-    require(_policy.RELOOK==bool(config.get('relook',False)),'Re-look flag does not match the recorded run')
+    settings=_policy.settings_for(config)
+    require(settings['relook']==bool(config.get('relook',_policy.RELOOK)),'Re-look flag does not match the recorded run')
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
     if walk:
@@ -112,7 +113,7 @@ def replay_design(folder,design):
         require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
-    policy=Mission(design,job,library,weights)
+    policy=Mission(design,job,library,weights,_policy.settings_for(config))
     observed_at=None if walk else 650
     predicted=[]
     phases=[]

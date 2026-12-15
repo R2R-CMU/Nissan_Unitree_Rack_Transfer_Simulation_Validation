@@ -6,7 +6,7 @@ from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
-from .policy import Sample,run_policy,dock_qpos,RELOOK
+from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock):
@@ -135,12 +135,13 @@ def simulate(folder,config,live=False):
     fixture=np.isin(m.geom_bodyid,[m.body(x+'_cart').id for x in ('source','target')])
     obj=m.geom_bodyid==body
     ctx=mp.get_context('spawn')
+    settings=settings_for(config)
     a,b=ctx.Pipe()
     hands=HandAudit(m)
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -204,11 +205,11 @@ def simulate(folder,config,live=False):
                     rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
                     np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
-                    if RELOOK:
+                    if settings['relook']:
                         # Evaluator-only record of the simulator state at the capture tick. Never sent to the policy.
                         np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
                         recapture_at=None
-                if RELOOK and k==observe_at:
+                if settings['relook'] and k==observe_at:
                     np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
                 if k==observe_at:
                     event('Register head image')
@@ -374,7 +375,7 @@ def simulate(folder,config,live=False):
 
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
-    config=dict(config,revision=revision(),**({'relook':True,'relook_max':2} if RELOOK else {}),
+    config=dict(config,revision=revision(),**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
