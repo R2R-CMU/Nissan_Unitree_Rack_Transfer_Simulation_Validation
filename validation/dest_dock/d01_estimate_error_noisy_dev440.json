@@ -1,0 +1,35 @@
+{
+ "note": "Descriptive measurement (no decision rule). Code 95b04a94 (opt-in --sensor-error ON; --sensor-latency OFF), stick, --turn-offset 0.04, dev seeds 440-459 (unused before this run). Error = policy rack-front estimate at Destination dock ready minus evaluator truth (dest-local frame), statistics only. Sensor model: stereo quadratic depth noise sigma_z = sqrt(0.6 mm^2 + (z^2*0.08 px/(f*70 mm))^2) (Keselman et al., arXiv:1705.05548, Eq. 2, Sec. 4.2), 5% dropout, and a per-episode head-camera extrinsic error of +-0.5 deg per axis and +-3 mm per axis (assumed magnitudes, not measured). Baseline for comparison: the flag-off stream already had 0.6 mm additive noise and 5% dropout on seeded runs, so the earlier dev420 note that the stream has no depth noise is inaccurate.",
+ "runs": 20,
+ "docked": 20,
+ "x_mm": {
+  "n": 20,
+  "mean": -1.14,
+  "median_abs": 2.05,
+  "p95_abs": 4.02,
+  "max_abs": 4.11
+ },
+ "y_mm": {
+  "n": 20,
+  "mean": -0.84,
+  "median_abs": 1.29,
+  "p95_abs": 6.69,
+  "max_abs": 7.83
+ },
+ "yaw_deg": {
+  "n": 20,
+  "mean": -0.15,
+  "median_abs": 0.25,
+  "p95_abs": 0.61,
+  "max_abs": 0.7
+ },
+ "not_docked": [],
+ "legs_pass": {
+  "n": 20,
+  "s13_dock": 20,
+  "dest_dock": 19,
+  "return_to_start": 9,
+  "full_loop": 8
+ },
+ "percentile_method": "nearest-rank p95 (matches the committed dev420 file)"
+}
