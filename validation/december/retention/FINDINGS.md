@@ -1450,3 +1450,15 @@ With the correct mapping:
 - **Identity trials:** six ran on 08ffb16b and one on the served 9c7fd73c.
 - **Long trim:** the torso-sweep reach result rests on slot S01 only.
 - **In-hand note:** the main-stream prior is the grasp-library pose (inhand.py:173), not truth plus noise. So the clean main stream (0/608 out of gate) already operates with the real closure-drift prior error, about 11 mm median. The wrong-prior controls add further error on top of it.
+
+**D01 dock: the rack-front estimate error is not recorded; the base-pose error is large** (dev/dest-dock fab765ca; analysis of existing runs, `stick`, seeds 5260–5299).
+- **Not recorded:** the policy's rack-front estimate at "Destination dock ready" is not persisted. NAV_DEBUG_LOG was off in all 140 runs, so the estimate error that sets the insertion budget **cannot be reported yet**.
+- **Docked base pose** (truth minus goal at dock-ready; median / p95 / max of the absolute value):
+
+  | Arm | n docked | x | y | Yaw |
+  |---|---|---|---|---|
+  | Baseline | 37/40 | 22 / 54 / 60 mm | 13 / 35 / 39 mm | 3.1 / 5.4 / 5.9° |
+  | Offset | 39/40 | 20 / 52 / 56 mm | 15 / 36 / 43 mm | 2.8 / 5.8 / 6.4° |
+
+- **Consequence:** base placement alone cannot meet the ±26.9 mm lateral insertion clearance, even before in-hand drift. Insertion must be closed-loop: re-measure the rack opening at insertion time and correct with the arm. The rack-front estimate error at that moment is the quantity to measure.
+- **Next:** persist the policy-side estimate (range, y, bias and estimated pose at dock-ready) alongside the evaluator truth, in future dest-dock runs.
