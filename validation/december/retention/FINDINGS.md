@@ -819,3 +819,36 @@ Adoption required a Wilson 95% lower bound of at least 0.95, which needs 100/100
 - The paired `release` set on the same trials is running and will be reported separately.
 
 Loaded walking stays disabled.
+
+## Crouch-from-walk docking at the destination (dev/dest-dock c5d6a0b3), unloaded, partial
+
+**What was built.** `trimstack/crouch.py` (CrouchDestApproach) lowers the pelvis to the slot's observe-stance height after the walk.
+- It uses per-waypoint damped least-squares IK that holds both measured ankles, followed by the existing quasi-static ramp and bank-feasibility check.
+- Its only inputs are the encoder-estimated pose and the design stance height.
+- The navigation runner gains `--dest-slot`, `--crouch` and `--solver`. The defaults are unchanged, and the default seed-0 trace hash matches the af40a30b runs (733b94a9).
+- SONIC's own height commands were probed and clamp near root z 0.675 with an oscillating reference, so they are not used.
+
+**Development (seeds 0–2, D07).**
+- Crouch dock 3/3, no falls, no contacts.
+- Ankle drift 0.46 mm at D07 and 2.1 mm at D17.
+
+**Validation (`stick`, fresh paired seeds 5200–5209, PLAN committed before the runs).**
+
+| Configuration | Dock | Return after dock | Median / p95 dock time |
+|---|---|---|---|
+| C1: crouch at D07 | 9/10 (Wilson 60–98%) | 5/9 | 32.7 / 34.8 s |
+| C0: standing at D01 (control) | 9/10 (Wilson 60–98%) | 8/9 | 32.7 / 34.8 s |
+
+- Seed 5208 failed in both configurations upstream, in the S13 corridor.
+- After the crouch, the return failed on four seeds:
+  - "rack front lost" on the back-walk: 5200 and 5206;
+  - turn timeout: 5204 and 5205.
+- The return code assumes a standing posture, and there is no stand-up primitive yet.
+- Secondary `release` set (5200–5203, never pooled): docks 4/4 in each configuration.
+
+**Limits.**
+- Only 10 seeds per configuration, against the planned 100.
+- Only D01 and D07 pass the lateral-reference gate. D02–D06, D08–D18 and walked S25–S30 are blocked by the single end-post lateral reference and were not tested; they are not counted as failures.
+- The deeper crouch classes (z 0.672 and 0.622) are feasible offline but were not run.
+- Reviewer items left open to keep the pre-registration valid: the ankle anchor is re-set at each waypoint, result.json lacks the profile and crouch fields, there is no joint-limit margin, and the deep-crouch support check is lateral only.
+- The branch commits carry a Haiku co-author trailer, which is inconsistent. They were not rewritten.
