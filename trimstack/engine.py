@@ -6,7 +6,8 @@ from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
-from .policy import Sample,run_policy,dock_qpos
+from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
+OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock):
     if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
@@ -35,6 +36,45 @@ def encode_jpeg(path,rgb):
     if not cv2.imwrite(str(tmp),cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)):raise IOError(str(path))
     tmp.replace(path)
 
+def closure_outcome(closure,closure_max,hold_reached):
+    """Evaluator-only closure fields. Drift is wrist-relative, measured from the last grip-closure tick.
+    The closure screen is reported, not part of the retention pass rule (Amendment 1 and 6)."""
+    return dict(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
+        closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
+        closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
+
+TACTILE_PADS=('right_hand_index_1_link','right_hand_thumb_2_link')
+TACTILE_LATENCY_TICKS=20      # 20 ms transport delay
+TACTILE_NOISE_N=0.10          # 1 sigma Gaussian sensor noise per pad (N), modelled, not simulator noise
+TACTILE_QUANT_N=0.05          # quantization step (N)
+TACTILE_MAX_N=500.
+TACTILE_BIAS_STEP_N=0.0005    # slow bias drift per tick (random walk, N)
+TACTILE_BIAS_MAX_N=0.10       # bias drift bound (N)
+
+def pad_normal_forces(m,d,pad_bodies):
+    """Sum of the normal contact force on each distal pad. A pad reports one scalar; it sees no part ID or position."""
+    out=np.zeros(2)
+    g=d.contact.geom
+    if not len(g): return out
+    f=np.zeros(6)
+    for i,(a,b) in enumerate(g):
+        bodies={m.geom_bodyid[a],m.geom_bodyid[b]}
+        for pad_index,pad_body in enumerate(pad_bodies):
+            if pad_body in bodies:  # every contact on the pad, whatever the partner; counted once
+                mj.mj_contactForce(m,d,i,f)
+                out[pad_index]+=abs(f[0])
+    return out
+
+def tactile_reading(raw,rng,bias):
+    """Modelled pad sensor: slow bias drift, Gaussian noise, quantization, clipping.
+
+    Returns (reading, new_bias). The reading is the only tactile signal the controller gets.
+    """
+    bias=np.clip(bias+rng.normal(0.,TACTILE_BIAS_STEP_N,2),-TACTILE_BIAS_MAX_N,TACTILE_BIAS_MAX_N)
+    value=raw+bias+rng.normal(0.,TACTILE_NOISE_N,2)
+    value=np.clip(value,0.,TACTILE_MAX_N)
+    return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N, bias
+
 def simulate(folder,config,live=False):
     db=Inventory()
     order=db.next(config['slot'])
@@ -46,9 +86,9 @@ def simulate(folder,config,live=False):
     xml=scene_for(slot,config['profile'],config['stock'])
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
-    # 'stick' is a development bracket only: higher impratio suppresses soft-contact
-    # creep inside the friction cone. Friction, geometry and mass are unchanged.
-    # The released settings ('release') remain the pass criterion.
+    # 'stick' (impratio 50) suppresses soft-contact creep inside the friction cone.
+    # Friction, geometry and mass are unchanged. The station serves 'stick' for validated
+    # part1 slots (gate 1, Amendment 6); other trials keep the 'release' default.
     solver=config.get('solver','release')
     if solver=='stick':m.opt.impratio=50.
     elif solver!='release':raise ValueError('Unknown solver profile')
@@ -95,26 +135,35 @@ def simulate(folder,config,live=False):
     fixture=np.isin(m.geom_bodyid,[m.body(x+'_cart').id for x in ('source','target')])
     obj=m.geom_bodyid==body
     ctx=mp.get_context('spawn')
+    settings=settings_for(config)
     a,b=ctx.Pipe()
     hands=HandAudit(m)
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    pad_bodies=[m.body(n).id for n in TACTILE_PADS]
+    tact_rng=np.random.default_rng(90002+seed)
+    tact_buf=[np.zeros(2) for _ in range(TACTILE_LATENCY_TICKS)]
+    tact_bias=np.zeros(2)
+    wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
+    contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
     walking=walk
     observe_at=None if walk else 650
+    recapture_at=None
     # Evaluator only: robot-to-fixture contact during the whole walk, before dock-ready too.
     walk_steps=0;walk_names=set();walk_first=None
     if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
     hand=m.body('right_wrist_yaw_link').id
-    ref=None;drift=angle=0.;lastdraw=None;turned=False
+    ref=None;drift=angle=0.;lastdraw=None;turned=False;hold_reached=False
+    refc=None;closure=None;closure_max=[0.,0.]
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
     def event(phase):
         nonlocal stage
@@ -151,6 +200,17 @@ def simulate(folder,config,live=False):
                         depth[rng.random(depth.shape)<.05]=0.
                     np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
                     rgb=None
+                if k==recapture_at:
+                    event('Register second head image')
+                    rgb,depth,frame_s=capture(renderer,d)
+                    if not config['depth']:depth=None
+                    np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
+                    if settings['relook']:
+                        # Evaluator-only record of the simulator state at the capture tick. Never sent to the policy.
+                        np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
+                        recapture_at=None
+                if settings['relook'] and k==observe_at:
+                    np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -160,12 +220,18 @@ def simulate(folder,config,live=False):
                     pose0=d.xpos[body].copy()
                 if frame_s is not None:
                     ticks.append(k);captured.append(frame_s)
+                tactile,tact_bias=tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s)
+                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile)
                 validate(sample)
-                sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel]))
+                sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                if OBS_ONLY and not reason and packet is not None and packet.get('vision') and packet['vision'].get('ok'):
+                    reason='observation only'
+                if packet is not None and packet.get('recapture_request') and recapture_at is None:
+                    recapture_at=k+1
+                    with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
                 if packet is not None and 'dock' in packet:
                     s.update(packet)
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
@@ -178,6 +244,7 @@ def simulate(folder,config,live=False):
                 if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
+                tact_buf.append(pad_normal_forces(m,d,pad_bodies))
                 hands.observe(d.contact.geom,k)
                 if walk and observe_at is None:
                     gw=d.contact.geom
@@ -194,7 +261,11 @@ def simulate(folder,config,live=False):
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
                 if observe_at is not None and k>=observe_at:
                     poses.append(d.xpos[body].copy()-pose0)
+                    wrist_xyz.append(d.xpos[hand].copy());part_xyz.append(d.xpos[body].copy());stages.append(stage)
                     g=d.contact.geom
+                    if contact_log and stage in ('align','guarded approach','close','check grip'):
+                        for ga,gb in g[(obj[g[:,0]]|obj[g[:,1]])]:
+                            contact_rows.append([k,stage,m.body(m.geom_bodyid[ga]).name,m.geom(int(ga)).name,m.body(m.geom_bodyid[gb]).name,m.geom(int(gb)).name])
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
                     touch=bool((obj[g[:,0]] & robot[g[:,1]] | obj[g[:,1]] & robot[g[:,0]]).any())
                     digits=set()
@@ -211,7 +282,18 @@ def simulate(folder,config,live=False):
                     continuous=continuous+1 if opposed and not support and rear<-.01 else 0
                     longest=max(longest,continuous)
                     if stage=='withdraw':lastdraw=-float(poses[-1][0])*1000
+                    # Evaluator-only: wrist-relative drift from the last grip-closure tick.
+                    w=d.xmat[hand].reshape(3,3)
+                    if stage in ('close','check grip'):
+                        refc=(w.T@(d.xpos[body]-d.xpos[hand]),w.T@d.xmat[body].reshape(3,3))
+                    elif refc is not None:
+                        cp=w.T@(d.xpos[body]-d.xpos[hand]); cr=w.T@d.xmat[body].reshape(3,3)
+                        cd=float(np.linalg.norm(cp-refc[0])*1000)
+                        ca=float(np.degrees(np.arccos(np.clip((np.trace(refc[1].T@cr)-1)*.5,-1,1))))
+                        closure=(cd,ca)
+                        closure_max=[max(closure_max[0],cd),max(closure_max[1],ca)]
                     if stage=='turn trim downward':turned=True
+                    if stage=='hold for visual check':hold_reached=True
                     if turned:
                         min_clearance=min(min_clearance,-rear)
                         low=float((bounds@d.xmat[body,6:9]).min()+d.xpos[body,2])
@@ -237,10 +319,10 @@ def simulate(folder,config,live=False):
             if reason=='visual lift confirmation required' and config['depth']:
                 event('Check extraction')
                 terminal=Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s)
+                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)[0])
                 validate(terminal)
                 np.savez(folder/'terminal.npz',t=terminal.t,frame_s=end_s,
-                         sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel]))
+                         sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel,terminal.tactile]))
                 a.send(terminal)
                 _,_,_,reason,info=reply()
                 s.update(info);save(folder/'exit.json',info)
@@ -255,13 +337,16 @@ def simulate(folder,config,live=False):
             np.savez(folder/'frames.npz',ticks=np.asarray(ticks,dtype=np.int64),frame_s=np.asarray(captured,dtype=float))
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
-            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history)
+            if contact_log:save(folder/'contacts.json',contact_rows)
+            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history,wrist=np.asarray(wrist_xyz,dtype=float).reshape(-1,3),part=np.asarray(part_xyz,dtype=float).reshape(-1,3),stage=np.asarray(stages,dtype=str))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
         'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
         'solver_warnings':sum(int(x.number) for x in d.warning)}
     outcome.update(hands.report())
+    from .motion import PRESHAPE_INDEX_FRAC
+    outcome['preshape_index_frac']=PRESHAPE_INDEX_FRAC  # nonzero means a dev pre-flex run, never a gate run
     if walk:outcome.update(walk_fixture_contact_steps=walk_steps,walk_fixture_contacts=sorted(walk_names),walk_first_fixture_contact_s=walk_first)
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
     if poses:
@@ -274,6 +359,7 @@ def simulate(folder,config,live=False):
             held_without_rack_ms=sum(int(t and not r) for t,r in gaps),
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
+    if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
@@ -289,7 +375,9 @@ def simulate(folder,config,live=False):
 
 def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
-    config=dict(config,revision=revision(),
+    # Always record the effective policy settings, so a replay never depends on the replayer's env.
+    config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
+    config=dict(config,revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
@@ -309,9 +397,10 @@ if __name__=='__main__':
     p.add_argument('--rgb',action='store_true')
     p.add_argument('--walk',action='store_true')
     p.add_argument('--live',action='store_true')
+    p.add_argument('--contact-log',action='store_true')
     p.add_argument('--id',required=True)
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {})),a.live)
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {})),a.live)

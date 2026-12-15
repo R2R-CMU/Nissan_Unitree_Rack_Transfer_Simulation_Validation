@@ -1,0 +1,327 @@
+{
+ "study": "gate1-stick-clearance-dev-36",
+ "note": "Dev only, offline. Index link origin to part hull, estimated and true pose (true is evaluation only). Proxy: link origins, not surfaces. Not validation.",
+ "pushers_index_ticks_ge_30": [
+  "dg-S15-100",
+  "dg-S15-102",
+  "dg-S15-104",
+  "dg-S15-109",
+  "dg-S17-104",
+  "dg-S17-108",
+  "dg-S18-104",
+  "dg-S18-106"
+ ],
+ "summary": {
+  "est_clear_mm_pushers": [
+   16.97,
+   23.26
+  ],
+  "est_clear_mm_others": [
+   15.76,
+   21.76
+  ],
+  "true_clear_mm_pushers": [
+   19.3,
+   20.53
+  ],
+  "true_clear_mm_others": [
+   18.41,
+   22.82
+  ],
+  "pose_err_mm_range": [
+   0.91,
+   7.17
+  ]
+ },
+ "conclusion": "Neither estimated nor true-pose clearance separates the pushers. Option (a) does not identify a ranking feature with this proxy. Pose error does not explain the push.",
+ "trials": [
+  {
+   "id": "dg-S15-100",
+   "index_approach_ticks": 90,
+   "withdraw": 500.67,
+   "pose_err_mm": 2.63,
+   "min_clear_est_mm": 21.38,
+   "min_clear_true_mm": 20.31
+  },
+  {
+   "id": "dg-S15-101",
+   "index_approach_ticks": 0,
+   "withdraw": 511.67,
+   "pose_err_mm": 2.12,
+   "min_clear_est_mm": 17.5,
+   "min_clear_true_mm": 18.98
+  },
+  {
+   "id": "dg-S15-102",
+   "index_approach_ticks": 72,
+   "withdraw": 503.51,
+   "pose_err_mm": 3.73,
+   "min_clear_est_mm": 23.26,
+   "min_clear_true_mm": 19.65
+  },
+  {
+   "id": "dg-S15-103",
+   "index_approach_ticks": 2,
+   "withdraw": 511.37,
+   "pose_err_mm": 2.63,
+   "min_clear_est_mm": 19.64,
+   "min_clear_true_mm": 19.25
+  },
+  {
+   "id": "dg-S15-104",
+   "index_approach_ticks": 63,
+   "withdraw": 505.32,
+   "pose_err_mm": 2.83,
+   "min_clear_est_mm": 21.12,
+   "min_clear_true_mm": 19.49
+  },
+  {
+   "id": "dg-S15-105",
+   "index_approach_ticks": 0,
+   "withdraw": 511.3,
+   "pose_err_mm": 3.53,
+   "min_clear_est_mm": 21.44,
+   "min_clear_true_mm": 21.51
+  },
+  {
+   "id": "dg-S15-106",
+   "index_approach_ticks": 0,
+   "withdraw": 511.03,
+   "pose_err_mm": 3.39,
+   "min_clear_est_mm": 15.76,
+   "min_clear_true_mm": 18.82
+  },
+  {
+   "id": "dg-S15-107",
+   "index_approach_ticks": 1,
+   "withdraw": 511.55,
+   "pose_err_mm": 0.94,
+   "min_clear_est_mm": 19.25,
+   "min_clear_true_mm": 19.12
+  },
+  {
+   "id": "dg-S15-108",
+   "index_approach_ticks": 0,
+   "withdraw": 510.88,
+   "pose_err_mm": 4.11,
+   "min_clear_est_mm": 19.24,
+   "min_clear_true_mm": 22.45
+  },
+  {
+   "id": "dg-S15-109",
+   "index_approach_ticks": 37,
+   "withdraw": 508.05,
+   "pose_err_mm": 2.87,
+   "min_clear_est_mm": 23.01,
+   "min_clear_true_mm": 19.76
+  },
+  {
+   "id": "dg-S15-110",
+   "index_approach_ticks": 2,
+   "withdraw": 511.39,
+   "pose_err_mm": 1.92,
+   "min_clear_est_mm": 18.51,
+   "min_clear_true_mm": 19.23
+  },
+  {
+   "id": "dg-S15-111",
+   "index_approach_ticks": 2,
+   "withdraw": 511.35,
+   "pose_err_mm": 3.6,
+   "min_clear_est_mm": 19.34,
+   "min_clear_true_mm": 18.56
+  },
+  {
+   "id": "dg-S17-100",
+   "index_approach_ticks": 0,
+   "withdraw": 510.78,
+   "pose_err_mm": 3.82,
+   "min_clear_est_mm": 18.96,
+   "min_clear_true_mm": 21.94
+  },
+  {
+   "id": "dg-S17-101",
+   "index_approach_ticks": 3,
+   "withdraw": 511.29,
+   "pose_err_mm": 2.14,
+   "min_clear_est_mm": 17.23,
+   "min_clear_true_mm": 18.7
+  },
+  {
+   "id": "dg-S17-102",
+   "index_approach_ticks": 0,
+   "withdraw": 510.84,
+   "pose_err_mm": 2.23,
+   "min_clear_est_mm": 21.7,
+   "min_clear_true_mm": 22.82
+  },
+  {
+   "id": "dg-S17-103",
+   "index_approach_ticks": 2,
+   "withdraw": 511.41,
+   "pose_err_mm": 2.65,
+   "min_clear_est_mm": 18.94,
+   "min_clear_true_mm": 18.62
+  },
+  {
+   "id": "dg-S17-104",
+   "index_approach_ticks": 66,
+   "withdraw": 504.83,
+   "pose_err_mm": 2.92,
+   "min_clear_est_mm": 21.22,
+   "min_clear_true_mm": 19.3
+  },
+  {
+   "id": "dg-S17-105",
+   "index_approach_ticks": 0,
+   "withdraw": 511.28,
+   "pose_err_mm": 3.48,
+   "min_clear_est_mm": 21.76,
+   "min_clear_true_mm": 21.81
+  },
+  {
+   "id": "dg-S17-106",
+   "index_approach_ticks": 2,
+   "withdraw": 511.42,
+   "pose_err_mm": 3.37,
+   "min_clear_est_mm": 15.77,
+   "min_clear_true_mm": 18.9
+  },
+  {
+   "id": "dg-S17-107",
+   "index_approach_ticks": 2,
+   "withdraw": 511.38,
+   "pose_err_mm": 0.91,
+   "min_clear_est_mm": 19.37,
+   "min_clear_true_mm": 19.23
+  },
+  {
+   "id": "dg-S17-108",
+   "index_approach_ticks": 74,
+   "withdraw": 503.7,
+   "pose_err_mm": 3.52,
+   "min_clear_est_mm": 20.81,
+   "min_clear_true_mm": 19.93
+  },
+  {
+   "id": "dg-S17-109",
+   "index_approach_ticks": 0,
+   "withdraw": 510.87,
+   "pose_err_mm": 1.89,
+   "min_clear_est_mm": 21.2,
+   "min_clear_true_mm": 21.98
+  },
+  {
+   "id": "dg-S17-110",
+   "index_approach_ticks": 0,
+   "withdraw": 511.54,
+   "pose_err_mm": 1.97,
+   "min_clear_est_mm": 18.08,
+   "min_clear_true_mm": 18.77
+  },
+  {
+   "id": "dg-S17-111",
+   "index_approach_ticks": 0,
+   "withdraw": 511.6,
+   "pose_err_mm": 3.58,
+   "min_clear_est_mm": 19.84,
+   "min_clear_true_mm": 18.99
+  },
+  {
+   "id": "dg-S18-100",
+   "index_approach_ticks": 0,
+   "withdraw": 510.82,
+   "pose_err_mm": 3.99,
+   "min_clear_est_mm": 18.64,
+   "min_clear_true_mm": 21.83
+  },
+  {
+   "id": "dg-S18-101",
+   "index_approach_ticks": 0,
+   "withdraw": 510.82,
+   "pose_err_mm": 2.11,
+   "min_clear_est_mm": 17.46,
+   "min_clear_true_mm": 18.91
+  },
+  {
+   "id": "dg-S18-102",
+   "index_approach_ticks": 0,
+   "withdraw": 510.8,
+   "pose_err_mm": 2.02,
+   "min_clear_est_mm": 21.51,
+   "min_clear_true_mm": 22.26
+  },
+  {
+   "id": "dg-S18-103",
+   "index_approach_ticks": 0,
+   "withdraw": 510.87,
+   "pose_err_mm": 2.65,
+   "min_clear_est_mm": 19.45,
+   "min_clear_true_mm": 19.04
+  },
+  {
+   "id": "dg-S18-104",
+   "index_approach_ticks": 87,
+   "withdraw": 501.66,
+   "pose_err_mm": 3.13,
+   "min_clear_est_mm": 21.74,
+   "min_clear_true_mm": 20.14
+  },
+  {
+   "id": "dg-S18-105",
+   "index_approach_ticks": 0,
+   "withdraw": 511.14,
+   "pose_err_mm": 3.33,
+   "min_clear_est_mm": 21.32,
+   "min_clear_true_mm": 21.19
+  },
+  {
+   "id": "dg-S18-106",
+   "index_approach_ticks": 41,
+   "withdraw": 508.97,
+   "pose_err_mm": 7.17,
+   "min_clear_est_mm": 16.97,
+   "min_clear_true_mm": 20.53
+  },
+  {
+   "id": "dg-S18-107",
+   "index_approach_ticks": 0,
+   "withdraw": 510.77,
+   "pose_err_mm": 0.93,
+   "min_clear_est_mm": 19.22,
+   "min_clear_true_mm": 19.06
+  },
+  {
+   "id": "dg-S18-108",
+   "index_approach_ticks": 0,
+   "withdraw": 511.03,
+   "pose_err_mm": 4.04,
+   "min_clear_est_mm": 18.71,
+   "min_clear_true_mm": 21.71
+  },
+  {
+   "id": "dg-S18-109",
+   "index_approach_ticks": 0,
+   "withdraw": 510.92,
+   "pose_err_mm": 2.66,
+   "min_clear_est_mm": 20.9,
+   "min_clear_true_mm": 18.41
+  },
+  {
+   "id": "dg-S18-110",
+   "index_approach_ticks": 0,
+   "withdraw": 510.83,
+   "pose_err_mm": 4.95,
+   "min_clear_est_mm": 18.56,
+   "min_clear_true_mm": 22.8
+  },
+  {
+   "id": "dg-S18-111",
+   "index_approach_ticks": 0,
+   "withdraw": 510.77,
+   "pose_err_mm": 5.49,
+   "min_clear_est_mm": 19.94,
+   "min_clear_true_mm": 20.96
+  }
+ ]
+}

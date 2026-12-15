@@ -6,11 +6,14 @@ visual verification. An obstruction or opposed finger effort alone is never
 a successful pickup. The entire base pose at docking is a navigation estimate.
 """
 import json
+import os
 from functools import lru_cache
+from time import perf_counter
 from pathlib import Path
 
 import mujoco as mj
 import numpy as np
+from scipy.spatial import cKDTree
 
 
 @lru_cache(maxsize=3)
@@ -78,12 +81,101 @@ def _matrix(q):
     return buf.reshape(3, 3)
 
 
+# Dev-only: fraction of the open-to-closed travel to pre-flex the index. Must stay below 1 so the
+# pre-flex never passes the closed target. Zero (default) leaves the controller unchanged.
+PRESHAPE_INDEX_FRAC = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
+# Dev-only tactile stop threshold (N) on the index pad. 0 disables it. Amendment value is set before evaluation.
+PAD_STOP_N = float(os.environ.get('TRIM_PAD_STOP_DEV', '0') or 0)
+# 'retry': stop, request a new head image, re-plan once. 'reanchor': tested negative (unreachable at 36 mm).
+PAD_STOP_MODE = os.environ.get('TRIM_PAD_MODE', 'retry')
+
 class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
 
 
+# Planning-side index clearance (dev knob, off by default; amendment value is set before evaluation).
+# With m > 0 the guarded approach must keep every index surface point at least m metres from the CAD
+# surface placed at the ESTIMATED part pose. Otherwise the hand is offset in the plane normal to the
+# approach by the smallest grid shift that achieves it and keeps thumb and middle closure distances.
+INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
+CLEAR_MIN_STEP_M = .0005
+CLEAR_RADIUS_M = .008
+CLEAR_PRUNE_M = .02
+CLEAR_MAX_EVALS = 24  # reach evaluations per planner instance (bounds the policy tick time)
+CLEAR_WALL_S = 20.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
+CLEAR_TAPER_WAYPOINTS = 3  # the offset tapers to zero over the last 3 of 16 approach waypoints
+CLEAR_OTHER_TOL_M = .001
+OTHER_SAMPLES = 400  # per palm/thumb/middle mesh: enough for a 1 mm no-new-contact guard, 4x cheaper
+INDEX_BODIES = ('right_hand_index_0_link', 'right_hand_index_1_link')
+OTHER_BODIES = ('right_hand_palm_link', 'right_hand_thumb_0_link', 'right_hand_thumb_1_link',
+                'right_hand_thumb_2_link', 'right_hand_middle_0_link', 'right_hand_middle_1_link')
+
+
+def _sample_surface(V, F, n, seed):
+    """Area-weighted uniform points on a triangle mesh, in the mesh frame."""
+    tri = V[F]
+    area = .5*np.linalg.norm(np.cross(tri[:,1]-tri[:,0], tri[:,2]-tri[:,0]), axis=1)
+    rng = np.random.default_rng(seed)
+    k = rng.choice(len(F), n, p=area/area.sum())
+    return np.einsum('nij,ni->nj', tri[k], rng.dirichlet([1., 1., 1.], n))
+
+
+def _sample_box(half, n, seed):
+    rng = np.random.default_rng(seed)
+    face = rng.integers(0, 6, n)
+    u = rng.uniform(-1., 1., (n, 3))*half
+    u[np.arange(n), face % 3] = np.where(face < 3, 1., -1.)*half[face % 3]
+    return u
+
+
+def _sample_sphere(r, n):
+    i = np.arange(n)+.5
+    phi = np.arccos(1-2*i/n)
+    theta = np.pi*(1+5**.5)*i
+    return r*np.c_[np.cos(theta)*np.sin(phi), np.sin(theta)*np.sin(phi), np.cos(phi)]
+
+
+class PartNear:
+    """Signed surface distance to the CAD at an estimated pose. Negative means inside the part.
+
+    The sign comes from the outward normal of the nearest surface sample (the STL winding is outward:
+    positive signed volume, and the file normals agree with it). Query points farther than CLEAR_PRUNE_M
+    outside the part box are skipped and reported as +inf, which is safe for thresholds of a few mm."""
+    def __init__(self, V_world, N_world):
+        self.data = V_world
+        self.normals = N_world
+        self.tree = cKDTree(V_world)
+        self.lo = V_world.min(0) - CLEAR_PRUNE_M
+        self.hi = V_world.max(0) + CLEAR_PRUNE_M
+
+    def query(self, pts):
+        keep = np.all((pts >= self.lo) & (pts <= self.hi), axis=1)
+        dist = np.full(len(pts), np.inf)
+        idx = np.zeros(len(pts), dtype=int)
+        if keep.any():
+            d, i = self.tree.query(pts[keep])
+            side = np.einsum('ij,ij->i', pts[keep]-self.data[i], self.normals[i])
+            dist[keep] = np.where(side < 0., -d, d)
+            idx[keep] = i
+        return dist, idx
+
+
+def part_tree(T_world_part, visual_path):
+    """Surface samples of the CAD at an estimated pose. Uses the same CAD sampler as the estimator."""
+    from .vision import _cad
+    V, N, _ = _cad(str(visual_path))
+    T = np.asarray(T_world_part, float)
+    return PartNear(V @ T[:3,:3].T + T[:3,3], N @ T[:3,:3].T)
+
+
 class _Arm:
-    def __init__(self, root):
+    def __init__(self, root, index_clear=None):
+        self.root = Path(root)
+        # Planning-side index clearance (metres). Explicit per trial; the env default is for dev scripts only.
+        self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
+        self.last_clearance = None
+        self.clear_evals = 0
+        self.clear_wall = 0.
         self.m = m = _model(root)
         self.d = mj.MjData(m)
         self.hand = m.body('right_wrist_yaw_link').id
@@ -98,6 +190,7 @@ class _Arm:
         self.limit = m.jnt_actfrcrange[self.motor, 1].copy()
         self.kp = np.zeros(43)
         self.kd = np.zeros(43)
+        self.ctx = None
         for i, j in enumerate(self.motor):
             name = m.joint(j).name
             if '_hand_' in name:
@@ -120,6 +213,147 @@ class _Arm:
                 or np.any(q > self.m.jnt_range[-7:, 1] + 1e-5)):
             raise Unreachable('finger limit')
         return q
+
+    def finger_points(self, bodies):
+        """Surface samples of the named finger links, in each geom's local frame. Cached per body set."""
+        cache = self.__dict__.setdefault('_pts', {})
+        if bodies not in cache:
+            m, out = self.m, []
+            for g in range(m.ngeom):
+                if m.body(m.geom_bodyid[g]).name not in bodies:
+                    continue
+                kind = m.geom_type[g]
+                if kind == 7:
+                    mid = m.geom_dataid[g]
+                    va, vn, fa, fn = m.mesh_vertadr[mid], m.mesh_vertnum[mid], m.mesh_faceadr[mid], m.mesh_facenum[mid]
+                    local = _sample_surface(m.mesh_vert[va:va+vn].astype(float), m.mesh_face[fa:fa+fn],
+                                            OTHER_SAMPLES if bodies == OTHER_BODIES else 1500, g)
+                elif kind == 6:
+                    local = _sample_box(m.geom_size[g].astype(float), 1500, g)
+                elif kind == 2:
+                    local = _sample_sphere(float(m.geom_size[g][0]), 400)
+                else:
+                    raise ValueError('unexpected finger geometry type %d' % kind)
+                out.append((g, local))
+            cache[bodies] = out
+        return cache[bodies]
+
+    def finger_world(self, q, bodies):
+        self.d.qpos[:] = q
+        mj.mj_kinematics(self.m, self.d)
+        return np.vstack([self.d.geom_xpos[g] + local @ self.d.geom_xmat[g].reshape(3, 3).T
+                          for g, local in self.finger_points(bodies)])
+
+    def _tree(self, estimate, visual):
+        """Estimated-pose part tree, built once per estimate (plan() runs once per posture attempt)."""
+        key = (np.asarray(estimate, float).tobytes(), str(visual))
+        if self.__dict__.get('_tree_key') != key:
+            self._tree_key, self._tree_val = key, part_tree(estimate, visual)
+        return self._tree_val
+
+    def _reach(self, q, p, R, approach, offsets=None):
+        """Joint configurations along the straight approach, with fingers already set open in q.
+        offsets, when given, is a lateral (y, z) shift per waypoint; None keeps the nominal path."""
+        reach = []
+        for i, dx in enumerate(np.linspace(-approach, 0, 16)):
+            target = p+[dx,0,0] if offsets is None else p+[dx,0,0]+offsets[i]
+            q = self.solve(q, target, R)
+            reach.append(q)
+        if np.max(np.abs(np.diff(reach, axis=0))) > .28:
+            raise Unreachable('discontinuous approach')
+        return reach
+
+    def _clear_index(self, init, open_q, p, R, approach, tree, reach):
+        """Lateral offset of the approach that keeps every index surface point m from the estimated part.
+
+        The offset is zero at the grasp pose and tapers over the last waypoints, so the grasp and the
+        tail keep the library transform exactly. Directions are tried in a fixed order: the index-to-part
+        normal, then hand +y, -y, +z, -z (projected into the plane normal to the approach). The first
+        direction whose secant search reaches m is used. Thumb, middle and palm may not come closer than
+        the nominal approach does (within CLEAR_OTHER_TOL_M). If nothing reaches m within the planning
+        bound, the best trial is used when it improves on the nominal clearance, otherwise the nominal
+        path. Every outcome is logged in last_clearance['mode'].
+        """
+        self._call_started = perf_counter()
+        try:
+            return self._clear_search(init, open_q, p, R, approach, tree, reach)
+        finally:
+            self.clear_wall += perf_counter() - self._call_started
+
+    def _over_budget(self):
+        """Evaluation budget, or cumulative wall time including the call in progress."""
+        return (self.clear_evals >= CLEAR_MAX_EVALS or
+                self.clear_wall + (perf_counter() - self._call_started) > CLEAR_WALL_S)
+
+    def _clear_directions(self, near_index, near_part, R, raw):
+        """Fixed order: contact normal, hand +y, hand -y, hand +z, hand -z (projected to the plane normal to the approach).
+        The contact normal is flipped when the index is already inside the part, so it always points out."""
+        dirs = []
+        normal = (near_index - near_part) * (-1. if raw < 0 else 1.)
+        for c in (normal, R[:,1], -R[:,1], R[:,2], -R[:,2]):
+            v = np.r_[0., c[1], c[2]]
+            if np.linalg.norm(v) > 1e-9:
+                dirs.append(v/np.linalg.norm(v))
+        return dirs
+
+    def _clear_search(self, init, open_q, p, R, approach, tree, reach):
+        m = self.index_clear
+        def scan(rs):
+            near = (np.inf, None, None)
+            for r in rs:
+                pts = self.finger_world(r, INDEX_BODIES)
+                dd, idx = tree.query(pts)
+                j = int(np.argmin(dd))
+                if dd[j] < near[0]:
+                    near = (float(dd[j]), pts[j], tree.data[idx[j]])
+            return near
+        def others_min(rs):
+            return min(float(tree.query(self.finger_world(r, OTHER_BODIES))[0].min()) for r in rs)
+        raw, near_index, near_part = scan(reach)
+        base = dict(raw_mm=round(1000*raw, 2), evals=self.clear_evals)
+        self.last_clearance = dict(base, mode='clear', shift_mm=0.)
+        if raw >= m:
+            return reach
+        dirs = self._clear_directions(near_index, near_part, R, raw)
+        if self._over_budget() or not dirs:
+            self.last_clearance = dict(base, mode='bound_nominal', shift_mm=0.)
+            return reach
+        taper = np.clip((15-np.arange(16))/float(CLEAR_TAPER_WAYPOINTS), 0., 1.)
+        base_other = others_min(reach)
+        seed = init.copy()
+        seed[-7:] = open_q
+        best = None  # (clearance, trial, step, direction index)
+        for k, direction in enumerate(dirs):
+            step = max(CLEAR_MIN_STEP_M, m - raw)
+            while step <= CLEAR_RADIUS_M + 1e-9:
+                if self._over_budget():
+                    break
+                self.clear_evals += 1
+                offsets = [direction*step*w for w in taper]
+                try:
+                    trial = self._reach(seed, p, R, approach, offsets)
+                except Unreachable:
+                    break
+                clr = scan(trial)[0]
+                if others_min(trial) < base_other - CLEAR_OTHER_TOL_M:
+                    break
+                if best is None or clr > best[0]:
+                    best = (clr, trial, step, k)
+                if clr >= m:
+                    self.last_clearance = dict(base, mode='direct', direction=k, shift_mm=round(1000*float(step), 2),
+                                               dir_y=round(float(direction[1]), 3), dir_z=round(float(direction[2]), 3),
+                                               final_mm=round(1000*clr, 2), other_base_mm=round(1000*base_other, 2),
+                                               other_shift_mm=round(1000*others_min(trial), 2), evals=self.clear_evals)
+                    return trial
+                step += max(CLEAR_MIN_STEP_M, 1.2*(m - clr))
+            if self._over_budget():
+                break
+        if best is not None and best[0] > raw:
+            self.last_clearance = dict(base, mode='fallback_best', direction=best[3], shift_mm=round(1000*float(best[2]), 2),
+                                       final_mm=round(1000*best[0], 2), evals=self.clear_evals)
+            return best[1]
+        self.last_clearance = dict(base, mode='fallback_nominal', shift_mm=0., evals=self.clear_evals)
+        return reach
 
     def solve(self, seed, xyz, R):
         """Constrained damped least squares on the nominal robot and hand model."""
@@ -191,6 +425,15 @@ class _Arm:
             raise Unreachable('invalid hand transform')
         open_q = self.fingers_q(candidate['open'])
         shut_q = self.fingers_q(candidate['close'])
+        # Index pre-flex during the approach so the index trails the thumb (amendment pending).
+        # Zero by default. Dev feasibility only reads TRIM_PRESHAPE_DEV.
+        if PRESHAPE_INDEX_FRAC:
+            if not 0 < PRESHAPE_INDEX_FRAC < 1:
+                raise ValueError('pre-shape fraction must be in (0, 1)')
+            for name in ('right_hand_index_0_joint', 'right_hand_index_1_joint'):
+                j = self.fingers.index(name)
+                step = np.sign(shut_q[j]-open_q[j])
+                open_q[j] = open_q[j] + step*PRESHAPE_INDEX_FRAC*abs(shut_q[j]-open_q[j])
         approach = max(.110 if self.sling else .085, float(candidate.get('approach_m', .09)))
         if approach > .22:
             raise Unreachable('approach too long at this dock')
@@ -200,16 +443,15 @@ class _Arm:
         path = None
         other = start.copy()
         other[36:43] = rec["qpos_at_target"][36:43]
+        self.last_clearance = None
+        tree = self._tree(estimate, Path(self.root)/part['visual']) if self.index_clear > 0 else None
         for init in [start, other]:
             try:
                 q = init.copy()
                 q[-7:] = open_q
-                reach = []
-                for dx in np.linspace(-approach, 0, 16):
-                    q = self.solve(q, p+[dx,0,0], R)
-                    reach.append(q)
-                if np.max(np.abs(np.diff(reach, axis=0))) > .28:
-                    raise Unreachable('discontinuous approach')
+                reach = self._reach(q, p, R, approach)
+                if tree is not None:
+                    reach = self._clear_index(init, open_q, p, R, approach, tree, reach)
                 pre = np.linspace(start, reach[0], 35)
                 duration = max(.78, .95 * np.max(np.abs(pre[-1]-pre[0])))
                 closure = np.linspace(reach[-1], np.r_[reach[-1][:-7], shut_q], 18)
@@ -221,7 +463,40 @@ class _Arm:
                 path = None
         if path is None:
             raise Unreachable(why)
-        q = closure[-1]
+        self.ctx = dict(start=start.copy(), p=p.copy(), R=R.copy(), point=point.copy(), part=part,
+                        candidate=candidate, lift_m=lift_m, pull_m=pull_m, shut_q=shut_q.copy())
+        path.extend(self._tail(closure[-1], start, p, R, point, part, candidate, lift_m, pull_m))
+        return path
+
+    def reanchor(self, sensed, ctx, bank_index):
+        """Early tactile stop. Re-anchor the rest of the plan to the measured wrist pose.
+
+        Closure runs from the current arm pose to the library's closed fingers. Lift, withdraw
+        and hold are rebuilt as the same relative offsets from the measured wrist, with the
+        planned orientation. An unreachable or colliding tail raises Unreachable (grasp aborted).
+        """
+        q_joint = np.empty(43)
+        q_joint[self.order] = sensed
+        q = np.r_[ctx['start'][:7], q_joint]
+        self.d.qpos[:50] = q[:50]
+        mj.mj_kinematics(self.m, self.d)
+        p_meas = self.d.xpos[self.hand].copy()
+        closed = q.copy()
+        closed[-7:] = ctx['shut_q']
+        closure = np.linspace(q, closed, 18)
+        shift = p_meas - ctx['p']
+        try:
+            tail = self._tail(closed.copy(), ctx['start'], p_meas, ctx['R'], ctx['point'] + shift,
+                              ctx['part'], ctx['candidate'], ctx['lift_m'], ctx['pull_m'])
+        except Unreachable as exc:
+            raise Unreachable('%s (wrist shift %.1f mm)' % (exc, 1000*np.linalg.norm(shift)))
+        return ([('close', .52, *self.bank(closure)), ('check grip', .22, *self.bank(closure[-1:]))] + tail,
+                float(np.linalg.norm(shift)))
+
+    def _tail(self, q, start, p, R, point, part, candidate, lift_m, pull_m):
+        """Lift, withdraw, optional hang and hold from arm configuration q and hand pose (p, R).
+        Re-anchor uses the same code with the measured wrist pose after an early tactile stop."""
+        path = []
         long_pull = pull_m > .30
         duration = 2.70 if long_pull else .95
         span = np.linspace(0.,1.,75 if long_pull else 12)
@@ -286,18 +561,21 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None):
+        started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
-        self.arm = arm = _Arm(root)
+        self.arm = arm = _Arm(root, index_clear)
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''
         self.done = False
+        self.retry_enabled = True  # the controller clears this after one retry
         self.candidate = None
         self.rejected = []
+        self.clearance = None
         self.t = 0.
         self.index = 0
         self.obstruction = 0.
@@ -366,18 +644,20 @@ class Pick:
                     self.rejected.append({'id':cand.get('id'),'reason':str(e)})
                 else:
                     self.candidate = cand
+                    self.clearance = arm.last_clearance
                     self.path.extend(segments)
                     break
         self.target, self.ff = self.path[0][2][0], self.path[0][3][0]
         self.hold_reason = ('no feasible grasp at this dock' if T_world_part is not None
                             else 'part pose unavailable') if self.candidate is None else ''
+        self.plan_s = perf_counter() - started
 
     def _finish(self,reason):
         self.phase = 'hold'
         self.done = True
         self.reason = reason
 
-    def step(self, q, qd, imu, dt=.001):
+    def step(self, q, qd, imu, dt=.001, tactile=None):
         """Input 43 encoder angles and speeds in joint order, pelvis IMU wxyz. Returns 43 torques."""
         a = self.arm
         sensed = np.asarray(q)[a.order]
@@ -389,6 +669,19 @@ class Pick:
             if _matrix(np.asarray(imu, dtype=float))[2,2] < .94:
                 self._finish('pelvis tilt limit')
             else:
+                if (PAD_STOP_N and tactile is not None and self.path[self.index][0] == 'guarded approach'
+                        and self.arm.ctx is not None and tactile[0] > PAD_STOP_N):
+                    if PAD_STOP_MODE == 'retry':
+                        self._finish('index pad contact: retry' if self.retry_enabled else 'grasp aborted: second index contact')
+                        return np.zeros(43)
+                    try:
+                        segments, shift = self.arm.reanchor(sensed, self.arm.ctx, self.index)
+                    except Unreachable as exc:
+                        self._finish('grasp aborted: ' + str(exc))
+                        return np.zeros(43)
+                    self.path = self.path[:self.index] + segments
+                    self.reanchor_mm = round(1000*shift, 2)
+                    self.stop_index = self.index
                 name,duration,angles,ff = self.path[self.index]
                 self.phase = name
                 self.t += dt

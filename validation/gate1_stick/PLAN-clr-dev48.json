@@ -1,0 +1,234 @@
+{
+ "study": "gate1-stick-clr-dev48",
+ "branch": "dev/gate1-stick",
+ "amendment": "Amendment 7 (planning-side index clearance, TRIM_INDEX_CLEAR_DEV=0.005)",
+ "scope": "Simulation only. Right hand only. Docked short trim (part1), S15/S17/S18, stock rack, native MuJoCo, 1 ms step. DEV, NOT COUNTED.",
+ "gate": 1,
+ "dev_only": true,
+ "n": 48,
+ "seed_range": [
+  124,
+  139
+ ],
+ "trials": [
+  {
+   "slot": "S15",
+   "seed": 124
+  },
+  {
+   "slot": "S17",
+   "seed": 124
+  },
+  {
+   "slot": "S18",
+   "seed": 124
+  },
+  {
+   "slot": "S15",
+   "seed": 125
+  },
+  {
+   "slot": "S17",
+   "seed": 125
+  },
+  {
+   "slot": "S18",
+   "seed": 125
+  },
+  {
+   "slot": "S15",
+   "seed": 126
+  },
+  {
+   "slot": "S17",
+   "seed": 126
+  },
+  {
+   "slot": "S18",
+   "seed": 126
+  },
+  {
+   "slot": "S15",
+   "seed": 127
+  },
+  {
+   "slot": "S17",
+   "seed": 127
+  },
+  {
+   "slot": "S18",
+   "seed": 127
+  },
+  {
+   "slot": "S15",
+   "seed": 128
+  },
+  {
+   "slot": "S17",
+   "seed": 128
+  },
+  {
+   "slot": "S18",
+   "seed": 128
+  },
+  {
+   "slot": "S15",
+   "seed": 129
+  },
+  {
+   "slot": "S17",
+   "seed": 129
+  },
+  {
+   "slot": "S18",
+   "seed": 129
+  },
+  {
+   "slot": "S15",
+   "seed": 130
+  },
+  {
+   "slot": "S17",
+   "seed": 130
+  },
+  {
+   "slot": "S18",
+   "seed": 130
+  },
+  {
+   "slot": "S15",
+   "seed": 131
+  },
+  {
+   "slot": "S17",
+   "seed": 131
+  },
+  {
+   "slot": "S18",
+   "seed": 131
+  },
+  {
+   "slot": "S15",
+   "seed": 132
+  },
+  {
+   "slot": "S17",
+   "seed": 132
+  },
+  {
+   "slot": "S18",
+   "seed": 132
+  },
+  {
+   "slot": "S15",
+   "seed": 133
+  },
+  {
+   "slot": "S17",
+   "seed": 133
+  },
+  {
+   "slot": "S18",
+   "seed": 133
+  },
+  {
+   "slot": "S15",
+   "seed": 134
+  },
+  {
+   "slot": "S17",
+   "seed": 134
+  },
+  {
+   "slot": "S18",
+   "seed": 134
+  },
+  {
+   "slot": "S15",
+   "seed": 135
+  },
+  {
+   "slot": "S17",
+   "seed": 135
+  },
+  {
+   "slot": "S18",
+   "seed": 135
+  },
+  {
+   "slot": "S15",
+   "seed": 136
+  },
+  {
+   "slot": "S17",
+   "seed": 136
+  },
+  {
+   "slot": "S18",
+   "seed": 136
+  },
+  {
+   "slot": "S15",
+   "seed": 137
+  },
+  {
+   "slot": "S17",
+   "seed": 137
+  },
+  {
+   "slot": "S18",
+   "seed": 137
+  },
+  {
+   "slot": "S15",
+   "seed": 138
+  },
+  {
+   "slot": "S17",
+   "seed": 138
+  },
+  {
+   "slot": "S18",
+   "seed": 138
+  },
+  {
+   "slot": "S15",
+   "seed": 139
+  },
+  {
+   "slot": "S17",
+   "seed": 139
+  },
+  {
+   "slot": "S18",
+   "seed": 139
+  }
+ ],
+ "trial_design": "16 seeds x 3 slots = 48 trials; each seed once per slot.",
+ "profile": {
+  "name": "stick",
+  "engine_flag": "--solver stick"
+ },
+ "engine_env": {
+  "TRIM_INDEX_CLEAR_DEV": "0.005"
+ },
+ "code": "f5e3649e",
+ "pass_rule": {
+  "per_trial": "audit retention_screen is true. This requires: hold reached and at least 6998 ticks of continuous opposed right-hand contact; drift at most 5 mm and angle at most 3 deg wrist-relative during the 7 s hold; no fixture contact; no left-arm or hand contact (HandAudit.clean); front clearance over 10 mm; floor margin over 50 mm; no solver warnings.",
+  "counted_as_fail": "Any trial that does not reach the hold, stops by timeout, operator stop or error is a failure. No trial is re-run or deleted.",
+  "reported_not_gated": "Drift from grip closure (closure_end_mm/deg and closure_max_mm/deg) is reported for every trial. It is not part of the gate 1 pass rule here; the in-hand estimation study handles it."
+ },
+ "failure_classes": [
+  "failed before hold",
+  "hold incomplete",
+  "lost opposition or solver warning",
+  "fixture or left-arm contact",
+  "front clearance <= 10 mm",
+  "floor margin <= 50 mm",
+  "drift over 5 mm or 3 deg"
+ ],
+ "adoption": {
+  "statistic": "not adoption: dev only",
+  "X": 0.95
+ }
+}

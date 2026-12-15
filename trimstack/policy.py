@@ -1,13 +1,62 @@
 """This process never receives a plant model, base or part poses, contacts, or evaluator data."""
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import numpy as np
 import mujoco as mj
 from .job import read,sha
-from .motion import Pick,observe_qpos as dock_qpos
+from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
 from .grasps import rank
 from .sensor_contract import validate
+
+# Amendment 8 re-look. Off unless TRIM_RELOOK=1. Triggered only by the half-surface refusal, before any pick.
+# Each look is an executed waist move (50-vector indices: 19 waist yaw, 21 waist pitch), then a settle test.
+RELOOK=os.environ.get('TRIM_RELOOK','0')=='1'
+
+def settings_for(config):
+    # Explicit per-trial settings. Keys absent from the config fall back to the dev env knobs,
+    # so older recorded runs replay under the same conditions as before.
+    relook=bool(config.get('relook',RELOOK))
+    relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
+    if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
+    return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+REFUSAL_REASON='observability refused: half-surface fits disagree'
+RELOOK_MAX=2
+RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
+RELOOK_DURATION=.5        # s, smooth move
+RELOOK_TIMEOUT=1.5        # s after the move; a timeout is a terminal refusal
+RELOOK_TOL=.02            # rad, max joint error at settle
+RELOOK_RATE=.05           # rad/s, max joint speed at settle
+RELOOK_HOLD=.1            # s the settle test must hold
+
+class WaistLook:
+    """Smooth waist move through the motor PD law, then a settle test. Inputs are encoders and the pelvis IMU only."""
+    def __init__(self,arm,q_now,moves):
+        self.arm=arm; self.t=0.; self.held=0.; self.fail=None; self.state='moving'
+        q_to=np.asarray(q_now,float).copy()
+        for idx,deg in moves:
+            q_to[idx]+=np.radians(deg)
+            lo,hi=[(arm.m.jnt_range[j]) for j in range(arm.m.njnt) if arm.m.jnt_qposadr[j]==idx][0]
+            if not lo<=q_to[idx]<=hi: raise ValueError('re-look move outside joint range')
+        self.angles,self.ff=arm.bank([np.asarray(q_now,float),q_to])
+    def step(self,joints,rates,imu,dt=.001):
+        a=self.arm
+        sensed=np.asarray(joints,float)[a.order]; qd=np.asarray(rates,float)[a.order]
+        if _matrix(np.asarray(imu,float))[2,2]<.94:
+            self.fail='pelvis tilt limit'; self.state='fail'
+            return np.zeros(43)
+        self.t+=dt
+        u=min(1.,self.t/RELOOK_DURATION); s=(3.-2.*u)*u*u
+        target=self.angles[0]+s*(self.angles[1]-self.angles[0]); ff=self.ff[0]+s*(self.ff[1]-self.ff[0])
+        cmd=np.clip(ff+a.kp*(target-sensed)-a.kd*qd,-a.limit,a.limit)
+        if self.t>=RELOOK_DURATION:
+            ok=np.abs(sensed-self.angles[1]).max()<RELOOK_TOL and np.abs(qd).max()<RELOOK_RATE
+            self.held=self.held+dt if ok else 0.
+            if self.held>=RELOOK_HOLD:self.state='settled'
+            elif self.t>=RELOOK_DURATION+RELOOK_TIMEOUT:
+                self.fail='look settle timeout'; self.state='fail'
+        return cmd
 
 @dataclass(frozen=True, slots=True)
 class Sample:
@@ -19,10 +68,14 @@ class Sample:
     rgb: np.ndarray|None=None
     depth: np.ndarray|None=None
     frame_s: float|None=None
+    # Two scalars: normal force on the right index and thumb distal pads (N). Docked grasp runs only.
+    tactile: np.ndarray|None=None
 
 class Controller:
-    def __init__(self,root,order,lib):
+    def __init__(self,root,order,lib,settings=None):
         self.root=Path(root)
+        settings=settings or settings_for({})
+        self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
         self.slot=order['source']
         self.nom=dock_qpos(self.root,self.slot)
         self.imu=self.nom[3:7].copy()
@@ -31,15 +84,29 @@ class Controller:
         self.observed=False
         self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
         self.pick=None
+        self.retries=0
+        self.recapture_pending=False
+        self.relooks=0
+        self.look=None
+        self.looks=[]
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
     def observe(self,obs):
         self.observed=True
+        self.recapture_pending=False
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
         spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
         result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
+            if self.relook and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<self.relook_max:
+                self.relooks+=1
+                self.looks.append(dict(look=self.relooks,t_refusal=round(obs.t,4),split_mm=result.get('split_mm'),
+                                       sigma_y_mm=result.get('sigma_y_mm'),elapsed_ms=result.get('elapsed_ms'),
+                                       t_move_start=round(obs.t,4)))
+                self.info['looks']=self.looks
+                self.look=WaistLook(self.hold.arm,q,RELOOK_MOVES[self.relooks-1])
+                return
             self.info['reason']=result['reason']
             return
         T=np.linalg.inv(spec['T_camera_rack'])@np.asarray(result['T_camera_part'])
@@ -56,8 +123,11 @@ class Controller:
         if not options:
             self.info['reason']='No collision-free grasp in this library'
             return
-        self.pick=Pick(self.root,self.slot,T,options,start=self.nom)
+        # A retry re-plans from the measured configuration, so the approach starts where the hand is.
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear)
+        self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
+        if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
@@ -88,21 +158,40 @@ class Controller:
             raise ValueError('Invalid observation or sensor clock')
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
-        if obs.rgb is not None and not self.observed:self.observe(obs)
+        if obs.rgb is not None and (not self.observed or self.recapture_pending):self.observe(obs)
         elif obs.depth is not None and self.pick and self.pick.candidate is not None:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
+        if self.look is not None:
+            cmd=self.look.step(obs.joints,obs.rates,self.imu)
+            if self.look.state=='settled':
+                self.looks[-1]['t_settled']=round(obs.t,4)
+                self.looks[-1]['move_settle_s']=round(self.look.t,4)
+                self.look=None
+                self.recapture_pending=True
+                self.info['looks']=self.looks
+                return cmd,'Look settled',0.,self.info['reason'],dict(self.info,recapture_request=True)
+            if self.look.state=='fail':
+                self.info['reason']=self.look.fail; self.look=None
+                return cmd,'Look failed',0.,self.info['reason'],self.info
+            return cmd,'Look move',0.,'',self.info
         policy=self.pick or self.hold
-        cmd=policy.step(obs.joints,obs.rates,self.imu,.001)
+        cmd=policy.step(obs.joints,obs.rates,self.imu,.001,obs.tactile)
         phase=policy.phase if self.pick else 'Settle at source'
         if self.pick and self.pick.done:self.info['reason']=self.pick.reason
+        if self.pick and self.pick.done and self.pick.reason=='index pad contact: retry':
+            # One retry: ask the engine for a fresh head image, then re-observe and re-plan.
+            self.retries+=1
+            self.recapture_pending=True
+            self.info['retry_t']=round(obs.t,4)
+            return np.zeros(43),'Retry approach',float(policy.grip_effort),self.info['reason'],{'recapture_request':True}
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None):
+    def __init__(self,root,order,lib,weights=None,settings=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib)
+        self.pick=Controller(root,order,lib,settings)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -127,9 +216,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None):
     try:
-        worker=Mission(root,order,lib,weights)
+        worker=Mission(root,order,lib,weights,settings)
         pipe.send('ready')
         while True:
             data=pipe.recv()

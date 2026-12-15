@@ -1,0 +1,2418 @@
+{
+ "study": "gate1-relook-confirm300 (Amendment 8)",
+ "n": 300,
+ "passed": 300,
+ "wilson95": [
+  0.9874,
+  1.0
+ ],
+ "adoption": {
+  "X": 0.95,
+  "lower_bound": 0.9874,
+  "gate1_pass": true
+ },
+ "relook_triggered_trials": 0,
+ "reference_gate1_confirmatories": "97/100 (seeds 5300-5399) and 99/100 (seeds 5400-5499), reported separately and not pooled",
+ "runs": [
+  {
+   "id": "g1s-relook300-S13-5600",
+   "slot": "S13",
+   "seed": 5600,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "85bbedb65219c52c52d2659a4a0c102f5364ed2798609353234baa13929ef81c"
+  },
+  {
+   "id": "g1s-relook300-S14-5601",
+   "slot": "S14",
+   "seed": 5601,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0f03f9d3494b9aee8d59da3482ec1bec9f7c907ed50c21b09e1405936a8194c8"
+  },
+  {
+   "id": "g1s-relook300-S15-5602",
+   "slot": "S15",
+   "seed": 5602,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d87fc27639112878466dede20dec22ca040d8c3aa137ef2afc438b35c63bc5ca"
+  },
+  {
+   "id": "g1s-relook300-S16-5603",
+   "slot": "S16",
+   "seed": 5603,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "aaa23d67354512031548e68172fc9068d96147de2a33d399cbf86293cf7f4908"
+  },
+  {
+   "id": "g1s-relook300-S17-5604",
+   "slot": "S17",
+   "seed": 5604,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d768d43c090a3f41800a292c6a792c9142b31b39e25779c94a4fc00f34daa98a"
+  },
+  {
+   "id": "g1s-relook300-S18-5605",
+   "slot": "S18",
+   "seed": 5605,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b649aac270790be0ce9f9b7aae2e88a7cd555bf79309e54d8ba86cfa4ed4eee6"
+  },
+  {
+   "id": "g1s-relook300-S19-5606",
+   "slot": "S19",
+   "seed": 5606,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "be990507bf3d288406afd6a342d350be69aa2e9dc16d8b276d695035b02a9082"
+  },
+  {
+   "id": "g1s-relook300-S20-5607",
+   "slot": "S20",
+   "seed": 5607,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "13d9d1928265ddb0c13933b43bea82ea79955ccbda57ebc50e385c91a403187c"
+  },
+  {
+   "id": "g1s-relook300-S21-5608",
+   "slot": "S21",
+   "seed": 5608,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6adefea7a4ea395b9d81fabca8de2caad146b758b529f41827dcc98dae6a09b7"
+  },
+  {
+   "id": "g1s-relook300-S22-5609",
+   "slot": "S22",
+   "seed": 5609,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c25ba4519b963e75110bed9482673a55eec7d43ceadbcbece0359c49f5343e51"
+  },
+  {
+   "id": "g1s-relook300-S23-5610",
+   "slot": "S23",
+   "seed": 5610,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "917bc5a1c5abc830813df1292a7a6f4788dc4aa631bb25642632493c95c9b51d"
+  },
+  {
+   "id": "g1s-relook300-S24-5611",
+   "slot": "S24",
+   "seed": 5611,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f7e25e2b2287056ce4e77de85a9f0446d8a43e04f55d0c4aefe8644264a57e54"
+  },
+  {
+   "id": "g1s-relook300-S13-5612",
+   "slot": "S13",
+   "seed": 5612,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "874bf3181fb96451cd5732883edc0ac9ab29891052f3c9f91410c3411d32d4ef"
+  },
+  {
+   "id": "g1s-relook300-S14-5613",
+   "slot": "S14",
+   "seed": 5613,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4642208197323e90e3361c40d2a64a5cf3c81ad0da389f10fcef82b362b709f4"
+  },
+  {
+   "id": "g1s-relook300-S15-5614",
+   "slot": "S15",
+   "seed": 5614,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "203e8db8bf4d8737ab42b835249e183770573934d8340c88690fb7c9594d5bca"
+  },
+  {
+   "id": "g1s-relook300-S16-5615",
+   "slot": "S16",
+   "seed": 5615,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4e2bb69499f53f6981ff6911981ec4f5745243ecb592ad1fd561da02f13aa82a"
+  },
+  {
+   "id": "g1s-relook300-S17-5616",
+   "slot": "S17",
+   "seed": 5616,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3ebe96f1f2977bd7e769ef084fbc0dc4fadfe6b0d0596ac698182eb1bca7c158"
+  },
+  {
+   "id": "g1s-relook300-S18-5617",
+   "slot": "S18",
+   "seed": 5617,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0a7e9335412acc0183cefa036279a8f86dcb20c192e14ea73424ac4273486163"
+  },
+  {
+   "id": "g1s-relook300-S19-5618",
+   "slot": "S19",
+   "seed": 5618,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6c5d5a166e29003f04e3a73b20a06628c7ac2e1ceeff1f8d493a2a6160860154"
+  },
+  {
+   "id": "g1s-relook300-S20-5619",
+   "slot": "S20",
+   "seed": 5619,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8527c4d189736170b0fd6123c76b9f6a7237934671987eb26039541841caca13"
+  },
+  {
+   "id": "g1s-relook300-S21-5620",
+   "slot": "S21",
+   "seed": 5620,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8408b24f2bd079e8705866637c9f1e4ca556cdbe58703482096816570ca5ff5e"
+  },
+  {
+   "id": "g1s-relook300-S22-5621",
+   "slot": "S22",
+   "seed": 5621,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0a5a61ce0a41fa84fa2a8d245047033753438c153120bfd5cd89408f0caf9cf0"
+  },
+  {
+   "id": "g1s-relook300-S23-5622",
+   "slot": "S23",
+   "seed": 5622,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d8a414f8abb5b6d200c44c99b98df79920475441340909cec8613dd8f82c3494"
+  },
+  {
+   "id": "g1s-relook300-S24-5623",
+   "slot": "S24",
+   "seed": 5623,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7e782a02c3db07264cd44f4f5afdf90144706abd42188313880f04d82d591f66"
+  },
+  {
+   "id": "g1s-relook300-S13-5624",
+   "slot": "S13",
+   "seed": 5624,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "91d37f1142a0ec4296a6e51aca928f7090b88f0d1dd2b48b14d32095e33ca3ae"
+  },
+  {
+   "id": "g1s-relook300-S14-5625",
+   "slot": "S14",
+   "seed": 5625,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ce1ef8cf6b8c1bf663d0016de1e76cb89b11fb0d73bca72ad77bf1b115deb7f3"
+  },
+  {
+   "id": "g1s-relook300-S15-5626",
+   "slot": "S15",
+   "seed": 5626,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0c7fde2a12dc32d74db709d0649577ee0194b6c25385e093d6fb1d084ece103b"
+  },
+  {
+   "id": "g1s-relook300-S16-5627",
+   "slot": "S16",
+   "seed": 5627,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a8cb5112cf8b65811cee9baef0f1ad032f713e9764126e8c753609a6b355c78d"
+  },
+  {
+   "id": "g1s-relook300-S17-5628",
+   "slot": "S17",
+   "seed": 5628,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "850eb232b50ad4b7546cec02b8b6d0e9be8fa9aec5ca0a614031ba12689c2dd7"
+  },
+  {
+   "id": "g1s-relook300-S18-5629",
+   "slot": "S18",
+   "seed": 5629,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c0739aac86d945c0a857d816ed784da52ee66a5d2033c05e5effd1449db81b72"
+  },
+  {
+   "id": "g1s-relook300-S19-5630",
+   "slot": "S19",
+   "seed": 5630,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "1acf6122b22ed24a12c64e83d8603a927bf219f407d6e32df4f4d846c7c5041e"
+  },
+  {
+   "id": "g1s-relook300-S20-5631",
+   "slot": "S20",
+   "seed": 5631,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "07b2044894f62ca6b846d0de69693865660dbf1f7e9fff07db885ecb1d3c642c"
+  },
+  {
+   "id": "g1s-relook300-S21-5632",
+   "slot": "S21",
+   "seed": 5632,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "090cb58af46cc474b93ad18e11cb7a4de726b8a22b1b0c065ad5fdd6a8da28f1"
+  },
+  {
+   "id": "g1s-relook300-S22-5633",
+   "slot": "S22",
+   "seed": 5633,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3a718c4e49ea0eaad38cadbaf59195a60d47dffaa07b2d621e0597fa2f1a324e"
+  },
+  {
+   "id": "g1s-relook300-S23-5634",
+   "slot": "S23",
+   "seed": 5634,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a51134ebc939f7b17454a7c588f40f182b9485df65d214f30591f00249a20409"
+  },
+  {
+   "id": "g1s-relook300-S24-5635",
+   "slot": "S24",
+   "seed": 5635,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b384374304b2ce144ef867b5c2757d326cd5c315c2cf66f22e4795e7d666c5a2"
+  },
+  {
+   "id": "g1s-relook300-S13-5636",
+   "slot": "S13",
+   "seed": 5636,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d628cea45675e5818760eeab8f98988c7da1349f2bb81758a0fa14c5a3fe3b45"
+  },
+  {
+   "id": "g1s-relook300-S14-5637",
+   "slot": "S14",
+   "seed": 5637,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bd8430c8c25aa4dbc765fb30b84e147d84c5fdd7df93b8b5676d1f08fcd17ed3"
+  },
+  {
+   "id": "g1s-relook300-S15-5638",
+   "slot": "S15",
+   "seed": 5638,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "70b2f9fcc1c05307e03a14d74a864f76e563e89cbc3a15c4ff79166b0731f38f"
+  },
+  {
+   "id": "g1s-relook300-S16-5639",
+   "slot": "S16",
+   "seed": 5639,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3ff92303ebaa0ccf5a86b9c32e6610f5a677fede12b24124f3c16bdac701d6ae"
+  },
+  {
+   "id": "g1s-relook300-S17-5640",
+   "slot": "S17",
+   "seed": 5640,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2243fee12f06e7c39bfe5d7db270e6f38fa0d0b69264118b864c9f15fea65832"
+  },
+  {
+   "id": "g1s-relook300-S18-5641",
+   "slot": "S18",
+   "seed": 5641,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a5894b9c7811e23a6952a16d1ac48477da38d7b9014a0f728b7f1f386ee6738a"
+  },
+  {
+   "id": "g1s-relook300-S19-5642",
+   "slot": "S19",
+   "seed": 5642,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "69208c14e3795fb85aca01507911c09e3ee0baf2cc46102f06f54dbe1d0654a1"
+  },
+  {
+   "id": "g1s-relook300-S20-5643",
+   "slot": "S20",
+   "seed": 5643,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "fca4530f7058a0ee9a0f5652b2fb2c77560eb612b49fa799aac1b13f5c74317c"
+  },
+  {
+   "id": "g1s-relook300-S21-5644",
+   "slot": "S21",
+   "seed": 5644,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "67cf7f6707f7ad0ca238e4f96f539be37a48b3d6307ad1dddc6f1dd79c7f4181"
+  },
+  {
+   "id": "g1s-relook300-S22-5645",
+   "slot": "S22",
+   "seed": 5645,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "26a2ed60e592a15c842d0a573ce67d5db22f139af23c22562056566d49e4b269"
+  },
+  {
+   "id": "g1s-relook300-S23-5646",
+   "slot": "S23",
+   "seed": 5646,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0ad5af8e533ecc46a7f4f7413584ea3cb2620a90dd2e14ba2585998405b69f7e"
+  },
+  {
+   "id": "g1s-relook300-S24-5647",
+   "slot": "S24",
+   "seed": 5647,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "558a2f2d114cea5e9b530298a3fb550e31c1850a0d8a3ca20288e7e1933f3d42"
+  },
+  {
+   "id": "g1s-relook300-S13-5648",
+   "slot": "S13",
+   "seed": 5648,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4dbf942474d784be5bf649671593642f767ecd977099bda2b827983fefb9c25a"
+  },
+  {
+   "id": "g1s-relook300-S14-5649",
+   "slot": "S14",
+   "seed": 5649,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9687a1f8a406ecc9c31e0ca372a4786e24b629e2fcd6463fd6427add736ab357"
+  },
+  {
+   "id": "g1s-relook300-S15-5650",
+   "slot": "S15",
+   "seed": 5650,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "16d9e41c1d7c40e393cddd1f6e1905144e8a5d78761d062c788b874ae685e8d2"
+  },
+  {
+   "id": "g1s-relook300-S16-5651",
+   "slot": "S16",
+   "seed": 5651,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "04e6f07765923374caefa1c5ebd5821733dcb8c6795485e53fd347489086b7d7"
+  },
+  {
+   "id": "g1s-relook300-S17-5652",
+   "slot": "S17",
+   "seed": 5652,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "06bc7ebcc2f958bd73faa37853f8ddb904ff355c76aaf163475ab9873f16bdbc"
+  },
+  {
+   "id": "g1s-relook300-S18-5653",
+   "slot": "S18",
+   "seed": 5653,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6b99f12de5700d75a51f7fb2afd26cde80b780a14eff239c799e8a15d5d0b1c5"
+  },
+  {
+   "id": "g1s-relook300-S19-5654",
+   "slot": "S19",
+   "seed": 5654,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7955ed466c50891158fbe079a0ce5b3d92b81763b667d6a42a243dc7371e99eb"
+  },
+  {
+   "id": "g1s-relook300-S20-5655",
+   "slot": "S20",
+   "seed": 5655,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "da8e597023a4b3a880625b590a59ade781a592e6823efcaea4da568c0c67e582"
+  },
+  {
+   "id": "g1s-relook300-S21-5656",
+   "slot": "S21",
+   "seed": 5656,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "fc2cc0331bfa5e0c40287c1f622bdf91eac3c3827f73ba0af4cb9630af6c52fd"
+  },
+  {
+   "id": "g1s-relook300-S22-5657",
+   "slot": "S22",
+   "seed": 5657,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7d81a634cb2b5836ad4b58201a9b9d102fe3a830ff253ee0c7fef1040e073330"
+  },
+  {
+   "id": "g1s-relook300-S23-5658",
+   "slot": "S23",
+   "seed": 5658,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4231b628a6195ae98bd8726144b4d5be72a57138976e411793b7bcc787fd5a72"
+  },
+  {
+   "id": "g1s-relook300-S24-5659",
+   "slot": "S24",
+   "seed": 5659,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "dbfe1215a7c3490e381f3947f68905c732118a124558f3c9addeae6f63ca45e7"
+  },
+  {
+   "id": "g1s-relook300-S13-5660",
+   "slot": "S13",
+   "seed": 5660,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e14fbf7eba3c7a0551c9eb428a40483f2353295a64429a17e5cd6502e6c09d0d"
+  },
+  {
+   "id": "g1s-relook300-S14-5661",
+   "slot": "S14",
+   "seed": 5661,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bf1ff7c11ab3c56dfe6de0d3751f711d960eccbb003343216bc7e5d489aa086e"
+  },
+  {
+   "id": "g1s-relook300-S15-5662",
+   "slot": "S15",
+   "seed": 5662,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a46f2eb5b5b6dac6c3c3f374212dc46330bf2b7f73cc97b52c956f00e513d703"
+  },
+  {
+   "id": "g1s-relook300-S16-5663",
+   "slot": "S16",
+   "seed": 5663,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "eeef159bd3d38a4207453116f1a2f5b8743632e6e6b85fa8eaa23d2d581156c9"
+  },
+  {
+   "id": "g1s-relook300-S17-5664",
+   "slot": "S17",
+   "seed": 5664,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b95cd99fb2ce1d23cb6e0b72d7d83b62c3e064c168df03c2ffdc7ff826eeda1c"
+  },
+  {
+   "id": "g1s-relook300-S18-5665",
+   "slot": "S18",
+   "seed": 5665,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "aad26cff79d58fd5aba5384c8d67a69e0624c1db1b024cb6aaa03851974e3380"
+  },
+  {
+   "id": "g1s-relook300-S19-5666",
+   "slot": "S19",
+   "seed": 5666,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f3726077dc733acbb26f6d4d56b2927213f6db1967f4b77994a3dbd050612b96"
+  },
+  {
+   "id": "g1s-relook300-S20-5667",
+   "slot": "S20",
+   "seed": 5667,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a534f19d037b18a4c136e75cf1a94d81c9876ea319d0d3fa4bb4e9070ac4c6fe"
+  },
+  {
+   "id": "g1s-relook300-S21-5668",
+   "slot": "S21",
+   "seed": 5668,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d1b504fe79f0833b980e57ac21e0b81197cb636f1271c2712062e4c368f973b3"
+  },
+  {
+   "id": "g1s-relook300-S22-5669",
+   "slot": "S22",
+   "seed": 5669,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "5a38e712a36fe9f44dc6c80324b552bd5c70540e77b679e2967119c81c6bf976"
+  },
+  {
+   "id": "g1s-relook300-S23-5670",
+   "slot": "S23",
+   "seed": 5670,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0bf4793070714053cd3882d032904263462892a8cff71941df31c7f116d9362e"
+  },
+  {
+   "id": "g1s-relook300-S24-5671",
+   "slot": "S24",
+   "seed": 5671,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6fde1b1bad5aa58d760f9c1321923b3062b1e7c7027ae06ab4b175fdb844dabd"
+  },
+  {
+   "id": "g1s-relook300-S13-5672",
+   "slot": "S13",
+   "seed": 5672,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0ecf9522c1ecfaef3167dccb3de7507d71d39dc9a388e55bb32775fb9d965e36"
+  },
+  {
+   "id": "g1s-relook300-S14-5673",
+   "slot": "S14",
+   "seed": 5673,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9ae70c793371e066b11d3ba894327a1bfbd2d253eecf9a854f2fc27c8eaff641"
+  },
+  {
+   "id": "g1s-relook300-S15-5674",
+   "slot": "S15",
+   "seed": 5674,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "293a4b158dd9e8f4c6b4ec78b8e69a6e0789627f4f697749ec9ec400959529da"
+  },
+  {
+   "id": "g1s-relook300-S16-5675",
+   "slot": "S16",
+   "seed": 5675,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c7c467425855fce7a47575b9b60bd45a718df150995730cd2f7f4f79c49ad107"
+  },
+  {
+   "id": "g1s-relook300-S17-5676",
+   "slot": "S17",
+   "seed": 5676,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8b04fa2d8ca0f877c60d6f24757aa25e43baf8faca9578d7f7efc4b39d7366ee"
+  },
+  {
+   "id": "g1s-relook300-S18-5677",
+   "slot": "S18",
+   "seed": 5677,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b12844359262f10564a69f867c8a3e77a16c18b005703e72d0cfc1d45d57c606"
+  },
+  {
+   "id": "g1s-relook300-S19-5678",
+   "slot": "S19",
+   "seed": 5678,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "50d228557c4d56ac119afa7b9b3188a89d26a45d4195b34970dd50ae7227e0fd"
+  },
+  {
+   "id": "g1s-relook300-S20-5679",
+   "slot": "S20",
+   "seed": 5679,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d22b2f1ea235cbd08f7e6c22661794035cfa10853fe73baf2ecb21677aba070e"
+  },
+  {
+   "id": "g1s-relook300-S21-5680",
+   "slot": "S21",
+   "seed": 5680,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "31e83154c23217a7cb2b326521d19f3e24fef0e2b8bc2ca429c15303888c6a32"
+  },
+  {
+   "id": "g1s-relook300-S22-5681",
+   "slot": "S22",
+   "seed": 5681,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2febe33d25f28137a2ad8262f07696528db94763bd6379aa0b80a8568f53fad7"
+  },
+  {
+   "id": "g1s-relook300-S23-5682",
+   "slot": "S23",
+   "seed": 5682,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "06217e447e1e53d3662ce108b1057f3dedecf0f38ef19419c63eb6839a83fe26"
+  },
+  {
+   "id": "g1s-relook300-S24-5683",
+   "slot": "S24",
+   "seed": 5683,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "261a92d4dd37719f4d8e11262ec86cb17f2e0211bfb2800774ce98285ac5798a"
+  },
+  {
+   "id": "g1s-relook300-S13-5684",
+   "slot": "S13",
+   "seed": 5684,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bb542600d302941c8042bba42f4f9f0636b8c1f706b2ba709843037fbc83157e"
+  },
+  {
+   "id": "g1s-relook300-S14-5685",
+   "slot": "S14",
+   "seed": 5685,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "65c7c6b905d7ba5780ee66b2ee8fb56f3e20038b78416d4ce3561a0194d69286"
+  },
+  {
+   "id": "g1s-relook300-S15-5686",
+   "slot": "S15",
+   "seed": 5686,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "45b7655a775b2e98fb4f24cdedec3c486f97f515439a0dcddf95566b5f69320f"
+  },
+  {
+   "id": "g1s-relook300-S16-5687",
+   "slot": "S16",
+   "seed": 5687,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6fea0c3a7af03b749fbeeff6df511392797bdc1403915edca4a47c5d3902acce"
+  },
+  {
+   "id": "g1s-relook300-S17-5688",
+   "slot": "S17",
+   "seed": 5688,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "fd8f3e2ad54708b28a84f292d2688bcb2f7367248665eebde16b00f418f4b977"
+  },
+  {
+   "id": "g1s-relook300-S18-5689",
+   "slot": "S18",
+   "seed": 5689,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c6b474417de631b0435626897696307e186f64a324e6da79382cf95d63ec5026"
+  },
+  {
+   "id": "g1s-relook300-S19-5690",
+   "slot": "S19",
+   "seed": 5690,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b9be5f29704b35e84c21c3a84e9b588d725c3fff3693de9dabf27c033e5201b4"
+  },
+  {
+   "id": "g1s-relook300-S20-5691",
+   "slot": "S20",
+   "seed": 5691,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "629381be69b5f9e353757c0113f2eca2ffbc5bf47af96012e8bebc962d4bd9e1"
+  },
+  {
+   "id": "g1s-relook300-S21-5692",
+   "slot": "S21",
+   "seed": 5692,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c75603e7c73880f0ed9cd196d05165058c0ea06b4ac2860be834ef828b983347"
+  },
+  {
+   "id": "g1s-relook300-S22-5693",
+   "slot": "S22",
+   "seed": 5693,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b419cc6c0650895013b5a5ebc75a5ec0c19d712618c9e8f922c54cdf13bb62be"
+  },
+  {
+   "id": "g1s-relook300-S23-5694",
+   "slot": "S23",
+   "seed": 5694,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c0773a8aaa310c132ccb7a01e19dc5815bd2a6658b36e1189352c6e0db68ec88"
+  },
+  {
+   "id": "g1s-relook300-S24-5695",
+   "slot": "S24",
+   "seed": 5695,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e1870f96a6438d81a351d3a3bd550c26aa4e189cdf3c9358f3cc9585d91318f8"
+  },
+  {
+   "id": "g1s-relook300-S13-5696",
+   "slot": "S13",
+   "seed": 5696,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0a9184cc53a3ab440327d5d32e06cb52bdd1fe76a799aa6c188e232f2a085c00"
+  },
+  {
+   "id": "g1s-relook300-S14-5697",
+   "slot": "S14",
+   "seed": 5697,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "63c50627395dba3c1ea6caef6eb22a1c686fc5a559575b1ec2d6547d06aaf9ec"
+  },
+  {
+   "id": "g1s-relook300-S15-5698",
+   "slot": "S15",
+   "seed": 5698,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "eb6fdfdfe70a718b5e259e34aebb4f7d2cedae02597e1ee39dc10a002e32e97d"
+  },
+  {
+   "id": "g1s-relook300-S16-5699",
+   "slot": "S16",
+   "seed": 5699,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2f576f5a60984a1339df9654f8337da215d34ba906455fbe7247d5ddd4a3372e"
+  },
+  {
+   "id": "g1s-relook300-S17-5700",
+   "slot": "S17",
+   "seed": 5700,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7129cfcb19f729f6b96a15f378cfb8a63ebb15e6e2e3f6ce9a03c88caa725021"
+  },
+  {
+   "id": "g1s-relook300-S18-5701",
+   "slot": "S18",
+   "seed": 5701,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "edcb200d23bd50db3d918d8a709ec5551e2cc7189bd6174348c0a02e7a67f5ea"
+  },
+  {
+   "id": "g1s-relook300-S19-5702",
+   "slot": "S19",
+   "seed": 5702,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "21edbd8c0134bbb0119542d32c3c6686324adb9c3db462f9aa263934268cd92b"
+  },
+  {
+   "id": "g1s-relook300-S20-5703",
+   "slot": "S20",
+   "seed": 5703,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a9dee3b6d8426ff0f607d348e958bf83d235787968a21b45e91ecd51def0280b"
+  },
+  {
+   "id": "g1s-relook300-S21-5704",
+   "slot": "S21",
+   "seed": 5704,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6c1dbcfd7175138c7ad3743be19a29709cbc4eb768695409114b625080bdd844"
+  },
+  {
+   "id": "g1s-relook300-S22-5705",
+   "slot": "S22",
+   "seed": 5705,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9014dad582c3d8d922d4f893cd5740fa6a438a2cd72c7bf48a41975e5f82e299"
+  },
+  {
+   "id": "g1s-relook300-S23-5706",
+   "slot": "S23",
+   "seed": 5706,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bbb3a5d1e568d67383c5e0d322bb64d63765d5af6d6b9a6c87ab8903bad938cf"
+  },
+  {
+   "id": "g1s-relook300-S24-5707",
+   "slot": "S24",
+   "seed": 5707,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "5f278d91874d8cdafe5bf5280e408660dfc82c159ac307385ae750294682efe0"
+  },
+  {
+   "id": "g1s-relook300-S13-5708",
+   "slot": "S13",
+   "seed": 5708,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e7d50f94d178535b8ba0ca3e5f15729a84cb42cb6de4854c24f4cf84d51a8188"
+  },
+  {
+   "id": "g1s-relook300-S14-5709",
+   "slot": "S14",
+   "seed": 5709,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f44a6e0405d810734c747b7e6dd11d80b29e318483e37caa92cb482de835ced5"
+  },
+  {
+   "id": "g1s-relook300-S15-5710",
+   "slot": "S15",
+   "seed": 5710,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "37a0322b448f08d6d5b7a32562627132c503eb04908b41310af3f145c9c91183"
+  },
+  {
+   "id": "g1s-relook300-S16-5711",
+   "slot": "S16",
+   "seed": 5711,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c7ad7028a1fd81349d32dc5e33ac1ffea80538aa7b0f723354f0d5d604a56198"
+  },
+  {
+   "id": "g1s-relook300-S17-5712",
+   "slot": "S17",
+   "seed": 5712,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6e96c36b9815a47457c75ddeb75d1249acc2b69b6a2abfd0ad984c2ea8b08ec8"
+  },
+  {
+   "id": "g1s-relook300-S18-5713",
+   "slot": "S18",
+   "seed": 5713,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "999a0e21b80731402a624ec1ed40432204e8b12c5aa68b594739b95bdec1a87d"
+  },
+  {
+   "id": "g1s-relook300-S19-5714",
+   "slot": "S19",
+   "seed": 5714,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d4e93c12e8c04c39158229521c3425cb96971acfae0b36a52661e3c5b2df67ea"
+  },
+  {
+   "id": "g1s-relook300-S20-5715",
+   "slot": "S20",
+   "seed": 5715,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "82f4e589902618fa78911771c7a86055de5da973a979945ee1e1b04f9ed22d9a"
+  },
+  {
+   "id": "g1s-relook300-S21-5716",
+   "slot": "S21",
+   "seed": 5716,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "12369612a2fde1048a75661be9ac6501c88dc85c32c13df43c86504bffea838c"
+  },
+  {
+   "id": "g1s-relook300-S22-5717",
+   "slot": "S22",
+   "seed": 5717,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2921eccd10cd3c4a551caf012526be68651f54a4d5e84e3516bb4ce82a88e3a2"
+  },
+  {
+   "id": "g1s-relook300-S23-5718",
+   "slot": "S23",
+   "seed": 5718,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "fad8d0ddae1aa6801c8e58e3b94815777a46a3e780a3260a9b79291e0d58e0ce"
+  },
+  {
+   "id": "g1s-relook300-S24-5719",
+   "slot": "S24",
+   "seed": 5719,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3b3217a7e1ac8f58e1663ec37f152cce51575928839eb0c1dcbb384b367c7ac0"
+  },
+  {
+   "id": "g1s-relook300-S13-5720",
+   "slot": "S13",
+   "seed": 5720,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "aba275d2dcc55383f04c46016053d9878890dae1766b3f90cc60eed1c3c780e5"
+  },
+  {
+   "id": "g1s-relook300-S14-5721",
+   "slot": "S14",
+   "seed": 5721,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e746fdb242e6db9d5fa2db008634513b540ae5e7bd900fb941d4ae8c7e2ec2cd"
+  },
+  {
+   "id": "g1s-relook300-S15-5722",
+   "slot": "S15",
+   "seed": 5722,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4240ab5922d2fae7c2739ac31e457e0a949304b59449437343a949394af395c9"
+  },
+  {
+   "id": "g1s-relook300-S16-5723",
+   "slot": "S16",
+   "seed": 5723,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c880d32903bc579b4f36b024ce9b7c0a36cb3189247da1cf9bb5070e9c2ac11e"
+  },
+  {
+   "id": "g1s-relook300-S17-5724",
+   "slot": "S17",
+   "seed": 5724,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "409634adb3d87df68a26be2a487ddb7d631928e0aa45608be47d2f2058e26d69"
+  },
+  {
+   "id": "g1s-relook300-S18-5725",
+   "slot": "S18",
+   "seed": 5725,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "53904337110c6cfcc4e1e3e72722259c15672da1ab17936e88410d080aefd002"
+  },
+  {
+   "id": "g1s-relook300-S19-5726",
+   "slot": "S19",
+   "seed": 5726,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3afcb2b83cdfb29ad46bb7bc00339014246fe35044ac59b73d10b4f4ca610282"
+  },
+  {
+   "id": "g1s-relook300-S20-5727",
+   "slot": "S20",
+   "seed": 5727,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8da3ea2d8e96b9d603efbbbca9117b3c861eb91a88a2495af82804dfd84e27fc"
+  },
+  {
+   "id": "g1s-relook300-S21-5728",
+   "slot": "S21",
+   "seed": 5728,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8d704823e31ac7666f6e8e1154dc71f3aeecb38a76a5f4a12f03b0ecb703dda3"
+  },
+  {
+   "id": "g1s-relook300-S22-5729",
+   "slot": "S22",
+   "seed": 5729,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3e9479fefba143ea033f64b729c06fa0e924f60992ea1b71b6038ad90c84cf7e"
+  },
+  {
+   "id": "g1s-relook300-S23-5730",
+   "slot": "S23",
+   "seed": 5730,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2ccf76ff30f1e69fada3836a59ee076b3a86a0308001f51394e476531c6ec577"
+  },
+  {
+   "id": "g1s-relook300-S24-5731",
+   "slot": "S24",
+   "seed": 5731,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6c4705ce9097a040156d14180d911d0c9fcb0f82f4cfb282548e8fd066faf96b"
+  },
+  {
+   "id": "g1s-relook300-S13-5732",
+   "slot": "S13",
+   "seed": 5732,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7ad28dfebffe9bf96b018f7cd553777300738649c1006fda8ee9bf4b456e5f8a"
+  },
+  {
+   "id": "g1s-relook300-S14-5733",
+   "slot": "S14",
+   "seed": 5733,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9deccc973b738842580ed26ab080e64d8b53aa242e97d6ea323bd29295ab8a01"
+  },
+  {
+   "id": "g1s-relook300-S15-5734",
+   "slot": "S15",
+   "seed": 5734,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bab8287c641ca34f1fa25c69bc16b9e2a9de6792bbe0caaaf7c03689ccab9011"
+  },
+  {
+   "id": "g1s-relook300-S16-5735",
+   "slot": "S16",
+   "seed": 5735,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6791f18d14f1c6df2774cc6f50a9deb9227247ce846ed1fd67faa08c8187ce7b"
+  },
+  {
+   "id": "g1s-relook300-S17-5736",
+   "slot": "S17",
+   "seed": 5736,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "27cb52cad0833d546a0f47db08c356e6d34c27304049013668586f6c1577175c"
+  },
+  {
+   "id": "g1s-relook300-S18-5737",
+   "slot": "S18",
+   "seed": 5737,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d39782464edb06a4522257a5513b9d9dba9b588495a3051ef9f6ff730bbc4f9f"
+  },
+  {
+   "id": "g1s-relook300-S19-5738",
+   "slot": "S19",
+   "seed": 5738,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c69cb12efc2bd48b1342c13d06ae25c4daa6972ef4d8a7e953ea73a6d50064a2"
+  },
+  {
+   "id": "g1s-relook300-S20-5739",
+   "slot": "S20",
+   "seed": 5739,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ea1870a354348144d5f63097edd3f203a85bb7562068c778c7d12009668c9ef4"
+  },
+  {
+   "id": "g1s-relook300-S21-5740",
+   "slot": "S21",
+   "seed": 5740,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7c46031c6e7e1486589defe189e9123d49965fcbe8e59ced32fc3e3d732935e0"
+  },
+  {
+   "id": "g1s-relook300-S22-5741",
+   "slot": "S22",
+   "seed": 5741,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "09cc50a6f84f2777e23e8b9ef49eff6b817ec98923fc04f515c16dad6b7af43e"
+  },
+  {
+   "id": "g1s-relook300-S23-5742",
+   "slot": "S23",
+   "seed": 5742,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c8399ac4cd54f5aaddbc10f770aa7ac35208b8f7b9fee2eeef3c3ff34a36eceb"
+  },
+  {
+   "id": "g1s-relook300-S24-5743",
+   "slot": "S24",
+   "seed": 5743,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b7a8759050dccddac4c00f21efa70a3c784a022dfdb4480e54342591fade17c2"
+  },
+  {
+   "id": "g1s-relook300-S13-5744",
+   "slot": "S13",
+   "seed": 5744,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "62b639d5cc21300cc43b36f66be9889c5c63260eb4997e3c24998b4c94fa14ec"
+  },
+  {
+   "id": "g1s-relook300-S14-5745",
+   "slot": "S14",
+   "seed": 5745,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "06f60c5fb4a7afb1d3c674a8d65408b26cf23c55c0a97a72eb45e87310499574"
+  },
+  {
+   "id": "g1s-relook300-S15-5746",
+   "slot": "S15",
+   "seed": 5746,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2e8c908fea0f10c6f358d463fb2810f9b130018f130463d9584a5fc08eddcba8"
+  },
+  {
+   "id": "g1s-relook300-S16-5747",
+   "slot": "S16",
+   "seed": 5747,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "1dfc2736ae148ad99bca1a46f81ec7a68484426f9586385f9d87969b3b8a6f72"
+  },
+  {
+   "id": "g1s-relook300-S17-5748",
+   "slot": "S17",
+   "seed": 5748,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2a04938a18fdd4151b31736e687f838c9c883a9d30f363f2ee01564fa122c333"
+  },
+  {
+   "id": "g1s-relook300-S18-5749",
+   "slot": "S18",
+   "seed": 5749,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7724e90ef333d5811b2d1f6bcc3b612f0b0f855b3f87683c18bb68de1fec5d48"
+  },
+  {
+   "id": "g1s-relook300-S19-5750",
+   "slot": "S19",
+   "seed": 5750,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e09c1237d81a26d6f97fae78c5c273a24aa2dcde654f0665d4c1a8604a33f15e"
+  },
+  {
+   "id": "g1s-relook300-S20-5751",
+   "slot": "S20",
+   "seed": 5751,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "973c7bff90c25e7d53e38fab02f6ead9739517d0fbd865e22ef624dd1ce91976"
+  },
+  {
+   "id": "g1s-relook300-S21-5752",
+   "slot": "S21",
+   "seed": 5752,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b5f283fb1e78bb83bf865439e2159e35ad1eefff0e22fb9c910f0a4dd0e11f8d"
+  },
+  {
+   "id": "g1s-relook300-S22-5753",
+   "slot": "S22",
+   "seed": 5753,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "58616392a14b5bb29a5027fc7e32c19cd6fc16857f87e5d1bd4d80ff8e5ae010"
+  },
+  {
+   "id": "g1s-relook300-S23-5754",
+   "slot": "S23",
+   "seed": 5754,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a410a8e25a0d8c7f03a8810984678512754e49ae58f08f5ac7b94dd95d62a038"
+  },
+  {
+   "id": "g1s-relook300-S24-5755",
+   "slot": "S24",
+   "seed": 5755,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "34f7539f8f17a1ded2018362bb12dd33bdeb285ed500e532de1851a27882425f"
+  },
+  {
+   "id": "g1s-relook300-S13-5756",
+   "slot": "S13",
+   "seed": 5756,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "408554568697a8f4a16c6a5949428c7571a7aa6139ca0aa56621dd8b008f3982"
+  },
+  {
+   "id": "g1s-relook300-S14-5757",
+   "slot": "S14",
+   "seed": 5757,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3d24c285810d0d391d91388b0c6ba68cd20267f58e006c77e8d4b377a2c5f16f"
+  },
+  {
+   "id": "g1s-relook300-S15-5758",
+   "slot": "S15",
+   "seed": 5758,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7a67cb594bad04e1dba2b3f03316dec4f903672618af3e1fccf4af4da8290da2"
+  },
+  {
+   "id": "g1s-relook300-S16-5759",
+   "slot": "S16",
+   "seed": 5759,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0ad569836d0284bf3f9fb8f0aa6b641c18d64da193a987167950c7983bf368c5"
+  },
+  {
+   "id": "g1s-relook300-S17-5760",
+   "slot": "S17",
+   "seed": 5760,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "05650386105bff56f0a1e6e6e36bb97b4940e3fe511bdf0d37a8968aca474601"
+  },
+  {
+   "id": "g1s-relook300-S18-5761",
+   "slot": "S18",
+   "seed": 5761,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a904325a2142358a96df0e463d97fd5b380c95d3430fdaff68b701cdee83e89b"
+  },
+  {
+   "id": "g1s-relook300-S19-5762",
+   "slot": "S19",
+   "seed": 5762,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "dd9cdf9a00050e3fa32d8f9522667ec32bb3f9e629e658338e3b0e5165cf782d"
+  },
+  {
+   "id": "g1s-relook300-S20-5763",
+   "slot": "S20",
+   "seed": 5763,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "eeee12e722c5dcf93fb37916468a1cd7709d9edd073f05c48a38b22aeaf4751d"
+  },
+  {
+   "id": "g1s-relook300-S21-5764",
+   "slot": "S21",
+   "seed": 5764,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "662189e7427074c3b223c330e19d9e4762cdd958e3573e4470bf2454f16472e4"
+  },
+  {
+   "id": "g1s-relook300-S22-5765",
+   "slot": "S22",
+   "seed": 5765,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3e1de8a347ab8ffbdb123dadd163102d5a636a598a3932b01e8eab8091966fb3"
+  },
+  {
+   "id": "g1s-relook300-S23-5766",
+   "slot": "S23",
+   "seed": 5766,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f5df34a763d1246f8539ddc3e65abbf0e3819583e5ac890f21e6fa56f463a7ad"
+  },
+  {
+   "id": "g1s-relook300-S24-5767",
+   "slot": "S24",
+   "seed": 5767,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "545630b797271823bf1dd814634702de277c4ab446ae7dbeb02091dacdd95ef0"
+  },
+  {
+   "id": "g1s-relook300-S13-5768",
+   "slot": "S13",
+   "seed": 5768,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "804c2554be08eb801ebf4dab9b2e91f31573c320367a4974969b646525ecc48d"
+  },
+  {
+   "id": "g1s-relook300-S14-5769",
+   "slot": "S14",
+   "seed": 5769,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8d4a6ffc0591748f05277dd64268f49710ea6ceaf12574c1df5de38a6d23ee5e"
+  },
+  {
+   "id": "g1s-relook300-S15-5770",
+   "slot": "S15",
+   "seed": 5770,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "664a76e2ab9c4cff990a8046c87a196bd89b1ed52f7ba3bf41e88b71131f5fd8"
+  },
+  {
+   "id": "g1s-relook300-S16-5771",
+   "slot": "S16",
+   "seed": 5771,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "05efdd8049dc32fbda6d44837f1b7a56243e935808a104f9cd25b3d95ec7160b"
+  },
+  {
+   "id": "g1s-relook300-S17-5772",
+   "slot": "S17",
+   "seed": 5772,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "13c7cb4ddb0f77828461f7296cf1a9c0f698fa98b00928d081e4e4684ffd115f"
+  },
+  {
+   "id": "g1s-relook300-S18-5773",
+   "slot": "S18",
+   "seed": 5773,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8665b598fd425eb1616fcb194ab415a1c1ec37eccfa607120be7f2bf361e1612"
+  },
+  {
+   "id": "g1s-relook300-S19-5774",
+   "slot": "S19",
+   "seed": 5774,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b25b1fe5b5b85f987fb52a61340b21afdb2e4ed0683811a4513ac88bdbb75b04"
+  },
+  {
+   "id": "g1s-relook300-S20-5775",
+   "slot": "S20",
+   "seed": 5775,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "391c4e2af531475957afa31c447c0000a6b80a3c8665ca70d33ffffd928fcd13"
+  },
+  {
+   "id": "g1s-relook300-S21-5776",
+   "slot": "S21",
+   "seed": 5776,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "70592b38aa7dc316dc1539a1734cbc72789f0fa2c91fc470e38d88d6b7fccf62"
+  },
+  {
+   "id": "g1s-relook300-S22-5777",
+   "slot": "S22",
+   "seed": 5777,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ea6556b573c46572786d78cac481a169d36c5fdaca66a3832076608504403ddf"
+  },
+  {
+   "id": "g1s-relook300-S23-5778",
+   "slot": "S23",
+   "seed": 5778,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "03f21bd0372578ef3bd69a1ad78400f6ecc2203cd32c9d859af7753d080a71f9"
+  },
+  {
+   "id": "g1s-relook300-S24-5779",
+   "slot": "S24",
+   "seed": 5779,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "54f9b1073d6b044d8c5d258d36aa1fea08e333ec3aec8f2fc0923f02b5a75014"
+  },
+  {
+   "id": "g1s-relook300-S13-5780",
+   "slot": "S13",
+   "seed": 5780,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "65117fb0e5c92e97d8c4382491d5e178a94115e12d80d45fdf98534c29baff7b"
+  },
+  {
+   "id": "g1s-relook300-S14-5781",
+   "slot": "S14",
+   "seed": 5781,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "08b83bc50c9aa4609c98baedcd110785e3ed5557a3612a6a293b53bba23fcef6"
+  },
+  {
+   "id": "g1s-relook300-S15-5782",
+   "slot": "S15",
+   "seed": 5782,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4b4db45273b65aafc73da74b7782ad8763d3d660d983f92d6bb594d047dae82b"
+  },
+  {
+   "id": "g1s-relook300-S16-5783",
+   "slot": "S16",
+   "seed": 5783,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8f4aa2b03def463b28534ba5d020065557e23010f0e74d5da11de6fb5dceec61"
+  },
+  {
+   "id": "g1s-relook300-S17-5784",
+   "slot": "S17",
+   "seed": 5784,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b2f185acceb7a24886088decff77978424e36ef045002ae42af6e25692b89814"
+  },
+  {
+   "id": "g1s-relook300-S18-5785",
+   "slot": "S18",
+   "seed": 5785,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e5ebe7113cfdf57db16c7fe8547a1ad223e5017aaab2ef45fd5bc79a0fb8b74e"
+  },
+  {
+   "id": "g1s-relook300-S19-5786",
+   "slot": "S19",
+   "seed": 5786,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7741834f399d641e2e74d26039cedc14b7255bffb3b172becc49e093d3cf5655"
+  },
+  {
+   "id": "g1s-relook300-S20-5787",
+   "slot": "S20",
+   "seed": 5787,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "89ad5ffc422246fb709bf48be787800197c7e4bffdad07fe00dd24b3f06ad1f9"
+  },
+  {
+   "id": "g1s-relook300-S21-5788",
+   "slot": "S21",
+   "seed": 5788,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "cd97e0ed1d37522b5224a927768e2d0b73782af2b7e615393179705c6855edb3"
+  },
+  {
+   "id": "g1s-relook300-S22-5789",
+   "slot": "S22",
+   "seed": 5789,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8eadbc0cf2f0004946e2867e4fe4b58227b0bb65588f7a6d304de65e8fd2f878"
+  },
+  {
+   "id": "g1s-relook300-S23-5790",
+   "slot": "S23",
+   "seed": 5790,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f1283fd7c65fa9f88773e14a9ef2e4847942a7764430874985075c401c20bd9e"
+  },
+  {
+   "id": "g1s-relook300-S24-5791",
+   "slot": "S24",
+   "seed": 5791,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a18e39a66c09377df090f3a2481f7c6ede108fc7eb53f81ebf55bf1f5f4fcd28"
+  },
+  {
+   "id": "g1s-relook300-S13-5792",
+   "slot": "S13",
+   "seed": 5792,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c9465e58f6f81ff53ade3b86b083294bbd79ca0df998b504480d68fd57f877ce"
+  },
+  {
+   "id": "g1s-relook300-S14-5793",
+   "slot": "S14",
+   "seed": 5793,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "cf0871df5195b0991e72f9f63cea80335bba42c02443655dba5b21a06e3a5c5b"
+  },
+  {
+   "id": "g1s-relook300-S15-5794",
+   "slot": "S15",
+   "seed": 5794,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6ab92281d9a3343c18080e1d4fbc077f69f14fb4e1dcbd33cc04fc8c48221071"
+  },
+  {
+   "id": "g1s-relook300-S16-5795",
+   "slot": "S16",
+   "seed": 5795,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c2536837ace9bf2cc8366fba31d3a6b3787e3a3a6be57e3a816319e281cade76"
+  },
+  {
+   "id": "g1s-relook300-S17-5796",
+   "slot": "S17",
+   "seed": 5796,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6f8c81e5cf8d53aeab31f65ef37e4aadf554f0b7ed867baa371d1335cbb0e63a"
+  },
+  {
+   "id": "g1s-relook300-S18-5797",
+   "slot": "S18",
+   "seed": 5797,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "1ff0652a93c1cbe1a39e19d8af00bbb04f282926ec4f9159ebc537b151927500"
+  },
+  {
+   "id": "g1s-relook300-S19-5798",
+   "slot": "S19",
+   "seed": 5798,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "cb87a2c2f9242e5ba2f446375fb74ec0d09f5b402d78302c56b36b0d281df04e"
+  },
+  {
+   "id": "g1s-relook300-S20-5799",
+   "slot": "S20",
+   "seed": 5799,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4670445be58344288cfd49a516ee20814a59b9c769fe38a91de29101881ae476"
+  },
+  {
+   "id": "g1s-relook300-S21-5800",
+   "slot": "S21",
+   "seed": 5800,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "bce1cce4a48432d9421314b977ac1656773cee735e35885dd7d591729afa67d7"
+  },
+  {
+   "id": "g1s-relook300-S22-5801",
+   "slot": "S22",
+   "seed": 5801,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "59d56e8f776e9f62179fc94e15ebc95ed51fdbd623afaa092db40ee4888f231b"
+  },
+  {
+   "id": "g1s-relook300-S23-5802",
+   "slot": "S23",
+   "seed": 5802,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9cba377d759d692d7b88d0be1bcc186ed283e4cbc87fb7ae13a390c2bf0405ef"
+  },
+  {
+   "id": "g1s-relook300-S24-5803",
+   "slot": "S24",
+   "seed": 5803,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "065ba6b9c2a178c23243d619c6d2a7aebe59e3a80aab247fbef101e1dcf8bf7c"
+  },
+  {
+   "id": "g1s-relook300-S13-5804",
+   "slot": "S13",
+   "seed": 5804,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2de1d8c4d6ded152257131c1aa7827d87070d6fd52d39c3f923a011364c6bc3e"
+  },
+  {
+   "id": "g1s-relook300-S14-5805",
+   "slot": "S14",
+   "seed": 5805,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "865b29b4c5ad5344393426b98ffa00d9c79934c135ee508c99ddf8a6b66b544e"
+  },
+  {
+   "id": "g1s-relook300-S15-5806",
+   "slot": "S15",
+   "seed": 5806,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "22493b85637a48c6972740bef98eaa92d1db34bfb569de95caa91ecd9f262111"
+  },
+  {
+   "id": "g1s-relook300-S16-5807",
+   "slot": "S16",
+   "seed": 5807,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0b44227b95bc17efd8c6efca0f372a7a6e5363704984674adad7cc51e957c169"
+  },
+  {
+   "id": "g1s-relook300-S17-5808",
+   "slot": "S17",
+   "seed": 5808,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a7fe47cae2682cd3f7784b2331e1e912d3eb809c0891f16af1408dc7a3edacc2"
+  },
+  {
+   "id": "g1s-relook300-S18-5809",
+   "slot": "S18",
+   "seed": 5809,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d477b3d139d189c09b77da1f3986019f81d97ecffdadbf77a77c8e13e69c8cbb"
+  },
+  {
+   "id": "g1s-relook300-S19-5810",
+   "slot": "S19",
+   "seed": 5810,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6c3c6896e4f285869ea5b8257fa86e72f8c460330cdb1e285f623bd6b2529e49"
+  },
+  {
+   "id": "g1s-relook300-S20-5811",
+   "slot": "S20",
+   "seed": 5811,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b6c96356182b025a74a430821d1437200eaa13e5354b0a223290e430ada44293"
+  },
+  {
+   "id": "g1s-relook300-S21-5812",
+   "slot": "S21",
+   "seed": 5812,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b6b09668f85793759ade9ff82e0b51c4dd4dc7319b743fcaf042a43600b3c383"
+  },
+  {
+   "id": "g1s-relook300-S22-5813",
+   "slot": "S22",
+   "seed": 5813,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a38555826baaab6e9356b06937188ec65393cf83510e170c95e1a660f6fee5d3"
+  },
+  {
+   "id": "g1s-relook300-S23-5814",
+   "slot": "S23",
+   "seed": 5814,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "1ca205ee1991399e8393efd110f87f2aafd860bdb7021765abeb61c0ce029a94"
+  },
+  {
+   "id": "g1s-relook300-S24-5815",
+   "slot": "S24",
+   "seed": 5815,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2ea6b2c6c84137a42992729d154378d4c256308098596fa7e2ecf22343b4569f"
+  },
+  {
+   "id": "g1s-relook300-S13-5816",
+   "slot": "S13",
+   "seed": 5816,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b1b12856a0a570989d22595e632f79adea28daca900e08bcfbf2696c766ecf4d"
+  },
+  {
+   "id": "g1s-relook300-S14-5817",
+   "slot": "S14",
+   "seed": 5817,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0eea4d7b944e8817c80f19951dd137f0c9b775de6474e80fd36dba777aac05e0"
+  },
+  {
+   "id": "g1s-relook300-S15-5818",
+   "slot": "S15",
+   "seed": 5818,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "cafa87b6c3614aa956443d4dba68089d599364ea13b6ed0cba001517a7eff2fe"
+  },
+  {
+   "id": "g1s-relook300-S16-5819",
+   "slot": "S16",
+   "seed": 5819,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a77e740a0d256dca3439e1f36574e1932a5c0b13aca6ae47070dea66466dba3a"
+  },
+  {
+   "id": "g1s-relook300-S17-5820",
+   "slot": "S17",
+   "seed": 5820,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "680ec07e002cdfc22cea61397c115b1714bcc93cb8ebe102e3ac6f0feed24822"
+  },
+  {
+   "id": "g1s-relook300-S18-5821",
+   "slot": "S18",
+   "seed": 5821,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b76fd4550f8b1e4b2b655a7534fcca21c2791d0504159b852eaba29d151dada1"
+  },
+  {
+   "id": "g1s-relook300-S19-5822",
+   "slot": "S19",
+   "seed": 5822,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6e6b6f446d20c4aefca108600d82b643f21f441566faa0f7b02c5f2caac4b1a7"
+  },
+  {
+   "id": "g1s-relook300-S20-5823",
+   "slot": "S20",
+   "seed": 5823,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d3873cadc4c739c1930baeb0329ae60e03493dfde8cc8ed61fc3314bfea030c4"
+  },
+  {
+   "id": "g1s-relook300-S21-5824",
+   "slot": "S21",
+   "seed": 5824,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d41ca7872956662c4fea4a79dc5086580a9a049921b0130c69edf1a7248c1dc9"
+  },
+  {
+   "id": "g1s-relook300-S22-5825",
+   "slot": "S22",
+   "seed": 5825,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "37f2750e280e3581afdd924c9ed22785706f4cd752a550e3e0bd03c77fa2ea73"
+  },
+  {
+   "id": "g1s-relook300-S23-5826",
+   "slot": "S23",
+   "seed": 5826,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7b7cb558955837f77c2841f95540c0129b8dec4b98341994c10eb85ffad3ee5c"
+  },
+  {
+   "id": "g1s-relook300-S24-5827",
+   "slot": "S24",
+   "seed": 5827,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0479fa6f36d913ed126b3bc760a14653097a0d5747bcaefff993c3c0b16c847c"
+  },
+  {
+   "id": "g1s-relook300-S13-5828",
+   "slot": "S13",
+   "seed": 5828,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ccc684ae921763550a5aeedb203c8ee39a17d9d25d76b4bb65ad4aaa92a8da2c"
+  },
+  {
+   "id": "g1s-relook300-S14-5829",
+   "slot": "S14",
+   "seed": 5829,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b56e46c7fa0517ce44690f2d1a4f18841b713af2ccffb97d2e37fbb509a09225"
+  },
+  {
+   "id": "g1s-relook300-S15-5830",
+   "slot": "S15",
+   "seed": 5830,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a4053e454c9c7d899ca61deefa7c2127d628e499a79102e15a08ac979e7ead86"
+  },
+  {
+   "id": "g1s-relook300-S16-5831",
+   "slot": "S16",
+   "seed": 5831,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "dc0c4e2fe1258c3b5c5f750f8b75817ff4c69329a30098118255bd92289337c2"
+  },
+  {
+   "id": "g1s-relook300-S17-5832",
+   "slot": "S17",
+   "seed": 5832,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e00add1a774ad1877b12ecd8524624af917587f2df603de1bd20f6d6498f5aff"
+  },
+  {
+   "id": "g1s-relook300-S18-5833",
+   "slot": "S18",
+   "seed": 5833,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "5be2b469be999b0d7e7316d422a032ebb556a1eec70da591d70535563160e2ac"
+  },
+  {
+   "id": "g1s-relook300-S19-5834",
+   "slot": "S19",
+   "seed": 5834,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ccb3395c7b9b3d2fdc90a395e0125012b61c478c05755343d81fde68ef877c9c"
+  },
+  {
+   "id": "g1s-relook300-S20-5835",
+   "slot": "S20",
+   "seed": 5835,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4a5d6dcd42781d09c3bc27fd795fe9f28b54066d9d67904a82ba8a8f1e22c5e4"
+  },
+  {
+   "id": "g1s-relook300-S21-5836",
+   "slot": "S21",
+   "seed": 5836,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "2717d0e02c9a83c92c1c268fbeb2f225c9b424dfc1e406bd56ac6c754c1013af"
+  },
+  {
+   "id": "g1s-relook300-S22-5837",
+   "slot": "S22",
+   "seed": 5837,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d3b9d9fb3d847ace919b9aa15325a41ddaed0bd07614b724f27707d1ebd54034"
+  },
+  {
+   "id": "g1s-relook300-S23-5838",
+   "slot": "S23",
+   "seed": 5838,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3cd7e65b0a3235eb2408cd3793e2b02007bb2533a5164fc905c2b4296c632968"
+  },
+  {
+   "id": "g1s-relook300-S24-5839",
+   "slot": "S24",
+   "seed": 5839,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8df9e37245237e7bbbd6185daa2b8efd46d471f6fda94a57cfd2115ee0df6116"
+  },
+  {
+   "id": "g1s-relook300-S13-5840",
+   "slot": "S13",
+   "seed": 5840,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f0d85be82b82d568a04e99db284df9e561fa7d6b68796bf9d6c4b4d4f134a24f"
+  },
+  {
+   "id": "g1s-relook300-S14-5841",
+   "slot": "S14",
+   "seed": 5841,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "65c3655e2bc7a21e1d0cdc331275bcb0a4e6b64e6cb40e544b4450c9a8ed09cb"
+  },
+  {
+   "id": "g1s-relook300-S15-5842",
+   "slot": "S15",
+   "seed": 5842,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "69e2f7a2f0aaa9e9723553cddc7c7e3d5af38cf9fa8f80af08e6394a2dc360c8"
+  },
+  {
+   "id": "g1s-relook300-S16-5843",
+   "slot": "S16",
+   "seed": 5843,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "fadab98471f9e0860c54ef181f702959fe6a3e96a74bf3bca70404f4055724d9"
+  },
+  {
+   "id": "g1s-relook300-S17-5844",
+   "slot": "S17",
+   "seed": 5844,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8966ac183d2cfecd8ccde2af7502c78256b87bbd8f7309fbc066094b064c45da"
+  },
+  {
+   "id": "g1s-relook300-S18-5845",
+   "slot": "S18",
+   "seed": 5845,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a4150fb9c7894c3d5b8e487faf7f614e83d752893e11bc0124ad01e5f1d74c29"
+  },
+  {
+   "id": "g1s-relook300-S19-5846",
+   "slot": "S19",
+   "seed": 5846,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "adef75cd16c0a9e626207f8fecfe8f4a8e42e58a297688d6090edb0d1ba71890"
+  },
+  {
+   "id": "g1s-relook300-S20-5847",
+   "slot": "S20",
+   "seed": 5847,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4ae324337307117d7aabdf23c1e2416ea28c488bb2d9402d104f9828ee10d317"
+  },
+  {
+   "id": "g1s-relook300-S21-5848",
+   "slot": "S21",
+   "seed": 5848,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "5c7ea625b574b47d0bdb0838632b9868898768d153e326d47faaab1af24942ea"
+  },
+  {
+   "id": "g1s-relook300-S22-5849",
+   "slot": "S22",
+   "seed": 5849,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "ae4305621969bc903d621286ae1bba97ea774a6988233e7918f8db5f83afab3f"
+  },
+  {
+   "id": "g1s-relook300-S23-5850",
+   "slot": "S23",
+   "seed": 5850,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c215eacb192d845bd5988df0fc549c9c823f30269810cd25260622658678ec4b"
+  },
+  {
+   "id": "g1s-relook300-S24-5851",
+   "slot": "S24",
+   "seed": 5851,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6225fbbdbaa37c0d803c32bc910f4e4153415d14a9f203115a7d1ab88df4c78b"
+  },
+  {
+   "id": "g1s-relook300-S13-5852",
+   "slot": "S13",
+   "seed": 5852,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0ae6695f8407459b3062783a5d2a1e25c983898708919ecd9633bef5aec2e50a"
+  },
+  {
+   "id": "g1s-relook300-S14-5853",
+   "slot": "S14",
+   "seed": 5853,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "adb2f58b656b42321e22e3c82663e8a8e9a1f33c233de4926c4aab42d442381c"
+  },
+  {
+   "id": "g1s-relook300-S15-5854",
+   "slot": "S15",
+   "seed": 5854,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6cb0a6fdd14dc8f6dc373bd92813f29e91d363de9d2763dd56d2c72eaa9a7714"
+  },
+  {
+   "id": "g1s-relook300-S16-5855",
+   "slot": "S16",
+   "seed": 5855,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c3bb69d2c88ccb7afa681b5a767e9c8e616e3091ee9be219628208843e7a8024"
+  },
+  {
+   "id": "g1s-relook300-S17-5856",
+   "slot": "S17",
+   "seed": 5856,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "207ccabd17add975d06e25a7486da859c9676cbb3c4f1c9dd7cf5d997177ecd2"
+  },
+  {
+   "id": "g1s-relook300-S18-5857",
+   "slot": "S18",
+   "seed": 5857,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0c05f3e838defb44788992815859951e476a2142aaee98b07dd41bbb628dc497"
+  },
+  {
+   "id": "g1s-relook300-S19-5858",
+   "slot": "S19",
+   "seed": 5858,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "373e47a08194544009dfc722368265866a5587fb97b34f0060eab8b1d773d31c"
+  },
+  {
+   "id": "g1s-relook300-S20-5859",
+   "slot": "S20",
+   "seed": 5859,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "d901e284bc792307d5aeb7f55f46c98199b214ff7aa6a9abccdce9b76bfd2f11"
+  },
+  {
+   "id": "g1s-relook300-S21-5860",
+   "slot": "S21",
+   "seed": 5860,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "60325d8500077a30295782a7f66bbd3d1ecc2663955fdb48cb2a4bf71b723ea2"
+  },
+  {
+   "id": "g1s-relook300-S22-5861",
+   "slot": "S22",
+   "seed": 5861,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7fa9af837be98acbcd5f0be7425163c186d4cf88dcce8ef31c8cd0eaf719f854"
+  },
+  {
+   "id": "g1s-relook300-S23-5862",
+   "slot": "S23",
+   "seed": 5862,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "62862b75b1a28e855bd6660cc25d412a46253c00e0965b14de574d81bad6766f"
+  },
+  {
+   "id": "g1s-relook300-S24-5863",
+   "slot": "S24",
+   "seed": 5863,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a74d525d950d9b8ed9da8799024cedaba95cb7e5d83656823adecd476ac11604"
+  },
+  {
+   "id": "g1s-relook300-S13-5864",
+   "slot": "S13",
+   "seed": 5864,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "4c4242056b1a3f7b0a02c04b2ddec44352593eae8ec27aaaa17582dec95fb86e"
+  },
+  {
+   "id": "g1s-relook300-S14-5865",
+   "slot": "S14",
+   "seed": 5865,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "53c00a9ecf57b643e7947388c0b1dd9253bf4953cd7032cc4da3af599ed4cf26"
+  },
+  {
+   "id": "g1s-relook300-S15-5866",
+   "slot": "S15",
+   "seed": 5866,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3196a2cada0835ed830f429ef77b10ae420923430c8084f8f496d12a32c453d8"
+  },
+  {
+   "id": "g1s-relook300-S16-5867",
+   "slot": "S16",
+   "seed": 5867,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9c1f8fdc2cb868e92abd1f95a35ee15b08672bb3442dd126ee2bf12e4118420d"
+  },
+  {
+   "id": "g1s-relook300-S17-5868",
+   "slot": "S17",
+   "seed": 5868,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "8d8e67159c1544c96bea1aa8b34bf9a1b6211fde237cfaf6a9106cbe3941a08a"
+  },
+  {
+   "id": "g1s-relook300-S18-5869",
+   "slot": "S18",
+   "seed": 5869,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "5cf5843820fdf63c8fa186ab2ff3d6e66ee3d9d6c72cd57bdee2fd898bac4c8d"
+  },
+  {
+   "id": "g1s-relook300-S19-5870",
+   "slot": "S19",
+   "seed": 5870,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "9aca0308358b0c2bad5a929a8ef688b5d2b33eeb34ba995dd9e3cbecc96a6195"
+  },
+  {
+   "id": "g1s-relook300-S20-5871",
+   "slot": "S20",
+   "seed": 5871,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "3e50e40e1d3e71dbaca08aac6fc3b9d378eee0817ecadff129d012042fa0e7d1"
+  },
+  {
+   "id": "g1s-relook300-S21-5872",
+   "slot": "S21",
+   "seed": 5872,
+   "passed": true,
+   "stop": "Opening still occupied or occluded",
+   "audit_sha256": "3871c901c2db2920345cc22a780eae58c9b329f5aba5d97a690291d0091bd68a"
+  },
+  {
+   "id": "g1s-relook300-S22-5873",
+   "slot": "S22",
+   "seed": 5873,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "e4f6dccd95afb5140449fbeee24ef5661dd6fd463ce8e0a588ca06d20a92636f"
+  },
+  {
+   "id": "g1s-relook300-S23-5874",
+   "slot": "S23",
+   "seed": 5874,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7124f8de11ce820469a51171fc098a6893122c103f40006219d77635067a1586"
+  },
+  {
+   "id": "g1s-relook300-S24-5875",
+   "slot": "S24",
+   "seed": 5875,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "51b8b97b053c2e76f4fa16515f62d2587b7366e409e0dae4e50a43add15b737f"
+  },
+  {
+   "id": "g1s-relook300-S13-5876",
+   "slot": "S13",
+   "seed": 5876,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a2bcb7b7fb4c57bd49f81460df702dc3a3f44fcfc739c9e0e9927f62480a0cae"
+  },
+  {
+   "id": "g1s-relook300-S14-5877",
+   "slot": "S14",
+   "seed": 5877,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "12acf272419203eaafbe92c42d07e54537f6e7707a7a3bd22d55365515f97491"
+  },
+  {
+   "id": "g1s-relook300-S15-5878",
+   "slot": "S15",
+   "seed": 5878,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "01d8851bdc6a07b0aa2e8b468185c4b6a3fd516dcf2dc6e4983a1ba850b14599"
+  },
+  {
+   "id": "g1s-relook300-S16-5879",
+   "slot": "S16",
+   "seed": 5879,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c57bc6f89b28b8eb5e46fa4a5357875612fbd8ca957409e62482d1beecd817dd"
+  },
+  {
+   "id": "g1s-relook300-S17-5880",
+   "slot": "S17",
+   "seed": 5880,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "49b09fb68bc0a23b930bd72e8d911725abe759aa7e7c645355ef7f589ebfe8f7"
+  },
+  {
+   "id": "g1s-relook300-S18-5881",
+   "slot": "S18",
+   "seed": 5881,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "991e3932fb2fc9f3d51194a955fa680daaca1e62d174609186463f2065c967d9"
+  },
+  {
+   "id": "g1s-relook300-S19-5882",
+   "slot": "S19",
+   "seed": 5882,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "b349d3f2838b3e297901ad8bd9191d29070e429b9e9aff4f6bc819c2a955c50c"
+  },
+  {
+   "id": "g1s-relook300-S20-5883",
+   "slot": "S20",
+   "seed": 5883,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "6f85350114514018abd5a0bca4586d6d38a5530771081c20ed6c934e33859eec"
+  },
+  {
+   "id": "g1s-relook300-S21-5884",
+   "slot": "S21",
+   "seed": 5884,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "640847a982c1e2a33af152f538b4db50d6868a64718212c0e6ed8a61e5c763c1"
+  },
+  {
+   "id": "g1s-relook300-S22-5885",
+   "slot": "S22",
+   "seed": 5885,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a225bc0ced294fbd99741b53614203648499a20f979694bd1f40da385d794426"
+  },
+  {
+   "id": "g1s-relook300-S23-5886",
+   "slot": "S23",
+   "seed": 5886,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "572bfc906cb44a8e14ae6341e9de248d4de2ed1c18701b9946f5692a5bf7f201"
+  },
+  {
+   "id": "g1s-relook300-S24-5887",
+   "slot": "S24",
+   "seed": 5887,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0fac348793d46245fb4a8a9de3e5789903742adcc37a54aa030275fd16e1dc27"
+  },
+  {
+   "id": "g1s-relook300-S13-5888",
+   "slot": "S13",
+   "seed": 5888,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0af18ddce26a72abd9756372639bd25108b31c40179585358de58b8da15fe0b0"
+  },
+  {
+   "id": "g1s-relook300-S14-5889",
+   "slot": "S14",
+   "seed": 5889,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "886f33a0f8776d1664288231a9986db401ed96f93085f4df6c2691c407d026fe"
+  },
+  {
+   "id": "g1s-relook300-S15-5890",
+   "slot": "S15",
+   "seed": 5890,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "a5adbf72839f301c9756745017429ab9a41aaa90cfea7582191b1290077caa4d"
+  },
+  {
+   "id": "g1s-relook300-S16-5891",
+   "slot": "S16",
+   "seed": 5891,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "70d5d5bf9615b4157919cebc5ca840b5b5798f5089bf0399bf55f2833adee66e"
+  },
+  {
+   "id": "g1s-relook300-S17-5892",
+   "slot": "S17",
+   "seed": 5892,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "879afb701780a8efaf15fb0e9f6b137f8612bda19b964b3c527ec1f31219b077"
+  },
+  {
+   "id": "g1s-relook300-S18-5893",
+   "slot": "S18",
+   "seed": 5893,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "1f805cf25790a43e4599d95f0a322d794969f37e65eb345929bfb4741e16f7d5"
+  },
+  {
+   "id": "g1s-relook300-S19-5894",
+   "slot": "S19",
+   "seed": 5894,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "7cb109038404f48080158fa0b7f63286365de7c8376cea83f92e4e240cd63107"
+  },
+  {
+   "id": "g1s-relook300-S20-5895",
+   "slot": "S20",
+   "seed": 5895,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "0daa069685f725286e380bd4088bc8a0d18fc02805b61188d8b13440f6d01646"
+  },
+  {
+   "id": "g1s-relook300-S21-5896",
+   "slot": "S21",
+   "seed": 5896,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "aeb399440ad560097445eb390ecca226dfe811be25109fd92b32390adbfb6358"
+  },
+  {
+   "id": "g1s-relook300-S22-5897",
+   "slot": "S22",
+   "seed": 5897,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "58d1b3e79cd54edea7af5966495a91393130fa32a67299871d216e9f2246985b"
+  },
+  {
+   "id": "g1s-relook300-S23-5898",
+   "slot": "S23",
+   "seed": 5898,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "c4bbb6d62e775b17baa725071b7d4767118c83c9ab61addcc06a8ecda530b4c0"
+  },
+  {
+   "id": "g1s-relook300-S24-5899",
+   "slot": "S24",
+   "seed": 5899,
+   "passed": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "audit_sha256": "f3f38fa5c539dedd54a2bd09c73cfe39417cdb116f8bf9fbfe7cd6bd6ae5f477"
+  }
+ ]
+}

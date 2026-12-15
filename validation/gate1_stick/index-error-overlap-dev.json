@@ -1,0 +1,9 @@
+{
+  "study": "gate1-stick-index-error-overlap-dev",
+  "note": "Dev only. Offline replay of recorded sensor streams, no simulation. Right index motor error (motor indices 39 and 40) during guarded approach, compared with index-contact ticks from the contact log.",
+  "trials": {
+    "dcc-S15-100": {"index_contact_ticks": 90, "error_during_index_contact_median_mrad": 1.43, "error_during_index_contact_range_mrad": [0.01, 2.28], "error_without_index_contact_median_mrad": 0.01, "error_without_index_contact_p99_mrad": 2.08},
+    "dcc-S15-101": {"index_contact_ticks": 0, "thumb_contact_ticks": 56, "error_without_index_contact_median_mrad": 0.02, "error_without_index_contact_p99_mrad": 0.14, "thumb_error_during_thumb_contact_median_mrad": 4.37}
+  },
+  "conclusion": "Index joint tracking error overlaps between contact and no-contact ticks (p99 without contact 2.08 mrad against contact median 1.43 mrad). It does not separate index contact reliably. Thumb error does separate."
+}
