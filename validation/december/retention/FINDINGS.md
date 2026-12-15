@@ -1508,3 +1508,12 @@ With the correct mapping:
 - **Q4:** seeding each frame from the last issued estimate is unlikely to help, because the same spikes occur in the main stream.
 - **Reading:** the bad issues are about −5.6 mm in part z. The prior itself is about −13.5 mm off in z, so the registration is not simply staying at the prior. The same −5 mm z error also appears in the 14 raw main-stream spikes, which suggests a second, repeatable registration minimum. The filter's consistency vote lets a repeatable wrong answer through. This hypothesis is being tested with multi-start registration on saved frames. The Q4 statement above is an untested inference. No separator found so far — not residual, inliers, normals, margin, jump or covariance. A data-dependent uncertainty, such as multi-start agreement, has not been tried.
 - **Correction:** the wrong "nearer than the typical prior" sentence now has a dated correction field.
+
+**Why the controller refuses in-hand estimates** (dev/inhand-g 61d7e65c, 62f89e01; dev diagnostic; no code change).
+- **Cause:** the policy calls the estimator with no calibration (policy.py:48). It therefore runs the superseded Amendment 4b extrinsic prior on the 800-sample CAD, and has no causal filter (`inhand_filter` is imported only by tests).
+- **Reproduction:** 7 of 7 logged reasons reproduced on g0-stick-S13-0. In y, sigma is 1.56 mm from the fit plus 1.99 mm from the 4b extrinsic term, 2.53 mm in total against the 2.5 mm gate.
+- **With the registered design:** passing the calibrated X / Sigma_X of Amendments 4c/4e cuts the extrinsic y term to 1.22 mm, and accepts 7 of 7 sampled frames. Inlier fraction is 0.150–0.155 against a 0.15 gate, so that margin is thin.
+- **Separate cause:** the 10 low-explanation refusals sit at inlier fraction 0.147–0.150. Fixing them needs the registered 4i/4j rule, not calibration.
+- **Engine gap:** the wrist camera exists only in dev scene variants built by `inhand_study.build`; the release TRIM_ROOT model has no `wrist_cam`. The engine therefore needs the wrist camera added to the robot model it builds before any in-hand wiring can run on the station.
+- **Provenance correction:** the 62/70 accepted in 4h_intermediate is the **release** run g0-release-S13-0, not stick.
+- **Next (dev only, Amendment 6):** wire calibrated X / Sigma_X and the 4f WindowFilter into the policy's read-only in-hand path, and add the wrist camera to the engine model. None of this is gate evidence until the corrected 4g check is registered and passed.
