@@ -207,6 +207,10 @@
       "40 paired seeds give limited power; a non-significant result is not evidence of equivalence.",
       "Host load was high during phase 2; wall-time medians are affected by load and are reported as measured.",
       "Lateral reference for D02-D18 is out of scope for this phase."
-    ]
+    ],
+    "reviewer_open_items": [
+      "Reviewer (final, no HIGH): MEDIUM stand-up completion does not check pelvis height against walk_z (crouch-only code). MEDIUM stand-up contacts are counted in leg 2 (crouch-only). LOW failed stand-up event name in the parent stage map. These touch only the crouch path, which phase 3 does not run; they are open and recorded, not fixed, to keep the code frozen for this pre-registration."
+    ],
+    "concurrency": "At most 3 sims. Dropped to 2 while the 1-minute load is above 60. Nothing killed."
   }
 }
