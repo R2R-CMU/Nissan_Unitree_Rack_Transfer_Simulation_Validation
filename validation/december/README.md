@@ -4,7 +4,7 @@
 
 ## What the station actually does
 
-The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:8770/whole-body) now serves `af40a30b` (round-13 navigation, corrected status text). The earlier builds were `3617e54c`, `82d07ad9`, `c532ecd0` and `7cd39a2d`, and both are kept for rollback. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
+The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:8770/whole-body) now serves `9c7fd73c` (gate-1 retention settings for the short trim at S13–S24, see below). The previous build `af40a30b` (round-13 navigation) and the earlier builds `3617e54c`, `82d07ad9`, `c532ecd0` and `7cd39a2d` are kept for rollback. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.
 
 **Unloaded rack-to-rack loop (no part).** This is a separate run type. The robot walks from the aisle start to S13 and docks there. It then steps back, turns, walks to destination D01 and docks with its arms held in the walking posture. Finally it returns to the start. Only head depth, encoders and the IMU are used.
 - **Development seeds:** 10/10 loops completed.
@@ -21,6 +21,29 @@ The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:
 For S13 the robot walks with SONIC and uses depth to estimate the front plane and lateral edge of the rack. It aligns its torso while keeping the feet planted. A simulated head camera and depth sensor, encoders and inertial readings supply the observation stream. An isolated process estimates the part pose, ranks right-hand grips against the estimated scene and computes joint torques. There are no stickers or special part textures. This is a local approach to one opening. No general route planner, continuous object tracking, loaded walk or return is implied.
 
 The controller turns a fully withdrawn short trim down to reduce the moment at the wrist. This changed the failure mode. In eight earlier single-part extended holds, all horizontal grips slipped free. The downward turn retained contact at the nominal openings, but the part still moved in the hand. The true contact and displacement checks below use the evaluator only. The controller never receives their results. Carry stays disabled even if a short grip check passes.
+
+## Gate 1: short-trim retention (December 15)
+
+The served build runs the short trim at S13–S24, docked, under the `stick` solver profile (impratio 50, the owner's gate profile). It adds two features:
+
+- **Index clearance:** the index finger is kept 5 mm clear of the part at the grasp.
+- **Re-look:** a waist re-look after a half-surface observability refusal, at most twice.
+
+The third pre-registered confirmatory (seeds 5600–5899, 25 per slot) passed 300/300 (Wilson 95% lower bound 0.987, requirement ≥ 0.95).
+
+- **Hold:** every trial held the trim for the full 7 s after a 510–515 mm withdrawal. Wrist-relative drift was 2.8 mm median, 3.8 mm p95 and **4.9 mm worst** against the 5 mm limit. Rotation was 1.9° worst against 3°.
+- **Clean:** there was no left-arm contact, fixture hit or solver warning.
+- **Re-look:** it triggered in none of the 300 trials, so its benefit is **untested**.
+- **Earlier confirmatories:** 97/100 and 99/100 failed under their own rules. They are reported separately and not pooled.
+- **Identity:** before promotion, six recorded trials and one station trial reproduced the recorded control and bus hashes exactly, and sensor replay was exact.
+- **Settings scope:** other slots, the walking approach and Warp keep their previous defaults.
+
+**Still disabled or unsolved.** Carrying a part while walking stays disabled. Closure drift (12 mm median) means a validated in-hand re-estimate is needed first, and that is not yet adopted. The long trim (S01–S12) and pillar (S25–S30) are not extracted:
+
+- **Long trim:** the planted arm pulls only 0.12–0.13 m against 0.87 m needed.
+- **Pillar:** end grasps need about twice the available finger force, and no near-CoM pinch fits the open hand.
+
+Details are in [retention/FINDINGS.md](retention/FINDINGS.md).
 
 ## Right-hand and sensor checks
 
