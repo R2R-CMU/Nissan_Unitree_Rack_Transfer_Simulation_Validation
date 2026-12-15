@@ -1010,3 +1010,12 @@ No falls and no rack or invalid contact in either arm.
   - 1 start-check correction limit.
 
 The excess under `stick` is concentrated in return-turn move timeouts (5 vs 2). That is consistent with impratio 50 changing foot contact during turns. It has not been diagnosed.
+
+**Update: cause of the in-hand registration failures** (dev only; dev/inhand-g 95ae9d92)
+
+The registration is landing in the right place but is then rejected by the inlier-fraction gate.
+- **Fit accuracy.** On 425 of 439 refused frames, the final ICP pose is within 5 mm / 3° of truth (median 1.02 mm / 0.5°). Local minima are therefore ruled out.
+- **Gate.** The inlier fraction sits right at the 0.15 gate (medians 0.144–0.153). The inlier count is ample: about 570 against a minimum of 60. The fraction is low because the denominator is all of the roughly 13,000 observed points, including surfaces that are not part of the CAD model.
+- **Visibility.** Part visibility is about 9% on refused and registered frames alike, so view geometry is not the cause.
+
+**Coordinator decision.** The 0.15 gate will not be lowered. Instead, Amendment 4i will crop the cloud to a region of interest built from permitted inputs only: the CAD envelope at the prior in-hand pose plus the search window. The fraction will be computed over that crop. Before evaluation, it will be pre-registered with a false-acceptance check.
