@@ -22,20 +22,20 @@ For S13 the robot walks with SONIC and uses depth to estimate the front plane an
 
 The controller turns a fully withdrawn short trim down to reduce the moment at the wrist. This changed the failure mode. In eight earlier single-part extended holds, all horizontal grips slipped free. The downward turn retained contact at the nominal openings, but the part still moved in the hand. The true contact and displacement checks below use the evaluator only. The controller never receives their results. Carry stays disabled even if a short grip check passes.
 
-## Gate 1: short-trim retention (December 15)
+## Gate 1: short-trim retention, hold criterion (December 15)
 
 The served build runs the short trim at S13–S24, docked, under the `stick` solver profile (impratio 50, the owner's gate profile). It adds two features:
 
 - **Index clearance:** the index finger is kept 5 mm clear of the part at the grasp.
 - **Re-look:** a waist re-look after a half-surface observability refusal, at most twice.
 
-The third pre-registered confirmatory (seeds 5600–5899, 25 per slot) passed 300/300 (Wilson 95% lower bound 0.987, requirement ≥ 0.95).
+The third pre-registered confirmatory (seeds 5600–5899, 25 per slot) passed the 7 s hold criterion 300/300 (Wilson 95% lower bound 0.987, requirement ≥ 0.95). Gate 1 also has a pre-walk condition (closure drift ≤ 5 mm / 3°, or a validated in-hand re-estimate); that condition is **still open**, because closure drift is 15 mm at p95 and no in-hand estimate is adopted yet.
 
 - **Hold:** every trial held the trim for the full 7 s after a 510–515 mm withdrawal. Wrist-relative drift was 2.8 mm median, 3.8 mm p95 and **4.9 mm worst** against the 5 mm limit. Rotation was 1.9° worst against 3°.
 - **Clean:** there was no left-arm contact, fixture hit or solver warning.
 - **Re-look:** it triggered in none of the 300 trials, so its benefit is **untested**.
 - **Earlier confirmatories:** 97/100 and 99/100 failed under their own rules. They are reported separately and not pooled.
-- **Identity:** before promotion, six recorded trials and one station trial reproduced the recorded control and bus hashes exactly, and sensor replay was exact.
+- **Identity:** six recorded trials re-run on the integration build `08ffb16b`, and one station trial on the served build `9c7fd73c` (which differs only in run-recording and replay code), reproduced the recorded control and bus hashes exactly. Sensor replay was exact.
 - **Settings scope:** other slots, the walking approach and Warp keep their previous defaults.
 
 **Still disabled or unsolved.** Carrying a part while walking stays disabled. Closure drift (12 mm median) means a validated in-hand re-estimate is needed first, and that is not yet adopted. The long trim (S01–S12) and pillar (S25–S30) are not extracted:

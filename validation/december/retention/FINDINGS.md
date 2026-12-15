@@ -1444,3 +1444,9 @@ With the correct mapping:
 - **Rotation:** p95 4.8° and max 7.0° (pitch p95 4.5°, yaw p95 2.7°). The translation norm has a median of 11.0 mm.
 - **At D01–D12 without an in-hand estimate:** vertical is comfortable. Lateral is **marginal**: about 23 mm including yaw at the tip, against 26.9 mm, before any head rack-front error, which is unmeasured. Source re-insertion is infeasible.
 - **Open owner question:** scene.json defines no single-part orientation for the D slots; their mode is "lean 90902 pair". The source orientation fits geometrically. Nissan's required orientation and pairing at the destination is needed before any placement scoring is pre-registered.
+
+**Wording corrections to today's gate-1 entries:**
+- **What passed:** the 300/300 passed the gate-1 **hold criterion**. Amendment 6 §3 also puts a **pre-walk condition** in gate 1: closure drift ≤ 5 mm / 3°, or a validated held-pose re-estimate. That condition is open, since closure drift is 15 mm at p95, so gate 1 as a whole is not yet complete. The README is corrected.
+- **Identity trials:** six ran on 08ffb16b and one on the served 9c7fd73c.
+- **Long trim:** the torso-sweep reach result rests on slot S01 only.
+- **In-hand note:** the main-stream prior is the grasp-library pose (inhand.py:173), not truth plus noise. So the clean main stream (0/608 out of gate) already operates with the real closure-drift prior error, about 11 mm median. The wrong-prior controls add further error on top of it.
