@@ -1385,3 +1385,21 @@ With the correct mapping:
 - **Decision:** Amendment 4k (4j plus 4f) is **not registered**. The held-out seeds 611–615 stay untouched.
 - **Runtime:** about 1.6 s per frame on an idle core. The cost is the grid score (0.62 s), mesh and occluder (0.34 s) and forward kinematics (0.26 s). The 9.2 s seen in batch runs comes from machine load. No speedup was applied.
 - **Next:** a descriptive check, on these dev frames, of whether a per-frame fit-quality signal separates the wrong-prior issues from the main stream.
+
+**Gate 1 (short-trim hold retention), third confirmatory: 300/300, PASS** (dev/gate1-relook 2b7ead69; Amendment 8 registered in 7e79270e before any trial; code b3d236f8; seeds 5600–5899, 25 per slot S13–S24; `stick`, index clearance 5 mm, `TRIM_RELOOK=1`).
+- **Result:** 300 of 300 pass, Wilson 95% lower bound 0.987, against the registered requirement of ≥ 0.95 (≤ 7 failures). I checked this from results-stick-relook300.json: 300 unique seeds, all 12 slots at 25 each.
+- **Hold:** every trial held the full 6.999 s.
+
+  | Measure | Median | p95 | Max |
+  |---|---|---|---|
+  | Wrist-relative drift | 2.77 mm | 3.78 mm | **4.89 mm** (limit 5 mm) |
+  | Rotation | 1.33° | 1.65° | 1.87° |
+
+- **Clean:** 0 left-arm contact steps, 0 fixture hits, 0 solver warnings. Withdrawal was 510–515 mm.
+- **Re-look:** it fired in **0 of 300** trials. This run shows the flag-on configuration does not regress; it does **not** test the re-look's benefit. Dev evidence for the benefit is two seeds (5431 and S20 dev seed 95).
+- **Earlier confirmatories:** 97/100 (5300–5399) and 99/100 (5400–5499) both failed under their own amendments. They stay as recorded and are not pooled. All three outcomes count, and this one passed under the code registered for it.
+- **Caveats:**
+  - The worst drift, 4.89 mm, leaves only 0.11 mm of margin to the limit.
+  - Closure drift is a median of 12.4 mm (p95 15.7 mm), so loaded walking still needs the in-hand re-estimate, which is not yet adopted.
+  - Floating-base effects of walking are not tested here.
+- **Status:** the gate-1 hold criterion is met for the short trim at S13–S24. Loaded walking stays disabled until the in-hand re-estimate passes its own gate.
