@@ -1,8 +1,11 @@
 {
- "scope": "Simulation diagnosis of gate 2 (long trim and pillar extraction). Development evidence only. Not a KPI attempt.",
+ "scope": "Simulation diagnosis of gate 2 (long trim and pillar extraction). Development evidence only. Not a KPI attempt. No new trials were run for this file.",
+ "gate2_scope_note": "The 64 dynamic-bench trials are all long trim (part2 fixture seated at S01), 8 poses x 4 draws x 2 solvers. No pillar trial is in this file.",
  "source_records": {
-  "dynamic_bench_per_trial": "fixture bench, floating hand, 8 poses x 4 draws x 2 solvers (dyn_results_v2.json, post review fixes; the v1 file is superseded)",
-  "robot_station_rowC": "validation/december/development.json studies.rowC"
+  "dynamic_bench": "dyn_results_v2.json (post review fixes; v1 superseded, gave 3/32 stick before fixes)",
+  "robot_station": "validation/december/development.json studies rowC, shiftD",
+  "offline_grasp_tests": "dec_grasp_dev repro_01/part2_trials.json (long), pinch_01/part3_trials.json (pillar)",
+  "live_long_S07": "dec_motion_dev/split/live4.txt (16 attempts, 0.85 m pull)"
  },
  "gate2_counts": {
   "release_impratio5": {
@@ -11,15 +14,16 @@
    "full_draws": 0,
    "failures": 32,
    "failure_classes": {
+    "not_engaged_pushed_in": 3,
     "opposition_lost_hold": 1,
-    "opposition_lost_withdraw": 31
+    "opposition_lost_withdraw": 28
    },
    "flags_on_failures": {
     "floor_drop": 9,
     "palm_contact": 3,
     "rack_contact": 0
    },
-   "lost_trials_pull_m_min_median_max": [
+   "lost_pull_m_after_prepull_min_median_max": [
     -0.066,
     0.581,
     0.781
@@ -32,9 +36,9 @@
    "full_draws": 2,
    "failures": 30,
    "failure_classes": {
+    "not_engaged_pushed_in": 3,
     "opposition_lost_hold": 2,
-    "opposition_lost_withdraw": 27,
-    "pass": 2,
+    "opposition_lost_withdraw": 24,
     "short_withdraw_no_loss_flag": 1
    },
    "flags_on_failures": {
@@ -42,7 +46,7 @@
     "palm_contact": 5,
     "rack_contact": 0
    },
-   "lost_trials_pull_m_min_median_max": [
+   "lost_pull_m_after_prepull_min_median_max": [
     -0.066,
     0.554,
     0.849
@@ -50,47 +54,7 @@
    "hold_screen_passes": 16
   }
  },
- "dominant_limit": {
-  "as_measured_in_station": "kinematic: docked stance reach",
-  "reach_needed_full_draw_m": {
-   "long_trim": 0.87,
-   "pillar": 0.55
-  },
-  "reach_from_feet_planted_dock_m": {
-   "long_trim": 0.1,
-   "pillar": 0.08
-  },
-  "reach_planner_plannable_m": {
-   "long_trim": 0.2,
-   "pillar": "none at 0.12 or 0.20"
-  },
-  "planner_max_single_pull_m": 0.54,
-  "rowC_robot_pulls_mm": {
-   "long_trim_min_median_max": [
-    92.42,
-    93.31,
-    94.07
-   ],
-   "pillar_min_median_max": [
-    83.8,
-    84.22,
-    84.63
-   ]
-  },
-  "rowC_stop_reason": "Far end still inside the source opening (programmed stop at reach; no robot-to-rack contact)",
-  "grip_when_reach_unconstrained": "opposition lost during 0.51 m withdraw in 30/32 (stick) and 32/32 (release) bench trials",
-  "rack_collision": "0 rack hits in 64 bench trials; rowC robot_fixture_contact false in 30/30",
-  "caveat": "pull_m for lost trials exceeds the 0.51 m commanded withdraw, so it includes displacement after loss; time of loss is not stored in the summary record"
- },
- "regrasp_pull_m": {
-  "long_trim": 0.36,
-  "pillar": 0.15
- },
- "step_back_needed_for_regrasp_m": {
-  "long_trim": 0.26,
-  "pillar": 0.07
- },
- "per_trial": [
+ "dynamic_bench_trials_all_long_trim_fixture": [
   {
    "solver_impratio": 5.0,
    "pose_rank": 2,
@@ -101,9 +65,17 @@
    "pull_m_after_0p36_prepull": 0.575,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 0.94
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 194.81,
    "hold_drift_mm": 99.36,
    "hold_drift_deg": 35.87,
    "rack_hits": 0
@@ -118,9 +90,17 @@
    "pull_m_after_0p36_prepull": 0.561,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 0.89,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 209.95,
    "hold_drift_mm": 11.23,
    "hold_drift_deg": 6.95,
    "rack_hits": 0
@@ -135,9 +115,17 @@
    "pull_m_after_0p36_prepull": 0.576,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.59,
+    "lift": 1.0,
+    "withdraw": 0.92,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 206.59,
    "hold_drift_mm": 16.69,
    "hold_drift_deg": 11.8,
    "rack_hits": 0
@@ -152,9 +140,17 @@
    "pull_m_after_0p36_prepull": 0.592,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 0.92,
+    "hold": 0.99
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 191.88,
    "hold_drift_mm": 15.75,
    "hold_drift_deg": 11.97,
    "rack_hits": 0
@@ -169,10 +165,18 @@
    "pull_m_after_0p36_prepull": 0.323,
    "full_draw": false,
    "failure_class": "opposition_lost_hold",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.69,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 0.5
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1452.38,
    "hold_drift_mm": 1464.86,
    "hold_drift_deg": 86.72,
    "rack_hits": 0
@@ -186,10 +190,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.066,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.64,
+    "lift": 1.0,
+    "withdraw": 0.04,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 518.01,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -203,10 +215,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.001,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.38,
+    "lift": 1.0,
+    "withdraw": 0.17,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 475.43,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -220,10 +240,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.025,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.0,
+    "lift": 0.0,
+    "withdraw": 0.0,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 513.45,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -238,10 +266,18 @@
    "pull_m_after_0p36_prepull": 0.323,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.54,
+    "lift": 1.0,
+    "withdraw": 0.81,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1433.36,
    "hold_drift_mm": 79.64,
    "hold_drift_deg": 3.51,
    "rack_hits": 0
@@ -256,10 +292,18 @@
    "pull_m_after_0p36_prepull": 0.677,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.84,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1334.91,
    "hold_drift_mm": 617.24,
    "hold_drift_deg": 23.89,
    "rack_hits": 0
@@ -274,10 +318,18 @@
    "pull_m_after_0p36_prepull": 0.46,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.84,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1301.05,
    "hold_drift_mm": 382.32,
    "hold_drift_deg": 14.14,
    "rack_hits": 0
@@ -292,10 +344,18 @@
    "pull_m_after_0p36_prepull": 0.402,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.57,
+    "lift": 1.0,
+    "withdraw": 0.81,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1399.6,
    "hold_drift_mm": 807.81,
    "hold_drift_deg": 37.06,
    "rack_hits": 0
@@ -310,9 +370,17 @@
    "pull_m_after_0p36_prepull": 0.554,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.6,
+    "lift": 1.0,
+    "withdraw": 0.69,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 113.26,
    "hold_drift_mm": 2.73,
    "hold_drift_deg": 1.92,
    "rack_hits": 0
@@ -327,9 +395,17 @@
    "pull_m_after_0p36_prepull": 0.551,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 0.96,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 119.62,
    "hold_drift_mm": 6.8,
    "hold_drift_deg": 3.86,
    "rack_hits": 0
@@ -344,9 +420,17 @@
    "pull_m_after_0p36_prepull": 0.554,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.52,
+    "lift": 1.0,
+    "withdraw": 0.7,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 119.22,
    "hold_drift_mm": 1.15,
    "hold_drift_deg": 1.02,
    "rack_hits": 0
@@ -361,9 +445,17 @@
    "pull_m_after_0p36_prepull": 0.553,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.51,
+    "lift": 1.0,
+    "withdraw": 0.76,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 119.82,
    "hold_drift_mm": 2.32,
    "hold_drift_deg": 1.72,
    "rack_hits": 0
@@ -378,9 +470,17 @@
    "pull_m_after_0p36_prepull": 0.593,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.93,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 161.85,
    "hold_drift_mm": 3.98,
    "hold_drift_deg": 4.01,
    "rack_hits": 0
@@ -395,9 +495,17 @@
    "pull_m_after_0p36_prepull": 0.587,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.47,
+    "lift": 1.0,
+    "withdraw": 0.75,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 153.98,
    "hold_drift_mm": 5.67,
    "hold_drift_deg": 3.61,
    "rack_hits": 0
@@ -412,9 +520,17 @@
    "pull_m_after_0p36_prepull": 0.588,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 0.71,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 156.27,
    "hold_drift_mm": 8.03,
    "hold_drift_deg": 4.23,
    "rack_hits": 0
@@ -429,9 +545,17 @@
    "pull_m_after_0p36_prepull": 0.596,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 0.94,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 151.97,
    "hold_drift_mm": 2.52,
    "hold_drift_deg": 2.82,
    "rack_hits": 0
@@ -446,9 +570,17 @@
    "pull_m_after_0p36_prepull": 0.626,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.52,
+    "lift": 1.0,
+    "withdraw": 0.98,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 183.33,
    "hold_drift_mm": 14.18,
    "hold_drift_deg": 8.76,
    "rack_hits": 0
@@ -463,9 +595,17 @@
    "pull_m_after_0p36_prepull": 0.651,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.54,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 167.45,
    "hold_drift_mm": 27.05,
    "hold_drift_deg": 14.66,
    "rack_hits": 0
@@ -480,9 +620,17 @@
    "pull_m_after_0p36_prepull": 0.589,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.72,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 172.31,
    "hold_drift_mm": 23.35,
    "hold_drift_deg": 15.92,
    "rack_hits": 0
@@ -497,9 +645,17 @@
    "pull_m_after_0p36_prepull": 0.619,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 129.26,
    "hold_drift_mm": 45.96,
    "hold_drift_deg": 22.14,
    "rack_hits": 0
@@ -514,9 +670,17 @@
    "pull_m_after_0p36_prepull": 0.703,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 152.43,
    "hold_drift_mm": 25.13,
    "hold_drift_deg": 15.3,
    "rack_hits": 0
@@ -531,9 +695,17 @@
    "pull_m_after_0p36_prepull": 0.647,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.98,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 168.89,
    "hold_drift_mm": 15.79,
    "hold_drift_deg": 8.54,
    "rack_hits": 0
@@ -548,9 +720,17 @@
    "pull_m_after_0p36_prepull": 0.67,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.41,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 181.93,
    "hold_drift_mm": 6.77,
    "hold_drift_deg": 3.12,
    "rack_hits": 0
@@ -565,9 +745,17 @@
    "pull_m_after_0p36_prepull": 0.691,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.42,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 149.58,
    "hold_drift_mm": 28.33,
    "hold_drift_deg": 16.4,
    "rack_hits": 0
@@ -582,10 +770,18 @@
    "pull_m_after_0p36_prepull": 0.781,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.39,
+    "lift": 1.0,
+    "withdraw": 0.84,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1243.95,
    "hold_drift_mm": 1574.0,
    "hold_drift_deg": 72.05,
    "rack_hits": 0
@@ -600,11 +796,19 @@
    "pull_m_after_0p36_prepull": 0.431,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.35,
+    "lift": 1.0,
+    "withdraw": 0.82,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 1578.6,
    "hold_drift_mm": 49.93,
    "hold_drift_deg": 2.18,
    "rack_hits": 0
@@ -619,11 +823,19 @@
    "pull_m_after_0p36_prepull": 0.681,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.0,
+    "lift": 0.73,
+    "withdraw": 0.85,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 1227.55,
    "hold_drift_mm": 1483.27,
    "hold_drift_deg": 64.48,
    "rack_hits": 0
@@ -638,11 +850,19 @@
    "pull_m_after_0p36_prepull": 0.312,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.39,
+    "lift": 1.0,
+    "withdraw": 0.52,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 1437.47,
    "hold_drift_mm": 404.65,
    "hold_drift_deg": 16.78,
    "rack_hits": 0
@@ -657,9 +877,17 @@
    "pull_m_after_0p36_prepull": 0.543,
    "full_draw": false,
    "failure_class": "opposition_lost_hold",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 90.98,
    "hold_drift_mm": 81.78,
    "hold_drift_deg": 39.95,
    "rack_hits": 0
@@ -674,9 +902,17 @@
    "pull_m_after_0p36_prepull": 0.554,
    "full_draw": false,
    "failure_class": "opposition_lost_hold",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 0.92
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 208.0,
    "hold_drift_mm": 198.9,
    "hold_drift_deg": 73.6,
    "rack_hits": 0
@@ -691,7 +927,15 @@
    "pull_m_after_0p36_prepull": 0.513,
    "full_draw": true,
    "failure_class": "pass",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.59,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [],
+   "drift_from_closure_mm": 17.95,
    "hold_drift_mm": 7.34,
    "hold_drift_deg": 3.53,
    "rack_hits": 0
@@ -706,7 +950,15 @@
    "pull_m_after_0p36_prepull": 0.513,
    "full_draw": true,
    "failure_class": "pass",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.61,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [],
+   "drift_from_closure_mm": 18.93,
    "hold_drift_mm": 6.94,
    "hold_drift_deg": 3.36,
    "rack_hits": 0
@@ -721,7 +973,15 @@
    "pull_m_after_0p36_prepull": 0.452,
    "full_draw": false,
    "failure_class": "short_withdraw_no_loss_flag",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.69,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [],
+   "drift_from_closure_mm": 9.48,
    "hold_drift_mm": 2.44,
    "hold_drift_deg": 0.72,
    "rack_hits": 0
@@ -735,10 +995,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.066,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.62,
+    "lift": 0.97,
+    "withdraw": 0.03,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 518.26,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -752,10 +1020,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.019,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.36,
+    "lift": 1.0,
+    "withdraw": 0.11,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 497.16,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -769,10 +1045,18 @@
    "clearance_part_mm": 5.64,
    "pull_m_after_0p36_prepull": -0.027,
    "full_draw": false,
-   "failure_class": "opposition_lost_withdraw",
+   "failure_class": "not_engaged_pushed_in",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.31,
+    "lift": 0.87,
+    "withdraw": 0.01,
+    "hold": 0.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 513.41,
    "hold_drift_mm": 0.0,
    "hold_drift_deg": 0.01,
    "rack_hits": 0
@@ -787,10 +1071,18 @@
    "pull_m_after_0p36_prepull": 0.365,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.54,
+    "lift": 1.0,
+    "withdraw": 0.83,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1428.45,
    "hold_drift_mm": 1089.01,
    "hold_drift_deg": 50.67,
    "rack_hits": 0
@@ -805,10 +1097,18 @@
    "pull_m_after_0p36_prepull": 0.37,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.83,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1415.59,
    "hold_drift_mm": 796.88,
    "hold_drift_deg": 36.46,
    "rack_hits": 0
@@ -823,10 +1123,18 @@
    "pull_m_after_0p36_prepull": 0.651,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.87,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1341.69,
    "hold_drift_mm": 1345.43,
    "hold_drift_deg": 55.15,
    "rack_hits": 0
@@ -841,10 +1149,18 @@
    "pull_m_after_0p36_prepull": 0.351,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.57,
+    "lift": 1.0,
+    "withdraw": 0.83,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost"
    ],
+   "drift_from_closure_mm": 1630.28,
    "hold_drift_mm": 1135.74,
    "hold_drift_deg": 50.61,
    "rack_hits": 0
@@ -859,9 +1175,17 @@
    "pull_m_after_0p36_prepull": 0.552,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.59,
+    "lift": 1.0,
+    "withdraw": 0.66,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 111.68,
    "hold_drift_mm": 1.04,
    "hold_drift_deg": 0.69,
    "rack_hits": 0
@@ -876,10 +1200,18 @@
    "pull_m_after_0p36_prepull": 0.551,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 0.96,
+    "hold": 1.0
+   },
    "flags": [
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 116.33,
    "hold_drift_mm": 0.58,
    "hold_drift_deg": 0.38,
    "rack_hits": 0
@@ -894,9 +1226,17 @@
    "pull_m_after_0p36_prepull": 0.554,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.52,
+    "lift": 1.0,
+    "withdraw": 0.71,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 117.53,
    "hold_drift_mm": 0.47,
    "hold_drift_deg": 0.34,
    "rack_hits": 0
@@ -911,9 +1251,17 @@
    "pull_m_after_0p36_prepull": 0.552,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.5,
+    "lift": 1.0,
+    "withdraw": 0.7,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 119.21,
    "hold_drift_mm": 0.47,
    "hold_drift_deg": 0.34,
    "rack_hits": 0
@@ -928,9 +1276,17 @@
    "pull_m_after_0p36_prepull": 0.595,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.97,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 173.16,
    "hold_drift_mm": 7.16,
    "hold_drift_deg": 3.94,
    "rack_hits": 0
@@ -945,9 +1301,17 @@
    "pull_m_after_0p36_prepull": 0.587,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 0.94,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 159.81,
    "hold_drift_mm": 4.02,
    "hold_drift_deg": 2.92,
    "rack_hits": 0
@@ -962,9 +1326,17 @@
    "pull_m_after_0p36_prepull": 0.585,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.46,
+    "lift": 1.0,
+    "withdraw": 0.69,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 155.71,
    "hold_drift_mm": 9.24,
    "hold_drift_deg": 5.22,
    "rack_hits": 0
@@ -979,9 +1351,17 @@
    "pull_m_after_0p36_prepull": 0.621,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.45,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 123.83,
    "hold_drift_mm": 2.95,
    "hold_drift_deg": 1.65,
    "rack_hits": 0
@@ -996,9 +1376,17 @@
    "pull_m_after_0p36_prepull": 0.67,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.52,
+    "lift": 1.0,
+    "withdraw": 0.98,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 193.93,
    "hold_drift_mm": 25.52,
    "hold_drift_deg": 14.33,
    "rack_hits": 0
@@ -1013,9 +1401,17 @@
    "pull_m_after_0p36_prepull": 0.703,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.54,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 189.48,
    "hold_drift_mm": 5.66,
    "hold_drift_deg": 4.46,
    "rack_hits": 0
@@ -1030,9 +1426,17 @@
    "pull_m_after_0p36_prepull": 0.6,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.94,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 186.7,
    "hold_drift_mm": 32.44,
    "hold_drift_deg": 19.25,
    "rack_hits": 0
@@ -1047,9 +1451,17 @@
    "pull_m_after_0p36_prepull": 0.682,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.55,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 154.47,
    "hold_drift_mm": 8.89,
    "hold_drift_deg": 4.05,
    "rack_hits": 0
@@ -1064,9 +1476,17 @@
    "pull_m_after_0p36_prepull": 0.678,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 139.4,
    "hold_drift_mm": 2.5,
    "hold_drift_deg": 1.6,
    "rack_hits": 0
@@ -1081,9 +1501,17 @@
    "pull_m_after_0p36_prepull": 0.662,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.43,
+    "lift": 1.0,
+    "withdraw": 0.98,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 181.86,
    "hold_drift_mm": 6.76,
    "hold_drift_deg": 3.16,
    "rack_hits": 0
@@ -1098,9 +1526,17 @@
    "pull_m_after_0p36_prepull": 0.667,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.41,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 160.7,
    "hold_drift_mm": 3.43,
    "hold_drift_deg": 2.34,
    "rack_hits": 0
@@ -1115,9 +1551,17 @@
    "pull_m_after_0p36_prepull": 0.674,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.42,
+    "lift": 1.0,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost"
    ],
+   "drift_from_closure_mm": 137.27,
    "hold_drift_mm": 2.15,
    "hold_drift_deg": 1.34,
    "rack_hits": 0
@@ -1132,11 +1576,19 @@
    "pull_m_after_0p36_prepull": 0.849,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.39,
+    "lift": 1.0,
+    "withdraw": 0.84,
+    "hold": 0.0
+   },
    "flags": [
     "floor",
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 1419.36,
    "hold_drift_mm": 1766.36,
    "hold_drift_deg": 178.38,
    "rack_hits": 0
@@ -1151,10 +1603,18 @@
    "pull_m_after_0p36_prepull": 0.516,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.35,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 27.08,
    "hold_drift_mm": 4.16,
    "hold_drift_deg": 1.96,
    "rack_hits": 0
@@ -1169,10 +1629,18 @@
    "pull_m_after_0p36_prepull": 0.52,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.0,
+    "lift": 0.7,
+    "withdraw": 0.99,
+    "hold": 1.0
+   },
    "flags": [
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 37.51,
    "hold_drift_mm": 3.74,
    "hold_drift_deg": 1.66,
    "rack_hits": 0
@@ -1187,15 +1655,202 @@
    "pull_m_after_0p36_prepull": 0.515,
    "full_draw": false,
    "failure_class": "opposition_lost_withdraw",
+   "stage_opposition": {
+    "approach": 0.0,
+    "grasp": 0.39,
+    "lift": 1.0,
+    "withdraw": 1.0,
+    "hold": 1.0
+   },
    "flags": [
     "lost",
     "palm"
    ],
+   "drift_from_closure_mm": 26.79,
    "hold_drift_mm": 4.72,
    "hold_drift_deg": 2.37,
    "rack_hits": 0
   }
  ],
- "pillar_per_trial": "no per-trial pillar dynamic record found; pillar full draws are reported as 0/24 (FINDINGS) and 0/6 offline",
- "seed_note": "pose_rank/seed fields are copied from record labels; not simulator seeds chosen by this diagnosis"
+ "reach_and_length": {
+  "full_extraction_length_m": {
+   "long_trim": 0.87,
+   "pillar": 0.55
+  },
+  "bench_full_draw_threshold_after_0p36_prepull_m": 0.5,
+  "planner_pull_cap_m": 0.54,
+  "planner_default_pull_request_m": {
+   "sling_not_full": 0.115,
+   "non_sling": 0.085
+  },
+  "reach_sweep_file": "/home/r2r/nissan-dev-icipY1vc/reach_sweep.json: planned at 0.20 m, no candidate at 0.30 m or more (S01-S12 part2)",
+  "feet_planted_reach_m_from_FINDINGS": {
+   "long_trim": 0.1,
+   "pillar": 0.08
+  },
+  "engine_final_rear_rowC_S01_mm": 720.18,
+  "pull_plus_engine_final_rear_S01_mm": 812.83
+ },
+ "robot_station": {
+  "rowC": {
+   "long_trim_S01_S12_pull_mm_min_median_max": [
+    92.42,
+    93.31,
+    94.07
+   ],
+   "long_trim_stop_reason": [
+    "Far end still inside the source opening"
+   ],
+   "pillar_S25_S30_pull_mm_min_median_max": [
+    83.8,
+    84.22,
+    84.63
+   ],
+   "pillar_stop_reason": [
+    "Far end still inside the source opening"
+   ],
+   "short_trim_S13_S24_pull_mm_min_median_max": [
+    505.28,
+    506.81,
+    508.28
+   ],
+   "robot_fixture_contact_any": false
+  },
+  "shiftD_rows": [
+   {
+    "slot": "S01",
+    "seed": 811,
+    "stop": "Far end still inside the source opening",
+    "pull_mm": 92.65
+   },
+   {
+    "slot": "S07",
+    "seed": 811,
+    "stop": "Far end still inside the source opening",
+    "pull_mm": 93.93
+   },
+   {
+    "slot": "S13",
+    "seed": 811,
+    "stop": "opposed finger load lost",
+    "pull_mm": 517.07
+   },
+   {
+    "slot": "S19",
+    "seed": 811,
+    "stop": "opposed finger load lost",
+    "pull_mm": 514.65
+   },
+   {
+    "slot": "S25",
+    "seed": 811,
+    "stop": "no feasible grasp at this dock",
+    "pull_mm": -0.0
+   },
+   {
+    "slot": "S28",
+    "seed": 811,
+    "stop": "no feasible grasp at this dock",
+    "pull_mm": -0.0
+   },
+   {
+    "slot": "S01",
+    "seed": 932,
+    "stop": "Far end still inside the source opening",
+    "pull_mm": 92.44
+   },
+   {
+    "slot": "S07",
+    "seed": 932,
+    "stop": "Far end still inside the source opening",
+    "pull_mm": 93.81
+   },
+   {
+    "slot": "S13",
+    "seed": 932,
+    "stop": "Grip and full clearance need independent confirmation",
+    "pull_mm": 802.35
+   },
+   {
+    "slot": "S19",
+    "seed": 932,
+    "stop": "Grip and full clearance need independent confirmation",
+    "pull_mm": 799.07
+   },
+   {
+    "slot": "S25",
+    "seed": 932,
+    "stop": "no feasible grasp at this dock",
+    "pull_mm": -0.0
+   },
+   {
+    "slot": "S28",
+    "seed": 932,
+    "stop": "Far end still inside the source opening",
+    "pull_mm": 83.8
+   }
+  ]
+ },
+ "offline_full_draw_tests": {
+  "long_trim_repro_01_part2": {
+   "parts": {
+    "candidates": 100,
+    "full_draws": 0,
+    "failure_classes_per_candidate": {
+     "grip_loss": 57,
+     "palm_contact": 8,
+     "rack_contact": 35
+    }
+   },
+   "fine": {
+    "candidates": 100,
+    "full_draws": 0,
+    "failure_classes_per_candidate": {
+     "grip_loss": 57,
+     "palm_contact": 7,
+     "rack_contact": 36
+    }
+   },
+   "note": "100 candidates per profile, commanded draws up to 0.87 m, no full pass"
+  },
+  "pillar_pinch_01_part3": {
+   "parts": {
+    "candidates": 6,
+    "full_draws": 0,
+    "failure_classes_per_candidate": {
+     "grip_loss": 6
+    }
+   },
+   "fine": {
+    "candidates": 6,
+    "full_draws": 0,
+    "failure_classes_per_candidate": {
+     "grip_loss": 6
+    }
+   },
+   "note": "6 candidates per profile, commanded draws up to 0.54 m, all grip loss"
+  }
+ },
+ "live_long_S07_0p85m": {
+  "attempts": 16,
+  "opposed_finger_load_lost": 13,
+  "early_contact_during_approach": 1,
+  "wrist_IK_failure": 1,
+  "jump_unclassified": 1
+ },
+ "regrasp_branch_results": {
+  "dev/regrasp-orient orient_search_summary.json": {
+   "records": 38621,
+   "geometric_passes": 2,
+   "ik_ok": 38195,
+   "reach_fail_share_of_combos": 0.975,
+   "note": "near-COM pinch at S13; wrist must be at x <= -0.010 m"
+  },
+  "dev/regrasp-orient orient_stow_refine.json": {
+   "candidates": 44,
+   "feasible_stow": 0,
+   "note": "wrist intrusion; no feasible stow"
+  }
+ },
+ "seed_note": "pose_rank and seed fields are copied from record labels; not simulator seeds chosen by this diagnosis."
 }
