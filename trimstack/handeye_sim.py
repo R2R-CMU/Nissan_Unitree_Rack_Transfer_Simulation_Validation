@@ -183,7 +183,7 @@ def _spread(W):
                for i in range(len(W)) for j in range(i + 1, len(W)))
 
 
-def simulate_board(root, q0, seed, tag_m, sigma_px, n_poses=18, max_normal_deg=60., pert=.5, n_cand=1500):
+def simulate_board(root, q0, seed, tag_m, sigma_px, n_poses=18, max_normal_deg=60., pert=.5, n_cand=1500, enc_offset=None):
     """One 4d calibration: board PnP, greedy max-min rotation-spread selection, conditioning and residuals."""
     model, d = _fk(root, q0)
     cam = d.cam('wrist_cam')
@@ -251,6 +251,8 @@ def simulate_board(root, q0, seed, tag_m, sigma_px, n_poses=18, max_normal_deg=6
             continue
         Cm = _pose(cv2.Rodrigues(rvec)[0], tvec.ravel())
         qn = q + rng.normal(0, SIGMA_ENC, 43)
+        if enc_offset is not None:  # Amendment 4g2 study only: systematic encoder reading error, default None
+            qn = qn + enc_offset
         _, dn = _fk(root, qn)
         Hn = dn.body('right_wrist_yaw_link')
         W.append(_pose(Hn.xmat.reshape(3, 3), Hn.xpos))
