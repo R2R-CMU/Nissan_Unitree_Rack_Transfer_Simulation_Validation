@@ -36,7 +36,7 @@ Counts are trials with the flag at any stage (Trace flags):
 
 ## 4. Stage (a) failures to reach d1 (8 of 30)
 
-- **Four losses in the first 0.06 m of the pull** (candidate 13, the library grasp): 83-48076-c80/928 (stopped at 0.045 m), 28971-c42... in fact 28971/101 (0.059 m), 46610-c120/928 (0.14 m), and 114009/101 (−0.004 m). In each, the hand lost the part before the pull started: digit forces 1–4 N, opposition 0.1–0.4, translational drift 200–350 mm. These are real grip failures of candidate 13 in these draws.
+- **Four losses in the first 0.06 m of the pull** (candidate 13, the library grasp): 83-48076-c80/928 (stopped at 0.045 m), 28971 (base)/101 (0.059 m), 46610-c120/928 (0.14 m), and 114009 (base)/101 (−0.004 m). In each, the hand lost the part before the pull started: digit forces 1–4 N, opposition 0.1–0.4, translational drift 200–350 mm. These are real grip failures of candidate 13 in these draws.
 - **Four short stops at 0.345–0.350 m**, 0.5–5 mm under the 0.35 m gate: 28971-c120/101, 46610-c42/928, 114009-c42/101 and 114009/928. All held with opposition ≥ 0.99 and small drift. These are gate-edge cases (the 10 mm gate), not grip failures.
 
 ## Not claimed
