@@ -1162,3 +1162,14 @@ With the correct mapping:
 **Withdrawn:** the statements "in 8 of 16 trials the pinch never formed" and "thumb carries no force". Hypothesis H's criterion (c) was scored "not evaluable" on the faulty mapping and must be re-scored.
 
 **Also:** the bench runs underhook frontier poses, not grasp-library candidates; none of the 8 bench poses matches a library candidate (1.4–2.1 rad joint distance). The gate 2 bench numbers therefore say nothing yet about the library's opposed-pinch grasps.
+
+**Turn-timeout diagnosis, continued** (dev/dest-dock a2174e86; dev only, `stick`).
+- **Seed 114 under variant B:** the first turn ended on "settle timeout accepted", handing over a heading of 0.150 rad (baseline: 0.062 rad). The destination dock then had 149 ms of right-index contact with the shelf and cart. This is a plausible causal chain, though not a proof, and variant B stays rejected.
+- **Yaw-command response on an empty floor, with constant commands:**
+  - non-monotone for positive commands: realised +0.125 rad/s at a +0.30 command;
+  - sign-reversed for small negative commands: −0.02 to −0.20 realise +0.01 to +0.036 rad/s;
+  - only −0.22 and stronger turn the commanded way;
+  - zero command drifts at +0.025 rad/s.
+  
+  Two seeds agree within 0.005 rad/s. The mission's own turn path reaches about 0.34 rad/s at the same command, so this curve does not describe the mission turn.
+- **Next:** measure the response on the mission's turn_in_place path. No primitive has been registered.
