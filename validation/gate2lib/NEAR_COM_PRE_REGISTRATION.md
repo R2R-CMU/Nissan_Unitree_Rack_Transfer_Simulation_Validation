@@ -104,3 +104,39 @@ Only the sampling window differs between the generator copy and the original (th
 ## Data handling
 
 Committed: this file, `near_com_prediction.json`, and the sanitized results summary (scalars and trace checksums, no coordinates). Not committed: driver code, candidate geometry, raw traces, the run store.
+
+## A2: rerun protocol (before run3, after the run2 review; supersedes the approach and stage details above where they differ)
+
+Run2 is kept as executed. Its stage (c) failure was a transit collision. The released part was shoved back into the rack by the straight-line move from the retreat pose toward the pregrasp. Stage (c) never tried a grasp, and the stage-(c) loss labels were invalid (stale closure reference). Run2 is evidence for stages (a) and (b) only.
+
+Changes in A2, all fixed before run3:
+
+1. **Transit paths screened first (kinematic, no dynamics).** `screen.py` checks each closure variant at the nominal d1 pose (about 1 mm steps):
+   - P1 (lateral): from the retreat pose, move laterally at the retreat x to the pregrasp y, z and orientation, then slide along +x to the pregrasp, then to the grasp pose. A hand–trim or hand–rack contact at any step blocks the path.
+   - P2 (over the top): lift 0.15 m, slide, descend.
+   - Result: all 28 variants have a clear static pregrasp. P1 is clear for **15** variants. P2 is clear for none of the variants P1 blocks. The **13 variants with no clear path are reported as such and not run.**
+   - Run3 uses P1 only. Stage (c) is: lateral move (800 steps), slide (800 steps), pregrasp to grasp (600 steps), close (520 steps), confirm (220 steps).
+2. **Candidate set.** The 15 P1-clear variants, all closure variants: part2-123-46610 (c42, c80, c120), part2-123-28971 (base, c42, c80, c120), part2-123-114009 (base, c42, c80, c120), part2-83-48076 (base, c42, c80, c120). Closure variants share contacts, so the variants of one base grasp differ only in commanded overtravel. The earlier single-variant selection is dropped.
+3. **Seeds.** Fresh dev seeds **101 and 928**, drawn with `default_rng(20261217).choice` over `range(1000)` minus {44, 113, 811, 932, 1205, 342, 351, 525, 538}. Run2 seeds (525, 538) are not reused.
+4. **Closure reference.** Cleared before stage (c). Set again after `c_confirm`.
+5. **Stage (b) metrics.** Release motion (pose change while opening, Pa→Pb) is reported separately from released drift (Pb→Pc, the B gate, ≤ 5 mm and ≤ 3°).
+6. **Stage (d) target.** Remaining distance = 0.865 m minus the **observed** stage-(a) pull, using the observation stand-in only (no truth). The segment step count is fixed (5050 steps), so travel is observed, not commanded.
+7. **Traces.** Saved to the private store as `traces/<candidate>_<seed>.npz`. Only their sha256 is committed.
+8. **Mouth check.** At the end of `c_confirm`, every digit contact (groups 2–4 with the trim) must lie at world x < the mouth x. Reported per trial (`c_contacts_outside_mouth`) and not gated.
+9. **Gates (explicit).** The pass rule is: full pull ≥ 0.855 m (end of d), hold drift ≤ 5 mm and ≤ 3° (hold-referenced, max of log and Trace), no loss in any stage (the `lost` flag from any stage), and no left-side contact. **Not gated, reported only:** rack, palm and floor flags (listed per trial), finite state, full hold length, opposition fractions, release motion, released drift and the mouth check. A trial with a rack or palm flag can still pass, as the brief's rule does not include them. This is a deliberate choice, stated here before run3.
+10. **Review.** `twostage2.py` was reviewed by the reviewer subagent. Its two bugs (hold-drift sampling and the sanitizer keys) and the stage-(d) target were fixed. Its style notes are accepted (the dry-run flag only trims the job list, and the seed stream follows the filtered candidate index).
+11. **Driver hash (frozen).** `twostage2.py` sha256 `5e9d3bc75ae534f033424e2ad77c8da5ff9a257fd1ee132de817c46fa3ae8232`. Screen: `screen.py`, results in `path_screen.json` (committed).
+
+### Prediction, sharpened before run3
+
+For each of the 15 candidates the static LP residual R about the CoM and the gravity moment m·g·d (d = distance from the grasp site to the CoM) are both given. Two readings are pre-registered:
+
+- **Absolute:** R is 0.125–0.152 N·m. This is close to candidate 13's 0.11 N·m, which held beyond shelf exit in the earlier study. Read this way, the pinch might hold.
+- **Fraction:** R / (m·g·d) is about 0.95–1.12 for all 15. Every near-CoM grasp leaves essentially the whole gravity moment unbalanced. Read this way, the pinch is no better than the far grasps, and the expected failure is pitch about the pinch line after shelf exit.
+- **Pre-registered expectation:** the fraction reading is the primary one. The expectation is that the grasps fail at or after shelf exit. The absolute reading is recorded as the counter-hypothesis. Table: `near_com_prediction28.json` (committed).
+
+### Run3 outcomes to report
+
+- Per-stage counts, for each stage: A (pull reached), B (release undisturbed), C (grasp formed, thumb and index both loaded at confirm), D (pull and loss during d), E (hold), plus the pass count.
+- Mouth check, transit collisions if any, and the release motion.
+- Comparison of observed loss timing with the predicted fraction ranking (Spearman, n = 15, descriptive).
