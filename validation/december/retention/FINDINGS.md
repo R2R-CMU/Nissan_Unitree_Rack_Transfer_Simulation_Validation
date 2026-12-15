@@ -1570,3 +1570,17 @@ With the correct mapping:
 - **Fix in code:** dev/inhand-wire f2056a86 copies the files instead of linking them. The reviewer found no correctness issue; recorded hashes are content-only and unchanged.
 - **Existing variant trees:** the variants under /home/r2r/nissan-dev-* were re-materialised as copies (3,486 files, contents identical, copy then rename). The release now has 0 multiply-linked files and still passes its own SHA256SUMS.
 - **Operational note (reviewer MEDIUM):** each flag-on run now writes about 74 MB of real copies. Check free disk before any large flag-on matrix, or share one read-only variant per study.
+
+**Return-leg sensor-error ablation** (dev/dest-dock 6eb6e0c3, c49c1e84; paired dev seeds 440–459, n = 20 per arm; descriptive).
+
+| Arm | Destination dock | Return | Full loop |
+|---|---|---|---|
+| A, model off (the legacy 0.6 mm noise and 5% dropout still apply) | 18 | 15 | 15 |
+| B, range noise only | 17 | 10 | 10 |
+| C, extrinsic only (±0.5°, ±3 mm) | 20 | 20 | 20 |
+| D, full model | 19 | 9 | 8 |
+
+- **Statistics** (McNemar exact, full loop): A vs D p = 0.039; C vs D p = 0.0005 (12 against 0); A vs B p = 0.27.
+- **The range-noise term causes the drop, not the extrinsic error.** Even arm A completes only 15/20 here: 3 move timeouts and 2 destination corridor misses.
+- **Mechanism (D's 7 "rack not visible"):** the failure is the final start-pose check after the visual back-walk, at about 1.46 m. The aisle fit just before it saw the rack on 10/10 frames. `rack_front_gap` (navigation.py:157) keeps points within a **fixed 2.5 mm band** of the fitted plane and needs at least 40 of them. At 1.46 m the modelled range noise is σ ≈ 7 mm, so only about 28% of points fall in the band. This is a likely cause, not yet instrumented.
+- **Reading:** this is a noise-unaware threshold in our software, not a sensor or physical limit. The next step is a noise-aware band, derived from the nominal sensor spec that the policy is allowed to know, tested on fresh paired dev seeds with the model on. Rack AprilTags are not indicated by this result.
