@@ -1,0 +1,2318 @@
+{
+ "study": "gate2lib floating-hand withdrawal, 14 candidates x 2 dev seeds (342, 351)",
+ "driver_sha256": "9c1da696a11026c1fdd485d818bb67edea9c1fc23935da8784815780e12bde72",
+ "n_trials": 28,
+ "trials": [
+  {
+   "candidate": "part2-37-4782-c80",
+   "cand_index": 0,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 84.98,
+   "squeeze_axis_tilt_gravity_deg": 52.5,
+   "sim_axis_end_confirm": null,
+   "pull_end_m": 0.001,
+   "rear_end_x_m": 0.8131,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8188,
+   "loss": {
+    "t_s": 3.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 1.44,
+    "part_pull_m": 0.001,
+    "hand_travel_m": 0.0181,
+    "rot_about_pinch_deg": -0.13,
+    "rot_frac_about_pinch_200ms": 0.079,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.0,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 818.23,
+   "closure_drift_deg_max": 3.12,
+   "rot_vector_end_deg_part": [
+    0.01,
+    0.05,
+    -1.51
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 583,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 0.0,
+    "index": 0.82,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.59,
+    -0.17,
+    -2.17
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": false,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "80c98f1300c06fb50bf6bdcd33185aa7d5ec6e18f8d080dac3efe3a52de294cc"
+  },
+  {
+   "candidate": "part2-37-4782-c80",
+   "cand_index": 0,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 84.98,
+   "squeeze_axis_tilt_gravity_deg": 52.5,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 78.99,
+    "n_group2": 1,
+    "n_group34": 3
+   },
+   "pull_end_m": 0.7803,
+   "rear_end_x_m": -0.1481,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.62,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.42,
+    "part_pull_m": 0.8237,
+    "hand_travel_m": 0.8178,
+    "rot_about_pinch_deg": 0.65,
+    "rot_frac_about_pinch_200ms": 0.108,
+    "digitN": {
+     "thumb": 1.06,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.874,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 662.54,
+   "hold_drift_deg_holdref": 28.74,
+   "closure_drift_mm_max": 1574.32,
+   "closure_drift_deg_max": 179.68,
+   "rot_vector_end_deg_part": [
+    -0.55,
+    -4.15,
+    120.64
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1518,
+   "peak_digit_N": {
+    "thumb": 11.06,
+    "index": 7.94,
+    "middle": 9.95
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.88,
+    0.02,
+    -2.16
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.99,
+   "trace_sha256": "b21b41626018f157371954d18e5ab5b637b2a78dc7062c491c6f40e0e79e8b54"
+  },
+  {
+   "candidate": "part2-83-99741-c80",
+   "cand_index": 1,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 82.06,
+   "squeeze_axis_tilt_gravity_deg": 44.92,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 81.82,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.1177,
+   "rear_end_x_m": -0.3603,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8272,
+    "hand_travel_m": 0.8193,
+    "rot_about_pinch_deg": 8.89,
+    "rot_frac_about_pinch_200ms": 0.595,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.853,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1367.56,
+   "closure_drift_deg_max": 162.43,
+   "rot_vector_end_deg_part": [
+    127.91,
+    41.01,
+    19.55
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1528,
+   "peak_digit_N": {
+    "thumb": 10.43,
+    "index": 8.08,
+    "middle": 9.34
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.31,
+    -1.62,
+    1.96
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "2259a9c1572d8588afa4c4bc7c5ed36db0caec1c547f47e2ba7a89bfce253e90"
+  },
+  {
+   "candidate": "part2-83-99741-c80",
+   "cand_index": 1,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 82.06,
+   "squeeze_axis_tilt_gravity_deg": 44.92,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 80.57,
+    "n_group2": 2,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.2365,
+   "rear_end_x_m": -0.5542,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8641,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8251,
+    "hand_travel_m": 0.8184,
+    "rot_about_pinch_deg": 10.39,
+    "rot_frac_about_pinch_200ms": 0.665,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.854,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 92.73,
+   "hold_drift_deg_holdref": 4.17,
+   "closure_drift_mm_max": 1328.93,
+   "closure_drift_deg_max": 76.69,
+   "rot_vector_end_deg_part": [
+    -0.22,
+    -1.72,
+    50.16
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "rack_hits": 319,
+   "floor_hits": 1527,
+   "peak_digit_N": {
+    "thumb": 16.46,
+    "index": 15.62,
+    "middle": 14.17
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -1.49,
+    -0.3,
+    2.83
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.7,
+   "trace_sha256": "e199320aa614ce70eda5972dec8a2a6c85ef6275ad62540bf54c65f0e52ea986"
+  },
+  {
+   "candidate": "part2-37-3252-c80",
+   "cand_index": 2,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 87.36,
+   "squeeze_axis_tilt_gravity_deg": 48.82,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 88.75,
+    "n_group2": 2,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.1106,
+   "rear_end_x_m": -0.3497,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8279,
+    "hand_travel_m": 0.8193,
+    "rot_about_pinch_deg": 6.18,
+    "rot_frac_about_pinch_200ms": 0.588,
+    "digitN": {
+     "thumb": 4.2,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.862,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 116.03,
+   "hold_drift_deg_holdref": 6.83,
+   "closure_drift_mm_max": 1520.07,
+   "closure_drift_deg_max": 146.59,
+   "rot_vector_end_deg_part": [
+    -0.67,
+    -5.08,
+    147.72
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "rack_hits": 62,
+   "floor_hits": 1530,
+   "peak_digit_N": {
+    "thumb": 13.43,
+    "index": 10.84,
+    "middle": 9.08
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    2.25,
+    -0.29,
+    2.9
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "4703ce8dbfb94d86bf553c38864e2cd8fda10258eb8083ac54e15be09df755a2"
+  },
+  {
+   "candidate": "part2-37-3252-c80",
+   "cand_index": 2,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 87.36,
+   "squeeze_axis_tilt_gravity_deg": 48.82,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 88.51,
+    "n_group2": 2,
+    "n_group34": 2
+   },
+   "pull_end_m": 0.9858,
+   "rear_end_x_m": -0.2233,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.63,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.43,
+    "part_pull_m": 0.8275,
+    "hand_travel_m": 0.8186,
+    "rot_about_pinch_deg": 5.84,
+    "rot_frac_about_pinch_200ms": 0.543,
+    "digitN": {
+     "thumb": 5.09,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.867,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1515.94,
+   "closure_drift_deg_max": 166.44,
+   "rot_vector_end_deg_part": [
+    46.59,
+    143.91,
+    67.97
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "rack_hits": 203,
+   "floor_hits": 1526,
+   "peak_digit_N": {
+    "thumb": 14.64,
+    "index": 12.84,
+    "middle": 11.48
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    2.03,
+    2.9,
+    0.09
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "2878271b92adffb4ec8d1a52490c0147306d27cf8680c2d0a7e180cf2b265807"
+  },
+  {
+   "candidate": "part2-37-2033-c42",
+   "cand_index": 3,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 75.62,
+   "squeeze_axis_tilt_gravity_deg": 38.47,
+   "sim_axis_end_confirm": null,
+   "pull_end_m": 0.0027,
+   "rear_end_x_m": 0.8122,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.7924,
+   "loss": {
+    "t_s": 3.81,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 1.61,
+    "part_pull_m": 0.0027,
+    "hand_travel_m": 0.0066,
+    "rot_about_pinch_deg": 1.08,
+    "rot_frac_about_pinch_200ms": 0.33,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.0,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 790.59,
+   "closure_drift_deg_max": 4.11,
+   "rot_vector_end_deg_part": [
+    0.01,
+    0.11,
+    -3.09
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 707,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 0.0,
+    "index": 0.82,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    2.9,
+    -1.92,
+    -0.67
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": false,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "d1a5876e50ea29a11cc8c968a1805209369bbe3d6042093eb4f29faab08374d9"
+  },
+  {
+   "candidate": "part2-37-2033-c42",
+   "cand_index": 3,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 75.62,
+   "squeeze_axis_tilt_gravity_deg": 38.47,
+   "sim_axis_end_confirm": null,
+   "pull_end_m": 0.0007,
+   "rear_end_x_m": 0.8135,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.7982,
+   "loss": {
+    "t_s": 3.85,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 1.65,
+    "part_pull_m": 0.0007,
+    "hand_travel_m": 0.016,
+    "rot_about_pinch_deg": 0.38,
+    "rot_frac_about_pinch_200ms": 0.276,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.0,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 797.31,
+   "closure_drift_deg_max": 3.07,
+   "rot_vector_end_deg_part": [
+    0.01,
+    0.05,
+    -1.55
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 672,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 0.0,
+    "index": 1.24,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -1.93,
+    2.56,
+    -0.04
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": false,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -2.05,
+   "trace_sha256": "e838e2a3a5644bca214261c572cd77e71e95393471287f262bff6780dbff2cf1"
+  },
+  {
+   "candidate": "part2-83-76005-c80",
+   "cand_index": 4,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "middle",
+    "thumb",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 88.5,
+   "squeeze_axis_tilt_gravity_deg": 63.09,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 87.93,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.0815,
+   "rear_end_x_m": -0.5663,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.63,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.43,
+    "part_pull_m": 0.8271,
+    "hand_travel_m": 0.8186,
+    "rot_about_pinch_deg": -6.7,
+    "rot_frac_about_pinch_200ms": 0.313,
+    "digitN": {
+     "thumb": 2.11,
+     "index": 0.0,
+     "middle": 3.76
+    }
+   },
+   "opp_withdraw": 0.859,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 494.32,
+   "hold_drift_deg_holdref": 21.77,
+   "closure_drift_mm_max": 1379.15,
+   "closure_drift_deg_max": 145.34,
+   "rot_vector_end_deg_part": [
+    -92.31,
+    -77.49,
+    47.07
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1533,
+   "peak_digit_N": {
+    "thumb": 12.76,
+    "index": 11.15,
+    "middle": 7.37
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.89,
+    1.28,
+    -2.07
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.81,
+   "trace_sha256": "b90e532369e1f32a9e68562d9ac0e712837fed68934d21598dae6316e30b0221"
+  },
+  {
+   "candidate": "part2-83-76005-c80",
+   "cand_index": 4,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "middle",
+    "thumb",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 88.5,
+   "squeeze_axis_tilt_gravity_deg": 63.09,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 87.33,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 0.9148,
+   "rear_end_x_m": -0.4418,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.6,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.4,
+    "part_pull_m": 0.8233,
+    "hand_travel_m": 0.8164,
+    "rot_about_pinch_deg": -11.28,
+    "rot_frac_about_pinch_200ms": 0.651,
+    "digitN": {
+     "thumb": 2.96,
+     "index": 0.0,
+     "middle": 5.0
+    }
+   },
+   "opp_withdraw": 0.858,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 482.45,
+   "hold_drift_deg_holdref": 20.66,
+   "closure_drift_mm_max": 1512.32,
+   "closure_drift_deg_max": 178.83,
+   "rot_vector_end_deg_part": [
+    -82.69,
+    -92.38,
+    56.28
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1517,
+   "peak_digit_N": {
+    "thumb": 11.7,
+    "index": 10.66,
+    "middle": 6.38
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -0.38,
+    -1.0,
+    -1.45
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -1.53,
+   "trace_sha256": "afcf0a7d17e10b3de5a1011821f0c60575f2bd6669bd2913683f4be06ea31ce4"
+  },
+  {
+   "candidate": "part2-37-5107-c80",
+   "cand_index": 5,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "middle",
+    "thumb",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 77.49,
+   "squeeze_axis_tilt_gravity_deg": 50.21,
+   "sim_axis_end_confirm": null,
+   "pull_end_m": -0.0075,
+   "rear_end_x_m": 0.8225,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8596,
+   "loss": {
+    "t_s": 3.09,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 0.89,
+    "part_pull_m": -0.0078,
+    "hand_travel_m": 0.0204,
+    "rot_about_pinch_deg": -0.76,
+    "rot_frac_about_pinch_200ms": 0.149,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 1.22,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.0,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 857.03,
+   "closure_drift_deg_max": 2.27,
+   "rot_vector_end_deg_part": [
+    0.01,
+    0.11,
+    -3.26
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 363,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 0.0,
+    "index": 52.61,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.7,
+    -0.94,
+    -0.24
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": false,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "c0052dd66111980e44950dd45a4a8fbce1f0b79deec012599dc643425a8f5946"
+  },
+  {
+   "candidate": "part2-37-5107-c80",
+   "cand_index": 5,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "middle",
+    "thumb",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 77.49,
+   "squeeze_axis_tilt_gravity_deg": 50.21,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 59.92,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.1059,
+   "rear_end_x_m": -0.2927,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8595,
+   "loss": {
+    "t_s": 9.14,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 6.94,
+    "part_pull_m": 0.7676,
+    "hand_travel_m": 0.7719,
+    "rot_about_pinch_deg": -5.76,
+    "rot_frac_about_pinch_200ms": 0.152,
+    "digitN": {
+     "thumb": 12.16,
+     "index": 5.39,
+     "middle": 4.05
+    }
+   },
+   "opp_withdraw": 0.869,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 55.89,
+   "hold_drift_deg_holdref": 2.47,
+   "closure_drift_mm_max": 1318.82,
+   "closure_drift_deg_max": 93.49,
+   "rot_vector_end_deg_part": [
+    0.01,
+    0.01,
+    -0.11
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 284,
+   "floor_hits": 1508,
+   "peak_digit_N": {
+    "thumb": 26.29,
+    "index": 13.48,
+    "middle": 7.75
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.59,
+    2.12,
+    -2.51
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "dbbee8b7edfc0d607417c3818e27784bf1e554e094d863e800a7414d97fed2e4"
+  },
+  {
+   "candidate": "part2-123-48126-c80",
+   "cand_index": 6,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 79.41,
+   "squeeze_axis_tilt_gravity_deg": 35.59,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 82.54,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.3966,
+   "rear_end_x_m": -0.6673,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8646,
+   "loss": {
+    "t_s": 9.35,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.15,
+    "part_pull_m": 0.7979,
+    "hand_travel_m": 0.796,
+    "rot_about_pinch_deg": 11.43,
+    "rot_frac_about_pinch_200ms": 0.965,
+    "digitN": {
+     "thumb": 7.84,
+     "index": 0.0,
+     "middle": 7.77
+    }
+   },
+   "opp_withdraw": 0.858,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1383.22,
+   "closure_drift_deg_max": 179.58,
+   "rot_vector_end_deg_part": [
+    125.46,
+    49.19,
+    23.41
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 209,
+   "floor_hits": 1514,
+   "peak_digit_N": {
+    "thumb": 10.41,
+    "index": 0.0,
+    "middle": 12.54
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    1.74,
+    2.27,
+    0.73
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.96,
+   "trace_sha256": "bf13c67b272173d79cc8e3fe41884c36aa17bc2a24932e9f6138b237f2e93746"
+  },
+  {
+   "candidate": "part2-123-48126-c80",
+   "cand_index": 6,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 79.41,
+   "squeeze_axis_tilt_gravity_deg": 35.59,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 81.8,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.3051,
+   "rear_end_x_m": -0.5844,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8649,
+   "loss": {
+    "t_s": 9.54,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.34,
+    "part_pull_m": 0.8138,
+    "hand_travel_m": 0.8118,
+    "rot_about_pinch_deg": 11.56,
+    "rot_frac_about_pinch_200ms": 0.95,
+    "digitN": {
+     "thumb": 6.09,
+     "index": 0.0,
+     "middle": 6.26
+    }
+   },
+   "opp_withdraw": 0.861,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 66.2,
+   "hold_drift_deg_holdref": 3.04,
+   "closure_drift_mm_max": 1347.64,
+   "closure_drift_deg_max": 77.05,
+   "rot_vector_end_deg_part": [
+    -0.18,
+    -1.45,
+    42.24
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 112,
+   "floor_hits": 1530,
+   "peak_digit_N": {
+    "thumb": 9.56,
+    "index": 0.0,
+    "middle": 10.66
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -0.88,
+    1.95,
+    -0.83
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "4a0f1379ace058928a01194c6afe26095e12a1d1d32362ee657cf61d257c3277"
+  },
+  {
+   "candidate": "part2-83-7103-c80",
+   "cand_index": 7,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 67.32,
+   "squeeze_axis_tilt_gravity_deg": 45.14,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 69.75,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.1904,
+   "rear_end_x_m": -0.3851,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8651,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8263,
+    "hand_travel_m": 0.8193,
+    "rot_about_pinch_deg": -1.31,
+    "rot_frac_about_pinch_200ms": 0.376,
+    "digitN": {
+     "thumb": 5.05,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.869,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 100.15,
+   "hold_drift_deg_holdref": 4.56,
+   "closure_drift_mm_max": 1418.56,
+   "closure_drift_deg_max": 179.98,
+   "rot_vector_end_deg_part": [
+    -13.95,
+    -147.76,
+    90.72
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1500,
+   "peak_digit_N": {
+    "thumb": 16.95,
+    "index": 14.32,
+    "middle": 9.55
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -1.97,
+    -0.77,
+    -0.55
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "fdff1740b41b8937cecf7945c61914d42e15469c29324dc95f8fcc14b2d2d733"
+  },
+  {
+   "candidate": "part2-83-7103-c80",
+   "cand_index": 7,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 67.32,
+   "squeeze_axis_tilt_gravity_deg": 45.14,
+   "sim_axis_end_confirm": null,
+   "pull_end_m": 0.0006,
+   "rear_end_x_m": 0.8131,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8113,
+   "loss": {
+    "t_s": 3.74,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 1.54,
+    "part_pull_m": 0.0006,
+    "hand_travel_m": 0.0191,
+    "rot_about_pinch_deg": 0.33,
+    "rot_frac_about_pinch_200ms": 0.398,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.0,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 810.04,
+   "closure_drift_deg_max": 2.89,
+   "rot_vector_end_deg_part": [
+    0.0,
+    0.03,
+    -0.85
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 620,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 0.0,
+    "index": 1.07,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.72,
+    0.69,
+    -0.33
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": false,
+    "rear_clear": false,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -2.05,
+   "trace_sha256": "cae570af867d72101dab157ae0fffe8a5d95479e289c0b8271ed85a0de097e01"
+  },
+  {
+   "candidate": "part2-123-37306-c80",
+   "cand_index": 8,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 75.8,
+   "squeeze_axis_tilt_gravity_deg": 52.18,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 76.45,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.1259,
+   "rear_end_x_m": -0.3475,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.6,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.4,
+    "part_pull_m": 0.8187,
+    "hand_travel_m": 0.8164,
+    "rot_about_pinch_deg": 8.96,
+    "rot_frac_about_pinch_200ms": 0.695,
+    "digitN": {
+     "thumb": 2.83,
+     "index": 2.8,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.858,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 20.18,
+   "hold_drift_deg_holdref": 0.87,
+   "closure_drift_mm_max": 1275.19,
+   "closure_drift_deg_max": 54.89,
+   "rot_vector_end_deg_part": [
+    -0.11,
+    -0.91,
+    26.64
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1544,
+   "peak_digit_N": {
+    "thumb": 7.86,
+    "index": 7.55,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.95,
+    0.85,
+    -2.32
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "076824c6a70dd993545653b15379d97821789c542040a9719cf38e198e29e95c"
+  },
+  {
+   "candidate": "part2-123-37306-c80",
+   "cand_index": 8,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 75.8,
+   "squeeze_axis_tilt_gravity_deg": 52.18,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 76.33,
+    "n_group2": 2,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.1588,
+   "rear_end_x_m": -0.3612,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.6,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.4,
+    "part_pull_m": 0.8193,
+    "hand_travel_m": 0.8164,
+    "rot_about_pinch_deg": 8.33,
+    "rot_frac_about_pinch_200ms": 0.725,
+    "digitN": {
+     "thumb": 0.53,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.853,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.03,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1296.52,
+   "closure_drift_deg_max": 59.31,
+   "rot_vector_end_deg_part": [
+    -0.08,
+    -0.64,
+    18.67
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1546,
+   "peak_digit_N": {
+    "thumb": 7.2,
+    "index": 6.8,
+    "middle": 0.0
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.37,
+    -2.4,
+    0.26
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "6220a6406c6799f06d13bf1263f1657fc8afc61492b631aa4c59c47f42e6da67"
+  },
+  {
+   "candidate": "part2-83-82102-c42",
+   "cand_index": 9,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 67.03,
+   "squeeze_axis_tilt_gravity_deg": 43.07,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 67.23,
+    "n_group2": 2,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.1357,
+   "rear_end_x_m": -0.5804,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8643,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8237,
+    "hand_travel_m": 0.8186,
+    "rot_about_pinch_deg": 7.1,
+    "rot_frac_about_pinch_200ms": 0.659,
+    "digitN": {
+     "thumb": 5.27,
+     "index": 4.4,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.875,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 366.34,
+   "hold_drift_deg_holdref": 15.67,
+   "closure_drift_mm_max": 1615.64,
+   "closure_drift_deg_max": 155.93,
+   "rot_vector_end_deg_part": [
+    87.42,
+    112.25,
+    53.1
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 448,
+   "floor_hits": 1532,
+   "peak_digit_N": {
+    "thumb": 11.91,
+    "index": 12.11,
+    "middle": 4.79
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.43,
+    1.42,
+    -0.16
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "8d3960cf64ca99db8b214705717384c3cfd32b77c1ac46176b708c3fc09d690d"
+  },
+  {
+   "candidate": "part2-83-82102-c42",
+   "cand_index": 9,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "index",
+    "middle"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 67.03,
+   "squeeze_axis_tilt_gravity_deg": 43.07,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 67.82,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.0277,
+   "rear_end_x_m": -0.2887,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8642,
+   "loss": {
+    "t_s": 9.67,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.47,
+    "part_pull_m": 0.8252,
+    "hand_travel_m": 0.8206,
+    "rot_about_pinch_deg": 4.1,
+    "rot_frac_about_pinch_200ms": 0.475,
+    "digitN": {
+     "thumb": 5.48,
+     "index": 4.7,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.881,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.01,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1613.81,
+   "closure_drift_deg_max": 166.69,
+   "rot_vector_end_deg_part": [
+    53.83,
+    139.59,
+    65.95
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "rack_hits": 580,
+   "floor_hits": 1526,
+   "peak_digit_N": {
+    "thumb": 12.27,
+    "index": 13.92,
+    "middle": 5.39
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    1.37,
+    2.0,
+    2.75
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -2.5,
+   "trace_sha256": "ca65ff6629d5772878b8db7d4dcf76b271ae99ca56d9942f35d377e55017a729"
+  },
+  {
+   "candidate": "part2-123-105329-c80",
+   "cand_index": 10,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 86.7,
+   "squeeze_axis_tilt_gravity_deg": 51.32,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 87.06,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.1699,
+   "rear_end_x_m": -0.3744,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8651,
+   "loss": {
+    "t_s": 9.58,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.38,
+    "part_pull_m": 0.8178,
+    "hand_travel_m": 0.815,
+    "rot_about_pinch_deg": 10.93,
+    "rot_frac_about_pinch_200ms": 0.942,
+    "digitN": {
+     "thumb": 3.86,
+     "index": 0.0,
+     "middle": 3.58
+    }
+   },
+   "opp_withdraw": 0.858,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1306.02,
+   "closure_drift_deg_max": 150.25,
+   "rot_vector_end_deg_part": [
+    131.39,
+    24.88,
+    11.95
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1542,
+   "peak_digit_N": {
+    "thumb": 7.31,
+    "index": 0.0,
+    "middle": 7.7
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.17,
+    0.85,
+    -2.23
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "700dd3745a56f9222060fa8db34504d01a862ca832b5255f4decf276d968e418"
+  },
+  {
+   "candidate": "part2-123-105329-c80",
+   "cand_index": 10,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 86.7,
+   "squeeze_axis_tilt_gravity_deg": 51.32,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 87.45,
+    "n_group2": 2,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.1561,
+   "rear_end_x_m": -0.3541,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8651,
+   "loss": {
+    "t_s": 9.59,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.39,
+    "part_pull_m": 0.819,
+    "hand_travel_m": 0.8157,
+    "rot_about_pinch_deg": 10.79,
+    "rot_frac_about_pinch_200ms": 0.945,
+    "digitN": {
+     "thumb": 0.0,
+     "index": 0.0,
+     "middle": 0.62
+    }
+   },
+   "opp_withdraw": 0.855,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1299.01,
+   "closure_drift_deg_max": 141.62,
+   "rot_vector_end_deg_part": [
+    132.04,
+    20.48,
+    9.87
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1548,
+   "peak_digit_N": {
+    "thumb": 7.06,
+    "index": 0.0,
+    "middle": 7.31
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -0.94,
+    0.03,
+    2.73
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "40292ccb39127d247d5bc35e463118ab12e17af7eb94e7d8c27111b57c6a7c73"
+  },
+  {
+   "candidate": "part2-83-85546-c80",
+   "cand_index": 11,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 79.2,
+   "squeeze_axis_tilt_gravity_deg": 57.82,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 77.63,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.0362,
+   "rear_end_x_m": -0.497,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.65,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.45,
+    "part_pull_m": 0.8262,
+    "hand_travel_m": 0.82,
+    "rot_about_pinch_deg": 1.86,
+    "rot_frac_about_pinch_200ms": 0.308,
+    "digitN": {
+     "thumb": 7.12,
+     "index": 0.0,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.859,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.16,
+   "hold_drift_deg_holdref": 0.01,
+   "closure_drift_mm_max": 1579.11,
+   "closure_drift_deg_max": 155.47,
+   "rot_vector_end_deg_part": [
+    89.51,
+    110.03,
+    52.05
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "palm",
+    "rack"
+   ],
+   "rack_hits": 41,
+   "floor_hits": 1535,
+   "peak_digit_N": {
+    "thumb": 8.62,
+    "index": 0.0,
+    "middle": 9.68
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    1.77,
+    0.45,
+    -2.01
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -1.43,
+   "trace_sha256": "987141623823be50844dc4558dd824be0d77755becc070bb2201a22049ff1c5c"
+  },
+  {
+   "candidate": "part2-83-85546-c80",
+   "cand_index": 11,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 79.2,
+   "squeeze_axis_tilt_gravity_deg": 57.82,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 81.18,
+    "n_group2": 1,
+    "n_group34": 1
+   },
+   "pull_end_m": 1.2493,
+   "rear_end_x_m": -0.6232,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8246,
+    "hand_travel_m": 0.8193,
+    "rot_about_pinch_deg": -12.27,
+    "rot_frac_about_pinch_200ms": 0.984,
+    "digitN": {
+     "thumb": 2.73,
+     "index": 0.0,
+     "middle": 3.65
+    }
+   },
+   "opp_withdraw": 0.865,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 0.0,
+   "hold_drift_deg_holdref": 0.0,
+   "closure_drift_mm_max": 1357.08,
+   "closure_drift_deg_max": 179.4,
+   "rot_vector_end_deg_part": [
+    116.38,
+    71.26,
+    33.81
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1527,
+   "peak_digit_N": {
+    "thumb": 8.83,
+    "index": 0.0,
+    "middle": 10.43
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.56,
+    2.36,
+    -2.8
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -1.82,
+   "trace_sha256": "089d672545942939ba51b27e8f178c01dbdeceef0d3de9a7978433791f0172b0"
+  },
+  {
+   "candidate": "part2-83-36912-c80",
+   "cand_index": 12,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 66.35,
+   "squeeze_axis_tilt_gravity_deg": 42.05,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 70.45,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.3829,
+   "rear_end_x_m": -0.7725,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 9.62,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.42,
+    "part_pull_m": 0.8245,
+    "hand_travel_m": 0.8179,
+    "rot_about_pinch_deg": -3.5,
+    "rot_frac_about_pinch_200ms": 0.561,
+    "digitN": {
+     "thumb": 3.02,
+     "index": 3.1,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.858,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 1.47,
+   "hold_drift_deg_holdref": 0.07,
+   "closure_drift_mm_max": 1345.45,
+   "closure_drift_deg_max": 179.11,
+   "rot_vector_end_deg_part": [
+    114.95,
+    74.05,
+    35.12
+   ],
+   "flags": [
+    "floor",
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 1512,
+   "peak_digit_N": {
+    "thumb": 9.81,
+    "index": 14.02,
+    "middle": 11.27
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    -2.08,
+    -1.56,
+    -0.04
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.71,
+   "trace_sha256": "dd11fde573ffa91d7d3003bfa0fd98903d222e4f936fb31abd6639a3d238edf7"
+  },
+  {
+   "candidate": "part2-83-36912-c80",
+   "cand_index": 12,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle",
+    "index"
+   ],
+   "n_digits": 3,
+   "centroid_axis_tilt_gravity_deg": 66.35,
+   "squeeze_axis_tilt_gravity_deg": 42.05,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 65.86,
+    "n_group2": 1,
+    "n_group34": 2
+   },
+   "pull_end_m": 1.1283,
+   "rear_end_x_m": -0.358,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.8641,
+   "loss": {
+    "t_s": 9.64,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 7.44,
+    "part_pull_m": 0.8252,
+    "hand_travel_m": 0.8184,
+    "rot_about_pinch_deg": 10.04,
+    "rot_frac_about_pinch_200ms": 0.409,
+    "digitN": {
+     "thumb": 3.79,
+     "index": 3.02,
+     "middle": 0.0
+    }
+   },
+   "opp_withdraw": 0.859,
+   "opp_hold": 0.0,
+   "hold_drift_mm_holdref": 987.04,
+   "hold_drift_deg_holdref": 44.84,
+   "closure_drift_mm_max": 1365.85,
+   "closure_drift_deg_max": 179.47,
+   "rot_vector_end_deg_part": [
+    -109.82,
+    -31.02,
+    18.41
+   ],
+   "flags": [
+    "floor",
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 535,
+   "floor_hits": 1521,
+   "peak_digit_N": {
+    "thumb": 13.68,
+    "index": 14.7,
+    "middle": 5.77
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    0.6,
+    -2.69,
+    1.94
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": false,
+    "no_loss": false,
+    "hold_screen": false,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -4.46,
+   "trace_sha256": "481b631470bc0ae2269b1146a4cfbd0e544c8a47e82f35df552cd8e1a790f192"
+  },
+  {
+   "candidate": "part2-123-36481-c80",
+   "cand_index": 13,
+   "dev_seed": 342,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 75.46,
+   "squeeze_axis_tilt_gravity_deg": 47.66,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 76.1,
+    "n_group2": 2,
+    "n_group34": 1
+   },
+   "pull_end_m": 0.8705,
+   "rear_end_x_m": -0.0605,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 7.29,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 5.09,
+    "part_pull_m": 0.5469,
+    "hand_travel_m": 0.5467,
+    "rot_about_pinch_deg": -11.5,
+    "rot_frac_about_pinch_200ms": 0.962,
+    "digitN": {
+     "thumb": 2.42,
+     "index": 0.0,
+     "middle": 3.99
+    }
+   },
+   "opp_withdraw": 1.0,
+   "opp_hold": 1.0,
+   "hold_drift_mm_holdref": 3.11,
+   "hold_drift_deg_holdref": 1.37,
+   "closure_drift_mm_max": 16.57,
+   "closure_drift_deg_max": 22.77,
+   "rot_vector_end_deg_part": [
+    -21.66,
+    9.97,
+    -0.6
+   ],
+   "flags": [
+    "lost"
+   ],
+   "rack_hits": 0,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 8.99,
+    "index": 0.0,
+    "middle": 19.83
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    1.59,
+    -1.46,
+    0.51
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": true,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": true,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": null,
+   "trace_sha256": "0d9e2be2cec262db7c28fa1b2bb04440443e31bba6022d3065bfe3cb654f02d1"
+  },
+  {
+   "candidate": "part2-123-36481-c80",
+   "cand_index": 13,
+   "dev_seed": 351,
+   "impratio": 50.0,
+   "contacts": [
+    "thumb",
+    "middle"
+   ],
+   "n_digits": 2,
+   "centroid_axis_tilt_gravity_deg": 75.46,
+   "squeeze_axis_tilt_gravity_deg": 47.66,
+   "sim_axis_end_confirm": {
+    "tilt_gravity_deg": 75.56,
+    "n_group2": 2,
+    "n_group34": 1
+   },
+   "pull_end_m": 0.8719,
+   "rear_end_x_m": -0.0636,
+   "mouth_x_m": 0.0004,
+   "hand_travel_end_m": 0.865,
+   "loss": {
+    "t_s": 8.21,
+    "stage": "withdraw",
+    "t_since_withdraw_s": 6.01,
+    "part_pull_m": 0.673,
+    "hand_travel_m": 0.6731,
+    "rot_about_pinch_deg": -12.24,
+    "rot_frac_about_pinch_200ms": 0.988,
+    "digitN": {
+     "thumb": 2.03,
+     "index": 0.0,
+     "middle": 3.78
+    }
+   },
+   "opp_withdraw": 0.999,
+   "opp_hold": 1.0,
+   "hold_drift_mm_holdref": 2.12,
+   "hold_drift_deg_holdref": 0.84,
+   "closure_drift_mm_max": 18.06,
+   "closure_drift_deg_max": 26.19,
+   "rot_vector_end_deg_part": [
+    -25.67,
+    11.39,
+    0.89
+   ],
+   "flags": [
+    "lost",
+    "rack"
+   ],
+   "rack_hits": 54,
+   "floor_hits": 0,
+   "peak_digit_N": {
+    "thumb": 9.74,
+    "index": 0.0,
+    "middle": 21.69
+   },
+   "init_rack_contacts": 0,
+   "left_contacts": 0,
+   "left_bodies_in_model": 0,
+   "nonfinite": false,
+   "noise_pos_mm": [
+    2.75,
+    1.05,
+    -1.28
+   ],
+   "sim_steps": 17840,
+   "gates": {
+    "pull_ok": true,
+    "rear_clear": true,
+    "opposition_ok": true,
+    "no_loss": false,
+    "hold_screen": true,
+    "no_palm_rack_floor": false,
+    "full_hold": true,
+    "finite": true,
+    "no_left": true
+   },
+   "passed": false,
+   "open_pose_min_hand_part_dist_mm": -0.69,
+   "trace_sha256": "4e67368bfc4f1a9c1c7de8d43e034378c7d66d05263e4cd22ba4170af2017372"
+  }
+ ]
+}
