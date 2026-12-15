@@ -1,0 +1,296 @@
+{
+ "thresholds_from": "SNAG_RULE.md",
+ "driver": "underhook_dynamic at 05d942e9",
+ "trials": [
+  {
+   "pose_rank": 3,
+   "pose_xc": -0.3,
+   "pose_seed": 44,
+   "draw": 0,
+   "driver_pull_m": 0.452,
+   "class": null,
+   "withdraw_mm_at_loss": null,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 3,
+   "pose_xc": -0.3,
+   "pose_seed": 44,
+   "draw": 1,
+   "driver_pull_m": -0.066,
+   "class": "OTHER",
+   "withdraw_mm_at_loss": -65.6,
+   "top_clear_mm": 23.6055067145341,
+   "top_geom": "S_header",
+   "floor_clear_mm": -1.7370765237091634,
+   "floor_geom": "S_shelf1",
+   "rack_contacts_at_loss": [
+    {
+     "geom": "S_shelf1",
+     "part_local_m": [
+      -0.084,
+      0.0447,
+      -0.034
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "geom": "S_shelf1",
+     "part_local_m": [
+      -0.0816,
+      0.0447,
+      -0.034
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "geom": "S_shelf1",
+     "part_local_m": [
+      -0.0864,
+      0.0447,
+      -0.034
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "geom": "S_shelf1",
+     "part_local_m": [
+      -0.0788,
+      -0.0467,
+      -0.0372
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "geom": "S_shelf1",
+     "part_local_m": [
+      -0.0812,
+      -0.0466,
+      -0.0371
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "pose_rank": 11,
+   "pose_xc": -0.15,
+   "pose_seed": 1205,
+   "draw": 0,
+   "driver_pull_m": 0.552,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 348.7,
+   "top_clear_mm": 25.60854206673434,
+   "top_geom": "S_header",
+   "floor_clear_mm": 82.52508559357373,
+   "floor_geom": "S_shelf2",
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 11,
+   "pose_xc": -0.15,
+   "pose_seed": 1205,
+   "draw": 1,
+   "driver_pull_m": 0.551,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 463.5,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 30,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 0,
+   "driver_pull_m": 0.849,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 457.4,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 30,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 1,
+   "driver_pull_m": 0.516,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 461.1,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 6,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 0,
+   "driver_pull_m": 0.365,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 471.5,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 6,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 1,
+   "driver_pull_m": 0.37,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 470.7,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 30,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 0,
+   "driver_pull_m": 0.678,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 467.3,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 30,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 1,
+   "driver_pull_m": 0.662,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 463.2,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 24,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 0,
+   "driver_pull_m": 0.67,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 465.8,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 24,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 1,
+   "driver_pull_m": 0.703,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 472.2,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 17,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 0,
+   "driver_pull_m": 0.595,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 460.5,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 17,
+   "pose_xc": -0.25,
+   "pose_seed": 1205,
+   "draw": 1,
+   "driver_pull_m": 0.587,
+   "class": "SNAG",
+   "withdraw_mm_at_loss": 443.3,
+   "top_clear_mm": 24.08126439979488,
+   "top_geom": "S_header",
+   "floor_clear_mm": 84.70327201011082,
+   "floor_geom": "S_shelf2",
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 2,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 0,
+   "driver_pull_m": 0.543,
+   "class": "OTHER",
+   "withdraw_mm_at_loss": 514.0,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  },
+  {
+   "pose_rank": 2,
+   "pose_xc": -0.15,
+   "pose_seed": 113,
+   "draw": 1,
+   "driver_pull_m": 0.554,
+   "class": "OTHER",
+   "withdraw_mm_at_loss": 512.2,
+   "top_clear_mm": null,
+   "top_geom": null,
+   "floor_clear_mm": null,
+   "floor_geom": null,
+   "rack_contacts_at_loss": []
+  }
+ ]
+}
