@@ -104,6 +104,8 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
     if cond.startswith('yawrate:'):
         spec = ('const', (0., 0., float(cond.split(':')[1])), YAW_CURVE_S)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
+    if cond.startswith('skillturn:'):      # phase 4: the mission's own turn_in_place primitive, signed angle in degrees
+        job = ('turn', np.deg2rad(float(cond.split(':')[1])))
     started = False
     armed = [False]
     held = [None]     # heading captured at the first command block
@@ -233,8 +235,10 @@ def run(out, cond, seed, load=0., solver='release'):
     count = 20
     gyro_hist = np.zeros((count, 3)); accel_hist = np.zeros((count, 3))
     trace = []
-    is_turn = (cond in RAW and RAW[cond] and RAW[cond][0] == 'turn') or (cond in SKILL and SKILL[cond][0] == 'turn')
-    duration = (20.0 if (cond in SKILL and is_turn) else TURN_DURATION) if is_turn else (VIS_DURATION if vis else DURATION)
+    is_turn = (cond in RAW and RAW[cond] and RAW[cond][0] == 'turn') or (cond in SKILL and SKILL[cond][0] == 'turn') \
+        or cond.startswith('skillturn:')
+    duration = (20.0 if ((cond in SKILL or cond.startswith('skillturn:')) and is_turn) else TURN_DURATION) if is_turn \
+        else (VIS_DURATION if vis else DURATION)
     yaw_start = _yaw(d.qpos[3:7])
     base0 = d.qpos[:2].copy()
     fwd0 = np.array([np.cos(yaw_start), np.sin(yaw_start)])
