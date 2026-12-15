@@ -1,0 +1,505 @@
+{
+ "study": "gate1-stick",
+ "branch": "dev/gate1-stick",
+ "base_commit": "a77bda41",
+ "date": "2026-12-14",
+ "governing_text": "STUDY_PLAN.md Amendment 1 and Amendment 6 (gate profile stick); Amendment 6 item 3",
+ "scope": "Simulation only. Right hand only. Docked short trim (part1), S13-S24, full stock rack, native MuJoCo, 1 ms step.",
+ "gate": 1,
+ "slots": [
+  "S13",
+  "S14",
+  "S15",
+  "S16",
+  "S17",
+  "S18",
+  "S19",
+  "S20",
+  "S21",
+  "S22",
+  "S23",
+  "S24"
+ ],
+ "seed_range": [
+  5300,
+  5399
+ ],
+ "seed_usage_check": "Searched run store configs and validation JSON (development.json, archive.json, December records) for seeds 5300-5399 on 2026-12-14: none found. Seeds 5060-5099 used by navigation, not by this study.",
+ "n": 100,
+ "trials": [
+  {
+   "slot": "S13",
+   "seed": 5300
+  },
+  {
+   "slot": "S14",
+   "seed": 5301
+  },
+  {
+   "slot": "S15",
+   "seed": 5302
+  },
+  {
+   "slot": "S16",
+   "seed": 5303
+  },
+  {
+   "slot": "S17",
+   "seed": 5304
+  },
+  {
+   "slot": "S18",
+   "seed": 5305
+  },
+  {
+   "slot": "S19",
+   "seed": 5306
+  },
+  {
+   "slot": "S20",
+   "seed": 5307
+  },
+  {
+   "slot": "S21",
+   "seed": 5308
+  },
+  {
+   "slot": "S22",
+   "seed": 5309
+  },
+  {
+   "slot": "S23",
+   "seed": 5310
+  },
+  {
+   "slot": "S24",
+   "seed": 5311
+  },
+  {
+   "slot": "S13",
+   "seed": 5312
+  },
+  {
+   "slot": "S14",
+   "seed": 5313
+  },
+  {
+   "slot": "S15",
+   "seed": 5314
+  },
+  {
+   "slot": "S16",
+   "seed": 5315
+  },
+  {
+   "slot": "S17",
+   "seed": 5316
+  },
+  {
+   "slot": "S18",
+   "seed": 5317
+  },
+  {
+   "slot": "S19",
+   "seed": 5318
+  },
+  {
+   "slot": "S20",
+   "seed": 5319
+  },
+  {
+   "slot": "S21",
+   "seed": 5320
+  },
+  {
+   "slot": "S22",
+   "seed": 5321
+  },
+  {
+   "slot": "S23",
+   "seed": 5322
+  },
+  {
+   "slot": "S24",
+   "seed": 5323
+  },
+  {
+   "slot": "S13",
+   "seed": 5324
+  },
+  {
+   "slot": "S14",
+   "seed": 5325
+  },
+  {
+   "slot": "S15",
+   "seed": 5326
+  },
+  {
+   "slot": "S16",
+   "seed": 5327
+  },
+  {
+   "slot": "S17",
+   "seed": 5328
+  },
+  {
+   "slot": "S18",
+   "seed": 5329
+  },
+  {
+   "slot": "S19",
+   "seed": 5330
+  },
+  {
+   "slot": "S20",
+   "seed": 5331
+  },
+  {
+   "slot": "S21",
+   "seed": 5332
+  },
+  {
+   "slot": "S22",
+   "seed": 5333
+  },
+  {
+   "slot": "S23",
+   "seed": 5334
+  },
+  {
+   "slot": "S24",
+   "seed": 5335
+  },
+  {
+   "slot": "S13",
+   "seed": 5336
+  },
+  {
+   "slot": "S14",
+   "seed": 5337
+  },
+  {
+   "slot": "S15",
+   "seed": 5338
+  },
+  {
+   "slot": "S16",
+   "seed": 5339
+  },
+  {
+   "slot": "S17",
+   "seed": 5340
+  },
+  {
+   "slot": "S18",
+   "seed": 5341
+  },
+  {
+   "slot": "S19",
+   "seed": 5342
+  },
+  {
+   "slot": "S20",
+   "seed": 5343
+  },
+  {
+   "slot": "S21",
+   "seed": 5344
+  },
+  {
+   "slot": "S22",
+   "seed": 5345
+  },
+  {
+   "slot": "S23",
+   "seed": 5346
+  },
+  {
+   "slot": "S24",
+   "seed": 5347
+  },
+  {
+   "slot": "S13",
+   "seed": 5348
+  },
+  {
+   "slot": "S14",
+   "seed": 5349
+  },
+  {
+   "slot": "S15",
+   "seed": 5350
+  },
+  {
+   "slot": "S16",
+   "seed": 5351
+  },
+  {
+   "slot": "S17",
+   "seed": 5352
+  },
+  {
+   "slot": "S18",
+   "seed": 5353
+  },
+  {
+   "slot": "S19",
+   "seed": 5354
+  },
+  {
+   "slot": "S20",
+   "seed": 5355
+  },
+  {
+   "slot": "S21",
+   "seed": 5356
+  },
+  {
+   "slot": "S22",
+   "seed": 5357
+  },
+  {
+   "slot": "S23",
+   "seed": 5358
+  },
+  {
+   "slot": "S24",
+   "seed": 5359
+  },
+  {
+   "slot": "S13",
+   "seed": 5360
+  },
+  {
+   "slot": "S14",
+   "seed": 5361
+  },
+  {
+   "slot": "S15",
+   "seed": 5362
+  },
+  {
+   "slot": "S16",
+   "seed": 5363
+  },
+  {
+   "slot": "S17",
+   "seed": 5364
+  },
+  {
+   "slot": "S18",
+   "seed": 5365
+  },
+  {
+   "slot": "S19",
+   "seed": 5366
+  },
+  {
+   "slot": "S20",
+   "seed": 5367
+  },
+  {
+   "slot": "S21",
+   "seed": 5368
+  },
+  {
+   "slot": "S22",
+   "seed": 5369
+  },
+  {
+   "slot": "S23",
+   "seed": 5370
+  },
+  {
+   "slot": "S24",
+   "seed": 5371
+  },
+  {
+   "slot": "S13",
+   "seed": 5372
+  },
+  {
+   "slot": "S14",
+   "seed": 5373
+  },
+  {
+   "slot": "S15",
+   "seed": 5374
+  },
+  {
+   "slot": "S16",
+   "seed": 5375
+  },
+  {
+   "slot": "S17",
+   "seed": 5376
+  },
+  {
+   "slot": "S18",
+   "seed": 5377
+  },
+  {
+   "slot": "S19",
+   "seed": 5378
+  },
+  {
+   "slot": "S20",
+   "seed": 5379
+  },
+  {
+   "slot": "S21",
+   "seed": 5380
+  },
+  {
+   "slot": "S22",
+   "seed": 5381
+  },
+  {
+   "slot": "S23",
+   "seed": 5382
+  },
+  {
+   "slot": "S24",
+   "seed": 5383
+  },
+  {
+   "slot": "S13",
+   "seed": 5384
+  },
+  {
+   "slot": "S14",
+   "seed": 5385
+  },
+  {
+   "slot": "S15",
+   "seed": 5386
+  },
+  {
+   "slot": "S16",
+   "seed": 5387
+  },
+  {
+   "slot": "S17",
+   "seed": 5388
+  },
+  {
+   "slot": "S18",
+   "seed": 5389
+  },
+  {
+   "slot": "S19",
+   "seed": 5390
+  },
+  {
+   "slot": "S20",
+   "seed": 5391
+  },
+  {
+   "slot": "S21",
+   "seed": 5392
+  },
+  {
+   "slot": "S22",
+   "seed": 5393
+  },
+  {
+   "slot": "S23",
+   "seed": 5394
+  },
+  {
+   "slot": "S24",
+   "seed": 5395
+  },
+  {
+   "slot": "S13",
+   "seed": 5396
+  },
+  {
+   "slot": "S14",
+   "seed": 5397
+  },
+  {
+   "slot": "S15",
+   "seed": 5398
+  },
+  {
+   "slot": "S16",
+   "seed": 5399
+  }
+ ],
+ "trial_design": "Each seed used once. Seed s is assigned to slot S(13 + (s-5300) mod 12), giving 8 or 9 trials per slot (9 for S13-S16, 8 for S17-S24).",
+ "sample_size_justification": "100 trials matches the KPI.md evidence goal of at least 100 per condition. With 100 trials and a pass count k, the Wilson 95% lower bounds are: 100/100 0.963; 99/100 0.946; 98/100 0.930; 96/100 0.902; 90/100 0.826. The study can therefore only support gate 1 with at most zero failures at the declared X.",
+ "profiles": {
+  "primary": {
+   "name": "stick",
+   "engine_flag": "--solver stick",
+   "settings": "impratio 50; friction, geometry, mass, timestep unchanged"
+  },
+  "secondary": {
+   "name": "release",
+   "engine_flag": "--solver release",
+   "settings": "impratio 5 (released); paired on identical seeds and slots; reported alongside and never pooled. Run only if budget allows and only after the stick run completes."
+  }
+ },
+ "engine_settings": {
+  "backend": "native",
+  "profile": "standard",
+  "stock": true,
+  "depth": true,
+  "walk": false,
+  "note": "Same settings the station passes for docked stock runs (station.py line 121). Grasp selection is the engine default path (Inventory.next plus the policy grasp library). No grasp IDs are hard-coded."
+ },
+ "pass_rule": {
+  "per_trial": "audit retention_screen is true. This requires: hold reached and at least 6998 ticks of continuous opposed right-hand contact; drift at most 5 mm and angle at most 3 deg wrist-relative during the 7 s hold; no fixture contact; no left-arm or hand contact (HandAudit.clean); front clearance over 10 mm; floor margin over 50 mm; no solver warnings.",
+  "counted_as_fail": "Any trial that does not reach the hold, stops by timeout, operator stop or error is a failure. No trial is re-run or deleted.",
+  "reported_not_gated": "Drift from grip closure (closure_end_mm/deg and closure_max_mm/deg) is reported for every trial. It is not part of the gate 1 pass rule here; the in-hand estimation study handles it."
+ },
+ "failure_classes": [
+  "failed before hold",
+  "hold incomplete",
+  "lost opposition or solver warning",
+  "fixture or left-arm contact",
+  "front clearance <= 10 mm",
+  "floor margin <= 50 mm",
+  "drift over 5 mm or 3 deg"
+ ],
+ "adoption": {
+  "statistic": "Wilson 95% lower bound of the stick pass rate over the 100 trials",
+  "X": 0.95,
+  "statement": "Gate 1 (hold part) passes under stick if and only if the Wilson 95% lower bound is at least 0.95 and all 100 trials were run.",
+  "justification": "KPI.md sets lost parts at most 5 per 100 attempts. Retention failure is a lost part, so a retention pass rate below 0.95 already exceeds the total lost budget before any other loss. 0.95 is therefore the largest value consistent with the KPI, not a looser one. With n=100 it requires 100/100 successes, because 99/100 gives a lower bound of 0.946."
+ },
+ "closure_drift_handoff": "closure_end_mm/deg and their median/p95 are reported so they can be checked against the in-hand estimation study. This study does not pass or fail on closure drift.",
+ "dev_check": {
+  "dev_only": true,
+  "profile": "stick",
+  "slots": [
+   "S13",
+   "S19",
+   "S24"
+  ],
+  "seeds": [
+   401,
+   402,
+   403
+  ],
+  "trials": [
+   {
+    "slot": "S13",
+    "seed": 401
+   },
+   {
+    "slot": "S19",
+    "seed": 402
+   },
+   {
+    "slot": "S24",
+    "seed": 403
+   }
+  ],
+  "rule": "Plumbing check only. No control tuning on validation seeds. Dev results are never counted."
+ },
+ "replay": "Sensor replay (trimstack.sensor_replay) on at least 2 validation runs, reporting exact command match.",
+ "outputs": "validation/gate1_stick/results-stick.json and results-release.json (sanitized numbers only). Run stores stay in the private TRIM_RUNS directory."
+}
