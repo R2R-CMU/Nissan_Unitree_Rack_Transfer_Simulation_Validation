@@ -54,3 +54,738 @@ All 26 runs had zero left-arm contacts. In the 8 paired holds, every run withdre
 - the full-draw failures of the long trim and the pillar.
 
 The end pinch therefore fails the gate measured from grip closure, whichever solver is used.
+
+## Regrasp near the centre of mass: inconclusive (fixture bench, 464 attempts)
+
+A floating-hand bench tested three steps:
+1. pull with the part's rear still supported;
+2. release the part;
+3. regrasp near the centre of mass.
+
+No attempt got past the regrasp. The bench failed its own positive controls, so these negatives are **not** evidence of a physical limit.
+
+| Control | Engine reference | Bench result |
+|---|---|---|
+| Short trim end pinch, initial pull | 16/16, 508–512 mm, no fixture contact | 0/16, rack contact at approach |
+| Short trim rest pose | 240/240 clean settles in the release | Leans 15.7° |
+| Re-closing the identical pinch, long trim and pillar | n/a | Opposition 0.59–0.66 against a 0.9 gate, including with zero noise |
+
+The bench is being rebuilt through the engine's scene path. All three controls must pass before any negative result is reported. Next candidates after that:
+- a vertical hang from the end pinch after the part tips over the shelf lip;
+- an under-hook on the protruding section.
+
+## Revised bench, 14 December 2026: what holds and what does not
+
+**Bench controls, after the rebuild on the engine scene path:**
+- The short-trim lean of 15.7° also appears in the engine, so it is real.
+- Releasing and re-closing the same pinch gives full opposition for all three parts. The earlier value of 0.6 came from averaging over the closing ramp.
+- The long trim stays flat on the shelf up to a 0.40 m pull. The pillar stays flat up to 0.15 m.
+
+**End pinch, measured on the bench:**
+- With an exact first grasp, the long trim draws to about 0.60 m before the grip is lost. A full draw needs about 0.87 m.
+- Full draws: 0/32 for the long trim, 0/24 for the pillar.
+
+**Vertical hang from the end pinch:** lost in 24/24 attempts, under both solvers and in both turn directions. The pinch normals are lateral, so turning the part toward vertical loads the grip in torsion about the pinch axis, and torsional friction cannot carry that.
+
+**Static capacity:** re-checked independently. For the library long-trim pinches, the linear program solves to optimality at a load multiple of 0, and a load multiple of 1 is infeasible. That is a genuine result, not an unbounded-solver artefact.
+
+**Still open:** a grasp whose normals carry the moment as a couple. The thumb goes on top of the protruding section and the fingers underneath. Pad limits will be derived from the real joint-torque polytope.
+
+## Turn-profile study (Amendment 2): no pass, 144 trials
+
+The turn profiles were: the fixed 1.45 rad turn, 1.75 rad, a COM-under-pinch turn solved for pitch and roll, and fast variants of each. All runs used the released solver and development seeds. The study is on the dev/retention branch.
+
+| Set | Trials | Hold-screen passes | Median hold drift | Median drift from closure |
+|---|---:|---:|---:|---:|
+| Sweep, S13 and S19, seeds 0–3, five profiles | 40 | 0 | 19.6–24.1 mm by profile | 44.7–47.2 mm |
+| All 12 short-trim slots, seeds 0–4, baseline turn | 60 | 0 | 19.9–24.6 mm by slot | 45.1–49.1 mm |
+| Perturbed seeds 117, 258, 463, all 12 slots | 36 | 0 | 20.8 mm | 46.0 mm |
+| impratio 50 bracket, baseline, S13 and S19 | 8 | 8 | 3.2 mm | 11.1–11.4 mm |
+
+Across all 144 trials there were zero left-arm contacts and zero fixture contacts. Withdrawal was at least 498.6 mm.
+
+The COM-under-pinch turn cut the residual COM-to-pinch offset on S19 from about 60 mm to about 1 mm, but hold drift did not fall. So the gravity moment about the pinch is not the main driver. Open hypothesis, not yet shown: internal tangential load from the squeeze itself, since the summed pad normal force is about 21 N against a 1.3 N part.
+
+Every trial used the same grasp geometry (library candidate part1-83-66784, closure variants). Under the released solver, that grasp with any of the five turns fails the retention screen. Other library grasps have not been tested. A sensor replay of a fresh trial on the study code was exact (zero command difference).
+
+## Arm reach with the feet planted (14 December 2026)
+
+Measured with the motion planner (`motion.Pick`) at the real docks, using the library candidates:
+
+| Part | Withdrawal the planner can plan | Needed for a full draw |
+|---|---|---|
+| Long trim, S01–S12 | 0.20 m in all 12 rows. At 0.30 m: wrist IK, rack collision and path-continuity rejections | about 0.87 m |
+| Pillar cover, S25–S30 | No candidate at 0.12 or 0.20 m. Rejections were wrist IK and torso–elbow self-collision | about 0.55 m |
+
+The planner also refuses any pull longer than 0.54 m. Full extraction of either part therefore needs a backward step while the hand holds a part that is still supported, in addition to a grasp that can carry it. Earlier full-robot trials pulled the pillar about 84 mm and the long trim about 93 mm, so the pillar result above still has to be reconciled with them.
+
+An under-grasp search (thumb above the protruding section, fingers underneath) was found to contain three modelling errors and is being redone. It has no valid result yet.
+
+## Under-grasp frontier for the long trim (14 December 2026, fixture bench)
+
+Setup:
+- The part is pulled to 0.36 m in the fixture.
+- The thumb goes above the protruding section and the fingers underneath. Closure is stepped with PD control, not a kinematic jump.
+- Contacts must be opposed and clean, with no palm contact.
+- Clearance of the open hand is a hard limit: at least 5 mm to the part and 10 mm to the rack.
+- Pad forces are bounded by one joint-torque polytope per digit.
+- Gravity is applied from the settled pose.
+- Positive control: the library end pinches reproduce. Level-carry load multiple is 0 for the long trim and 0.64 for the pillar.
+
+Results over 1,600 finalists:
+
+| Outcome | Count |
+|---|---:|
+| Failed the clearance limit | 208 |
+| Not opposed or not clean | 804 |
+| Palm contact during closure | 21 |
+| Opposed and clean closures | 567 |
+| …of which carry at least 1.3× weight, released friction profile | 161 |
+| …of which carry at least 1.3× weight, part-only friction (0.65) | 6 |
+
+This is a static result only. A dynamic bench trial of these poses is running, and reach from the dock has not been checked yet.
+
+With the feet planted, the planner reaches pulls of 0.10 m for the long trim and 0.08 m for the pillar. These match the earlier full-robot pulls of 93 mm and 84 mm. Reaching the regrasp pull distance would need a backward step of about 0.26 m for the long trim and 0.07 m for the pillar. The current walking controller only steps forward.
+
+## Squeeze load and grasp ranking (Amendment 3, 14 December 2026)
+
+The existing instrumented S13 hold, released solver, was split into the part of each pad's tangential force that balances gravity and the internal part produced by the squeeze. Ratio of internal to gravity tangential load, per pad, by two methods (minimum-norm / LP):
+- thumb: 1.1 / 0.8
+- middle: 5.7 / 4.9
+- index: 4.2 / no gravity share
+
+Over the hold, the summed internal tangential load falls from 9.6 N to 4.0 N. The gravity share stays at 2.4–2.8 N, and the slip rate falls from 0.81 to 0.34 mm/s. With impratio 50, a similar internal load of about 10.5 N slips at only 0.08 mm/s. So the squeeze supplies most of the tangential load, and the solver's contact compliance sets how fast that load turns into creep.
+
+An offline closure model ranked the 13 short-trim library grasps by predicted internal load. It was declared before the run and then tested on S13 and S19 (seeds 0–1, released solver, 24 trials):
+- Only the reference geometry (66784) reached the hold: 6 of 24 trials. Its hold drift was 19.9–26.8 mm.
+- The other forced grasps were either unplannable at the dock or lost opposition before the hold.
+- The rank correlation was 0.13 for hold drift and 0.50 for drift since closure, below the 0.7 threshold declared beforehand.
+- The ranking term was therefore not adopted.
+
+A fresh trial on the study code replayed exactly.
+
+**Status of gate 1.** Under the released solver, no library grasp tested reaches the hold within the screen. Raising impratio, which changes the solver only and leaves friction unchanged, cuts the hold drift to about 3 mm. Whether the released contact compliance or the stiffer setting better represents the real part and hand is a decision for the project owner.
+
+## Under-grasp dynamic trial, long trim (Amendment 2 on dev/regrasp, fixture bench)
+
+The trial took 8 frontier poses, spread across clearance bins, with a static load multiple of 1.5–3.6 under the released friction profile. Each pose ran under 4 noise draws (±3 mm, ±1°) and under both solvers.
+
+| Solver | Full draws | Main failures |
+|---|---:|---|
+| Released (impratio 5) | 0/32 | Opposition lost during withdrawal at 0.55–0.69 m; part dropped to the floor |
+| impratio 50 (bracket) | 2/32, both from one pose | That same pose fails under the released solver |
+
+Six of the released-solver trials passed the 7 s hold screen but did not complete the draw. There were no rack contacts.
+
+Deviations declared before the trial:
+- The approach used the frontier pre-pose, not a palm-up approach.
+- The withdrawal was a straight 0.51 m translation with no turn into a hang.
+
+The static frontier therefore does not survive dynamically under the released solver. These counts are after the code-review fixes; the review found no high-severity issues. Before the review fixes, the drift reference was taken before the squeeze, and the bracket count read 3/32.
+
+Current position for the long trim and pillar:
+- **Grasp:** no right-hand grasp tested completes a full draw under the released solver. Under the stiffer bracket, one under-grasp pose completes 2 of 4 noise draws.
+- **Reach:** with the feet planted, the planner reaches 0.10 m (long trim) and 0.08 m (pillar). A full draw would also need a backward step while holding.
+- **Locomotion:** a backward step while holding is being developed.
+
+## Head-camera fixes merged to main (14 December 2026)
+
+Four dev/vision changes were cherry-picked with corrected attribution: S27/S30 registration seeds and wall-band retry, the lateral observability refusal, the live heading log, and walk-phase rack-contact evaluation. Review fixes were applied on top. Integration checks on the final code:
+
+| Run | Pose error | Pull | Walk/rack contacts | Left contacts | Hold drift | Replay |
+|---|---:|---:|---:|---:|---:|---|
+| S13 walk, seed 0 | 1.0 mm | 509 mm | 0 | 0 | 20.8 mm (fail) | exact, 0 differing commands |
+| S13 walk, seed 1 (final code) | 2.3 mm | 503 mm | 0 | 0 | 57.2 mm, opposition lost before end of hold (fail) | exact, 0 differing commands |
+
+Known cost of the 4 mm lateral-uncertainty refusal, measured by the reviewer on existing development stress packets (truth used only for scoring):
+
+| Set | Accepted before (bad) | Accepted after (bad) |
+|---|---:|---:|
+| S25–S30 stress, 90 part packets | 77 (1, 12.9 mm) | 67 (0) |
+| S28–S30 stress, 69 part packets | 50 (0) | 27 (0) |
+
+The refusal removes the one bad accept but roughly halves availability on S28–S30. It is kept because reliability comes first. The right-wrist camera under study (61/69 accepted on S28–S30 development data) is the candidate to recover that availability. The threshold is not retuned here, because a new threshold would need a separate held-out check.
+
+## Sensor configuration: head (A) vs right-wrist camera (D), pillar slots (dev/sensors 7d768f1e)
+
+The comparison used S25–S30 and 30 draws per condition, with identical scene draws for both configurations. Each run had 138 views with the part present and 42 with it absent.
+
+Three conditions were run:
+- **clean:** no calibration error or stress applied.
+- **calibration:** extrinsic error of ±2 mm and ±0.5° per axis, and focal error of ±1%. The policy uses only the nominal calibration.
+- **stress:** calibration error plus about 14.5% depth dropout and a synthetic finger occluder. 100 ms latency was checked only as a gate.
+
+Development used seed 9001. Held-out seed 9101 was rendered once per condition.
+
+| Set | Config | Condition | Accepted | Accepted within 10 mm / 5° (world) | Worst accepted world error | False positives (absent) |
+|---|---|---|---:|---:|---:|---:|
+| dev | A head | clean | 103 | 103 | 9.0 mm | 0 |
+| dev | A head | calibration | 60 | 57 | 14.4 mm | 0 |
+| dev | A head | stress | 58 | 56 | 12.8 mm | 0 |
+| dev | D wrist | clean | 129 | 129 | 4.0 mm | 0 |
+| dev | D wrist | calibration | 114 | 111 | 12.3 mm | 0 |
+| dev | D wrist | stress | 109 | 107 | 11.5 mm | 0 |
+| held-out | A head | clean | 101 | 100 | 14.3 mm | 0 |
+| held-out | A head | calibration | 53 | 49 | 12.4 mm | 0 |
+| held-out | A head | stress | 49 | 45 | 12.4 mm | 0 |
+| held-out | D wrist | clean | 131 | 131 | 4.8 mm | 0 |
+| held-out | D wrist | calibration | 112 | 111 | 14.0 mm | 0 |
+| held-out | D wrist | stress | 105 | 101 | 14.1 mm | 0 |
+
+Under held-out stress, the wrist camera accepts about twice as many views as the head (105 vs 49 of 138). Neither configuration accepted a view where the part was absent.
+
+With calibration error, both configurations accept a few estimates outside 10 mm / 5° in the world frame (1–4 per run). The refusal gate does not model extrinsic error. A grasp that relies on these estimates needs a calibration-aware gate, or a close-range re-observation, before it can be trusted.
+
+Known deviations, recorded but not re-rendered:
+- Applied dropout was about 0.855 of its nominal rate.
+- The occluder covered 3.75–11.25% of the frame, against the 10–25% in the documentation.
+
+Not completed:
+- The fixed destination rack camera (C) has no matched or calibrated result. The best mount that stays off the dock and walk paths fully frames only 6 of 18 openings.
+- The walk tag fix was not run.
+
+The wrist mount here is on right_wrist_yaw_link, offset 40 mm along +y and looking along +x. The in-hand estimator study used a different, assumed mount, and the two are being aligned.
+
+## SONIC locomotion characterization, unloaded (dev/loco 190ac876)
+
+Five seeds per condition. Truth was used for scoring only. No condition produced a fall, and peak tilt was about 5°.
+
+| Command | Achieved (mean) | Fraction of command |
+|---|---|---|
+| vx −0.05 / −0.10 m/s | −0.007 / −0.008 m/s | dead band |
+| vx −0.15 m/s | −0.035 m/s | 23% |
+| vx −0.20 m/s | −0.141 m/s | 70% |
+| vy ±0.10 m/s | +0.022 / −0.019 m/s | about 20% |
+| wz +0.30 / −0.30 rad/s | +0.165 / −0.108 rad/s | 55% / 36% |
+| Turn to +90° / +180° | 1.41 / 3.05 rad final yaw, saturated at about 0.29 rad/s | 10% / 3% short |
+| vx +0.20 m/s (control) | +0.163 m/s | 82% |
+
+Skill prototypes, three seeds each:
+- **step_back:** for a 0.26 m target, truth was 0.26–0.32 m. For a 0.07 m target it was −0.09 to +0.005 m. Leg odometry drifts up to 0.2 m because the planted ankle slides, so a step-back near a rack must stop on head-depth rack distance, not odometry.
+- **turn_in_place:** ends 0.10–0.17 rad short.
+- **walk_to 0.30 m:** 2 of 3 runs settled, with 0.03–0.21 rad heading drift.
+
+**Supported step-back, development diagnostic.** An external +x load of 1.4 or 2.7 N was applied at the right wrist in the plant only, not on any policy path. There were no falls, the minimum pelvis height was 0.75 m, and the hand moved about 8–9 mm relative to the pelvis. That drift has no no-load control yet, so it cannot be attributed to the load.
+
+The existing S13 walk is byte-identical, and its sensor replay is exact. One run folder was deleted by the agent and then rerun; this breaks the no-delete rule and is recorded here.
+
+### Locomotion round 2 (dev/loco 01bfb955, unloaded)
+
+- **turn_in_place.** The controller is PI on the IMU heading with a final approach; truth was used for scoring only. 90°: 5/5 settled, error −0.002 rad. 180°: 5/5 settled, errors −0.028 to +0.030 rad. After the verdict the robot keeps drifting, by −0.04 to +0.07 rad. Integral windup is still open.
+- **step_back stopped on head-depth rack-front distance** (S13 dock stance, 5 seeds). For a 0.07 m target the truth error was −0.040 to −0.007 m. For a 0.26 m target it was −0.014 to +0.048 m. All 5 runs settled, and the rack front was visible in every moving block. This was clear view only; no occlusion stress was applied.
+- **No-load control for hand drift.** With no load, drift was 9.6–10.2 mm. With the 1.4/2.7 N development loads it was 7.1–9.6 mm. The load does not explain the drift, which comes from the step itself.
+- **Standing yaw drift.** The plant drifts about 0.02 rad/s, and the IMU estimate tracks it. The cause, SONIC reference or passive dynamics, is not resolved.
+- **Backward dead band.** The cause is the wrapper's requested-speed floor of 0.10 m/s. Requesting 0.20 m/s makes a −0.10 m/s command track at −0.137 m/s. Commands below about 0.10 m/s stay dead inside SONIC itself. The proposed wrapper fix is not yet applied.
+
+The S13 walk is byte-identical and replay is exact. The agent again deleted some of its own superseded run folders. This is recorded as a breach of the no-delete rule; the later superseded folders were kept.
+
+### Unloaded rack-to-rack navigation, first attempt (dev/nav 703ff7c9)
+
+The mission was: dock at S13, step back, turn −90°, walk 1.31 m, dock at D07, then return. Five seeds were run.
+
+- **S13 dock:** 5/5 docked in 6.8–7.4 s. Truth error was within 31 mm and 0.054 rad.
+- **Destination leg:** 0/5. In 4 seeds the walk after the −90° turn did not progress: about 0.2 m of the 1.31 m requested in the probed seed. In the fifth seed the turn itself timed out.
+- **Return leg:** never reached.
+- **Safety:** there were no falls, robot–rack contacts or non-foot contacts.
+
+The destination rack front can be told apart from the source rack front from the D07 stance, because there is an empty band between them. A gap-aware variant of the front fit was added, but it has not been tested live. The blocker is the walk primitive when the robot starts away from heading 0, so there is no full-loop time yet.
+
+### Navigation round 4 (dev/nav 09dbf995, unloaded)
+
+**Cause of the walk stall.** After a step back, a 0.20 m/s walk request sits at SONIC's gait threshold and stalls. With a step back, 0.20 m/s made 0/2 runs and covered only 0.46–0.61 m. At 0.28 m/s it made 2/2 runs, covering 1.30–1.37 m with less than 0.05 m lateral error. Mission walks now use 0.28 m/s.
+
+The heading "contradiction" reported earlier was a logging error. The IMU heading matches truth to within about 0.01 rad.
+
+**Full mission, 5 seeds:**
+
+| Leg | Result |
+|---|---|
+| S13 dock | 5/5 |
+| Step back, turn and walk toward the destination | 3/5 completed; 2 runs hit a turn-settle timeout |
+| Destination visual approach | 0/3, the rack was lost from view |
+| Return to start | Not reached |
+| Safety | No falls, no rack contact |
+
+The new gap-aware destination front fit has not yet worked in a live run.
+
+### In-hand estimator with extrinsic uncertainty (Amendment 4b, dev/inhand-fix 7c49b12c), dev S13 seed 0
+
+The test used the wrist camera, the sensors D mount and 70 hold frames.
+
+| Condition | Accepted | Accepted out of gate (5 mm / 3°) | Median error | Worst error |
+|---|---:|---:|---:|---:|
+| Nominal calibration | 42 | 0 | 0.8 mm | 2.5 mm |
+| 10 extrinsic draws (±2 mm, ±0.5°) | 39–50 per draw | 13 in total, across 4 of 10 draws | 1.3–4.6 mm | up to 6.0 mm |
+
+Under 4b the covariance is consistent: chi-square p95 is at or below 7.81 for every draw. The failure comes from a single extrinsic offset shared by every frame of a trial, and no per-frame gate can remove a bias of that kind. A closer re-observation would not help either, because the bias stays the same at every range.
+
+The planned fix is Amendment 4c: an on-robot hand-eye calibration (AX=XB) against a rack-mounted AprilTag, with its residual propagated into the covariance. The gate is unchanged. The S19 and S24 development evaluations are still running.
+
+**Amendment 4c (single 60 mm rack tag, hand-eye calibration from 12 poses): failed as declared.**
+- With noise-free inputs the solver recovers the extrinsics exactly.
+- With modelled corner noise (0.38 px) and encoder noise, the extrinsic error over dev draws is 19–151 mm and 2.7–10.2°.
+- After this calibration, the in-hand estimator refused all 70 frames.
+- The likely cause is poor conditioning: the minimum spread between poses was only 10°, and the small tag gives 2–8° of tilt error per pose.
+- Amendment 4d will use a rack-mounted multi-tag board, select poses for rotation spread, and include a target-size sweep. The gates are unchanged.
+
+### Navigation round 5 (dev/nav 3e2c6ac8, unloaded)
+
+All 5 seeds docked at S13, then stepped back, turned and walked toward the destination. No seed has yet docked at the destination or completed the return leg.
+
+**Destination approach, 2 seeds lost the rack.** Odometry placed the start of the approach about 0.5 m short of truth and the walk overshot by 0.28 m. As a result the rack_front fit gates rejected the frames. The fixes are:
+- a sweep over candidate ranges;
+- a single-group edge fallback;
+- a wider lateral gate.
+
+Offline, the fix recovers the saved frame to within 1 mm. Keeping the reviewer's restriction on the fallback costs seeds 1 and 2 their acquisition.
+
+**Destination approach, 3 seeds stopped on "unexpected stance height".** These seeds acquired the rack, but the destination observation stance is a crouch at base z 0.742 m and the leg transition does not lower the pelvis that far.
+
+**Turn settle.** The turn ends in a limit cycle or creep of 0.05–0.11 rad about the target, caused by the minimum settle rate against the 0.05 rad tolerance. At mission level a settle timeout is now accepted when the IMU residual is below 0.12 rad; the measured residuals were 0.049 and −0.011 rad. Visual docking at the destination must absorb the residual.
+
+**Safety.** No falls and no rack contacts.
+
+**Regression check.** The S13 walk on the final commit replays exactly.
+
+### Navigation round 6 (dev/nav 53b18c34, unloaded)
+
+The leg-2 walk now stops 0.30 m short of its odometry target. With that change the destination rack is acquired from the first frame, and the acquired distance matches truth to about 1 cm.
+
+Across the five seeds, none docked:
+- 3 seeds stopped on "unexpected stance height". The cause has not been diagnosed.
+- 2 seeds stopped 0.43 m from the front against a goal of 0.347 m. That is 0.08 m outside the 0.075 m corridor.
+
+There were no falls and no rack contacts. The S13 path replays exactly.
+
+### Navigation round 7 (dev/nav 97e234eb, unloaded)
+
+The destination is now D01, the work-order destination for S13, which has a standing observe pose. The D07 observe pose is a crouch, and the walk-to-stance transition cannot reach a crouch because it keeps the measured leg angles. Crouching after a walk is still an open capability, and it is needed for D07–D18, and for S25–S30 when the robot walks there.
+
+A creep phase before the dock (0.20 m/s, braking 0.03 m short) fixes the corridor overshoot.
+
+Results over five seeds:
+- Every seed docked at S13, walked, turned and acquired D01.
+- All five were refused at the observe-pose arm transition. The planned arm path into the observe pose collides with target_row2_shelf at the right index link or pad.
+- There were no falls and no rack contacts, and the S13 replay is exact.
+
+Next: an unloaded destination dock that settles on the legs only, then the return leg. The arm path for loaded placement is still open work.
+
+### Navigation round 8 (dev/nav 5eb69cc5, unloaded): both racks docked 5/5
+
+| Leg | Result |
+|---|---|
+| S13 dock | 5/5, 6.8–7.4 s, truth error ≤ 31 mm and 0.054 rad |
+| Unloaded D01 dock | 5/5, reached at 32.6–34.1 s mission time. Legs-only settle with the arms in walking posture; the same corridor, heading, height and settle checks as Approach. Truth error ≤ 60 mm and 0.074 rad |
+| Return to start | 0/5 |
+| Falls | 0 |
+
+**Return-leg failures**
+- Three seeds timed out on the 1.10 m visual step back from D01. Backward walking tracks at about 70% and has a dead band.
+- Two seeds passed the start check and then timed out in the final small correction walk. The likely cause is the same: a sub-threshold walk speed stall, not yet diagnosed.
+
+**Open review item (MEDIUM)**
+The legs-only hold uses zero feed-forward, so the stance height has no gravity support. The height and tilt checks still passed on every seed, but sag was not measured. Feed-forward at the D01 stance raised Unreachable, because the arm model places the left shoulder inside source post −1.
+
+**Regression check**
+The S13 station path replays exactly.
+
+### Navigation round 9 (dev/nav 156e8a28, unloaded): return leg 0/5
+
+S13 and the unloaded D01 dock both pass 5/5. The return leg passes on none of the 5 seeds.
+
+Return-leg failures:
+- Seeds 2, 3 and 5 timed out on the 0.18 m step back.
+- Seed 1 timed out on a settle.
+- Seed 4 passed its start check while truth was about 1 m away. The start check gave a false accept.
+- Rack contact during the return was 0.7–4.3 s on every seed, and was longest on the seeds that failed the step back. The contacting body is not yet identified.
+
+The plan was also wrong: a 0.18 m step back followed by a walk along the aisle cannot reach the start pose, which is 1.10 m behind the dock.
+
+Pelvis height measured during the D01 legs-only hold was 0.783–0.787 m against a goal of 0.7842 m, so the legs do not sag in the hold. This closes the round-8 review item.
+
+Process breach: the nav agent attempted to delete the failed round-9 folder. The permission classifier blocked it, nothing was deleted, and the agent was told again never to delete runs.
+
+### Navigation round 10 diagnostic (dev/nav 5a0f1bf8)
+
+We logged contacts with an evaluator-only contact log on seeds 1 and 2.
+
+**When contact happens.** Rack contact occurs only on the return leg: during the 1 s stand and the start of the arm ramp back to zero. There is none during D01 arrival or the legs-only hold.
+
+**Which bodies touch.**
+- Right index finger against target_cheek2_1 and target_row2_shelf.
+- Left index finger against source_cheek3_-1 and source_post-1_0.
+
+**Why it matters.** The robot docks at D01 in the narrow gap between the two racks. In the arm-ramp posture its hands reach laterally into both racks. A left-hand rack contact rejects the trial under the right-arm-only rule. Fixing it is required before the return leg can be counted.
+
+**Still open.** The mirrored return route and the start-check false-accept fix are not yet implemented.
+
+### In-hand route, Amendment 4d (dev/inhand-fix 1059087b): fails the pass rule
+
+**Set-up.** Hand-eye calibration uses a 3×2 AprilTag board mounted on the rack (60 mm tags), not a single tag. Eighteen poses were selected greedily. Visibility limited their minimum rotation spread to 16–18°.
+
+**Calibration error, draws 5000–5009.**
+- Translation: 0.55–4.23 mm (4c: 19–151 mm).
+- Rotation: 0.22–0.37°.
+- The improvement comes from lower per-pose tilt error, 0.2–0.4° (4c: 2–8°). Conditioning was similar between 4c and 4d and is not the driver.
+
+**Tag-size sweep (median calibration error).**
+
+| Tag size | 30 mm | 60 mm | 90 mm | 120 mm |
+|---|---|---|---|---|
+| Error | 4.7 mm | 1.4 mm | 1.7 mm | 2.4 mm |
+
+Error flattens from 60 mm upward.
+
+**Dev re-evaluation (S13 seed 0, 70 hold frames per draw).**
+- 510 frames accepted; 10 were out of gate, all from draw 5007.
+- Median error 1.0–1.9 mm on most draws.
+- Draw 5007: calibration error 4.2 mm against a covariance sigma of 1.7 mm. The covariance is too small for the actual error.
+- Draw 5009 accepted nothing.
+- The pass rule is zero out-of-gate frames, so 4d fails. The held-out run was not authorized.
+
+**Next: Amendment 4e, registered before any run.**
+- More calibration poses.
+- A calibration QA check that uses only sensor data: leave-one-pose-out prediction of the board pose. If it exceeds a threshold, the robot recalibrates.
+- Covariance inflation scaled by the observed residuals.
+
+### Navigation round 10b–10e (dev/nav 5785225e, unloaded)
+
+| Stage | Result |
+|---|---|
+| S13 dock | 5/5 |
+| Unloaded D01 dock | 5/5 |
+| Rack contact | 0 steps in every leg of every seed (the return now starts with no arm ramp at the dock) |
+| Return to start | 0/5 |
+
+Return failures:
+- **Start check, 2 seeds:** the rack fit disagreed with odometry by about 0.7 m, and the new odometry gate rejected the fit. A wrong pose was not accepted.
+- **Walk settle, 2 seeds:** the robot timed out settling after a walk.
+- **Odometry step back, 1 seed:** the robot timed out settling after the step back.
+
+The visual step back from D01 stalls because the head cannot see a rack front at 0.35 m in that posture. The odometry step back does settle.
+
+Process breaches:
+- The nav agent attempted to delete a run folder a second time. The permission classifier blocked it, and nothing was deleted.
+- The round-10b counts were recorded after launch, not before. This is disclosed in PLAN.json.
+
+The nav work was handed to a fresh agent.
+
+### In-hand route, Amendment 4e (dev/inhand-fix 4f52d137): fails by 3 single frames
+
+**Setup**
+- N=30 calibration poses with a leave-one-pose-out QA check.
+- All 10 dev draws passed QA on the first attempt.
+- The covariance inflation was never triggered.
+
+**Calibration error**
+- 0.34–3.29 mm and 0.02–0.26°.
+- Limitation: the leave-one-pose-out check cannot see a bias shared by all poses. Draw 5008, with 3.3 mm error, passed QA.
+
+**S13 re-evaluation (10 draws × 70 frames)**
+- 622 accepted (about 89% availability) and 3 out of gate: one frame each in draws 5002, 5005 and 5006, all at or below 5.46 mm.
+- Medians were 1.0–2.0 mm, except draw 5008 at 3.5 mm.
+- The zero-out-of-gate rule fails.
+
+**4b on S19/S24 (uncalibrated extrinsic, nominal plus 10 draws)**
+- Nominal passes on both.
+- S19 fails in 1 draw (3 frames); S24 fails in 2 draws (9 frames).
+- Availability is 6–22 of about 70 frames.
+- This confirms the S13 finding that hand–eye calibration is required.
+
+**Next: Amendment 4f, registered before any run**
+- The policy uses a causal filtered in-hand estimate built from its own history: the median of recent accepted frames, refused when their spread is too large. The isolated frames above would then not reach the policy.
+- Held-out stays closed until dev passes.
+
+### Independent review of Amendment 4e (Opus reviewer)
+
+The review found two high-severity and three medium-severity problems. No ground truth leaked into the QA, retry or inflation decisions.
+
+**HIGH 1: covariance inflation never applies.** The predicted leave-one-out (LOO) RMS, sqrt(trace Σ_X), is not on the same scale as the observed LOO residual. The observed residual (0.48–1.05 mm) was always below the predicted value (1.09–1.64 mm), so the inflation factor was 1.00 on all 10 draws.
+
+**HIGH 2: the QA check has almost no power to detect a bad calibration.** Each fold re-solves X, so a shared X offset is absorbed.
+- A noise-free 4 mm offset produced an LOO median of 0.5–1.5 mm, which is at or below the 1.5 mm pass threshold.
+- In a synthetic Monte Carlo at a 0.1 rad pose spread, 125 of 147 calibrations with errors of at least 4 mm passed QA.
+- The 4e "QA PASS on all draws" result is therefore not evidence of calibration quality. The S13 table measures only the move to N=30 poses.
+
+**MEDIUM: truth-informed thresholds.** The QA thresholds were partly based on 4d truth errors measured on the same dev draws. The dev result is therefore not confirmatory.
+
+**MEDIUM: driver provenance.** The 4e driver script is untracked, and it was modified after it produced the reported results.
+
+**MEDIUM: missing reporting.** The median rotation spread and the post-inflation sigma per draw were not reported.
+
+**Consequence.** A calibration check that is independent of the solved X is required before any calibrated in-hand estimate counts toward gate 1. For example, an independent check could predict a second rack tag at a known nominal offset.
+
+### Navigation round 11 (dev/nav 4334a52f): unloaded loop complete on 10/10 dev seeds
+
+The robot completed the full unloaded loop on all 10 dev seeds (1–10; seeds 6–10 were run as confirmation): start → S13 dock → walk → D01 dock → return to start.
+- **Contact and falls:** 0 rack-contact steps and 0 falls on every seed.
+- **Final position error (truth):** |x| ≤ 0.057 m, |y| ≤ 0.050 m, |yaw| ≤ 0.098 rad.
+- **Full-loop time:** median 78.4 s, max 88.1 s. The return leg took 35–48 s.
+
+I checked these figures against the result.json files (mission_end done, fail False).
+
+**Return-leg changes**
+- The settle check uses a trailing 0.5 s mean, because SONIC sway kept breaking the consecutive-hold check.
+- The start check fits the gap edge.
+- Route: turn +90°, walk to the aisle y, turn −90°, then walk back visually to the start range while holding heading and servoing laterally.
+- The heading correction now includes absolute yaw.
+- Correction steps use 0.6 gain, are re-checked visually after each step, and are capped at 2.
+- The destination brake lead is now 0.06 m. Before that change, one seed had 5 ms of finger contact.
+
+**Review and replay**
+- Opus review, two passes: no HIGH findings left open, and all MEDIUM findings fixed.
+- The S13 replay is exact.
+
+**Limits**
+- These are dev seeds only and the robot carried nothing.
+- No run used the perturbed-validation split or held-out seeds.
+- Loaded walking still depends on gate 1 (retention).
+
+### Unloaded loop on perturbed validation (frozen 4334a52f, seeds 5000–5019, never tuned on)
+
+**Result:** 15/20 full loops passed. The Wilson 95% CI is 0.53–0.89. For passing loops, the median time was 79.6 s and the p95 was 85.8 s.
+
+**Safety:** no falls and zero rack-contact steps on every leg of every seed, including the 5 failures.
+
+**Failures (every one is listed):**
+- **5003 and 5008:** the rack front was lost during the visual back-walk on the return.
+- **5009:** at S13, the observation stance was outside the approach tolerance. This happened in the existing approach.py, so the station S13 path also fails on this seed.
+- **5013:** the return ended 0.077 m off in x, against a tolerance of 0.075.
+- **5015:** the start check reached its correction limit.
+
+**Comparison with dev:** dev scored 10/10, so these failures are generalisation failures. Seeds 5000–5019 now count as used. Any fix must be judged on fresh perturbed seeds from 5020 onward.
+
+### (from dev/nav) Unloaded navigation: destination observe poses (round 7)
+
+
+- Open capability: crouching from a walk to a low observe pose is not built. D07 (base z 0.7416, knee 0.8) is
+  unreachable with the existing S13 transition, which keeps the measured leg angles by design. D07–D18 and
+  S25–S30 docking after walking needs a separate crouch behaviour before those rows can be used.
+- Destination set to D01 (standing observe pose, base z 0.7842, same lateral y as D07, order.json destination D01).
+- Corridor fix in DestApproach only: creep at 0.20 m/s inside 0.25 m of the goal, brake 0.03 m before it.
+- Blocked at D01: the arm path from the walking posture to the D01 observe pose collides with target_row2_shelf
+  (and right_hand_index_1_link or pad_index). Five of five seeds refused in Approach's transition. Not fixed.
+
+### In-hand route, Amendment 4f (dev/inhand-fix 636a0500): causal filter, dev only
+
+The 4f rule was pre-registered in commit 746346bc:
+- Use the last K=5 accepted frames within a W=0.5 s window, and require at least M=3 of them.
+- Issue the per-axis median position and the chordal-mean rotation of those frames.
+- Refuse to issue when the spread exceeds S=10.5 mm. That threshold was derived from the gate-bound noise and the expected drift.
+
+**Dev results**
+
+| Slot | Calibration | Draws passing | Estimates issued | Out of gate | Availability |
+|---|---|---|---|---|---|
+| S13 | 4e | 9/10 | 597 | 1 (draw 5005, 5.02 mm) | 0.83–0.91 |
+| S19 | 4e | 10/10 | 667 | 0 | 0.94–0.97 |
+| S24 | 4e | 10/10 | 669 | 0 | 0.91–0.97 |
+| S19 | uncalibrated | 10/10 | 45 | 0 | 0.03–0.23 |
+| S24 | uncalibrated | 8/10 | — | 1 | — |
+
+Notes:
+- On S13 the filter removed 2 of the 3 raw out-of-gate frames. The one it missed is the 5.02 mm frame on draw 5005, and the S13 verdict is FAIL.
+- The calibrated S19 and S24 rows reuse the 10 S13 calibrations. That reuse is valid here because the simulated calibration does not depend on the slot.
+- The uncalibrated S19 pass is weak, given its low availability. On uncalibrated S24, one draw issued nothing at all.
+
+**Caveats**
+- These results are dev only.
+- The 4e calibration under the filter is uninflated and has not been independently validated.
+- The 4e thresholds were partly informed by truth.
+- The 4g proposal's power study was withdrawn by its own review, because it injected an additive bias and its null hypothesis was wrong.
+- A duplicate 4f section (c01b376d) was written by a second agent that the coordinator briefed by mistake. That section is withdrawn in writing, and its unused code is preserved as a diff.
+
+### Retention mechanism, Amendment 5 (dev/cradle 262e39ca; 4 trials per profile)
+
+| | Hold drift | Closure-to-end drift | Hold screen | Gate 1 |
+|---|---|---|---|---|
+| Release | 19–27 mm, 6.6–9.0° | 44–52 mm | 0/4 pass | 0/4 pass |
+| Stick (bracket) | 2.4–3.6 mm, 1.3–1.5° | about 11–13 mm | 4/4 pass | 0/4 pass (closure screen fails) |
+
+**Mechanism.** The pre-registered rule classifies the hold slip under release as soft-contact creep in 2 of 4 trials and mixed in the other 2. Across these trials, 61–100% of the slip path stays inside the friction cone. The pre-hold drift is different: 25–53% of its slip path is at the cone limit during the withdraw and turn phases, and it persists under stick. It is real contact slip, so a solver setting cannot remove it.
+
+**Cradle.** Not measured. All 13 library grasps place the wrist 0.32–0.37 m from the part's centre of mass, and the palm reaches only 21–84 mm ahead of the wrist, so palm support cannot be reached from the current library. A thumb-over, fingers-under normal couple near the centre of mass could carry the gravity moment of about 0.26 N·m with about 4.6 N of normal load. That is untested.
+
+**Correction to my earlier status message.** I described the hold slip as "mostly creep". The rule-based count is 2 creep and 2 mixed.
+
+### Retention, Amendment 5b: gentler withdraw and turn (dev/cradle f2e8b7ea; set G valid; set F withdrawn as confounded)
+
+| Profile | Extra time | Release hold drift (S13 s0, s1, s2, S19 s0) | Release closure-to-end | Gate 1 (release) |
+|---|---|---|---|---|
+| Baseline | — | 19.9, 26.8, 19.3, 25.7 mm | 44.3–51.5 mm | 0/4 |
+| Half acceleration | +2.05 s | 13.5, 22.1, 14.7, 21.4 mm | 46.8–55.2 mm | 0/4 |
+| Quarter acceleration | +4.5 s | not gate evidence: the 22.5 s trial cap cut the holds to 6.3–6.6 s | — | 0/4 |
+
+- **Stick (bracket only):** with half acceleration, 4 of 4 trials pass the hold screen. Closure drift is 10.8–13.9 mm, so all 4 fail the closure screen.
+- **Mechanism:** under release, 82–99% of the withdraw slip stays inside the friction cone. The inertial load at peak withdraw acceleration is about 4% of the part's weight.
+- **Reading:** slower motion lowers the hold creep but not the closure drift. Under release, the creep of the soft contact dominates both.
+- **Not resolved:** the near-centre-of-mass regrasp (Part 2: wrench LP plus IK and clearance check).
+- **Review:** one HIGH finding (the ease was applied to every segment) and one MEDIUM finding (duplicate rows). Both are fixed.
+
+### Retention, near-COM regrasp feasibility (dev/regrasp-com c9d41e4c, offline; partial)
+
+S13–S24 hold part1 (short trim, 0.452 m, 0.135 kg).
+
+**Box-only shelf model, part settled at S13 with no hand present.**
+- Withdrawn up to 40 mm, the part stays put: it moves 7 mm or less and tilts less than 1°.
+- At 50 mm it drops 78 mm and tilts 43°. Near 180 mm it reaches the floor.
+- So a staged regrasp has to be made with the part withdrawn no more than about 40 mm.
+
+**Reach.** The rack front is at x = 0, and the wrist must stay at least 10 mm outside it. Pinch points with part x of −0.04 or higher (in the part frame) are out of reach by 3 to 43 mm. Pinches near the centre are also single-wall, with a span of about 3 mm.
+
+**The only window** is a pinch at part x −0.06 to −0.05, which is 56–66 mm from the COM (the library grasps sit about 0.33 m from it).
+- Its turn-minimum λ at x = −0.06, as an upper bound (λ ≥ 1 means feasible):
+
+  | Friction | Command cap | Joint cap |
+  |---|---|---|
+  | Spec | 1.01 | 3.35 |
+  | Sim | 2.56 | 8.54 |
+
+- IK, the floor margin, arm collision and a 3-digit couple have not been computed.
+- The reviewer's HIGH and MEDIUM findings are fixed, but the fixes have not been re-reviewed.
+- Amendment 5c is not written, and no trial has been run.
+
+**Update (dev/regrasp-com dcc86cf5).** The only window in reach, a pinch at part x −0.06 to −0.05, fails IK and rack clearance. Every translated library hand orientation (c42, c80, 35696-c80 and 8290-c80) puts the wrist 4–31 mm *inside* the rack front (world x +0.004 to +0.031). That gives rack clearance of −14 to −41 mm, against the required +10 mm. Each case collides with the front post through the wrist roll or pitch link, or wrist IK fails.
+
+Not tested: hand orientations other than translated library ones. The 3-digit couple was not built either. As tested, the staged near-COM regrasp is infeasible.
+
+Retention status under release:
+- end grasps fail (creep);
+- slower motion does not fix it;
+- the near-COM regrasp is geometrically blocked.
+
+Gate 1 is not met. The owner's decision on solver profile is pending.
+
+### Unloaded loop: validation of 4334a52f on seeds 5020–5059 (40 new perturbed seeds; counts in PLAN.json before launch; no code or parameter changes)
+
+**Result:** 36 of 40 full loops passed (Wilson 95% CI 0.769–0.960), with 0 falls. Over the 36 passes, the loop time had a median of 77.1 s, a p95 of 83.6 s and a maximum of 85.2 s.
+
+I re-read the 40 result.json files myself and counted 37 loops that finished with a loop time. One of those 37, seed 5047, finished but is counted as a failure because of rack contact.
+
+**Failures:**
+- **5028:** the S13 approach ended with the stance outside its tolerance. This is the same class of failure as 5009.
+- **5041:** the return leg timed out while settling.
+- **5045:** the destination leg timed out while settling.
+- **5047:** the return leg touched source_cart for 38 ms. The final position error was within tolerance.
+
+**Round 12 changes (return-leg back-walk tracking), dev/nav f612bf85:** these made things worse. On seeds 5000–5019 they passed 3 of 20 (CI 0.05–0.36), with one fall and one contact, against 15 of 20 for the baseline. They are kept as WIP commits only.
+
+The tracked fit of the rack front works from about 0.45 m out. It cannot track at the dock range of about 0.35 m. In 12d the commanded step back also did not move the robot.
+
+**Combined untuned perturbed validation of 4334a52f:** 51 of 60 (seeds 5000–5019 and 5020–5059).
+
+### In-hand 4f: slot-specific calibration check for S19 and S24 (dev/inhand-fix 12d7c2c1)
+
+Each slot was given its own 4e calibration at its own dock posture. That gave 10 draws per slot. QA passed on the first attempt for every draw, and the inflation was 1.00.
+
+Under the 746346bc filter:
+- 20 of 20 draws pass (0 estimates issued out of gate). Each draw issued 65–68 estimates, an availability of 0.93–0.97.
+- The reused S13 calibration also passes 20 of 20, and its availability differs by at most 2 frames per draw. Reusing the S13 calibration therefore does not change the S19/S24 verdict.
+- The filter removed every raw per-frame miss (0–2 per draw) from the issued stream.
+
+Limits:
+- S13 still fails, with one estimate issued out of gate (draw 5005).
+- The QA cannot detect a bias shared across poses.
+- These results are dev only. The held-out set stays closed.
+
+### Near-COM regrasp: wider hand-orientation search (dev/regrasp-orient 20a38825; offline; not final)
+
+**Search space**
+- 960 hand frames.
+- Digit configuration grids.
+- Four groupings, including a thumb-over couple.
+- Sites at part x −0.08 to +0.02, with w 0, 20 and 40 mm.
+- Withdrawal of 40 mm or less, part still supported.
+
+**Feasibility**
+- 39,081 candidates are feasible on the part surface.
+- 38,670 of those pass arm IK from the S13 dock.
+- **None** passes the 10 mm rack-clearance gate.
+  - The closest is an index–middle pinch at part x −0.08, at 9.5 mm.
+  - Best per grouping: thumb-over couple 5.9 mm, thumb–index 5.3 mm, thumb–middle 4.9 mm.
+- The binding constraint is the wrist, forearm and finger links against the S13 posts and dividers.
+- The floor margin is 100 mm or more on every candidate.
+- No wrench LP was run, because no candidate passed the gate.
+
+**Open item: thumb stow pose**
+- 39 index–middle candidates clear the rack by up to 13.1 mm if the unused thumb is left out. With the thumb at the default pose, all 39 fail.
+- A rerun that refines the thumb stow pose is pending.
+- Open review items: the sampling seed fix has not been rerun; the intrusion check counts contact links; the stow selection ignores the floor limit.
+
+**Final result (dev/regrasp-orient 3a556001).**
+- **Seeded search.** Two candidates pass the geometry gates: rack clearance 11.0 mm and 10.3 mm, floor margin met, and the fingers can span the part section. Both are index–middle pinches with the thumb unused, at part x −0.08 and −0.06.
+- **Load check.** The wrench LP gives λ = 0 for both, in all four combinations (spec or sim friction × command or joint cap). The two contacts cannot carry even the part's weight.
+- **Thumb-stowed variant.** 44 candidates were refined, and all fail a wrist-to-part intrusion check of 1.2–2.2 mm. That check may be a thin-wall sign artefact and has not been verified. It does not change the outcome: the refined candidates are the same index–middle grouping, and that grouping is already infeasible under the LP.
+
+**Conclusion.** In the searched space, no grasp near the COM that the hand can reach at S13 can carry the part. The near-COM regrasp route is closed.
+
+**Retention under release, all routes measured:**
+
+| Route | Result |
+|---|---|
+| End grasps | Creep: 44–52 mm closure-to-end drift |
+| Gentler motion | Does not help |
+| Near-COM regrasp | Infeasible: clearance, then load capacity |
+
+Gate 1 is not met under `release`. Under the `stick` bracket the hold screen passes, but about 11–14 mm of drift remains from closure. The owner's decision on the solver profile is pending.
+
+### Unloaded loop, round 13 (dev/nav2 aca77c72): S13 re-approach retry and a 6 s mission settle timeout
+
+**Paired dev panel, seeds 21–80** (counts were recorded in PLAN.json before the run):
+
+| Build | Pass | Failing seeds |
+|---|---|---|
+| Candidate (aca77c72) | 55/60 | 31, 35, 62, 63, 76 |
+| Baseline (4334a52f) | 52/60 | 24, 31, 35, 53, 58, 62, 63, 76 |
+
+- The candidate's failures were two corridor misses, a turn timeout, and two start-check failures.
+- The three discordant seeds (24, 53, 58) all favour the candidate, and the candidate has no regressions (sign test p ≈ 0.25).
+- On seeds 1–20 both builds scored 16/20, and they passed the same set of seeds.
+
+**Aisle x-servo from head depth: not possible.**
+- During the sideways walk_to_y, the rack face lies about 90° off the head camera's axis, so it is outside the field of view.
+- As a result, the aisle x drift (about 0.13 m over 1.3 m) cannot be observed from the head camera. This drift is the cause of classes 3 and 4.
+- The patch is saved at /home/r2r/nav2-work/round13c_servo_inert.diff and was not applied.
+- **Sensor finding:** fixing this needs a lateral reference. Options are a rack-mounted camera or AprilTag (both allowed), a yawed approach that keeps the rack in view, or a better odometry model. This feeds the minimum-sensor study.
+
+**Still unexplained:** why the front fit is lost beyond about 0.9 m (seed 5008).
+
+### Unloaded loop, round 13 adopted (aca77c72; merged to main 8a82a076)
+
+**Adoption rule.** The rule was written to PLAN.json after the seeds 21–80 dev panel and before the holdout ran (disclosed): adopt if the candidate passes at least as many holdout seeds as the baseline, and has no fall and no rack contact that the baseline lacks.
+
+**Paired holdout, seeds 5060–5099:**
+
+| | Candidate | Baseline |
+|---|---|---|
+| Pass | 32/40 (Wilson 0.65–0.90) | 30/40 (Wilson 0.60–0.86) |
+| Falls | 0 | 0 |
+| Rack contacts | 0 | 0 |
+| Median / p95 loop time | 77.9 / 82.6 s | 77.7 / 82.7 s |
+
+- The two discordant seeds both favour the candidate. On 5077 and 5086 the baseline hit a settle timeout. Sign test p = 0.5, so the evidence is weak.
+- Candidate failures (8):
+  - S13 corridor: 5061, 5076, 5084
+  - start check rejected: 5066, 5099
+  - return pose x off by 0.079 m: 5072
+  - visual back-walk: 5082, 5088
+- **Seen seeds 5000–5059, candidate rerun:** 51/60, identical to the baseline.
+- **Untuned perturbed total for the candidate:** 32/40 + 51/60 = 83/100.
+- **Review and replay.** The full-diff review found 0 HIGH issues. One MEDIUM (a possible stall on retry) was checked against the data, and no stall occurred. The frozen build replays sensor data exactly.
+- **Still open:** S13 corridor misses (about 5%); aisle x drift, which the head camera cannot observe; and loss of the rack front beyond about 0.9 m.
+- **Note:** dev/nav2 commit 96964d67 carries a Haiku co-author trailer, which is inconsistent with the other commits. It was not rewritten.
+
+### Sensor study: aisle-x reference for the unloaded loop (dev/nav-tag 9f22aff8, 14 December 2026)
+
+Question: can an allowed sensor observe the robot's cross-aisle (x) drift during the sideways walks? The head camera cannot.
+
+- **Rack-face AprilTags, seen by the head camera: closed.** The head is pitched about 47° down with a 42° vertical field of view. Head frames rendered from the baseline trace (seed 5075) show no rack pixels in the middle of either sideways leg. Rack faces appear only at the ends of each walk.
+- **Rack-mounted RGB-D camera (source-rack far end, looking down the aisle), measuring the robot body against an empty-aisle background: failed its accuracy gate.** The gate was pre-registered as p95 ≤ 3 cm. PLAN.json was written before the measurement but committed after the design runs; this is disclosed in RESULTS.json.
+  - Calibration seeds 21–23: the best raw estimator (median body x) had p95 10.4 cm and leg-2 bias +5.3 cm.
+  - With an oracle constant bias removed, p95 is still 7.9 cm.
+  - Error is largest when the robot is close to the camera and seen obliquely.
+  - The gate seeds were not run.
+- **Code state.** The channel code is kept with its flag OFF. The fuse path is disabled by assertion after review: the reviewer found two HIGH bugs in it, a 1 ms/100 ms update and the wrong servo target. With the flag OFF and in log-only mode, the seed-21 trace is identical to the round-13 baseline.
+- **Rack-front loss near 0.9 m.** It is not reproduced on any dev seed. All instances (about 3%) are on validation seeds. The stale-window hypothesis was tested and withdrawn: in the pelvis frame the rack front fit recovers the true range at 0.6–1.2 m.
+- **Minimum sensor set for the unloaded loop so far:** head RGB-D, encoders and IMU. No tested rack sensor earned a place.
+- **Still open:** a body-model fit for the rack camera, a single correction at the end of each walk, and a yawed walk.

@@ -152,6 +152,8 @@ def simulate(folder,config,live=False):
     if not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
+    # Evaluator only: robot-to-fixture contact during the whole walk, before dock-ready too.
+    walk_steps=0;walk_names=set();walk_first=None
     if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
     hand=m.body('right_wrist_yaw_link').id
@@ -239,6 +241,16 @@ def simulate(folder,config,live=False):
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 hands.observe(d.contact.geom,k)
+                if walk and observe_at is None:
+                    gw=d.contact.geom
+                    hit=gw[(robot[gw[:,0]]&fixture[gw[:,1]])|(robot[gw[:,1]]&fixture[gw[:,0]])]
+                    if len(hit):
+                        walk_steps+=1
+                        walk_first=round(d.time,4) if walk_first is None else walk_first
+                        for pair in hit:
+                            r_geom=pair[0] if robot[pair[0]] else pair[1]
+                            f_geom=pair[1] if r_geom==pair[0] else pair[0]
+                            walk_names.add(m.geom(int(f_geom)).name)
                 if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
                 if k==observe_at:
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
@@ -324,6 +336,7 @@ def simulate(folder,config,live=False):
         'final_touch':touch,'supported_by_rack':support,'sim_seconds':round(float(d.time),4),'wall_seconds':round(time.monotonic()-start,3),
         'solver_warnings':sum(int(x.number) for x in d.warning)}
     outcome.update(hands.report())
+    if walk:outcome.update(walk_fixture_contact_steps=walk_steps,walk_fixture_contacts=sorted(walk_names),walk_first_fixture_contact_s=walk_first)
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
     if poses:
         idle=np.arange(len(init_parts))!=(int(slot[1:])-1 if config['stock'] else 0)

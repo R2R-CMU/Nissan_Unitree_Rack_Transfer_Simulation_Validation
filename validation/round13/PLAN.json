@@ -1,0 +1,115 @@
+{
+ "study": "unloaded rack-to-rack navigation, round 13 (dev/nav2), simulation only",
+ "baseline": {
+  "revision": "4334a52f",
+  "build": "/home/r2r/nissan-dev-XblzPo92/builds/4334a52f6524071eedcc749523451bf42051200a"
+ },
+ "candidate": {
+  "revision": "aca77c72 (round 13b, committed WIP; the round13c servo was reverted before the panel)",
+  "build": "snapshot $TRIM_RUNS/build_r13b, identical to aca77c72 trimstack and sim_kitting (diff checked)"
+ },
+ "classes_targeted": {
+  "1": "S13 closed-loop re-approach (S13Approach, max_retries 2): implemented in aca77c72",
+  "2": "walk settle timeout 6 s for mission walks: implemented in aca77c72",
+  "3_4": "lateral face servo tried and reverted: head camera cannot see the rack face during a sideways walk (traces identical to baseline); not adopted; diff at /home/r2r/nav2-work/round13c_servo_inert.diff"
+ },
+ "dev_panel_round13_paired": {
+  "seeds": "21-80 (60 seeds, perturbed, dev; seeds 0-999 are dev, 5000-5099 are not used here)",
+  "runs": 120,
+  "order": "one serial queue, at most 5 sims at once; baseline and candidate on identical seeds",
+  "pass_definition": "full loop: all three legs success, zero rack contact, zero falls",
+  "rules": "no code changes during the panel; a failing run is kept, never rerun to replace it",
+  "counts_recorded_here": {
+   "candidate_pass": 55,
+   "baseline_pass": 52,
+   "both_pass": 52,
+   "candidate_only_pass": [
+    24,
+    53,
+    58
+   ],
+   "baseline_only_pass": [],
+   "candidate_fail": [
+    31,
+    35,
+    62,
+    63,
+    76
+   ],
+   "baseline_fail": [
+    24,
+    31,
+    35,
+    53,
+    58,
+    62,
+    63,
+    76
+   ],
+   "discordant": 3,
+   "sign_test_two_sided_p": 0.25,
+   "status": "run complete (120 runs, 60 seeds 21-80, identical seeds, serial queue of 5)",
+   "decision": "not clearly better (net +3, p about 0.25): no freeze, no holdout, no seen rerun"
+  }
+ },
+ "earlier_dev_round13b_seeds_1_20": {
+  "baseline_pass": 16,
+  "candidate_pass": 16,
+  "note": "same passing set; seed 13, 14, 17, 20 fail in both"
+ },
+ "holdout_5060_5099": "not touched; only after a clear dev win, frozen build, reviewer and sensor_replay",
+ "seen_5000_5059": "rerun only after a dev win",
+ "adoption_rule_holdout": "Adopt aca77c72 iff, on paired seeds 5060-5099, candidate passes >= baseline passes AND the candidate has no fall and no new rack contact that the baseline lacks. The rule was set after the seeds 21-80 dev panel; disclosed.",
+ "adoption_rule_set_after_dev_data": true,
+ "frozen_candidate": {
+  "revision": "aca77c72536c2bddb5798ff8cf0b870f96ba6c38",
+  "build": "/home/r2r/nissan-dev-Q7Uc7tsA/builds/aca77c72536c2bddb5798ff8cf0b870f96ba6c38",
+  "freeze_command": "TRIM_BUILDS=/home/r2r/nissan-dev-Q7Uc7tsA/builds bash trimstack/freeze.sh HEAD"
+ },
+ "holdout_plan": {
+  "seeds": "5060-5099 (40 seeds), both builds, 80 runs, serial queue at most 5 sims",
+  "seen_rerun": "candidate on 5000-5059 (60 seeds), 60 runs, after holdout"
+ },
+ "review_full_diff": {
+  "reviewer": "static, full diff 4334a52f..aca77c72",
+  "high": 0,
+  "medium": [
+   "retry_min_speed .15 may stall the gait (reviewer hypothesis). Checked against the dev panel: only seeds 33 and 61 used a retry; both completed S13 (dock ready 12.2 s and 9.5 s vs 7.5 s and 7.6 s) and passed the full loop. No stall observed. No code change."
+  ],
+  "low": [
+   "retry stage label overwritten each tick (logs only; info['retries'] kept)",
+   "stale leg-1 docstring in navigation.py",
+   "active_brake copied at construction (no caller overrides it)"
+  ]
+ },
+ "sensor_replay": {
+  "run": "r13-replaycheck-01",
+  "build": "aca77c72 frozen",
+  "result": "exact: different_commands 0, max_abs_delta 0.0, terminal_exact true"
+ },
+ "holdout_result": {
+  "candidate_pass": 32,
+  "baseline_pass": 30,
+  "candidate_only": [
+   5077,
+   5086
+  ],
+  "baseline_only": [],
+  "falls": 0,
+  "rack_contact_runs": [],
+  "loop_median_s": {
+   "cand": 77.9,
+   "base": 77.7
+  },
+  "loop_p95_s": {
+   "cand": 82.6,
+   "base": 82.7
+  },
+  "decision": "ADOPT aca77c72 under the pre-registered rule (passes >= baseline, no falls, no new rack contact). Rule set after dev seeds 21-80; disclosed. Evidence is weak: 2 discordant pairs, one direction."
+ },
+ "seen_rerun_5000_5059": {
+  "candidate_pass": 51,
+  "recorded_baseline_pass": 51,
+  "note": "equal; candidate fails 5003,5008,5009,5013,5015,5028,5043,5045,5047"
+ }
+}

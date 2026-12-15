@@ -44,6 +44,11 @@ Reason: a diagnostic on archived holdD runs and one instrumented S13 rerun showe
   - Before loaded walking, the policy must either bound that pre-hold drift to ≤ 5 mm / 3°, or re-estimate the held pose from permitted sensors after extraction, with the estimate within 5 mm / 3° of truth (evaluator-only check).
 - **Changing the served default.** Changing the station's default physics settings is a decision for the project owner. It is not made by an agent.
 
+## Amendments recorded on development branches (copied verbatim onto main, 14 December 2026)
+
+The texts below were committed on development branches before their runs, as each header says. They are copied here unchanged so that main holds the complete plan. Two branches both used the number 2: the dev/retention / dev/inhand-fix Amendment 2 (retention study) and the dev/regrasp Amendment 2 (dynamic bench trial). They are different amendments and are labelled by branch below.
+
+### From dev/inhand-fix (`12d7c2c1`): Amendments 2, 3, 4 to 4g, results and withdrawals
 ## Amendment 2 (13 December 2026, before any physics run of this study)
 
 Reason: the archived holdD runs leave a 60 mm horizontal offset between the part centre of mass and the pinch at the start of the hold (S13/S19, nominal library grasp part1-83-66784-c80). The current turn is a fixed 1.45 rad pitch. A planning check from the withdraw pose, using only the planned grasp transform, the CAD mass centre and kinematic finger posture, gives a pitch-only minimum near 1.75 rad (about 27 mm residual) and about 0.15 rad roll for near zero offset. The hypothesis is that a smaller moment about the pinch reduces the tangential creep and the drift. This amendment tests that hypothesis under the released solver. It does not change friction, mass, geometry or the solver gate.
@@ -505,3 +510,220 @@ Per-draw values (median and worst translation error in mm, worst rotation error 
 The coordinator mistakenly sent the 4f instruction to two agents. The first 4f section, at line 341 (commit c01b376d: W = 1.0 s, m = 5, s = 3.5 mm), was written by the earlier in-hand agent. It is **withdrawn**. No result was computed under it. The only 4f rule in force is the section at line 378 (commit 746346bc: K = 5, W = 0.5 s, M = 3, S = 10.5 mm). All 4f results are computed under that rule.
 
 The earlier agent also left a filter implementation, uncommitted, in trimstack/inhand.py. Nothing called it. It is kept verbatim as validation/december/withdrawn_4f_c01b376d_inhand_filter.diff and removed from inhand.py, so that trimstack/inhand_filter.py is the only implementation.
+
+### From dev/regrasp (`05d942e9`): Amendment 2 (dev/regrasp)
+## Amendment 2 (13 December 2026, before the dynamic bench trial)
+
+Scope: simulation only, right hand only, fixture bench (no dock, no reach). Question: does a static under-grasp frontier pose survive a dynamic extraction on the bench at d1 = 0.36 m?
+
+- **Poses.** Eight frontier poses from the stepped-closure frontier (`frontier_full`, DE 300 iterations, popsize 15, seeds 113/783/1205/44/807, xc -0.15 to -0.30, dy +-0.02). Each has sim level-carry at least 1.3 and passes clearance (>= 5 mm part, >= 10 mm rack), stepped closure, opposition, HandAudit-style clean contact. Chosen by spreading clearance bins (5-6, 6-8, 8-10, 10-20 mm), two per bin. Not chosen by load alone, because loads above about 5 are not verified.
+- **Sequence per trial.** Approach from a pre-pose 0.08 m behind the grasp; close with the PD actuators; hold 220 steps; lift 5 mm; withdraw 0.51 m (to a 0.87 m full draw from the seat); hold 7 s.
+- **Noise.** Four draws per pose: uniform +-3 mm per axis on the hand position and +-1 deg per axis on its rotation, applied to the grasp pose before the approach. Seeds are logged.
+- **Solvers.** Release (impratio 5) is the gate. Stick (impratio 50) is a reported bracket, never pooled. Total: 8 poses x 4 draws x 2 solvers = 64 trials.
+- **Outcome per trial.** Full draw (part displacement >= 0.51 m with no lost, rack, palm or floor flag). Drift from closure over the whole trial, and over the 7 s hold (screen 5 mm / 3 deg). Opposition fraction. Rack, palm and floor contacts. Failure stage.
+- **Deviations declared in advance.** The frontier poses were not constrained to palm-up, so the approach is the same -x pre-pose used by the frontier check, not a palm-up approach. The pitch toward the hang is not performed; the withdrawal is a straight translation. Both are reported as limits of this trial, not as passes of the full hang sequence.
+- **Reporting.** Every trial is reported, including failures. Nothing is re-run to replace a failure.
+
+### From dev/cradle (`f2e8b7ea`): Amendments 5 and 5b
+## Amendment 5 (14 December 2026, branch dev/cradle, before any cradle or mechanism physics run)
+
+**Reason.** Gate 1 still fails under the released solver for the short trim: 0 of 136 holds in the retention record, and the in-hand route (Amendments 4 to 4g on the in-hand branches) tracks the drift without reducing it. This amendment asks whether a right-hand-only carry can be gravity-supported, and measures where the creep and slip sit on the existing best grasp. The numbering continues past the highest amendment on the in-hand branches (4g, proposal only). Amendments 2 and 3 are on `dev/retention`, not on `main`.
+
+### Part A. Offline cradle feasibility (recorded before any physics run)
+
+Computed from `library.json` (`T_part_hand`, `contacts`) and `scene.json` (part `com_m`, `size_m`, `mass_kg`) for part1 (short curved trim, 0.452 m long, 0.135 kg, COM at part x = +0.006 m).
+
+- All 13 library end grasps place the wrist origin at part x = −0.32 to −0.36 m, and every contact point at part x between −0.22 and −0.13 m. The COM is 0.33 to 0.37 m from the wrist origin.
+- A palm-supported cradle needs the COM above the palm, which lies within about 0.1 m of the wrist origin. No library grasp meets this. Gravity cannot carry the part on the palm from the current pinch.
+- Consequence: the palm-up cradle is a finger-torque grip, which is the vertical-hang and downward-turn class already measured as lost (FINDINGS, 24/24 and the Amendment 2 sweep).
+- The pinch-then-palm transfer needs a grasp near the centre of mass (part x about 0). The library has no such candidate. Generating one is a new library build, not a posture change.
+
+**Prediction recorded here:** no library grasp can be palm-supported at the withdraw posture, so this amendment declares **no cradle physics trial**. A cradle is reported as not measured, with the reason above. It is not reported as a pass or as a failure of gate 1.
+
+### Part B. Mechanism diagnostic on the existing best grasp (dev only)
+
+**Hypothesis.** Under `release`, the hold drift is creep inside the friction cone (ratio |f_t|/(mu f_n) < 0.9 at the pads), not sliding at the cone limit. The cradle question is secondary to this.
+
+**Measures (evaluator only, read-only, no effect on control).**
+- Per pad contact (`pad_thumb`, `pad_index`, `pad_middle`), every physics step from `observe_at` to the end of the run: normal force, tangential force, `mu = contact.friction[0]`, ratio, and the tangential relative velocity of the part at the contact point, computed from `mj_objectVelocity` and the contact position.
+- Closure drift (Amendment 2 definition): wrist-relative pose at the last `check grip` tick, `closure_end` at the final hold tick, `closure_max` over all later ticks.
+- Integrated slip path per contact (mm), split by ratio bin (r < 0.9, 0.9 ≤ r < 0.95, r ≥ 0.95) and by phase (closure to hold start, hold).
+
+**Decision rule for the mechanism (fixed here).**
+- *Creep:* at least 80% of the integrated slip path in the hold, summed over contacts, has r < 0.9, and the median r of the slipping contacts is below 0.9.
+- *Cone-limit slip:* at least 50% of the hold slip path has r ≥ 0.95.
+- Otherwise the result is reported as mixed. The verdict is the measured split, with no reclassification.
+
+**Attempts.** S13 engine seeds 0, 1, 2 and S19 seed 0, release, `--stock`, native, baseline turn: 4 trials. The same four under `stick`: 4 trials, reported as a pair and never pooled. Total 8 trials. No trial is re-run. Seeds are in 0–999. Perturbed validation (5000–5999) and blind holdout seeds are not run.
+
+### Part C. Pass rule (unchanged)
+
+A trial passes gate 1 only if the retention screen passes (7 s hold, at most 5 mm and 3°, no lost opposition, no fixture or left-arm contact, over 10 mm front clearance, over 50 mm floor margin) and the closure screen passes (at most 5 mm and 3° from grip closure). Both are required. A hold-only pass is "hold screen only" and does not pass gate 1. The `stick` bracket never counts as a pass. These 8 trials are diagnostics, so the expected gate-1 count from them is zero by design.
+
+### Output
+
+Private run directory `TRIM_RUNS=$(mktemp -d /home/r2r/nissan-dev-XXXXXXXX)` with a copy of the live libraries. `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5 results (dev only, 14 December 2026; run dir `/home/r2r/nissan-dev-6bI5wyUz`, raw logs kept there)
+
+Eight trials were run under Part B, all from the pre-registered set. No trial was re-run. Part A is offline only. No cradle physics trial was run, as Part A declared.
+
+| Trial | Solver | Hold drift mm / deg | Closure end mm / deg | Retention screen | Closure screen | Hold slip path r<0.9 / 0.9–0.95 / ≥0.95 | Mechanism rule |
+|---|---|---|---|---|---|---|---|
+| S13 seed 0 | release | 19.88 / 6.96 | 45.76 / 14.70 | fail | fail | 0.81 / 0.07 / 0.12 | creep (≥80%, median r 0.60) |
+| S13 seed 1 | release | 26.83 / 8.97 | 51.50 / 16.81 | fail | fail | 0.80 / 0.02 / 0.18 | creep, borderline at 80% |
+| S13 seed 2 | release | 19.33 / 6.60 | 45.18 / 14.64 | fail | fail | 1.00 / 0.00 / 0.00 | creep |
+| S19 seed 0 | release | 25.73 / 8.43 | 44.26 / 14.59 | fail | fail | 0.61 / 0.01 / 0.38 | mixed (neither rule met) |
+| S13 seed 0 | stick (bracket) | 3.29 / 1.35 | 11.07 / 3.65 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 1 | stick (bracket) | 3.64 / 1.46 | 11.23 / 3.80 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S13 seed 2 | stick (bracket) | 3.16 / 1.40 | 11.29 / 3.75 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+| S19 seed 0 | stick (bracket) | 2.42 / 1.27 | 13.21 / 4.59 | pass (hold only) | fail | 1.00 / 0.00 / 0.00 | n/a |
+
+Gate 1 under release: 0 of 4 pass. Under stick, 4 of 4 pass the hold screen only. None passes the closure screen, so none passes gate 1 under either profile. The stick results are a bracket and are not counted.
+
+Readings:
+- Under release the hold slip is mostly inside the cone (median cone ratio of slipping contacts 0.42–0.60 in S13 trials). This matches the creep diagnosis for the hold. Under the rule, three of four trials are creep and S19 is mixed.
+- About 11 mm of closure-to-hold drift remains under stick, and closure-to-hold slip under stick sits at the cone limit for 27–53% of its path (contact ratio ≥ 0.95, pre-hold). So the pre-hold drift is not solver creep. It is contact slip during closure and withdrawal that the friction limit does not fully prevent.
+- Cradle: Part A gives a COM 0.33–0.37 m from every library wrist origin and no library grasp near the centre of the part, so this study does not measure a cradle. This is a limit of the current grasp library, not a measured pass or failure of the cradle.
+
+Review and fixes: an independent review of `engine.py` found one MEDIUM item, the sign of the logged normal relative speed. It was fixed before the commit. The eight trials above were run before the fix. Their `normal_speed_mps` column is unsigned, and no result in this amendment uses that column. The review found no other issues.
+
+### Amendment 5 addendum (dev only, 14 December 2026, after the advisor check of Amendment 5 results)
+
+**Corrections to the table above, from the unrounded logs (no new rule):**
+- S13 seed 1 hold share with r < 0.9 is 0.799 (not 0.80). It fails the ≥ 80% creep rule and is **mixed**. Creep by the rule: S13 seed 0 (0.815) and seed 2 (0.999). Mixed: S13 seed 1 (0.799) and S19 (0.606).
+- The "pad" and "all contacts" sets are identical in these logs. Every logged robot-part contact is on the three pad-bearing links. Named pad geoms (`pad_thumb`, `pad_index`, `pad_middle`) carry 35–51% of the hold slip path. The rest is on the unnamed collision geoms of the same links. The verdict uses all contacts on these links, as before.
+- The pre-hold bin in the first table included `close` and `check grip`. Per-phase recheck (`validation/december/cradle/mechanism_recheck.py`, `mechanism_recheck.json`) over lift, withdraw and turn gives r < 0.9 shares of 0.77–0.95 for release. The pre-hold cone-limit share is 0.04–0.18 under release, and 0.25–0.53 under stick.
+
+**Torsion added (set B, release and stick).** The first set used the sliding cone only. The pads are condim 4 with an elliptic cone. In MuJoCo `contact.friction[1]` is the torsional coefficient (0.015 m) and `friction[2]` is rolling, so the full cone ratio is sqrt((f_1/μ)² + (f_2/μ)² + (f_3/μ_tors)²)/f_n. Set B repeats the eight trials above with the same seeds and new ids (`cr-B-*`). Logging is read-only: all eight set-B drift and closure values match set A exactly.
+
+| Trial (set B) | Hold path r<0.9 / 0.9–0.95 / ≥0.95, full cone | Pre-hold r<0.9 / ≥0.95, full cone |
+|---|---|---|
+| S13 seed 0, release | 0.815 / 0.070 / 0.115 | 0.903 / 0.089 |
+| S13 seed 1, release | 0.799 / 0.024 / 0.177 | 0.958 / 0.039 |
+| S13 seed 2, release | 0.999 / 0.000 / 0.001 | 0.779 / 0.173 |
+| S19 seed 0, release | 0.606 / 0.011 / 0.383 | 0.871 / 0.113 |
+| S13 seeds 0, 1, 2 and S19 seed 0, stick | 1.000 / 0.000 / 0.000 (all four) | 0.45–0.67 / 0.25–0.53 |
+
+Torsion does not change the hold verdict. Under release the hold slip is inside the full elliptic cone for 60–100% of its path, the same as with the sliding-only ratio. Under stick, the hold slip is inside the full cone for 100% of the path. The integrated relative spin about the contact normal is logged (`spin_rad_s`), but it is summed over contacts and not interpreted here.
+
+**Verdict for Part B, release (pre-registered rule):** creep for 2 of 4 (S13 seeds 0 and 2), mixed for 2 of 4 (S13 seed 1, S19). No trial was reclassified. The creep finding is therefore a partial result, not a general one.
+
+**Part A status.** Offline, I checked the palm footprint from the hand geoms in the wrist frame (approach.xml, default pose): the palm geoms span about 21–84 mm ahead of the wrist origin and about ±5 mm laterally, while the fingers reach 150–197 mm. The part COM is 0.33 m from the wrist origin, so palm support is still impossible. The advisor pointed out that a cradle does not need palm support. A thumb-over, fingers-under pair of vertical normals can carry the gravity moment about the pinch. The moment is 1.32 N × 0.2 m ≈ 0.26 N·m. Spread across the 57 mm x-spacing of the contacts (thumb at x = −0.200 m, fingers at −0.164 and −0.143 m), this needs about 4.6 N of normal load. That is below the roughly 21 N squeeze currently used. So the cradle is not ruled out by magnitude. It is not tested, because it needs a new grasp posture and LP check, which are not in this amendment.
+
+**Cradle status.** Not measured. The open items are: a normal-couple (hook) grasp with an LP load check against the joint-torque polytope; a wrist-IK scan for that posture at the S13 and S19 withdraw postures; a `hang`-style clearance check; and a pre-registered sim budget with release and stick paired. These belong in a separate Amendment 5b before any trial.
+
+## Amendment 5b (14 December 2026, branch dev/cradle, before any 5b physics run)
+
+**Reason.** Amendment 5 found that the closure-to-end drift is pre-hold slip at the cone limit during withdraw and turn (stick, 25–53% of pre-hold path at r ≥ 0.95), not hold creep. This amendment tests whether lower peak acceleration on the same path reduces that slip. Part 2 tests whether a nearer-COM normal-couple grasp is physically reachable.
+
+**Corrections to Amendment 5 (declared, applied before any 5b run).**
+- MuJoCo 4.0.1 `contact.friction` is 5-wide: `[sliding1, sliding2, torsional (m), rolling1, rolling2]`. The Amendment 5 addendum used `friction[1]` as the torsional coefficient. That was wrong. The corrected code uses `friction[2]`, and the addendum's full-cone numbers are withdrawn. Set B is not valid evidence for the torsion conclusion.
+- The spin sign now follows the same geom-order convention as `normal_speed_mps`.
+- The logs now include raw torsion (`torsion_n`) and the torsional coefficient (`torsional_coeff_m`), so the full ratio can be recomputed from the npz.
+- Set C is the eight Amendment 5 Part B trials rerun with the corrected code, under new ids `cr-C-*`. These are a correction run of the same design and are not new attempts. Set B is retained and not used.
+
+### Part 1. Gentler motion on the existing best grasp (dev, run first)
+
+- **Design.** `motion.MOTION_PROFILES`. `slow_half_accel` stretches lift, withdraw and turn by √2 and uses a quintic ease (10u³ − 15u⁴ + 6u⁵). Peak acceleration then falls to about 0.5× (the quintic peak is 5.9 against 6 for the cubic). `slow_quarter_accel` stretches by 2 and uses the same ease, for about 0.25×. Path, waypoints, grasp, hold length (7 s) and all thresholds are unchanged. The baseline is the released cubic profile.
+- **Turn before full extraction.** Not tested in 5b. It needs a new phase structure and a rack-clearance check at partial pull. It is deferred to a later amendment.
+- **Attempts (dev seeds 0–2 and 0 only).** S13 seeds 0, 1, 2 and S19 seed 0. Two profiles, release and stick: 16 trials. Baseline reference: the same four slot–seed pairs under release and stick, from set C: 8 trials. Total 24. No trial is re-run.
+- **Measures.** Closure-to-end and hold drift, cycle-time cost (`sim_seconds` from the audit, against baseline), full cone ratio shares by phase (lift, withdraw, turn, hold), and the screens.
+- **Regression check.** The baseline profile must reproduce the set-B hold drift exactly (S13 seed 0 release: 19.882 mm).
+- **Pass rule.** Unchanged. Gate 1 requires the retention screen and the closure screen, both under release. Stick is a bracket, reported as a separate table and never counted. Hold-only passes are labelled as such.
+
+### Part 2. Near-COM normal-couple grasp (offline first; trials only if feasible)
+
+- **Load check.** Gravity moment about the pinch from the part COM (0.2 m, 1.32 N) is about 0.26 N·m. The check solves the per-digit LP (friction cone, torsion, joint limits) for a thumb-over, fingers-under couple. It includes the dynamic withdraw and turn loads from Part 1's profiles, computed as `m·a` at the part COM with the same ease.
+- **Reachability.** A staged regrasp, where the part is partly withdrawn so its inner end stays on its shelf, is checked against rack clearance. The check reports the wrist and finger distances to the rack front, and the IK rejection counts, as numbers.
+- **Trials.** Only if the offline check passes. Then the budget is 4 release trials (S13 seeds 0–1) and 4 stick trials, declared now. Otherwise no trial is run and the geometric reason with numbers is reported. A trial that is not run is reported as not run.
+
+### Output
+
+Private run directory `/home/r2r/nissan-dev-6bI5wyUz` (libraries copied from the live archive). `/home/r2r/nissan-dec-runs` is not written.
+
+### Amendment 5b results (dev only, 14 December 2026)
+
+**Attempts and validity.** Set C (`cr-C-*`, corrected torsion index) crashed before any physics because of a `self` / `arm` bug in `plan`. Set D (`cr-D-*`) crashed for the same reason. Set E (`cr-E-*`) has valid baseline runs (8, including the S13 seed 0 probe that reproduces 19.882 mm). Its motion runs are invalid: `Pick` set the time scale on the wrong object, so only the quintic ease was applied. Set F (`cr-F-*`) is the fix. All crashed, invalid and superseded folders stay on disk, are not overwritten and are not counted. The valid counts are 8 baseline and 16 motion trials, which is the pre-registered 24.
+
+**Measured (valid trials). Values are hold drift mm / deg, and closure-to-end mm / deg.**
+
+| Slot, seed | Solver | Baseline | Half accel (√2 stretch, quintic), +2.05 s | Quarter accel (2× stretch, quintic), +4.5 s |
+|---|---|---|---|---|
+| S13 s0 | release | 19.9 / 7.0; 45.8 / 14.7 | 12.5 / 4.8; 47.9 / 15.4 | 5.3 / 3.2; 52.0 / 16.9 (hold cut at 6.55 s) |
+| S13 s1 | release | 26.8 / 9.0; 51.5 / 16.8 | 23.1 / 7.6; 55.5 / 18.0 | 22.7 / 10.4; 60.5 / 19.8 (hold cut at 6.43 s) |
+| S13 s2 | release | 19.3 / 6.6; 45.2 / 14.6 | 14.4 / 5.3; 49.0 / 15.8 | 7.5 / 4.5; 52.2 / 17.1 (hold cut at 6.56 s) |
+| S19 s0 | release | 25.7 / 8.4; 44.3 / 14.6 | 18.2 / 6.5; 48.7 / 16.2 | 10.5 / 4.4; 51.7 / 17.1 (hold cut at 6.09 s) |
+| S13 s0, s1, s2, S19 s0 | stick | 2.4–3.6 / 1.3–1.5; closure 11.1–13.2 | 2.7–3.5 / 1.1–1.5; closure 10.8–12.9. Retention screen passes 3 of 4 (S13 s1 fails: fixture contact at `source_row3_shelf`) | 2.6–3.4 / 1.1–1.2; closure 10.3–13.2. Trial timeout in all 4, no retention screen |
+
+- **Gate 1 under release: 0 of 12 pass** (baseline 0 of 4, half 0 of 4, quarter 0 of 4). The closure screen fails in all of them.
+- **Stick (bracket, never counted):** the half profile gives a hold-only pass in 3 of 4 trials. None passes the closure screen. This is "hold screen only", so it does not pass gate 1.
+- **Cycle-time cost** (simulated seconds, from the audit): half adds 2.05 s, quarter adds 4.5 s, against 18.0 s for the baseline. This is the extra stretch of lift, withdraw and turn. The hold is fixed at 7 s.
+- **Quarter runs are not evaluable.** The engine's trial loop stops at 22,500 ticks (22.5 s), so all eight quarter runs stopped at 6.1–6.6 s of hold. Their hold numbers are partial and are not gate evidence. Fixing this needs a declared change to the cap, which I did not make.
+
+**Reading.** Slower motion reduces the hold drift by about 25–40% at half acceleration, and more at quarter, but it does not reduce the drift from grip closure. Closure-to-end rose slightly in every half trial. This is consistent with the offline estimate below. Half-profile release slip is inside the cone, not at the cone limit: 94–99% of withdraw slip and 100% of turn slip have full-cone ratio below 0.9 (full torsional ratio, corrected index).
+
+**Premise check.** The working premise that pre-hold slip is at the cone limit during withdraw and turn holds only under stick, where 25–50% of that slip has ratio ≥ 0.95. Under release it does not: withdraw slip at ratio ≥ 0.95 is 1–5%, and turn slip is mostly below 0.9 except S19 seed 0, where it is 15%. The closure drift under release is therefore not cone-limit slip. It is the same soft-contact behaviour seen in the hold.
+
+**Offline inertial check (computed after the runs were launched; recorded here, not used to select the profile).** The part's own inertial load at peak withdraw acceleration is 0.056 N for the baseline, which is 4.3% of its 1.32 N weight. Half acceleration gives 2.1% and quarter gives 1.0%. So the inertial load is small. Slip at the cone limit cannot be driven mainly by the part's translation, and gentler translation is not expected to remove it.
+
+**Part 2 (near-COM normal couple).** Offline, the gravity moment about the pinch is 0.265 N·m (1.32 N × 0.20 m). A thumb-over, fingers-under vertical-normal couple across the 40–57 mm x-spacing of the contacts needs 4.7–6.6 N total normal load. That is below the roughly 21 N squeeze now used. This is a magnitude check only, not an LP. The LP with joint torque limits and friction cones was not built, and the wrist-IK and rack-clearance check for a staged regrasp was not run. Its reachability is therefore **not resolved**. No Part 2 trial was run, because Part 2 required the offline check to pass first.
+
+**Torsion correction.** The Amendment 5 addendum's full-cone numbers used the wrong index. That addendum is superseded by these results. The corrected ratio (friction[2]) gives the same hold shares as the sliding-only ratio to within 0.01 (baseline S13 s0: 0.814 vs 0.815).
+
+**Review.** The torsion-review report (`a70ced2756d37cd6f`) found the friction index and spin-sign issues. Both are fixed in commit 5813251b. Its MEDIUM point about the recheck script not reading `cone_ratio_full` is addressed by `motion_table.py`, which reads the corrected field. A review of the 5b code (motion, policy, engine, motion_table) was run after these results.
+
+**Correction to the 5b reading (appended, 14 December 2026).** Half-profile release withdraw slip with full-cone ratio below 0.9 is 84–99% across the four trials (S13 s2 is 84%). Turn slip below 0.9 is 96–100%. The 15% figure for turn slip at ratio ≥ 0.95 is the baseline S19 seed 0 value, not the half profile, which is 0%. The conclusion is unchanged: under release the closure drift is mostly inside the cone.
+
+### Amendment 5b correction 2 (dev only, 14 December 2026, before any set-G trial)
+
+**Reason.** An independent review found that the quintic ease in set F applied to every segment in the path, not only lift, withdraw and turn. It therefore also changed `align`, `guarded approach`, `close` and `check grip`. Closure is the reference for closure drift, so the set-F closure results are confounded and are not evidence about the gentler withdraw. The set-F results are withdrawn. They stay on disk as `cr-F-*`.
+
+**Fix.** The profile shape now applies only to `lift`, `withdraw` and `turn trim downward` (`MOTION_SEGMENTS`). All other segments keep the released cubic. The baseline profile is unchanged, so it still reproduces 19.882 mm for S13 seed 0 release.
+
+**Attempts (unchanged design).** Same 16 motion trials as Amendment 5b: S13 seeds 0–2 and S19 seed 0, two profiles, release and stick, ids `cr-G-*`. Plus one baseline regression probe, `cr-G-probe-S13-s0`, which must reproduce 19.882 mm. No trial is re-run. Pass rule unchanged.
+
+**Duplicate rows.** The results table contained `cr-E-S19-s0-rel` and `cr-E-S19-s0-stick` twice (26 rows). The table is now deduplicated by folder, so it holds the 24 pre-registered valid trials.
+
+### Amendment 5b correction 2 results (set G, dev only, 14 December 2026)
+
+Set G is the only valid motion evidence. Set F is withdrawn (confounded). The baseline regression probe reproduces 19.882 mm exactly. The deduplicated table `motion_table.json` lists 25 unique folders: 8 baseline (set E, including the S13 seed 0 probe), 1 baseline regression probe (set G), and 16 motion trials (set G).
+
+| Profile | Release, hold drift mm / deg (S13 s0, s1, s2, S19 s0) | Release, closure-to-end mm / deg | Stick, hold screen | Notes |
+|---|---|---|---|---|
+| Baseline | 19.9, 26.8, 19.3, 25.7 | 45.8, 51.5, 45.2, 44.3 | 4 of 4 hold-only pass | reference |
+| Half (√2 stretch, quintic on lift, withdraw and turn only) | 13.5, 22.1, 14.7, 21.4 | 48.2, 55.2, 49.1, 46.8 | 4 of 4 hold-only pass | +2.05 s. Hold drift falls about 25–35%; closure-to-end does not |
+| Quarter (2× stretch, same shape) | 6.7, 21.1, 7.8, 14.3 | 51.1, 60.4, 52.7, 49.0 | 0 of 4 (all four stop at the 22.5 s cap, hold 6.3–6.6 s) | +4.5 s. Hold numbers are partial. Not gate evidence |
+
+- **Gate 1 under release: 0 of 12 motion trials pass.** The closure screen fails in every motion trial. The retention screen fails under release in all 8 half and quarter trials. The quarter hold is incomplete in all 8 runs.
+- **Stick, half profile:** 4 of 4 hold-only passes, labelled "hold screen only". Closure drift 10.8–13.9 mm fails the closure screen. Bracket only. Not counted.
+- **Removing the shape from closure** removed the earlier S13 s1 stick fixture contact in the half profile. The set-F result was therefore partly an artefact of the closure segment.
+
+**Reading (unchanged in direction).** Gentler withdraw and turn reduce hold drift under release by 25–35% at half acceleration, and by more at quarter, but the closure-to-end drift does not fall. The earlier premise, that pre-hold slip is at the cone limit under release, is still not supported (withdraw slip below ratio 0.9 is 98–100% in set G half). Part 2 remains offline only. Its reachability is unresolved.
+
+**Correction (appended).** In set G, half-profile release withdraw slip with full-cone ratio below 0.9 is 82–99% (S13 s2 is 82%), not 98–100%. The conclusion that release closure drift is mostly inside the cone still holds. The sentence attributing the removed S13 s1 stick fixture contact to the closure segment is a conjecture, not a result. I did not test its cause.
+
+## Amendment 6: owner decision on the gate solver profile (14 December 2026, before any run under this amendment)
+
+**Decision.** Amendment 1 left the choice of solver settings to the project owner. Several times on 14 December the coordinator asked the owner to choose between:
+
+- (a) scoring at impratio 50 together with wrist-camera in-hand estimation; or
+- (b) keeping impratio 5 and documenting a measured simulator-setup limit.
+
+The owner answered **"(a)"** in chat on 14 December 2026.
+
+**Effect.**
+1. **Gate profile.** The `stick` profile (impratio 50) becomes the gate profile for gate 1 and every later gate and KPI figure. Only the solver option changes. Friction coefficients, geometry, masses, the 1 ms timestep and all other options stay as released. The `release` profile (impratio 5) is still reported alongside wherever it is run. The two are never pooled.
+2. **No retroactive passes.** All earlier `stick` results were development brackets. They stay development evidence and do not count as confirmatory. This covers the hold drift of 2.4–3.6 mm on 4 Amendment 5 trials, the in-hand 4f results, and the under-grasp 2/32. Each gate now needs a fresh pre-registered run on unspent seeds under `stick`.
+3. **Gate 1 under this amendment.** The criteria are those of Amendment 1:
+   - the 7 s hold screen (≤ 5 mm and ≤ 3° wrist-relative), together with the other gate-1 conditions in the gate list;
+   - before loaded walking, either a bound of ≤ 5 mm / 3° on drift from closure, or a held-pose re-estimate from permitted sensors within 5 mm / 3° of truth (an evaluator-only check).
+
+   Known open items:
+   - S13 4f: 9/10 draws, with draw 5005 at 5.02 mm. The filter is not retuned on these draws.
+   - No calibrated estimate counts until a calibration check that can detect a shared bias has been registered and passed. That check is the corrected 4g, which must be built through X̂ and T_base_A with a threshold set from an acceptable bias.
+   - The in-hand held-out seeds 611–615 have not been run.
+   - Wrist-camera hold frames of the in-hand dev runs were deleted on 14 December under the standing disk authorization. Any re-scoring needs re-rendering.
+4. **Defaults and replay.** `engine.py` keeps `release` as its code default. Archived run configs have no `solver` key, so changing the default would replay them under different physics. The served station and every new study set the profile explicitly. Each run records its profile in `order.json`, and the station page states the profile.
+5. **One profile for the whole pipeline.** impratio also changes foot contact. The unloaded-loop results (round 13: 32/40 on seeds 5060–5099, 51/60 on 5000–5059) were measured under `release` and do not carry over. The navigation runner must be able to select the profile, and baseline navigation is re-validated under `stick`, paired on fresh seeds.
+6. **Unchanged.** This decision does not change gate 2. The long trim and pillar remain 0/32 full draws under `release` and 2/32 (one pose) under `stick`. Loaded walking stays disabled until gate 1 passes under this amendment.

@@ -56,10 +56,55 @@ def worker(f,args):
             subprocess.call([sys.executable,'-B','-m','trimstack.record','--blend',f.name],stdout=log,stderr=log)
         index()
 
+def loop_worker(f,seed):
+    global ACTIVE
+    try:
+        with (f/'station.log').open('ab') as log:
+            rc=subprocess.call([sys.executable,'-B','-m','trimstack.navigation','--out',str(f/'mission'),'--seed',str(seed)],
+                cwd=str(Path(__file__).resolve().parents[1]),stdout=log,stderr=log)
+        if rc:raise RuntimeError('Unloaded loop stopped unexpectedly. See station log.')
+        res=read(f/'mission'/'result.json')
+        legs=res['legs']
+        ok=len(legs)==3 and all(legs[k]['success'] for k in legs) and res.get('full_loop_s') is not None
+        failed=[k for k in legs if not legs[k]['success']]
+        s=read(f/'state.json')
+        s.update(state='complete' if ok else 'error',phase='Loop complete' if ok else 'Loop failed',
+                 seconds=float(res.get('sim_s') or 0),end=utc(),
+                 reason='' if ok else (res.get('controller_reason') or 'failed leg: '+', '.join(failed)),
+                 loop=dict(full_loop_s=res.get('full_loop_s'),legs=legs))
+        save(f/'state.json',s)
+    except Exception as exc:
+        s=optional(f/'state.json')
+        if s.get('state') not in ('complete','error'):
+            s.update(state='error',reason=str(exc),end=utc());save(f/'state.json',s)
+    finally:
+        with LOCK:
+            ACTIVE=None
+            index()
+
+def start_unloaded(data):
+    global ACTIVE
+    if ACTIVE:raise ValueError('Another trial is running')
+    if shutil.disk_usage(STORE).free<10*1024**3:raise ValueError('Free disk space is low. Archive completed runs first.')
+    seed=int(data.get('seed',0))
+    if not 0<=seed<10000000:raise ValueError('Choose a seed from 0 to 9999999')
+    name=datetime.now(timezone.utc).strftime('cell-%Y%m%dT%H%M%S-')+uuid.uuid4().hex[:6]
+    f=valid(name);f.mkdir()
+    save(f/'state.json',dict(id=name,state='starting',start=utc(),order={},phase='Starting unloaded loop',seconds=0.,backend='native'))
+    save(f/'config.json',dict(slot='UNLOADED',mode='unloaded',label='Unloaded rack-to-rack loop (no part)',backend='native',
+        seed=seed,depth=True,stock=True,walk=False,port=PORT))
+    ACTIVE=name
+    save(f/'state.json',dict(id=name,state='running',start=utc(),order={},phase='Unloaded loop running',seconds=0.,backend='native'))
+    threading.Thread(target=loop_worker,args=(f,seed),daemon=True).start()
+    index()
+    return {'active':ACTIVE}
+
 def action(data):
     global ACTIVE
     with LOCK:
         act=data['action']
+        if act=='start' and data.get('mode')=='unloaded':
+            return start_unloaded(data)
         if act=='start':
             if ACTIVE:raise ValueError('Another trial is running')
             if shutil.disk_usage(STORE).free<10*1024**3:raise ValueError('Free disk space is low. Archive completed runs first.')
@@ -86,6 +131,7 @@ def action(data):
         elif act in ('pause','run','stop','view'):
             if not ACTIVE or ACTIVE!=data.get('id'):raise ValueError('This trial has already ended')
             f=valid(ACTIVE)
+            if optional(f/'config.json').get('mode')=='unloaded':raise ValueError('Not available for the unloaded loop')
             if act=='view':
                 if data['camera'] not in CAMERAS:raise ValueError('Camera unavailable')
                 write_control(f,data['camera'],'camera')
