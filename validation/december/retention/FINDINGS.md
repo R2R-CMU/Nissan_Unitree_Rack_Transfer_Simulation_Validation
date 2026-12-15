@@ -1109,3 +1109,16 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Pinch:** only 2 of 16 trials had both pinch digits in contact during withdraw. In those two, the gravity moment at a 500 mm pull needs 6.6 N, against 84 N of pinch capacity (ratio 0.06–0.08).
 - **Interpretation:** the losses are dominated by the under-hooked part catching on the rack. Neither gravity nor actuator limits explain them.
 - **Next:** locate where the part catches, measure the lift room in the pigeonhole, and check whether the grasp library has reachable two-digit pinch candidates.
+
+**Dest-dock phase 4: no turn fix holds on dev** (dev/dest-dock c6ebb93f, 7f804a4a; both variants pre-registered).
+- **Mechanism:** all 9 phase-3 turn timeouts end at a heading residual of 0.049–0.056 rad, against a tolerance of 0.05. The move phase ends only on zero twist. The PI twist near the tolerance edge falls below the planner's yaw deadband, so the heading stalls until the watchdog fires. Foot slip and SONIC saturation are ruled out.
+- **Results** (dev 100–119, `stick`):
+
+  | Arm | Pass | Turn timeouts | Notes |
+  |---|---|---|---|
+  | Baseline | 14/20 | 1 | |
+  | Variant A (minimum step) | 10/20 | 8 | chatter across the tolerance boundary |
+  | Variant B (handover to settle at 0.08 rad) | 15/20 | 0 | seed 114: 149 ms rack contact in the destination leg, which breaks the registered zero-contact rule |
+
+- **Decision:** neither variant goes to validation, and seeds 5260–5299 stay unused. Both flags remain off.
+- **Crouch:** the reviewer's MEDIUM items are fixed (stand-up requires encoder-FK pelvis height within 0.02 m of walk_z; stand-up contacts are attributed to the return leg). Reviewer: no HIGH or MEDIUM findings remain.
