@@ -1151,3 +1151,14 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 - **Runtime:** 9.2 s per frame (median). This must become a KD-tree before any wiring.
 - **No other 800-sample uses:** head-camera registration already uses the full CAD tree.
 - **Next:** a descriptive check of whether the registered 4f temporal filter keeps the issued estimates inside the gate. If so, Amendment 4k (4j + 4f, criterion at the issued-estimate level) will be evaluated on held-out 611–615 only.
+
+**Correction to the gate 2 pinch timeline above** (dev/gate2-diag 286b30d2). The analysis mislabeled finger contact groups: group 1, other hand or wrist geoms, was read as the thumb, and group 4, the middle finger, was never logged.
+
+With the correct mapping:
+- The thumb carries force in all 16 trials, and the pinch forms in all 16.
+- In 12 trials the pinch persists to the end of the run, so those losses are drift within an intact pinch.
+- In 2 trials (rank 6) the index finger unloads 30–77 ms before loss, with no rack contact.
+
+**Withdrawn:** the statements "in 8 of 16 trials the pinch never formed" and "thumb carries no force". Hypothesis H's criterion (c) was scored "not evaluable" on the faulty mapping and must be re-scored.
+
+**Also:** the bench runs underhook frontier poses, not grasp-library candidates; none of the 8 bench poses matches a library candidate (1.4–2.1 rad joint distance). The gate 2 bench numbers therefore say nothing yet about the library's opposed-pinch grasps.
