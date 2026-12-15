@@ -928,3 +928,23 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
 **Not yet separated.** The logs do not show whether a finger or the rack lip is what pushes the part.
 
 **Status.** No fix has been registered, and the confirmatory 5400–5499 run has not started. It will run only after a fix amendment has been evaluated on dev seeds.
+
+### Navigation drift causality and loss of the rack front (dev/nav-tag 034ec58e, 58ad3093)
+
+**Q1. Does cross-aisle x drift explain the loop failures? (offline, 340 archived unloaded runs: 288 pass, 52 fail)**
+- No. None of the stage x errors or walk drifts separates failures from passes: AUC 0.33–0.57. The best drift threshold reaches only 0.57 balanced accuracy.
+- Failure mechanisms:
+  - Corridor misses are approach undershoots of 8–11 cm in x, against a 7.5 cm gate.
+  - Start-check rejections come from a 0.42 m odometry y error; the rack fit itself is correct.
+  - Return misses of 7.7–7.9 cm in x are the only class caused directly by x drift.
+- An aisle-x sensor would therefore not address most failures, consistent with the closed rack-camera study.
+
+**Q2. Reproducing "vis_back: rack front lost" (dev seeds 100–999)**
+- Reproduced in 3 of 95 completed seeds (170, 171, 195), all on the return leg.
+- Mechanism: the front-plane fit searches only ±0.23 m around a range seed. That seed is the odometry x clamped to at least 0.5 m, or the aisle re-anchor. When the true front falls outside the window, the fit locks onto other structure or returns nothing.
+  - Seed 195: the re-anchor read 0.64 m against a true 0.33 m.
+  - Seed 171: the fit held at 0.55–0.60 m while the true range grew to 1.9 m.
+- Seed 170 returned no front even with the front inside the window. That is unexplained.
+- Inside the window, fits track truth to under 1 cm.
+
+**Proposed fix (not yet tested):** remove the 0.5 m clamp, and re-acquire over a wider range sweep when the front is lost.
