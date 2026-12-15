@@ -1,0 +1,37 @@
+{
+ "description": "Q2 sanitized summary: 'vis_back: rack front lost' diagnosis. Dev seeds from the 100-999 sweep, flag-ON fit log (NAV_FIT_LOG). Ranges in metres from ground-truth pelvis x (range = -x). No traces, no coordinates.",
+ "sweep": {
+  "seeds": "100-999",
+  "completed_seeds": 95,
+  "hits": 3,
+  "hit_seeds": [
+   170,
+   171,
+   195
+  ],
+  "stopped": "after 3 hits, by PID; xargs and sims killed"
+ },
+ "validation_rate_reference": "about 3% of validation seeds (5003, 5008, 5088)",
+ "trigger": "return-leg (leg3_skill) vis_back, moving mode; the range fit is gated to +-0.23 m around a seed taken from odometry x (clamped to >= 0.5 m) or from the aisle re-anchor.",
+ "seeds": {
+  "195": {
+   "aisle_reanchor_range": 0.64,
+   "truth_range_at_vis_start": 0.33,
+   "mechanism": "re-anchor error 0.31 m; true front outside the gate; fit locked onto a nearer structure; jump gate then rejected; front lost at truth 0.39 m"
+  },
+  "171": {
+   "aisle_reanchor_range": 0.5,
+   "truth_range_at_vis_start": 0.81,
+   "mechanism": "gate centred on 0.645 m; fit tracked the true front to 0.87 m, then latched onto a wrong structure at 0.55-0.60 m while truth grew to 1.9 m; robot kept backing up; front lost at 1.89 m"
+  },
+  "170": {
+   "aisle_reanchor_range": 0.18,
+   "clamped_seed": 0.5,
+   "truth_range_at_wrong_lock": 0.395,
+   "mechanism": "0.5 m clamp gave window 0.27-0.73 m, which contained the true front (0.395) and a 0.61 m structure; fit chose 0.61 m; gate moved 0.21 m away; the front then sat 2 cm inside the lower gate edge and rack_front returned None for 4 frames",
+   "heading_hypothesis": "rejected: truth yaw 0.11-0.17 rad stays inside the +-0.105 rad window around the last accepted bias at every None frame"
+  }
+ },
+ "gate_accuracy": "in-window fits track truth to under 1 cm (all frames checked, seeds 170/171/195)",
+ "checked_by": "offline join of fit log time stamps with trace pelvis x"
+}
