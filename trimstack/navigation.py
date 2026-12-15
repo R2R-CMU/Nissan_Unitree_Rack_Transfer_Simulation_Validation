@@ -938,8 +938,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             tau, status = resp
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
                 leg_now = 2
-            if status['stage'] == 'leg3_skill' and leg_now == 2:
-                leg_now = 3
+            if status['stage'] in ('leg3_skill', 'stand_up') and leg_now == 2:
+                leg_now = 3          # stand-up contacts belong to the return leg, so the dock verdict covers the dock only
             # Evaluator checks on the plant state at this physics step.
             ground, invalid = _score(m, d)
             pairs_now = []

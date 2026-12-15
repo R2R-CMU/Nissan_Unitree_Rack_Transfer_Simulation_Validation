@@ -32,6 +32,7 @@ LEG_DOFS = slice(6, 18)   # free-joint dofs 0..5, then the 12 leg joints
 LEG_Q = np.arange(7, 19)  # qpos entries of the 12 leg joints
 STAND_SETTLE_S = 2.2      # ramp ends near 1.83 s; settle checks start here (as Approach)
 STAND_TIMEOUT_S = 3.6
+STAND_HEIGHT_TOL = .02    # m: stand-up completes only at the walking height (encoder-FK), not merely when still
 
 
 def ankle_anchors(arm, q):
@@ -141,7 +142,8 @@ class CrouchDestApproach(DestApproach):
         if not self.reason and not self.stood:
             if ell >= STAND_TIMEOUT_S:
                 self.reason = 'Could not stand up'
-            elif ell >= STAND_SETTLE_S and np.linalg.norm(obs.gyro) < .1 and np.max(np.abs(obs.rates[:12])) < .2:
+            elif (ell >= STAND_SETTLE_S and np.linalg.norm(obs.gyro) < .1 and np.max(np.abs(obs.rates[:12])) < .2
+                  and abs(self._estimated_pose()[2] - self.walk_z) < STAND_HEIGHT_TOL):   # encoder-FK pelvis height
                 self.stood = True
                 self.imu = self._estimated_pose()[3:7].copy()   # heading for the return leg, as Approach sets at ready
                 self.stage = 'Unloaded crouch: standing'
