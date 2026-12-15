@@ -1367,3 +1367,21 @@ With the correct mapping:
 - **Regressions reproduced:** the LP gives 123/162 N, and planted reach is 0.463/0.231 m.
 - **Defects found by the review:** in private check scripts (the palm body missing from the hand set; a torsion sign limit in the LP). They are listed in PILLAR_NEAR_COM.md and did not change this result.
 - **Conclusion so far:** the near-CoM pinch is blocked by open-hand geometry at the grasp pose, and end grasps exceed the hand's squeeze capacity. **Pillar extraction has no feasible right-hand strategy among those tried.** Untried: other grasp types (a wrap or palm-support grasp across the 0.071 m thickness), and a whole-body step-back with an end grasp only while the shelf still supports the part. This is not yet a proven physical limit.
+
+**In-hand 4j streams with the unchanged 4f filter: main stream clean, wrong-prior controls not** (dev/inhand-g ff00e9d9; dev only, `stick`, 9 runs, 70 frames per stream; numbers checked against 4j_issued_level_dev_20261215.json).
+
+| Stream | Issued | Outside 5 mm / 3° | Worst |
+|---|---|---|---|
+| Main | 608 | 0 | 3.55 mm / 1.88° |
+| Wrong-prior control, 7 mm / 4° | 580 | 5 | 7.52 mm / 3.54° |
+| Wrong-prior control, 10 mm / 5° | 573 | 1 | 6.83 mm |
+| Wrong-prior control, 20 mm / 8° | 603 | 2 | 5.93 mm |
+| Wrong-prior control, flip 180° | 0 | 0 | — |
+
+- **Main stream:**
+  - a median 97% of the hold has an issued estimate, with the first issue at 0.2 s;
+  - all 14 raw out-of-gate frames are scattered, and the filter issues none of them.
+- **Controls:** the estimator starts from a deliberately wrong prior, so these test whether a wrong fit can slip through the filter. A small number do.
+- **Decision:** Amendment 4k (4j plus 4f) is **not registered**. The held-out seeds 611–615 stay untouched.
+- **Runtime:** about 1.6 s per frame on an idle core. The cost is the grid score (0.62 s), mesh and occluder (0.34 s) and forward kinematics (0.26 s). The 9.2 s seen in batch runs comes from machine load. No speedup was applied.
+- **Next:** a descriptive check, on these dev frames, of whether a per-frame fit-quality signal separates the wrong-prior issues from the main stream.
