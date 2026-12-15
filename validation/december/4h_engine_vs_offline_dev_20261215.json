@@ -11,14 +11,36 @@
    "weak covariance": 60,
    "low explanation": 10
   },
-  "logged_accepted_full_hold": 0
+  "logged_accepted_full_hold": 0,
+  "full_hold_logged_sigma": {
+   "source": "g0-stick-S13-0/in_hand.json (engine's own logged values, all 60 weak-covariance frames)",
+   "max_sigma_t_mm_per_axis": [
+    1.366,
+    2.573,
+    2.164
+   ],
+   "max_sigma_r_deg_per_axis": [
+    0.584,
+    0.436,
+    0.74
+   ],
+   "low_explanation_inlier_fraction_range": [
+    0.1465,
+    0.1497
+   ]
+  }
  },
  "reproduction": {
   "frames_sampled": 7,
   "frame_selection": "every 10th hold frame in time order",
   "age_s": 0.0,
   "model_root_used": "wrist_root approach.xml (sha256 prefix 226f2119, matches the engine's in_hand_approach_sha)",
-  "engine_nominal_reproduces_logged_reason": "7/7"
+  "engine_nominal_reproduces_logged_reason": "7/7",
+  "cross_checks": {
+   "dump_stick_S13_dev0_flags_on_7_sampled_frames": "7/7 registered, matches configuration B (800-sample, calibrated draw key 0)",
+   "dump_stick_source": "dump_stick/S13_dev0.json (stick, calibrated draw 0; run from g0-stick-S13-0 frames, 57 of 70 accepted)",
+   "inliers_vs_logged_at_k11100": "616 reproduced vs 626 logged (1.6 percent); sigma matches to about 0.01 mm; reasons match 7/7 for config A"
+  }
  },
  "configurations": {
   "A_engine_800pt_nominal_4b": {
@@ -223,5 +245,14 @@
   "amendment_4j_issued_level_control_out": 8,
   "amendment_4k_registered": false
  },
- "unresolved_provenance": "validation/4h dump cal/dump_S13_cal5000_g.json (62 of 70 accepted, created 2026-12-14 20:01) does not reproduce from cal/dev_cal_S13.json key 0 (rewritten 20:25); on the 7 sampled frames the saved dump accepts 5 and the current key 0 accepts 7. The 62/70 figure is not re-derived here."
+ "provenance_correction": "The 62 of 70 accepted figure (validation 4h_intermediate, calibrated_dump_draw5000) comes from cal/dump_S13_cal5000_g.json, which is the g0-stick-S13-0-free release run g0-release-S13-0 (frames 11000-17900), not the stick run. It is not comparable with the stick frames and is not re-derived here.",
+ "code_sources": {
+  "engine_policy_call": "trimstack/policy.py:48 (no calibration argument)",
+  "estimator_extrinsic_term": "trimstack/inhand.py:28-30 (4b bounds), 122-132 (extrinsic_covariance), 281 (cov sum), 286 (weak covariance gate)",
+  "engine_inlier_association": "trimstack/inhand.py:219-220 (800-sample Vs, Ns), 245 (front-facing samples)",
+  "offline_dense_association": "inhand_4j.py:245 (dense V, N; not in git)",
+  "offline_4j_stream_call": "i4j/run_stream.py:30 (calibration=None)",
+  "axes_4k_calls": "axes_4k/run_sigma.py:7,23 and axes_4k/run_tasks.py:7,20 (inhand_4j, calibration=None)",
+  "calibrated_offline_calls": "validation/december/4h_dump_dev_20261214.py:25 and 4f_dump_20261214.py:40-41 (calibration=CAL)"
+ }
 }
