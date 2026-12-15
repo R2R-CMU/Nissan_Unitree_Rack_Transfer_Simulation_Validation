@@ -1143,3 +1143,11 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
   - 1 had rack contact (8.8 N) at the end of the pinch;
   - 1 lost the part 645 ms before the last pinch step.
 - **Open:** whether the bench (`underhook_dynamic.py`) executes the grasp library's opposed-pinch candidates at all.
+
+**Amendment 4j (dense CAD inlier test): NOT adopted** (dev/inhand-g d7342f9e; 9 dev `stick` runs; pre-registered criteria).
+- **Availability:** 626/626 hold frames accepted. The availability loss is gone.
+- **Criterion (a), FAIL:** 14 accepted frames fall outside 5 mm / 3°, worst 8.22 mm / 4.49° (S24 seed 1). Accepted-frame p95 is 3.11 mm / 1.70°.
+- **Criterion (b), FAIL:** 13 of 270 near-miss wrong-prior frames were accepted outside the gate: 3 at 7 mm / 4°, 5 at 10 mm / 5°, 2 at 20 mm / 8°. Flipped priors: 0/90 accepted.
+- **Runtime:** 9.2 s per frame (median). This must become a KD-tree before any wiring.
+- **No other 800-sample uses:** head-camera registration already uses the full CAD tree.
+- **Next:** a descriptive check of whether the registered 4f temporal filter keeps the issued estimates inside the gate. If so, Amendment 4k (4j + 4f, criterion at the issued-estimate level) will be evaluated on held-out 611–615 only.
