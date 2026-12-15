@@ -113,6 +113,7 @@ def simulate(folder,config,live=False):
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
+    wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     ticks=[];captured=[]
     walking=walk
     observe_at=None if walk else 650
@@ -202,6 +203,7 @@ def simulate(folder,config,live=False):
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
                 if observe_at is not None and k>=observe_at:
                     poses.append(d.xpos[body].copy()-pose0)
+                    wrist_xyz.append(d.xpos[hand].copy());part_xyz.append(d.xpos[body].copy());stages.append(stage)
                     g=d.contact.geom
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())
                     touch=bool((obj[g[:,0]] & robot[g[:,1]] | obj[g[:,1]] & robot[g[:,0]]).any())
@@ -274,7 +276,7 @@ def simulate(folder,config,live=False):
             np.savez(folder/'frames.npz',ticks=np.asarray(ticks,dtype=np.int64),frame_s=np.asarray(captured,dtype=float))
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
-            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history)
+            np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history,wrist=np.asarray(wrist_xyz,dtype=float).reshape(-1,3),part=np.asarray(part_xyz,dtype=float).reshape(-1,3),stage=np.asarray(stages,dtype=str))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
         'final_pull_mm':round(-1000*float(poses[-1][0]),2) if poses else 0.,
