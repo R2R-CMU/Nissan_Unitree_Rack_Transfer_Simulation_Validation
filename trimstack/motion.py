@@ -8,6 +8,7 @@ a successful pickup. The entire base pose at docking is a navigation estimate.
 import json
 import os
 from functools import lru_cache
+from time import perf_counter
 from pathlib import Path
 
 import mujoco as mj
@@ -97,8 +98,11 @@ class Unreachable(ValueError):
 # surface placed at the ESTIMATED part pose. Otherwise the hand is offset in the plane normal to the
 # approach by the smallest grid shift that achieves it and keeps thumb and middle closure distances.
 INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
-CLEAR_STEP_M = .001
+CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
+CLEAR_PRUNE_M = .02
+CLEAR_MAX_EVALS = 8  # reach evaluations per planner instance (bounds the policy tick time)
+CLEAR_WALL_S = 20.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
 CLEAR_TAPER_WAYPOINTS = 3  # the offset tapers to zero over the last 3 of 16 approach waypoints
 CLEAR_OTHER_TOL_M = .001
 INDEX_BODIES = ('right_hand_index_0_link', 'right_hand_index_1_link')
@@ -130,17 +134,39 @@ def _sample_sphere(r, n):
     return r*np.c_[np.cos(theta)*np.sin(phi), np.sin(theta)*np.sin(phi), np.cos(phi)]
 
 
+class PartNear:
+    """Surface KD-tree at an estimated pose. Query points farther than CLEAR_PRUNE_M outside the part box
+    are skipped (reported as infinite): no decision here uses a distance above a few millimetres."""
+    def __init__(self, V_world):
+        self.data = V_world
+        self.tree = cKDTree(V_world)
+        self.lo = V_world.min(0) - CLEAR_PRUNE_M
+        self.hi = V_world.max(0) + CLEAR_PRUNE_M
+
+    def query(self, pts):
+        keep = np.all((pts >= self.lo) & (pts <= self.hi), axis=1)
+        dist = np.full(len(pts), np.inf)
+        idx = np.zeros(len(pts), dtype=int)
+        if keep.any():
+            d, i = self.tree.query(pts[keep])
+            dist[keep], idx[keep] = d, i
+        return dist, idx
+
+
 def part_tree(T_world_part, visual_path):
-    """KD-tree of the CAD surface at an estimated pose. Uses the same CAD sampler as the estimator."""
+    """Surface samples of the CAD at an estimated pose. Uses the same CAD sampler as the estimator."""
     from .vision import _cad
     V = _cad(str(visual_path))[0]
-    return cKDTree(V @ np.asarray(T_world_part, float)[:3,:3].T + np.asarray(T_world_part, float)[:3,3])
+    T = np.asarray(T_world_part, float)
+    return PartNear(V @ T[:3,:3].T + T[:3,3])
 
 
 class _Arm:
     def __init__(self, root):
         self.root = Path(root)
         self.last_clearance = None
+        self.clear_evals = 0
+        self.clear_wall = 0.
         self.m = m = _model(root)
         self.d = mj.MjData(m)
         self.hand = m.body('right_wrist_yaw_link').id
@@ -229,6 +255,17 @@ class _Arm:
         and palm no closer to the estimated part than the nominal approach does (within CLEAR_OTHER_TOL_M).
         """
         m = INDEX_CLEAR_M
+        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
+            # Bounded planning time: once the budget is spent, no further clearance work in this planner.
+            raise Unreachable('index clearance search budget used')
+        started = perf_counter()
+        try:
+            return self._clear_search(init, open_q, p, R, approach, tree, reach)
+        finally:
+            self.clear_wall += perf_counter() - started
+
+    def _clear_search(self, init, open_q, p, R, approach, tree, reach):
+        m = INDEX_CLEAR_M
         def scan(rs):
             near = (np.inf, None, None)
             for r in rs:
@@ -252,22 +289,27 @@ class _Arm:
         base_other = others_min(reach)
         seed = init.copy()
         seed[-7:] = open_q
-        for step in np.arange(CLEAR_STEP_M, CLEAR_RADIUS_M+1e-9, CLEAR_STEP_M):
+        step = max(CLEAR_MIN_STEP_M, m - raw)
+        while step <= CLEAR_RADIUS_M + 1e-9:
+            if self.clear_evals >= CLEAR_MAX_EVALS:
+                raise Unreachable('index clearance search budget used')
+            self.clear_evals += 1
             offsets = [direction*step*w for w in taper]
             try:
                 trial = self._reach(seed, p, R, approach, offsets)
             except Unreachable:
                 break
-            if scan(trial)[0] < m:
-                continue
+            clr = scan(trial)[0]
             if others_min(trial) < base_other - CLEAR_OTHER_TOL_M:
                 break
-            self.last_clearance = dict(raw_mm=round(1000*raw, 2), shift_mm=round(1000*float(step), 2),
-                                       dir_y=round(float(direction[1]), 3), dir_z=round(float(direction[2]), 3),
-                                       final_mm=round(1000*scan(trial)[0], 2),
-                                       other_base_mm=round(1000*base_other, 2),
-                                       other_shift_mm=round(1000*others_min(trial), 2))
-            return trial
+            if clr >= m:
+                self.last_clearance = dict(raw_mm=round(1000*raw, 2), shift_mm=round(1000*float(step), 2),
+                                           dir_y=round(float(direction[1]), 3), dir_z=round(float(direction[2]), 3),
+                                           final_mm=round(1000*clr, 2), other_base_mm=round(1000*base_other, 2),
+                                           other_shift_mm=round(1000*others_min(trial), 2),
+                                           evals=self.clear_evals)
+                return trial
+            step += max(CLEAR_MIN_STEP_M, 1.2*(m - clr))
         raise Unreachable('index clearance %.1f mm not reached by offset' % (1000*raw))
 
     def solve(self, seed, xyz, R):
