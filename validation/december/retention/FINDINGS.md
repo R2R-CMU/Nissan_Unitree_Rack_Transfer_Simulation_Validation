@@ -1211,3 +1211,12 @@ With the correct mapping:
 - **Approach contact:** 18 trials had rack or palm contact before withdraw.
 - **Grasp sites:** every library grasp site sits 0.34–0.36 m from the part's centre of mass, at the part's end.
 - **Candidate 13:** keeps opposition throughout and its hold drift is in the gate. It fails the pre-registered rule because it rotates 16–26° in the grip during withdraw.
+
+**Gate 2: static bound for library grasps on the long trim** (dev/gate2-lib efbdee1f; post-hoc analysis, no new sims).
+- **Correction:** my torsional-friction premise was wrong.
+  - The pinch axis of these grasps runs along the part's long axis, so the 96–99% rotation is roll.
+  - Torsional friction acts about the contact normal.
+  - The library marks all 14 candidates `validated: false`, contrary to the brief.
+- **Bound:** a friction-limited static balance finds no equilibrium of the cantilever moment for 13 of 14 candidates once shelf support ends (residual 0.42–0.80 N·m). It uses the model's own parameters, unchanged: sliding 1.7, torsional 0.015, condim 4. This predicts the shelf-exit losses. Candidate 13 (residual 0.11 N·m) holds past shelf exit, which the bound does not explain.
+- **Grasp sites:** all 14 sit 0.34–0.37 m from the centre of mass, so no library regrasp can remove the cantilever.
+- **Conclusion:** end grasps from the current library cannot hold the long trim off the shelf in this model. A transfer needs grasp sites near the centre of mass. Those become accessible only after a partial, shelf-supported pull, which means generating new candidates rather than choosing differently among the existing ones.
