@@ -1,0 +1,1511 @@
+{
+ "study": "dev-S20-obsonly-off",
+ "purpose": "dev scan of the S20 first-observation refusal rate, flag off, observation stop (dev seeds 1-300 of 0-999)",
+ "env": {
+  "TRIM_INDEX_CLEAR_DEV": "0.005",
+  "TRIM_OBS_ONLY": "1"
+ },
+ "solver": "stick",
+ "trials": [
+  {
+   "id": "dS20off-1",
+   "slot": "S20",
+   "seed": 1
+  },
+  {
+   "id": "dS20off-2",
+   "slot": "S20",
+   "seed": 2
+  },
+  {
+   "id": "dS20off-3",
+   "slot": "S20",
+   "seed": 3
+  },
+  {
+   "id": "dS20off-4",
+   "slot": "S20",
+   "seed": 4
+  },
+  {
+   "id": "dS20off-5",
+   "slot": "S20",
+   "seed": 5
+  },
+  {
+   "id": "dS20off-6",
+   "slot": "S20",
+   "seed": 6
+  },
+  {
+   "id": "dS20off-7",
+   "slot": "S20",
+   "seed": 7
+  },
+  {
+   "id": "dS20off-8",
+   "slot": "S20",
+   "seed": 8
+  },
+  {
+   "id": "dS20off-9",
+   "slot": "S20",
+   "seed": 9
+  },
+  {
+   "id": "dS20off-10",
+   "slot": "S20",
+   "seed": 10
+  },
+  {
+   "id": "dS20off-11",
+   "slot": "S20",
+   "seed": 11
+  },
+  {
+   "id": "dS20off-12",
+   "slot": "S20",
+   "seed": 12
+  },
+  {
+   "id": "dS20off-13",
+   "slot": "S20",
+   "seed": 13
+  },
+  {
+   "id": "dS20off-14",
+   "slot": "S20",
+   "seed": 14
+  },
+  {
+   "id": "dS20off-15",
+   "slot": "S20",
+   "seed": 15
+  },
+  {
+   "id": "dS20off-16",
+   "slot": "S20",
+   "seed": 16
+  },
+  {
+   "id": "dS20off-17",
+   "slot": "S20",
+   "seed": 17
+  },
+  {
+   "id": "dS20off-18",
+   "slot": "S20",
+   "seed": 18
+  },
+  {
+   "id": "dS20off-19",
+   "slot": "S20",
+   "seed": 19
+  },
+  {
+   "id": "dS20off-20",
+   "slot": "S20",
+   "seed": 20
+  },
+  {
+   "id": "dS20off-21",
+   "slot": "S20",
+   "seed": 21
+  },
+  {
+   "id": "dS20off-22",
+   "slot": "S20",
+   "seed": 22
+  },
+  {
+   "id": "dS20off-23",
+   "slot": "S20",
+   "seed": 23
+  },
+  {
+   "id": "dS20off-24",
+   "slot": "S20",
+   "seed": 24
+  },
+  {
+   "id": "dS20off-25",
+   "slot": "S20",
+   "seed": 25
+  },
+  {
+   "id": "dS20off-26",
+   "slot": "S20",
+   "seed": 26
+  },
+  {
+   "id": "dS20off-27",
+   "slot": "S20",
+   "seed": 27
+  },
+  {
+   "id": "dS20off-28",
+   "slot": "S20",
+   "seed": 28
+  },
+  {
+   "id": "dS20off-29",
+   "slot": "S20",
+   "seed": 29
+  },
+  {
+   "id": "dS20off-30",
+   "slot": "S20",
+   "seed": 30
+  },
+  {
+   "id": "dS20off-31",
+   "slot": "S20",
+   "seed": 31
+  },
+  {
+   "id": "dS20off-32",
+   "slot": "S20",
+   "seed": 32
+  },
+  {
+   "id": "dS20off-33",
+   "slot": "S20",
+   "seed": 33
+  },
+  {
+   "id": "dS20off-34",
+   "slot": "S20",
+   "seed": 34
+  },
+  {
+   "id": "dS20off-35",
+   "slot": "S20",
+   "seed": 35
+  },
+  {
+   "id": "dS20off-36",
+   "slot": "S20",
+   "seed": 36
+  },
+  {
+   "id": "dS20off-37",
+   "slot": "S20",
+   "seed": 37
+  },
+  {
+   "id": "dS20off-38",
+   "slot": "S20",
+   "seed": 38
+  },
+  {
+   "id": "dS20off-39",
+   "slot": "S20",
+   "seed": 39
+  },
+  {
+   "id": "dS20off-40",
+   "slot": "S20",
+   "seed": 40
+  },
+  {
+   "id": "dS20off-41",
+   "slot": "S20",
+   "seed": 41
+  },
+  {
+   "id": "dS20off-42",
+   "slot": "S20",
+   "seed": 42
+  },
+  {
+   "id": "dS20off-43",
+   "slot": "S20",
+   "seed": 43
+  },
+  {
+   "id": "dS20off-44",
+   "slot": "S20",
+   "seed": 44
+  },
+  {
+   "id": "dS20off-45",
+   "slot": "S20",
+   "seed": 45
+  },
+  {
+   "id": "dS20off-46",
+   "slot": "S20",
+   "seed": 46
+  },
+  {
+   "id": "dS20off-47",
+   "slot": "S20",
+   "seed": 47
+  },
+  {
+   "id": "dS20off-48",
+   "slot": "S20",
+   "seed": 48
+  },
+  {
+   "id": "dS20off-49",
+   "slot": "S20",
+   "seed": 49
+  },
+  {
+   "id": "dS20off-50",
+   "slot": "S20",
+   "seed": 50
+  },
+  {
+   "id": "dS20off-51",
+   "slot": "S20",
+   "seed": 51
+  },
+  {
+   "id": "dS20off-52",
+   "slot": "S20",
+   "seed": 52
+  },
+  {
+   "id": "dS20off-53",
+   "slot": "S20",
+   "seed": 53
+  },
+  {
+   "id": "dS20off-54",
+   "slot": "S20",
+   "seed": 54
+  },
+  {
+   "id": "dS20off-55",
+   "slot": "S20",
+   "seed": 55
+  },
+  {
+   "id": "dS20off-56",
+   "slot": "S20",
+   "seed": 56
+  },
+  {
+   "id": "dS20off-57",
+   "slot": "S20",
+   "seed": 57
+  },
+  {
+   "id": "dS20off-58",
+   "slot": "S20",
+   "seed": 58
+  },
+  {
+   "id": "dS20off-59",
+   "slot": "S20",
+   "seed": 59
+  },
+  {
+   "id": "dS20off-60",
+   "slot": "S20",
+   "seed": 60
+  },
+  {
+   "id": "dS20off-61",
+   "slot": "S20",
+   "seed": 61
+  },
+  {
+   "id": "dS20off-62",
+   "slot": "S20",
+   "seed": 62
+  },
+  {
+   "id": "dS20off-63",
+   "slot": "S20",
+   "seed": 63
+  },
+  {
+   "id": "dS20off-64",
+   "slot": "S20",
+   "seed": 64
+  },
+  {
+   "id": "dS20off-65",
+   "slot": "S20",
+   "seed": 65
+  },
+  {
+   "id": "dS20off-66",
+   "slot": "S20",
+   "seed": 66
+  },
+  {
+   "id": "dS20off-67",
+   "slot": "S20",
+   "seed": 67
+  },
+  {
+   "id": "dS20off-68",
+   "slot": "S20",
+   "seed": 68
+  },
+  {
+   "id": "dS20off-69",
+   "slot": "S20",
+   "seed": 69
+  },
+  {
+   "id": "dS20off-70",
+   "slot": "S20",
+   "seed": 70
+  },
+  {
+   "id": "dS20off-71",
+   "slot": "S20",
+   "seed": 71
+  },
+  {
+   "id": "dS20off-72",
+   "slot": "S20",
+   "seed": 72
+  },
+  {
+   "id": "dS20off-73",
+   "slot": "S20",
+   "seed": 73
+  },
+  {
+   "id": "dS20off-74",
+   "slot": "S20",
+   "seed": 74
+  },
+  {
+   "id": "dS20off-75",
+   "slot": "S20",
+   "seed": 75
+  },
+  {
+   "id": "dS20off-76",
+   "slot": "S20",
+   "seed": 76
+  },
+  {
+   "id": "dS20off-77",
+   "slot": "S20",
+   "seed": 77
+  },
+  {
+   "id": "dS20off-78",
+   "slot": "S20",
+   "seed": 78
+  },
+  {
+   "id": "dS20off-79",
+   "slot": "S20",
+   "seed": 79
+  },
+  {
+   "id": "dS20off-80",
+   "slot": "S20",
+   "seed": 80
+  },
+  {
+   "id": "dS20off-81",
+   "slot": "S20",
+   "seed": 81
+  },
+  {
+   "id": "dS20off-82",
+   "slot": "S20",
+   "seed": 82
+  },
+  {
+   "id": "dS20off-83",
+   "slot": "S20",
+   "seed": 83
+  },
+  {
+   "id": "dS20off-84",
+   "slot": "S20",
+   "seed": 84
+  },
+  {
+   "id": "dS20off-85",
+   "slot": "S20",
+   "seed": 85
+  },
+  {
+   "id": "dS20off-86",
+   "slot": "S20",
+   "seed": 86
+  },
+  {
+   "id": "dS20off-87",
+   "slot": "S20",
+   "seed": 87
+  },
+  {
+   "id": "dS20off-88",
+   "slot": "S20",
+   "seed": 88
+  },
+  {
+   "id": "dS20off-89",
+   "slot": "S20",
+   "seed": 89
+  },
+  {
+   "id": "dS20off-90",
+   "slot": "S20",
+   "seed": 90
+  },
+  {
+   "id": "dS20off-91",
+   "slot": "S20",
+   "seed": 91
+  },
+  {
+   "id": "dS20off-92",
+   "slot": "S20",
+   "seed": 92
+  },
+  {
+   "id": "dS20off-93",
+   "slot": "S20",
+   "seed": 93
+  },
+  {
+   "id": "dS20off-94",
+   "slot": "S20",
+   "seed": 94
+  },
+  {
+   "id": "dS20off-95",
+   "slot": "S20",
+   "seed": 95
+  },
+  {
+   "id": "dS20off-96",
+   "slot": "S20",
+   "seed": 96
+  },
+  {
+   "id": "dS20off-97",
+   "slot": "S20",
+   "seed": 97
+  },
+  {
+   "id": "dS20off-98",
+   "slot": "S20",
+   "seed": 98
+  },
+  {
+   "id": "dS20off-99",
+   "slot": "S20",
+   "seed": 99
+  },
+  {
+   "id": "dS20off-100",
+   "slot": "S20",
+   "seed": 100
+  },
+  {
+   "id": "dS20off-101",
+   "slot": "S20",
+   "seed": 101
+  },
+  {
+   "id": "dS20off-102",
+   "slot": "S20",
+   "seed": 102
+  },
+  {
+   "id": "dS20off-103",
+   "slot": "S20",
+   "seed": 103
+  },
+  {
+   "id": "dS20off-104",
+   "slot": "S20",
+   "seed": 104
+  },
+  {
+   "id": "dS20off-105",
+   "slot": "S20",
+   "seed": 105
+  },
+  {
+   "id": "dS20off-106",
+   "slot": "S20",
+   "seed": 106
+  },
+  {
+   "id": "dS20off-107",
+   "slot": "S20",
+   "seed": 107
+  },
+  {
+   "id": "dS20off-108",
+   "slot": "S20",
+   "seed": 108
+  },
+  {
+   "id": "dS20off-109",
+   "slot": "S20",
+   "seed": 109
+  },
+  {
+   "id": "dS20off-110",
+   "slot": "S20",
+   "seed": 110
+  },
+  {
+   "id": "dS20off-111",
+   "slot": "S20",
+   "seed": 111
+  },
+  {
+   "id": "dS20off-112",
+   "slot": "S20",
+   "seed": 112
+  },
+  {
+   "id": "dS20off-113",
+   "slot": "S20",
+   "seed": 113
+  },
+  {
+   "id": "dS20off-114",
+   "slot": "S20",
+   "seed": 114
+  },
+  {
+   "id": "dS20off-115",
+   "slot": "S20",
+   "seed": 115
+  },
+  {
+   "id": "dS20off-116",
+   "slot": "S20",
+   "seed": 116
+  },
+  {
+   "id": "dS20off-117",
+   "slot": "S20",
+   "seed": 117
+  },
+  {
+   "id": "dS20off-118",
+   "slot": "S20",
+   "seed": 118
+  },
+  {
+   "id": "dS20off-119",
+   "slot": "S20",
+   "seed": 119
+  },
+  {
+   "id": "dS20off-120",
+   "slot": "S20",
+   "seed": 120
+  },
+  {
+   "id": "dS20off-121",
+   "slot": "S20",
+   "seed": 121
+  },
+  {
+   "id": "dS20off-122",
+   "slot": "S20",
+   "seed": 122
+  },
+  {
+   "id": "dS20off-123",
+   "slot": "S20",
+   "seed": 123
+  },
+  {
+   "id": "dS20off-124",
+   "slot": "S20",
+   "seed": 124
+  },
+  {
+   "id": "dS20off-125",
+   "slot": "S20",
+   "seed": 125
+  },
+  {
+   "id": "dS20off-126",
+   "slot": "S20",
+   "seed": 126
+  },
+  {
+   "id": "dS20off-127",
+   "slot": "S20",
+   "seed": 127
+  },
+  {
+   "id": "dS20off-128",
+   "slot": "S20",
+   "seed": 128
+  },
+  {
+   "id": "dS20off-129",
+   "slot": "S20",
+   "seed": 129
+  },
+  {
+   "id": "dS20off-130",
+   "slot": "S20",
+   "seed": 130
+  },
+  {
+   "id": "dS20off-131",
+   "slot": "S20",
+   "seed": 131
+  },
+  {
+   "id": "dS20off-132",
+   "slot": "S20",
+   "seed": 132
+  },
+  {
+   "id": "dS20off-133",
+   "slot": "S20",
+   "seed": 133
+  },
+  {
+   "id": "dS20off-134",
+   "slot": "S20",
+   "seed": 134
+  },
+  {
+   "id": "dS20off-135",
+   "slot": "S20",
+   "seed": 135
+  },
+  {
+   "id": "dS20off-136",
+   "slot": "S20",
+   "seed": 136
+  },
+  {
+   "id": "dS20off-137",
+   "slot": "S20",
+   "seed": 137
+  },
+  {
+   "id": "dS20off-138",
+   "slot": "S20",
+   "seed": 138
+  },
+  {
+   "id": "dS20off-139",
+   "slot": "S20",
+   "seed": 139
+  },
+  {
+   "id": "dS20off-140",
+   "slot": "S20",
+   "seed": 140
+  },
+  {
+   "id": "dS20off-141",
+   "slot": "S20",
+   "seed": 141
+  },
+  {
+   "id": "dS20off-142",
+   "slot": "S20",
+   "seed": 142
+  },
+  {
+   "id": "dS20off-143",
+   "slot": "S20",
+   "seed": 143
+  },
+  {
+   "id": "dS20off-144",
+   "slot": "S20",
+   "seed": 144
+  },
+  {
+   "id": "dS20off-145",
+   "slot": "S20",
+   "seed": 145
+  },
+  {
+   "id": "dS20off-146",
+   "slot": "S20",
+   "seed": 146
+  },
+  {
+   "id": "dS20off-147",
+   "slot": "S20",
+   "seed": 147
+  },
+  {
+   "id": "dS20off-148",
+   "slot": "S20",
+   "seed": 148
+  },
+  {
+   "id": "dS20off-149",
+   "slot": "S20",
+   "seed": 149
+  },
+  {
+   "id": "dS20off-150",
+   "slot": "S20",
+   "seed": 150
+  },
+  {
+   "id": "dS20off-151",
+   "slot": "S20",
+   "seed": 151
+  },
+  {
+   "id": "dS20off-152",
+   "slot": "S20",
+   "seed": 152
+  },
+  {
+   "id": "dS20off-153",
+   "slot": "S20",
+   "seed": 153
+  },
+  {
+   "id": "dS20off-154",
+   "slot": "S20",
+   "seed": 154
+  },
+  {
+   "id": "dS20off-155",
+   "slot": "S20",
+   "seed": 155
+  },
+  {
+   "id": "dS20off-156",
+   "slot": "S20",
+   "seed": 156
+  },
+  {
+   "id": "dS20off-157",
+   "slot": "S20",
+   "seed": 157
+  },
+  {
+   "id": "dS20off-158",
+   "slot": "S20",
+   "seed": 158
+  },
+  {
+   "id": "dS20off-159",
+   "slot": "S20",
+   "seed": 159
+  },
+  {
+   "id": "dS20off-160",
+   "slot": "S20",
+   "seed": 160
+  },
+  {
+   "id": "dS20off-161",
+   "slot": "S20",
+   "seed": 161
+  },
+  {
+   "id": "dS20off-162",
+   "slot": "S20",
+   "seed": 162
+  },
+  {
+   "id": "dS20off-163",
+   "slot": "S20",
+   "seed": 163
+  },
+  {
+   "id": "dS20off-164",
+   "slot": "S20",
+   "seed": 164
+  },
+  {
+   "id": "dS20off-165",
+   "slot": "S20",
+   "seed": 165
+  },
+  {
+   "id": "dS20off-166",
+   "slot": "S20",
+   "seed": 166
+  },
+  {
+   "id": "dS20off-167",
+   "slot": "S20",
+   "seed": 167
+  },
+  {
+   "id": "dS20off-168",
+   "slot": "S20",
+   "seed": 168
+  },
+  {
+   "id": "dS20off-169",
+   "slot": "S20",
+   "seed": 169
+  },
+  {
+   "id": "dS20off-170",
+   "slot": "S20",
+   "seed": 170
+  },
+  {
+   "id": "dS20off-171",
+   "slot": "S20",
+   "seed": 171
+  },
+  {
+   "id": "dS20off-172",
+   "slot": "S20",
+   "seed": 172
+  },
+  {
+   "id": "dS20off-173",
+   "slot": "S20",
+   "seed": 173
+  },
+  {
+   "id": "dS20off-174",
+   "slot": "S20",
+   "seed": 174
+  },
+  {
+   "id": "dS20off-175",
+   "slot": "S20",
+   "seed": 175
+  },
+  {
+   "id": "dS20off-176",
+   "slot": "S20",
+   "seed": 176
+  },
+  {
+   "id": "dS20off-177",
+   "slot": "S20",
+   "seed": 177
+  },
+  {
+   "id": "dS20off-178",
+   "slot": "S20",
+   "seed": 178
+  },
+  {
+   "id": "dS20off-179",
+   "slot": "S20",
+   "seed": 179
+  },
+  {
+   "id": "dS20off-180",
+   "slot": "S20",
+   "seed": 180
+  },
+  {
+   "id": "dS20off-181",
+   "slot": "S20",
+   "seed": 181
+  },
+  {
+   "id": "dS20off-182",
+   "slot": "S20",
+   "seed": 182
+  },
+  {
+   "id": "dS20off-183",
+   "slot": "S20",
+   "seed": 183
+  },
+  {
+   "id": "dS20off-184",
+   "slot": "S20",
+   "seed": 184
+  },
+  {
+   "id": "dS20off-185",
+   "slot": "S20",
+   "seed": 185
+  },
+  {
+   "id": "dS20off-186",
+   "slot": "S20",
+   "seed": 186
+  },
+  {
+   "id": "dS20off-187",
+   "slot": "S20",
+   "seed": 187
+  },
+  {
+   "id": "dS20off-188",
+   "slot": "S20",
+   "seed": 188
+  },
+  {
+   "id": "dS20off-189",
+   "slot": "S20",
+   "seed": 189
+  },
+  {
+   "id": "dS20off-190",
+   "slot": "S20",
+   "seed": 190
+  },
+  {
+   "id": "dS20off-191",
+   "slot": "S20",
+   "seed": 191
+  },
+  {
+   "id": "dS20off-192",
+   "slot": "S20",
+   "seed": 192
+  },
+  {
+   "id": "dS20off-193",
+   "slot": "S20",
+   "seed": 193
+  },
+  {
+   "id": "dS20off-194",
+   "slot": "S20",
+   "seed": 194
+  },
+  {
+   "id": "dS20off-195",
+   "slot": "S20",
+   "seed": 195
+  },
+  {
+   "id": "dS20off-196",
+   "slot": "S20",
+   "seed": 196
+  },
+  {
+   "id": "dS20off-197",
+   "slot": "S20",
+   "seed": 197
+  },
+  {
+   "id": "dS20off-198",
+   "slot": "S20",
+   "seed": 198
+  },
+  {
+   "id": "dS20off-199",
+   "slot": "S20",
+   "seed": 199
+  },
+  {
+   "id": "dS20off-200",
+   "slot": "S20",
+   "seed": 200
+  },
+  {
+   "id": "dS20off-201",
+   "slot": "S20",
+   "seed": 201
+  },
+  {
+   "id": "dS20off-202",
+   "slot": "S20",
+   "seed": 202
+  },
+  {
+   "id": "dS20off-203",
+   "slot": "S20",
+   "seed": 203
+  },
+  {
+   "id": "dS20off-204",
+   "slot": "S20",
+   "seed": 204
+  },
+  {
+   "id": "dS20off-205",
+   "slot": "S20",
+   "seed": 205
+  },
+  {
+   "id": "dS20off-206",
+   "slot": "S20",
+   "seed": 206
+  },
+  {
+   "id": "dS20off-207",
+   "slot": "S20",
+   "seed": 207
+  },
+  {
+   "id": "dS20off-208",
+   "slot": "S20",
+   "seed": 208
+  },
+  {
+   "id": "dS20off-209",
+   "slot": "S20",
+   "seed": 209
+  },
+  {
+   "id": "dS20off-210",
+   "slot": "S20",
+   "seed": 210
+  },
+  {
+   "id": "dS20off-211",
+   "slot": "S20",
+   "seed": 211
+  },
+  {
+   "id": "dS20off-212",
+   "slot": "S20",
+   "seed": 212
+  },
+  {
+   "id": "dS20off-213",
+   "slot": "S20",
+   "seed": 213
+  },
+  {
+   "id": "dS20off-214",
+   "slot": "S20",
+   "seed": 214
+  },
+  {
+   "id": "dS20off-215",
+   "slot": "S20",
+   "seed": 215
+  },
+  {
+   "id": "dS20off-216",
+   "slot": "S20",
+   "seed": 216
+  },
+  {
+   "id": "dS20off-217",
+   "slot": "S20",
+   "seed": 217
+  },
+  {
+   "id": "dS20off-218",
+   "slot": "S20",
+   "seed": 218
+  },
+  {
+   "id": "dS20off-219",
+   "slot": "S20",
+   "seed": 219
+  },
+  {
+   "id": "dS20off-220",
+   "slot": "S20",
+   "seed": 220
+  },
+  {
+   "id": "dS20off-221",
+   "slot": "S20",
+   "seed": 221
+  },
+  {
+   "id": "dS20off-222",
+   "slot": "S20",
+   "seed": 222
+  },
+  {
+   "id": "dS20off-223",
+   "slot": "S20",
+   "seed": 223
+  },
+  {
+   "id": "dS20off-224",
+   "slot": "S20",
+   "seed": 224
+  },
+  {
+   "id": "dS20off-225",
+   "slot": "S20",
+   "seed": 225
+  },
+  {
+   "id": "dS20off-226",
+   "slot": "S20",
+   "seed": 226
+  },
+  {
+   "id": "dS20off-227",
+   "slot": "S20",
+   "seed": 227
+  },
+  {
+   "id": "dS20off-228",
+   "slot": "S20",
+   "seed": 228
+  },
+  {
+   "id": "dS20off-229",
+   "slot": "S20",
+   "seed": 229
+  },
+  {
+   "id": "dS20off-230",
+   "slot": "S20",
+   "seed": 230
+  },
+  {
+   "id": "dS20off-231",
+   "slot": "S20",
+   "seed": 231
+  },
+  {
+   "id": "dS20off-232",
+   "slot": "S20",
+   "seed": 232
+  },
+  {
+   "id": "dS20off-233",
+   "slot": "S20",
+   "seed": 233
+  },
+  {
+   "id": "dS20off-234",
+   "slot": "S20",
+   "seed": 234
+  },
+  {
+   "id": "dS20off-235",
+   "slot": "S20",
+   "seed": 235
+  },
+  {
+   "id": "dS20off-236",
+   "slot": "S20",
+   "seed": 236
+  },
+  {
+   "id": "dS20off-237",
+   "slot": "S20",
+   "seed": 237
+  },
+  {
+   "id": "dS20off-238",
+   "slot": "S20",
+   "seed": 238
+  },
+  {
+   "id": "dS20off-239",
+   "slot": "S20",
+   "seed": 239
+  },
+  {
+   "id": "dS20off-240",
+   "slot": "S20",
+   "seed": 240
+  },
+  {
+   "id": "dS20off-241",
+   "slot": "S20",
+   "seed": 241
+  },
+  {
+   "id": "dS20off-242",
+   "slot": "S20",
+   "seed": 242
+  },
+  {
+   "id": "dS20off-243",
+   "slot": "S20",
+   "seed": 243
+  },
+  {
+   "id": "dS20off-244",
+   "slot": "S20",
+   "seed": 244
+  },
+  {
+   "id": "dS20off-245",
+   "slot": "S20",
+   "seed": 245
+  },
+  {
+   "id": "dS20off-246",
+   "slot": "S20",
+   "seed": 246
+  },
+  {
+   "id": "dS20off-247",
+   "slot": "S20",
+   "seed": 247
+  },
+  {
+   "id": "dS20off-248",
+   "slot": "S20",
+   "seed": 248
+  },
+  {
+   "id": "dS20off-249",
+   "slot": "S20",
+   "seed": 249
+  },
+  {
+   "id": "dS20off-250",
+   "slot": "S20",
+   "seed": 250
+  },
+  {
+   "id": "dS20off-251",
+   "slot": "S20",
+   "seed": 251
+  },
+  {
+   "id": "dS20off-252",
+   "slot": "S20",
+   "seed": 252
+  },
+  {
+   "id": "dS20off-253",
+   "slot": "S20",
+   "seed": 253
+  },
+  {
+   "id": "dS20off-254",
+   "slot": "S20",
+   "seed": 254
+  },
+  {
+   "id": "dS20off-255",
+   "slot": "S20",
+   "seed": 255
+  },
+  {
+   "id": "dS20off-256",
+   "slot": "S20",
+   "seed": 256
+  },
+  {
+   "id": "dS20off-257",
+   "slot": "S20",
+   "seed": 257
+  },
+  {
+   "id": "dS20off-258",
+   "slot": "S20",
+   "seed": 258
+  },
+  {
+   "id": "dS20off-259",
+   "slot": "S20",
+   "seed": 259
+  },
+  {
+   "id": "dS20off-260",
+   "slot": "S20",
+   "seed": 260
+  },
+  {
+   "id": "dS20off-261",
+   "slot": "S20",
+   "seed": 261
+  },
+  {
+   "id": "dS20off-262",
+   "slot": "S20",
+   "seed": 262
+  },
+  {
+   "id": "dS20off-263",
+   "slot": "S20",
+   "seed": 263
+  },
+  {
+   "id": "dS20off-264",
+   "slot": "S20",
+   "seed": 264
+  },
+  {
+   "id": "dS20off-265",
+   "slot": "S20",
+   "seed": 265
+  },
+  {
+   "id": "dS20off-266",
+   "slot": "S20",
+   "seed": 266
+  },
+  {
+   "id": "dS20off-267",
+   "slot": "S20",
+   "seed": 267
+  },
+  {
+   "id": "dS20off-268",
+   "slot": "S20",
+   "seed": 268
+  },
+  {
+   "id": "dS20off-269",
+   "slot": "S20",
+   "seed": 269
+  },
+  {
+   "id": "dS20off-270",
+   "slot": "S20",
+   "seed": 270
+  },
+  {
+   "id": "dS20off-271",
+   "slot": "S20",
+   "seed": 271
+  },
+  {
+   "id": "dS20off-272",
+   "slot": "S20",
+   "seed": 272
+  },
+  {
+   "id": "dS20off-273",
+   "slot": "S20",
+   "seed": 273
+  },
+  {
+   "id": "dS20off-274",
+   "slot": "S20",
+   "seed": 274
+  },
+  {
+   "id": "dS20off-275",
+   "slot": "S20",
+   "seed": 275
+  },
+  {
+   "id": "dS20off-276",
+   "slot": "S20",
+   "seed": 276
+  },
+  {
+   "id": "dS20off-277",
+   "slot": "S20",
+   "seed": 277
+  },
+  {
+   "id": "dS20off-278",
+   "slot": "S20",
+   "seed": 278
+  },
+  {
+   "id": "dS20off-279",
+   "slot": "S20",
+   "seed": 279
+  },
+  {
+   "id": "dS20off-280",
+   "slot": "S20",
+   "seed": 280
+  },
+  {
+   "id": "dS20off-281",
+   "slot": "S20",
+   "seed": 281
+  },
+  {
+   "id": "dS20off-282",
+   "slot": "S20",
+   "seed": 282
+  },
+  {
+   "id": "dS20off-283",
+   "slot": "S20",
+   "seed": 283
+  },
+  {
+   "id": "dS20off-284",
+   "slot": "S20",
+   "seed": 284
+  },
+  {
+   "id": "dS20off-285",
+   "slot": "S20",
+   "seed": 285
+  },
+  {
+   "id": "dS20off-286",
+   "slot": "S20",
+   "seed": 286
+  },
+  {
+   "id": "dS20off-287",
+   "slot": "S20",
+   "seed": 287
+  },
+  {
+   "id": "dS20off-288",
+   "slot": "S20",
+   "seed": 288
+  },
+  {
+   "id": "dS20off-289",
+   "slot": "S20",
+   "seed": 289
+  },
+  {
+   "id": "dS20off-290",
+   "slot": "S20",
+   "seed": 290
+  },
+  {
+   "id": "dS20off-291",
+   "slot": "S20",
+   "seed": 291
+  },
+  {
+   "id": "dS20off-292",
+   "slot": "S20",
+   "seed": 292
+  },
+  {
+   "id": "dS20off-293",
+   "slot": "S20",
+   "seed": 293
+  },
+  {
+   "id": "dS20off-294",
+   "slot": "S20",
+   "seed": 294
+  },
+  {
+   "id": "dS20off-295",
+   "slot": "S20",
+   "seed": 295
+  },
+  {
+   "id": "dS20off-296",
+   "slot": "S20",
+   "seed": 296
+  },
+  {
+   "id": "dS20off-297",
+   "slot": "S20",
+   "seed": 297
+  },
+  {
+   "id": "dS20off-298",
+   "slot": "S20",
+   "seed": 298
+  },
+  {
+   "id": "dS20off-299",
+   "slot": "S20",
+   "seed": 299
+  },
+  {
+   "id": "dS20off-300",
+   "slot": "S20",
+   "seed": 300
+  }
+ ]
+}

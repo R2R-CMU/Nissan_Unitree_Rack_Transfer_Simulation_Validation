@@ -25,7 +25,7 @@ def require(ok, msg):
 
 def bus_check(rows, dt):
     require(np.shape(dt)==() and float(dt)==.001, 'Expected a 1 ms sample clock')
-    require(rows.ndim==2 and rows.shape[1]==92 and len(rows)>0 and
+    require(rows.ndim==2 and rows.shape[1]==94 and len(rows)>0 and
             rows.dtype==np.float64 and np.isfinite(rows).all(), 'Invalid joint or IMU bus')
     return rows
 
@@ -57,14 +57,14 @@ def frame_clock(ticks, times, count):
 
 def sample(t,row,rgb,depth,frame_s):
     return Sample(t,row[:43].copy(),row[43:86].copy(),row[86:89].copy(),
-                  row[89:92].copy(),rgb,depth,frame_s)
+                  row[89:92].copy(),rgb,depth,frame_s,row[92:94].copy())
 
 
 def terminal_check(policy,folder,k):
     with np.load(folder/'terminal.npz',allow_pickle=False) as packet:
         require(sorted(packet.files)==['frame_s','sensors','t'],'Invalid exit schema')
         row,t,frame=packet['sensors'],packet['t'],packet['frame_s']
-        require(row.shape==(92,) and t.shape==frame.shape==() and
+        require(row.shape==(94,) and t.shape==frame.shape==() and
                 t.dtype.kind==frame.dtype.kind=='f' and abs(float(t)-k*.001)<1e-9,
                 'Invalid exit sample or clock')
         bus_check(row[None,:],.001)
@@ -91,6 +91,8 @@ def replay_design(folder,design):
     meta=json.loads((folder/'order.json').read_text())
     config=meta['config']
     source=config['source']
+    from . import policy as _policy
+    require(_policy.RELOOK==bool(config.get('relook',False)),'Re-look flag does not match the recorded run')
     walk=not meta['robot_docked']
     files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
     if walk:
@@ -115,6 +117,7 @@ def replay_design(folder,design):
     predicted=[]
     phases=[]
     dock_frames=0
+    pending_recapture=None
     reason=''
     for k,row in enumerate(rows):
         rgb=depth=None
@@ -123,10 +126,15 @@ def replay_design(folder,design):
             dock_frames+=1
         elif k==observed_at:
             rgb,depth=image(folder/'sensors.npz',['rgb','depth'] if config['depth'] else ['rgb'])
+        elif k==pending_recapture:
+            rgb,depth=image(folder/f'recapture-{k:05d}.npz',['rgb','depth'] if config['depth'] else ['rgb'])
+            pending_recapture=None
         require((k in captures)==(rgb is not None or depth is not None),
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
         cmd,phase,_,reason,data=policy.tick(obs)
+        if data and data.get('recapture_request'):
+            pending_recapture=k+1
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
         require(np.shape(cmd)==(43,) and np.isfinite(cmd).all(),'Invalid replay torque')
@@ -161,8 +169,8 @@ def negatives():
     result={}
     for key,op in [
         ('extra_sensor_column',lambda:bus_check(np.zeros((2,93)),.001)),
-        ('nonfinite_encoder',lambda:bus_check(np.full((2,92),np.nan),.001)),
-        ('wrong_clock',lambda:bus_check(np.zeros((2,92)),.002)),
+        ('nonfinite_encoder',lambda:bus_check(np.full((2,94),np.nan),.001)),
+        ('wrong_clock',lambda:bus_check(np.zeros((2,94)),.002)),
         ('repeated_capture',lambda:frame_clock(np.array([100,200]),np.array([.1,.1]),201)),
         ('stale_capture',lambda:frame_clock(np.array([200]),np.array([.049]),201)),
         ('future_capture',lambda:frame_clock(np.array([200]),np.array([.201]),201)),

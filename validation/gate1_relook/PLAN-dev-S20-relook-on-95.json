@@ -1,0 +1,15 @@
+{
+ "study": "dev-S20-relook-on-seed95",
+ "env": {
+  "TRIM_INDEX_CLEAR_DEV": "0.005",
+  "TRIM_RELOOK": "1"
+ },
+ "solver": "stick",
+ "trials": [
+  {
+   "id": "dS20on-95",
+   "slot": "S20",
+   "seed": 95
+  }
+ ]
+}

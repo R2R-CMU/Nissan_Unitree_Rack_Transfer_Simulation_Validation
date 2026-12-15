@@ -1,0 +1,48 @@
+{
+ "study": "gate1-stick-contact-diagnosis-dev",
+ "note": "Dev seeds only (S15 seeds 100,101; S18 seed 104). Counts of robot-part contact ticks per stage. Not validation.",
+ "runs": {
+  "dc-S15-100": {
+   "withdraw_mm": 500.67,
+   "grip_drift_mm": 6.714,
+   "robot_part_contact_ticks": {
+    "check grip|right_hand_index_1_link": 220,
+    "check grip|right_hand_middle_1_link": 220,
+    "check grip|right_hand_thumb_2_link": 220,
+    "close|right_hand_index_1_link": 176,
+    "close|right_hand_middle_1_link": 347,
+    "close|right_hand_thumb_2_link": 247,
+    "guarded approach|right_hand_index_1_link": 90
+   },
+   "guarded_approach_rack_contact_ticks": 4123
+  },
+  "dc-S15-101": {
+   "withdraw_mm": 511.67,
+   "grip_drift_mm": 2.179,
+   "robot_part_contact_ticks": {
+    "check grip|right_hand_index_1_link": 880,
+    "check grip|right_hand_middle_1_link": 880,
+    "check grip|right_hand_thumb_2_link": 220,
+    "close|right_hand_index_1_link": 1328,
+    "close|right_hand_middle_1_link": 1194,
+    "close|right_hand_thumb_2_link": 504,
+    "guarded approach|right_hand_thumb_2_link": 56
+   },
+   "guarded_approach_rack_contact_ticks": 3404
+  },
+  "dc-S18-104": {
+   "withdraw_mm": 501.66,
+   "grip_drift_mm": 6.764,
+   "robot_part_contact_ticks": {
+    "check grip|right_hand_index_1_link": 220,
+    "check grip|right_hand_middle_1_link": 220,
+    "check grip|right_hand_thumb_2_link": 220,
+    "close|right_hand_index_1_link": 236,
+    "close|right_hand_middle_1_link": 331,
+    "close|right_hand_thumb_2_link": 256,
+    "guarded approach|right_hand_index_1_link": 87
+   },
+   "guarded_approach_rack_contact_ticks": 3509
+  }
+ }
+}

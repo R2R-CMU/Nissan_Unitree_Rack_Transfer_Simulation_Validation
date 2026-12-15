@@ -1,0 +1,1256 @@
+{
+ "study": "gate1-relook-confirm300",
+ "branch": "dev/gate1-relook",
+ "amendment": "Amendment 8 (re-look on the half-surface observability refusal, executed waist move, max 2 re-looks; flags TRIM_RELOOK=1 and TRIM_INDEX_CLEAR_DEV=0.005). Third gate-1 confirmatory; reported alongside 97/100 (seeds 5300-5399) and 99/100 (seeds 5400-5499), never pooled.",
+ "scope": "Simulation only. Right hand only. Docked short trim (part1), S13-S24, full stock rack, native MuJoCo, 1 ms step, stick solver.",
+ "gate": 1,
+ "n": 300,
+ "seed_range": [
+  5600,
+  5899
+ ],
+ "slots": [
+  "S13",
+  "S14",
+  "S15",
+  "S16",
+  "S17",
+  "S18",
+  "S19",
+  "S20",
+  "S21",
+  "S22",
+  "S23",
+  "S24"
+ ],
+ "seed_usage_check": "Checked all run-store configs and results before this plan (home directory, excluding Aaron directories): no config uses a seed in 5600-5899.",
+ "trials": [
+  {
+   "slot": "S13",
+   "seed": 5600
+  },
+  {
+   "slot": "S14",
+   "seed": 5601
+  },
+  {
+   "slot": "S15",
+   "seed": 5602
+  },
+  {
+   "slot": "S16",
+   "seed": 5603
+  },
+  {
+   "slot": "S17",
+   "seed": 5604
+  },
+  {
+   "slot": "S18",
+   "seed": 5605
+  },
+  {
+   "slot": "S19",
+   "seed": 5606
+  },
+  {
+   "slot": "S20",
+   "seed": 5607
+  },
+  {
+   "slot": "S21",
+   "seed": 5608
+  },
+  {
+   "slot": "S22",
+   "seed": 5609
+  },
+  {
+   "slot": "S23",
+   "seed": 5610
+  },
+  {
+   "slot": "S24",
+   "seed": 5611
+  },
+  {
+   "slot": "S13",
+   "seed": 5612
+  },
+  {
+   "slot": "S14",
+   "seed": 5613
+  },
+  {
+   "slot": "S15",
+   "seed": 5614
+  },
+  {
+   "slot": "S16",
+   "seed": 5615
+  },
+  {
+   "slot": "S17",
+   "seed": 5616
+  },
+  {
+   "slot": "S18",
+   "seed": 5617
+  },
+  {
+   "slot": "S19",
+   "seed": 5618
+  },
+  {
+   "slot": "S20",
+   "seed": 5619
+  },
+  {
+   "slot": "S21",
+   "seed": 5620
+  },
+  {
+   "slot": "S22",
+   "seed": 5621
+  },
+  {
+   "slot": "S23",
+   "seed": 5622
+  },
+  {
+   "slot": "S24",
+   "seed": 5623
+  },
+  {
+   "slot": "S13",
+   "seed": 5624
+  },
+  {
+   "slot": "S14",
+   "seed": 5625
+  },
+  {
+   "slot": "S15",
+   "seed": 5626
+  },
+  {
+   "slot": "S16",
+   "seed": 5627
+  },
+  {
+   "slot": "S17",
+   "seed": 5628
+  },
+  {
+   "slot": "S18",
+   "seed": 5629
+  },
+  {
+   "slot": "S19",
+   "seed": 5630
+  },
+  {
+   "slot": "S20",
+   "seed": 5631
+  },
+  {
+   "slot": "S21",
+   "seed": 5632
+  },
+  {
+   "slot": "S22",
+   "seed": 5633
+  },
+  {
+   "slot": "S23",
+   "seed": 5634
+  },
+  {
+   "slot": "S24",
+   "seed": 5635
+  },
+  {
+   "slot": "S13",
+   "seed": 5636
+  },
+  {
+   "slot": "S14",
+   "seed": 5637
+  },
+  {
+   "slot": "S15",
+   "seed": 5638
+  },
+  {
+   "slot": "S16",
+   "seed": 5639
+  },
+  {
+   "slot": "S17",
+   "seed": 5640
+  },
+  {
+   "slot": "S18",
+   "seed": 5641
+  },
+  {
+   "slot": "S19",
+   "seed": 5642
+  },
+  {
+   "slot": "S20",
+   "seed": 5643
+  },
+  {
+   "slot": "S21",
+   "seed": 5644
+  },
+  {
+   "slot": "S22",
+   "seed": 5645
+  },
+  {
+   "slot": "S23",
+   "seed": 5646
+  },
+  {
+   "slot": "S24",
+   "seed": 5647
+  },
+  {
+   "slot": "S13",
+   "seed": 5648
+  },
+  {
+   "slot": "S14",
+   "seed": 5649
+  },
+  {
+   "slot": "S15",
+   "seed": 5650
+  },
+  {
+   "slot": "S16",
+   "seed": 5651
+  },
+  {
+   "slot": "S17",
+   "seed": 5652
+  },
+  {
+   "slot": "S18",
+   "seed": 5653
+  },
+  {
+   "slot": "S19",
+   "seed": 5654
+  },
+  {
+   "slot": "S20",
+   "seed": 5655
+  },
+  {
+   "slot": "S21",
+   "seed": 5656
+  },
+  {
+   "slot": "S22",
+   "seed": 5657
+  },
+  {
+   "slot": "S23",
+   "seed": 5658
+  },
+  {
+   "slot": "S24",
+   "seed": 5659
+  },
+  {
+   "slot": "S13",
+   "seed": 5660
+  },
+  {
+   "slot": "S14",
+   "seed": 5661
+  },
+  {
+   "slot": "S15",
+   "seed": 5662
+  },
+  {
+   "slot": "S16",
+   "seed": 5663
+  },
+  {
+   "slot": "S17",
+   "seed": 5664
+  },
+  {
+   "slot": "S18",
+   "seed": 5665
+  },
+  {
+   "slot": "S19",
+   "seed": 5666
+  },
+  {
+   "slot": "S20",
+   "seed": 5667
+  },
+  {
+   "slot": "S21",
+   "seed": 5668
+  },
+  {
+   "slot": "S22",
+   "seed": 5669
+  },
+  {
+   "slot": "S23",
+   "seed": 5670
+  },
+  {
+   "slot": "S24",
+   "seed": 5671
+  },
+  {
+   "slot": "S13",
+   "seed": 5672
+  },
+  {
+   "slot": "S14",
+   "seed": 5673
+  },
+  {
+   "slot": "S15",
+   "seed": 5674
+  },
+  {
+   "slot": "S16",
+   "seed": 5675
+  },
+  {
+   "slot": "S17",
+   "seed": 5676
+  },
+  {
+   "slot": "S18",
+   "seed": 5677
+  },
+  {
+   "slot": "S19",
+   "seed": 5678
+  },
+  {
+   "slot": "S20",
+   "seed": 5679
+  },
+  {
+   "slot": "S21",
+   "seed": 5680
+  },
+  {
+   "slot": "S22",
+   "seed": 5681
+  },
+  {
+   "slot": "S23",
+   "seed": 5682
+  },
+  {
+   "slot": "S24",
+   "seed": 5683
+  },
+  {
+   "slot": "S13",
+   "seed": 5684
+  },
+  {
+   "slot": "S14",
+   "seed": 5685
+  },
+  {
+   "slot": "S15",
+   "seed": 5686
+  },
+  {
+   "slot": "S16",
+   "seed": 5687
+  },
+  {
+   "slot": "S17",
+   "seed": 5688
+  },
+  {
+   "slot": "S18",
+   "seed": 5689
+  },
+  {
+   "slot": "S19",
+   "seed": 5690
+  },
+  {
+   "slot": "S20",
+   "seed": 5691
+  },
+  {
+   "slot": "S21",
+   "seed": 5692
+  },
+  {
+   "slot": "S22",
+   "seed": 5693
+  },
+  {
+   "slot": "S23",
+   "seed": 5694
+  },
+  {
+   "slot": "S24",
+   "seed": 5695
+  },
+  {
+   "slot": "S13",
+   "seed": 5696
+  },
+  {
+   "slot": "S14",
+   "seed": 5697
+  },
+  {
+   "slot": "S15",
+   "seed": 5698
+  },
+  {
+   "slot": "S16",
+   "seed": 5699
+  },
+  {
+   "slot": "S17",
+   "seed": 5700
+  },
+  {
+   "slot": "S18",
+   "seed": 5701
+  },
+  {
+   "slot": "S19",
+   "seed": 5702
+  },
+  {
+   "slot": "S20",
+   "seed": 5703
+  },
+  {
+   "slot": "S21",
+   "seed": 5704
+  },
+  {
+   "slot": "S22",
+   "seed": 5705
+  },
+  {
+   "slot": "S23",
+   "seed": 5706
+  },
+  {
+   "slot": "S24",
+   "seed": 5707
+  },
+  {
+   "slot": "S13",
+   "seed": 5708
+  },
+  {
+   "slot": "S14",
+   "seed": 5709
+  },
+  {
+   "slot": "S15",
+   "seed": 5710
+  },
+  {
+   "slot": "S16",
+   "seed": 5711
+  },
+  {
+   "slot": "S17",
+   "seed": 5712
+  },
+  {
+   "slot": "S18",
+   "seed": 5713
+  },
+  {
+   "slot": "S19",
+   "seed": 5714
+  },
+  {
+   "slot": "S20",
+   "seed": 5715
+  },
+  {
+   "slot": "S21",
+   "seed": 5716
+  },
+  {
+   "slot": "S22",
+   "seed": 5717
+  },
+  {
+   "slot": "S23",
+   "seed": 5718
+  },
+  {
+   "slot": "S24",
+   "seed": 5719
+  },
+  {
+   "slot": "S13",
+   "seed": 5720
+  },
+  {
+   "slot": "S14",
+   "seed": 5721
+  },
+  {
+   "slot": "S15",
+   "seed": 5722
+  },
+  {
+   "slot": "S16",
+   "seed": 5723
+  },
+  {
+   "slot": "S17",
+   "seed": 5724
+  },
+  {
+   "slot": "S18",
+   "seed": 5725
+  },
+  {
+   "slot": "S19",
+   "seed": 5726
+  },
+  {
+   "slot": "S20",
+   "seed": 5727
+  },
+  {
+   "slot": "S21",
+   "seed": 5728
+  },
+  {
+   "slot": "S22",
+   "seed": 5729
+  },
+  {
+   "slot": "S23",
+   "seed": 5730
+  },
+  {
+   "slot": "S24",
+   "seed": 5731
+  },
+  {
+   "slot": "S13",
+   "seed": 5732
+  },
+  {
+   "slot": "S14",
+   "seed": 5733
+  },
+  {
+   "slot": "S15",
+   "seed": 5734
+  },
+  {
+   "slot": "S16",
+   "seed": 5735
+  },
+  {
+   "slot": "S17",
+   "seed": 5736
+  },
+  {
+   "slot": "S18",
+   "seed": 5737
+  },
+  {
+   "slot": "S19",
+   "seed": 5738
+  },
+  {
+   "slot": "S20",
+   "seed": 5739
+  },
+  {
+   "slot": "S21",
+   "seed": 5740
+  },
+  {
+   "slot": "S22",
+   "seed": 5741
+  },
+  {
+   "slot": "S23",
+   "seed": 5742
+  },
+  {
+   "slot": "S24",
+   "seed": 5743
+  },
+  {
+   "slot": "S13",
+   "seed": 5744
+  },
+  {
+   "slot": "S14",
+   "seed": 5745
+  },
+  {
+   "slot": "S15",
+   "seed": 5746
+  },
+  {
+   "slot": "S16",
+   "seed": 5747
+  },
+  {
+   "slot": "S17",
+   "seed": 5748
+  },
+  {
+   "slot": "S18",
+   "seed": 5749
+  },
+  {
+   "slot": "S19",
+   "seed": 5750
+  },
+  {
+   "slot": "S20",
+   "seed": 5751
+  },
+  {
+   "slot": "S21",
+   "seed": 5752
+  },
+  {
+   "slot": "S22",
+   "seed": 5753
+  },
+  {
+   "slot": "S23",
+   "seed": 5754
+  },
+  {
+   "slot": "S24",
+   "seed": 5755
+  },
+  {
+   "slot": "S13",
+   "seed": 5756
+  },
+  {
+   "slot": "S14",
+   "seed": 5757
+  },
+  {
+   "slot": "S15",
+   "seed": 5758
+  },
+  {
+   "slot": "S16",
+   "seed": 5759
+  },
+  {
+   "slot": "S17",
+   "seed": 5760
+  },
+  {
+   "slot": "S18",
+   "seed": 5761
+  },
+  {
+   "slot": "S19",
+   "seed": 5762
+  },
+  {
+   "slot": "S20",
+   "seed": 5763
+  },
+  {
+   "slot": "S21",
+   "seed": 5764
+  },
+  {
+   "slot": "S22",
+   "seed": 5765
+  },
+  {
+   "slot": "S23",
+   "seed": 5766
+  },
+  {
+   "slot": "S24",
+   "seed": 5767
+  },
+  {
+   "slot": "S13",
+   "seed": 5768
+  },
+  {
+   "slot": "S14",
+   "seed": 5769
+  },
+  {
+   "slot": "S15",
+   "seed": 5770
+  },
+  {
+   "slot": "S16",
+   "seed": 5771
+  },
+  {
+   "slot": "S17",
+   "seed": 5772
+  },
+  {
+   "slot": "S18",
+   "seed": 5773
+  },
+  {
+   "slot": "S19",
+   "seed": 5774
+  },
+  {
+   "slot": "S20",
+   "seed": 5775
+  },
+  {
+   "slot": "S21",
+   "seed": 5776
+  },
+  {
+   "slot": "S22",
+   "seed": 5777
+  },
+  {
+   "slot": "S23",
+   "seed": 5778
+  },
+  {
+   "slot": "S24",
+   "seed": 5779
+  },
+  {
+   "slot": "S13",
+   "seed": 5780
+  },
+  {
+   "slot": "S14",
+   "seed": 5781
+  },
+  {
+   "slot": "S15",
+   "seed": 5782
+  },
+  {
+   "slot": "S16",
+   "seed": 5783
+  },
+  {
+   "slot": "S17",
+   "seed": 5784
+  },
+  {
+   "slot": "S18",
+   "seed": 5785
+  },
+  {
+   "slot": "S19",
+   "seed": 5786
+  },
+  {
+   "slot": "S20",
+   "seed": 5787
+  },
+  {
+   "slot": "S21",
+   "seed": 5788
+  },
+  {
+   "slot": "S22",
+   "seed": 5789
+  },
+  {
+   "slot": "S23",
+   "seed": 5790
+  },
+  {
+   "slot": "S24",
+   "seed": 5791
+  },
+  {
+   "slot": "S13",
+   "seed": 5792
+  },
+  {
+   "slot": "S14",
+   "seed": 5793
+  },
+  {
+   "slot": "S15",
+   "seed": 5794
+  },
+  {
+   "slot": "S16",
+   "seed": 5795
+  },
+  {
+   "slot": "S17",
+   "seed": 5796
+  },
+  {
+   "slot": "S18",
+   "seed": 5797
+  },
+  {
+   "slot": "S19",
+   "seed": 5798
+  },
+  {
+   "slot": "S20",
+   "seed": 5799
+  },
+  {
+   "slot": "S21",
+   "seed": 5800
+  },
+  {
+   "slot": "S22",
+   "seed": 5801
+  },
+  {
+   "slot": "S23",
+   "seed": 5802
+  },
+  {
+   "slot": "S24",
+   "seed": 5803
+  },
+  {
+   "slot": "S13",
+   "seed": 5804
+  },
+  {
+   "slot": "S14",
+   "seed": 5805
+  },
+  {
+   "slot": "S15",
+   "seed": 5806
+  },
+  {
+   "slot": "S16",
+   "seed": 5807
+  },
+  {
+   "slot": "S17",
+   "seed": 5808
+  },
+  {
+   "slot": "S18",
+   "seed": 5809
+  },
+  {
+   "slot": "S19",
+   "seed": 5810
+  },
+  {
+   "slot": "S20",
+   "seed": 5811
+  },
+  {
+   "slot": "S21",
+   "seed": 5812
+  },
+  {
+   "slot": "S22",
+   "seed": 5813
+  },
+  {
+   "slot": "S23",
+   "seed": 5814
+  },
+  {
+   "slot": "S24",
+   "seed": 5815
+  },
+  {
+   "slot": "S13",
+   "seed": 5816
+  },
+  {
+   "slot": "S14",
+   "seed": 5817
+  },
+  {
+   "slot": "S15",
+   "seed": 5818
+  },
+  {
+   "slot": "S16",
+   "seed": 5819
+  },
+  {
+   "slot": "S17",
+   "seed": 5820
+  },
+  {
+   "slot": "S18",
+   "seed": 5821
+  },
+  {
+   "slot": "S19",
+   "seed": 5822
+  },
+  {
+   "slot": "S20",
+   "seed": 5823
+  },
+  {
+   "slot": "S21",
+   "seed": 5824
+  },
+  {
+   "slot": "S22",
+   "seed": 5825
+  },
+  {
+   "slot": "S23",
+   "seed": 5826
+  },
+  {
+   "slot": "S24",
+   "seed": 5827
+  },
+  {
+   "slot": "S13",
+   "seed": 5828
+  },
+  {
+   "slot": "S14",
+   "seed": 5829
+  },
+  {
+   "slot": "S15",
+   "seed": 5830
+  },
+  {
+   "slot": "S16",
+   "seed": 5831
+  },
+  {
+   "slot": "S17",
+   "seed": 5832
+  },
+  {
+   "slot": "S18",
+   "seed": 5833
+  },
+  {
+   "slot": "S19",
+   "seed": 5834
+  },
+  {
+   "slot": "S20",
+   "seed": 5835
+  },
+  {
+   "slot": "S21",
+   "seed": 5836
+  },
+  {
+   "slot": "S22",
+   "seed": 5837
+  },
+  {
+   "slot": "S23",
+   "seed": 5838
+  },
+  {
+   "slot": "S24",
+   "seed": 5839
+  },
+  {
+   "slot": "S13",
+   "seed": 5840
+  },
+  {
+   "slot": "S14",
+   "seed": 5841
+  },
+  {
+   "slot": "S15",
+   "seed": 5842
+  },
+  {
+   "slot": "S16",
+   "seed": 5843
+  },
+  {
+   "slot": "S17",
+   "seed": 5844
+  },
+  {
+   "slot": "S18",
+   "seed": 5845
+  },
+  {
+   "slot": "S19",
+   "seed": 5846
+  },
+  {
+   "slot": "S20",
+   "seed": 5847
+  },
+  {
+   "slot": "S21",
+   "seed": 5848
+  },
+  {
+   "slot": "S22",
+   "seed": 5849
+  },
+  {
+   "slot": "S23",
+   "seed": 5850
+  },
+  {
+   "slot": "S24",
+   "seed": 5851
+  },
+  {
+   "slot": "S13",
+   "seed": 5852
+  },
+  {
+   "slot": "S14",
+   "seed": 5853
+  },
+  {
+   "slot": "S15",
+   "seed": 5854
+  },
+  {
+   "slot": "S16",
+   "seed": 5855
+  },
+  {
+   "slot": "S17",
+   "seed": 5856
+  },
+  {
+   "slot": "S18",
+   "seed": 5857
+  },
+  {
+   "slot": "S19",
+   "seed": 5858
+  },
+  {
+   "slot": "S20",
+   "seed": 5859
+  },
+  {
+   "slot": "S21",
+   "seed": 5860
+  },
+  {
+   "slot": "S22",
+   "seed": 5861
+  },
+  {
+   "slot": "S23",
+   "seed": 5862
+  },
+  {
+   "slot": "S24",
+   "seed": 5863
+  },
+  {
+   "slot": "S13",
+   "seed": 5864
+  },
+  {
+   "slot": "S14",
+   "seed": 5865
+  },
+  {
+   "slot": "S15",
+   "seed": 5866
+  },
+  {
+   "slot": "S16",
+   "seed": 5867
+  },
+  {
+   "slot": "S17",
+   "seed": 5868
+  },
+  {
+   "slot": "S18",
+   "seed": 5869
+  },
+  {
+   "slot": "S19",
+   "seed": 5870
+  },
+  {
+   "slot": "S20",
+   "seed": 5871
+  },
+  {
+   "slot": "S21",
+   "seed": 5872
+  },
+  {
+   "slot": "S22",
+   "seed": 5873
+  },
+  {
+   "slot": "S23",
+   "seed": 5874
+  },
+  {
+   "slot": "S24",
+   "seed": 5875
+  },
+  {
+   "slot": "S13",
+   "seed": 5876
+  },
+  {
+   "slot": "S14",
+   "seed": 5877
+  },
+  {
+   "slot": "S15",
+   "seed": 5878
+  },
+  {
+   "slot": "S16",
+   "seed": 5879
+  },
+  {
+   "slot": "S17",
+   "seed": 5880
+  },
+  {
+   "slot": "S18",
+   "seed": 5881
+  },
+  {
+   "slot": "S19",
+   "seed": 5882
+  },
+  {
+   "slot": "S20",
+   "seed": 5883
+  },
+  {
+   "slot": "S21",
+   "seed": 5884
+  },
+  {
+   "slot": "S22",
+   "seed": 5885
+  },
+  {
+   "slot": "S23",
+   "seed": 5886
+  },
+  {
+   "slot": "S24",
+   "seed": 5887
+  },
+  {
+   "slot": "S13",
+   "seed": 5888
+  },
+  {
+   "slot": "S14",
+   "seed": 5889
+  },
+  {
+   "slot": "S15",
+   "seed": 5890
+  },
+  {
+   "slot": "S16",
+   "seed": 5891
+  },
+  {
+   "slot": "S17",
+   "seed": 5892
+  },
+  {
+   "slot": "S18",
+   "seed": 5893
+  },
+  {
+   "slot": "S19",
+   "seed": 5894
+  },
+  {
+   "slot": "S20",
+   "seed": 5895
+  },
+  {
+   "slot": "S21",
+   "seed": 5896
+  },
+  {
+   "slot": "S22",
+   "seed": 5897
+  },
+  {
+   "slot": "S23",
+   "seed": 5898
+  },
+  {
+   "slot": "S24",
+   "seed": 5899
+  }
+ ],
+ "trial_design": "Seed s assigned to slot S(13 + (s-5600) mod 12): 25 trials per slot.",
+ "profile": {
+  "name": "stick",
+  "engine_flag": "--solver stick"
+ },
+ "engine_env": {
+  "TRIM_INDEX_CLEAR_DEV": "0.005",
+  "TRIM_RELOOK": "1"
+ },
+ "code": "b3d236f8 (implementation commit on dev/gate1-relook; the flag-off path and the dev evidence are at this commit)",
+ "pass_rule": {
+  "per_trial": "audit retention_screen is true (same rule as gate 1 Amendment 7 plan). A refusal after two re-looks counts as a failure. Any trial that does not reach the hold, stops by timeout, operator stop or error is a failure. No trial is re-run or deleted. Re-look time is part of simulated cycle time and is reported."
+ },
+ "failure_classes": [
+  "failed before hold",
+  "hold incomplete",
+  "lost opposition or solver warning",
+  "fixture or left-arm contact",
+  "front clearance <= 10 mm",
+  "floor margin <= 50 mm",
+  "drift over 5 mm or 3 deg",
+  "observability refused after 2 re-looks"
+ ],
+ "adoption": {
+  "X": 0.95,
+  "statement": "Pass if and only if the Wilson 95% lower bound of the pass rate over all 300 trials is at least 0.95. For n=300 this allows at most 7 failures (lower bound 0.9526); 8 failures give 0.9483 and fail. Adoption rests only on these fresh seeds; the spent 5400-5499 seeds are reported but not used to pass or fail the gate."
+ }
+}

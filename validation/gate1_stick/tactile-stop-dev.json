@@ -1,0 +1,48 @@
+{
+ "study": "gate1-stick-tactile-stop-dev",
+ "note": "Dev only. Modelled pad sensor (0.1 N Gaussian noise, 0.05 N quantization, slow bias drift, 20 ms latency, every contact on the pad geom). Not validation.",
+ "false_triggers_modelled_noise": {
+  "normal_seeds": [
+   "S15-101",
+   "S15-103",
+   "S17-100",
+   "S17-101",
+   "S18-100",
+   "S18-101"
+  ],
+  "thr_0_3_N_flags_on_noncontact_ticks": [
+   21,
+   2,
+   1,
+   24,
+   1,
+   26
+  ],
+  "thr_0_6_N_flags_on_noncontact_ticks": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "note": "Non-contact ticks are all guarded-approach ticks; flags include rack contacts, as a real pad would see."
+ },
+ "detection_modelled_noise": {
+  "short_S15_100": {
+   "contact_ticks": 90,
+   "thr_0_6_N_detected": 58
+  },
+  "short_S17_104": {
+   "contact_ticks": 66,
+   "thr_0_6_N_detected": 44
+  }
+ },
+ "smoke_stop_S15_100": {
+  "stop": "grasp aborted: wrist IK (wrist shift 36.4 mm)",
+  "stop_time_s": 5.017,
+  "index_contact_first_s": 4.997,
+  "reading": "The tactile stop fires about 20 ms after first index contact, with about 36 mm of approach still to go. Re-anchoring the lift and withdraw from there at the planned orientation is unreachable, so the attempt aborts."
+ },
+ "decision": "Tactile stop with re-anchor aborts on the smoke trial. Amendment NOT registered; the approach-stop design fails on its own geometry. Needs a different design before any evaluation."
+}

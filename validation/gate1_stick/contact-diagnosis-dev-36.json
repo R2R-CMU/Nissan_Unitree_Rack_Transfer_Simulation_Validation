@@ -1,0 +1,299 @@
+{
+ "study": "gate1-stick-contact-diagnosis-dev-36",
+ "note": "Dev seeds 100-111 at S15/S17/S18, stick, contact log on. Numbers only. Not validation.",
+ "summary": {
+  "n": 36,
+  "corr_withdraw_vs_index_approach_ticks": -0.984,
+  "corr_drift_vs_index_approach_ticks": 0.874
+ },
+ "trials": [
+  {
+   "id": "dcc-S15-100",
+   "withdraw_mm": 500.67,
+   "grip_drift_mm": 6.714,
+   "approach_ticks_index": 90,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-101",
+   "withdraw_mm": 511.67,
+   "grip_drift_mm": 2.179,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 56,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-102",
+   "withdraw_mm": 503.51,
+   "grip_drift_mm": 5.262,
+   "approach_ticks_index": 72,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-103",
+   "withdraw_mm": 511.37,
+   "grip_drift_mm": 2.392,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 56,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-104",
+   "withdraw_mm": 505.32,
+   "grip_drift_mm": 3.497,
+   "approach_ticks_index": 63,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-105",
+   "withdraw_mm": 511.3,
+   "grip_drift_mm": 2.916,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 56,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-106",
+   "withdraw_mm": 511.03,
+   "grip_drift_mm": 2.506,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 60,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-107",
+   "withdraw_mm": 511.55,
+   "grip_drift_mm": 2.432,
+   "approach_ticks_index": 1,
+   "approach_ticks_thumb": 55,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-108",
+   "withdraw_mm": 510.88,
+   "grip_drift_mm": 3.182,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 64,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-109",
+   "withdraw_mm": 508.05,
+   "grip_drift_mm": 2.879,
+   "approach_ticks_index": 37,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-110",
+   "withdraw_mm": 511.39,
+   "grip_drift_mm": 2.489,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 55,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S15-111",
+   "withdraw_mm": 511.35,
+   "grip_drift_mm": 2.305,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 61,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-100",
+   "withdraw_mm": 510.78,
+   "grip_drift_mm": 3.125,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 69,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-101",
+   "withdraw_mm": 511.29,
+   "grip_drift_mm": 2.401,
+   "approach_ticks_index": 3,
+   "approach_ticks_thumb": 53,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-102",
+   "withdraw_mm": 510.84,
+   "grip_drift_mm": 3.235,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 66,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-103",
+   "withdraw_mm": 511.41,
+   "grip_drift_mm": 2.232,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 58,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-104",
+   "withdraw_mm": 504.83,
+   "grip_drift_mm": 3.904,
+   "approach_ticks_index": 66,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-105",
+   "withdraw_mm": 511.28,
+   "grip_drift_mm": 3.017,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 58,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-106",
+   "withdraw_mm": 511.42,
+   "grip_drift_mm": 2.483,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 55,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-107",
+   "withdraw_mm": 511.38,
+   "grip_drift_mm": 2.53,
+   "approach_ticks_index": 2,
+   "approach_ticks_thumb": 57,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-108",
+   "withdraw_mm": 503.7,
+   "grip_drift_mm": 5.895,
+   "approach_ticks_index": 74,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-109",
+   "withdraw_mm": 510.87,
+   "grip_drift_mm": 3.514,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 66,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-110",
+   "withdraw_mm": 511.54,
+   "grip_drift_mm": 2.433,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 56,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S17-111",
+   "withdraw_mm": 511.6,
+   "grip_drift_mm": 2.173,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 60,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-100",
+   "withdraw_mm": 510.82,
+   "grip_drift_mm": 3.191,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 67,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-101",
+   "withdraw_mm": 510.82,
+   "grip_drift_mm": 2.628,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 64,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-102",
+   "withdraw_mm": 510.8,
+   "grip_drift_mm": 3.156,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 68,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-103",
+   "withdraw_mm": 510.87,
+   "grip_drift_mm": 2.599,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 63,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-104",
+   "withdraw_mm": 501.66,
+   "grip_drift_mm": 6.764,
+   "approach_ticks_index": 87,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-105",
+   "withdraw_mm": 511.14,
+   "grip_drift_mm": 3.213,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 65,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-106",
+   "withdraw_mm": 508.97,
+   "grip_drift_mm": 4.105,
+   "approach_ticks_index": 41,
+   "approach_ticks_thumb": 0,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-107",
+   "withdraw_mm": 510.77,
+   "grip_drift_mm": 2.66,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 60,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-108",
+   "withdraw_mm": 511.03,
+   "grip_drift_mm": 3.22,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 62,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-109",
+   "withdraw_mm": 510.92,
+   "grip_drift_mm": 2.228,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 61,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-110",
+   "withdraw_mm": 510.83,
+   "grip_drift_mm": 3.186,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 67,
+   "approach_ticks_middle": 0
+  },
+  {
+   "id": "dcc-S18-111",
+   "withdraw_mm": 510.77,
+   "grip_drift_mm": 3.047,
+   "approach_ticks_index": 0,
+   "approach_ticks_thumb": 64,
+   "approach_ticks_middle": 0
+  }
+ ]
+}
