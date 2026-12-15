@@ -33,6 +33,9 @@ TURN_WMAX = .42
 VIS_LEAD = .03           # Visual stop lead (m).
 VIS_LOST = .3            # Seconds without a rack-front fit before the step fails.
 FIT_LOG = os.environ.get('NAV_FIT_LOG') or None   # diagnostic only, default OFF: JSON lines per rack-front call
+FIX_RANGE = os.environ.get('NAV_FIX_RANGE') == '1'   # round 14 candidate, default OFF: reacquire by range sweep on loss
+REACQ_RANGES = np.arange(.2, 1.65, .1)
+REACQ_AFTER_S = .15
 DT = .02
 SETTLE_GYRO = .1
 SETTLE_RATE = .2
@@ -44,6 +47,17 @@ TILT_HOLD = .1
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def _reacquire(skill, depth):
+    """Round 14 (NAV_FIX_RANGE): after a lost front, retry rack_front over a range grid nearest the last accepted range.
+    Accept only a fit that lands on its own seed (self-consistent), so the gate is re-centred on a real front."""
+    ref = skill.last_range if skill.last_range is not None else 1.
+    for cand in sorted(REACQ_RANGES, key=lambda c: abs(c - ref)):
+        h = rack_front(skill.m, skill.vd, depth, float(cand), skill.last_bias)
+        if h is not None and abs(float(h[0]) - float(cand)) < .05:
+            return h
+    return None
 
 
 def _fit_log(skill, depth, hit):
@@ -319,6 +333,12 @@ class LocoSkill:
         self.vd.qpos[3:7] = self.quat
         self.vd.qpos[7:] = joints
         hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias)
+        reacquired = False
+        # Reacquire only after a real loss (no fit for over REACQ_AFTER_S), never on a one-frame dropout.
+        lost_for = self.t - p['last_hit'] if p['last_hit'] is not None else 0.
+        if hit is None and FIX_RANGE and self.mode == 'moving' and p['r0'] is not None and lost_for > REACQ_AFTER_S:
+            hit = _reacquire(self, depth)
+            reacquired = hit is not None
         if FIT_LOG and depth is not None:
             try:
                 _fit_log(self, depth, hit)     # read-only; a logging failure must never reach the control step
@@ -334,7 +354,13 @@ class LocoSkill:
             return
         distance, bias = hit[0], hit[1]
         # Reject a fit that jumps: about 2 cm per 100 ms is the largest real step change.
-        if p['r'] is not None and abs(distance - p['r']) > .06:
+        # A reacquired fit (flag only) may differ from the last accepted range by the odometry-bounded travel
+        # during the loss (allowed 0.5 m/s of loss time on top of the usual 0.06 m).
+        tol = .06 + (.25 * min(lost_for, VIS_LOST) if reacquired else 0.)
+        bad = p['r'] is not None and (abs(distance - p['r']) > tol or (reacquired and distance < p['r'] - .06))
+        if bad:
+            if FIX_RANGE and self.mode == 'moving' and p['r0'] is not None and self.t - p['last_hit'] > VIS_LOST:
+                self._finish(False, 'rack front lost')     # round 14: loss timer also runs on rejected fits
             return
         self.last_range, self.last_bias = float(distance), float(bias)
         if self.mode == 'moving':

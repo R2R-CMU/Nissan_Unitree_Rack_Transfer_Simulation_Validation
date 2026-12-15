@@ -31,6 +31,13 @@ from .unloaded_dock import rack_front
 from .vision import intrinsics
 from . import rack_cam
 
+FIX_RANGE = os.environ.get('NAV_FIX_RANGE') == '1'   # round 14 candidate, default OFF (control unchanged when unset)
+
+
+def _range_seed(v):
+    """Range gate seed from odometry x. Default: floored at 0.5 m (round 13). NAV_FIX_RANGE=1: no floor."""
+    return float(max(.05 if FIX_RANGE else .5, v))
+
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
 DEST_POST = 'target_post1_0'
 SRC_POST = 'source_post1_0'
@@ -648,12 +655,12 @@ class Mission:
             self.act = ('walk_hold',)
         elif kind == 'aisle_fit':
             # Round 11: visual re-anchor of odometry y on the source rack front before the back-walk (sensor-only).
-            skill.last_range = float(max(.5, -skill.p[0]))     # gate seed from odometry x (the dock range is stale)
+            skill.last_range = _range_seed(-skill.p[0])     # gate seed from odometry x (the dock range is stale)
             self.check = dict(fits=[], mode='aisle')
             self.act = ('check', self.ms * .001)
         elif kind == 'vis_to':
             # Round 11: back-walk on the head-depth rack-front range until the target range (no 180 degree turn).
-            seed = float(max(.5, -skill.p[0]))           # range seed from odometry (the dock range is stale here)
+            seed = _range_seed(-skill.p[0])           # range seed from odometry (the dock range is stale here)
             skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
             skill.prim['target_range'] = float(item[1])
             skill.prim['yaw_hold'] = float(skill.yaw_u)
@@ -662,7 +669,7 @@ class Mission:
             self.act = ('vis_back',)
         elif kind == 'check':
             # Round 10b: seed the start-check range gate from odometry (the robot's own estimate), not the dock range.
-            skill.last_range = float(max(.5, -skill.p[0]))
+            skill.last_range = _range_seed(-skill.p[0])
             self.check = dict(fits=[])
             self.act = ('check', self.ms * .001)
         elif kind == 'walk_to_xy':
