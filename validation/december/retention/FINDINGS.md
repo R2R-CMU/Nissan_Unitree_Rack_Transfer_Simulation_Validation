@@ -1517,3 +1517,25 @@ With the correct mapping:
 - **Engine gap:** the wrist camera exists only in dev scene variants built by `inhand_study.build`; the release TRIM_ROOT model has no `wrist_cam`. The engine therefore needs the wrist camera added to the robot model it builds before any in-hand wiring can run on the station.
 - **Provenance correction:** the 62/70 accepted in 4h_intermediate is the **release** run g0-release-S13-0, not stick.
 - **Next (dev only, Amendment 6):** wire calibrated X / Sigma_X and the 4f WindowFilter into the policy's read-only in-hand path, and add the wrist camera to the engine model. None of this is gate evidence until the corrected 4g check is registered and passed.
+
+**Head-camera sensor-error model and D01 under it** (dev/dest-dock 95b04a94, 86d3ceb0, 2bfc7e11; dev, descriptive).
+- **Correction to my entry above:** the seeded navigation runs already applied 0.6 mm constant depth noise and 5% dropout. What they lacked was range-dependent noise, extrinsic error and latency. A dated correction field was added to d01_estimate_error_dev420.json.
+- **The opt-in model** (flags off by default):
+  - **Range-dependent noise:** σ = sqrt(0.6² + (z²·0.08 px / (f·70 mm))²) mm. The source is Keselman et al., arXiv:1705.05548 (R200 disparity model). It gives about 3.3 mm at 1 m, higher than the 0.1% figure in my brief.
+  - **Dropout:** 5%.
+  - **Extrinsic error:** a seed-drawn head-camera error of ±0.5° and ±3 mm per axis, uniform. These magnitudes are assumed.
+- **Checks:** with flags off, seed 420 is bit-identical (trace sha matches). The reviewer found no HIGH issues.
+- **Latency is invalid as built:** a stale frame keeps its timestamp, which trips the 0.16 s staleness check, and the destination phase overwrites frame_s (reviewer MEDIUM, unfixed). No latency runs.
+- **Results, dev seeds 440–459, model on:**
+  - **Docking:** S13 20/20, destination 19/20.
+  - **D01 dock-ready estimate error (median / p95 / max):**
+
+    | Axis | Median | p95 | Max |
+    |---|---|---|---|
+    | x | 2.05 mm | 4.02 mm | 4.11 mm |
+    | y | 1.29 mm | 6.69 mm | 7.83 mm |
+    | yaw | 0.25° | 0.61° | 0.70° |
+
+  - **Return to start: 9/20. Full loop: 8/20.** For comparison, 18/20 on seeds 420–439 without the model. The seeds differ, so this is not paired.
+  - **Return failures:** rack not visible ×6, move timeout ×3, correction limit ×1.
+- **Reading:** head-camera-only navigation, specifically the return leg, is not robust to this sensor-error model. The lateral estimate error at the destination (p95 6.7 mm) also uses a quarter of the 26.9 mm insertion clearance before any carry drift. The brief asks for minimum-sensor experiments under realistic error, and this is the trigger for a controlled rack-AprilTag comparison. The next step is a paired ablation on seeds 440–459, noise only versus extrinsic only, to find which term breaks the return.
