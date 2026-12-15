@@ -789,3 +789,33 @@ Question: can an allowed sensor observe the robot's cross-aisle (x) drift during
 - **Rack-front loss near 0.9 m.** It is not reproduced on any dev seed. All instances (about 3%) are on validation seeds. The stale-window hypothesis was tested and withdrawn: in the pelvis frame the rack front fit recovers the true range at 0.6–1.2 m.
 - **Minimum sensor set for the unloaded loop so far:** head RGB-D, encoders and IMU. No tested rack sensor earned a place.
 - **Still open:** a body-model fit for the rack camera, a single correction at the end of each walk, and a yawed walk.
+
+## Gate 1 hold validation under the gate profile `stick` (Amendment 6; dev/gate1-stick 770a1da5): NOT PASSED
+
+The run was pre-registered in validation/gate1_stick/PLAN.json, commit ceb8ca2f, before any validation run:
+- 100 trials on fresh perturbed seeds 5300–5399, each used once;
+- short trim at S13–S24 (slot S(13 + (seed − 5300) mod 12)), docked, stocked rack, right hand only;
+- the station's grasp selection.
+
+A trial passes the audit `retention_screen` when, over the 7 s hold:
+- drift is ≤ 5 mm and ≤ 3°;
+- there is no fixture or left-arm contact;
+- front clearance is over 10 mm and floor margin over 50 mm;
+- there are no solver warnings.
+
+Adoption required a Wilson 95% lower bound of at least 0.95, which needs 100/100.
+
+| Measure | Result |
+|---|---|
+| Retention pass | **97/100**, Wilson 95% CI 0.916–0.990. The lower bound is below 0.95, so **gate 1 fails as registered**. |
+| Failures (3) | S15 seed 5374: 6.53 mm / 2.09°. S17 seed 5376: 6.04 mm / 2.04°. S18 seed 5377: 6.16 mm / 2.05°. Only the translation limit was exceeded. In all three the part was held for the full 6999 ms with opposed contact, with no fixture or left contact and no solver warnings, front clearance 39–44 mm and withdrawal 500–503 mm. |
+| Hold drift, 7 s | median 3.05 mm, p95 3.80 mm; median 1.33°, p95 1.63° |
+| Drift from grip closure to end of hold (reported only) | median 11.97 mm, p95 16.72 mm; median 4.42°, p95 5.21° |
+| Sensor replay | exact for a failing run (S15-5374) and a passing run (S13-5300) |
+
+**Observations**
+- The three failures fall on nearly consecutive seeds (5374, 5376, 5377). The cause will be diagnosed on dev seeds only, and any fix must be tested on new seeds. Seeds 5300–5399 are now spent.
+- Drift from closure always exceeds 5 mm, so the in-hand re-estimate route of Amendment 1 is required in every case. The pre-hold drift bound is not met.
+- The paired `release` set on the same trials is running and will be reported separately.
+
+Loaded walking stays disabled.
