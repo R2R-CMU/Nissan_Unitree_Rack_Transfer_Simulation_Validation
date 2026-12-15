@@ -256,8 +256,8 @@
   "grasp_ok": 8,
   "screen_pass": 6,
   "n": 12,
-  "short_screen_pass": 2,
-  "note": "Short seeds (100,102,104 at S15 and S18; 104 and 108 at S17) : 0/6 screen pass. Normal seeds: 6/6 screen pass, drift 2.8-3.5 mm."
+  "short_screen_pass": 0,
+  "note": "Short seeds (S15-100,102,104; S17-104,108; S18-104): 0/6 screen pass; four miss the grasp. Normal seeds (S15-101,103; S17-100,101; S18-100,101): 6/6 screen pass, drift 2.8-3.5 mm."
  },
  "fraction_0_25_membership": {
   "grasped": [
@@ -395,5 +395,5 @@
    "index_approach_ticks": 271
   }
  ],
- "decision": "Pre-shape does not reach 12/12 at fraction 0.1 (9/12 grasp, 0/6 short seeds screen). Not registered. Tactile stop is the next option."
+ "decision": "Pre-shape does not reach 12/12 at fraction 0.1 (8/12 grasp, 0/6 short seeds screen). Not registered. Tactile stop is the next option."
 }
