@@ -1353,3 +1353,17 @@ With the correct mapping:
   - It is an empirical bias correction; the planner-level cause of the undershoot is not explained.
   - The validation was launched before the dev result was committed. That result was committed before any validation output was read.
 - **Decision:** keep `--turn-offset` available but off by default. It is a candidate for the loaded-walk build, to be re-measured under load. Return-leg rack-front loss and start-check convergence are now the leading unloaded-loop failures.
+
+**Pillar near-CoM regrasp: no candidates generated** (dev/pillar fb514667; geometry only, no dynamics).
+- **Setup:** d1 = 0.210 m, with the CoM 34 mm inside the shelf front. The allowed grasp window (within 0.08 m of the CoM and outside the mouth) is a 43 mm strip.
+- **Result:** 0 of 160 generation attempts survived.
+
+  | Rejection reason | Attempts |
+  |---|---|
+  | Open-hand contact | 64 |
+  | Fixture | 62 |
+  | Blocked approach | 34 |
+
+- **Regressions reproduced:** the LP gives 123/162 N, and planted reach is 0.463/0.231 m.
+- **Defects found by the review:** in private check scripts (the palm body missing from the hand set; a torsion sign limit in the LP). They are listed in PILLAR_NEAR_COM.md and did not change this result.
+- **Conclusion so far:** the near-CoM pinch is blocked by open-hand geometry at the grasp pose, and end grasps exceed the hand's squeeze capacity. **Pillar extraction has no feasible right-hand strategy among those tried.** Untried: other grasp types (a wrap or palm-support grasp across the 0.071 m thickness), and a whole-body step-back with an end grasp only while the shelf still supports the part. This is not yet a proven physical limit.
