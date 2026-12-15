@@ -58,7 +58,8 @@ ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
-# Opt-in head-camera sensor-error model (--sensor-error / --sensor-latency). Off by default: the legacy stream is unchanged.
+# Opt-in head-camera sensor-error model. --sensor-error = --sensor-error-noise (range noise + dropout) + --sensor-error-extrinsic
+# (head-camera extrinsic error); --sensor-latency is separate. Off by default: the legacy stream is unchanged.
 # Depth noise: sigma_z = sqrt(FLOOR^2 + (z^2 * DISP / (f * BASELINE))^2), the stereo model eps_z = z^2 * eps_d / (f * B)
 # (Keselman et al., "Intel RealSense Stereoscopic Depth Cameras", arXiv:1705.05548, Eq. 2; disparity RMS 0.08 px static
 # and 70 mm baseline from its R200 unit, Sec. 4.2). f is the simulated head camera's focal length in pixels.
@@ -932,7 +933,8 @@ def _sensor_depth(depth, rng, f_px):
 
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
-        turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False):
+        turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
+        sensor_noise=False, sensor_extrinsic=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -978,14 +980,18 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     reason = ''
     final = None
     wall0 = perf_counter()
-    sensor_on = bool(sensor_error or sensor_latency)
+    # --sensor-error = --sensor-error-noise + --sensor-error-extrinsic (same streams, so the combined run is unchanged).
+    noise_on = bool(sensor_error or sensor_noise)
+    extrinsic_on = bool(sensor_error or sensor_extrinsic)
+    sensor_on = bool(noise_on or extrinsic_on or sensor_latency)
     extrinsic = None
     f_px = None
-    if sensor_error:
-        cid = m.camera('g1_head_rgb').id
+    if extrinsic_on:
         extrinsic = _head_extrinsic(m, seed)            # parent-side plant model only
+    if noise_on:
+        cid = m.camera('g1_head_rgb').id
         f_px = (270 / 2.) / np.tan(np.radians(m.cam_fovy[cid]) / 2.)
-    srng = np.random.default_rng([seed, 0x5E2]) if sensor_error else None   # per-frame depth error, simulator side
+    srng = np.random.default_rng([seed, 0x5E2]) if noise_on else None   # per-frame depth error, simulator side
     consumed = [] if sensor_on else None                # sha256 of each depth array sent to the controller (replay record)
     held = None                                         # one-frame latency buffer (depth, frame_s)
     cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
@@ -1000,7 +1006,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                 cam_renderer.enable_depth_rendering()
                 depth = cam_renderer.render().copy()
                 cam_renderer.disable_depth_rendering()
-                if sensor_error:
+                if noise_on:
                     depth = _sensor_depth(depth, srng, f_px)
                 elif seed:
                     depth = depth + rng.normal(0, .0006, depth.shape)
@@ -1121,10 +1127,13 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                   dest_ready_truth=_truth_at(marks.get('Destination dock ready'), summary.get('dest_t0') or 0.) if _ESTIMATE_LOG else None)
     if sensor_on:
         # Evaluator record, written after the worker exits. The policy never received these parameters.
+        # With noise off and a nonzero seed the legacy constant 0.6 mm noise and 5% dropout still apply; record that.
+        legacy_noise = bool(seed) and not noise_on
         result['sensor_model'] = dict(
             depth_noise=dict(floor_m=SENSOR_FLOOR_M, disparity_px=SENSOR_DISP_PX, baseline_m=SENSOR_BASELINE_M,
                              focal_px=None if f_px is None else round(float(f_px), 3), dropout=SENSOR_DROPOUT,
-                             source='Keselman et al., arXiv:1705.05548, Eq. 2 and Sec. 4.2') if sensor_error else None,
+                             source='Keselman et al., arXiv:1705.05548, Eq. 2 and Sec. 4.2') if noise_on else
+                       (dict(model='legacy_constant', sigma_m=0.0006, dropout=0.05) if legacy_noise else None),
             head_extrinsic=extrinsic, latency_frames=1 if sensor_latency else 0,
             consumed_frames=len(consumed), consumed_file='sensor_consumed.json')
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
@@ -1149,7 +1158,12 @@ if __name__ == '__main__':
     ap.add_argument('--turn-offset', type=float, default=None, help='phase 4 candidate: turn target offset in rad (off by default)')
     ap.add_argument('--sensor-error', action='store_true',
                     help='head depth noise, dropout and per-episode head-camera extrinsic error (off by default)')
+    ap.add_argument('--sensor-error-noise', action='store_true',
+                    help='sub-flag of --sensor-error: range-dependent depth noise and 5%% dropout, replacing the legacy constant noise (off by default)')
+    ap.add_argument('--sensor-error-extrinsic', action='store_true',
+                    help='sub-flag of --sensor-error: per-episode head-camera extrinsic error only; the legacy 0.6 mm noise and 5%% dropout still apply when seed is nonzero (off by default)')
     ap.add_argument('--sensor-latency', action='store_true', help='deliver the previous depth frame, one frame (100 ms) late (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
-        turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency)
+        turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
+        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic)
