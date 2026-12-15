@@ -1254,3 +1254,14 @@ With the correct mapping:
 - **Closure depth:** on 83-48076 it changes only preload. Thumb force goes from about 3–5 N at c42 to about 12 N at c120, and grip capacity from 8–14 N to 34–37 N. Only c80 and c120 reach the full pull.
 - **Rack flags, 18 trials, at the near-CoM grasp:** fingers and wrist press on the rack lip with up to 93–162 N, because the digits are 1–2 cm inside the mouth plane. That force is not acceptable for a real gate.
 - **Stage (a) failures, 8:** 4 are real early grip losses with candidate 13. The other 4 stopped 0.5–5 mm short of the d1 gate.
+
+**Amendment 8 registered** (dev/gate1-relook 7e79270e, before any confirmatory trial; code b3d236f8). An executed waist re-look runs on the half-surface refusal only, with at most 2 re-looks and all vision gates unchanged.
+
+**Dev evidence:**
+- **Flag-off identity:** traces at S20-5431 and S13-5412 are unchanged.
+- **Refusal scan at S20, dev seeds 1–150:** 1 refusal (seed 95). With the flag on it recovered on the second look and the trial ran to its normal stop.
+- **Dev-48 with the flag on versus off:** 48/48 identical in control, bus, depth, stop reason and simulated time. No re-look triggered.
+- **RGB differences:** up to 1 intensity level in 14 pixels in 23 trials. This is renderer rounding under load, and the flag-off runs show it too.
+- **Cost per re-look:** about 0.6 s simulated move plus settle, and 2–4 s of wall compute.
+
+**Third gate-1 confirmatory, now running:** seeds 5600–5899, n = 300, 25 per slot at S13–S24, `stick`, clearance 0.005 plus re-look. Pass if the Wilson lower bound is ≥ 0.95, i.e. at most 7 failures. The earlier 97/100 and 99/100 are reported separately and not pooled.
