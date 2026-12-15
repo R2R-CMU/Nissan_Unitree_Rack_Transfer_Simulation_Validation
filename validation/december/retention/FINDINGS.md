@@ -1265,3 +1265,14 @@ With the correct mapping:
 - **Cost per re-look:** about 0.6 s simulated move plus settle, and 2–4 s of wall compute.
 
 **Third gate-1 confirmatory, now running:** seeds 5600–5899, n = 300, 25 per slot at S13–S24, `stick`, clearance 0.005 plus re-look. Pass if the Wilson lower bound is ≥ 0.95, i.e. at most 7 failures. The earlier 97/100 and 99/100 are reported separately and not pooled.
+
+**Gate 2 run4: kinematic screen only, no trials** (dev/gate2-lib 2227048b).
+- **Rule:** every right-wrist collision geom must be at least 10 mm outside the mouth plane at pregrasp, open grasp, closed grasp and transit.
+- **Result:** 0 candidates pass at d1 = 0.36 m (203 candidates), 0.37 m (343) or 0.38 m (601). The best open-hand clearance is −9 mm, still inside the mouth.
+- **Mechanism:** the Dex3 index and middle links extend about 5 cm past the pad sites toward the mouth.
+- **Conclusion:** under this generator, sites within 0.10 m of the centre of mass and a CoM at least 0.03 m inside the shelf cannot be combined with 10 mm clearance.
+- **Incomplete:**
+  - the screen reruns at 0.37 and 0.38 m with the reviewer's fixes were blocked by the permission classifier and not run (the fixes can only raise pass counts);
+  - the site-distance trade-off run was killed before it finished;
+  - no pre-registration was written;
+  - run3's per-trace checksums are still missing.
