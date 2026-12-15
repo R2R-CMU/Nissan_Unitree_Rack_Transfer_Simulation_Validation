@@ -1,5 +1,5 @@
 {
- "scope": "Development feasibility, simulation only. Questions 1-2 of the pillar brief. Question 3 (dynamic bench) not run: gate not met.",
+ "scope": "Development feasibility, simulation only. Questions 1-2. Question 3 not run: no path passes the static gate (see decision).",
  "part": {
   "id": "part3",
   "name": "Pillar trim",
@@ -8,7 +8,7 @@
   "thickness_z_m": 0.0713,
   "mass_kg": 0.459,
   "weight_N": 4.503,
-  "com_grasp_distance_m": [
+  "com_to_grasp_m": [
    0.2105,
    0.2125
   ]
@@ -20,8 +20,10 @@
    0.275,
    0.08
   ],
-  "vertical_lift_room_mm": 8.7,
-  "side_room_total_mm": 15.7,
+  "lift_room_vertical_mm": 8.7,
+  "side_room_total_mm": 31.4,
+  "shelf_front_plane_x_m": 0.0,
+  "com_passes_shelf_front_at_pull_m": 0.244,
   "slots": [
    "S25",
    "S26",
@@ -32,375 +34,50 @@
   ]
  },
  "pull": {
-  "full_extraction_formula_m": "size[0] + 0.0585 = 0.5527 (motion.py Pick, long-pull branch, sling slots only)",
-  "pick_guard_max_m": 0.54,
-  "default_non_sling_pull_m": 0.085,
-  "note": "Full pillar pull exceeds the 0.54 m Pick guard, so Pick raises ValueError for a full extraction. Insert-mode default pull is 0.085 m, so no full pillar extraction is requested by default."
+  "full_extraction_formula_m": "size[0] + 0.0585 = 0.553 (motion.py long-pull/sling branch)",
+  "default_insert_pull_m": 0.085,
+  "note": "Planner-side values only; not used as a reach limit."
  },
  "library": {
-  "file": "/home/r2r/dec_grasp_dev/pinch_01/part3.json",
+  "file": "dev store pinch_01 part3.json",
   "candidates": 6,
-  "families": [
-   "113-1 thumb+middle",
-   "357-0 thumb+index"
-  ],
+  "families": {
+   "113-1 thumb+middle": 3,
+   "357-0 thumb+index": 3
+  },
   "status": "diagnostic draws only",
   "validated": false,
   "bench_full": false,
   "bench_short": true,
   "adverse_pass": false,
-  "transport_qualified": 0,
-  "holdout": false,
-  "experimental": true
+  "holdout": false
  },
  "static_lp": {
-  "stick_profile_mu_s_1.7_mu_t_0.015_min_residual_Nm": 0.0,
-  "material_mu_0.65_min_residual_Nm": {
-   "113-1 family": 0.3256,
-   "357-0 family": 0.6566
+  "stick_profile_residual_Nm": 0.0,
+  "stick_profile_min_sum_normal_N": {
+   "113-1 family": 123.2,
+   "357-0 family": 161.8
   },
-  "trim_reference_run1_residual_Nm": 0.5526,
+  "material_friction_0.65_residual_Nm": {
+   "113-1 family": 0.326,
+   "357-0 family": 0.657
+  },
   "gravity_moment_approx_Nm": 0.95
  },
- "kinematic_grasp_at_slot": [
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c42",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 31.244,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c120",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 37.387,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c42",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S25",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S26",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S27",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.194,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S28",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S29",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c120",
-   "slot": "S30",
-   "grasp_ik": false,
-   "grasp_residual_mm": 0.03,
-   "stop": "grasp not reachable"
-  }
- ],
- "kinematic_ik_only_pull": [
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S25",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S26",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S27",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S28",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S29",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-113-1-c80",
-   "slot": "S30",
-   "ik_only_pull_m": 0.0,
-   "stop": "grasp IK",
-   "first_collision": null
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S25",
-   "ik_only_pull_m": 0.462,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S26",
-   "ik_only_pull_m": 0.462,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S27",
-   "ik_only_pull_m": 0.462,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf5 / right_hand_middle_1_link"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S28",
-   "ik_only_pull_m": 0.402,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S29",
-   "ik_only_pull_m": 0.402,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
-  },
-  {
-   "candidate": "part3-pinch-0-357-0-c80",
-   "slot": "S30",
-   "ik_only_pull_m": 0.402,
-   "stop": "IK residual",
-   "first_collision": "collision: S_shelf6 / right_hand_middle_1_link"
-  }
- ],
- "decision": "No plausible path under questions 1-2. Question 3 not run."
+ "hand_force_bound": {
+  "sum_pad_normal_upper_bound_N_357": 78.1,
+  "basis": "Dex3 joint actuatorfrcrange (thumb_0 2.45 N m; others 1.4 N m) divided by joint-to-pad lever, best joint per contact, ignores direction and coupling. Optimistic."
+ },
+ "kinematic_grasp_closed_posture": {
+  "357-0 family": "IK solved at S25-S30 (residual <=0.2 mm); no collision with closed hand",
+  "113-1 family": "IK failed from 12 seeds (recorded qpos plus 11 recorded arm rows) at S25 and S28"
+ },
+ "kinematic_pull_closed_posture_m": {
+  "357-0 family rows 5 (S25-S27)": 0.462,
+  "357-0 family rows 6 (S28-S30)": 0.231,
+  "stop_row5": "IK residual",
+  "stop_row6": "self-collision right_hip_roll_link / right_hand_middle_1_link",
+  "full_pull_m": 0.553
+ },
+ "decision": "End-grasp path: static no-go past the 0.244 m tipping point (162 N squeeze needed vs about 78 N optimistic hand bound; no zero-residual static balance at material friction). Near-CoM regrasp path not yet generated. Q3 not run."
 }

@@ -1,26 +1,33 @@
 # Pillar trim (part3) extraction: feasibility, questions 1-2 (simulation only)
 
-Branch `dev/pillar` from `main` (cef65812). Scope: geometry, static physics and kinematic reach only. No dynamic bench was run. Sanitized numbers only: `PILLAR_FEASIBILITY.json`. Sources are the workcell `scene.json`, `motion.py`, `reach.json`, the grasp library `pinch_01/part3.json` (dev store) and the study tools in private stores.
+Branch `dev/pillar` from `main` (cef65812). Geometry, static physics and kinematic reach only. No dynamic bench was run. Sanitized numbers only: `PILLAR_FEASIBILITY.json`. Sources: workcell `scene.json`, `motion.py`, `reach.json`, the grasp library `pinch_01/part3.json` (dev store), and the study tools in private stores.
 
-## Result
-**No plausible extraction path from the current docked stance.** Question 3 (floating-hand dynamic bench) was not run, because the gate in the brief was not met.
+## Decision
+The end-grasp path is a **static no-go past about 0.244 m** of pull. Pillar extraction from the S25–S30 docked stance cannot be completed with the current end grasps. A near-CoM regrasp path is not yet generated, so Q3 (floating-hand dynamic bench) is **not run**.
 
 ## 1. Geometry and physics
 - Pillar: 0.494 (X, into rack) x 0.244 (Y) x 0.071 m (Z); mass 0.459 kg (weight 4.50 N); CoM 0.21 m from the grasp candidates.
-- Slot `insert` mode: 0.824 x 0.275 x 0.080 m. Lift room is **8.7 mm** vertically and 15.7 mm across the width.
-- Full extraction distance, from `motion.py` (`size[0] + 0.0585`): **0.553 m**. The Pick guard rejects any pull above **0.54 m**, so a full pillar extraction raises `ValueError`. Also, the full-extraction branch applies only to sling (`hang`) slots. Pillar slots are `insert`, so the default pull is 0.085 m, and the planner never requests a full pillar extraction.
-- Library: 6 experimental candidates in two families (113-1, thumb+middle; 357-0, thumb+index). All sit at the same end, about 0.21 m from the CoM. Status: diagnostic draws only, `validated` false, `bench_full` false, `bench_short` true, adverse pass false, `transport_qualified` 0, no holdout.
-- Static LP residual, once shelf support ends:
-  - Gate friction profile (mu_s 1.7, mu_t 0.015, `lp.py`): residual **0** for all six. The static LP does not predict a roll failure at this profile. The trim reference at the same profile gave 0.55 N·m.
-  - Material friction (0.65): residual **0.33 N·m** (113 family) and **0.66 N·m** (357 family), against a gravity moment of about 0.95 N·m. Under this friction the end grasp is statically unbalanced.
+- Slot (`insert`): 0.824 x 0.275 x 0.080 m. Vertical lift room **8.7 mm**; side room 31.4 mm total.
+- Full extraction distance, `motion.py` (`size[0] + 0.0585`): **0.553 m**. This is a planner-side formula, not a reach limit. The formula is applied only to sling (`hang`) slots, so the insert-mode default pull is 0.085 m.
+- Tipping point: the CoM crosses the shelf front plane (x = 0, shelf geom spans 0–0.824 m) after **0.244 m** of pull.
+- Library: 6 experimental candidates in two families (113-1 thumb+middle, 357-0 thumb+index), all at the same end about 0.21 m from the CoM. Status: diagnostic draws only; `validated` false, `bench_full` false, `bench_short` true, adverse pass false, no holdout.
+- Static LP, once shelf support ends:
+  - Gate friction profile (mu_s 1.7, mu_t 0.015, `lp.py`): zero residual, but only with a minimum total normal force of **123 N** (113 family) or **162 N** (357 family).
+  - Material friction (0.65): no zero-residual solution. Residual **0.33 N·m** (113) and **0.66 N·m** (357), against a gravity moment of about 0.95 N·m.
+- Hand force bound (optimistic): the Dex3 joint actuator limits (thumb_0 2.45 N·m; other joints 1.4 N·m) give at most about **78 N** of summed pad normal force for the 357 grasp. That is roughly half the 162 N required. The bound ignores force direction and coupling, so the real capacity is lower.
 
-## 2. Kinematic reach (check_reach solver, empty rack, docked stance from `reach.json`, slots S25–S30)
-- 113 family: grasp IK fails at every slot (grasp residual 31–37 mm). Zero pull.
-- 357 family: grasp IK solves (residual ≤ 0.2 mm), but the closed hand collides with a shelf at the grasp. The middle-finger link hits S_shelf4/5/6, so the stance is invalid before any pull.
-- Pull reach with collisions ignored, 357-c80: **0.46 m** at row 5 (S25–S27) and **0.40 m** at row 6 (S28–S30), against the 0.553 m full extraction.
+## 2. Kinematic reach (check_reach solver, empty rack, recorded docked stance, closed finger posture)
+- 357 family: grasp IK solves at all six slots (residual ≤ 0.2 mm), with no closed-hand collision at the grasp.
+- Planted pull, 357 family:
+  - Rows 5 (S25–S27): **0.462 m**, stopped by IK residual.
+  - Rows 6 (S28–S30): **0.231 m**, stopped by self-collision (right hip roll / right middle finger).
+  - Full extraction is 0.553 m, so the stroke falls short in both rows.
+- 113 family: grasp IK failed from 12 seeds (the recorded qpos plus 11 recorded arm rows) at S25 and S28. This is "IK failed from recorded-approach seeds", not proof of unreachability.
+- Frame check: with the candidate's `open` and `close` finger joints set by name, the pad geometry lies 8–16 mm from the contact points. The earlier shelf-collision claim came from the generic finger posture and is withdrawn.
 
-## Discrepancy to resolve
-The library records positive sampled rack clearance (2–5 mm), but check_reach reports shelf contact at the same closed pose. The library was generated against its own rack layout. The check_reach collision masks are the station's physical masks. I treat the station check as authoritative until the two are reconciled.
+## Discrepancy to note
+The library records positive sampled rack clearance (2–5 mm). The closed-posture check in the station model now shows no collision for the 357 family. The two agree at the grasp.
 
-## Decision
-Under questions 1–2 there is no path with the current candidates and stance: the full pull exceeds both the kinematic bound (0.40–0.46 m) and the Pick guard (0.54 m); the 113 family is unreachable; and the 357 family collides with a shelf at its grasp pose. Not tested: other grasps, a different stance (step-back and posture were not searched), and a loaded or dynamic test. Any reopening needs new candidates generated against the station's masks, and a stance search beyond the recorded docked posture.
+## Not done / next steps
+- A near-CoM regrasp candidate set is not generated. `grasp_pinch.py` builds grasps at near-mouth sections, and the REGION hook only changes the surface sampling window. A new target set is needed, followed by the cheap checks: min-squeeze LP, open and closed clearance, finger overhang at d1, and remaining-pull reach from the regrasp pose.
+- No dynamic bench, pre-registration or sims were run.
