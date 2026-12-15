@@ -25,3 +25,7 @@ Seeds (20): 95, 189, 191, 210, 217, 236, 270, 273, 313, 473, 480, 638, 677, 729,
 
 ## Predictions (written before any run6 trial)
 - Run5 gave 3 of 4 passes for 114009-c120 (seeds 101, 928, 353, 344 ... the 4 run5 trials for the family arm are 344, 353, 516 and 106; 3 passed). Expect the pass rate on fresh seeds to be lower than the run5 3/4. A plausible range is 25–60%. Expect a Wilson interval that includes values well below 3/4.
+
+## Correction note (dated 2026-12-15, added after the run6 trials; the text above is unchanged)
+
+The prediction paragraph above lists the run5 seeds for 114009-c120 with a garbled list ("seeds 101, 928, 353, 344 ... "). The correct record: the **run3** 114009-c120 trials were seeds 101 and 928 (both passed). The **run5** 114009-c120 trials were seeds 344, 353, 516 and 106 (three passed: 344, 353, 516). The "3 of 4" in the prediction refers to run5 only. The run6 result and the run6 stage counts are not affected.
