@@ -101,3 +101,17 @@ Verdict: a pillar step is plausible right-arm-only. A long-trim step of 0.16–0
 3. Inspect the 35 offline rack contacts for their location on the far end. If they occur on the shelf lip, add a path-shape check before the next gate.
 
 Do not start loaded walking. Gate 1 is not passed.
+
+## Addendum: instrumented stick re-run (evaluator-only logging, no policy change)
+
+Script: private, not committed. Summary: [loss_rerun.json](loss_rerun.json). The run used `dyn_trial.trial` unchanged, with evaluator-side logging of part-rack and finger normal forces, wrist-relative drift, part x and CoM x. It covered 8 poses x 2 draws under stick.
+
+**Not reproduced.** The re-run does not match the stored `dyn_results_v2.json` for any of the 16 trials (`match 0/16`). Draw 0 of rank 2 gave 0.513 m and a full draw in both a single process and a fresh process per trial, while v2 records 0.543 m with a loss. `dyn_results_v2.json` was written at 22:09:32, and commit 05d942e9 (the review-fix commit) at 22:09:36, so the record may come from different code. Until this is resolved, the v2 counts (0/32, 2/32) are unconfirmed by re-run.
+
+**Loss classes are not resolved.** The pre-declared snag rule (rack normal force >= 0.5 N in the 200 ms before loss) is invalid. The part rests on the shelf, so rack contact is present throughout withdraw. The weight is about 1.3 N, so every loss scored as "snag" (14/14). Rack normal force before loss was 1.0–6.6 N (about 0.7–5 times part weight). Telling support from snag needs a spike above the static support load, which was not implemented.
+
+**Gravity-moment bound not computed.** It needs finger moment arms (joint axis to pad) and the pinch span at each grasp site. Neither was logged. The bound is not evaluated here.
+
+**Finding that stands:** the bench's rack flag counts only hand-rack contacts. The part-rack contact is not flagged, so the bench's "0 rack hits" cannot show that the part avoided the shelf.
+
+Next: resolve the v2 reproduction against the code state at 22:09, then repeat the instrumentation with a spike threshold set relative to the static support load.
