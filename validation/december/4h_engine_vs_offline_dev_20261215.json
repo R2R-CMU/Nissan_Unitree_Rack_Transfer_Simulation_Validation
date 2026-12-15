@@ -1,0 +1,227 @@
+{
+ "note": "Amendment-free dev diagnostic (15 December 2026): why the wrist-camera in-hand estimator refuses frames in the engine but not in the offline 4j streams. Dev seeds only (S13 seed 0, stick). Statistics only; no code change; no held-out seeds 611-615 used; no truth used by the estimator.",
+ "engine_run": {
+  "run": "g0-stick-S13-0",
+  "revision": "d466e8e7",
+  "solver": "stick",
+  "in_hand_cam": "wrist_cam",
+  "candidate": "part1-83-66784-c80",
+  "hold_frames": 70,
+  "logged_reasons_full_hold": {
+   "weak covariance": 60,
+   "low explanation": 10
+  },
+  "logged_accepted_full_hold": 0
+ },
+ "reproduction": {
+  "frames_sampled": 7,
+  "frame_selection": "every 10th hold frame in time order",
+  "age_s": 0.0,
+  "model_root_used": "wrist_root approach.xml (sha256 prefix 226f2119, matches the engine's in_hand_approach_sha)",
+  "engine_nominal_reproduces_logged_reason": "7/7"
+ },
+ "configurations": {
+  "A_engine_800pt_nominal_4b": {
+   "n_frames": 7,
+   "reasons": {
+    "weak covariance": 6,
+    "low explanation": 1
+   },
+   "accepted": 0,
+   "inliers_min_max": [
+    598,
+    623
+   ],
+   "inlier_fraction_min_max": [
+    0.1495,
+    0.1557
+   ],
+   "max_sigma_t_total_mm": [
+    1.363,
+    2.567,
+    2.151
+   ],
+   "max_sigma_t_fit_only_mm": [
+    0.584,
+    1.622,
+    0.895
+   ],
+   "max_sigma_t_extrinsic_only_mm": [
+    1.233,
+    1.993,
+    1.959
+   ],
+   "max_sigma_r_total_deg": [
+    0.572,
+    0.419,
+    0.716
+   ],
+   "max_sigma_r_extrinsic_only_deg": [
+    0.289,
+    0.289,
+    0.289
+   ],
+   "frames_over_gate_t_total": 6,
+   "frames_over_gate_t_fit_only": 0,
+   "frames_over_gate_t_extrinsic_only": 0
+  },
+  "B_engine_800pt_calibrated_cal0": {
+   "n_frames": 7,
+   "reasons": {
+    "registered": 7
+   },
+   "accepted": 7,
+   "inliers_min_max": [
+    600,
+    619
+   ],
+   "inlier_fraction_min_max": [
+    0.15,
+    0.1547
+   ],
+   "max_sigma_t_total_mm": [
+    1.23,
+    2.026,
+    1.062
+   ],
+   "max_sigma_t_fit_only_mm": [
+    0.591,
+    1.616,
+    0.876
+   ],
+   "max_sigma_t_extrinsic_only_mm": [
+    1.079,
+    1.224,
+    0.601
+   ],
+   "max_sigma_r_total_deg": [
+    0.511,
+    0.334,
+    0.69
+   ],
+   "max_sigma_r_extrinsic_only_deg": [
+    0.053,
+    0.108,
+    0.195
+   ],
+   "frames_over_gate_t_total": 0,
+   "frames_over_gate_t_fit_only": 0,
+   "frames_over_gate_t_extrinsic_only": 0
+  },
+  "C_dense_4j_nominal_4b": {
+   "n_frames": 7,
+   "reasons": {
+    "registered": 7
+   },
+   "accepted": 7,
+   "inliers_min_max": [
+    3999,
+    4000
+   ],
+   "inlier_fraction_min_max": [
+    0.9998,
+    1.0
+   ],
+   "max_sigma_t_total_mm": [
+    1.255,
+    2.087,
+    1.986
+   ],
+   "max_sigma_t_fit_only_mm": [
+    0.241,
+    0.623,
+    0.329
+   ],
+   "max_sigma_t_extrinsic_only_mm": [
+    1.233,
+    1.995,
+    1.961
+   ],
+   "max_sigma_r_total_deg": [
+    0.338,
+    0.318,
+    0.364
+   ],
+   "max_sigma_r_extrinsic_only_deg": [
+    0.289,
+    0.289,
+    0.289
+   ],
+   "frames_over_gate_t_total": 0,
+   "frames_over_gate_t_fit_only": 0,
+   "frames_over_gate_t_extrinsic_only": 0
+  },
+  "D_dense_4j_calibrated_cal0": {
+   "n_frames": 7,
+   "reasons": {
+    "registered": 7
+   },
+   "accepted": 7,
+   "inliers_min_max": [
+    3999,
+    4000
+   ],
+   "inlier_fraction_min_max": [
+    0.9998,
+    1.0
+   ],
+   "max_sigma_t_total_mm": [
+    1.106,
+    1.371,
+    0.683
+   ],
+   "max_sigma_t_fit_only_mm": [
+    0.247,
+    0.619,
+    0.327
+   ],
+   "max_sigma_t_extrinsic_only_mm": [
+    1.079,
+    1.224,
+    0.601
+   ],
+   "max_sigma_r_total_deg": [
+    0.187,
+    0.173,
+    0.295
+   ],
+   "max_sigma_r_extrinsic_only_deg": [
+    0.053,
+    0.108,
+    0.195
+   ],
+   "frames_over_gate_t_total": 0,
+   "frames_over_gate_t_fit_only": 0,
+   "frames_over_gate_t_extrinsic_only": 0
+  }
+ },
+ "terms": {
+  "gate_sigma_t_mm": 2.5,
+  "gate_sigma_r_deg": 1.5,
+  "extrinsic_4b_prior_sigma_t_mm": 1.155,
+  "extrinsic_4b_prior_sigma_r_deg": 0.289,
+  "calibration_dev_draw0_sigma_t_mm": [
+   1.062,
+   0.832,
+   0.539
+  ],
+  "calibration_dev_draw0_sigma_r_deg": [
+   0.053,
+   0.108,
+   0.195
+  ],
+  "calibration_dev_draw0_qa": "PASS (median 0.47 mm, max 0.84 mm)"
+ },
+ "registered_references": {
+  "amendment_4j_dev_result": {
+   "main_accepted_out_of_gate": 14,
+   "control_accepted_out_of_gate": 13,
+   "adopted": false,
+   "source": "validation/december/4j_dev_result_20261215.json"
+  },
+  "amendment_4j_issued_level_main_out": 0,
+  "amendment_4j_issued_level_control_out": 8,
+  "amendment_4k_registered": false
+ },
+ "unresolved_provenance": "validation/4h dump cal/dump_S13_cal5000_g.json (62 of 70 accepted, created 2026-12-14 20:01) does not reproduce from cal/dev_cal_S13.json key 0 (rewritten 20:25); on the 7 sampled frames the saved dump accepts 5 and the current key 0 accepts 7. The 62/70 figure is not re-derived here."
+}
