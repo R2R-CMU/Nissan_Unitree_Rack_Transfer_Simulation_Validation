@@ -255,9 +255,6 @@ class _Arm:
         and palm no closer to the estimated part than the nominal approach does (within CLEAR_OTHER_TOL_M).
         """
         m = INDEX_CLEAR_M
-        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
-            # Bounded planning time: once the budget is spent, no further clearance work in this planner.
-            raise Unreachable('index clearance search budget used')
         started = perf_counter()
         try:
             return self._clear_search(init, open_q, p, R, approach, tree, reach)
@@ -285,6 +282,9 @@ class _Arm:
         if np.linalg.norm(direction) < 1e-9:
             raise Unreachable('index clearance %.1f mm: no lateral escape' % (1000*raw))
         direction /= np.linalg.norm(direction)
+        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
+            # Bounded planning time: once the budget is spent, no further search in this planner.
+            raise Unreachable('index clearance search budget used')
         taper = np.clip((15-np.arange(16))/float(CLEAR_TAPER_WAYPOINTS), 0., 1.)
         base_other = others_min(reach)
         seed = init.copy()
