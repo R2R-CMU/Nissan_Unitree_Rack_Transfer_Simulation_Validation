@@ -1,0 +1,119 @@
+{
+ "note": "Amendment 4i dev evaluation (stick, dev seeds, 9 runs). Criterion (a) holds only vacuously: 0 accepted frames, so no accepted frame is out of gate. The ROI rule as registered includes all 4000 subsample points (roi_points = 4000), so it does not change the fraction (about 0.14-0.15). The negative control (10 wrong-prior frames per run) had 0 accepted, also vacuous. Availability is 0 in every run. The rule does not fix the denominator defect; a different ROI would need a new amendment, which is not proposed here.",
+ "runs": {
+  "g0-stick-S13-0": {
+   "main_frames": 70,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.153,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "weak covariance": 6,
+    "low explanation": 4
+   }
+  },
+  "g4h-stick-S13-1": {
+   "main_frames": 70,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.143,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 10
+   }
+  },
+  "g4h-stick-S13-2": {
+   "main_frames": 70,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.152,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 4,
+    "weak covariance": 6
+   }
+  },
+  "g4h-stick-S19-0": {
+   "main_frames": 69,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.144,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 9,
+    "weak covariance": 1
+   }
+  },
+  "g4h-stick-S19-1": {
+   "main_frames": 69,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.153,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "weak covariance": 8,
+    "low explanation": 2
+   }
+  },
+  "g4h-stick-S19-2": {
+   "main_frames": 70,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.144,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 9,
+    "weak covariance": 1
+   }
+  },
+  "g4h-stick-S24-0": {
+   "main_frames": 69,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.144,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 10
+   }
+  },
+  "g4h-stick-S24-1": {
+   "main_frames": 69,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.146,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 9,
+    "weak covariance": 1
+   }
+  },
+  "g4h-stick-S24-2": {
+   "main_frames": 70,
+   "accepted": 0,
+   "availability": 0.0,
+   "roi_fraction_median": 0.145,
+   "roi_points_median": 4000,
+   "control_frames": 10,
+   "control_accepted": 0,
+   "control_reasons": {
+    "low explanation": 10
+   }
+  }
+ }
+}
