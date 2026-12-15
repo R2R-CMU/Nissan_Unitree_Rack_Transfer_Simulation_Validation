@@ -25,5 +25,6 @@
   ],
   "fraction_within_7mm_and_4deg": 0.0,
   "reading": "In these runs the grasp-plan prior at hold is about 15 mm and 4.6 deg off, so the 7 mm / 4 deg control is nearer than the typical prior, and the 20 mm / 8 deg control is beyond it. The head-camera prior error is not measured here."
- }
+ },
+ "correction_20261215": "Dated correction (2026-12-15, text only, by 4k axis analysis). The prior_error_at_hold_truth_eval_only.reading sentence claims the 7 mm / 4 deg control is nearer than the typical prior. That compares the offset size with the prior error and is wrong. Each control is the main prior plus the offset, so its total error is larger: median 16.6 mm / 4.8 deg versus main 15.0 mm / 4.6 deg, and further than main on all 626 frames. See 4k_axes_dev_20261215.json. The original sentence is kept unchanged."
 }
