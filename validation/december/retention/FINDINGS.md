@@ -1122,3 +1122,10 @@ Planned fix: Amendment 4j, a dense CAD distance in the inlier test with all gate
 
 - **Decision:** neither variant goes to validation, and seeds 5260–5299 stay unused. Both flags remain off.
 - **Crouch:** the reviewer's MEDIUM items are fixed (stand-up requires encoder-FK pelvis height within 0.02 m of walk_z; stand-up contacts are attributed to the return leg). Reviewer: no HIGH or MEDIUM findings remain.
+
+**Gate 1 confirmatory under Amendment 7: NOT PASSED** (dev/gate1-stick afc174d3; seeds 5400–5499; S13–S24, 8–9 per slot; `stick`; `TRIM_INDEX_CLEAR_DEV=0.005`; code f5e3649e plus cecb9999). I verified these figures against the committed results file.
+- **Result:** 99/100, Wilson 95% interval 0.9455–0.9982, lower bound below X = 0.95.
+- **The one failure:** `g1s-clr-confirm100-S20-5431`, "observability refused: half-surface fits disagree". The perception consistency check declined to grasp, so no part was disturbed. It still counts as a failure under the registered rule, and the rule is not reinterpreted.
+- **Hold drift:** median 2.68 mm, p95 3.81 mm. All 99 attempted holds pass, with zero index pushes.
+- **Comparison:** the Amendment 6 confirmatory scored 97/100, with three hold-drift failures. The clearance rule removed that failure mode on fresh seeds; the remaining failure is in perception.
+- **Status:** gate 1 remains open, and loaded walking stays disabled.
