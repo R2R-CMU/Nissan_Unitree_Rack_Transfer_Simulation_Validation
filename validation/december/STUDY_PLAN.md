@@ -775,3 +775,35 @@ Both fixes leave every dev decision unchanged. Two trials re-planned on the fixe
 **Open LOW findings, recorded and not fixed.** (a) `right_hand_palm_link` has no geometry in the planning model, so the palm is not checked. (b) An infinite nominal other-finger clearance makes any non-index link inside the 2 cm box fail the check; this is conservative. (c) The nominal scan runs on every planner call after the budget is spent; it is not counted against the budget. (d) The sign of the surface distance comes from the nearest sample's normal and can be wrong at thin edges; the error is conservative. (e) `gate1.py` does not write the plan path or the flag value into its results file; this addendum and the plan file carry that record.
 
 **Confirmatory code.** The confirmatory run uses the commit that carries this addendum, with `TRIM_INDEX_CLEAR_DEV=0.005`.
+
+## Amendment 8: executed waist re-look on the half-surface refusal (dev evidence, then the third gate-1 confirmatory)
+
+**Date and status.** 15 December 2026, branch `dev/gate1-relook`. Recorded before any Amendment 8 confirmatory trial. Simulation only. Right hand only. No policy change after the implementation commit `b3d236f8`.
+
+**Reason.** The gate-1 confirmatories are 97/100 (seeds 5300-5399) and 99/100 (seeds 5400-5499). Seed 5431 at S20 (`stick`, `TRIM_INDEX_CLEAR_DEV=0.005`) failed before the hold with "observability refused: half-surface fits disagree" (split 11.41 mm, threshold 8 mm). Diagnosis is in `validation/gate1_stick/OBS_REFUSAL.md`. The full head-camera fit was inside the 10 mm / 5 deg gate (5.4 mm, 1.2 deg) and the refusal was driven by one half-surface fit. The split is also sensitive to tiny camera perturbations, so it is a fragile decision and not a reliable estimate of pose error. The 5400-5499 seeds are spent. They are reported, but they do not decide adoption of this amendment.
+
+**Change (flag `TRIM_RELOOK=1`; default off).** On the first observation only, and only when the refusal reason is exactly `observability refused: half-surface fits disagree` and no pick exists yet:
+1. Look 1: executed waist yaw +3 deg; look 2 (if needed): waist pitch -4 deg. Smooth 0.5 s move through the motor PD law, from encoders and pelvis IMU only.
+2. Settle test: all joints within 0.02 rad of target and joint speed under 0.05 rad/s for 0.1 s. A timeout of 1.5 s after the move, or a pelvis tilt below the existing 0.94 limit, is a terminal refusal.
+3. One new head capture at the settle tick, then the unchanged vision gates (split <= 8 mm, sigma_y, support, confidence). Every look is logged (refusal split, move start, settle tick, time to settle).
+4. At most 2 re-looks. A refusal after the second look is a terminal refusal.
+5. Look 2 is planned from the measured pose after look 1. The pick then starts from the measured configuration, as the existing retry path does.
+
+**Scope and what is not covered.** The trigger is limited to the first observation before any pick. A waist move with the hand near the part is out of scope. The re-look does not use the index-pad retry path. That path is dead in the current code (a non-empty retry reason ends the trial in the engine, so the recapture channel has never fired in any recorded run; recorded in the implementation commit message). Fixing it is not part of this amendment.
+
+**Dev evidence (dev seeds only; before this amendment, not used to pass or fail anything).**
+- Flag-off trace identity (old recorded runs at revision cecb999): S20 5431 and S13 5412 reproduce control, bus, RGB and depth hashes exactly.
+- Flag-on, seed 5431: first look refused at 0.65 s, settled after 0.60 s, second observation registered (split 4.3 mm). Trial ran to its normal stop at 19.1 s. Accepted pose 0.38 mm and 0.013 deg from truth at the capture tick. Sensor replay exact (0 of 19095 ticks).
+- Dev S20 refusal scan, seeds 1-150 (flag off, observation stop): 1 refusal in 150 (seed 95, split 9.9 mm on the re-look run). Seed 95 with the flag on: the first look refused, the second registered, the trial ran to its normal stop at 19.1 s with no fixture hits and no left-arm contact. The scan was cut from seeds 1-300 because the host was heavily loaded; the rate estimate is therefore coarse.
+- Dev-48 (seeds 124-139, S15, S17, S18), flag on against flag off, both under the current code: 48 of 48 trials have identical control, proprioceptive bus, depth, stop reason and simulated time. No trial triggered the re-look. The rendered RGB frame differs by at most one intensity level in 14 pixels in 23 trials (renderer rounding under load; flag-off also differs from its recorded run in the same way). The earlier comparison against the recorded dev-48 runs (revision fd642af5) is not a valid baseline, because `motion.py` changed since then; it is not used.
+- Re-look cost: about 0.6 s of simulated time for the move and settle per look. Each look costs about 2-4 s of wall compute (vision estimate, `elapsed_ms` 3.3-3.8 s on the refusing runs). The move time is counted in simulated cycle time.
+
+**Confirmatory (third gate-1 confirmatory).**
+- Seeds 5600-5899, n = 300, S13-S24 with seed s on slot S(13 + (s-5600) mod 12), 25 trials per slot, profile `stick`, `TRIM_INDEX_CLEAR_DEV=0.005`, `TRIM_RELOOK=1`. Plan file `validation/gate1_relook/PLAN-relook-confirm300.json`, code `b3d236f8`.
+- Seed-usage check (before this plan): no run-store config uses a seed in 5600-5899.
+- **Pass rule.** Per trial: the audit `retention_screen` must be true (the gate-1 rule: at least 6998 ticks of continuous opposed right-hand contact; drift at most 5 mm and 3 deg in the 7 s hold; no fixture or left-arm contact; front clearance over 10 mm; floor margin over 50 mm; no solver warning). Any trial that does not reach the hold, times out, is stopped or errors is a failure. A refusal after two re-looks is a failure. Nothing is re-run or deleted.
+- **Adoption.** Wilson 95% lower bound of the pass rate over all 300 trials at least 0.95. For n = 300 this allows at most 7 failures (lower bound 0.9526); 8 failures give 0.9483 and fail.
+- **Why n = 300.** One random refusal should not decide the gate. With n = 100 the bound allows no failures, so a single refusal would decide it. At n = 300 the bound tolerates 7, so the gate is decided by the pass rate, not one trial.
+- **Reporting.** Every failure is reported with its failure class and its re-look log. The result is reported alongside 97/100 (seeds 5300-5399) and 99/100 (seeds 5400-5499) and is never pooled with them. Re-look time is counted in simulated cycle time.
+
+**Not claimed.** Nothing here claims re-look success on the full 100-seed refusal class, on other slots beyond the confirmatory design, or on physical hardware. No hardware claim is made.
