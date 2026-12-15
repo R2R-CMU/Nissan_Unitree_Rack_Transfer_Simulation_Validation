@@ -140,3 +140,22 @@ For each of the 15 candidates the static LP residual R about the CoM and the gra
 - Per-stage counts, for each stage: A (pull reached), B (release undisturbed), C (grasp formed, thumb and index both loaded at confirm), D (pull and loss during d), E (hold), plus the pass count.
 - Mouth check, transit collisions if any, and the release motion.
 - Comparison of observed loss timing with the predicted fraction ranking (Spearman, n = 15, descriptive).
+
+## Run3 results (A2 protocol, driver sha256 5e9d3bc7, seeds 101 and 928)
+
+Summary: `near_com_run3_summary.json` (scalars, stage fields and gates; no coordinates).
+
+- **Trials:** 30 (15 candidates × 2 seeds). **Pass: 3** (83-48076 c80 seed 101; 83-48076 c120 seeds 101 and 928). Pass pulls 0.856–0.866 m, hold drift ≤ 2.1 mm / 1.65°.
+- **Stage A (pull to d1):** 22 of 30 reached d1 (≥ d1 − 10 mm). The 8 failures: 4 losses during stage (a) with candidate 13 (the library grasp), and 4 stops or losses in the first 0.02–0.07 m of the pull.
+- **Stage B (release undisturbed, ≤ 5 mm, ≤ 3°):** 21 of 22. The one failure: 7/928 (release drift).
+- **Stage C (near-CoM grasp formed, thumb and index loaded at confirm):** **22 of 22** among trials that reached d1. This is the first valid stage-C result. The A2 transit fixed the run2 collision.
+- **Losses after C:** 19 during the d-stage pull, 1 during the hold (11/101), none during transit.
+- **Mouth check (post-hoc, not gated):** 1 of 30 trials had every digit contact below the mouth. In the rest, the largest digit-contact x was 0.008–0.017 m above the mouth plane (one at −0.050 m). The generator's window was on triangle centroids, not contact points, so the pads reach 1–2 cm inside the mouth plane. This is a deviation from the pre-registered mouth rule, which is not gated.
+- **Flags:** 29 of 30 trials carry a rack, palm or floor flag at some stage (reported, not gated).
+
+### Prediction check (descriptive, n = 15 candidates, mean pull per candidate)
+
+- **Fraction reading (primary):** predicted failure at or after shelf exit (0.82 m). Most losses were at 0.47–0.65 m, earlier than predicted. The three passes at 0.86 m are cases the fraction reading called failures. **The fraction prediction is not supported.**
+- **Absolute reading (counter-hypothesis):** rank correlations are in `near_com_run3_summary.json` (descriptive, n = 15).
+- **Closure depth matters within a base grasp.** For 83-48076, c42 lost during the pull in both seeds, and c80 and c120 passed or nearly passed. The LP residual and static prediction are identical across closure variants, so the prediction does not see this.
+- **Not claimed:** no candidate is validated, and seeds 101 and 928 are dev-only. The 0.855 m rule was missed by 0.6 mm in 12/928.
