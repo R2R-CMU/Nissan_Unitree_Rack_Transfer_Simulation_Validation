@@ -1604,3 +1604,17 @@ With the correct mapping:
   - (i) reduce palm registration bias below about 0.3 mm and measure the mount;
   - (ii) a different independent reference;
   - (iii) an owner decision on how calibration validity is established.
+
+**4g2b: palm-reference registration bias** (dev/inhand-wire be97b8ee; development only, **no threshold registered**).
+- **Decomposition** of the 0.79 mm bias at exact X:
+  - most of it comes from depth noise combined with model-to-data ICP (about 0.4 mm along x);
+  - the palm plane is weakly observed in rotation (SE 0.3–0.4 mm at 12 frames);
+  - rack/cart geometry inside the 15 mm band causes occasional catastrophic frames;
+  - finger leakage, CAD sampling density and depth-edge masking were ruled out.
+- **v2 registration** (data-to-model, 30° normal gate, refuse frames with fewer than 1,500 matches). Residual bias on 3 fresh frame seeds: 0.35, 1.04 and 0.49 mm, mean 0.63 (SE 0.21). The 0.3 mm target is **not met**.
+- **Natural draws 8201–8208:** provisional threshold about 4.9 mm. Rejections were 0 of 3 within budget and **0 of 5 outside budget** (the out-of-budget draws are 1.3–3.3 mm of true bias), so the check has no demonstrated power below about 4 mm. Injected biases of 3 and 5 mm are recovered.
+- **Limits:**
+  - seed 2 was used for tuning;
+  - the check frames are shared across draws;
+  - the single-factor ladder came from an uncommitted scratch script.
+- **Reading:** the palm stays a gross-bias screen (about 4–5 mm). The independent 2 mm shared-bias check required by Amendment 6 §3 is **not achieved**, and the pre-walk condition stays **open** pending the owner's choice among options (i)–(iii) above.
