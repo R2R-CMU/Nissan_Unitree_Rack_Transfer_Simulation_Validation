@@ -1,0 +1,25 @@
+{
+ "note": "Amendment 4i/4j diagnosis, evaluator only, dev stick. Points are classified with truth; robot FK and CAD are used only for diagnosis. No rule changed.",
+ "breakdown_9_runs_7_frames_each": {
+  "cut_points_total": "about 93,000 over 63 frames (about 13,300 per frame)",
+  "part_within_3mm_of_truth_CAD": "100% (all 9 runs, all sampled frames)",
+  "robot_12_to_30mm_of_FK_surface": "0%",
+  "other": "0%",
+  "note": "Robot points within 12 mm are already removed by the estimator. No robot or other points remain in the cut in these samples. The rack was not separately labelled, but no rack points were found within 3 mm-to-30 mm of the part."
+ },
+ "single_frame_check_S13_seed1_k11200": {
+  "cut_points": 13328,
+  "truth_CAD_distance_mm_p5_p50_p95": [
+   0.2,
+   0.6,
+   1.2
+  ],
+  "estimator_800_sample_inliers_at_3mm": 541,
+  "estimator_inlier_fraction_on_4000_subsample": 0.1422,
+  "dense_front_facing_CAD_samples": 53621,
+  "dense_CAD_fraction_within_3mm": 0.983,
+  "dense_CAD_fraction_within_1mm": 0.699,
+  "median_distance_mm_to_fitted_dense_CAD": 0.76
+ },
+ "conclusion": "The low inlier fraction is from the estimator testing inliers against 800 CAD samples out of about 110,000 (linspace in inhand.py), not from non-part points. A robot self-filter would remove nothing here. The 4i ROI premise (13,000 mostly non-part points) was wrong. A CAD-density change would need Amendment 4j, pre-registered before evaluation. Not registered in this commit."
+}
