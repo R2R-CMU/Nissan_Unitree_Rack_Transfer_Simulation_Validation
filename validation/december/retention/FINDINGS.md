@@ -1303,3 +1303,19 @@ With the correct mapping:
 - **Preload:** a deeper closure did not clearly reduce roll losses.
 - **Disclosed deviations:** the x160 variants were also run in an unplanned smoke run on the run3 seeds; 83-48076-x160 was excluded by a kinematic test.
 - **Status:** this is a dev result on a single grasp family, chosen after seeing data. It needs a pre-registered replication on fresh seeds, and a check with the real arm instead of a floating hand.
+
+**Gate 2 run6 replication and arm reach** (dev/gate2-lib 54fc8c96 pre-registration; 49199955, acaf55ff, b0cb61a4).
+- **Replication of 114009-c120** (20 fresh dev seeds, floating hand, rules and gate unchanged): 11/20 pass, Wilson 95% 34–74%.
+  - Losses: 5 in stage (d), 1 in stage (e).
+  - Secondary arm x160: 3/20 (5–36%).
+  - The floating-hand near-CoM grasp therefore succeeds about half the time.
+- **Stage (a) with candidate 13:** 13/68 did not reach d1.
+  - 6 were grip losses, 5 of them in the first 0.009–0.075 m.
+  - 7 stopped 0–6 mm short of the d1 gate.
+- **Real-arm reach** (kinematic, from the recorded docked stance at S01–S12):
+  - the grasp is reachable at all 12 slots;
+  - a planted pull reaches only 0.11–0.12 m before joint limits and IK failure, so d1 = 0.36 m and the full 0.865 m are not reachable by arm motion alone;
+  - the earlier "0.51 m planted pull" figure is not reproduced, and its source was not found;
+  - the step-back solve did not resolve, and may be a solver artifact.
+- **Implication:** extracting the long trim needs whole-body withdrawal, with the robot stepping back while it holds the shelf-supported part. That is a loaded-locomotion capability, which stays disabled until gate 1 passes. The near-CoM grasp also needs reliability work beyond about 55%.
+- **Status:** long-trim extraction is not achieved and is parked behind gate 1 and loaded walking.
