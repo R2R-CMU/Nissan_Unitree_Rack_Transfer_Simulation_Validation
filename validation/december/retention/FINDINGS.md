@@ -970,3 +970,16 @@ This is one physics trial (S13, engine seed 0), scored offline. It has not been 
 - To be registered before any evaluation, then 48 dev trials, a reviewer pass and the confirmatory 5400–5499 run.
 
 **Related, from dev/inhand-g.** The live policy does not yet use the calibrated in-hand estimate or the 4f filter (policy.py uses nominal X). The calibration and filter exist offline only. The in-hand route to gate 1 therefore also needs wiring into the policy, followed by a review and a replay check.
+
+### In-hand route availability under `stick` (dev only; dev/inhand-g 708572d3)
+
+**Why `stick` accepts 0/70 frames uncalibrated where `release` accepts 43/70.** The 4b covariance gate requires a max-axis σ_t of at most 2.5 mm. The median is 2.54 mm under `stick` against 2.34 mm under `release`. Residuals and inlier counts are similar, so the held pose's geometry pushes the frames just over the gate.
+
+**The live policy does not use calibration or the 4f filter** (policy.py:48). Both exist only offline.
+
+**Exact-X remainder** (dev, 8 runs at S13/S19/S24):
+- Even with the camera extrinsic known exactly, registration fails on 67–70 of 70 hold frames in 5 of the 8 runs, with the "low explanation" cause.
+- On the 127 frames that do register: p95 2.26 mm / 1.06°, worst 3.47 mm / 1.63°.
+- The bias budget derived from these, b_t ≈ 2.7 mm and b_r ≈ 1.9°, is provisional. It is conditional on registration succeeding and is not registered.
+
+**Consequence.** As built, the in-hand re-estimate route to gate 1 has low availability at S19/S24 hold poses. The cause is the hold geometry and the registration, not calibration. The other route, drift from closure of at most 5 mm / 3°, also fails: 12–17 mm. Both gate-1 routes before loaded walking are currently blocked.
