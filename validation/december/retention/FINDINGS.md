@@ -1547,3 +1547,20 @@ With the correct mapping:
 - **Amendment 4l, registered before any evaluation:** select the refined fit by dense residual, and refuse as ambiguous when a distinct fit is within 5% residual.
 - **Its test:** fresh dev runs (S13/S19/S24 × seeds 760–762), with the main stream and four wrong-prior controls through the unchanged 4f filter. The mandatory result is zero out-of-gate issues.
 - **Not gate evidence:** the 9 diagnostic runs are now tuning data.
+
+**Wrist in-hand estimator wired into the policy** (dev/inhand-wire 43de65c5, flag `--inhand-wrist`, off by default; dev only; not gate evidence).
+- **Flag off:** the trace sha is identical before and after the change (c831da26…, S13 seed 0, stick).
+- **Calibration:** the registered 4e procedure on dev draw 5000 passed on the first attempt (LOO QA median 0.52 mm, max 1.02 mm). The policy sees only X, cov, QA and the model hash. Truth error (0.79 mm, 0.11°) is in an evaluator-only file. LOO QA cannot see a bias shared by all poses, which is the open 4g check.
+- **Flag on, S13 seed 0** (a development seed, one run):
+
+  | Stage | Accepted | Error vs truth (median / max) | Out of gate |
+  |---|---|---|---|
+  | Raw | 49/70, the 21 refusals all low explanation; no weak covariance (it was 60/70 before) | 0.99 / 2.56 mm | 0 |
+  | Issued (4f filter) | 45/70 | 0.73 / 1.81 mm | 0 |
+
+- **Replay:** sensor replay is exact, with 70 of 70 frames matching including issued outputs.
+- **Review:** no HIGH. LOW, not fixed:
+  - nested QA keys are not checked;
+  - the wrist_root hard-links robot and part files to TRIM_ROOT inodes, so any write through them would modify the release; nothing writes there today, but it is a hazard;
+  - run() outside `__main__` fails for wrist runs.
+- **Still needed for the pre-walk condition:** Amendment 4l (the selection fix, under evaluation); the corrected 4g calibration check; and the held-out seeds 611–615 on this path.
