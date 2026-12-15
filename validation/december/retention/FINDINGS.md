@@ -1564,3 +1564,9 @@ With the correct mapping:
   - the wrist_root hard-links robot and part files to TRIM_ROOT inodes, so any write through them would modify the release; nothing writes there today, but it is a hazard;
   - run() outside `__main__` fails for wrist runs.
 - **Still needed for the pre-walk condition:** Amendment 4l (the selection fix, under evaluation); the corrected 4g calibration check; and the held-out seeds 611–615 on this path.
+
+**Release-tree hard-link hazard closed** (15 December 2026).
+- **The problem:** dev wrist and sensor variant trees had hard-linked the release `robot/` and `parts/` files. 498 release files had link count above 1, so a write in any variant would have changed TRIM_ROOT.
+- **Fix in code:** dev/inhand-wire f2056a86 copies the files instead of linking them. The reviewer found no correctness issue; recorded hashes are content-only and unchanged.
+- **Existing variant trees:** the variants under /home/r2r/nissan-dev-* were re-materialised as copies (3,486 files, contents identical, copy then rename). The release now has 0 multiply-linked files and still passes its own SHA256SUMS.
+- **Operational note (reviewer MEDIUM):** each flag-on run now writes about 74 MB of real copies. Check free disk before any large flag-on matrix, or share one read-only variant per study.
