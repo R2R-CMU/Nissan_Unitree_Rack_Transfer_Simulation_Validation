@@ -1180,3 +1180,11 @@ With the correct mapping:
 - **(c)** Rotation mainly about the pinch axis: 12 of the 14 evaluable losses.
 - **All three:** 8/15.
 - **Verdict:** H as pre-registered ("for each loss") is not supported. Descriptively, most underhook-bench losses are a rotation of the part about the thumb–finger pinch axis after shelf support ends. This bench does not use grasp-library candidates.
+
+**S20-5431 observability refusal: diagnosed** (dev/gate1-obs 0f2848ae; diagnosis of a spent seed).
+- **Reproduced** in reruns and an exact input replay (651/651 ticks), and bit-identical with the clearance flag on or off.
+- **The refusal was false:** the final fit was 5.4 mm / 1.2° from truth, inside the 10 mm / 5° gate. One half-surface fit was 14.6 mm / 4.8° off; the split was 11.4 mm against an 8 mm threshold.
+- **Base rate:** 1 in 783 trials that ran the split check (Wilson 0.02–0.72%).
+- **Cause:** not depth noise, walls or hand contamination. The split is chaotic; camera jitter of 1e-6 to 1e-5 m moves it between 3 and 12.6 mm, and at this pose 21% of single looks are refused.
+- **No vision-refusal recovery existed;** a refusal ended the trial. A re-look from small waist offsets registered 9/9 views within the gate, but those were kinematic, not executed.
+- **Plan (Amendment 8):** an executed waist re-look on this refusal only, at most 2 re-looks, all gates unchanged, timed and counted in cycle time. Then dev checks, a reviewer pass, registration, and the third gate-1 confirmatory on fresh seeds 5600–5899 (n = 300, X = 0.95).
