@@ -727,3 +727,9 @@ The owner answered **"(a)"** in chat on 14 December 2026.
 4. **Defaults and replay.** `engine.py` keeps `release` as its code default. Archived run configs have no `solver` key, so changing the default would replay them under different physics. The served station and every new study set the profile explicitly. Each run records its profile in `order.json`, and the station page states the profile.
 5. **One profile for the whole pipeline.** impratio also changes foot contact. The unloaded-loop results (round 13: 32/40 on seeds 5060–5099, 51/60 on 5000–5059) were measured under `release` and do not carry over. The navigation runner must be able to select the profile, and baseline navigation is re-validated under `stick`, paired on fresh seeds.
 6. **Unchanged.** This decision does not change gate 2. The long trim and pillar remain 0/32 full draws under `release` and 2/32 (one pose) under `stick`. Loaded walking stays disabled until gate 1 passes under this amendment.
+
+### Correction to Amendment 6 (14 December 2026, text only, before any run under Amendment 6)
+
+**4f solver profile.** Amendment 6 §2 lists "the in-hand 4f results" among the `stick` development brackets. That is wrong. The 4f source runs were fix-D-S13-s0, fix-D-S13-S19 and fix-D-S13-S24, all at engine revision 0e5b924e. Their configs have no `solver` key, so they ran under the engine default, `release`. The 4f numbers are therefore `release` results, and nothing about in-hand estimation under `stick` has been measured yet. They still do not count toward gate 1.
+
+**4f slot calibrations.** The "slot-specific" 4f calibrations for S19 and S24 are identical. `observe_qpos` gives the same observation posture for both slots, so calib4e_S19.json and calib4e_S24.json contain the same draws. The S19 and S24 4f rows therefore reuse one calibration; they are not independent calibrations.
