@@ -1,0 +1,96 @@
+# Near-centre-of-mass grasps through a two-stage pull (dev feasibility, pre-registration)
+
+Simulation only. Floating right hand, `stick` (impratio 50), no physics or solver changes. Written before any trial in this study was run.
+
+## Question
+
+Can a grasp near the trim's centre of mass, placed on surface outside the pigeonhole mouth at a partial pull, carry the part through the full 0.865 m withdraw and a 7 s hold? The two-stage strategy: pull with library candidate 13 to d1, release, regrasp near the CoM, then pull the rest.
+
+## Geometry and support (checked before trials)
+
+- Part: part2 (0.807 m, 0.23 kg, CoM at part-frame (0.0027, 0.0066, −0.0036) m). Seat (settled) origin world x = 0.4096 m. Mouth at world x ≈ 0.
+- **d1 = 0.36 m.** The CoM is then at world x = 0.4123 − 0.36 = **0.052 m**, which is 0.052 m inside the shelf front edge (≥ 0.05 m required).
+- **Static support.** The part rests on the shelf over world x ∈ [0, ≈0.45] and is centred laterally (y ≈ 0.007 m; shelf half-width 0.0675 m). The CoM projection lies inside the support region with a 0.052 m margin along x. The part is stable when released (confirmed in stage b, not just assumed).
+- **Surface outside the mouth.** The generator's sampling window is changed to bench-x ∈ (−0.028, 0.0) m at the pulled pose, so sampled surface points lie outside the mouth and within 0.08 m of the CoM. The window is the only change to the generator (see Frozen code). Post-hoc, the digit contact points at the grasp are checked against the mouth (reported).
+
+## Candidates
+
+Generator: `trimstack/grasps.py` at the library's own code (`/home/r2r/dec_grasp_dev/trimstack`), unchanged except the sampling window (`REGION`, default `None` keeps the library behaviour). Pulled pose: `Bench(setback_m = 0.006 − 0.36)`. Search programme: the library's `SEARCH` (seeds 37, 83, 123). Raw samples 8 accepted of 252,000 (fixture 207,233; open-contact 44,750; closing-on-rack 8; blocked-approach 1). `_geometry` then produced 28 closure variants of 8 base grasps (4 rejected for self-crossing).
+
+Top 8 base grasps by the generator's `quality`, one variant each (the variant with the higher `quality`, then the larger digit clearance). All 8 are **two-digit thumb–index** grasps. The generator produced no three-digit grasp in this window.
+
+| # | candidate | generator quality | digits | site–CoM (m) | LP residual, predicted (N·m) |
+|---|---|---:|---|---:|---:|
+| 1 | part2-123-46610-c42 | 2.609 | thumb, index | 0.056 | 0.1426 |
+| 2 | part2-123-48660-c42 | 2.606 | index, thumb | 0.060 | 0.1293 |
+| 3 | part2-123-133697-c42 | 2.576 | thumb, index | 0.065 | 0.1427 |
+| 4 | part2-123-28971-c42 | 2.341 | thumb, index | 0.065 | 0.1420 |
+| 5 | part2-123-49440-c42 | 2.336 | thumb, index | 0.065 | 0.1405 |
+| 6 | part2-123-123262-c42 | 2.316 | thumb, index | 0.057 | 0.1246 |
+| 7 | part2-123-114009-c42 | 2.245 | thumb, index | 0.067 | 0.1440 |
+| 8 | part2-83-48076-c42 | 2.079 | thumb, index | 0.062 | 0.1451 |
+
+The LP residual uses the same friction model as the bound (1.7 sliding, 0.015 torsional, condim 4), computed on the library-style contact points and normals. Prediction file: `near_com_prediction.json` (committed, scalars only).
+
+## Prediction (written before any trial)
+
+- For the 13 far library candidates, the LP residual was 0.42–0.80 N·m, and 12 of them lost at shelf exit. Candidate 13 had 0.11 N·m and held beyond shelf exit.
+- The near-CoM candidates have residuals 0.125–0.145 N·m. That is near candidate 13 and far below the far-grasp range. **A pass is possible but not assured.** The residual is not zero. The prediction is that these grasps are closer to candidate 13's behaviour than to the 12 failing far grasps. This is a prediction only, and it is stated here before any trial.
+- Two-digit pinch: the pinch line passes through both contacts, so the sliding-friction moment arm about it is zero (see the earlier bound). Stick-slip about that line is possible.
+
+## Seeds
+
+Fresh dev seeds: **525 and 538**. Drawn with `numpy.random.default_rng(20261216).choice` over `range(1000)` minus {44, 113, 811, 932, 1205, 342, 351} (the gate-2 seeds and the library-study seeds). Each candidate runs with both seeds.
+
+## Stages (per trial; right hand only)
+
+Observation stand-in: `regrasp_bench.observe` (±3 mm, ±1° per axis) applied to the true part pose, as in the previous study (stated limitation: it reads the true pose).
+
+- **(a) Library candidate 13 pulls to d1.** Library candidate 13 (`part2-123-36481-c80`) grasp at the seat, closure, lift 5 mm, pull 0.36 m at 0.1 m/s.
+- **(b) Release and check.** Open the hand (520 steps), retreat 0.10 m along world −x (1000 steps), and measure the part's pose change after opening. Undisturbed means ≤ 5 mm and ≤ 3°. This is reported as a stage failure and is not part of the pass rule.
+- **(c) Near-CoM grasp.** Observe the part at d1 (stand-in), approach to the candidate's pregrasp (1150 steps), move to the grasp pose (600 steps), close (520 steps), confirm (220 steps). Grasp formed means thumb and index both carry normal force at the end of confirm.
+- **(d) Pull to the full total.** Pull the remaining 0.505 m (total 0.865 m from seat) at 0.1 m/s, 5050 steps.
+- **(e) Hold.** Hold 7.0 s at the end pose (7000 steps).
+
+## Pass rule (all required)
+
+- **Full pull:** part origin displacement from the seat at the end of (e) ≥ 0.855 m (0.865 m with 10 mm slack).
+- **7 s hold:** hold-referenced wrist-relative drift ≤ 5 mm and ≤ 3° at every sample of (e).
+- **No loss:** the `regrasp_bench` lost criterion (closure-referenced drift > 20 mm or > 0.2 rad) is never met in any stage (a)–(e) after its closure, and the `lost` flag is not set.
+- **No left hand:** structurally absent (the model has no left-side body). Recorded, not measured.
+
+Stage (b) is reported separately and does not change the pass rule.
+
+## Per-stage failure counts (reported)
+
+- A: stage (a) does not reach d1 − 10 mm, or loses the grip.
+- B: stage (b) disturbed (drift > 5 mm or > 3°).
+- C: stage (c) grasp not formed (thumb and index both 0 N at end of confirm), or lost during closure.
+- D: lost during the pull (d), or pull short of 0.855 m.
+- E: hold fails the screen or loses the grip.
+- Hand-rack contact (the `rack` flag, which is a hand-to-rack contact) and palm contact are reported per stage. They do not change the pass rule.
+- Post-hoc: the world x of every digit contact at the grasp, compared with the mouth.
+
+## Metrics (per trial)
+
+Stage-by-stage pull, part drift, loss time and pull at loss, digit forces (peak and at loss), opposition fraction per stage, rotation of the part about the centroid pinch axis, hold and closure drift.
+
+## Frozen code and data
+
+| Item | sha256 |
+|---|---|
+| `twostage.py` (driver, private store) | `9af5f1a8afc0e5426ed06150c6fd4e245e85b71af36f4002b2d5b090161cb9d5` |
+| `lib_trial.py` (imported helpers, unchanged from run1) | `9c1da696a11026c1fdd485d818bb67edea9c1fc23935da8784815780e12bde72` |
+| `gen2/trimstack/grasps.py` (generator copy, `REGION` added) | `9361ec4528942f50a8aa8be836d686d43cd410b041aefc3dbe7133b771bb7615` |
+| Library generator original `/home/r2r/dec_grasp_dev/trimstack/grasps.py` | `7f8c558af450f73de1eb3541d8cbf952b7712cf7e6df68a0e21229bf586799a7` |
+| Candidate file `near_com_candidates.json` (private, geometry-bearing, not committed) | recorded in the results file |
+
+Only the sampling window differs between the generator copy and the original (the `REGION` parameter, default `None`).
+
+## Amendments
+
+- None before the first trial.
+
+## Data handling
+
+Committed: this file, `near_com_prediction.json`, and the sanitized results summary (scalars and trace checksums, no coordinates). Not committed: driver code, candidate geometry, raw traces, the run store.
