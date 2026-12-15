@@ -46,15 +46,16 @@ def tasks(name, setname, cams, solvers):
 
 
 def build_wrist_root(out):
-    """Scene variant with wrist_cam only. Robot and part meshes are hard-linked, not symlinked,
-    so sensor_contract.design_tree accepts the variant root. Release files are untouched."""
+    """Scene variant with wrist_cam only. Robot and part meshes are copied (not symlinked, so
+    sensor_contract.design_tree accepts the variant root; not hard-linked, so a write in the
+    variant can never reach the release inodes). Release files are untouched (about 74 MB copied)."""
     root = Path(ROOT).resolve()
     out = Path(out)
     axes = look_at_axes(WRIST_POS, WRIST_TARGET)
     build(root, out, body_cams=[('wrist_cam', 'right_wrist_yaw_link', WRIST_POS, axes)])
     for name in ('robot', 'parts'):
         (out / name).unlink()
-        shutil.copytree(root / name, out / name, copy_function=os.link)
+        shutil.copytree(root / name, out / name, copy_function=shutil.copy2)
     return out
 
 
