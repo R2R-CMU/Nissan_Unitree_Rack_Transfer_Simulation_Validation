@@ -892,3 +892,28 @@ Most loop failures happen on the return leg, in both arms. The unloaded loop und
 **Not delivered.**
 - A lateral reference for D02–D06, D08–D18 and walked S25–S30. The front-face head-depth returns are dense, but the 3 mm dividers at 141 mm pitch are not separated by the current gap logic. Tags have not been re-checked at crouched stances.
 - The deep crouch classes (D13–D18) were not run.
+
+### In-hand re-estimate under `stick`, intermediate (dev only; dev/inhand-g d925ef99)
+
+This is one physics trial (S13, engine seed 0), scored offline. It has not been reviewed and is not a validation.
+- **Reproduction under `release`.**
+  - The physics truth is identical to the archived run (pose error 5.327 mm).
+  - The calibrated offline dump for draw 5000 matches the archived 4f dump exactly: 70/70 flags, 62 accepted.
+- **Uncalibrated in-hand path under `stick`: 0/70 frames accepted** (60 weak covariance, 10 low explanation).
+  - The same code accepts 43/70 under `release`. The reason for this difference is under investigation.
+- **Calibrated, registered 4f filter** (746346bc, unchanged), applied offline to 20 dev calibration draws:
+  - 20/20 passed;
+  - no estimate issued out of gate;
+  - worst issued estimate 2.94 mm.
+  - Exact-X reference: median 0.94 mm, worst 2.8 mm. Calibration error dominates in 4 of the 20 draws.
+- **Correction to earlier coordinator status messages.** Those said that at impratio 50 the in-hand estimate "rejects every frame". That applies only to the uncalibrated path. The calibrated offline filter passed the dev draws above.
+- **Open:**
+  - rotation figures;
+  - whether the live engine path uses the calibrated estimate;
+  - the corrected 4g calibration check (Amendment 6 §3);
+  - held-out seeds 611–615.
+- **Coordinator decision on the 4g bias level** (to be registered on dev/inhand-g before any held-out run):
+  - acceptable bias = gate (5 mm / 3°) minus the p95 exact-X remainder, measured on dev seeds across S13/S19/S24 and several engine seeds;
+  - placement uncertainty from the registered docked-shift model (±3 mm base, ±2 mm part, ±0.5° yaw);
+  - the check uses permitted inputs only.
+  The owner may override this.
