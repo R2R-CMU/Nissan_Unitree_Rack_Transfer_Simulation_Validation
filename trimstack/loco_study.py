@@ -33,6 +33,7 @@ ROOT_START = np.array([-1.65, .62, .765])
 DURATION = 8.0
 TURN_DURATION = 14.0   # a saturated raw turn runs at about 0.29 rad/s
 VIS_DURATION = 10.0
+YAW_CURVE_S = 3.0      # phase 4: constant yaw-rate command length for yawrate:<rad_per_s> conditions (empty floor)
 CONTROL = .02
 DEPTH_EVERY = 5        # head depth every 100 ms, as in the engine walk
 ONSET = (.5, .75)
@@ -100,6 +101,8 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
             return mode, (req if mode else requested), face
         skill.network.motion_request = patched
     spec = RAW.get(cond) if cond in RAW else (DBX[cond][0] if cond in DBX else None)
+    if cond.startswith('yawrate:'):
+        spec = ('const', (0., 0., float(cond.split(':')[1])), YAW_CURVE_S)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
     started = False
     armed = [False]
@@ -178,7 +181,7 @@ def _capture_depth(renderer, m, d, rng, seed):
     return depth.astype(np.float32)
 
 
-def run(out, cond, seed, load=0.):
+def run(out, cond, seed, load=0., solver='release'):
     from .motion import observe_qpos
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
@@ -187,6 +190,16 @@ def run(out, cond, seed, load=0.):
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    if cond.startswith('yawrate:'):
+        # Empty floor: racks, sources and parts take no part in the yaw-curve characterisation (robot and floor only).
+        for g in range(m.ngeom):
+            if (m.geom(g).name or '').startswith(('target', 'source', 'part')):
+                m.geom_contype[g] = 0
+                m.geom_conaffinity[g] = 0
+    if solver == 'stick':
+        m.opt.impratio = 50.      # engine.py convention: development bracket, physics model only
+    elif solver != 'release':
+        raise ValueError('Unknown solver profile')
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     vis = cond in VIS
@@ -275,7 +288,9 @@ def run(out, cond, seed, load=0.):
     body_v = np.stack([np.sum(vel * fwd, 1), np.sum(vel * np.stack([-fwd[:, 1], fwd[:, 0]], 1), 1)], 1)
     wz = np.gradient(head, CONTROL)
     t = np.array([x['t'] for x in tr])
-    if cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
+    if cond.startswith('yawrate:'):
+        window = YAW_CURVE_S
+    elif cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
         window = RAW[cond][2]
     elif cond in DBX:
         window = DBX[cond][0][2]
@@ -349,5 +364,6 @@ if __name__ == '__main__':
     ap.add_argument('--cond', required=True)
     ap.add_argument('--seed', type=int, required=True)
     ap.add_argument('--load', type=float, default=0.)
+    ap.add_argument('--solver', choices=['release', 'stick'], default='release')
     a = ap.parse_args()
-    run(a.out, a.cond, a.seed, a.load)
+    run(a.out, a.cond, a.seed, a.load, solver=a.solver)
