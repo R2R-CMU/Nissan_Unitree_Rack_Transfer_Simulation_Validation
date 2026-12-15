@@ -1,0 +1,29 @@
+{
+ "note": "Discriminator diagnostic (descriptive, dev only, stick, 9 runs). Signals are policy-computable (no truth). Truth used only to label issued estimates bad (5 mm / 3 deg) and to measure the prior error. No threshold registered; no 4k.",
+ "bad_issued_8": "off7_4: 5, off10_5: 1, off20_8: 2 (all wrong-prior control streams). Main stream: 608 issued, 0 bad.",
+ "per_signal_reject_all_bad_vs_main_coverage_lost": {
+  "residual_mm": "bad 0.461-0.793 (med 0.715); main good med 0.469, p95 0.592. Reject value>=0.461 costs 58.9% of main issued.",
+  "inlier_fraction": "bad 0.881-1.000 (med 0.962); main good median 1.000. No separation.",
+  "normal_consistency_median": "bad 0.981-0.986; main good 0.981-0.985. Reject value>=0.981 costs 96.5%.",
+  "score_margin_rel": "bad 0.000-0.051 (med 0.026); main good median 0.000 (most main are ties). Reject <=0.051 costs 96.7%.",
+  "jump_mm_from_previous_issued": "bad 0.000-4.140 (med 3.111); main good median 0.315, p95 0.989. Reject >=0 costs 100%; reject <=4.14 would cost 100%."
+ },
+ "conclusion": "No single signal rejects all 8 bad issues without removing most main-stream issues. Residual is the most informative (about 59% main coverage lost at the threshold that catches all bad). Not registered.",
+ "prior_error_at_hold_truth_eval_only": {
+  "frames": 629,
+  "translation_mm_p5_p50_p95_max": [
+   13.2,
+   15.0,
+   18.5,
+   19.8
+  ],
+  "rotation_deg_p5_p50_p95_max": [
+   3.56,
+   4.56,
+   5.21,
+   5.48
+  ],
+  "fraction_within_7mm_and_4deg": 0.0,
+  "reading": "In these runs the grasp-plan prior at hold is about 15 mm and 4.6 deg off, so the 7 mm / 4 deg control is nearer than the typical prior, and the 20 mm / 8 deg control is beyond it. The head-camera prior error is not measured here."
+ }
+}
