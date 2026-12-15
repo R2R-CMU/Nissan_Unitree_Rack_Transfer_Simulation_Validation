@@ -1584,3 +1584,23 @@ With the correct mapping:
 - **The range-noise term causes the drop, not the extrinsic error.** Even arm A completes only 15/20 here: 3 move timeouts and 2 destination corridor misses.
 - **Mechanism (D's 7 "rack not visible"):** the failure is the final start-pose check after the visual back-walk, at about 1.46 m. The aisle fit just before it saw the rack on 10/10 frames. `rack_front_gap` (navigation.py:157) keeps points within a **fixed 2.5 mm band** of the fitted plane and needs at least 40 of them. At 1.46 m the modelled range noise is σ ≈ 7 mm, so only about 28% of points fall in the band. This is a likely cause, not yet instrumented.
 - **Reading:** this is a noise-unaware threshold in our software, not a sensor or physical limit. The next step is a noise-aware band, derived from the nominal sensor spec that the policy is allowed to know, tested on fresh paired dev seeds with the model on. Rack AprilTags are not indicated by this result.
+
+**Corrected 4g (shared hand-eye bias check), feasibility** (dev/inhand-wire 244e9f4b; proposal file only, **not registered**).
+- **Acceptable shared bias:** a = 2.0 mm. That is the 5 mm gate minus 2.78 mm, the worst exact-X fit error.
+- **Candidates:**
+  - **Palm (the only candidate kept):** right_hand_palm_link is rigid with the wrist camera's link. It needs no encoders, no rack board and no calibration poses, and it is seen in the same render.
+  - **Finger links:** rejected, because they carry encoder offsets.
+  - **Forearm:** not visible from the wrist camera.
+  - **Head camera:** does not observe X.
+- **Result: the palm does not yet meet the accuracy constraint.**
+  - Registration bias at exact X is 0.79 mm (upper bound 1.21).
+  - An assumed 0.5 mm / 0.1° palm-mount error shifts the estimate by 0.6 mm, and a 0.5° finger-encoder offset by 0.9 mm.
+  - At the derived threshold of about 4.7 mm: 0 of 2 false rejects on in-budget draws, but **0 of 4 power** on out-of-budget draws (2.7–3.5 mm). These are fresh draws 8101–8106; the sample is very small.
+  - G1/Dex3 tolerances were not found in sources and are marked as assumed.
+- **Status:** at most a gross-bias screen of about 4 mm. The pre-walk condition of Amendment 6 §3 therefore stays **open**:
+  - closure drift p95 is about 15 mm against 5 mm;
+  - there is no independent check of shared calibration bias at 2 mm.
+- **Options to put to the owner:**
+  - (i) reduce palm registration bias below about 0.3 mm and measure the mount;
+  - (ii) a different independent reference;
+  - (iii) an owner decision on how calibration validity is established.
