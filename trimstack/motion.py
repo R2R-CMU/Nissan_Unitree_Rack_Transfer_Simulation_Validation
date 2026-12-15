@@ -272,16 +272,23 @@ class _Arm:
         bound, the best trial is used when it improves on the nominal clearance, otherwise the nominal
         path. Every outcome is logged in last_clearance['mode'].
         """
-        started = perf_counter()
+        self._call_started = perf_counter()
         try:
             return self._clear_search(init, open_q, p, R, approach, tree, reach)
         finally:
-            self.clear_wall += perf_counter() - started
+            self.clear_wall += perf_counter() - self._call_started
 
-    def _clear_directions(self, near_index, near_part, R):
-        """Fixed order: contact normal, hand +y, hand -y, hand +z, hand -z (projected to the plane normal to the approach)."""
+    def _over_budget(self):
+        """Evaluation budget, or cumulative wall time including the call in progress."""
+        return (self.clear_evals >= CLEAR_MAX_EVALS or
+                self.clear_wall + (perf_counter() - self._call_started) > CLEAR_WALL_S)
+
+    def _clear_directions(self, near_index, near_part, R, raw):
+        """Fixed order: contact normal, hand +y, hand -y, hand +z, hand -z (projected to the plane normal to the approach).
+        The contact normal is flipped when the index is already inside the part, so it always points out."""
         dirs = []
-        for c in (near_index - near_part, R[:,1], -R[:,1], R[:,2], -R[:,2]):
+        normal = (near_index - near_part) * (-1. if raw < 0 else 1.)
+        for c in (normal, R[:,1], -R[:,1], R[:,2], -R[:,2]):
             v = np.r_[0., c[1], c[2]]
             if np.linalg.norm(v) > 1e-9:
                 dirs.append(v/np.linalg.norm(v))
@@ -305,8 +312,8 @@ class _Arm:
         self.last_clearance = dict(base, mode='clear', shift_mm=0.)
         if raw >= m:
             return reach
-        dirs = self._clear_directions(near_index, near_part, R)
-        if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S or not dirs:
+        dirs = self._clear_directions(near_index, near_part, R, raw)
+        if self._over_budget() or not dirs:
             self.last_clearance = dict(base, mode='bound_nominal', shift_mm=0.)
             return reach
         taper = np.clip((15-np.arange(16))/float(CLEAR_TAPER_WAYPOINTS), 0., 1.)
@@ -317,7 +324,7 @@ class _Arm:
         for k, direction in enumerate(dirs):
             step = max(CLEAR_MIN_STEP_M, m - raw)
             while step <= CLEAR_RADIUS_M + 1e-9:
-                if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
+                if self._over_budget():
                     break
                 self.clear_evals += 1
                 offsets = [direction*step*w for w in taper]
@@ -337,7 +344,7 @@ class _Arm:
                                                other_shift_mm=round(1000*others_min(trial), 2), evals=self.clear_evals)
                     return trial
                 step += max(CLEAR_MIN_STEP_M, 1.2*(m - clr))
-            if self.clear_evals >= CLEAR_MAX_EVALS or self.clear_wall > CLEAR_WALL_S:
+            if self._over_budget():
                 break
         if best is not None and best[0] > raw:
             self.last_clearance = dict(base, mode='fallback_best', direction=best[3], shift_mm=round(1000*float(best[2]), 2),

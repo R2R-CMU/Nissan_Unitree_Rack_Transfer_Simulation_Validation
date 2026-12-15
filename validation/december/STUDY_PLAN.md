@@ -763,3 +763,15 @@ These are development results on dev seeds. They do not count toward gate 1.
 - Confirmatory: seeds 5400–5499 at S13–S24 (100 trials), stick, `TRIM_INDEX_CLEAR_DEV=0.005`. Plan file `validation/gate1_stick/PLAN-clr-confirm100.json`. Scored by the unchanged `validation/gate1_stick/gate1.py` rule (7 s hold, wrist-relative drift ≤ 5 mm and ≤ 3°, no fixture or left-arm contact, front clearance > 10 mm, floor margin > 50 mm, no solver warnings, all 100 trials run). Pass requires the Wilson 95% lower bound ≥ 0.95 (X = 0.95, the same value as Amendment 1). Every failure is reported. `gate1.py` writes to `results-stick-clr-confirm100.json` through `--tag`; the committed 97/100 record is not overwritten.
 
 **Unchanged.** The pass rule, X, the seed sets for the 5300–5399 gate, the release profile, and the scope (simulation only, right hand only, no truth in the controller).
+
+### Amendment 7 addendum (before the confirmatory run; dev only, 15 December 2026)
+
+**Reviewer pass on the final diff (`f5e3649e`).** No HIGH findings. Two MEDIUM findings were fixed in the commit that carries this addendum:
+- The wall-time guard was checked only between calls. It now also counts the call in progress (`_over_budget`), so one planner call cannot run past the 20 s bound.
+- When the index was already inside the part (negative signed clearance), the contact normal pointed into the part. It is now flipped so it always points out. This branch never occurred on dev data: the minimum raw clearance over 84 planning records was 1.06 mm.
+
+Both fixes leave every dev decision unchanged. Two trials re-planned on the fixed code reproduce the recorded direction, evaluation count and clearance exactly. The flag-off trace check was repeated on the fixed code and matches the baseline (bus, trajectory and evaluation arrays).
+
+**Open LOW findings, recorded and not fixed.** (a) `right_hand_palm_link` has no geometry in the planning model, so the palm is not checked. (b) An infinite nominal other-finger clearance makes any non-index link inside the 2 cm box fail the check; this is conservative. (c) The nominal scan runs on every planner call after the budget is spent; it is not counted against the budget. (d) The sign of the surface distance comes from the nearest sample's normal and can be wrong at thin edges; the error is conservative. (e) `gate1.py` does not write the plan path or the flag value into its results file; this addendum and the plan file carry that record.
+
+**Confirmatory code.** The confirmatory run uses the commit that carries this addendum, with `TRIM_INDEX_CLEAR_DEV=0.005`.
