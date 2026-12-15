@@ -1,0 +1,225 @@
+{
+ "note": "Sanitized round-14 summary; no traces. Pass rule as in drift_analysis.classify.",
+ "dev_check": {
+  "seeds": [
+   170,
+   171,
+   195,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "base_source": "sweep (same code, fit log ON, verified inert)",
+  "base": {
+   "n": 23,
+   "passed": 13,
+   "rate": 0.5652,
+   "wilson95": [
+    0.3681,
+    0.7437
+   ],
+   "median_loop_s": 76.64,
+   "p95_loop_s": 84.48,
+   "falls_runs": 0,
+   "rack_contact_runs": 0,
+   "failure_classes": {
+    "vis_back rack front lost": 3,
+    "start check rejected": 1,
+    "destination corridor": 1,
+    "start check correction limit (other)": 1,
+    "return-pose miss": 1,
+    "move timeout (other)": 2,
+    "vis_back move timeout": 1
+   }
+  },
+  "fix": {
+   "n": 23,
+   "passed": 13,
+   "rate": 0.5652,
+   "wilson95": [
+    0.3681,
+    0.7437
+   ],
+   "median_loop_s": 76.64,
+   "p95_loop_s": 84.48,
+   "falls_runs": 0,
+   "rack_contact_runs": 0,
+   "failure_classes": {
+    "vis_back move timeout": 2,
+    "vis_back rack front lost": 2,
+    "start check rejected": 1,
+    "destination corridor": 1,
+    "start check correction limit (other)": 1,
+    "return-pose miss": 1,
+    "move timeout (other)": 2
+   }
+  },
+  "paired": {
+   "n_paired": 23,
+   "base_only_pass": 0,
+   "fix_only_pass": 0,
+   "mcnemar_exact_p": 1.0
+  },
+  "by_seed": {
+   "170": {
+    "base": "vis_back rack front lost",
+    "fix": "vis_back move timeout"
+   },
+   "171": {
+    "base": "vis_back rack front lost",
+    "fix": "vis_back rack front lost"
+   },
+   "195": {
+    "base": "vis_back rack front lost",
+    "fix": "vis_back rack front lost"
+   },
+   "100": {
+    "base": "start check rejected",
+    "fix": "start check rejected"
+   },
+   "101": {
+    "base": "destination corridor",
+    "fix": "destination corridor"
+   },
+   "102": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "103": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "104": {
+    "base": "start check correction limit (other)",
+    "fix": "start check correction limit (other)"
+   },
+   "105": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "106": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "107": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "108": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "109": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "110": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "111": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "112": {
+    "base": "return-pose miss",
+    "fix": "return-pose miss"
+   },
+   "113": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "114": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "115": {
+    "base": "move timeout (other)",
+    "fix": "move timeout (other)"
+   },
+   "116": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "117": {
+    "base": "PASS",
+    "fix": "PASS"
+   },
+   "118": {
+    "base": "vis_back move timeout",
+    "fix": "vis_back move timeout"
+   },
+   "119": {
+    "base": "move timeout (other)",
+    "fix": "move timeout (other)"
+   }
+  }
+ },
+ "validation": {
+  "seeds": [
+   5500,
+   5559
+  ],
+  "base": {
+   "n": 41,
+   "passed": 33,
+   "rate": 0.8049,
+   "wilson95": [
+    0.6599,
+    0.8977
+   ],
+   "median_loop_s": 77.98,
+   "p95_loop_s": 89.8,
+   "falls_runs": 0,
+   "rack_contact_runs": 1,
+   "failure_classes": {
+    "move timeout (other)": 3,
+    "start check correction limit (other)": 1,
+    "S13 corridor": 3,
+    "rack touch": 1
+   }
+  },
+  "fix": {
+   "n": 41,
+   "passed": 32,
+   "rate": 0.7805,
+   "wilson95": [
+    0.6329,
+    0.88
+   ],
+   "median_loop_s": 77.44,
+   "p95_loop_s": 89.8,
+   "falls_runs": 0,
+   "rack_contact_runs": 1,
+   "failure_classes": {
+    "move timeout (other)": 3,
+    "vis_back rack front lost": 2,
+    "S13 corridor": 3,
+    "rack touch": 1
+   }
+  },
+  "paired": {
+   "n_paired": 41,
+   "base_only_pass": 1,
+   "fix_only_pass": 0,
+   "mcnemar_exact_p": 1.0
+  }
+ }
+}
