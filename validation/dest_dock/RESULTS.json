@@ -1561,6 +1561,601 @@
       }
     }
   },
+  "phase4_validation_turn_offset": {
+    "baseline": {
+      "median_loop_s": 79.4,
+      "n": 40,
+      "p95_loop_s": 87.5,
+      "pass_count": 29,
+      "wilson95": [
+        57.2,
+        83.9
+      ]
+    },
+    "code_commit": "24c36d45 (navigation.py unchanged after it)",
+    "falls": 0,
+    "note": "Validation seeds 5260-5299, paired, stick. Baseline vs stick + --turn-offset 0.04 (registered in 24c36d45). Dev 100-119 result was committed in 5152ad57 before these outcomes were read. Measurement, not a claim of significance; McNemar exact two-sided on discordant pairs.",
+    "paired": {
+      "baseline_only": 4,
+      "both": 25,
+      "both_fail": 1,
+      "mcnemar_exact_p": 0.1795654296875,
+      "offset_only": 10
+    },
+    "rack_or_invalid_contact_ms": 0,
+    "runs": {
+      "v5_base_5260": {
+        "contact": 0,
+        "fail": "dest_dock: Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5261": {
+        "contact": 0,
+        "fail": "return_to_start: turn: move timeout",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5262": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.3
+      },
+      "v5_base_5263": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.42
+      },
+      "v5_base_5264": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 72.36
+      },
+      "v5_base_5265": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 82.22
+      },
+      "v5_base_5266": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 87.52
+      },
+      "v5_base_5267": {
+        "contact": 0,
+        "fail": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5268": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.06
+      },
+      "v5_base_5269": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.86
+      },
+      "v5_base_5270": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 75.52
+      },
+      "v5_base_5271": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.38
+      },
+      "v5_base_5272": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 83.52
+      },
+      "v5_base_5273": {
+        "contact": 0,
+        "fail": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5274": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.48
+      },
+      "v5_base_5275": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.28
+      },
+      "v5_base_5276": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.44
+      },
+      "v5_base_5277": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 92.96000000000001
+      },
+      "v5_base_5278": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.88
+      },
+      "v5_base_5279": {
+        "contact": 0,
+        "fail": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5280": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 73.16
+      },
+      "v5_base_5281": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 84.98
+      },
+      "v5_base_5282": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 78.9
+      },
+      "v5_base_5283": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.08
+      },
+      "v5_base_5284": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 83.42
+      },
+      "v5_base_5285": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 75.24
+      },
+      "v5_base_5286": {
+        "contact": 0,
+        "fail": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5287": {
+        "contact": 0,
+        "fail": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5288": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.16
+      },
+      "v5_base_5289": {
+        "contact": 0,
+        "fail": "return_to_start: start check rejected: fit disagrees with odometry",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5290": {
+        "contact": 0,
+        "fail": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5291": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.86
+      },
+      "v5_base_5292": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.78
+      },
+      "v5_base_5293": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.42
+      },
+      "v5_base_5294": {
+        "contact": 0,
+        "fail": "dest_dock: Destination approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_base_5295": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.34
+      },
+      "v5_base_5296": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 82.28
+      },
+      "v5_base_5297": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.12
+      },
+      "v5_base_5298": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.62
+      },
+      "v5_base_5299": {
+        "contact": 0,
+        "fail": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5260": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 75.94
+      },
+      "v5_off_5261": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 75.34
+      },
+      "v5_off_5262": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.02
+      },
+      "v5_off_5263": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.46000000000001
+      },
+      "v5_off_5264": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.32000000000001
+      },
+      "v5_off_5265": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 86.52
+      },
+      "v5_off_5266": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 83.42
+      },
+      "v5_off_5267": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.4
+      },
+      "v5_off_5268": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.84
+      },
+      "v5_off_5269": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.64
+      },
+      "v5_off_5270": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.42
+      },
+      "v5_off_5271": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 78.52
+      },
+      "v5_off_5272": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 75.8
+      },
+      "v5_off_5273": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.98
+      },
+      "v5_off_5274": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.66
+      },
+      "v5_off_5275": {
+        "contact": 0,
+        "fail": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5276": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 82.02
+      },
+      "v5_off_5277": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.96000000000001
+      },
+      "v5_off_5278": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.42
+      },
+      "v5_off_5279": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 73.02
+      },
+      "v5_off_5280": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.64
+      },
+      "v5_off_5281": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.02
+      },
+      "v5_off_5282": {
+        "contact": 0,
+        "fail": "return_to_start: vis_back: rack front lost",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5283": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.82000000000001
+      },
+      "v5_off_5284": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 81.9
+      },
+      "v5_off_5285": {
+        "contact": 0,
+        "fail": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5286": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 85.96000000000001
+      },
+      "v5_off_5287": {
+        "contact": 0,
+        "fail": "s13_dock: S13 approach: Stopped outside the approach corridor",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5288": {
+        "contact": 0,
+        "fail": "return_to_start: start check: correction limit reached",
+        "falls": 0,
+        "full": false,
+        "loop": null
+      },
+      "v5_off_5289": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 74.86
+      },
+      "v5_off_5290": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 69.4
+      },
+      "v5_off_5291": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.64
+      },
+      "v5_off_5292": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 77.52
+      },
+      "v5_off_5293": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 79.86
+      },
+      "v5_off_5294": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 80.92
+      },
+      "v5_off_5295": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.92
+      },
+      "v5_off_5296": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 78.5
+      },
+      "v5_off_5297": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 76.72
+      },
+      "v5_off_5298": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 84.66
+      },
+      "v5_off_5299": {
+        "contact": 0,
+        "fail": null,
+        "falls": 0,
+        "full": true,
+        "loop": 85.08
+      }
+    },
+    "turn_offset": {
+      "median_loop_s": 79.0,
+      "n": 40,
+      "p95_loop_s": 86.0,
+      "pass_count": 35,
+      "wilson95": [
+        73.9,
+        94.5
+      ]
+    }
+  },
   "runs": {
     "base2_pristine_s0": {
       "contact_steps": 0,
