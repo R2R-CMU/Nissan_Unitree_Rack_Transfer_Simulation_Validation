@@ -7,8 +7,8 @@ Pre-registration: `PRE_REGISTRATION.md` (commit ea1ffa64, before any trial). Dri
 - 28 trials (14 candidates × dev seeds 342, 351). **0 of 28 passed.** The reachability check is N/A, since no candidate passed.
 - Gates failed (count of trials): G1 pull 6, G2 rear clear 5, G3 opposition 26, G4 no loss 28, G5 hold screen 11, G6 no palm/rack/floor 27.
 - G3 and G6 failures are mostly downstream of the loss. Once the part falls, hold opposition is zero and floor or palm flags follow. Only candidate 13 reached the hold with opposition.
-- 16 trials show the part leaving the grip at 0.80–0.83 m of withdraw. The trim's rear clears the rack mouth at about 0.823 m, so many losses coincide with that point. This is an observed coincidence, not a tested mechanism.
-- Four trials lost the grip at pull 0.00 m, 0.00 m, −0.008 m and 0.0006 m with a rack flag. These are early failures during withdraw start, with the hand separating from the part while the part stays in the rack. Approach-stage rack contact was not logged per stage, so failure class A cannot be separated from them with this run.
+- 19 of the 28 losses occur at 0.80–0.83 m of part pull, and 5 occur below 0.1 m (the early failures below). The trim's rear clears the rack mouth at about 0.823 m, so many losses coincide with that point. This is an observed coincidence, not a tested mechanism.
+- Five losses occur at pull below 0.1 m. Four of these (pull 0.00 m, 0.00 m, −0.008 m, 0.0006 m) carry a rack flag. These are early failures during withdraw start, with the hand separating from the part while the part stays in the rack. Approach-stage rack contact was not logged per stage, so failure class A cannot be separated from them with this run.
 
 ## Candidate 13 (part2-123-36481, thumb + middle, two digits)
 
