@@ -154,6 +154,7 @@ def simulate(folder,config,live=False):
     ticks=[];captured=[]
     walking=walk
     observe_at=None if walk else 650
+    recapture_at=None
     # Evaluator only: robot-to-fixture contact during the whole walk, before dock-ready too.
     walk_steps=0;walk_names=set();walk_first=None
     if walk:(folder/'docking').mkdir()
@@ -197,6 +198,11 @@ def simulate(folder,config,live=False):
                         depth[rng.random(depth.shape)<.05]=0.
                     np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
                     rgb=None
+                if k==recapture_at:
+                    event('Register second head image')
+                    rgb,depth,frame_s=capture(renderer,d)
+                    if not config['depth']:depth=None
+                    np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -213,6 +219,9 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                if packet is not None and packet.get('recapture_request') and recapture_at is None:
+                    recapture_at=k+1
+                    with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
                 if packet is not None and 'dock' in packet:
                     s.update(packet)
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)

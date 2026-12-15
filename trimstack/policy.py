@@ -33,10 +33,13 @@ class Controller:
         self.observed=False
         self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
         self.pick=None
+        self.retries=0
+        self.recapture_pending=False
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
     def observe(self,obs):
         self.observed=True
+        self.recapture_pending=False
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
         spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
         result=estimate(obs.rgb,obs.depth,spec)
@@ -58,7 +61,9 @@ class Controller:
         if not options:
             self.info['reason']='No collision-free grasp in this library'
             return
-        self.pick=Pick(self.root,self.slot,T,options,start=self.nom)
+        # A retry re-plans from the measured configuration, so the approach starts where the hand is.
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if self.retries else self.nom))
+        self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
@@ -90,7 +95,7 @@ class Controller:
             raise ValueError('Invalid observation or sensor clock')
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
-        if obs.rgb is not None and not self.observed:self.observe(obs)
+        if obs.rgb is not None and (not self.observed or self.recapture_pending):self.observe(obs)
         elif obs.depth is not None and self.pick and self.pick.candidate is not None:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
@@ -98,6 +103,12 @@ class Controller:
         cmd=policy.step(obs.joints,obs.rates,self.imu,.001,obs.tactile)
         phase=policy.phase if self.pick else 'Settle at source'
         if self.pick and self.pick.done:self.info['reason']=self.pick.reason
+        if self.pick and self.pick.done and self.pick.reason=='index pad contact: retry':
+            # One retry: ask the engine for a fresh head image, then re-observe and re-plan.
+            self.retries+=1
+            self.recapture_pending=True
+            self.info['retry_t']=round(obs.t,4)
+            return np.zeros(43),'Retry approach',float(policy.grip_effort),self.info['reason'],{'recapture_request':True}
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
 class Mission:

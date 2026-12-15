@@ -20,7 +20,7 @@ class PreshapeGuard(unittest.TestCase):
             if path.name in allowed:
                 continue
             text = path.read_text(errors='ignore')
-            for knob in ('TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV'):
+            for knob in ('TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV', 'TRIM_PAD_MODE'):
                 if knob in text and path.name not in ('motion.py', 'station.py', 'test_preshape_guard.py'):
                     hits.append(path.name + ':' + knob)
         self.assertEqual(hits, [], 'TRIM_PRESHAPE_DEV must not be set outside motion.py: ' + ', '.join(hits))

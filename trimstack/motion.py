@@ -84,6 +84,8 @@ def _matrix(q):
 PRESHAPE_INDEX_FRAC = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
 # Dev-only tactile stop threshold (N) on the index pad. 0 disables it. Amendment value is set before evaluation.
 PAD_STOP_N = float(os.environ.get('TRIM_PAD_STOP_DEV', '0') or 0)
+# 'retry': stop, request a new head image, re-plan once. 'reanchor': tested negative (unreachable at 36 mm).
+PAD_STOP_MODE = os.environ.get('TRIM_PAD_MODE', 'retry')
 
 class Unreachable(ValueError):
     """No collision-checked path at the selected dock."""
@@ -346,6 +348,7 @@ class Pick:
         self.phase = 'settle'
         self.reason = ''
         self.done = False
+        self.retry_enabled = True  # the controller clears this after one retry
         self.candidate = None
         self.rejected = []
         self.t = 0.
@@ -441,6 +444,9 @@ class Pick:
             else:
                 if (PAD_STOP_N and tactile is not None and self.path[self.index][0] == 'guarded approach'
                         and self.arm.ctx is not None and tactile[0] > PAD_STOP_N):
+                    if PAD_STOP_MODE == 'retry':
+                        self._finish('index pad contact: retry' if self.retry_enabled else 'grasp aborted: second index contact')
+                        return np.zeros(43)
                     try:
                         segments, shift = self.arm.reanchor(sensed, self.arm.ctx, self.index)
                     except Unreachable as exc:

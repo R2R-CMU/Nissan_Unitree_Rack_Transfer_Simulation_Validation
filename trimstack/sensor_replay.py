@@ -115,6 +115,7 @@ def replay_design(folder,design):
     predicted=[]
     phases=[]
     dock_frames=0
+    pending_recapture=None
     reason=''
     for k,row in enumerate(rows):
         rgb=depth=None
@@ -123,10 +124,14 @@ def replay_design(folder,design):
             dock_frames+=1
         elif k==observed_at:
             rgb,depth=image(folder/'sensors.npz',['rgb','depth'] if config['depth'] else ['rgb'])
+        elif k==pending_recapture:
+            rgb,depth=image(folder/f'recapture-{k:05d}.npz',['rgb','depth'] if config['depth'] else ['rgb'])
         require((k in captures)==(rgb is not None or depth is not None),
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
         cmd,phase,_,reason,data=policy.tick(obs)
+        if data and data.get('recapture_request'):
+            pending_recapture=k+1
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
         require(np.shape(cmd)==(43,) and np.isfinite(cmd).all(),'Invalid replay torque')
