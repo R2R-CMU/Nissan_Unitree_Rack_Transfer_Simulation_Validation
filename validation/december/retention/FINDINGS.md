@@ -1660,3 +1660,21 @@ With the correct mapping:
   - 4g needs an independent calibration check, and the palm reference is not yet sufficient (owner decision pending);
   - 4l must be merged onto the wired policy path (dev/inhand-wire) behind its flag;
   - held-out seeds 611–615 must be run with exact replay.
+
+**Depth averaging at the start check: inert under its pre-set sway gate** (dev/dest-dock 3d63ce1a; `--depth-average`, default off).
+- **Design:** a fallback used only when the per-frame fits give fewer than 3. It averages depth per pixel over the window, then runs the unchanged `rack_front` / `gap_edge`. It is gated on head drift ≤ 1 cm / 0.3°, from encoders, IMU and odometry. The design was fixed before the fresh seeds.
+- **Result on fresh seeds 2000–2019:**
+
+| Arm | Full loops |
+|---|---|
+| D, `--sensor-error` | 10/20 |
+| F, `--sensor-error --depth-average` | 10/20 |
+| A0, flags off | 15/20 |
+| AF, `--depth-average` alone | 15/20 |
+
+  - Each pair is trace-identical on all 20 seeds, because the gate rejected every averaged attempt.
+  - On the dev seeds, the head drifts 0.6–1.3 cm and **1.2–2.3°** during the "standing" window. That is balance sway, too large for pixel averaging.
+- **Reading:**
+  - Averaging pixels needs motion compensation. The next candidate is to pool body-frame points across frames, transformed by the policy's own encoder and IMU odometry, before the plane and gap fit.
+  - The baseline loop rate is still only 15/20 without the sensor model, and 10/20 with it.
+- The commit trailer on 3d63ce1a reads Haiku 5.5, against the standing rule. It is left as is, with no history rewrite.
