@@ -40,7 +40,7 @@ def plane_band(z, f_px, spec, legacy):
     return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
 
 
-def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None):
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
@@ -61,7 +61,12 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None):
     ok = (P[:,2]>-.50) & (P[:,2]<.47) & (P[:,1]<.28) & (P[:,1]>-.79)
     ok &= (abs(P[:,0]-last_range)<.23) & (P[:,0]>.18)
     Q = P[ok, :2]
+    if trace is not None:   # diagnostic recorder only (NAV_STARTCHECK_LOG); no effect on the fit
+        trace.update(n_valid=int(len(z)), n_band=int(ok.sum()), seed_range=float(last_range),
+                     cam_fwd_z_deg=float(np.degrees(np.arcsin(np.clip(-camera.xmat.reshape(3, 3)[2, 2], -1., 1.)))))
     if len(Q) < 180:
+        if trace is not None:
+            trace['gate'] = 'points'
         return None
     zQ = z[ok]
     f_px = K[0,0]
@@ -77,18 +82,29 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None):
         if votes[k]>best[0]:
             best = (votes[k],a,k/300.)
     votes,a,b=best
+    if trace is not None:
+        trace.update(n_S=int(len(S)), votes=int(votes), vote_a=None if a is None else float(a), vote_b=None if b is None else float(b))
     if votes < 90:
+        if trace is not None:
+            trace['gate'] = 'vote'
         return None
     for width in (.005,.0025,.002):
         mask = np.abs(S[:,0]*np.cos(a)-S[:,1]*np.sin(a)-b) < plane_band(zS, f_px, noise_spec, width)
         group = S[mask]
+        if trace is not None:
+            trace.setdefault('groups', []).append(dict(width=width, n=int(len(group)),
+                                                       ptp=None if len(group) == 0 else float(np.ptp(group[:,1]))))
         if len(group)<80 or np.ptp(group[:,1])<.11:
+            if trace is not None:
+                trace['gate'] = 'group_%g' % width
             return None
         slope, inter = np.polyfit(group[:,1],group[:,0],1)
         a=np.arctan(slope)
         b=float(inter*np.cos(a))
     mask = np.abs(Q[:,0]*np.cos(a)-Q[:,1]*np.sin(a)-b) < plane_band(zQ, f_px, noise_spec, .0025)
     edge = Q[mask,0]*np.sin(a)+Q[mask,1]*np.cos(a)
+    if trace is not None:
+        trace.update(gate='ok', n_edge=int(len(edge)), fit_a=float(a), fit_b=float(b))
     return b,float(a),float(np.percentile(edge,99.9)),len(edge)
 
 

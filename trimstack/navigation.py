@@ -88,7 +88,7 @@ def _body_points(d, depth, last_range):
     return P[ok, :2], z[ok]
 
 
-def gap_edge(e, hi=GAP_HI, min_group_m=0.):
+def gap_edge(e, hi=GAP_HI, min_group_m=0., trace=None):
     """Lateral face (pelvis frame, left positive) of the occupied group beside the empty band nearest the robot.
 
     Returns (edge or None, info). None when no band of at least GAP_MIN_M separates two occupied groups
@@ -101,6 +101,8 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
     edges = np.arange(GAP_LO, hi + GAP_BIN_M / 2, GAP_BIN_M)
     h, _ = np.histogram(sel, bins=edges)
     occ = h >= 5
+    if trace is not None:   # diagnostic recorder only (NAV_STARTCHECK_LOG)
+        trace.update(hist=h.tolist(), hist_lo_m=float(GAP_LO), n_sel=int(sel.size))
     groups = []
     i, n = 0, len(occ)
     while i < n:
@@ -113,6 +115,8 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
             i = j + 1
         else:
             i += 1
+    if trace is not None:
+        trace['occ_bins'] = [[int(i), int(j)] for i, j in groups]
     cands = []
     for k in range(len(groups) - 1):
         lo_g, hi_g = groups[k], groups[k + 1]
@@ -141,14 +145,17 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
     rack when it falls inside the window. rack_front itself is not modified. Returns
     (distance, heading, edge, n, info) or None.
     """
-    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec)
+    rf = None if trace is None else {}
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf)
+    if trace is not None:
+        trace['rf'] = rf
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
@@ -156,7 +163,11 @@ def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m
     f_px = intrinsics(depth.shape)[0, 0]
     mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
-    edge, info = gap_edge(e, hi, min_group_m)
+    gt = None if trace is None else {}
+    edge, info = gap_edge(e, hi, min_group_m, trace=gt)
+    if trace is not None:
+        gt['info'] = info
+        trace['gap'] = gt
     if edge is None:
         return None
     return b, a, edge, int(e.size), info
@@ -448,6 +459,7 @@ class Mission:
         self.debug = [] if os.environ.get('NAV_DEBUG_LOG') else None
         self.vis_to_active = False
         self.check_corrections = 0      # round 11: visual re-check after each start correction (at most two)
+        self.sc_log = [] if os.environ.get('NAV_STARTCHECK_LOG') else None   # diagnostic only; see _sc_try
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
         MissionSkill.TURN_FIX_BAND = float(turn_fix) if turn_fix else None
         MissionSkill.TURN_HANDOVER = float(turn_handover) if turn_handover else None
@@ -580,32 +592,40 @@ class Mission:
         skill = self.skill
         if self.check is not None and depth is not None:
             view = self._pelvis_view(joints)
+            frame = None if self.sc_log is None else dict(
+                t=round(float(t), 4), ms=self.ms, mode=self.check.get('mode'), odo_x=float(skill.p[0]), odo_y=float(skill.p[1]),
+                odo_heading=float(skill.heading), seed_range=float(skill.last_range), bias_seed=float(skill.last_bias),
+                n_depth_valid=int(np.count_nonzero((depth > .15) & (depth < 3.))), attempts=[])
             if self.check.get('mode') == 'aisle':
                 # Aisle: range and plane heading from rack_front (yaw correction); the gap edge only when it exists.
-                raw = rack_front(self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if raw is None:
                     for cand in ACQUIRE_RANGES:
-                        raw = rack_front(self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if raw is not None:
                             break
                 if raw is None:
                     self.check['fits'].append(None)
                 else:
                     skill.last_range = float(raw[0])
-                    gap = rack_front_gap(self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
-                                                        noise_spec=skill.noise_spec)
+                    gap = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI,
+                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec)
                     self.check['fits'].append((float(raw[0]), float(raw[1]), None if gap is None else float(gap[2])))
             else:
-                hit = rack_front_gap(self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if hit is None:
                     # Round 11: acquisition sweep over candidate ranges when the odometry seed misses (sensor-only, as DestApproach).
                     for cand in ACQUIRE_RANGES:
-                        hit = rack_front_gap(self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if hit is not None:
                             break
                 if hit is not None:
                     skill.last_range = float(hit[0])
                 self.check['fits'].append(None if hit is None else (hit[0], hit[1], hit[2]))
+            if frame is not None:
+                frame['fit'] = self.check['fits'][-1] if self.check['fits'] else None
+                frame['fit'] = None if frame['fit'] is None else [float(v) for v in frame['fit'] if v is not None]
+                self.sc_log.append(frame)
         if self.ms % 20 == 0 and self.ms > 0:
             *_, fallen = skill.block(joints, rates, np.asarray(self.gyro_buf, float),
                                      np.asarray(self.accel_buf, float), round(t, 6), depth=depth)
@@ -621,6 +641,14 @@ class Mission:
                     status['event'] = self.events[-1][1]
                 return np.zeros(43), status
         return self._torque(skill.job.targetq.copy(), joints, rates), status
+
+    def _sc_try(self, frame, call, *args, **kw):
+        """Start-check diagnostic: the same pure fit call, with a trace dict when NAV_STARTCHECK_LOG is set. No effect on values."""
+        if frame is None:
+            return call(*args, **kw)
+        att = {}
+        frame['attempts'].append(att)
+        return call(*args, trace=att, **kw)
 
     def _pelvis_view(self, joints):
         """Pelvis-frame kinematics for rack_front (the frame LocoSkill uses for its own rack fit)."""
@@ -852,7 +880,7 @@ class Mission:
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
                     dest_debug=self.debug, settle_log=MissionSkill.LOG,
                     dest_ready_estimate=getattr(self.dest, 'ready_estimate', None),
-                    dest_t0=self.dest_t0)
+                    dest_t0=self.dest_t0, startcheck_log=self.sc_log)
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
@@ -1149,6 +1177,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
+    if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
+        (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
     print(json.dumps({k: result[k] for k in ('seed', 'legs', 'full_loop_s', 'controller_reason', 'wall_s')},
                      default=str), flush=True)
