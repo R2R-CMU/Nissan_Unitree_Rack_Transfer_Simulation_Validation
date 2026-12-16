@@ -1,0 +1,439 @@
+{
+ "scope": "Short base-move characterisation of MissionSkill.walk_to / walk_hold under SONIC (stick solver), standing at the initial pose, dev only. Truth used for evaluation only. Code e237226d.",
+ "caveat": "Seeds 900-902 gave identical results in 103 of 108 repeat rows: the harness seed did not perturb the start, so each cell is effectively one deterministic trial.",
+ "frame": "along/across: truth displacement in the initial body frame projected on the command direction; yaw_final: truth yaw change after a 1.5 s settle; odo_along: controller odometry along the command.",
+ "cells": {
+  "walk_to|right|0.1": {
+   "along_m": 0.08368,
+   "across_m": 0.02983,
+   "yaw_final_rad": 0.0454,
+   "odo_along_m": 0.04982,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.03": {
+   "along_m": 0.01332,
+   "across_m": -0.01842,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00269,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.08": {
+   "along_m": 0.02954,
+   "across_m": -0.01392,
+   "yaw_final_rad": 0.1298,
+   "odo_along_m": 0.01368,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.02": {
+   "along_m": 0.02245,
+   "across_m": -0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.06": {
+   "along_m": 0.077,
+   "across_m": -0.03562,
+   "yaw_final_rad": 0.1431,
+   "odo_along_m": 0.0414,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.15": {
+   "along_m": 0.2109,
+   "across_m": -0.01083,
+   "yaw_final_rad": 0.1089,
+   "odo_along_m": 0.17261,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.15": {
+   "along_m": 0.13784,
+   "across_m": 0.01611,
+   "yaw_final_rad": 0.08,
+   "odo_along_m": 0.02642,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.05": {
+   "along_m": 0.00893,
+   "across_m": -0.00679,
+   "yaw_final_rad": 0.1461,
+   "odo_along_m": -0.00679,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.12": {
+   "along_m": 0.02979,
+   "across_m": -0.06247,
+   "yaw_final_rad": 0.1493,
+   "odo_along_m": 0.11199,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.04": {
+   "along_m": 0.07626,
+   "across_m": -0.0298,
+   "yaw_final_rad": 0.1428,
+   "odo_along_m": 0.04278,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.1": {
+   "along_m": 0.11768,
+   "across_m": -0.04281,
+   "yaw_final_rad": 0.1067,
+   "odo_along_m": 0.0781,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.02": {
+   "along_m": 0.02245,
+   "across_m": -0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.04": {
+   "along_m": 0.02245,
+   "across_m": -0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.06": {
+   "along_m": 0.07394,
+   "across_m": -0.01889,
+   "yaw_final_rad": 0.1411,
+   "odo_along_m": 0.04067,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.1": {
+   "along_m": 0.15598,
+   "across_m": -0.06974,
+   "yaw_final_rad": 0.1752,
+   "odo_along_m": 0.15686,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.15": {
+   "along_m": 0.22271,
+   "across_m": -0.00617,
+   "yaw_final_rad": 0.2892,
+   "odo_along_m": 0.18017,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.03": {
+   "along_m": -0.02245,
+   "across_m": 0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": 0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.05": {
+   "along_m": -0.01205,
+   "across_m": -0.00305,
+   "yaw_final_rad": 0.1355,
+   "odo_along_m": 0.01754,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.08": {
+   "along_m": 0.0904,
+   "across_m": 0.02063,
+   "yaw_final_rad": 0.0308,
+   "odo_along_m": 0.07959,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.12": {
+   "along_m": 0.05716,
+   "across_m": 0.00274,
+   "yaw_final_rad": 0.0436,
+   "odo_along_m": 0.05384,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.02": {
+   "along_m": -0.00361,
+   "across_m": -0.02245,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": 0.00348,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.04": {
+   "along_m": -0.01243,
+   "across_m": -0.01823,
+   "yaw_final_rad": 0.1077,
+   "odo_along_m": -0.00536,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.06": {
+   "along_m": 0.00382,
+   "across_m": -0.02024,
+   "yaw_final_rad": 0.1351,
+   "odo_along_m": 0.01067,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.1": {
+   "along_m": 0.00597,
+   "across_m": -0.01414,
+   "yaw_final_rad": 0.117,
+   "odo_along_m": 0.01316,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.15": {
+   "along_m": 0.23313,
+   "across_m": -0.13953,
+   "yaw_final_rad": 0.1036,
+   "odo_along_m": 0.2322,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.03": {
+   "along_m": 0.00361,
+   "across_m": 0.02245,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00348,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.05": {
+   "along_m": -0.00199,
+   "across_m": 0.01531,
+   "yaw_final_rad": 0.1307,
+   "odo_along_m": -0.00953,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.08": {
+   "along_m": 0.05402,
+   "across_m": 0.0105,
+   "yaw_final_rad": 0.1171,
+   "odo_along_m": 0.02115,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.12": {
+   "along_m": 0.0875,
+   "across_m": 0.02675,
+   "yaw_final_rad": 0.0763,
+   "odo_along_m": 0.04471,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.02": {
+   "along_m": 0.01332,
+   "across_m": -0.01842,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00269,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.04": {
+   "along_m": 0.01332,
+   "across_m": -0.01842,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00269,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.06": {
+   "along_m": 0.0133,
+   "across_m": -0.00764,
+   "yaw_final_rad": 0.1263,
+   "odo_along_m": -0.0024,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.1": {
+   "along_m": 0.04847,
+   "across_m": -0.04081,
+   "yaw_final_rad": 0.1168,
+   "odo_along_m": 0.03125,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|diag|0.15": {
+   "along_m": 0.1621,
+   "across_m": -0.02391,
+   "yaw_final_rad": 0.256,
+   "odo_along_m": 0.17561,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.03": {
+   "along_m": 0.02984,
+   "across_m": 0.00822,
+   "yaw_final_rad": 0.1122,
+   "odo_along_m": 0.00033,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.05": {
+   "along_m": 0.07781,
+   "across_m": -0.03416,
+   "yaw_final_rad": 0.1523,
+   "odo_along_m": 0.04242,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.08": {
+   "along_m": 0.07316,
+   "across_m": -0.03658,
+   "yaw_final_rad": 0.1487,
+   "odo_along_m": 0.03796,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_hold|fwd|0.12": {
+   "along_m": 0.22031,
+   "across_m": -0.02052,
+   "yaw_final_rad": 0.0717,
+   "odo_along_m": 0.18154,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.03": {
+   "along_m": 0.02245,
+   "across_m": -0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.05": {
+   "along_m": 0.02131,
+   "across_m": 0.01255,
+   "yaw_final_rad": 0.0954,
+   "odo_along_m": -0.00795,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.08": {
+   "along_m": 0.13888,
+   "across_m": -0.05166,
+   "yaw_final_rad": 0.1271,
+   "odo_along_m": 0.09726,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|fwd|0.12": {
+   "along_m": 0.19052,
+   "across_m": -0.08797,
+   "yaw_final_rad": 0.2196,
+   "odo_along_m": 0.16168,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.02": {
+   "along_m": -0.02245,
+   "across_m": 0.00361,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": 0.00728,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.04": {
+   "along_m": -0.01024,
+   "across_m": 0.00112,
+   "yaw_final_rad": 0.1119,
+   "odo_along_m": 0.01954,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.06": {
+   "along_m": -0.01377,
+   "across_m": 0.00425,
+   "yaw_final_rad": 0.0997,
+   "odo_along_m": 0.01599,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.1": {
+   "along_m": 0.09863,
+   "across_m": 0.03497,
+   "yaw_final_rad": 0.063,
+   "odo_along_m": 0.09217,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|back|0.15": {
+   "along_m": 0.093,
+   "across_m": -0.01162,
+   "yaw_final_rad": 0.0259,
+   "odo_along_m": 0.04292,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.03": {
+   "along_m": -0.00361,
+   "across_m": -0.02245,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": 0.00348,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.05": {
+   "along_m": 0.00764,
+   "across_m": -0.01729,
+   "yaw_final_rad": 0.1282,
+   "odo_along_m": 0.01472,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.08": {
+   "along_m": 0.01002,
+   "across_m": -0.02827,
+   "yaw_final_rad": 0.138,
+   "odo_along_m": 0.01657,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|left|0.12": {
+   "along_m": 0.03896,
+   "across_m": 0.00386,
+   "yaw_final_rad": 0.0594,
+   "odo_along_m": 0.04149,
+   "reason": "move timeout",
+   "fell": false
+  },
+  "walk_to|right|0.02": {
+   "along_m": 0.00361,
+   "across_m": 0.02245,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00348,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.04": {
+   "along_m": 0.00361,
+   "across_m": 0.02245,
+   "yaw_final_rad": 0.0861,
+   "odo_along_m": -0.00348,
+   "reason": "settled",
+   "fell": false
+  },
+  "walk_to|right|0.06": {
+   "along_m": 0.03414,
+   "across_m": 0.01527,
+   "yaw_final_rad": 0.1252,
+   "odo_along_m": 0.0054,
+   "reason": "settled",
+   "fell": false
+  }
+ }
+}
