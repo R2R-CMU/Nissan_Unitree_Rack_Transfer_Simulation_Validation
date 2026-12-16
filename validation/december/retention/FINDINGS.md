@@ -1702,3 +1702,7 @@ With the correct mapping:
 - **Latency**, 30 interleaved frames, same host under load: median **10.37 s → 1.20 s** (p95 11.48 → 1.48 s), about 8.7×.
 - **Where the time went:** the old cost was a 777k-point occluder KD-tree query. The new cost is the CAD-frame match over 24 fits, about 0.45 s.
 - **Still too slow:** the 0.5 s target is not met, and no control-need number has been established yet. No GPU path: torch is not in the runtime.
+- **Refusal-path equivalence of fast=True** (dev/inhand-wire dc556266): all 540 items identical in decision, selected fit and residuals, with max pose difference 0.0 mm.
+  - Items: the wrong-prior streams off7_4, off10_5, off20_8 and flip180x on every 7th frame, plus 4j on the main stream.
+  - Refusal reasons exercised (flip180x only): low explanation, ambiguous fit, residual too large, weak CAD match.
+  - fast=True is therefore a pure speed change on all exercised paths.
