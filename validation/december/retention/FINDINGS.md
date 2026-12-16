@@ -1678,3 +1678,20 @@ With the correct mapping:
   - Averaging pixels needs motion compensation. The next candidate is to pool body-frame points across frames, transformed by the policy's own encoder and IMU odometry, before the plane and gap fit.
   - The baseline loop rate is still only 15/20 without the sensor model, and 10/20 with it.
 - The commit trailer on 3d63ce1a reads Haiku 5.5, against the standing rule. It is left as is, with no history rewrite.
+
+**4l in-hand selection wired into the policy path, combined dev batch** (dev/inhand-wire d4572f19; `--inhand-select 4l`, wrist only, default unchanged).
+- **Identity:**
+  - Flag-off matches the base: trajectory 24520cea, bus f84241f9.
+  - Wrist with 4l keeps the same trajectory and bus. The hold command is computed before the in-hand estimate (policy.py 133-135), so the estimate is not yet acted on during the hold.
+  - The 4l replay is exact: 70/70 frames, 0 differing commands.
+- **Combined dev** (S13/S19/S24 × seeds 770-772, fresh calibration draws 9201-9209, 629 frames):
+
+| Measure | Result |
+|---|---|
+| Issued | 611 (97%) |
+| Issued out of gate | 0 |
+| Issued error, median / p95 / max | 0.96 / 1.66 / 2.38 mm |
+
+  - Every run stops at the pre-walk check "Grip and full clearance need independent confirmation", as designed.
+- **Latency problem: median 10.3 s, p95 11.0 s per estimate** on the contended host. That is not usable inside a 7 s hold, so the estimator must be made faster before it can be closed in the loop.
+- **Held-out proposal:** drafted (validation/december/inhand_heldout_proposal_20261216.md), not registered, blocked on the owner's 4g calibration decision.
