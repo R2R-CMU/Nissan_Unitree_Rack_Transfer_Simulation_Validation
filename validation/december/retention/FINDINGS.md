@@ -1767,3 +1767,19 @@ With the correct mapping:
 - **Next, both pre-registered:**
   - **Rack-AprilTag start check** (dev/start-tag, rack tags are allowed by NEXT_AGENT rule 16): feasibility first, then a paired test on seeds 3100–3139.
   - **Destination-approach retry:** a paired test on seeds 3160–3199.
+
+**Destination-approach retry: FAIL, flag stays off** (dev/dest-dock 66e9e156; `--dest-retry`, default off; seed 440 identity traces 29cec111 / dc059353 reproduced).
+- **What it does:** if the destination corridor check fails on an undershoot, the robot re-walks with the S13 retry mechanism (at most 2 retries). The corridor bounds are unchanged.
+- **Paired dev test** on seeds 3160–3199. R0 = `--sensor-error --turn-timeout-accept`; R1 = R0 + `--dest-retry`.
+
+| Arm | Full loops | Wilson 95% CI | Loop time, median / p95 |
+|---|---|---|---|
+| R0 | 26/40 | 0.50–0.78 | 75.5 / 85.1 s |
+| R1, with the flag | 26/40 | 0.50–0.78 | 75.5 / 85.1 s |
+
+  - McNemar p = 1.0.
+  - Destination corridor stops: 1 in each arm, on the same seed (3174). The retry fired twice there and stopped outside the corridor both times (x estimate about −0.080 m against the ±0.075 m bound).
+  - The pre-stated pass rule (0 stops in R1) is not met.
+- **Other measurements:** traces are identical on the 39 seeds with no retry. Falls and contacts: 0.
+- **Evaluation-only record:** every corridor check is now logged in result.json (`corridor_checks`). This is the parent's evaluation record only; the policy never reads it.
+- **Conclusion:** a destination undershoot on this seed is not recovered by re-walking. Corridor stops are rare (1 in 40), so they are not the main loss source. Statistics are in validation/dest_dock/dest_retry_dev3160.json.
