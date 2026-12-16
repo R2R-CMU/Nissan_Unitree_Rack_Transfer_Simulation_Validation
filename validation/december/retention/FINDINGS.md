@@ -1706,3 +1706,38 @@ With the correct mapping:
   - Items: the wrong-prior streams off7_4, off10_5, off20_8 and flip180x on every 7th frame, plus 4j on the main stream.
   - Refusal reasons exercised (flip180x only): low explanation, ambiguous fit, residual too large, weak CAD match.
   - fast=True is therefore a pure speed change on all exercised paths.
+
+**Point pooling at the start check: inert** (dev/dest-dock 3427c9c7, `--point-pool`, default off; result JSON validation/dest_dock/point_pool_dev2020.json).
+- **Paired fresh test** on seeds 2020–2039, with `--solver stick --turn-offset 0.04`:
+
+| Arm | Full loops | Wilson 95% CI | Loop time, median / p95 |
+|---|---|---|---|
+| D, `--sensor-error` | 12/20 | 0.39–0.78 | 77.0 / 82.4 s |
+| P, D + `--point-pool` | 12/20 | 0.39–0.78 | 77.0 / 82.4 s |
+| A0, flags off | 14/20 | 0.48–0.86 | 76.4 / 84.9 s |
+| AP, `--point-pool` | 14/20 | 0.48–0.86 | 76.4 / 84.9 s |
+
+  - All 40 pairs are trace-identical, so McNemar p = 1.
+  - On the dev smoke, pooling triggered (10 frames, ~1.2M points) but `gap_edge` still found no gap.
+- **D failures:**
+
+| Failure | Seeds |
+|---|---|
+| Start check: rack not visible | 3 |
+| Start check: fit disagrees with odometry | 2 |
+| S13 approach: outside the approach corridor | 2 |
+| Turn move timeout | 1 |
+
+- **A0 failures:**
+
+| Failure | Seeds |
+|---|---|
+| Turn move timeout | 2 |
+| Destination approach: outside the approach corridor | 2 |
+| S13 approach: outside the approach corridor | 1 |
+| Fall (sensor tilt) | 1 |
+
+- **Reading:**
+  - Both pixel averaging and point pooling are now ruled out as fixes for the noisy start check.
+  - Without depth noise, the round trip fails 6/20, at corrective turns, approach corridors and once in a fall. Those, not the start check, are the larger noise-independent losses.
+  - The band-occupancy diagnosis on seed 452 was not completed (the agent was stopped); it is still open.
