@@ -1618,3 +1618,21 @@ With the correct mapping:
   - the check frames are shared across draws;
   - the single-factor ladder came from an uncommitted scratch script.
 - **Reading:** the palm stays a gross-bias screen (about 4–5 mm). The independent 2 mm shared-bias check required by Amendment 6 §3 is **not achieved**, and the pre-walk condition stays **open** pending the owner's choice among options (i)–(iii) above.
+
+**Noise-aware plane band: a regression, not adopted** (dev/dest-dock 35ed802f; `--noise-aware`, default off).
+- **Rule tested:** band = max(legacy, 3·σ_nominal(z)).
+- **Result** on fresh paired seeds 460–479 with the full sensor model:
+
+| Arm | Full loops |
+|---|---|
+| D, current code | 10/20 |
+| E, `--noise-aware` | **0/20** |
+
+  - McNemar exact p = 0.002.
+  - Arm E's failures were "rack not visible" at the start check on 16 seeds, plus 3 corridor misses and 1 back-walk timeout.
+  - A', model off with `--noise-aware`, also completed 0/20, but it has no matched legacy arm.
+- **Reading:** the earlier "28% of points survive the band" explanation is not confirmed. Widening the band made the start check fail more often, so the cause is elsewhere. The leading candidate is that the wider band admits off-plane points into `gap_edge`; this is untested.
+- **Status:**
+  - The flag-off trace sha is unchanged (29cec111…).
+  - A best-case caveat applies: the nominal spec equals the simulator's true constants.
+  - Next step: instrument the start check (which stage returns None, and its point counts) before any further change.
