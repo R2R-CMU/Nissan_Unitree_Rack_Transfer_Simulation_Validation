@@ -1647,3 +1647,16 @@ With the correct mapping:
   - narrow-speck groups: a 3 cm minimum group width recovers 0 gaps;
   - band width: the 3σ band made things worse (see above).
 - **Noise is drawn fresh each frame** (`navigation._sensor_depth`), so averaging over a stationary window is a principled candidate: about 10 frames gives σ ≈ 2 mm. A paired test is queued on fresh seeds 2000–2019, checked unused.
+
+**Amendment 4l (in-hand fit selection by dense residual): dev result PASSES** (dev/inhand-g a2c03726; `4l_result_dev_20261215.json`).
+- **Runs:** fresh dev runs S13, S19 and S24 × seeds 760–762, stick profile, scored over all hold frames through the 4f filter. One frame was skipped (S19-760, k = 18300, beyond the recorded trajectory, the same rule as for 4j), leaving 629 frames.
+- **(a) Main stream: 0 issued out of gate.** 611/629 issued, p95 1.33 mm / 0.58°, worst 2.11 mm / 0.90°.
+- **(b) Controls (i)–(iii): 0 issued out of gate**, with 610, 611 and 610 of 629 issued.
+  - Control (iv), the flipped prior, issued **nothing** under either method. That is no evidence on that stream, not a pass.
+- **Comparator, 4j as it ran:** 3 issued out of gate on control (ii) (worst 6.48 mm). Accepted out-of-gate frames before the filter were 29 on main and 89 on the controls, against **0** for 4l. 4l issued all 3 of the 4j-bad frames in gate.
+- **Basis:** 4l is judged on issued estimates, while the 4j criterion was judged on accepted ones. The 4j ambiguity test is dead.
+- **Runtime:** 7.9 s median per frame against 7.1 s for 4j, measured offline on a loaded host.
+- **Scope:** development evidence only. The pre-walk condition stays **open**:
+  - 4g needs an independent calibration check, and the palm reference is not yet sufficient (owner decision pending);
+  - 4l must be merged onto the wired policy path (dev/inhand-wire) behind its flag;
+  - held-out seeds 611–615 must be run with exact replay.
