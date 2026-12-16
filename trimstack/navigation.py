@@ -56,7 +56,6 @@ AISLE_HI = 0.                               # round 11: upper lateral bound for 
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
-CHECK_STOP_M = .04                          # start-check v2: walk_to stops this far short of its goal (_twist below)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
 EDGE_BAND_M = .08
@@ -454,7 +453,7 @@ class Mission:
         # --start-tag (opt-in, off by default): start-check fallback on the head-RGB board of AprilTags, used only when the
         # depth fits give fewer than 3. Off: no import, no buffers, no extra work.
         # --start-check-v2 (opt-in, off by default; needs --tag-board and implies --start-tag): rack-tag arbitration of a depth
-        # fit that disagrees with odometry, and stop compensation of the start correction walks. Off: no log, no extra work.
+        # fit that disagrees with odometry, and a per-check fit-count log. Off: no log, no extra work.
         self.start_check_v2 = bool(start_check_v2)
         self.sc2_log = [] if self.start_check_v2 else None
         self.start_tag = bool(start_tag)
@@ -1087,11 +1086,10 @@ class Mission:
         self.check_corrections += 1
         if abs(dx) > .075 or abs(dy) > .075:
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
-            vx, vy = CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy)
-            if self.start_check_v2:   # walk_to stops CHECK_STOP_M short of its goal: extend the goal along the move
-                k = 1. + CHECK_STOP_M / max(float(np.hypot(vx, vy)), 1e-6)
-                vx, vy = k * vx, k * vy
-            self.skill.walk_to(vx, vy)
+            # A start-check-v2 stop compensation (goal extended by the 0.04 m walk_to stop) was tried on dev seed 3122 and
+            # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
+            # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
+            self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
             self.act = ('walk_to',)
         else:
             self.act = None
@@ -1523,8 +1521,8 @@ if __name__ == '__main__':
     ap.add_argument('--start-tag', action='store_true',
                     help='start check: when the depth fits give fewer than 3, use the head-RGB AprilTag board (off by default)')
     ap.add_argument('--start-check-v2', action='store_true',
-                    help='start check: arbitrate a depth fit that disagrees with odometry by the rack tags; walk-stop compensation '
-                         'for correction walks. Requires --tag-board, implies --start-tag (off by default)')
+                    help='start check: arbitrate a depth fit that disagrees with odometry by the rack tags; log fit counts. '
+                         'Requires --tag-board, implies --start-tag (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
