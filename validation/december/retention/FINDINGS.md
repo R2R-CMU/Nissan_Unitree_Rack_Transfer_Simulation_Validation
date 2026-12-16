@@ -1636,3 +1636,14 @@ With the correct mapping:
   - The flag-off trace sha is unchanged (29cec111…).
   - A best-case caveat applies: the nominal spec equals the simulator's true constants.
   - Next step: instrument the start check (which stage returns None, and its point counts) before any further change.
+
+**Return start-check failure diagnosed** (dev/dest-dock f17196d2; instrumentation is log-only, and traces reproduce the archived shas on seeds 440, 442, 445, 446, 448 and 452).
+- **The failing gate is `gap_edge`, not `rack_front`.**
+  - The start check needs ≥ 3 usable fits in its 1 s window; failing seeds get only 1–2.
+  - `rack_front` passes (about 200 votes).
+  - `gap_edge` finds no 12 cm empty band on about 9 of 13 attempts per frame, because depth noise at 1.41 m (σ ≈ 6.5 mm) smears the 2.5 mm band.
+  - At aisle range (0.55 m, σ ≈ 1.2 mm) `gap_edge` succeeds every frame.
+- **Refuted:**
+  - narrow-speck groups: a 3 cm minimum group width recovers 0 gaps;
+  - band width: the 3σ band made things worse (see above).
+- **Noise is drawn fresh each frame** (`navigation._sensor_depth`), so averaging over a stationary window is a principled candidate: about 10 frames gives σ ≈ 2 mm. A paired test is queued on fresh seeds 2000–2019, checked unused.
