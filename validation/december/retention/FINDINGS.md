@@ -1816,3 +1816,39 @@ With the correct mapping:
   - Seed 3138 hit the correction limit even with tag errors under 1 cm. This suggests an actuation limit rather than an estimation limit; to be checked.
   - **Destination retry:** recount from the store gives 26/40 in both arms.
   - **Leakage tests:** `unittest trimstack.test_sensor_contract trimstack.test_hand_audit` passes (7/7) on 66e9e156 and on c1fa18ee.
+
+**Pooled return-leg failure census and start-check diagnosis** (offline analysis of existing dev runs; truth used for evaluation only).
+- **Data:** all `--sensor-error` baseline arms pooled: T0, R0 and SB (40 runs each) and D (20 runs), 140 runs in total.
+  - Full loops: 95/140.
+  - Failures: 45/140, 32% (Wilson 95% CI 25–40%).
+
+| Failure | Count | Rate (95% CI) |
+|---|---|---|
+| Start check: rack not visible | 21 | 15.0% (10.0–21.8%) |
+| Start check: fit disagrees with odometry | 8 | 5.7% (2.9–10.9%) |
+| S13 approach: outside the approach corridor | 4 | 2.9% |
+| Destination approach: outside the approach corridor | 3 | 2.1% |
+| Destination approach: rack lost | 3 | 2.1% |
+| Turn move timeout | 2 | 1.4% |
+| Return: rack front lost | 2 | 1.4% |
+| Fall | 1 | 0.7% |
+| Start check: correction limit reached | 1 | 0.7% |
+
+  - All start-check failures together: 30/140, 21.4% (15.4–28.9%).
+  - Without depth noise (A0, 20 runs): 6 failures, none at the start check.
+- **"Fit disagrees with odometry"** (18 runs, including twins in other arms):
+  - The depth fit was right: within 6 mm in x and 9 mm in y of truth.
+  - Odometry was wrong in y by +0.30 to +0.42 m. It had drifted by the time of the aisle fit, and the 0.30 m plausibility gate then refused both the aisle re-anchor and the start check.
+  - So the gate protects a drifted odometry and rejects a correct fit.
+- **"Correction limit reached"** (3 runs):
+  - Small correction walks under-execute. `walk_to` stops when it is within 0.04 m of the goal by odometry, so a 0.052–0.055 m correction moved the robot only 0.006–0.011 m.
+  - In one run the correction walk also yawed the robot past the 0.10 rad bound. In another, a 2.1 cm fit error at the band edge tripped the check.
+  - Estimates were accurate (cm-level) in every case, so this is a correction-execution problem.
+- **"Rack not visible":** the fit count is not logged, so the cause is not measured. The robot's true position at failure is usually near the start target. The rack tag fallback recovered all 3 such cases in the S1 test.
+- **Approach-corridor stops** (S13 and destination): estimates were within 3–6 mm of truth and the true pose was outside the corridor. These are genuine undershoots, not estimation errors.
+- **Next, pre-registered as a single bundle:** start-check v2.
+  - Keep the tag fallback.
+  - Arbitrate fit/odometry disagreements with the rack tag when the board is present.
+  - Compensate the 0.04 m stop in correction walks.
+  - Log the per-frame fit count.
+  - Test on fresh seeds 3220–3299 with arms S0 (no board, head camera only), SB (board, flags off) and V2.
