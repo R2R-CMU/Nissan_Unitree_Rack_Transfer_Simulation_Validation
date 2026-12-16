@@ -1741,3 +1741,29 @@ With the correct mapping:
   - Both pixel averaging and point pooling are now ruled out as fixes for the noisy start check.
   - Without depth noise, the round trip fails 6/20, at corrective turns, approach corridors and once in a fall. Those, not the start check, are the larger noise-independent losses.
   - The band-occupancy diagnosis on seed 452 was not completed (the agent was stopped); it is still open.
+
+**Turn move-timeout acceptance** (dev/dest-dock 5be637e1; `--turn-timeout-accept`, default off; seeds 440 identity 29cec111 / dc059353 hold).
+- **Paired dev test** on seeds 3000–3039, with `--sensor-error`:
+
+| Arm | Full loops | Wilson 95% CI | Loop time, median / p95 |
+|---|---|---|---|
+| T0 | 26/40 | 0.50–0.78 | 77.1 / 91.2 s |
+| T1, with the flag | 27/40 | 0.52–0.80 | 77.1 / 91.0 s |
+
+  - McNemar p = 1.0.
+  - Acceptance fired once (seed 3022, residual −0.013 rad), and that run completed the loop. Falls and contacts: 0.
+  - Only one turn timeout occurred per arm on these seeds, so the gain is small. The pass rule is met only counting accepted timeouts as resolved.
+- **Remaining failures in both arms** (40 seeds, with depth noise):
+
+| Failure | Count |
+|---|---|
+| Start check: rack not visible | 7 |
+| Start check: fit disagrees with odometry | 3 |
+| Destination approach: outside the approach corridor | 1 |
+| Destination approach: rack lost | 1 |
+| Fall (sensor tilt) | 1 |
+
+  - **The start check is 10 of 14 losses.**
+- **Next, both pre-registered:**
+  - **Rack-AprilTag start check** (dev/start-tag, rack tags are allowed by NEXT_AGENT rule 16): feasibility first, then a paired test on seeds 3100–3139.
+  - **Destination-approach retry:** a paired test on seeds 3160–3199.
