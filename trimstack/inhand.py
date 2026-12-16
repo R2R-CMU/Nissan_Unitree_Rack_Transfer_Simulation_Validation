@@ -292,9 +292,11 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     if selection == '4l':
         # Amendment 4l: the refined fit with the smallest dense robust residual is selected.
         residuals = [dense_residual(V, N, P, R1, t2, c)[0] for _, R1, t2 in fits]
-        sel = select_4l(residuals, [f[0] for f in fits])
-        _, R, t = fits[sel]
-        base.update(selection='4l', selected_dense_residual_mm=round(residuals[sel] * 1000., 4),
+        fit_sel = select_4l(residuals, [f[0] for f in fits])
+        _, R, t = fits[fit_sel]
+        # An infinite residual (no fit with 60 band points) is written as None: in_hand.json is strict JSON.
+        base.update(selection='4l',
+                    selected_dense_residual_mm=None if not np.isfinite(residuals[fit_sel]) else round(residuals[fit_sel] * 1000., 4),
                     fit_dense_residuals_mm=[None if not np.isfinite(r) else round(r * 1000., 4) for r in residuals])
     else:
         fits.sort(key=lambda f: -f[0])
@@ -322,7 +324,7 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         return dict(base, reason='low explanation')
     if selection == '4l':
         # Adapted ambiguity test (Amendment 4l section 2): replaces the 0.95 support test, same gate position.
-        if ambiguous_4l([(R2, t2) for _, R2, t2 in fits], residuals, sel, R, t):
+        if ambiguous_4l([(R2, t2) for _, R2, t2 in fits], residuals, fit_sel, R, t):
             return dict(base, reason='ambiguous fit')
     else:
         # Second, distinct local minimum with almost the same support means the view is ambiguous.
