@@ -1871,3 +1871,39 @@ With the correct mapping:
   - Seeds 3220–3299; arms S0 (head camera only), SB (tag board) and V2.
   - Pass rule: V2 vs SB McNemar p < 0.05, start-check failures halved, no regressions.
   - Store: nissan-dev-L3F5hlwD (frozen from e237226d), 240 runs on 4 lanes.
+
+**Short base moves under SONIC are coarse: locomotion resolution limits start-check corrections** (dev/start-tag `validation/dest_dock/walk_char_dev.json`).
+- **Setup:** `MissionSkill.walk_to` / `walk_hold` commands of 2–15 cm, issued from standing at the initial pose; 5 directions.
+- **Caveat:** the harness seed did not perturb the start; 103 of 108 repeat rows were identical. So each cell is effectively one deterministic trial; this is a characterisation, not a statistic.
+- **Standing only** (`walk_to` below its 0.04 m stop): truth drift +2.2 cm and yaw +0.086 rad over about 3.5 s.
+- **Forward:**
+
+| Command | Truth moved | Yaw |
+|---|---|---|
+| 0.02–0.05 m | about 0.02 m (drift only) | |
+| 0.06 m | 0.074 m | |
+| 0.08 m | 0.139 m | +0.13 rad |
+| 0.10 m | 0.156 m | +0.18 rad |
+| 0.12 m | 0.191 m | +0.22 rad |
+| 0.15 m | 0.223 m | +0.29 rad |
+
+  - So forward moves have a dead band below about 0.06 m, then overshoot 1.5–1.7×.
+- **Backward:**
+  - no motion up to 0.06 m;
+  - 0.08–0.10 m commands achieve about 1.0×;
+  - 0.12–0.15 m commands achieve 0.5–0.6×.
+- **Lateral (strongly asymmetric):**
+  - Left: at most 4 cm achieved for commands up to 0.12 m (the 0.12 m command ended in a move timeout). At 0.15 m it jumped to 0.233 m with 0.14 m cross-track error.
+  - Right: 0.6–0.9× achieved.
+- **Odometry under-reads short moves:**
+  - forward 0.08 m: 0.097 m by odometry against 0.139 m truth;
+  - right 0.10 m: 0.050 m against 0.084 m.
+  - This fits the lateral odometry drift found in the census.
+- **Falls:** none.
+- **Implication:**
+  - The start check corrects to 0.075 m / 0.10 rad using walk moves whose resolution is about ±5 cm, with 0.1–0.3 rad of yaw per move.
+  - So "correction limit" failures are a locomotion-resolution limit, not an estimation problem.
+  - A fix should avoid sub-decimetre walking corrections, for example:
+    - carry the measured start offset into the next leg's plan instead of walking it out;
+    - use turns for yaw, since turns achieve their commanded yaw.
+  - It should not tighten estimation. This will be a separate pre-registered change after the v2 held-out test.
