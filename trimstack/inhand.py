@@ -169,6 +169,40 @@ def _score(Vs, Ns, tree, R, t, c, thr=.003):
     return int(np.isfinite(dist).sum())
 
 
+def _score_all(Vs, Ns, tree, Rs, ts, c, P, thr=.003):
+    """Amendment 4l speed variant of _score for all starts at once: identical counts per start.
+
+    A voxel grid of P (cell 1.01 thr) marks every cell within one cell of an observed point. A sample
+    whose own cell is unmarked has no observed point within thr, so it cannot count. The remaining
+    samples are counted with the same tree query as _score.
+    """
+    cell = thr * 1.01
+    lo = P.min(axis=0) - 2 * cell
+    idx_p = np.floor((P - lo) / cell).astype(int)
+    shape = idx_p.max(axis=0) + 3
+    occ = np.zeros(shape, bool)
+    occ[tuple(idx_p.T)] = True
+    near = occ.copy()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                near |= np.roll(occ, (dx, dy, dz), axis=(0, 1, 2))
+    Rt = Rs.transpose(0, 2, 1)
+    X = np.matmul(Vs, Rt) + ts[:, None, :]
+    Nw = np.matmul(Ns, Rt)
+    keep = np.einsum('sni,sni->sn', Nw, c - X) > 0
+    owner = np.nonzero(keep)[0]
+    Q = X[keep]
+    ci = np.floor((Q - lo) / cell).astype(int)
+    inside = np.all((ci >= 0) & (ci < shape), axis=1)
+    cand = np.zeros(len(Q), bool)
+    cand[inside] = near[tuple(ci[inside].T)]
+    owner, Q = owner[cand], Q[cand]
+    dist, _ = tree.query(Q, distance_upper_bound=thr)
+    fin = np.isfinite(dist)
+    return np.bincount(owner[fin], minlength=len(Rs)).astype(int)
+
+
 SELECTIONS = (None, '4j', '4l')
 RATIO_4L = 1.05        # Amendment 4l section 2: distinct fit with r_j <= 1.05 r_selected is ambiguous
 MIN_BAND_4L = 60       # Amendment 4l section 1: fewer band points than this gives r = inf
@@ -213,8 +247,73 @@ def ambiguous_4l(fits, residuals, sel, R, t):
     return False
 
 
+CAD_K = (1, 16, 64, 256, 1024)  # neighbour counts tried in turn for unresolved points (fast path)
+
+
+def _match_fast(V, N, NV, tree, P, R, t, c, band):
+    """Fast path of the front-facing nearest-sample match, computed in the CAD frame.
+
+    The CAD tree (built once per part by vision._cad) holds every dense sample. For each observed point
+    the nearest neighbours are examined in increasing order and the nearest one that faces the camera is
+    taken. This is the nearest front-facing sample within the band whenever the neighbour list is not
+    exhausted: a point is resolved once it has a front-facing neighbour, or once fewer neighbours than
+    requested lie in the band. Points still unresolved after the largest list use the exact posed match.
+    Returns (dist, idx, nfront): per point the distance and global sample index (idx=-1 if none in band),
+    and the number of front-facing samples.
+    """
+    Pc = (P - t) @ R
+    cc = (c - t) @ R
+    nfront = int(np.count_nonzero(N @ cc > NV))  # n . (c - v) > 0 with NV = n . v precomputed per part
+    dist = np.full(len(P), np.inf)
+    gidx = np.full(len(P), -1)
+    todo = np.arange(len(P))
+    for K in CAD_K:
+        if not len(todo):
+            break
+        d, idx = tree.query(Pc[todo], k=K, distance_upper_bound=band)
+        d, idx = d.reshape(len(todo), K), idx.reshape(len(todo), K)
+        fin = np.isfinite(d)
+        safe = np.where(fin, idx, 0)
+        front = fin & (np.einsum('pkj,pkj->pk', N[safe], cc - V[safe]) > 0)
+        has = front.any(axis=1)
+        first = np.argmax(front, axis=1)
+        rows = np.arange(len(todo))
+        dist[todo[has]] = d[rows, first][has]
+        gidx[todo[has]] = idx[rows, first][has]
+        todo = todo[(~has) & fin.all(axis=1)]
+    if len(todo):
+        d_ex, g_ex = _match_exact(V, N, P[todo], R, t, c, band)
+        dist[todo] = d_ex
+        gidx[todo] = g_ex
+    return dist, gidx, nfront
+
+
+def _match_exact(V, N, P, R, t, c, band):
+    """Reference nearest-front-sample match in the posed frame (used by the fast path as a fallback)."""
+    X, Nw = V @ R.T + t, N @ R.T
+    keep = np.einsum('ij,ij->i', Nw, c - X) > 0
+    fidx = np.nonzero(keep)[0]
+    dist, k = cKDTree(X[fidx]).query(P, distance_upper_bound=band) if len(fidx) else (np.full(len(P), np.inf), np.zeros(len(P), int))
+    gidx = np.append(fidx, -1)[np.minimum(k, len(fidx))]
+    return dist, gidx
+
+
+def dense_residual_fast(V, N, NV, tree, P, R, t, c):
+    """Fast path of dense_residual (Amendment 4l section 1), same value and band count."""
+    band = GATE['band_mm'] / 1000.
+    dist, gidx, nfront = _match_fast(V, N, NV, tree, P, R, t, c, band)
+    if nfront < 20:
+        return np.inf, 0
+    b = np.isfinite(dist)
+    n_band = int(b.sum())
+    if n_band < MIN_BAND_4L:
+        return np.inf, n_band
+    rb = np.einsum('ij,ij->i', N[gidx[b]] @ R.T, P[b] - (V[gidx[b]] @ R.T + t))
+    return float(1.4826 * np.median(np.abs(rb))), n_band
+
+
 def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None, calibration=None,
-                     selection=None):
+                     selection=None, fast=False):
     """Return one in-hand estimate. prior is T_wrist_part from the grasp library (4x4).
 
     extrinsic_error is an evaluator-only sensor-error model (4x4 applied to the camera-to-wrist
@@ -224,6 +323,9 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     fits[0] chosen by sparse score, 0.95 support ambiguity test). '4j' uses the dense CAD set for the
     inlier association and keeps fits[0] (Amendment 4j, the comparator). '4l' is '4j' plus the dense
     residual selection and the 5% residual ambiguity test (Amendment 4l).
+
+    fast: False (default) is the reference path. True is a pure speed variant that must issue the same
+    decisions and selected fit (see validation/december/inhand_speed_dev_20261216.json).
     """
     if selection not in SELECTIONS:
         raise ValueError('Unknown selection')
@@ -248,7 +350,8 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     c = T_wrist_cam[:3, 3]
     h, w = depth.shape
     K = intrinsics((h, w))
-    V, N, _ = _cad(path)
+    V, N, tree_cad = _cad(path)
+    NV = np.einsum('ij,ij->i', N, V) if fast else None  # per-part n . v for the fast front count
     radius = float(np.linalg.norm(V, axis=1).max())
     # Depth to wrist-frame points, stride 2 to bound CPU time.
     v, u = np.mgrid[0:h:2, 0:w:2].reshape(2, -1)
@@ -258,8 +361,15 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     C = np.column_stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z])
     P = C @ T_wrist_cam[:3, :3].T + T_wrist_cam[:3, 3]
     occ = _occluders(root, d, _inv(T_world_wrist))
-    dist_occ, _ = cKDTree(occ).query(P)
-    P = P[dist_occ > OCCLUDER_MM / 1000.]
+    if fast:
+        # Kept points lie within radius+.12 of t0, so only occluders within that ball + 12 mm can match them.
+        occ = occ[np.linalg.norm(occ - prior[:3, 3], axis=1) < radius + .12 + OCCLUDER_MM / 1000. + .005]
+        # Bounded query: distances beyond the 12 mm bound come back as inf, so the reference keep test is unchanged.
+        dist_occ, _ = cKDTree(occ).query(P, distance_upper_bound=OCCLUDER_MM / 1000.)
+        P = P[dist_occ > OCCLUDER_MM / 1000.]
+    else:
+        dist_occ, _ = cKDTree(occ).query(P)
+        P = P[dist_occ > OCCLUDER_MM / 1000.]
     t0 = prior[:3, 3]
     P = P[np.linalg.norm(P - t0, axis=1) < radius + .12]
     base['points'] = int(len(P))
@@ -282,7 +392,10 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         Rs = Rr @ prior[:3, :3]
         for g in grid:
             starts.append((Rs, t0 + g))
-    scores = np.array([_score(Vs, Ns, tree, R0, t1, c) for R0, t1 in starts])
+    if fast:
+        scores = _score_all(Vs, Ns, tree, np.stack([R0 for R0, _ in starts]), np.stack([t1 for _, t1 in starts]), c, P)
+    else:
+        scores = np.array([_score(Vs, Ns, tree, R0, t1, c) for R0, t1 in starts])
     order = np.argsort(-scores)[:24]
     fits = []
     for i in order:
@@ -291,7 +404,10 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         fits.append((_score(Vs, Ns, tree, R1, t2, c), R1, t2))
     if selection == '4l':
         # Amendment 4l: the refined fit with the smallest dense robust residual is selected.
-        residuals = [dense_residual(V, N, P, R1, t2, c)[0] for _, R1, t2 in fits]
+        if fast:
+            residuals = [dense_residual_fast(V, N, NV, tree_cad, P, R1, t2, c)[0] for _, R1, t2 in fits]
+        else:
+            residuals = [dense_residual(V, N, P, R1, t2, c)[0] for _, R1, t2 in fits]
         fit_sel = select_4l(residuals, [f[0] for f in fits])
         _, R, t = fits[fit_sel]
         # An infinite residual (no fit with 60 band points) is written as None: in_hand.json is strict JSON.
@@ -306,12 +422,19 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
     # Final association: each observed point is matched once, to its nearest front-facing CAD sample.
     # Amendment 4j (selection '4j' and '4l'): the dense CAD set replaces the 800-sample set here.
     Va, Na = (V, N) if selection in ('4j', '4l') else (Vs, Ns)
-    X, Nw = _front(Va @ R.T + t, Na @ R.T, c)
-    if len(X) < 20:
-        return dict(base, reason='weak CAD match')
-    dist, k = cKDTree(X).query(P, distance_upper_bound=GATE['band_mm'] / 1000.)
-    band = np.isfinite(dist)
-    rb = np.einsum('ij,ij->i', Nw[k[band]], P[band] - X[k[band]])
+    if fast and selection == '4l':
+        dist, gk, nfront = _match_fast(V, N, NV, tree_cad, P, R, t, c, GATE['band_mm'] / 1000.)
+        if nfront < 20:
+            return dict(base, reason='weak CAD match')
+        band = np.isfinite(dist)
+        rb = np.einsum('ij,ij->i', N[gk[band]] @ R.T, P[band] - (V[gk[band]] @ R.T + t))
+    else:
+        X, Nw = _front(Va @ R.T + t, Na @ R.T, c)
+        if len(X) < 20:
+            return dict(base, reason='weak CAD match')
+        dist, k = cKDTree(X).query(P, distance_upper_bound=GATE['band_mm'] / 1000.)
+        band = np.isfinite(dist)
+        rb = np.einsum('ij,ij->i', Nw[k[band]], P[band] - X[k[band]])
     scale_mm = float(1.4826 * np.median(np.abs(rb)) * 1000.) if band.any() else np.inf
     inl = dist < .003
     best_n = int(inl.sum())
@@ -342,8 +465,12 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
                     prior_offset_deg=round(rot_deg, 2))
     # Information from the inliers, each observed point counted once. Scale from the MAD band,
     # plus a model-error floor and a correlation factor (both calibrated on dev, see Amendment 4a).
-    n_in = Nw[k[inl]]
-    X_in = X[k[inl]]
+    if fast and selection == '4l':
+        n_in = N[gk[inl]] @ R.T
+        X_in = V[gk[inl]] @ R.T + t
+    else:
+        n_in = Nw[k[inl]]
+        X_in = X[k[inl]]
     J = np.column_stack([n_in, np.cross(X_in - t, n_in)])
     s2 = (scale_mm / 1000.) ** 2 + (MODEL_FLOOR_MM / 1000.) ** 2
     cov_fit = CORR_FACTOR * s2 * np.linalg.inv(J.T @ J + np.diag([1e-9] * 6))
