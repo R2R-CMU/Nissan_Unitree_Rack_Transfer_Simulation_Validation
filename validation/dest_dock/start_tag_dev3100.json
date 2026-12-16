@@ -1,0 +1,151 @@
+{
+ "scope": "Paired dev test of opt-in --start-tag (AprilTag board fallback in the aisle start check, used only when depth fits < 3) against a scene-only --tag-board arm with identical physical scene. Simulation only, dev seeds 3100-3139 (verified unused). Statistics only; no trajectories.",
+ "code": "Frozen copy of commit 25bc2686 (git archive), store path redacted to 'nissan-dev-*'. Arms: SB = --solver stick --turn-offset 0.04 --sensor-error --turn-timeout-accept --tag-board ; S1 = SB + --start-tag. S0 (no board) not run.",
+ "identity": {
+  "flags_off_seed440_stick_offset_trace8": "29cec111 (re-checked on 25bc2686 frozen copy)",
+  "sensor_error_seed440_trace8": "dc059353 (re-checked on worktree after --tag-board change)"
+ },
+ "feasibility": {
+  "seeds": "10-21 (dev, 0-999 range)",
+  "layouts_sweep": {
+   "pair80": {
+    "detect": "12/12",
+    "ex_med_p95_m": [
+     0.015,
+     0.025
+    ],
+    "ey_med_p95_m": [
+     0.018,
+     0.031
+    ],
+    "yaw_med_p95_deg": [
+     0.5,
+     1.3
+    ]
+   },
+   "pair120": {
+    "detect": "12/12",
+    "ex_med_p95_m": [
+     0.013,
+     0.027
+    ],
+    "ey_med_p95_m": [
+     0.018,
+     0.033
+    ],
+    "yaw_med_p95_deg": [
+     0.45,
+     1.53
+    ]
+   },
+   "pair160": {
+    "detect": "12/12",
+    "ex_med_p95_m": [
+     0.007,
+     0.022
+    ],
+    "ey_med_p95_m": [
+     0.018,
+     0.024
+    ],
+    "yaw_med_p95_deg": [
+     0.44,
+     1.25
+    ]
+   }
+  },
+  "chosen": "pair160 at z=0.25 m (best p95 on all three error metrics; chosen before the loop test). Single-tag layouts rejected: IPPE flips and about 2 deg yaw error.",
+  "note": "Flush placement on the base panel was rejected because the start-pose view places it at the top image edge and it leaves the view under envelope perturbations."
+ },
+ "outcomes": {
+  "SB": {
+   "n": 40,
+   "full_loop_success": 31,
+   "rate": 0.775,
+   "wilson95": [
+    0.625,
+    0.8768
+   ],
+   "start_check_failures": 6,
+   "failure_reasons": {
+    "S13 approach: Stopped outside the approach corridor": 1,
+    "start check rejected: fit disagrees with odometry": 2,
+    "Destination approach: Rack lost": 1,
+    "start check: rack not visible": 3,
+    "start check: correction limit reached": 1,
+    "Destination approach: Stopped outside the approach corridor": 1
+   },
+   "median_loop_s": 77.5,
+   "p95_loop_s": 81.77,
+   "falls": 0,
+   "rack_or_invalid_contact_ms": 0
+  },
+  "S1": {
+   "n": 40,
+   "full_loop_success": 33,
+   "rate": 0.825,
+   "wilson95": [
+    0.6805,
+    0.9125
+   ],
+   "start_check_failures": 4,
+   "failure_reasons": {
+    "S13 approach: Stopped outside the approach corridor": 1,
+    "start check rejected: fit disagrees with odometry": 2,
+    "Destination approach: Rack lost": 1,
+    "start check: correction limit reached": 2,
+    "Destination approach: Stopped outside the approach corridor": 1
+   },
+   "median_loop_s": 77.5,
+   "p95_loop_s": 81.64,
+   "falls": 0,
+   "rack_or_invalid_contact_ms": 0
+  }
+ },
+ "mcnemar_exact_two_sided": {
+  "SB_only_success": 0,
+  "S1_only_success": 2,
+  "p": 0.5
+ },
+ "tag_path": {
+  "runs_fired": 2,
+  "seeds_fired": [
+   3121,
+   3138
+  ]
+ },
+ "tag_pose_error_eval_only": {
+  "frames": 470,
+  "ex_median_abs_m": 0.0108,
+  "ex_p95_abs_m": 0.0255,
+  "ey_median_abs_m": 0.0093,
+  "ey_p95_abs_m": 0.0386,
+  "eyaw_median_abs_deg": 0.45,
+  "eyaw_p95_abs_deg": 1.314
+ },
+ "pass_rule": {
+  "statement": "S1 zero start-check failures, or at most 1 if SB has >= 5; no new failure modes; no falls or contacts beyond SB",
+  "s1_start_check_zero": false,
+  "s1_start_check_le1_if_s0_ge5": false,
+  "new_failure_modes": [],
+  "falls_not_above_s0": true,
+  "contacts_not_above_s0": true,
+  "pass_rule_met": false,
+  "note": "SB had 6 start-check failures, so S1 needed <= 1; S1 had 4."
+ },
+ "failed_attempts": [
+  {
+   "attempt": 1,
+   "store": "/home/r2r/nissan-dev-iGjx5oH3",
+   "cause": "Frozen copy built from the worktree copied only trimstack/. The import of sim_kitting failed, so all 80 jobs exited rc=1 at startup. No results. Store kept as is per coordinator.",
+   "run_names": [
+    "SB/seed3100..3139",
+    "S1/seed3100..3139"
+   ]
+  }
+ ],
+ "run_names_attempt2": "SB_a2/seedN and S1_a2/seedN in store /home/r2r/nissan-dev-* (see store_a2 in the run log)",
+ "not_run": [
+  "S0 (no board) vs SB secondary comparison"
+ ]
+}
