@@ -40,7 +40,7 @@ def plane_band(z, f_px, spec, legacy):
     return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
 
 
-def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None):
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
@@ -53,10 +53,13 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=Non
     mj.mj_camlight(m,d)
     camera = d.cam("g1_head_rgb")
     K = intrinsics(depth.shape)
-    v,u = np.nonzero((depth > .15) & (depth < 3.))
-    z = depth[v,u]
-    P = np.column_stack(((u-K[0,2])*z/K[0,0],(K[1,2]-v)*z/K[1,1],-z))
-    P = P @ camera.xmat.reshape(3,3).T + camera.xpos
+    if pooled is None:
+        v,u = np.nonzero((depth > .15) & (depth < 3.))
+        z = depth[v,u]
+        P = np.column_stack(((u-K[0,2])*z/K[0,0],(K[1,2]-v)*z/K[1,1],-z))
+        P = P @ camera.xmat.reshape(3,3).T + camera.xpos
+    else:
+        P, z = pooled      # --point-pool (navigation._pooled_fit): points already in this view's frame, with observed depths
     # Relative to pelvis. Remove floor, distant cells and probable self returns.
     ok = (P[:,2]>-.50) & (P[:,2]<.47) & (P[:,1]<.28) & (P[:,1]>-.79)
     ok &= (abs(P[:,0]-last_range)<.23) & (P[:,0]>.18)
