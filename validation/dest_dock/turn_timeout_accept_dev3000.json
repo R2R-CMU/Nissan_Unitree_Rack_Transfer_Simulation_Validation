@@ -1,0 +1,33 @@
+{
+  "scope": "Paired dev test of opt-in --turn-timeout-accept (aisle-fit corrective turn move timeout accepted by the settle-timeout rule, |residual| < TURN_ACCEPT_RAD = 0.12 rad, residual from the IMU heading estimate). Simulation only, dev seeds 3000-3039 (not used in the diagnosis). Statistics only; no trajectories, no per-seed series.",
+  "code": "navigation.py with the flag, frozen copy sha256 6f834cb9652c84e6e85a1f1b86ec659fd212121f7c5b02e3fee937af687af226; base HEAD f8689cc9. Arms: T0 = --solver stick --turn-offset 0.04 --sensor-error; T1 = T0 + --turn-timeout-accept.",
+  "identity": {
+    "flags_off_seed440_stick_offset_trace8": "29cec111",
+    "sensor_error_seed440_stick_offset_trace8": "dc059353",
+    "note": "Both reproduced on the final bytes. The earlier run with default solver and no turn offset (5caefcd6) matched unmodified HEAD, so the new flag is behaviour-neutral when off."
+  },
+  "seeds_complete": {"T0": 40, "T1": 40},
+  "outcomes": {
+    "T0": {"full_loop_success": 26, "n": 40, "rate": 0.650, "wilson95": [0.495, 0.779], "median_loop_s": 77.05, "p95_loop_s": 91.17, "turn_move_timeouts_unaccepted": 1, "turn_move_timeouts_accepted": 0, "falls": 0, "rack_contact_ms": 0, "invalid_contact_ms": 0},
+    "T1": {"full_loop_success": 27, "n": 40, "rate": 0.675, "wilson95": [0.520, 0.799], "median_loop_s": 77.06, "p95_loop_s": 91.02, "turn_move_timeouts_unaccepted": 0, "turn_move_timeouts_accepted": 1, "falls": 0, "rack_contact_ms": 0, "invalid_contact_ms": 0}
+  },
+  "mcnemar_exact_two_sided": {"discordant_T0_only_success": 0, "discordant_T1_only_success": 1, "p": 1.0},
+  "failure_reasons": {
+    "T0": {"start check rejected: fit disagrees with odometry": 3, "start check: rack not visible": 7, "fall (sensor tilt)": 1, "turn: move timeout": 1, "Destination approach: Rack lost": 1, "Destination approach: Stopped outside the approach corridor": 1},
+    "T1": {"start check rejected: fit disagrees with odometry": 3, "start check: rack not visible": 7, "fall (sensor tilt)": 1, "Destination approach: Rack lost": 1, "Destination approach: Stopped outside the approach corridor": 1}
+  },
+  "acceptance": {
+    "fired_runs": 1,
+    "accepted_turns": 1,
+    "accepted_residual_rad": [-0.0126],
+    "downstream": "The one accepted run (1 of 40 T1 runs) completed the full loop; return-to-start succeeded. The same seed failed in T0 with turn: move timeout at the same turn.",
+    "max_abs_accepted_residual_rad": 0.0126
+  },
+  "pass_rule_check": {
+    "zero_unaccepted_turn_move_timeouts_in_T1": true,
+    "zero_falls_and_zero_rack_or_invalid_contacts_beyond_T0": true,
+    "every_accepted_residual_below_0.12": true,
+    "caveat": "The T1 move timeout count is 0 only when accepted timeouts are excluded. Raw move timeouts are 1 in each arm; the single one in T1 was accepted, not avoided. Success difference is 1 discordant pair (p = 1.0), so no detectable benefit at n = 40."
+  },
+  "tuning": "None. The threshold, residual definition and seeds were fixed before the run."
+}

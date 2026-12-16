@@ -438,8 +438,11 @@ class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
-                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False):
+                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
         self.root = Path(root)
+        # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
+        # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
+        self.turn_timeout_accept = bool(turn_timeout_accept)
         # --depth-average: start-check fallback on the per-pixel mean of the window frames. Off: no buffering, no extra work.
         self.depth_average = bool(depth_average)
         self.avg_log = [] if self.depth_average else None
@@ -807,11 +810,16 @@ class Mission:
                                          duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
                 turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
-                if (not res['ok'] and res['kind'] == 'turn' and res['reason'] == 'settle timeout'
+                settle_to = res['reason'] == 'settle timeout'
+                move_to = self.turn_timeout_accept and res['reason'] == 'move timeout'
+                if (not res['ok'] and res['kind'] == 'turn' and (settle_to or move_to)
                         and turn_angle is not None):
                     residual = float(turn_angle - res['yaw_rad'])     # IMU-measured, sensor-only
                     if abs(residual) < TURN_ACCEPT_RAD:
-                        self.results[-1].update(ok=True, reason='settle timeout accepted', residual_rad=residual)
+                        accepted = 'settle timeout accepted' if settle_to else 'move timeout accepted'
+                        self.results[-1].update(ok=True, reason=accepted, residual_rad=residual)
+                        if move_to:
+                            self._event('turn move timeout accepted residual %.4f' % residual)
                         res = dict(res, ok=True)
                     else:
                         self.results[-1].update(residual_rad=residual)
@@ -1025,9 +1033,10 @@ class Mission:
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
-            noise_aware=False, depth_average=False, point_pool=False):
+            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
-                      turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool)
+                      turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
+                      turn_timeout_accept=turn_timeout_accept)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -1112,7 +1121,8 @@ def _sensor_depth(depth, rng, f_px):
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
-        sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False):
+        sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
+        turn_timeout_accept=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -1138,7 +1148,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
-                                                          depth_average, point_pool))
+                                                          depth_average, point_pool, turn_timeout_accept))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1323,6 +1333,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['depth_average'] = summary.get('depth_average')
     if point_pool:
         result['point_pool'] = summary.get('point_pool')
+    if turn_timeout_accept:
+        result['turn_timeout_accept'] = True
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
@@ -1355,8 +1367,10 @@ if __name__ == '__main__':
                     help='start check: when the per-frame fits give fewer than 3, one fit on the motion-compensated points of the window (off by default)')
     ap.add_argument('--noise-aware', action='store_true',
                     help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
+    ap.add_argument('--turn-timeout-accept', action='store_true',
+                    help='accept a turn that ends in a move timeout when |residual| < TURN_ACCEPT_RAD (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
         sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
-        depth_average=a.depth_average, point_pool=a.point_pool)
+        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept)
