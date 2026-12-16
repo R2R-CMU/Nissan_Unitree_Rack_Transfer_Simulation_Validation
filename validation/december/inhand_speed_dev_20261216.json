@@ -68,5 +68,96 @@
   "refusal-path equivalence (no refusals occur in the batch)",
   "selection None/4j equivalence (fast path for those only uses the scoring and occluder changes, not checked)",
   "GPU not used: torch is not in the runtime"
- ]
+ ],
+ "equivalence_refusal": {
+  "scope": "Dev only, offline. Every 7th combined-batch hold frame (90 frames of 629, all 9 runs). Streams off7_4, off10_5, off20_8, flip180x are wrong priors built from the library prior as in eval_run.py. Plus selection 4j on the main stream. fast=False vs fast=True.",
+  "items": 540,
+  "all_decisions_equal": true,
+  "all_selected_fit_equal": true,
+  "max_pose_diff_mm": 0,
+  "by_stream_and_selection": [
+   {
+    "stream": "main",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "off10_5",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "flip180x",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "low explanation": 71,
+     "ambiguous fit": 10,
+     "residual too large": 8,
+     "weak CAD match": 1
+    }
+   },
+   {
+    "stream": "off7_4",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "off20_8",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "main",
+    "selection": "4j",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   }
+  ],
+  "refusal_reasons_exercised": [
+   "ambiguous fit",
+   "low explanation",
+   "residual too large",
+   "weak CAD match"
+  ],
+  "note": "flip180x produces refusals (low explanation, ambiguous fit, residual too large, weak CAD match). Offset streams are accepted, not refused. Recorded from fast=False reference path on this machine."
+ }
 }
