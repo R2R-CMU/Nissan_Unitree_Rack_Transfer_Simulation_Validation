@@ -1,0 +1,100 @@
+{
+  "scope": "Diagnosis of 'turn: move timeout' in the full rack-to-rack loop. Simulation only, dev seeds only (fresh 2000-2039 used for counts, never for analysis). Statistics only; no trajectories, no per-seed time series. No policy change, no sims run.",
+  "code": "worktree dev/dest-dock HEAD 3427c9c7; trimstack/locomotion.py (LocoSkill turn, _timeout, block), trimstack/navigation.py (MissionSkill, aisle_fit turn_fix_abs). Analysis scripts outside the worktree.",
+  "failing_turn": {
+    "identity": "leg 3 (return) corrective turn issued by aisle_fit (turn_fix_abs), immediately after the aisle_fit event; not the planned +/-90 deg turns",
+    "requested_angle": "-yaw_visual, where yaw_visual = wrap(heading + rack-front bias) from the aisle fit",
+    "target": "requested + sign(requested) * 0.04 rad (MissionSkill.TURN_OFFSET, --turn-offset 0.04)",
+    "timeout_s": "2.0 + |target - yaw_u at turn start| / 0.25 (about 2.2-3.0 s for these corrections)",
+    "success_test": "moving phase: |target - yaw_u| < YAW_TOL (0.05 rad); then settle: heading within tolerance for SETTLE_HOLD 0.5 s",
+    "estimate_used": "yes, the IMU-integrated heading yaw_u (not evaluator truth)",
+    "timeout_check": "only in mode 'moving'; a move timeout cannot be rescued by TURN_ACCEPT_RAD (0.12), which covers settle timeouts only",
+    "sim_check": "IMU-integrated yaw equals truth yaw change to 0.001 rad on all turns checked; the heading estimate is not the source in simulation (sensors are ideal in this respect)"
+  },
+  "dev_failure_counts": {
+    "note": "Result files with seed in 420-479 or 440-459 and controller_reason 'turn: move timeout'. Figures exclude seeds 2000-2039.",
+    "aisle_correction_turns_dev_all_flags": {
+      "n": 931,
+      "move_timeout": 44
+    },
+    "aisle_correction_turns_offset_0_04_no_sensor_error": {
+      "n": 90,
+      "move_timeout": 4
+    },
+    "aisle_correction_turns_offset_0_04_sensor_error": {
+      "n": 88,
+      "move_timeout": 7
+    },
+    "aisle_correction_turns_offset_0": {
+      "n": 753,
+      "move_timeout": 33
+    },
+    "planned_quarter_turn_move_timeouts_dev": {
+      "n": 5364,
+      "move_timeout": 6,
+      "note": "planned +/-90 deg turns in dev runs; the 6 are the minority pattern and were not analysed further"
+    }
+  },
+  "fresh_set_counts_only": {
+    "note": "Counted from result.json only, not analysed. Includes validation/dest_dock/depth_average_dev2000.json, whose scope is seeds 2000-2019 (the task table labels it dev).",
+    "result_files_with_turn_move_timeout": 12,
+    "checked_result_json_only": [
+      "D_2020 (aisle correction, move timeout, dur 3.0 s)",
+      "A0_2022 (aisle correction, move timeout, dur 2.76 s)"
+    ]
+  },
+  "mechanism_stats_offset_0_04_turns_with_trace": {
+    "n_turns": 178,
+    "ok": 167,
+    "move_timeout": 11,
+    "pre_turn_truth_yaw_swing_over_1s_gt_0_10_rad": {
+      "ok": "38/167",
+      "fail": "7/11",
+      "median_swing_rad": {
+        "ok": 0.039,
+        "fail": 0.143
+      }
+    },
+    "rate_first_0_5_to_1_s_rad_per_s_median": {
+      "ok": 0.087,
+      "fail": 0.13
+    },
+    "rate_last_1_5_s_rad_per_s_median": {
+      "ok": 0.039,
+      "fail": 0.02
+    },
+    "error_to_target_at_stall_onset_rad_median": {
+      "ok": 0.067,
+      "fail": 0.077
+    },
+    "min_abs_error_to_target_during_turn_rad": {
+      "ok": "all < 0.05 (in band)",
+      "fail_median": 0.053,
+      "fail_range": [
+        0.046,
+        0.055
+      ]
+    },
+    "error_trace_fail": "falls to about 0.06-0.08 rad within about 1 s, then stays there for 1-1.5 s with +/-0.01-0.02 rad sway, dips to 0.05-0.06 at best, and the watchdog fires about 2.7 s after start",
+    "failed_turns_by_flag": {
+      "sensor_error": 7,
+      "no_sensor_error": 4
+    }
+  },
+  "other_checks": {
+    "visual_request_vs_truth_heading_at_turn_start_median_abs_err_rad": {
+      "ok": 0.001,
+      "fail": 0.001
+    },
+    "visual_request_error_gt_0_05": {
+      "ok": "50/887",
+      "fail": "6/44"
+    },
+    "turn_offset_0_0_failures_same_signature": "33/753 fail; min |error| median 0.051, last 1.5 s rate 0.013 rad/s"
+  },
+  "classification": "stall (yaw rate too low) at the tolerance edge. The heading estimate is exact in sim and the visual request is accurate, so neither a wrong estimate nor a wrong target explains the failure. A timeout that is too short is not the main cause: the error plateaus at 0.06-0.08 rad rather than creeping in. Cause of the low rate is not confirmed: the twist command is not in the trace, and the PI command at 0.07 rad error is about 0.1 rad/s, which the code comment says the planner ignores when small.",
+  "proposed_single_fix": {
+    "description": "Route a move timeout on a turn through the existing settle-timeout acceptance: if |residual| < TURN_ACCEPT_RAD (0.12) at the move timeout, accept the turn as in the settle-timeout case. Not implemented.",
+    "pre_stated_test": "Sensor-only change. Paired runs on dev seeds 480-519, not used in this diagnosis, with --solver stick --turn-offset 0.04 --sensor-error, baseline versus fix. Pass if 'turn: move timeout' count falls from the baseline rate (7/88 aisle turns with sensor error at offset 0.04) to zero, with zero falls and zero rack or invalid contact, and the final aisle-to-start residual stays within the existing 0.12 rad acceptance. Fail if any accepted turn leaves a residual above 0.12 rad or a new fall or contact appears. Do not use 2000-2039."
+  }
+}
