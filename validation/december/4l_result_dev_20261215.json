@@ -1,0 +1,1908 @@
+{
+ "note": "Amendment 4l dev evaluation on fresh runs (seeds 760-762; stick S13/S19/S24). Statistics only. Dev only; not gate evidence. Criteria (a) and (b) mandatory; (c) reported.",
+ "runs": {
+  "g4h-stick-S13-760": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.326,
+    "worst_deg": 2.178
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.108,
+    "worst_deg": 0.895
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S13-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 4,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.207,
+    "worst_deg": 1.667
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.713,
+    "worst_deg": 0.789
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S13-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 4,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.5,
+    "worst_deg": 1.652
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.764,
+    "worst_deg": 0.694
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-760": {
+   "4j_main": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "availability": 0.971,
+    "issued_out": 0,
+    "worst_mm": 2.051,
+    "worst_deg": 1.104
+   },
+   "4l_main": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "availability": 0.971,
+    "issued_out": 0,
+    "worst_mm": 1.191,
+    "worst_deg": 0.485
+   },
+   "4j_off7_4": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 2,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 69,
+    "raw_accepted": 68,
+    "raw_out": 0,
+    "issued": 66,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 69,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 69,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.686,
+    "worst_deg": 0.922
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.191,
+    "worst_deg": 0.678
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 58,
+    "issued_out": 0,
+    "subset_issued": 7,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.004,
+    "worst_deg": 1.664
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.09,
+    "worst_deg": 0.59
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-760": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 6,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.41,
+    "worst_deg": 1.424
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.427,
+    "worst_deg": 0.557
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 9,
+    "issued": 68,
+    "issued_out": 3,
+    "subset_issued": 9,
+    "subset_out": 1
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.609,
+    "worst_deg": 1.14
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.338,
+    "worst_deg": 0.581
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 6,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.592,
+    "worst_deg": 1.583
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.815,
+    "worst_deg": 0.857
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  }
+ },
+ "candidates": {
+  "g4h-stick-S13-760": "part1-83-66784-c80",
+  "g4h-stick-S13-761": "part1-83-66784-c80",
+  "g4h-stick-S13-762": "part1-83-66784-c80",
+  "g4h-stick-S19-760": "part1-83-66784-c80",
+  "g4h-stick-S19-761": "part1-83-66784-c80",
+  "g4h-stick-S19-762": "part1-83-66784-c80",
+  "g4h-stick-S24-760": "part1-83-66784-c80",
+  "g4h-stick-S24-761": "part1-83-66784-c80",
+  "g4h-stick-S24-762": "part1-83-66784-c80"
+ },
+ "criteria": {
+  "a_mandatory_main_issued_out_4l": 0,
+  "a_pass": true,
+  "b_reading_A_all70_issued_out_4l": 0,
+  "b_pass_reading_A": true,
+  "b_reading_B_subset10_issued_out_4l": 0,
+  "b_pass_reading_B": true,
+  "comparator_4j_main_issued_out": 0,
+  "comparator_4j_control_issued_out_all70": 3,
+  "comparator_4j_control_issued_out_subset10": 1
+ },
+ "pooled": {
+  "4j": {
+   "main_issued": 611,
+   "main_issued_out": 0,
+   "main_frames": 629,
+   "main_availability": 0.9714,
+   "main_raw_out": 29,
+   "main_issued_p95_mm": 3.4154089647394015,
+   "main_issued_worst_mm": 4.499864222430549,
+   "main_issued_p95_deg": 1.4521467190204427,
+   "main_issued_worst_deg": 2.17751515887215,
+   "refusal_reasons_main": {},
+   "controls": {
+    "off7_4": {
+     "frames": 629,
+     "issued": 586,
+     "issued_out": 0,
+     "raw_out": 36,
+     "availability": 0.9316,
+     "subset_frames": 90,
+     "subset_issued": 77,
+     "subset_issued_out": 0,
+     "subset_raw_out": 5,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 2.8625973898077235,
+     "issued_worst_mm": 4.720349000490566
+    },
+    "off10_5": {
+     "frames": 629,
+     "issued": 596,
+     "issued_out": 3,
+     "raw_out": 37,
+     "availability": 0.9475,
+     "subset_frames": 90,
+     "subset_issued": 79,
+     "subset_issued_out": 1,
+     "subset_raw_out": 7,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 3.7002262129063097,
+     "issued_worst_mm": 6.477692586613903
+    },
+    "off20_8": {
+     "frames": 629,
+     "issued": 606,
+     "issued_out": 0,
+     "raw_out": 16,
+     "availability": 0.9634,
+     "subset_frames": 90,
+     "subset_issued": 80,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 2.757581614261387,
+     "issued_worst_mm": 4.3211076231680074
+    },
+    "flip180x": {
+     "frames": 629,
+     "issued": 0,
+     "issued_out": 0,
+     "raw_out": 0,
+     "availability": 0.0,
+     "subset_frames": 90,
+     "subset_issued": 0,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": null,
+     "issued_worst_mm": null
+    }
+   },
+   "runtime_median_s": 7.082,
+   "runtime_p95_s": 10.351
+  },
+  "4l": {
+   "main_issued": 611,
+   "main_issued_out": 0,
+   "main_frames": 629,
+   "main_availability": 0.9714,
+   "main_raw_out": 0,
+   "main_issued_p95_mm": 1.32555762625031,
+   "main_issued_worst_mm": 2.10807906173833,
+   "main_issued_p95_deg": 0.5803136158862521,
+   "main_issued_worst_deg": 0.8953722948539846,
+   "refusal_reasons_main": {},
+   "controls": {
+    "off7_4": {
+     "frames": 629,
+     "issued": 610,
+     "issued_out": 0,
+     "raw_out": 0,
+     "availability": 0.9698,
+     "subset_frames": 90,
+     "subset_issued": 81,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 1.4634635186462377,
+     "issued_worst_mm": 1.9108282407032933
+    },
+    "off10_5": {
+     "frames": 629,
+     "issued": 611,
+     "issued_out": 0,
+     "raw_out": 0,
+     "availability": 0.9714,
+     "subset_frames": 90,
+     "subset_issued": 81,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 1.2957540064859412,
+     "issued_worst_mm": 3.132916544887446
+    },
+    "off20_8": {
+     "frames": 629,
+     "issued": 610,
+     "issued_out": 0,
+     "raw_out": 0,
+     "availability": 0.9698,
+     "subset_frames": 90,
+     "subset_issued": 81,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": 1.3974072938109048,
+     "issued_worst_mm": 2.5129313042485304
+    },
+    "flip180x": {
+     "frames": 629,
+     "issued": 0,
+     "issued_out": 0,
+     "raw_out": 0,
+     "availability": 0.0,
+     "subset_frames": 90,
+     "subset_issued": 0,
+     "subset_issued_out": 0,
+     "subset_raw_out": 0,
+     "vacuous_subset_stream_issued": 0,
+     "issued_p95_mm": null,
+     "issued_worst_mm": null
+    }
+   },
+   "runtime_median_s": 7.886,
+   "runtime_p95_s": 11.316
+  }
+ },
+ "runtime_sec": {
+  "4j": {
+   "median": 7.082,
+   "p95": 10.351
+  },
+  "4l": {
+   "median": 7.886,
+   "p95": 11.316
+  }
+ },
+ "reading": {},
+ "paired_issued_transitions": {
+  "('main', 'j_ref', 'l_ref', '-', '-')": 18,
+  "('main', 'j_iss', 'l_iss', '-', '-')": 611,
+  "('off7_4', 'j_ref', 'l_ref', '-', '-')": 18,
+  "('off7_4', 'j_iss', 'l_iss', '-', '-')": 585,
+  "('off7_4', 'j_ref', 'l_iss', '-', '-')": 25,
+  "('off10_5', 'j_ref', 'l_ref', '-', '-')": 18,
+  "('off10_5', 'j_iss', 'l_iss', '-', '-')": 593,
+  "('off20_8', 'j_ref', 'l_ref', '-', '-')": 18,
+  "('off20_8', 'j_iss', 'l_iss', '-', '-')": 605,
+  "('flip180x', 'j_ref', 'l_ref', '-', '-')": 629,
+  "('off20_8', 'j_iss', 'l_ref', '-', '-')": 1,
+  "('off10_5', 'j_ref', 'l_iss', '-', '-')": 15,
+  "('off7_4', 'j_iss', 'l_ref', '-', '-')": 1,
+  "('off10_5', 'j_iss', 'l_iss', 'j_out', '-')": 3,
+  "('off20_8', 'j_ref', 'l_iss', '-', '-')": 5
+ },
+ "per_run": {
+  "g4h-stick-S13-760": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.326,
+    "worst_deg": 2.178
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.108,
+    "worst_deg": 0.895
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S13-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 4,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.207,
+    "worst_deg": 1.667
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.713,
+    "worst_deg": 0.789
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S13-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 4,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.5,
+    "worst_deg": 1.652
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.764,
+    "worst_deg": 0.694
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-760": {
+   "4j_main": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "availability": 0.971,
+    "issued_out": 0,
+    "worst_mm": 2.051,
+    "worst_deg": 1.104
+   },
+   "4l_main": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "availability": 0.971,
+    "issued_out": 0,
+    "worst_mm": 1.191,
+    "worst_deg": 0.485
+   },
+   "4j_off7_4": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 2,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 69,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 69,
+    "raw_accepted": 68,
+    "raw_out": 0,
+    "issued": 66,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 69,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 69,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.686,
+    "worst_deg": 0.922
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.191,
+    "worst_deg": 0.678
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 58,
+    "issued_out": 0,
+    "subset_issued": 7,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S19-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 4.004,
+    "worst_deg": 1.664
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.09,
+    "worst_deg": 0.59
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-760": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 6,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.41,
+    "worst_deg": 1.424
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.427,
+    "worst_deg": 0.557
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 69,
+    "raw_out": 0,
+    "issued": 67,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 9,
+    "issued": 68,
+    "issued_out": 3,
+    "subset_issued": 9,
+    "subset_out": 1
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-761": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.609,
+    "worst_deg": 1.14
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.338,
+    "worst_deg": 0.581
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 7,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 8,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 6,
+    "issued": 63,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 2,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  },
+  "g4h-stick-S24-762": {
+   "4j_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 2.592,
+    "worst_deg": 1.583
+   },
+   "4l_main": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "availability": 0.9714,
+    "issued_out": 0,
+    "worst_mm": 1.815,
+    "worst_deg": 0.857
+   },
+   "4j_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 5,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off7_4": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 3,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off10_5": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 1,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4l_off20_8": {
+    "frames": 70,
+    "raw_accepted": 70,
+    "raw_out": 0,
+    "issued": 68,
+    "issued_out": 0,
+    "subset_issued": 9,
+    "subset_out": 0
+   },
+   "4j_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   },
+   "4l_flip180x": {
+    "frames": 70,
+    "raw_accepted": 0,
+    "raw_out": 0,
+    "issued": 0,
+    "issued_out": 0,
+    "subset_issued": 0,
+    "subset_out": 0
+   }
+  }
+ },
+ "verdict": {
+  "a_pass": true,
+  "b_pass": true,
+  "adopted_for_dev": true,
+  "headline": "4l: 0 issued out-of-gate on main (611/629 issued) and on controls (i)-(iii) (610/611/610 of 629); raw accepted out-of-gate 0 (4l) vs 29 main + 89 control (4j). 4j comparator issued 3 out-of-gate on control (ii) (worst 6.48 mm); 4l issued all 3 of those frames in gate.",
+  "control_iv_flip180x": "Issued 0 of 629 under both 4j and 4l: refused entirely. This is NO EVIDENCE for criterion (b) on stream (iv) (nothing issued to judge); it is not counted as a pass on that stream.",
+  "criterion_basis_note": "4j registered criterion was judged on accepted frames; 4l criteria (a)/(b) are judged on ISSUED (post-4f-filter) estimates, as registered in Amendment 4l and its clarification. Raw accepted counts are reported under (c).",
+  "ambiguity_note": "Under 4j selection the 0.95 ambiguity test compares a sparse score with a dense count and cannot trigger (dead test); the 4j comparator is reported as it ran.",
+  "skipped_frames": "g4h-stick-S19-760: hold frame k=18300 skipped (index round(k/40)=458 beyond the 458-row recorded trajectory), same skip rule as the 4j scoring (i4j/run_stream.py:27); 69 of 70 frames scored. The first eval of this run crashed on that frame (IndexError) before the skip was added; it was re-run to completion (rc=0).",
+  "availability": "Main 611/629 (0.971); per run 67-68 issued, refusals are the 4f filter warm-up only (no estimator refusals on main).",
+  "runtime": "Per frame median 7.9 s / p95 11.3 s (4l) vs 7.1 / 10.4 s (4j), shared host under load; offline estimator, not a real-time claim.",
+  "scope": "Dev only (seeds 760-762, S13/S19/S24, stick). Not gate evidence. Amendment 6 section 3 still needs: a registered and passed independent calibration check (4g; palm reference currently insufficient, see FINDINGS), estimator wired into the policy (dev/inhand-wire), and held-out seeds 611-615 on that path with exact replay."
+ }
+}

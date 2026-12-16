@@ -1,0 +1,241 @@
+{
+ "note": "Dev-only multistart study (Amendment 4l candidate). Statistics only; no threshold registered; truth used only for labels. Not a held-out result: dev runs only, no seeds 611-615.",
+ "estimator": {
+  "code": "i4j/inhand_4j.py (identical to the issued 4j streams; trimstack/inhand.py at HEAD differs only in the final CAD association: sparse Vs vs dense V)",
+  "scene_root_for_kinematics_and_cad": "/home/r2r/nissan-dev-Y2M37VsH/wrist_root (read-only; the mandated TRIM_ROOT workcell has no wrist_cam, so the saved frames cannot be evaluated against it)",
+  "crop": "main prior, for all starts"
+ },
+ "schedule": "per start: icp(12 iters, thresholds 10,10,6,6,4,3 mm) then icp(20 iters, 3 mm); final association on dense CAD as 4j; valid = inliers>=60 and fraction>=0.15 and residual<=2.5 mm (estimator gates)",
+ "start_spread": {
+  "definition_part_frame": "t0 + R0 @ offset; R = R0 @ Rot(part axis); prior = main prior from library candidate part1-83-66784-c80",
+  "starts": [
+   "prior",
+   "z+10",
+   "z-10",
+   "z+20",
+   "z-20",
+   "y+10",
+   "y-10",
+   "rotx+3",
+   "rotx-3",
+   "rotz+3",
+   "rotz-3",
+   "ctl_off7_4",
+   "ctl_off10_5",
+   "ctl_off20_8",
+   "ctl_flip180x"
+  ],
+  "offsets": {
+   "z_mm": [
+    10,
+    -10,
+    20,
+    -20
+   ],
+   "y_mm": [
+    10,
+    -10
+   ],
+   "rot_x_deg": [
+    3,
+    -3
+   ],
+   "rot_z_deg": [
+    3,
+    -3
+   ],
+   "controls": "off7_4, off10_5, off20_8 (yaw 4,5,8 deg with 7,10,20 mm), flip180x (180 deg about part x)"
+  }
+ },
+ "clustering": "greedy, valid solutions sorted by residual; a solution joins a cluster if within 2 mm and 1 deg of its representative (the lowest-residual member)",
+ "frame_set": {
+  "bad": "7 distinct frames carry the 8 bad issued estimates (frame 12200 is issued under off7_4 and off10_5)",
+  "spikes": "14 raw main out-of-gate frames (5 mm / 3 deg)",
+  "sample": "61 raw main frames: 7 evenly spaced in index per run among raw-ok frames (9 runs), overlaps with spikes removed"
+ },
+ "frames_with_all_starts_converged": 82,
+ "valid_starts_per_frame": {
+  "n": 82,
+  "min": 9.0,
+  "p50": 10.0,
+  "max": 12.0
+ },
+ "clusters_per_frame": {
+  "bad:4": 1,
+  "bad:1": 3,
+  "bad:2": 3,
+  "sample:2": 35,
+  "sample:3": 12,
+  "sample:1": 13,
+  "spike:2": 7,
+  "spike:1": 5,
+  "sample:4": 1,
+  "spike:3": 2
+ },
+ "a_any_in_gate_cluster_reached": {
+  "bad": "7/7",
+  "lowest_residual_in_gate": {
+   "bad": "7/7",
+   "spike": "14/14",
+   "sample": "61/61"
+  }
+ },
+ "b_in_gate_vs_wrong_residual": {
+  "pairs_in_gate_lower": {
+   "bad": 2,
+   "sample": 11,
+   "spike": 6
+  }
+ },
+ "b_frames_with_wrong_cluster": {
+  "bad": 2,
+  "sample": 11,
+  "spike": 6
+ },
+ "wrong_clusters": {
+  "n": 21,
+  "residual_mm": {
+   "n": 21,
+   "min": 0.624,
+   "p50": 0.816,
+   "max": 2.467
+  },
+  "dz_part_mm": {
+   "n": 21,
+   "min": -7.78,
+   "p50": -5.35,
+   "max": 5.91
+  },
+  "t_norm_mm": {
+   "n": 21,
+   "min": 5.05,
+   "p50": 5.86,
+   "max": 28.14
+  },
+  "starts_reaching": {
+   "n": 21,
+   "min": 1.0,
+   "p50": 1.0,
+   "max": 3.0
+  }
+ },
+ "in_gate_clusters": {
+  "n": 140,
+  "residual_mm": {
+   "n": 140,
+   "min": 0.402,
+   "p50": 0.48,
+   "max": 0.855
+  },
+  "t_norm_mm": {
+   "n": 140,
+   "min": 0.16,
+   "p50": 1.14,
+   "max": 4.73
+  },
+  "r_deg": {
+   "n": 140,
+   "min": 0.07,
+   "p50": 0.64,
+   "max": 2.39
+  }
+ },
+ "wrong_clusters_by_category": {
+  "bad": {
+   "n": 2,
+   "min": -6.46,
+   "p50": -6.415,
+   "max": -6.37
+  },
+  "spike": {
+   "n": 7,
+   "min": -6.09,
+   "p50": -5.21,
+   "max": 5.91
+  },
+  "sample": {
+   "n": 12,
+   "min": -7.78,
+   "p50": -5.45,
+   "max": -4.68
+  }
+ },
+ "view_direction": {
+  "note": "camera optical axis in part frame at main prior, |cos| with part z (policy-computable, FK + prior)",
+  "abs_cos_part_z": 0.077
+ },
+ "cad_geometry": "crude check, inconclusive: visual.stl (110000 verts, extents 451.3 x 170.3 x 81.1 mm). Only one axis-aligned plane with >20 verts (+z at 26.42 mm); no same-facing pair 4-7 mm apart. No matching feature identified.",
+ "d_rule_table": [
+  {
+   "rule": "lowest residual, no refusal",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "0/14",
+   "sample_coverage_lost": "0/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "shipped-style 95% inlier ambiguity (reference)",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "3/14",
+   "sample_coverage_lost": "7/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "refuse if second cluster within 2% residual",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "0/14",
+   "sample_coverage_lost": "0/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "refuse if second cluster within 5% residual",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "0/14",
+   "sample_coverage_lost": "4/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "refuse if second cluster within 10% residual",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "1/14",
+   "sample_coverage_lost": "8/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "refuse if second cluster within 20% residual",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "1/14",
+   "sample_coverage_lost": "18/61",
+   "sample_new_wrong_picks": 0
+  },
+  {
+   "rule": "refuse if second cluster within 50% residual",
+   "bad_issued_wrong": "0/7",
+   "bad_wrong_refused": "0/7",
+   "spike_issued_wrong": "0/14",
+   "spike_refused": "3/14",
+   "sample_coverage_lost": "39/61",
+   "sample_new_wrong_picks": 0
+  }
+ ],
+ "d_note": "Every frame in the set has an in-gate lowest-residual cluster, so no refusal rule can catch a wrong issue on this spread; refusals only cost coverage. Coverage loss is counted on the 61 raw main sample frames.",
+ "caveats": [
+  "Crop centre is the main prior for all starts. The 8 issued bad estimates were cropped around their control prior by the estimator, so bad frames are not re-solved on the exact point cloud that produced them.",
+  "The valid gate covers inliers, fraction and residual only. It omits the estimator refusals for prior distance (120 mm / 40 deg), covariance (2.5 mm / 1.5 deg) and ambiguity. Wrong-cluster statistics may include clusters the estimator would refuse.",
+  "The shipped-style row is an approximation (dense inlier count, second cluster only). It is not the shipped selection, which ranks by sparse _score over 800 CAD samples at 3 mm and checks all 24 ICP fits.",
+  "Stored issued poses for bad frames 11400 (off20_8) and 12200 (off7_4/off10_5) are not within 2 mm / 1 deg of any spread cluster. The 4j selection is a near-tie on sparse _score (36 vs 38 for 12200).",
+  "Kinematics and CAD read from the read-only wrist_root scene variant, because the mandated TRIM_ROOT workcell has no wrist_cam."
+ ]
+}

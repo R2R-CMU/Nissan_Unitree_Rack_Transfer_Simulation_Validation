@@ -809,3 +809,47 @@ If (a) or (b) fails, 4j is not adopted. A failure is reported and nothing is tun
 **6. Scope.** Dev seeds only. The 9 runs are the same as in 4i. Seeds 5000-series and 900001+ are not used. The head-camera path and the empty-slot code are not changed under 4j.
 
 **7. Other use of the sparse set.** Checked before this amendment. The 800-sample subset is used only in `inhand.py` line 219. `vision._fit` (head camera) uses the full CAD tree and subsamples the observed points to 620, not the CAD. `policy.py` line 97 uses `_cad(path)` vertices for a rear-clearance bound, which is not the inlier test. So no other part of the in-hand or head-camera registration uses the sparse set. Nothing is changed in those paths under 4j.
+
+## Amendment 4l (15 December 2026, before any 4l evaluation; changes only which refined ICP fit is selected; every gate unchanged)
+
+**Reason.** Dev multistart diagnostic `validation/december/4k_multistart_dev_20261215.json` (commit a3520519, dev tuning data):
+- **Frame set:** 82 frames: the 7 frames behind the 8 bad issued controls, 14 raw main spikes and 61 main samples.
+- **Every bad frame has an in-gate local minimum.** The lowest-residual cluster is in gate on all 82 frames, and in-gate beats the wrong cluster on residual in 19 of 19 mixed frames.
+- **The wrong minima** sit about −5.4 mm along part z, which is about 85° from the view direction and so weakly observed. They fit worse (residual 0.7–1.0 mm against 0.40–0.55 mm) and have fewer inliers. They **tie on the sparse 800-sample `_score`** that `inhand.py` lines 239–241 use to pick `fits[0]`.
+- The selection score, not the search, is therefore the probable failure. These 9 runs (S13, S19, S24 × seeds 0–2) are now tuning data and are not used to evaluate 4l.
+
+**1. Rule.** In `estimate_in_hand`, after the 24 ICP refinements (lines 236–239, unchanged), each refined fit `(R_i, t_i)` gets a **dense robust residual** `r_i`:
+- Pose the dense CAD set `V, N` (the Amendment 4j set) at `(R_i, t_i)` and cull it to front-facing samples.
+- For every point of the 4000-point observed subsample `P`, take the nearest-sample point-to-plane distance within the 10 mm band.
+- `r_i = 1.4826 · median |d|` over band points. This is the same estimator as the registered `scale_mm`, on the dense set.
+- Fits with fewer than 60 band points get `r_i = ∞`.
+- The selected fit is `argmin r_i`, with ties broken by higher sparse `_score`. It replaces `fits[0]` at line 241. The final 20-iteration ICP (line 242) and every later step and gate are unchanged.
+
+**2. Ambiguity test (adapted, not loosened).** A second fit is a distinct minimum if it is more than `ambiguity_mm` / `ambiguity_deg` from the selected one, as now. The view is refused as `ambiguous fit` if any distinct fit has `r_j ≤ 1.05 · r_selected`. The 5% margin mirrors the existing 0.95 support ratio. No other threshold is introduced. The multistart diagnostic reports 0 of 61 main-sample frames lost at 2% and 4 of 61 at 5%, so 5% is the registered value, chosen on ratio symmetry, not fitted.
+
+**3. Not changed.**
+- The coarse grid, the 24 starts and the ICP schedule.
+- The prior and search windows.
+- The 4j dense inlier and explanation gates, the residual gate (2.5 mm) and the prior test (120 mm, 40°).
+- The covariance model: calibrated X / Sigma_X under 4c/4e when calibration is supplied, otherwise 4b.
+- The 4f WindowFilter (K = 5, W = 0.5 s, M = 3, S = 10.5 mm).
+
+**4. Evaluation (fresh dev runs, registered before they exist).**
+- **Runs:** docked `stick` runs at S13, S19 and S24 with dev seeds 760, 761 and 762, nine runs in all. Record hold frames exactly as the 4j runs were recorded. No 4l code runs during physics.
+- **Prior arms:** the main stream uses the grasp prior. The control streams use the 4j offsets (i) 7 mm / 4°, (ii) 10 mm / 5°, (iii) 20 mm / 8° and (iv) the flipped prior, on the same fixed subset rule (positions 0, 7, 14, … in time order; 10 frames per run).
+- **Filter:** all streams go through the unchanged 4f filter.
+- **Comparator:** the same frames under the current 4j selection, reported side by side and paired per frame.
+
+**5. Criteria (pre-registered).**
+- (a) Mandatory: zero **issued** estimates outside 5 mm / 3° on the main stream.
+- (b) Mandatory: zero issued estimates outside 5 mm / 3° on all control streams (i)–(iv).
+- (c) Reported, not a pass condition: issued coverage per run (main and control); raw accepted out-of-gate counts; refusal reasons; issued p95 and worst error; and per-frame runtime.
+
+If (a) or (b) fails, 4l is not adopted, the failure is reported, and nothing is tuned on seeds 760–762.
+
+**6. Scope.** Dev only. 4l is not gate evidence. Amendment 6 §3 still requires the corrected 4g calibration check to be registered and passed, the estimator to be wired into the policy (branch dev/inhand-wire), and held-out seeds 611–615 on that path with exact replay. Seeds 611–615, 5000-series and 900001+ are not used.
+
+**4l clarification (15 December 2026, written before any 4l estimate exists; the evaluation runs have finished physics only).**
+- **Control streams:** criterion 5(b) is judged on the control streams run over all recorded hold frames through the 4f filter. The filter needs consecutive frames, and the 4j issued-level check that serves as comparator did the same: 608 / 580 / 573 / 603 issued, reproduced exactly by the scoring pipeline. The 10-frame subset rule of §4 is used only for the raw (pre-filter) accepted counts reported under 5(c).
+- **Calibration:** both arms run with `calibration=None` (the 4b covariance), as the 4j streams did, so the comparison isolates the selection change.
+- **Comparator caveat:** under the 4j selection, the old 0.95 ambiguity test compares a sparse score with a dense count and cannot trigger (reviewer MEDIUM on 8c2209c0). The 4j comparator is reported as it ran.
