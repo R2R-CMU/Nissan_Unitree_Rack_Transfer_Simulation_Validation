@@ -438,7 +438,8 @@ class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
-                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
+                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
+                 start_tag=False):
         self.root = Path(root)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
@@ -449,6 +450,18 @@ class Mission:
         # --point-pool: start-check fallback on the pooled points of the window frames. Off: no buffering, no extra work.
         self.point_pool = bool(point_pool)
         self.pool_log = [] if self.point_pool else None
+        # --start-tag (opt-in, off by default): start-check fallback on the head-RGB board of AprilTags, used only when the
+        # depth fits give fewer than 3. Off: no import, no buffers, no extra work.
+        self.start_tag = bool(start_tag)
+        self.tag_log = [] if self.start_tag else None
+        if self.start_tag:
+            from . import start_tag as tagmod
+            from . import handeye
+            from .vision import intrinsics as _intr
+            self.tagmod = tagmod
+            self.tag_det = handeye._detector()
+            self.tag_K = _intr(tagmod.RGB_HW)
+            self.tag_mj = None                     # allocated on first use (the model is loaded below)
         # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
         self.noise_spec = NOMINAL_NOISE if noise_aware else None
         self.weights = weights
@@ -563,7 +576,7 @@ class Mission:
         self.stage = 'leg3_skill'
 
     # ---- per-millisecond step -------------------------------------------
-    def step(self, t, joints, rates, gyro, accel, depth, frame_s):
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
         self.ms = int(round(t * 1000))
         self.gyro_buf = (self.gyro_buf + [np.asarray(gyro, float)])[-20:]
         self.accel_buf = (self.accel_buf + [np.asarray(accel, float)])[-20:]
@@ -604,11 +617,11 @@ class Mission:
                 self.stage = 'failed'
             return tau, status
         if self.stage in ('leg2_skill', 'leg3_skill'):
-            return self._skill_step(t, joints, rates, depth, status)
+            return self._skill_step(t, joints, rates, depth, status, rgb)
         status.update(done=self.stage == 'done', fail=self.stage == 'failed')
         return np.zeros(43), status
 
-    def _skill_step(self, t, joints, rates, depth, status):
+    def _skill_step(self, t, joints, rates, depth, status, rgb=None):
         skill = self.skill
         pool_take = self.point_pool and self.check is not None and depth is not None and self.check.get('mode') != 'aisle'
         if self.check is not None and depth is not None:
@@ -649,6 +662,10 @@ class Mission:
                 frame['fit'] = self.check['fits'][-1] if self.check['fits'] else None
                 frame['fit'] = None if frame['fit'] is None else [float(v) for v in frame['fit'] if v is not None]
                 self.sc_log.append(frame)
+        if self.start_tag and self.check is not None and rgb is not None and self.check.get('mode') != 'aisle':
+            est = self._tag_sample(rgb, joints)
+            self.check.setdefault('tags', []).append(est)
+            self.tag_log.append([round(float(t), 4), None if est is None else [float(v) for v in est]])
         if self.ms % 20 == 0 and self.ms > 0:
             *_, fallen = skill.block(joints, rates, np.asarray(self.gyro_buf, float),
                                      np.asarray(self.accel_buf, float), round(t, 6), depth=depth)
@@ -667,6 +684,38 @@ class Mission:
                     status['event'] = self.events[-1][1]
                 return np.zeros(43), status
         return self._torque(skill.job.targetq.copy(), joints, rates), status
+
+    def _tag_sample(self, rgb, joints):
+        """--start-tag: pelvis (x, y, yaw) from one head-RGB frame, or None. The camera is body-relative: the gyro attitude
+        with its heading removed, the policy height and the encoders. Only the layout's tag IDs are used."""
+        skill = self.skill
+        h = -float(skill.heading) / 2.
+        q = np.zeros(4)
+        mj.mju_mulQuat(q, np.array([np.cos(h), 0., 0., np.sin(h)]), np.asarray(skill.quat, float))
+        if self.tag_mj is None:
+            self.tag_mj = mj.MjData(self.m)
+        d = self.tag_mj
+        d.qpos[:] = 0.
+        d.qpos[2] = skill.height
+        d.qpos[3:7] = q
+        d.qpos[7:] = joints
+        mj.mj_kinematics(self.m, d)
+        mj.mj_camlight(self.m, d)
+        cam = d.cam('g1_head_rgb')
+        hit = self.tagmod.estimate_body_pose(rgb, self.tag_K, cam.xmat, cam.xpos, self.tagmod.LAYOUT, detector=self.tag_det)
+        if hit is None:
+            return None
+        x, y, yaw = self.tagmod.pose_xy_yaw(hit[0])
+        return (x, y, yaw, hit[1], hit[2])
+
+    @staticmethod
+    def _tag_fit(tags):
+        """--start-tag: medians over at least 3 frames with a board detection, or None."""
+        hits = [h for h in tags if h is not None]
+        if len(hits) < 3:
+            return None
+        return (float(np.median([h[0] for h in hits])), float(np.median([h[1] for h in hits])),
+                float(np.median([h[2] for h in hits])), len(hits))
 
     def _window_frame(self, view, depth, skill):
         """--depth-average: one start-check frame. The head-camera pose uses the odometry position, height and attitude
@@ -929,6 +978,7 @@ class Mission:
         fits = [f for f in self.check['fits'] if f is not None]
         frames = self.check.get('frames') or []
         pool_frames = self.check.get('pool') or []
+        tags = self.check.get('tags') or []
         self.check = None
         if mode == 'aisle':
             if len(fits) < 3:
@@ -971,25 +1021,37 @@ class Mission:
             avg = self._averaged_fit(frames)
             if avg is not None:
                 fits, averaged = [avg], True      # --depth-average: the check passes on either path
-        if len(fits) < 3 and not averaged and not pooled:
+        tag = None
+        if len(fits) < 3 and not averaged and not pooled and self.start_tag:
+            tag = self._tag_fit(tags)           # --start-tag: the board pose replaces the depth fit (same checks below)
+        if len(fits) < 3 and not averaged and not pooled and tag is None:
             self.stage = 'failed'
             status.update(fail=True, reason='start check: rack not visible')
             status['event'] = self._event('failed start check')
             return
-        rng_m = float(np.median([f[0] for f in fits]))
-        bias = float(np.median([f[1] for f in fits]))
-        y_est = self.src_edge - float(np.median([f[2] for f in fits]))
-        x_est = -rng_m
+        n_fit = len(fits)
+        if tag is not None:
+            x_est, y_est = tag[0], tag[1]
+            bias = float(wrap(tag[2] - self.skill.heading))     # yaw_abs = wrap(psi + bias) is then the board yaw
+            n_fit = tag[3]
+        else:
+            rng_m = float(np.median([f[0] for f in fits]))
+            bias = float(np.median([f[1] for f in fits]))
+            y_est = self.src_edge - float(np.median([f[2] for f in fits]))
+            x_est = -rng_m
         # Round 10b: reject a fit that disagrees with odometry by more than 0.3 m (seed 4 round 9 was 1 m off).
         odo_x, odo_y = float(self.skill.p[0]), float(self.skill.p[1])
         if abs(x_est - odo_x) > .30 or abs(y_est - odo_y) > .30:
-            self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=len(fits))
+            self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=n_fit,
+                                       **({'tag': True} if tag is not None else {}))
             self.stage = 'failed'
             status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
             status['event'] = self._event('failed start check (inconsistent)')
             return
         dx, dy = START[0] - x_est, START[1] - y_est
-        self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
+        self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=n_fit)
+        if tag is not None:
+            self.check_estimate['tag'] = True
         if averaged:
             self.check_estimate['averaged'] = True
         if pooled:
@@ -1001,7 +1063,7 @@ class Mission:
             # Round 9: already inside the start tolerance; a short correction would stall below the gait threshold.
             self.results.append(dict(kind='start_check', ok=True, reason='within tolerance, correction skipped',
                                      x_est=x_est, y_est=y_est, correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs,
-                                     n=len(fits)))
+                                     n=n_fit))
             self.act = None
             return
         if self.check_corrections >= 2:
@@ -1021,7 +1083,7 @@ class Mission:
             self.plan.append(('turn_fix_abs', yaw_at_check - (psi + bias)))
         self.plan.append(('check', ))               # visual re-check after the correction (closed loop, max 2 corrections)
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
-                                 correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=len(fits)))
+                                 correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=n_fit))
 
     def summary(self):
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
@@ -1029,21 +1091,22 @@ class Mission:
                     dest_ready_estimate=getattr(self.dest, 'ready_estimate', None),
                     dest_t0=self.dest_t0, startcheck_log=self.sc_log,
                     **({'depth_average': self.avg_log} if self.depth_average else {}),
-                    **({'point_pool': self.pool_log} if self.point_pool else {}))
+                    **({'point_pool': self.pool_log} if self.point_pool else {}),
+                    **({'tag_log': self.tag_log} if self.start_tag else {}))
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
-            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
+            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
-                      turn_timeout_accept=turn_timeout_accept)
+                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
         if packet is None:
             break
-        t, joints, rates, gyro, accel, depth, frame_s = packet
-        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s)
+        t, joints, rates, gyro, accel, depth, frame_s, rgb = packet
+        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s, rgb)
         pipe.send((tau, status))
     pipe.send(mission.summary())
     pipe.close()
@@ -1119,15 +1182,42 @@ def _sensor_depth(depth, rng, f_px):
     return out.astype(np.float32)
 
 
+def start_tag_eval(tag_log, truth, placement, layout):
+    """Evaluation only: board-pose error of each start-check frame against the parent's truth at the same time stamp."""
+    truth_at = {round(float(r[0]), 4): r[1:] for r in (truth or [])}
+    rows = []
+    for t, est in tag_log:
+        tr = truth_at.get(round(float(t), 4))
+        if est is None or tr is None:
+            rows.append(dict(t=t, detected=est is not None))
+            continue
+        err_yaw = float(np.degrees(np.arctan2(np.sin(est[2] - tr[2]), np.cos(est[2] - tr[2]))))
+        rows.append(dict(t=t, detected=True, ex=est[0] - tr[0], ey=est[1] - tr[1], eyaw_deg=err_yaw))
+    return dict(layout=layout, placement=placement, frames=len(tag_log), detected=sum(1 for r in rows if r['detected']),
+                errors=[r for r in rows if r.get('ex') is not None])
+
+
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False):
+        turn_timeout_accept=False, start_tag=False, tag_board=False):
     out = Path(out)
+    tag_board = bool(tag_board or start_tag)     # --start-tag implies --tag-board (same physical scene)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
     weights = os.environ['TRIM_MODELS'] if weights is None else weights
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    if start_tag and sensor_latency:
+        raise ValueError('--start-tag is not combined with --sensor-latency')
+    if tag_board:
+        # --tag-board: scene variant with the board plates and the per-seed placement offset (plant model only). No policy use.
+        from . import start_tag as tagmod
+        tag_dir = tagmod.build_scene(root, out / 'scene_start_tag', tagmod.LAYOUT, rot=tagmod.RGB_ROT)
+        m = mj.MjModel.from_xml_path(str(tag_dir / 'g1_free.xml'))
+        R_off, t_off = tagmod.draw_placement_offset(seed)
+        tagmod.apply_placement_offset(m, tagmod.LAYOUT, R_off, t_off)
+        placement = dict(trans_m=t_off.round(6).tolist(),
+                         rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(R_off) - 1) / 2, -1, 1)))), 4))
     # Solver profile (engine.py convention). 'release' leaves the model untouched; 'stick' is impratio 50 for the physics model only.
     if solver == 'stick':
         m.opt.impratio = 50.
@@ -1148,7 +1238,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
-                                                          depth_average, point_pool, turn_timeout_accept))
+                                                          depth_average, point_pool, turn_timeout_accept, start_tag))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1184,11 +1274,16 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     consumed = [] if sensor_on else None                # sha256 of each depth array sent to the controller (replay record)
     held = None                                         # one-frame latency buffer (depth, frame_s)
     cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
+    # --start-tag: head RGB frames at the depth rate, from a separate noise stream; truth is recorded for evaluation only.
+    rgb_renderer = mj.Renderer(m, height=tagmod.RGB_HW[0], width=tagmod.RGB_HW[1], max_geom=8000) if start_tag else None
+    tag_rng = np.random.default_rng([seed, 0x7A8]) if start_tag else None
+    tag_truth = [] if start_tag else None
     try:
         for i in range(int(round(max_s / .001))):
             t = i * .001
             depth = None
             frame = None
+            rgb = None
             if i % 100 == 0:
                 mj.mj_forward(m, d)
                 cam_renderer.update_scene(d, camera='g1_head_rgb')
@@ -1202,6 +1297,12 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                     depth[rng.random(depth.shape) < .05] = 0.
                 depth = depth.astype(np.float32)
                 frame = t
+                if start_tag:
+                    rgb_renderer.update_scene(d, camera='g1_head_rgb')
+                    rgb = tagmod.simulate_image_noise(rgb_renderer.render(), tag_rng)
+                    qd = d.qpos[3:7]
+                    tag_truth.append([round(t, 4), float(d.qpos[0]), float(d.qpos[1]),
+                                      float(np.arctan2(2 * (qd[0] * qd[3] + qd[1] * qd[2]), 1 - 2 * (qd[2] ** 2 + qd[3] ** 2)))])
                 if sensor_latency:
                     # One frame (100 ms) of latency: the controller gets the previous frame with its own timestamp.
                     depth, frame, held = (held[0], held[1], (depth, frame)) if held is not None else (None, None, (depth, frame))
@@ -1212,7 +1313,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             if consumed is not None and depth is not None:
                 consumed.append([round(t, 3), None if frame is None else round(float(frame), 3),
                                  hashlib.sha256(depth.tobytes()).hexdigest()])
-            parent.send((t, joints, rates, gyro, accel, depth, frame))
+            parent.send((t, joints, rates, gyro, accel, depth, frame, rgb))
             resp = parent.recv()
             tau, status = resp
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
@@ -1260,6 +1361,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             reason = 'time limit'
     finally:
         cam_renderer.close()
+        if rgb_renderer is not None:
+            rgb_renderer.close()
     parent.send(None)
     summary = parent.recv()
     parent.close()
@@ -1329,6 +1432,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
+    if start_tag:
+        result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
     if depth_average:
         result['depth_average'] = summary.get('depth_average')
     if point_pool:
@@ -1369,8 +1474,13 @@ if __name__ == '__main__':
                     help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
     ap.add_argument('--turn-timeout-accept', action='store_true',
                     help='accept a turn that ends in a move timeout when |residual| < TURN_ACCEPT_RAD (off by default)')
+    ap.add_argument('--tag-board', action='store_true',
+                    help='scene only: install the AprilTag board plates and the placement offset, no policy use (off by default)')
+    ap.add_argument('--start-tag', action='store_true',
+                    help='start check: when the depth fits give fewer than 3, use the head-RGB AprilTag board (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
         sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
-        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept)
+        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept,
+        start_tag=a.start_tag, tag_board=a.tag_board)
