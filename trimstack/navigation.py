@@ -40,6 +40,11 @@ STEP_BACK_LEG3_M = .18                      # round 9: step back only far enough
 STAND_S = 1.0                               # SONIC stand before the first primitive (as in loco_study)
 ARM_RAMP_S = 1.0                            # arms return to the hanging zero pose before any leg move
 CHECK_S = 1.0                               # start-pose visual check window
+# --depth-average (opt-in, start check only). Used only when the per-frame fits give fewer than 3. Fixed a priori, not tuned.
+AVG_FRAMES_MIN = 5                          # fewest window frames that can be averaged
+AVG_VALID_FRAC = .5                         # a pixel is averaged only when at least this share of the window frames is valid
+AVG_SWAY_M = .01                            # head-camera pose in the odometry frame (encoders, IMU attitude, odometry) must stay
+AVG_SWAY_RAD = np.radians(.3)              # within this of the first window frame
 HALF_PI = np.pi / 2
 GAP_MIN_M = .12                             # empty band that separates the two racks' front planes
 GAP_BIN_M = .01
@@ -428,14 +433,18 @@ class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
-                 turn_offset=None, noise_aware=False):
+                 turn_offset=None, noise_aware=False, depth_average=False):
         self.root = Path(root)
+        # --depth-average: start-check fallback on the per-pixel mean of the window frames. Off: no buffering, no extra work.
+        self.depth_average = bool(depth_average)
+        self.avg_log = [] if self.depth_average else None
         # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
         self.noise_spec = NOMINAL_NOISE if noise_aware else None
         self.weights = weights
         self.dest_slot = dest_slot
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
         self.m = _model(self.root)
+        self.cam_mj = mj.MjData(self.m) if self.depth_average else None
         self.qa, self.va, self.limits = _joint_set(self.m)
         self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
         self.goal_s13 = observe_qpos(self.root, 'S13')
@@ -622,6 +631,8 @@ class Mission:
                 if hit is not None:
                     skill.last_range = float(hit[0])
                 self.check['fits'].append(None if hit is None else (hit[0], hit[1], hit[2]))
+            if self.depth_average and self.check.get('mode') != 'aisle':
+                self.check.setdefault('frames', []).append(self._window_frame(view, depth, skill))
             if frame is not None:
                 frame['fit'] = self.check['fits'][-1] if self.check['fits'] else None
                 frame['fit'] = None if frame['fit'] is None else [float(v) for v in frame['fit'] if v is not None]
@@ -641,6 +652,55 @@ class Mission:
                     status['event'] = self.events[-1][1]
                 return np.zeros(43), status
         return self._torque(skill.job.targetq.copy(), joints, rates), status
+
+    def _window_frame(self, view, depth, skill):
+        """--depth-average: one start-check frame. The head-camera pose uses the odometry position, height and attitude
+        (policy state) with the joint encoders; view is the pelvis-frame qpos used by the fits."""
+        q = np.array(view.qpos, float)
+        q[:2] = skill.p
+        self.cam_mj.qpos[:] = q
+        mj.mj_kinematics(self.m, self.cam_mj)
+        mj.mj_camlight(self.m, self.cam_mj)      # camera poses are set by mj_camlight, as in unloaded_dock.rack_front
+        cam = self.cam_mj.cam('g1_head_rgb')
+        return dict(depth=np.array(depth, copy=True), q_pelvis=np.array(view.qpos, float),
+                    cam_xpos=np.array(cam.xpos, float), cam_xmat=np.array(cam.xmat, float).reshape(3, 3))
+
+    def _averaged_fit(self, frames):
+        """--depth-average: one start-check fit on the per-pixel mean depth of the window frames. Policy-visible inputs only.
+
+        Returns (range, heading, edge) or None. Gate: the head-camera pose stays within AVG_SWAY_M and AVG_SWAY_RAD of the
+        first frame. A pixel is averaged only when AVG_VALID_FRAC of the frames have a valid depth there. The fit and its
+        thresholds are the per-frame ones (rack_front, gap_edge), with the same seed and acquisition sweep.
+        """
+        log = dict(n_frames=len(frames), gate='none')
+        self.avg_log.append(log)
+        if len(frames) < AVG_FRAMES_MIN:
+            log['gate'] = 'too few frames'
+            return None
+        p0, R0 = frames[0]['cam_xpos'], frames[0]['cam_xmat']
+        drift = max(float(np.linalg.norm(f['cam_xpos'] - p0)) for f in frames)
+        rot = max(float(np.arccos(np.clip((np.trace(R0.T @ f['cam_xmat']) - 1.) / 2., -1., 1.))) for f in frames)
+        log.update(cam_drift_m=round(drift, 5), cam_rot_deg=round(float(np.degrees(rot)), 4))
+        if drift > AVG_SWAY_M or rot > AVG_SWAY_RAD:
+            log['gate'] = 'sway'
+            return None
+        stack = np.stack([f['depth'] for f in frames]).astype(np.float64)
+        valid = (stack > .15) & (stack < 3.)
+        cnt = valid.sum(axis=0)
+        need = int(np.ceil(AVG_VALID_FRAC * len(frames)))
+        mean = np.where(valid, stack, 0.).sum(axis=0) / np.maximum(cnt, 1)
+        avg = np.where(cnt >= need, mean, 0.).astype(np.float32)
+        log['valid_px'] = int(np.count_nonzero(cnt >= need))
+        self.vd.qpos[:] = frames[-1]['q_pelvis']
+        seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
+        for seed in seeds:
+            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec)
+            if hit is not None:
+                log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
+                           bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
+                return float(hit[0]), float(hit[1]), float(hit[2])
+        log['gate'] = 'fit'
+        return None
 
     def _sc_try(self, frame, call, *args, **kw):
         """Start-check diagnostic: the same pure fit call, with a trace dict when NAV_STARTCHECK_LOG is set. No effect on values."""
@@ -796,6 +856,7 @@ class Mission:
         """Aisle start check: fit the source rack and correct the pose with two short primitives."""
         mode = self.check.get('mode')
         fits = [f for f in self.check['fits'] if f is not None]
+        frames = self.check.get('frames') or []
         self.check = None
         if mode == 'aisle':
             if len(fits) < 3:
@@ -828,7 +889,12 @@ class Mission:
             if abs(yaw_abs) > YAW_TOL:
                 self.plan.insert(0, ('turn_fix_abs', float(self.skill.yaw_u - yaw_abs)))
             return
-        if len(fits) < 3:
+        averaged = False
+        if len(fits) < 3 and self.depth_average:
+            avg = self._averaged_fit(frames)
+            if avg is not None:
+                fits, averaged = [avg], True      # --depth-average: the check passes on either path
+        if len(fits) < 3 and not averaged:
             self.stage = 'failed'
             status.update(fail=True, reason='start check: rack not visible')
             status['event'] = self._event('failed start check')
@@ -847,6 +913,8 @@ class Mission:
             return
         dx, dy = START[0] - x_est, START[1] - y_est
         self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
+        if averaged:
+            self.check_estimate['averaged'] = True
         psi = float(wrap(self.skill.heading))
         yaw_at_check = float(self.skill.yaw_u)
         yaw_abs = float(wrap(psi + bias))          # absolute yaw of the robot (the start yaw is 0)
@@ -880,13 +948,14 @@ class Mission:
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
                     dest_debug=self.debug, settle_log=MissionSkill.LOG,
                     dest_ready_estimate=getattr(self.dest, 'ready_estimate', None),
-                    dest_t0=self.dest_t0, startcheck_log=self.sc_log)
+                    dest_t0=self.dest_t0, startcheck_log=self.sc_log,
+                    **({'depth_average': self.avg_log} if self.depth_average else {}))
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
-            noise_aware=False):
+            noise_aware=False, depth_average=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
-                      turn_offset=turn_offset, noise_aware=noise_aware)
+                      turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -971,7 +1040,7 @@ def _sensor_depth(depth, rng, f_px):
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
-        sensor_noise=False, sensor_extrinsic=False, noise_aware=False):
+        sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -996,7 +1065,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
+                                                          depth_average))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1177,6 +1247,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
+    if depth_average:
+        result['depth_average'] = summary.get('depth_average')
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
@@ -1203,9 +1275,12 @@ if __name__ == '__main__':
     ap.add_argument('--sensor-error-extrinsic', action='store_true',
                     help='sub-flag of --sensor-error: per-episode head-camera extrinsic error only; the legacy 0.6 mm noise and 5%% dropout still apply when seed is nonzero (off by default)')
     ap.add_argument('--sensor-latency', action='store_true', help='deliver the previous depth frame, one frame (100 ms) late (off by default)')
+    ap.add_argument('--depth-average', action='store_true',
+                    help='start check: when the per-frame fits give fewer than 3, one fit on the per-pixel mean depth of the window (off by default)')
     ap.add_argument('--noise-aware', action='store_true',
                     help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
-        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware)
+        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
+        depth_average=a.depth_average)
