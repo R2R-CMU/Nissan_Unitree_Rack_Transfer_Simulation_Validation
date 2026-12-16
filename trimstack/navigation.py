@@ -56,6 +56,7 @@ AISLE_HI = 0.                               # round 11: upper lateral bound for 
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
+CHECK_STOP_M = .04                          # start-check v2: walk_to stops this far short of its goal (_twist below)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
 EDGE_BAND_M = .08
@@ -439,7 +440,7 @@ class Mission:
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
                  turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
-                 start_tag=False):
+                 start_tag=False, start_check_v2=False):
         self.root = Path(root)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
@@ -452,6 +453,10 @@ class Mission:
         self.pool_log = [] if self.point_pool else None
         # --start-tag (opt-in, off by default): start-check fallback on the head-RGB board of AprilTags, used only when the
         # depth fits give fewer than 3. Off: no import, no buffers, no extra work.
+        # --start-check-v2 (opt-in, off by default; needs --tag-board and implies --start-tag): rack-tag arbitration of a depth
+        # fit that disagrees with odometry, and stop compensation of the start correction walks. Off: no log, no extra work.
+        self.start_check_v2 = bool(start_check_v2)
+        self.sc2_log = [] if self.start_check_v2 else None
         self.start_tag = bool(start_tag)
         self.tag_log = [] if self.start_tag else None
         if self.start_tag:
@@ -979,6 +984,7 @@ class Mission:
         frames = self.check.get('frames') or []
         pool_frames = self.check.get('pool') or []
         tags = self.check.get('tags') or []
+        n_window = len(self.check['fits'])
         self.check = None
         if mode == 'aisle':
             if len(fits) < 3:
@@ -1011,6 +1017,9 @@ class Mission:
             if abs(yaw_abs) > YAW_TOL:
                 self.plan.insert(0, ('turn_fix_abs', float(self.skill.yaw_u - yaw_abs)))
             return
+        if self.start_check_v2:   # per-frame valid fit count, logged before any fallback changes it
+            self.sc2_log.append(dict(t=round(self.ms * .001, 3), window=n_window, depth_fits=len(fits),
+                                     tag_frames=sum(h is not None for h in tags)))
         averaged = False
         pooled = False
         if len(fits) < 3 and self.point_pool:
@@ -1042,12 +1051,15 @@ class Mission:
         # Round 10b: reject a fit that disagrees with odometry by more than 0.3 m (seed 4 round 9 was 1 m off).
         odo_x, odo_y = float(self.skill.p[0]), float(self.skill.p[1])
         if abs(x_est - odo_x) > .30 or abs(y_est - odo_y) > .30:
-            self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=n_fit,
-                                       **({'tag': True} if tag is not None else {}))
-            self.stage = 'failed'
-            status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
-            status['event'] = self._event('failed start check (inconsistent)')
-            return
+            if not (self.start_check_v2 and tag is None and self._arbitrate(x_est, y_est, odo_x, odo_y, tags)):
+                self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=n_fit,
+                                           **({'tag': True} if tag is not None else {}))
+                self.stage = 'failed'
+                status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
+                status['event'] = self._event('failed start check (inconsistent)')
+                return
+            self.skill.p[0], self.skill.p[1] = x_est, y_est   # accepted fit: re-anchor odometry, as the aisle and vis_back gates do
+            self.skill.anchor = None
         dx, dy = START[0] - x_est, START[1] - y_est
         self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=n_fit)
         if tag is not None:
@@ -1075,7 +1087,11 @@ class Mission:
         self.check_corrections += 1
         if abs(dx) > .075 or abs(dy) > .075:
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
-            self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
+            vx, vy = CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy)
+            if self.start_check_v2:   # walk_to stops CHECK_STOP_M short of its goal: extend the goal along the move
+                k = 1. + CHECK_STOP_M / max(float(np.hypot(vx, vy)), 1e-6)
+                vx, vy = k * vx, k * vy
+            self.skill.walk_to(vx, vy)
             self.act = ('walk_to',)
         else:
             self.act = None
@@ -1085,6 +1101,26 @@ class Mission:
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
                                  correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=n_fit))
 
+    def _arbitrate(self, x_est, y_est, odo_x, odo_y, tags):
+        """--start-check-v2: the depth fit disagrees with odometry. The rack-tag pose decides. Inputs are head-RGB detections,
+        the depth fit and odometry only. Returns True to accept the depth fit."""
+        tag = self._tag_fit(tags)
+        rec = dict(t=round(self.ms * .001, 3), fit=[x_est, y_est], odo=[odo_x, odo_y])
+        if tag is None:
+            verdict = 'no tag pose'
+        else:
+            rec['tag'] = [tag[0], tag[1]]
+            if max(abs(tag[0] - x_est), abs(tag[1] - y_est)) <= .05:
+                verdict = 'accept fit'
+            elif abs(tag[0] - odo_x) <= .30 and abs(tag[1] - odo_y) <= .30:
+                verdict = 'reject: tag agrees with odometry'
+            else:
+                verdict = 'reject: tag agrees with neither'
+        rec['verdict'] = verdict
+        self.sc2_log.append(rec)
+        self._event('start check arbitration: ' + verdict)
+        return verdict == 'accept fit'
+
     def summary(self):
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
                     dest_debug=self.debug, settle_log=MissionSkill.LOG,
@@ -1092,14 +1128,16 @@ class Mission:
                     dest_t0=self.dest_t0, startcheck_log=self.sc_log,
                     **({'depth_average': self.avg_log} if self.depth_average else {}),
                     **({'point_pool': self.pool_log} if self.point_pool else {}),
-                    **({'tag_log': self.tag_log} if self.start_tag else {}))
+                    **({'tag_log': self.tag_log} if self.start_tag else {}),
+                    **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}))
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
-            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False):
+            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
+            start_check_v2=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
-                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag)
+                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -1200,8 +1238,11 @@ def start_tag_eval(tag_log, truth, placement, layout):
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False, start_tag=False, tag_board=False):
+        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False):
     out = Path(out)
+    if start_check_v2 and not tag_board:
+        raise ValueError('--start-check-v2 requires --tag-board')
+    start_tag = bool(start_tag or start_check_v2)  # --start-check-v2 implies the --start-tag fallback
     tag_board = bool(tag_board or start_tag)     # --start-tag implies --tag-board (same physical scene)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -1238,7 +1279,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
-                                                          depth_average, point_pool, turn_timeout_accept, start_tag))
+                                                          depth_average, point_pool, turn_timeout_accept, start_tag,
+                                                          start_check_v2))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1434,6 +1476,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     if start_tag:
         result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
+    if start_check_v2:
+        result['start_check_v2'] = summary.get('start_check_v2')
     if depth_average:
         result['depth_average'] = summary.get('depth_average')
     if point_pool:
@@ -1478,9 +1522,12 @@ if __name__ == '__main__':
                     help='scene only: install the AprilTag board plates and the placement offset, no policy use (off by default)')
     ap.add_argument('--start-tag', action='store_true',
                     help='start check: when the depth fits give fewer than 3, use the head-RGB AprilTag board (off by default)')
+    ap.add_argument('--start-check-v2', action='store_true',
+                    help='start check: arbitrate a depth fit that disagrees with odometry by the rack tags; walk-stop compensation '
+                         'for correction walks. Requires --tag-board, implies --start-tag (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
         sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
         depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept,
-        start_tag=a.start_tag, tag_board=a.tag_board)
+        start_tag=a.start_tag, tag_board=a.tag_board, start_check_v2=a.start_check_v2)
