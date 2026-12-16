@@ -1695,3 +1695,10 @@ With the correct mapping:
   - Every run stops at the pre-walk check "Grip and full clearance need independent confirmation", as designed.
 - **Latency problem: median 10.3 s, p95 11.0 s per estimate** on the contended host. That is not usable inside a 7 s hold, so the estimator must be made faster before it can be closed in the loop.
 - **Held-out proposal:** drafted (validation/december/inhand_heldout_proposal_20261216.md), not registered, blocked on the owner's 4g calibration decision.
+
+**Fast in-hand estimator variant** (dev/inhand-wire e61734a5; `estimate_in_hand(..., fast=True)`, default fast=False unchanged).
+- **Equivalence** on all 629 combined-batch hold frames (4l): identical accept decisions, selected fits, residuals and inliers, with max pose difference 0.0 mm / 0.0°.
+  - Only accepting paths were exercised. A check of the paths that refuse, using wrong-prior control streams and 4j, is running.
+- **Latency**, 30 interleaved frames, same host under load: median **10.37 s → 1.20 s** (p95 11.48 → 1.48 s), about 8.7×.
+- **Where the time went:** the old cost was a 777k-point occluder KD-tree query. The new cost is the CAD-frame match over 24 fits, about 0.45 s.
+- **Still too slow:** the 0.5 s target is not met, and no control-need number has been established yet. No GPU path: torch is not in the runtime.
