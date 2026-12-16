@@ -120,6 +120,10 @@ def simulate(folder,config,live=False):
     wrist=bool(config.get('inhand_wrist',False))
     if wrist and (cam!='wrist_cam' or walk or not config['stock'] or not config['depth']):
         raise ValueError('inhand_wrist needs wrist_cam, docked full stock and depth')
+    # Amendment 4l selection (flag inhand_select, off by default): only on the wrist path, recorded in config.
+    selection=config.get('inhand_select')
+    if selection not in (None,'4l'):raise ValueError('Unknown in-hand selection')
+    if selection and not wrist:raise ValueError('inhand_select needs inhand_wrist')
     vroot=build_wrist_root(folder/'wrist_root') if wrist else ROOT
     calibration=None
     if wrist:
@@ -188,7 +192,7 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -455,10 +459,12 @@ if __name__=='__main__':
     p.add_argument('--dev-diagnostic',default=None)
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
+    p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in ('g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'
+    if a.inhand_select and not a.inhand_wrist:p.error('--inhand-select needs --inhand-wrist')
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
     check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
@@ -468,4 +474,4 @@ if __name__=='__main__':
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
-        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {}),**({'inhand_wrist':True} if a.inhand_wrist else {})),a.live)
+        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

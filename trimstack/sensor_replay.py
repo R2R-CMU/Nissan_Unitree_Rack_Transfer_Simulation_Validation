@@ -125,7 +125,8 @@ def replay_design(folder,design):
         cal=load_calibration(folder/'inhand_calibration.json')
         require(sha(folder/'inhand_calibration.json')==meta['inhand_wrist']['calibration_sha'],'Calibration differs from the recorded run')
         calibration=dict(X=cal['X'],cov=cal['cov'])
-    policy=Mission(design,job,library,weights,config.get('turn'),cam=cam,calibration=calibration,issue=wrist)
+    policy=Mission(design,job,library,weights,config.get('turn'),cam=cam,calibration=calibration,issue=wrist,
+                   selection=config.get('inhand_select'))
     # Amendment 4: depth-only hold frames and their recorded in-hand outputs.
     hold_frames=set(int(f.stem) for f in (folder/'hold').glob('*.npz')) if (folder/'hold').exists() else set()
     recorded={}
