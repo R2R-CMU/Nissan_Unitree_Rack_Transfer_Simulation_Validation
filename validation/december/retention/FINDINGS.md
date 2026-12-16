@@ -1810,3 +1810,9 @@ With the correct mapping:
 - **Remaining start-check failures** are odometry disagreement and the correction limit. The current fallback only handles the case of too few fits, so it cannot fix them.
 - **Next candidate:** use the tag to arbitrate when the fit and odometry disagree, and when corrections run out. It needs pre-registration and fresh seeds; seeds 3100–3139 must not be used to tune it.
 - **Recorded failed attempt:** in attempt 1 (store nissan-dev-iGjx5oH3), every job exited with an import error from an incomplete frozen copy. It is kept and noted in the JSON.
+- **Per-seed check of the two studies above.**
+  - **Start tag:** the arms differ only on seeds 3120, 3121 and 3138, the three where SB had "rack not visible". The tag path ran on all three, with 10–30 frames detected each and sub-2 cm errors on the samples examined. The agent's "fired in 2 runs" undercounted.
+  - Traces are identical between the arms on the other 37 seeds, so the pairing is clean.
+  - Seed 3138 hit the correction limit even with tag errors under 1 cm. This suggests an actuation limit rather than an estimation limit; to be checked.
+  - **Destination retry:** recount from the store gives 26/40 in both arms.
+  - **Leakage tests:** `unittest trimstack.test_sensor_contract trimstack.test_hand_audit` passes (7/7) on 66e9e156 and on c1fa18ee.
