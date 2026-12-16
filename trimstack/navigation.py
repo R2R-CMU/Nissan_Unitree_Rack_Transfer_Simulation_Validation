@@ -28,7 +28,7 @@ from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT,
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
-from .unloaded_dock import rack_front
+from .unloaded_dock import NOMINAL_NOISE, plane_band, rack_front
 from .vision import intrinsics
 
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
@@ -76,7 +76,7 @@ MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step 
 
 
 def _body_points(d, depth, last_range):
-    """Front-plane candidate points in the pelvis frame: the projection and gate of unloaded_dock.rack_front."""
+    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
     camera = d.cam('g1_head_rgb')
     K = intrinsics(depth.shape)
     v, u = np.nonzero((depth > .15) & (depth < 3.))
@@ -85,7 +85,7 @@ def _body_points(d, depth, last_range):
     P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
     ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
     ok &= (abs(P[:, 0] - last_range) < .23) & (P[:, 0] > .18)
-    return P[ok, :2]
+    return P[ok, :2], z[ok]
 
 
 def gap_edge(e, hi=GAP_HI, min_group_m=0.):
@@ -141,19 +141,20 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0.):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
     rack when it falls inside the window. rack_front itself is not modified. Returns
     (distance, heading, edge, n, info) or None.
     """
-    hit = rack_front(m, d, depth, last_range, heading_bias)
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec)
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
-    Q = _body_points(d, depth, last_range)
-    mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < .0025
+    Q, zQ = _body_points(d, depth, last_range)
+    f_px = intrinsics(depth.shape)[0, 0]
+    mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
     edge, info = gap_edge(e, hi, min_group_m)
     if edge is None:
@@ -259,12 +260,12 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias)
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
         if hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
-                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias)
+                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
                 if hit is not None:
                     break
         rec = None
@@ -342,7 +343,8 @@ class MissionSkill(LocoSkill):
         p = self.prim
         if p is None or p['kind'] != 'vis_back' or 'target_range' not in p or depth is None:
             return
-        hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
+        hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
+                              noise_spec=self.noise_spec)
         if hit is not None:
             y_new = float(p['src_edge'] - hit[2])          # world y of the robot (estimate frame, heading near 0)
             fresh = 'y_vis' in p and self.t - p['y_t'] < .3
@@ -415,8 +417,10 @@ class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
-                 turn_offset=None):
+                 turn_offset=None, noise_aware=False):
         self.root = Path(root)
+        # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
+        self.noise_spec = NOMINAL_NOISE if noise_aware else None
         self.weights = weights
         self.dest_slot = dest_slot
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
@@ -428,6 +432,7 @@ class Mission:
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
+        self.app.noise_spec = self.noise_spec
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
@@ -463,6 +468,7 @@ class Mission:
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
         skill = MissionSkill(self.root, self.weights)
+        skill.noise_spec = self.noise_spec
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
@@ -493,6 +499,7 @@ class Mission:
             Dest = DestApproach
         self.dest = Dest(self.root, self.dest_slot, self.weights,
                          range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        self.dest.noise_spec = self.noise_spec
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
@@ -575,24 +582,25 @@ class Mission:
             view = self._pelvis_view(joints)
             if self.check.get('mode') == 'aisle':
                 # Aisle: range and plane heading from rack_front (yaw correction); the gap edge only when it exists.
-                raw = rack_front(self.m, view, depth, skill.last_range, skill.last_bias)
+                raw = rack_front(self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if raw is None:
                     for cand in ACQUIRE_RANGES:
-                        raw = rack_front(self.m, view, depth, float(cand), skill.last_bias)
+                        raw = rack_front(self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if raw is not None:
                             break
                 if raw is None:
                     self.check['fits'].append(None)
                 else:
                     skill.last_range = float(raw[0])
-                    gap = rack_front_gap(self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
+                    gap = rack_front_gap(self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
+                                                        noise_spec=skill.noise_spec)
                     self.check['fits'].append((float(raw[0]), float(raw[1]), None if gap is None else float(gap[2])))
             else:
-                hit = rack_front_gap(self.m, view, depth, skill.last_range, skill.last_bias)
+                hit = rack_front_gap(self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if hit is None:
                     # Round 11: acquisition sweep over candidate ranges when the odometry seed misses (sensor-only, as DestApproach).
                     for cand in ACQUIRE_RANGES:
-                        hit = rack_front_gap(self.m, view, depth, float(cand), skill.last_bias)
+                        hit = rack_front_gap(self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if hit is not None:
                             break
                 if hit is not None:
@@ -847,9 +855,10 @@ class Mission:
                     dest_t0=self.dest_t0)
 
 
-def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None):
+def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
+            noise_aware=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
-                      turn_offset=turn_offset)
+                      turn_offset=turn_offset, noise_aware=noise_aware)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -934,7 +943,7 @@ def _sensor_depth(depth, rng, f_px):
 
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
-        sensor_noise=False, sensor_extrinsic=False):
+        sensor_noise=False, sensor_extrinsic=False, noise_aware=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -959,7 +968,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1111,6 +1120,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
     result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot, turn_fix=turn_fix, turn_handover=turn_handover, turn_offset=turn_offset,
+                  noise_aware=bool(noise_aware),
                   crouch_code_sha256=sonic.file_sha256(Path(__file__).with_name('crouch.py')) if crouch else None,
                   legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
                   full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
@@ -1163,7 +1173,9 @@ if __name__ == '__main__':
     ap.add_argument('--sensor-error-extrinsic', action='store_true',
                     help='sub-flag of --sensor-error: per-episode head-camera extrinsic error only; the legacy 0.6 mm noise and 5%% dropout still apply when seed is nonzero (off by default)')
     ap.add_argument('--sensor-latency', action='store_true', help='deliver the previous depth frame, one frame (100 ms) late (off by default)')
+    ap.add_argument('--noise-aware', action='store_true',
+                    help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
-        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic)
+        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware)

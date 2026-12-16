@@ -21,12 +21,33 @@ else:
     from vision import intrinsics
 
 
-def rack_front(m, d, depth, last_range, heading_bias):
+# Policy-side nominal depth-noise spec: the datasheet model sigma(z) = sqrt(floor^2 + (z^2 * disp / (f * baseline))^2)
+# with the same functional form as the simulator's stereo model. These are fixed nominal constants. The policy never
+# reads the simulator's sensor-error flags or any seed-drawn error, and f comes from the calibrated intrinsics.
+# k = 3 is fixed a priori (3-sigma plane band), not tuned. Used only when a caller passes noise_spec (--noise-aware).
+NOMINAL_NOISE = dict(floor_m=.0006, disp_px=.08, baseline_m=.07, k=3.)
+
+
+def nominal_sigma_m(z, f_px, spec):
+    z = np.asarray(z, float)
+    return np.sqrt(spec['floor_m'] ** 2 + (z ** 2 * spec['disp_px'] / (f_px * spec['baseline_m'])) ** 2)
+
+
+def plane_band(z, f_px, spec, legacy):
+    """Half-width of a plane-fit band. Legacy: the fixed value. Noise-aware: max(legacy, k * sigma_nominal(z)) per point."""
+    if spec is None:
+        return legacy
+    return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
+
+
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
     and integrated gyroscope. A narrow line vote allows initial heading error.
     The observed front plane is x=0 in rack coordinates.
+    noise_spec=None is the legacy fixed-band path. With a spec, every plane band is max(legacy, k*sigma_nominal(z)),
+    and z is each pixel's observed depth. The heading vote is unchanged.
     """
     mj.mj_kinematics(m,d)
     mj.mj_camlight(m,d)
@@ -42,8 +63,13 @@ def rack_front(m, d, depth, last_range, heading_bias):
     Q = P[ok, :2]
     if len(Q) < 180:
         return None
-    S = Q[::max(1,len(Q)//5000)]
+    zQ = z[ok]
+    f_px = K[0,0]
+    step = max(1,len(Q)//5000)
+    S = Q[::step]
+    zS = zQ[::step]
     best = (-1,None,None)
+    # The heading vote uses the legacy 3.3 mm bins for both paths: noise-aware bands apply to the plane fits only.
     for a in np.linspace(heading_bias-.105,heading_bias+.105,29):
         x = S[:,0]*np.cos(a)-S[:,1]*np.sin(a)
         votes = np.bincount(np.clip(np.rint(300*x).astype(int),0,750),minlength=751)
@@ -54,14 +80,14 @@ def rack_front(m, d, depth, last_range, heading_bias):
     if votes < 90:
         return None
     for width in (.005,.0025,.002):
-        mask = np.abs(S[:,0]*np.cos(a)-S[:,1]*np.sin(a)-b)<width
+        mask = np.abs(S[:,0]*np.cos(a)-S[:,1]*np.sin(a)-b) < plane_band(zS, f_px, noise_spec, width)
         group = S[mask]
         if len(group)<80 or np.ptp(group[:,1])<.11:
             return None
         slope, inter = np.polyfit(group[:,1],group[:,0],1)
         a=np.arctan(slope)
         b=float(inter*np.cos(a))
-    mask = np.abs(Q[:,0]*np.cos(a)-Q[:,1]*np.sin(a)-b)<.0025
+    mask = np.abs(Q[:,0]*np.cos(a)-Q[:,1]*np.sin(a)-b) < plane_band(zQ, f_px, noise_spec, .0025)
     edge = Q[mask,0]*np.sin(a)+Q[mask,1]*np.cos(a)
     return b,float(a),float(np.percentile(edge,99.9)),len(edge)
 

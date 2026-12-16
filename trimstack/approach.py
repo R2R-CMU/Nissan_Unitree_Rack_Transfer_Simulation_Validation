@@ -33,6 +33,8 @@ class Approach:
     retry_budget_s=3.0
     retry_min_speed=.20
 
+    noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
+
     def __init__(self, root, slot, weights):
         if slot != 'S13':
             raise ValueError('Outer-edge localization qualified only for S13')
@@ -135,7 +137,7 @@ class Approach:
         self.stage='Raise torso and arm for observation'
 
     def _visual(self,obs):
-        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias)
+        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias,noise_spec=self.noise_spec)
         if hit is None:
             return
         distance,bias,edge,n=hit
