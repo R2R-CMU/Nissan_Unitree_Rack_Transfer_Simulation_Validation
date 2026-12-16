@@ -1852,3 +1852,22 @@ With the correct mapping:
   - Compensate the 0.04 m stop in correction walks.
   - Log the per-frame fit count.
   - Test on fresh seeds 3220–3299 with arms S0 (no board, head camera only), SB (board, flags off) and V2.
+
+**Start-check v2 built; pre-registered held-out test launched** (dev/start-tag: 18f3be17, then e237226d).
+- **v2 contents:**
+  - The tag fallback.
+  - Rack-tag arbitration when the depth fit and odometry disagree.
+  - A per-check log of the fit count.
+- **Checks:** flags-off identity holds (seed 440: 29cec111 / dc059353; `--tag-board` e82dc510), and the leakage tests pass.
+- **Dev smoke:**
+  - Seed 3105 (fit disagrees): the tag pose agreed with the depth fit within 0.05 m, the fit was accepted and the loop completed.
+  - Seed 3120 (rack not visible): the tag fallback ran and the loop completed.
+- **Stop compensation tried and removed:** extending each correction walk's goal by the 0.04 m stop distance did not help on seed 3122.
+  - The needed correction was 0.085 m; the robot moved 0.143 m and yawed +0.22 rad.
+  - Without compensation, 0.055 m commands moved only 0.006–0.011 m.
+  - **So short `walk_to` moves under SONIC are not linear in the command: a dead band, then overshoot with yaw drift.**
+  - This is a locomotion limit for fine base corrections. It needs its own characterization (achieved move and yaw against the commanded short move) before any fix.
+- **Held-out test:** pre-registered in validation/dest_dock/start_check_v2_plan.md.
+  - Seeds 3220–3299; arms S0 (head camera only), SB (tag board) and V2.
+  - Pass rule: V2 vs SB McNemar p < 0.05, start-check failures halved, no regressions.
+  - Store: nissan-dev-L3F5hlwD (frozen from e237226d), 240 runs on 4 lanes.
