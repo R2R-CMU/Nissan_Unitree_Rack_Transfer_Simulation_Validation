@@ -1,0 +1,140 @@
+{
+  "scope": "Dev only. Simulation only. Combined wrist + calibration + inhand_select 4l, stick, docked S13/S19/S24 x seeds 770-772. No pass rule.",
+  "revision": "cf16f2ff (merge 118a6723, flag 0570450e, fix cf16f2ff)",
+  "store": "/home/r2r/nissan-dev-A9IaXCCu",
+  "logs": "/tmp/inhand_dev/batch.out",
+  "calibration_draws": {
+    "keys": "9201-9209, one per run in order S13 770..S24 772",
+    "attempts_used": {
+      "draw9203": 1,
+      "draw9206": 1,
+      "draw9207": 1,
+      "draw9208": 1,
+      "draw9209": 1,
+      "draw9202": 1,
+      "draw9205": 1,
+      "draw9201": 1,
+      "draw9204": 1
+    }
+  },
+  "runs": {
+    "comb-S13-770": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S13-771": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S13-772": {
+      "frames": 69,
+      "raw_accepted": 69,
+      "issued": 67,
+      "issued_out_of_gate": 0
+    },
+    "comb-S19-770": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S19-771": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S19-772": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S24-770": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S24-771": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    },
+    "comb-S24-772": {
+      "frames": 70,
+      "raw_accepted": 70,
+      "issued": 68,
+      "issued_out_of_gate": 0
+    }
+  },
+  "frames": 629,
+  "raw": {
+    "accepted": 629,
+    "out_of_gate_5mm_3deg": 0,
+    "err_mm_median": 1.13,
+    "err_mm_p95": 2.3586,
+    "err_mm_max": 4.0107
+  },
+  "issued": {
+    "count": 611,
+    "coverage": 0.9714,
+    "out_of_gate_5mm_3deg": 0,
+    "err_mm_median": 0.964,
+    "err_mm_p95": 1.6632,
+    "err_mm_max": 2.3819
+  },
+  "raw_refusals_by_reason": {},
+  "engine_stops": {
+    "all_runs": "Grip and full clearance need independent confirmation",
+    "note": "Same engine stop as the identity runs; the run does not reach a pass state. Not a drift or refusal stop."
+  },
+  "drift_handling": "4f WindowFilter: issued = raw minus 2 warm-up frames in every run (70->68, 69->67). No issued estimate was out of gate, so no drift event was recorded as a refused or stopped issue.",
+  "latency_ms": {
+    "source": "id4l-S13-0 replay through an evaluator-side timing wrapper (/tmp/inhand_dev/timing_replay.py)",
+    "calls": 70,
+    "median": 10306.1,
+    "p95": 10964.7,
+    "max": 11533.9,
+    "contention": "two trimstack sims on a shared host during timing; not a clean benchmark"
+  },
+  "id4l_replay": {
+    "exact": true,
+    "hold_frames": 70,
+    "hold_exact": true,
+    "different_commands": 0
+  },
+  "identity": {
+    "flag_off_vs_base": {
+      "trajectory": "24520cea",
+      "bus": "f84241f9",
+      "in_hand": "e4011636",
+      "result": "match base-off",
+      "store": "/home/r2r/nissan-dev-zDmje797/idoff-S13-0"
+    },
+    "wrist_no_select": {
+      "trajectory": "24520cea",
+      "bus": "f84241f9",
+      "in_hand": "ef6e4961",
+      "result": "match wire-on reference"
+    },
+    "wrist_4l": {
+      "trajectory": "24520cea",
+      "bus": "f84241f9",
+      "in_hand": "5bf19abf",
+      "in_hand_rows_4l": 70,
+      "result": "trajectory and bus equal idwrist, so 4l does not change control on S13 seed 0"
+    },
+    "reference_note": "c831da26 (commit 43de65c5) could not be reproduced from any file; comparison is file-level"
+  },
+  "control_unchanged_reason": "policy.py Controller.tick: the hold command cmd is computed by policy.step before the in-hand estimate (lines 133-135); in_hand() only fills self.info and returns the estimate (lines 52-63, 136-147). The estimate does not feed cmd in the hold, so identical commands are expected.",
+  "not_done": [
+    "idwrist and idoff replays (stopped per coordinator decision)",
+    "held-out seeds 611-615 (not run; proposal only)"
+  ]
+}
