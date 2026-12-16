@@ -215,6 +215,7 @@ class DestApproach(Approach):
         self.y = float(y0)
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
         self.debug = None
+        self.check_leg = 'dest'
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -224,6 +225,9 @@ class DestApproach(Approach):
     CREEP_VX = .20
 
     def _walk(self, obs):
+        if self.retries:
+            # Opt-in corridor re-approach (--dest-retry): the S13 retry walk, with its speed floor and brake lead.
+            return Approach._walk(self, obs)
         d, job = self.d, self.job
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
@@ -267,9 +271,17 @@ class DestApproach(Approach):
         q = self._estimated_pose()
         err = q[:2] - self.goal[:2]
         yaw = sonic.rotation(q[3:7])
+        yaw_err = np.arctan2(yaw[1, 0], yaw[0, 0])
         if (abs(err[0]) > .075 or abs(err[1]) > .075 or abs(np.arctan2(yaw[1, 0], yaw[0, 0])) > .16):
+            if self.retries < self.max_retries and err[0] < -self.retry_entry_tol:
+                # Opt-in (--dest-retry): an undershoot outside the corridor is re-walked, as S13 re-walks a short stance.
+                self._check_record(err, yaw_err, 'retry')
+                self._retry()
+                return
+            self._check_record(err, yaw_err, 'stop')
             self.reason = 'Stopped outside the approach corridor'
             return
+        self._check_record(err, yaw_err, 'pass')
         self.nom = q.copy()
         self.bank = (np.tile(self.d.qpos[self.qa], (45, 1)), np.zeros((45, 43)))   # hold current posture
         self.ramp = self.t
@@ -438,11 +450,16 @@ class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
-                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
+                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
+                 dest_retry=False):
         self.root = Path(root)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
         self.turn_timeout_accept = bool(turn_timeout_accept)
+        # Opt-in (default off): corridor re-approach at the destination. Crouch overrides the transition, so it is excluded.
+        self.dest_retry = bool(dest_retry)
+        if self.dest_retry and crouch:
+            raise ValueError('--dest-retry does not cover --crouch')
         # --depth-average: start-check fallback on the per-pixel mean of the window frames. Off: no buffering, no extra work.
         self.depth_average = bool(depth_average)
         self.avg_log = [] if self.depth_average else None
@@ -497,6 +514,16 @@ class Mission:
         self.events.append((round(self.ms * .001, 3), name))
         return name
 
+    def _take_check(self, app, status):
+        """Pass the controller's corridor-check record to the parent (evaluation only). Retries are logged as events."""
+        rec = app.last_check
+        if rec is None:
+            return
+        app.last_check = None
+        status['check'] = rec
+        if rec['verdict'] == 'retry' and rec['leg'] == 'dest':
+            self._event('dest corridor retry %d est ex %.4f ey %.4f yaw %.4f' % ((rec['retries'] + 1,) + tuple(rec['est'])))
+
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
         skill = MissionSkill(self.root, self.weights)
@@ -532,6 +559,10 @@ class Mission:
         self.dest = Dest(self.root, self.dest_slot, self.weights,
                          range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
         self.dest.noise_spec = self.noise_spec
+        if self.dest_retry:
+            self.dest.max_retries = S13Approach.max_retries
+            self.dest.retry_brake_lead = S13Approach.retry_brake_lead
+            self.dest.retry_min_speed = S13Approach.retry_min_speed
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
@@ -571,6 +602,7 @@ class Mission:
         if self.stage == 'approach_s13':
             tau, _, _, reason, info = self.app.tick(Sample(t, joints.copy(), rates.copy(), gyro.copy(),
                                                           accel.copy(), None, depth, frame_s))
+            self._take_check(self.app, status)
             if self.app.ready:
                 status['event'] = self._leg1_done(joints)
             elif reason:
@@ -594,6 +626,7 @@ class Mission:
             fs = tl if depth is not None else None
             tau, _, _, reason, info = self.dest.tick(Sample(tl, joints.copy(), rates.copy(), gyro.copy(),
                                                           accel.copy(), None, depth, fs))
+            self._take_check(self.dest, status)
             if self.dest.ready:
                 status['event'] = self._dest_done(joints)
                 if self.stage == 'failed':
@@ -1033,10 +1066,10 @@ class Mission:
 
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
-            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False):
+            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, dest_retry=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
-                      turn_timeout_accept=turn_timeout_accept)
+                      turn_timeout_accept=turn_timeout_accept, dest_retry=dest_retry)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -1122,7 +1155,7 @@ def _sensor_depth(depth, rng, f_px):
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False):
+        turn_timeout_accept=False, dest_retry=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
@@ -1148,7 +1181,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
-                                                          depth_average, point_pool, turn_timeout_accept))
+                                                          depth_average, point_pool, turn_timeout_accept, dest_retry))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1161,6 +1194,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     # Diagnostic only (NAV_DEBUG_LOG): truth is logged by the parent for analysis and never sent to the controller.
     debug_truth = [] if os.environ.get('NAV_DEBUG_LOG') else None
     contact_log = []   # evaluator only: time, stage, leg and the robot body / rack geom pairs of each contact step
+    check_truth = []   # evaluation only: each corridor check's estimate (from the controller) with the plant truth at that step
     falls = 0
     prev_fell = False
     first_fall = None
@@ -1215,6 +1249,14 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             parent.send((t, joints, rates, gyro, accel, depth, frame))
             resp = parent.recv()
             tau, status = resp
+            if status.get('check') is not None:
+                rec = dict(status['check'])
+                goal_xy = goal_s13[:2] if rec['leg'] == 'S13' else goal_dest[:2]
+                tr = _pose_error(d, goal_xy, 0.)
+                rec['truth'] = [round(tr['x'], 5), round(tr['y'], 5), round(tr['yaw'], 5)]
+                rec['gap'] = [round(rec['est'][k] - rec['truth'][k], 5) for k in range(3)]
+                rec['t_plant'] = round(t, 3)
+                check_truth.append(rec)
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
                 leg_now = 2
             if status['stage'] in ('leg3_skill', 'stand_up') and leg_now == 2:
@@ -1333,8 +1375,11 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['depth_average'] = summary.get('depth_average')
     if point_pool:
         result['point_pool'] = summary.get('point_pool')
+    result['corridor_checks'] = check_truth
     if turn_timeout_accept:
         result['turn_timeout_accept'] = True
+    if dest_retry:
+        result['dest_retry'] = True
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
@@ -1369,8 +1414,11 @@ if __name__ == '__main__':
                     help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
     ap.add_argument('--turn-timeout-accept', action='store_true',
                     help='accept a turn that ends in a move timeout when |residual| < TURN_ACCEPT_RAD (off by default)')
+    ap.add_argument('--dest-retry', action='store_true',
+                    help='re-walk the destination approach (S13 retry mechanism, max 2) when the corridor check fails on an undershoot (off by default)')
     a = ap.parse_args()
     run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
         sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
-        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept)
+        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept,
+        dest_retry=a.dest_retry)

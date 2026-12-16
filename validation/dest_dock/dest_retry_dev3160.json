@@ -1,0 +1,159 @@
+{
+  "scope": "Paired dev test of opt-in --dest-retry (destination corridor re-approach, S13 retry mechanism with max_retries 2). Simulation only, dev seeds 3160-3199 (40 seeds, per the study plan). Statistics only; no trajectories, no per-seed series.",
+  "result": "FAIL against the pre-stated pass rule. R1 had 1 destination corridor stop (R0 had 1), so the rule (0 stops in R1, or at most 1 when R0 has 5 or more) is not met.",
+  "code": "navigation.py and approach.py with the flag, frozen copy sha256 navigation.py 61c9dae97abedf4d878301320faed0704c0f872d9dd5c7640915bc8bcd0f5a6f, approach.py 4f73b8a77ca108a11cae473505b304224b8b8feb5b6f8726b67084cfa6cfde32; base HEAD 5be637e1.",
+  "arms": "R0 = --solver stick --turn-offset 0.04 --sensor-error --turn-timeout-accept; R1 = R0 + --dest-retry.",
+  "identity": {
+    "flags_off_seed440_stick_offset_trace8": "29cec111",
+    "sensor_error_seed440_stick_offset_trace8": "dc059353",
+    "note": "Both reproduced on the frozen bytes with flags off."
+  },
+  "outcomes": {
+    "R0": {
+      "n": 40,
+      "missing_seeds": [],
+      "full_loop_success": 26,
+      "rate": 0.65,
+      "wilson95": [
+        0.4951,
+        0.7787
+      ],
+      "median_loop_s": 75.48,
+      "p95_loop_s": 85.14,
+      "dest_stage_median_s": 33.5,
+      "dest_stage_n_ended": 37,
+      "dest_corridor_stop_runs": 1,
+      "retries_fired_runs": 0,
+      "retries_fired_total": 0,
+      "falls_total": 0,
+      "rack_contact_ms_total": 0,
+      "invalid_contact_ms_total": 0,
+      "failure_reasons": {
+        "vis_back: rack front lost | return_to_start: vis_back: rack front lost": 2,
+        "start check: rack not visible | return_to_start: start check: rack not visible": 8,
+        "start check rejected: fit disagrees with odometry | return_to_start: start check rejected: fit disagrees with odometry": 1,
+        "Destination approach: Stopped outside the approach corridor | dest_dock: Destination approach: Stopped outside the approach corridor; return_to_start: Destination approach: Stopped outside the approach corridor": 1,
+        "S13 approach: Stopped outside the approach corridor | s13_dock: S13 approach: Stopped outside the approach corridor; dest_dock: S13 approach: Stopped outside the approach corridor; return_to_start: S13 approach: Stopped outside the approach corridor": 1,
+        "Destination approach: Rack lost | dest_dock: Destination approach: Rack lost; return_to_start: Destination approach: Rack lost": 1
+      },
+      "code_sha256_set": [
+        "61c9dae97abedf4d878301320faed0704c0f872d9dd5c7640915bc8bcd0f5a6f"
+      ]
+    },
+    "R1": {
+      "n": 40,
+      "missing_seeds": [],
+      "full_loop_success": 26,
+      "rate": 0.65,
+      "wilson95": [
+        0.4951,
+        0.7787
+      ],
+      "median_loop_s": 75.48,
+      "p95_loop_s": 85.14,
+      "dest_stage_median_s": 33.5,
+      "dest_stage_n_ended": 37,
+      "dest_corridor_stop_runs": 1,
+      "retries_fired_runs": 1,
+      "retries_fired_total": 2,
+      "falls_total": 0,
+      "rack_contact_ms_total": 0,
+      "invalid_contact_ms_total": 0,
+      "failure_reasons": {
+        "vis_back: rack front lost | return_to_start: vis_back: rack front lost": 2,
+        "start check: rack not visible | return_to_start: start check: rack not visible": 8,
+        "start check rejected: fit disagrees with odometry | return_to_start: start check rejected: fit disagrees with odometry": 1,
+        "Destination approach: Stopped outside the approach corridor | dest_dock: Destination approach: Stopped outside the approach corridor; return_to_start: Destination approach: Stopped outside the approach corridor": 1,
+        "S13 approach: Stopped outside the approach corridor | s13_dock: S13 approach: Stopped outside the approach corridor; dest_dock: S13 approach: Stopped outside the approach corridor; return_to_start: S13 approach: Stopped outside the approach corridor": 1,
+        "Destination approach: Rack lost | dest_dock: Destination approach: Rack lost; return_to_start: Destination approach: Rack lost": 1
+      },
+      "code_sha256_set": [
+        "61c9dae97abedf4d878301320faed0704c0f872d9dd5c7640915bc8bcd0f5a6f"
+      ]
+    }
+  },
+  "paired_full_loop": {
+    "R0_only": 0,
+    "R1_only": 0,
+    "mcnemar_exact_two_sided": 1.0
+  },
+  "pass_rule_check": {
+    "dest_corridor_stops_R1": 1,
+    "dest_corridor_stops_R0": 1,
+    "zero_falls_and_zero_rack_or_invalid_contacts_beyond_R0": true,
+    "dest_stage_median_increase_s": 0.0,
+    "dest_stage_increase_within_3s": true,
+    "verdict": "FAIL on the zero-stop requirement"
+  },
+  "retries": {
+    "R1_runs_with_retry": 1,
+    "R1_retry_walks": 2,
+    "outcome": "The one retry seed used both retries; each retry's estimate was still outside the corridor and the final check stopped. The seed's full loop failed. Per-seed values are withheld here.",
+    "R0_stop_seed_also_stopped_in_R1": true
+  },
+  "estimate_vs_truth": {
+    "note": "Plant truth minus estimate is recorded at every corridor check in result.json (corridor_checks). Gap = estimate minus truth, relative to the observe goal.",
+    "R0": {
+      "dest_checks_all": {
+        "n": 38,
+        "est_x_median": 0.001,
+        "truth_x_median": 0.0027,
+        "gap_x_median": -0.0002,
+        "gap_x_range": [
+          -0.005,
+          0.0039
+        ],
+        "gap_y_median": -0.0011,
+        "gap_yaw_median": -0.0008,
+        "truth_inside_corridor": 37
+      },
+      "dest_checks_at_stop": {
+        "n": 1,
+        "est_x_median": -0.0789,
+        "truth_x_median": -0.0828,
+        "gap_x_median": 0.0039,
+        "gap_x_range": [
+          0.0039,
+          0.0039
+        ],
+        "gap_y_median": 0.0004,
+        "gap_yaw_median": 0.008,
+        "truth_inside_corridor": 0
+      }
+    },
+    "R1": {
+      "dest_checks_all": {
+        "n": 40,
+        "est_x_median": -0.0003,
+        "truth_x_median": 0.0011,
+        "gap_x_median": -0.0,
+        "gap_x_range": [
+          -0.005,
+          0.0039
+        ],
+        "gap_y_median": -0.001,
+        "gap_yaw_median": -0.0005,
+        "truth_inside_corridor": 37
+      },
+      "dest_checks_at_stop": {
+        "n": 1,
+        "est_x_median": -0.0963,
+        "truth_x_median": -0.0995,
+        "gap_x_median": 0.0032,
+        "gap_x_range": [
+          0.0032,
+          0.0032
+        ],
+        "gap_y_median": -0.001,
+        "gap_yaw_median": 0.0085,
+        "truth_inside_corridor": 0
+      }
+    }
+  },
+  "trace_integrity": {
+    "no_retry_seeds_compared": 39,
+    "identical": 39
+  },
+  "tuning": "None. Seeds, flags, retry limits and bounds were fixed before the run. The result is reported as a fail.",
+  "caveat": "Only 1 R0 destination stop in 40 seeds, far below the 5 that the pre-stated rule assumed, and retries fired on one seed only. Power is too low for a benefit estimate; the rule is applied as written."
+}

@@ -84,6 +84,10 @@ class Approach:
         self.retries=0
         self.active_brake=self.brake_lead
         self.walk_deadline=5.6
+        # Evaluation-only record of each corridor check (estimate, never read by the policy).
+        self.check_leg='S13'
+        self.checks=[]
+        self.last_check=None
 
     def _estimated_pose(self):
         q = self.d.qpos.copy()
@@ -109,17 +113,27 @@ class Approach:
         self.stage='SONIC visual approach (retry %d)'%self.retries
         self.info.update(retries=self.retries)
 
+    def _check_record(self,err,yaw_err,verdict):
+        rec=dict(leg=self.check_leg,t=round(float(self.t),3),retries=int(self.retries),verdict=verdict,
+                 est=[round(float(err[0]),5),round(float(err[1]),5),round(float(yaw_err),5)])
+        self.checks.append(rec)
+        self.last_check=rec
+
     def _begin_transition(self):
         q=self._estimated_pose()
         err=q[:2]-self.goal[:2]
         yaw=sonic.rotation(q[3:7])
+        yaw_err=np.arctan2(yaw[1,0],yaw[0,0])
         if (abs(err[0])>.075 or abs(err[1])>.075 or
                 abs(np.arctan2(yaw[1,0],yaw[0,0]))>.16):
+            self._check_record(err,yaw_err,'stop')
             self.reason='Stopped outside the approach corridor'
             return
         if self.retries<self.max_retries and err[0]<-self.retry_entry_tol:   # undershoot only: an overshoot cannot be re-walked
+            self._check_record(err,yaw_err,'retry')
             self._retry()
             return
+        self._check_record(err,yaw_err,'pass')
         self.nom=q.copy()
         # Keep the feet in their measured stance; never replace the leg angles
         # with a different prerecorded stance.
