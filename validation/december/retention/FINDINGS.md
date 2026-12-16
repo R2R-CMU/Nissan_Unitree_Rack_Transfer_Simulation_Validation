@@ -1783,3 +1783,30 @@ With the correct mapping:
 - **Other measurements:** traces are identical on the 39 seeds with no retry. Falls and contacts: 0.
 - **Evaluation-only record:** every corridor check is now logged in result.json (`corridor_checks`). This is the parent's evaluation record only; the policy never reads it.
 - **Conclusion:** a destination undershoot on this seed is not recovered by re-walking. Corridor stops are rare (1 in 40), so they are not the main loss source. Statistics are in validation/dest_dock/dest_retry_dev3160.json.
+
+**Rack-AprilTag start check: pass rule not met, flag stays off** (dev/start-tag 25bc2686, results c1fa18ee; `--tag-board --start-tag`, default off; seed 440 identity holds).
+- **What it does:** a board of two 160 mm tags is mounted on the source rack base (rack tags are allowed; nothing is on the parts). When the depth fits are too few, the start check falls back to tag pose estimation.
+- **Paired dev test** on seeds 3100–3139, both arms with `--sensor-error`. SB = board only; S1 = board + tag fallback.
+
+| Arm | Full loops | Wilson 95% CI | Loop time, median / p95 | Start-check failures |
+|---|---|---|---|---|
+| SB | 31/40 | 0.63–0.88 | 77.5 / 81.8 s | 6 |
+| S1, with the fallback | 33/40 | 0.68–0.91 | 77.5 / 81.6 s | 4 |
+
+  - McNemar p = 0.5 (discordant 0 / 2).
+  - The pass rule (S1 at most 1 start-check failure) is not met.
+- **Breakdown of start-check failures:**
+
+| Reason | SB | S1 |
+|---|---|---|
+| Rack not visible | 3 | 0 |
+| Fit disagrees with odometry | 2 | 2 |
+| Correction limit reached | 1 | 2 |
+
+- **Main point:** the tag fallback removed every "rack not visible" failure. One of those seeds then hit the correction limit instead.
+  - The tag path fired in 2 runs.
+  - Tag pose error (evaluation only, 470 frames): median |ex| 1.1 cm, |ey| 0.9 cm; p95 2.6 / 3.9 cm; yaw p95 1.3°.
+  - Falls and contacts: 0.
+- **Remaining start-check failures** are odometry disagreement and the correction limit. The current fallback only handles the case of too few fits, so it cannot fix them.
+- **Next candidate:** use the tag to arbitrate when the fit and odometry disagree, and when corrections run out. It needs pre-registration and fresh seeds; seeds 3100–3139 must not be used to tune it.
+- **Recorded failed attempt:** in attempt 1 (store nissan-dev-iGjx5oH3), every job exited with an import error from an incomplete frozen copy. It is kept and noted in the JSON.
