@@ -1993,3 +1993,34 @@ With the correct mapping:
   - Rejecting own-body points (nominal model plus encoders, which is permitted) is a reusable fix. It also matters once the hand carries a part.
   - Choosing the best-supported sweep candidate is the alternative. An earlier sweep-on-rejected variant lost seeds in round 5d, so this must be tested.
   - Both go to a pre-registered test on fresh seeds. At about a 4% event rate, a full-loop McNemar test on 80 seeds is underpowered, so the endpoint will be the mechanism (first accepted range against truth) plus non-inferiority on full loops.
+
+**`--self-mask` paired test on fresh seeds 3300–3459: NOT ENOUGH EVENTS. The mask is inert, so it stays opt-in at most** (plan `validation/dest_dock/self_mask_plan.md` with Addendum 1; code frozen at 8e689d82; result `validation/dest_dock/self_mask_test_3300_3459.json`).
+
+- **Runs.** 160 seeds × 2 arms. Every run exited cleanly and wrote a result. There were no timeouts, so the second-attempt sensitivity analysis does not apply.
+- **Flag check.** All M runs recorded `self_mask: true`.
+- **Mechanism (primary).** The own-hand false acquisition did not occur on any of the fresh seeds:
+  - B: 0 false first acquisitions in the 153 runs that reached the destination approach.
+  - M: 0 of 153.
+  - The largest first-fit error was 21 mm; the median was 2.6 mm.
+  - On seeds 3220–3299 the rate had been 5 events in about 160 runs. The difference from 0 in 153 is within chance for a rare event (Fisher p ≈ 0.06).
+- **Identical arms.** B and M are trace-identical on all 160 seeds, so the mask never removed a point that changed a decision.
+- **Rule outcomes:**
+  - r1 (mechanism): not demonstrable, because B had 0 events (fewer than 3).
+  - r2 (full loops): B 131/160 and M 131/160 truth-checked full loops (Wilson 95% 0.752–0.871), with 0 discordant pairs.
+  - r3: no regression.
+  - Pre-registered verdict: **NOT ENOUGH EVENTS (opt-in at most).**
+- **Baseline profile measured on these seeds** (`--solver stick --turn-offset 0.04 --sensor-error --tag-board --start-check-v2`, identical in both arms):
+  - Full loops: 131/160, 81.9% (95% CI 75.2–87.1%).
+  - Loop time: median 77.4 s, p95 85.1 s.
+  - Failures (29), by reason:
+    - start check: correction limit reached, 8;
+    - destination approach: stopped outside the corridor, 7;
+    - S13 approach: stopped outside the corridor, 4;
+    - turn: move timeout, 4;
+    - fall (sensor tilt), 2;
+    - turn: settle timeout, 1;
+    - vis_back: rack front lost, 1;
+    - destination: Rack lost, 1 (seed 3456, whose first fit was correct to 8 mm, so not the own-hand mechanism);
+    - controller full loop that failed the truth check, 1.
+- **Decision.** The mask is kept as an opt-in flag, default off. It is **not** added to the served profile, because it has no demonstrated benefit there.
+- **Next.** The reliability bottleneck is now the corridor stops (11 of 29) and the start-check correction limit (8 of 29), not destination acquisition. Those are next.
