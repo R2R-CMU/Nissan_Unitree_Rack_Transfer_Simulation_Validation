@@ -1907,3 +1907,66 @@ With the correct mapping:
     - carry the measured start offset into the next leg's plan instead of walking it out;
     - use turns for yaw, since turns achieve their commanded yaw.
   - It should not tighten estimation. This will be a separate pre-registered change after the v2 held-out test.
+
+**Start-check v2 held-out test: pre-registered pass rule MET** (dev/start-tag, frozen code e237226d; results b8e4d84d, be0d2573, 79abd51e; `validation/dest_dock/start_check_v2_heldout.json`, sensitivity `start_check_v2_heldout_with_r2.json`, script `start_check_v2_stats.py`, plan `start_check_v2_plan.md`).
+
+- **Setup:**
+  - Seeds 3220–3299 were never used before; the plan was committed before any held-out run.
+  - Every arm used `--solver stick --turn-offset 0.04 --sensor-error`:
+    - S0: no extra flag;
+    - SB: `--tag-board`;
+    - V2: `--tag-board --start-check-v2`.
+  - 80 runs per arm.
+- **Primary result.** The pre-registered outcome is the controller-declared full loop. A run with no result counts as a failure.
+
+| Arm | Full loops | Wilson 95% | Start-check failures | Runs with a fall | Contacts | Median / p95 loop |
+|---|---|---|---|---|---|---|
+| S0 | 32/80 | 0.30–0.51 | 23 | 0 | 0 | 76.8 / 85.7 s |
+| SB | 49/80 | 0.50–0.71 | 13 | 1 | 0 | 77.3 / 84.6 s |
+| V2 | 60/80 | 0.65–0.83 | 0 | 1 | 0 | 77.3 / 85.2 s |
+
+- **V2 against SB:**
+  - Discordant seeds: 11 V2-only, 0 SB-only. Exact McNemar p = 0.00098.
+  - Start-check failures fall from 13 to 0, well under the required "at most half".
+  - Falls are equal: one each, on the same seed (3232).
+  - No rack or invalid contact in any arm. The median loop time changes by +0.06 s.
+  - All three pass conditions are met.
+- **Disclosed deviations and checks.** These were not pre-registered; they were added after the results, on advisor and reviewer review.
+  - **Truth audit.**
+    - Full loops were re-scored against the evaluator's truth-checked legs (dock error within 0.075 m / 0.16 rad, no fall or contact): S0 32, SB 48, V2 59.
+    - The discordant seeds are still 11 to 0 (p = 0.00098).
+    - Exactly one run per arm was accepted by the controller but fails truth, on the same seed (3265): the return-to-start x error was 0.082 m.
+    - None of V2's extra full loops is a false accept.
+  - **Falls definition.** A run counts as a fall if `falls_total` > 0 or a failure mark contains "fall". `falls_total` alone missed the controller-detected sensor-tilt fall on seed 3232. The new definition is stricter and the verdict is unchanged.
+  - **Timeouts.**
+    - Four first attempts hit the 1800 s wall clock (rc=124) during a host load spike from unrelated jobs: V2 3233, S0 3233, SB 3234, V2 3234. They count as failures, and their falls and contacts cannot be observed.
+    - The labelled second attempts (`*_r2`: identical command and frozen code, 3600 s wall clock) are a sensitivity check only:
+      - SB 50/80, V2 62/80;
+      - discordant seeds 12 to 0, p = 0.0005;
+      - the rule still passes.
+  - **New V2 failure.** Seed 3276 failed with a `walk_to` move timeout after a tag-fallback start check, probably in the correction walk. SB failed the same seed with "rack not visible". Counting it as a start-check failure gives V2 1 against SB 13, and the rule still passes.
+- **What this does and does not show:**
+  - V2 bundles two things:
+    - the start-tag fallback when the depth fit is insufficient, used in 7 runs;
+    - tag arbitration of fit/odometry disagreements over 0.30 m, which fired 5 times, all "accept fit".
+    - The test does not separate them.
+  - In all 5 arbitrations odometry y had drifted 0.33–0.39 m and the tag agreed with the fit to within 0.019 m, which confirms the census diagnosis.
+  - The reject branches were not exercised on held-out seeds.
+  - The board itself is a large intervention: SB against S0 is 30 to 13 discordant (p = 0.014), and "rack not visible" falls from 20 to 8 with the policy unchanged, because the board plates help the depth fit. V2's gain comes on top of that.
+  - 60/80 is an improvement, not reliability. The remaining V2 failures are:
+    - destination "rack lost" (4);
+    - stopped outside the approach corridor (S13 4, destination 2);
+    - turn move timeouts (4);
+    - vis_back (2);
+    - one fall;
+    - one walk_to timeout;
+    - two timeouts.
+- **Checks on the code:**
+  - The Opus reviewer found no correctness bug.
+  - With the flag off, the code path is identical; SB and V2 share 66 of 80 trace hashes.
+  - There is no privileged-information path: arbitration uses only the depth fit, odometry and head-RGB tag detections against the nominal board layout.
+  - The 7 leakage tests pass on the frozen code.
+- **Next:**
+  - Merge to main with the flag off by default, after the seed-440 identity check.
+  - Offer V2 as an opt-in profile that depends on the tag board.
+  - A separate, pre-registered fix for the correction-walk resolution limit, and for the destination approach failures, which are now the largest class.
