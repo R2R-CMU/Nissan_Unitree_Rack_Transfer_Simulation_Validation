@@ -53,3 +53,18 @@ Constants were set on development seeds and are fixed by this plan: −0.07 m, 0
 **If all hold**, the brake may join the 8770 opt-in profile, with the default still off. Whatever the outcome, all failures are reported by class and per arm.
 
 Analysis script: `validation/dest_dock/phase_brake_stats.py`, committed with this plan.
+
+## Addendum 1 (17 December 2026; during the run, before any B vs P result was computed or read)
+
+When this addendum was written, only completed-run counts and exit codes had been looked at (81 of 320 runs, all rc = 0).
+The rule is made stricter, not looser.
+
+1. **Rule 1 counts every P approach failure.**
+   - For P, every run whose controller reason starts with "S13 approach" or "Destination approach" counts toward rule 1, whatever the reason. Reason: a brake that turns an undershoot into an overshoot fails as "Observation stance outside approach tolerance", not as a corridor stop. Development seed 3404 under v1 did exactly that, at +0.089 m.
+   - A P run with no result also counts, as does a P run that did not reach the destination approach on a seed where B did.
+   - B keeps the pre-registered corridor-stop count.
+   - Rule 1 then becomes:
+     - count(P) ≤ 2 and count(P) < B's corridor stops;
+     - with fewer than 3 B events, the result is "not enough events" only if count(P) ≤ 2 and count(P) ≤ B's corridor stops.
+2. **Settled position from truth.** The settled position at both docks is reported from truth (`debug_truth`) for every run, because `dock_error` is missing on exactly the overshoot failures. Also reported: P's outcome on every seed where B had a corridor stop.
+3. **Implementation.** `phase_brake_stats.py` is updated in the same commit. Nothing else changes: the code under test (f13ff9d5), seeds, arms and the other rules are unchanged.

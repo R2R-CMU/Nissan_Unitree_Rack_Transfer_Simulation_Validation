@@ -32,8 +32,14 @@ def load(a, s):
     p = p1 if p1.exists() else (p2 if USE_R2 and p2.exists() else None)
     if p is None:
         return dict(present=False, ok=False, reason='no result', t=None, fall=False, contact=False, corr=False,
-                    s13_x=None, dest_x=None, flag=None)
+                    s13_x=None, dest_x=None, flag=None, approach_fail=False, reached_dest=None, s13_settled=None,
+                    dest_settled=None)
     d = json.loads(p.read_text()); legs = d.get('legs') or {}
+    ev = {n for _, n in d.get('events') or []}
+    tr = d.get('debug_truth') or []
+    def settled(stage, goal):   # truth x of the last sample in the approach stage, minus the goal x (evaluation only)
+        rows = [r for r in tr if r[5] == stage]
+        return round(rows[-1][1] - goal[0], 4) if rows and goal else None
     reason = d.get('controller_reason') or ''
     return dict(present=True,
                 ok=d.get('full_loop_s') is not None and bool(legs) and all(v['success'] for v in legs.values()),
@@ -42,7 +48,10 @@ def load(a, s):
                 contact=bool(d.get('rack_contact_bodies')) or any((v.get('rack_contact_ms') or 0) + (v.get('invalid_contact_ms') or 0) > 0 for v in legs.values()),
                 s13_x=((legs.get('s13_dock') or {}).get('dock_error') or {}).get('x'),
                 dest_x=((legs.get('dest_dock') or {}).get('dock_error') or {}).get('x'),
-                flag='phase_brake' in d, trace=d.get('trace_sha256'))
+                flag='phase_brake' in d, trace=d.get('trace_sha256'),
+                approach_fail=reason.startswith('S13 approach') or reason.startswith('Destination approach'),
+                reached_dest='Destination approach started' in ev,
+                s13_settled=settled('approach_s13', d.get('s13_goal')), dest_settled=settled('dest_approach', d.get('dest_goal')))
 
 
 res = {a: {s: load(a, s) for s in seeds} for a in ARMS}
@@ -72,9 +81,30 @@ pval = binomtest(min(b, c), b + c, .5).pvalue if b + c else 1.0
 B, P = out['arms']['B'], out['arms']['P']
 out['pair'] = dict(B_only=b, P_only=c, mcnemar_exact_p=pval,
                    identical_traces=sum(res['B'][s].get('trace') is not None and res['B'][s].get('trace') == res['P'][s].get('trace') for s in seeds))
+# Addendum 1 (17 Dec 2026, during the run, before any B vs P result was computed or read): stricter rule 1.
+# For P, every S13 or destination approach failure of any reason counts (an overshoot fails as 'Observation stance outside
+# approach tolerance', not as a corridor stop), and so does a P run with no result or one that did not reach the
+# destination approach on a seed where B did. B keeps the pre-registered corridor-stop count.
+P_unknown = [s for s in seeds if not res['P'][s]['present']
+             or (res['B'][s]['reached_dest'] and not res['P'][s]['reached_dest'])]
+P_r1 = sum(res['P'][s]['approach_fail'] for s in seeds) + len(P_unknown)
+B_corr_seeds = [s for s in seeds if res['B'][s]['corr']]
+out['addendum1'] = dict(P_approach_failures_any_reason=sum(res['P'][s]['approach_fail'] for s in seeds),
+                        P_unknown_counted=P_unknown, P_count_for_rule1=P_r1,
+                        P_on_B_corridor_seeds={s: dict(ok=res['P'][s]['ok'], reason=res['P'][s]['reason'],
+                                                       s13_settled=res['P'][s]['s13_settled'],
+                                                       dest_settled=res['P'][s]['dest_settled']) for s in B_corr_seeds},
+                        settled_truth={a: dict(s13=[res[a][s]['s13_settled'] for s in seeds],
+                                               dest=[res[a][s]['dest_settled'] for s in seeds]) for a in ARMS})
+for a in ARMS:
+    d_ = [v for v in out['addendum1']['settled_truth'][a]['dest'] if v is not None]
+    s_ = [v for v in out['addendum1']['settled_truth'][a]['s13'] if v is not None]
+    out['arms'][a].update(dest_settled_min=min(d_) if d_ else None, dest_settled_max=max(d_) if d_ else None,
+                          s13_settled_min=min(s_) if s_ else None, s13_settled_max=max(s_) if s_ else None,
+                          approach_failures_any_reason=sum(res[a][s]['approach_fail'] for s in seeds))
 enough = B['corridor_stops'] >= 3
-r1 = P['corridor_stops'] <= 2 and P['corridor_stops'] < B['corridor_stops']
-r1_few = P['corridor_stops'] <= 2 and P['corridor_stops'] <= B['corridor_stops']
+r1 = P_r1 <= 2 and P_r1 < B['corridor_stops']
+r1_few = P_r1 <= 2 and P_r1 <= B['corridor_stops']
 r2 = P['truth_checked_full_loops'] >= B['truth_checked_full_loops'] and not (b > c and pval < .05)
 r3 = (P['runs_with_fall'] <= B['runs_with_fall'] and P['runs_with_contact'] <= B['runs_with_contact']
       and P['loop_s_median'] is not None and B['loop_s_median'] is not None and P['loop_s_median'] - B['loop_s_median'] <= 2.)
