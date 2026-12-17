@@ -28,6 +28,7 @@ class Approach:
     # Before the observation transition, a stance that is inside the corridor but outside
     # retry_entry_tol is re-approached: walk forward again, brake at the goal, settle, re-check.
     max_retries=0
+    phase_brake=False    # development (NAV_DEV_PHASE_BRAKE); set by the mission
     retry_entry_tol=.04
     retry_brake_lead=0.
     retry_budget_s=3.0
@@ -195,13 +196,15 @@ class Approach:
 
     def _walk(self,obs):
         d,job=self.d,self.job
+        if self.phase_brake:
+            self._gait_track(obs)
         R=sonic.rotation(d.qpos[3:7])
         yaw=np.arctan2(R[1,0],R[0,0])+self.bias
         twist=np.zeros(3)
         if self.t>=.5 and self.halt is None:
             if self.t-self.last_seen>.3:
                 self.reason='Rack lost'
-            elif self.range < -self.goal[0]+self.active_brake:
+            elif self.range < -self.goal[0]+self.active_brake and (not self.phase_brake or self._phase_brake_ok()):
                 self.stage='SONIC brake and settle'
                 self.halt=self.t
             elif self.t>=self.walk_deadline:

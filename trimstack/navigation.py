@@ -484,6 +484,7 @@ class Mission:
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
+        self.app.phase_brake = PHASE_BRAKE
         self.app.noise_spec = self.noise_spec
         self.dest = None
         self.dest_t0 = 0.
@@ -1148,7 +1149,9 @@ class Mission:
                     **({'point_pool': self.pool_log} if self.point_pool else {}),
                     **({'tag_log': self.tag_log} if self.start_tag else {}),
                     **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}),
-                    **({'phase_brake': getattr(self.dest, 'pb_log', None) if self.dest is not None else None} if PHASE_BRAKE else {}))
+                    **({'phase_brake': dict(s13=getattr(self.app, 'pb_log', None),
+                                            dest=getattr(self.dest, 'pb_log', None) if self.dest is not None else None)}
+                       if PHASE_BRAKE else {}))
 
 
 def _foot_floor(m, d, feet):
