@@ -2146,3 +2146,10 @@ No contact data or truth is used.
 - This is not a "4g pass".
 
 **Next (Amendment 9).** Register the held-out 611–615 protocol before running it: a fresh calibration draw per run, plus the palm gross-bias screen at calibration time, with its threshold fixed in the registration.
+- **Scope note on the calibration-population PASS** (added after a read-through of the held-out path).
+  - **Which estimator path the 300 draws used.** The arm re-estimated all frames with `estimate_in_hand(selection='4l', fast=True)`. The engine and policy path used by the held-out runs calls the reference path (`fast=False`, policy.py:57).
+  - **Evidence the two paths agree.** Before launch, the fast offline propagation reproduced the three recorded engine runs exactly: 210/210 frames, raw and issued, maximum difference 0.0. Those runs used the reference path with calibrations 9201, 9204 and 9207.
+  - **Limit of that evidence.** Equivalence is demonstrated on those 3 calibrations × 210 frames, not on all 300 draws.
+  - **Consequence.** The held-out runs use the reference path in the engine. Their own exact-replay requirement covers the issued decisions on that path.
+- **Correction to the Amendment 9 text.** The largest 4e calibration error in the population arm is 3.48 mm, not 3.29 mm. 28 of 300 draws exceed 2 mm and 3 exceed 3 mm. These are calibration errors before the in-hand estimate. Issued in-hand estimates stayed within 4.29 mm and 1.08° of truth.
+- **Correction to the palm-screen evidence.** The 3 mm injection was recovered in 2 of 3 cases at the provisional T = 4.94 mm, not in all 3. The 5 mm injection was recovered in 3 of 3. The draws that fell out of the 2 mm budget were 2.24–3.32 mm, not 1.3–3.3 mm. The screen is a gross-bias screen only.
