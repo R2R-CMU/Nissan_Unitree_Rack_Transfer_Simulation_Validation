@@ -330,7 +330,8 @@ def screen_truth_report(cal_dir, result, out=None, labels=False):
         rec = dict(scope='Evaluator only. Truth of the palm screen. Not read by the policy or the screen decision.',
                    calibration_sha=sha(cal_dir / 'calibration.json'), frame_seed=result['frame_seed'],
                    beta_true_mm=beta_mm(G_true), vec_true_mm=vec6(G_true).tolist(),
-                   beta_hat_mm=result['beta_hat_mm'], n_accepted=result['n_accepted'])
+                   beta_hat_mm=result['beta_hat_mm'] if result['beta_hat_mm'] is not None and np.isfinite(result['beta_hat_mm']) else None,
+                   n_accepted=result['n_accepted'])
         ev = cal_dir / 'calibration_eval.json'
         if ev.exists():
             e = json.loads(ev.read_text())

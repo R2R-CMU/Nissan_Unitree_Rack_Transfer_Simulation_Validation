@@ -23,7 +23,7 @@ Usage: python -B validation/december/heldout611/driver.py --batch NAME --runs S1
            --threshold-mm 4.94 [--redraws 2] [--lanes 1] [--dry-run] [--heldout]
 Env as in the study plan (TRIM_ROOT, TRIM_MODELS, TRIM_RUNS, MUJOCO_GL=egl, OMP_NUM_THREADS=1). TRIM_RUNS must hold libraries/.
 """
-import argparse, hashlib, json, os, re, subprocess, sys, threading, time
+import argparse, hashlib, json, math, os, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,11 +46,23 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def finite(x):
+    """Non-finite floats become None so records stay strict JSON."""
+    if isinstance(x, float) and not math.isfinite(x):
+        return None
+    if isinstance(x, dict):
+        return {k: finite(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [finite(v) for v in x]
+    return x
+
+
 def write_new(path, data):
-    """Write JSON to a new file; refuses to overwrite."""
+    """Write JSON to a new file; refuses to overwrite. Serialised first, so a failure leaves no file."""
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    txt = json.dumps(finite(data), indent=1, allow_nan=False, default=float) + '\n'
     with path.open('x') as f:
-        f.write(json.dumps(data, indent=1, allow_nan=False, default=float) + '\n')
+        f.write(txt)
 
 
 def parse_draws(spec):
@@ -218,7 +230,7 @@ class Driver:
             if res.get('policy_inputs_only') is not True:
                 raise SystemExit('palm screen result is not marked policy_inputs_only')
             dec = res['decision']
-            tr['palm'].update(beta_hat_mm=res['beta_hat_mm'], n_accepted=res['n_accepted'], n_frames=res['n_frames'],
+            tr['palm'].update(beta_hat_mm=finite(res['beta_hat_mm']), n_accepted=res['n_accepted'], n_frames=res['n_frames'],
                               accept=dec['accept'], reason=dec['reason'], calibration_sha=res['calibration_sha'])
             tr['outcome'] = 'accepted' if dec['accept'] else 'palm reject'
             self.log(f'{slot} s{seed} draw {draw}: beta_hat {res["beta_hat_mm"]} ({res["n_accepted"]}/{res["n_frames"]}) -> {tr["outcome"]}')
@@ -231,6 +243,7 @@ class Driver:
                 accepted = tr; break
         rec['palm_rejects'] = sum(1 for t in rec['draws_tried'] if t.get('outcome') == 'palm reject')
         rec['calibration_failures'] = sum(1 for t in rec['draws_tried'] if t.get('outcome') == 'calibration QA failed')
+        rec['palm_errors'] = sum(1 for t in rec['draws_tried'] if t.get('outcome') == 'palm screen error')
         if accepted is None:
             rec.update(status='FAILED', failure='no accepted calibration draw within the redraw limit', ended=utc())
             rid = self.run_id(slot, seed, 'none')
@@ -241,6 +254,8 @@ class Driver:
         cal_json = Path(accepted['cal_dir']) / 'calibration.json'
         rec.update(run_id=rid, run_dir=str(self.store / rid), accepted_draw=accepted['draw'], calibration_json=str(cal_json),
                    calibration_sha=sha(cal_json))
+        if accepted['palm']['calibration_sha'] != rec['calibration_sha']:
+            raise SystemExit(f'{cal_json} changed after the palm screen')
         cmd = [PY, '-B', '-m', 'trimstack.engine', '--slot', slot, '--seed', str(seed), '--stock', '--solver', 'stick',
                '--inhand-wrist', '--inhand-calibration', str(cal_json), '--inhand-select', '4l', '--id', rid]
         rec['engine_cmd'] = cmd
@@ -275,8 +290,8 @@ class Driver:
                 rp.update(exact=False, different_commands=None, error='replay wrote no record')
             rec['replay'] = rp
             self.log(f'{rid}: replay exact={rp.get("exact")} differing commands={rp.get("different_commands")}')
-            if not rp.get('exact'):
-                failures.append('replay not exact')
+            if not rp.get('exact') or code != 0:
+                failures.append(f'replay not exact or boundary checks failed (exit {code})')
         else:
             rec['replay'] = dict(exact=False, different_commands=None, error='no bus.npz to replay')
             failures.append('no replay')
@@ -317,6 +332,17 @@ def main():
         for d in p['draws']:
             if (drv.batch / 'cal' / f'draw{d}').exists():
                 raise SystemExit(f'draw {d} already used in this batch')
+    if a.heldout:
+        # Store-level ledger: a reserved seed or draw is used once across all batches.
+        ledger = drv.store / 'heldout611' / 'heldout_ledger'
+        for p in plan:
+            for name in [f'seed{p["slot"]}-{p["seed"]}'] + [f'draw{d}' for d in p['draws'] if reserved_draw(d)]:
+                ledger.mkdir(parents=True, exist_ok=True)
+                if (ledger / name).exists():
+                    raise SystemExit(f'held-out {name} already used (ledger {ledger})')
+        for p in plan:
+            for name in [f'seed{p["slot"]}-{p["seed"]}'] + [f'draw{d}' for d in p['draws'] if reserved_draw(d)]:
+                (ledger / name).write_text(a.batch + '\n')
     (drv.batch / 'logs').mkdir(parents=True, exist_ok=True)
     write_new(drv.batch / f'plan-{datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")}.json', head)
     with ThreadPoolExecutor(max_workers=a.lanes) as ex:

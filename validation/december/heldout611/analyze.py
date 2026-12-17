@@ -61,8 +61,16 @@ def main():
     recs = [json.loads(p.read_text()) for p in sorted((batch / 'records').glob('*.json'))]
     plans = sorted(batch.glob('plan-*.json'))
     planned = [(r['slot'], r['seed']) for p in plans for r in json.loads(p.read_text())['runs']]
+    if len(set(planned)) != len(planned):
+        raise AssertionError('a (slot, seed) is planned more than once in this batch; analyse each attempt set separately')
+    keys = [(r['slot'], r['seed']) for r in recs]
+    if len(set(keys)) != len(keys):
+        raise AssertionError('more than one record for a (slot, seed); no run is re-run for a better outcome')
+    unplanned = [k for k in keys if k not in planned]
+    if unplanned:
+        raise AssertionError(f'records not in any plan: {unplanned}')
     runs, pooled = [], dict(runs=0, ok=0, failed=0, expected_frames=0, recorded_frames=0, issued=0, issued_out_of_gate=0,
-                            palm_rejects=0, calibration_failures=0, replay_differing_commands=0, replay_not_exact=0)
+                            palm_rejects=0, calibration_failures=0, palm_errors=0, replay_differing_commands=0, replay_not_exact=0)
     seen = set()
     for r in recs:
         seen.add((r['slot'], r['seed']))
@@ -72,8 +80,9 @@ def main():
                    palm_rejects=r['palm_rejects'], calibration_failures=r['calibration_failures'])
         pooled['runs'] += 1; pooled['expected_frames'] += EXPECTED_HOLD_FRAMES
         pooled['palm_rejects'] += r['palm_rejects']; pooled['calibration_failures'] += r['calibration_failures']
+        pooled['palm_errors'] += r.get('palm_errors', 0)
         run = Path(r['run_dir']) if r.get('run_dir') else None
-        if run is not None and (run / 'config.json').exists():
+        if run is not None and (run / 'config.json').exists() and (run / 'order.json').exists():
             checks, rev = calibrated_path(run, r['calibration_json'])
             row.update(calibrated_path=checks, revision=rev)
             ev = Path(r['calibration_json']).parent / 'calibration_eval.json'
@@ -96,15 +105,16 @@ def main():
         pooled['recorded_frames'] += st['recorded_frames']; pooled['issued'] += st['issued']
         pooled['issued_out_of_gate'] += st['issued_out_of_gate']
         pooled['replay_differing_commands'] += rp.get('different_commands') or 0
-        pooled['replay_not_exact'] += not rp.get('exact')
+        pooled['replay_not_exact'] += bool(r.get('run_id')) and not rp.get('exact')
         runs.append(row)
     missing = [p for p in planned if p not in seen]
     pooled['planned_without_record'] = [dict(slot=s, seed=n) for s, n in missing]
     pooled['expected_frames'] += EXPECTED_HOLD_FRAMES * len(missing)     # a planned run with no record counts as 0 issued
+    pooled['runs'] += len(missing); pooled['failed'] += len(missing)
     pooled['availability'] = pooled['issued'] / pooled['expected_frames'] if pooled['expected_frames'] else None
     pooled['availability_floor_met'] = pooled['availability'] is not None and pooled['availability'] >= FLOOR
     pooled['issued_in_gate_fraction'] = (pooled['issued'] - pooled['issued_out_of_gate']) / pooled['issued'] if pooled['issued'] else None
-    pooled['all_runs_calibrated_path'] = all('calibrated_path' in r for r in runs if r['run_id'])
+    pooled['all_runs_calibrated_path'] = all('calibrated_path' in r for r in runs if r['run_id']) and not missing
     out = dict(scope='Dev analysis, simulation only. Evaluator truth from result.json. No pass decision.',
                gate_mm=GATE_MM, gate_deg=GATE_DEG, expected_hold_frames=EXPECTED_HOLD_FRAMES, floor=FLOOR,
                batch=str(batch), runs=runs, pooled=pooled)
