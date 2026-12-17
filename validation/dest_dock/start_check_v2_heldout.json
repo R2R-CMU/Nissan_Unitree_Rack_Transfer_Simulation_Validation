@@ -1,0 +1,2542 @@
+{
+ "analysis": "primary (pre-registered): a run with no result counts as a failure",
+ "plan": "validation/dest_dock/start_check_v2_plan.md",
+ "code": "e237226d",
+ "seeds": "3220-3299",
+ "arms": {
+  "S0": {
+   "n": 80,
+   "full_loops": 32,
+   "wilson95": [
+    0.3,
+    0.51
+   ],
+   "loop_s_median": 76.80000000000001,
+   "loop_s_p95": 85.74,
+   "start_check_failures": 23,
+   "runs_with_fall": 0,
+   "runs_with_rack_contact": 0,
+   "failures": {
+    "start check: rack not visible": 20,
+    "start check rejected: fit disagrees with odometry": 3,
+    "Destination approach: Stopped outside the approach corridor": 8,
+    "turn: move timeout": 9,
+    "no result in any attempt": 1,
+    "Destination approach: Rack lost": 2,
+    "S13 approach: Stopped outside the approach corridor": 5
+   },
+   "no_result_first_attempt": [
+    3233
+   ]
+  },
+  "SB": {
+   "n": 80,
+   "full_loops": 49,
+   "wilson95": [
+    0.503,
+    0.712
+   ],
+   "loop_s_median": 77.26,
+   "loop_s_p95": 84.60000000000001,
+   "start_check_failures": 13,
+   "runs_with_fall": 1,
+   "runs_with_rack_contact": 0,
+   "failures": {
+    "Destination approach: Rack lost": 4,
+    "start check rejected: fit disagrees with odometry": 5,
+    "fall (sensor tilt)": 1,
+    "start check: rack not visible": 8,
+    "no result in any attempt": 1,
+    "vis_back: move timeout": 1,
+    "Destination approach: Stopped outside the approach corridor": 2,
+    "S13 approach: Stopped outside the approach corridor": 4,
+    "vis_back: rack front lost": 1,
+    "turn: move timeout": 4
+   },
+   "no_result_first_attempt": [
+    3234
+   ]
+  },
+  "V2": {
+   "n": 80,
+   "full_loops": 60,
+   "wilson95": [
+    0.645,
+    0.832
+   ],
+   "loop_s_median": 77.32000000000001,
+   "loop_s_p95": 85.22,
+   "start_check_failures": 0,
+   "runs_with_fall": 1,
+   "runs_with_rack_contact": 0,
+   "failures": {
+    "Destination approach: Rack lost": 4,
+    "fall (sensor tilt)": 1,
+    "no result in any attempt": 2,
+    "vis_back: move timeout": 1,
+    "Destination approach: Stopped outside the approach corridor": 2,
+    "S13 approach: Stopped outside the approach corridor": 4,
+    "vis_back: rack front lost": 1,
+    "turn: move timeout": 4,
+    "walk_to: move timeout": 1
+   },
+   "no_result_first_attempt": [
+    3233,
+    3234
+   ]
+  }
+ },
+ "pairs": {
+  "SB_vs_V2": {
+   "discordant": {
+    "SB_only": 0,
+    "V2_only": 11
+   },
+   "mcnemar_exact_p": 0.0009765625,
+   "identical_traces": 66
+  },
+  "S0_vs_SB": {
+   "discordant": {
+    "S0_only": 13,
+    "SB_only": 30
+   },
+   "mcnemar_exact_p": 0.0137181850586785,
+   "identical_traces": 0
+  }
+ },
+ "v2_paths": {
+  "arbitration_verdicts": {
+   "accept fit": 5
+  },
+  "fallback_runs": 7,
+  "depth_fit_count_hist": {
+   "10": 19,
+   "5": 3,
+   "9": 13,
+   "3": 4,
+   "8": 10,
+   "4": 5,
+   "7": 8,
+   "2": 4,
+   "6": 8,
+   "1": 1,
+   "0": 2
+  }
+ },
+ "pass_rule": {
+  "c1_more_loops_and_p_lt_05": true,
+  "c2_start_check_failures_halved": true,
+  "c3_no_regression": true,
+  "PASS": true
+ },
+ "per_seed": {
+  "S0": {
+   "3220": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5fddc340d7c3c22e7913f5357896610762875b20bc3acabac573b09b2dbd4d67"
+   },
+   "3221": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 70.48,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9d7f6c1d9f6d4925c0d9757cbcec49502437ec75f73aadcef277aeff05c8a3be"
+   },
+   "3222": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ff213d424df8816d866a7a8b4aeb7277f55b61c8eda1134d2fcbc05d2c133998"
+   },
+   "3223": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0ff62ae4e4b9272a3d0f4b7ac285938db7b11ff22e719e25d65af7b9fcb30e0c"
+   },
+   "3224": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "174b4146f5dcac1bc2910b397a77f440e5b6397ceac3b4c9a900b9445a17d6da"
+   },
+   "3225": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.94,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9bcaf777646d4e5f1d3fca03b33fbd58d58efee0a60965341b8db9ecf769aad5"
+   },
+   "3226": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6e69374a031533a4163be0bc76f1f04ff60c1e09f9607aa1b20e821c1902088e"
+   },
+   "3227": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a3e62643193a47b089c8060704bb8281f9b14f86ec4c222a6b8cfda9b4c6d873"
+   },
+   "3228": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "66e9d221a474e8ab594f04ebe55dd7d74049cb8f9ce6b039bb0d2a2540a3f2ae"
+   },
+   "3229": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7ec97bb4f318e546934a9248041898f5c9e0f9693247fa51cec4df421b391da7"
+   },
+   "3230": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b79d4d4806d2863badc849d11156eb0950f46de93a94ab470448b86b47cafc87"
+   },
+   "3231": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8853cb4eded04f6219b49de7141761f972bc2f02c0839f89e392f787b87502d1"
+   },
+   "3232": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.04,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7f3825887fc5e2f3bf5d71d61f3a999b84c1ed8fa7aa370b0ab77ae5605d9455"
+   },
+   "3233": {
+    "attempt1": "no result (wall-clock timeout or crash)",
+    "ok": false,
+    "reason": "no result in any attempt",
+    "t": null,
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": null
+   },
+   "3234": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.18,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "77b39b0e31043f950d44b2e2a1f739bf970d701b810cd721ef59f4ae5b08e365"
+   },
+   "3235": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.56,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "50f28c179439fac90efd02077a9ee3421af734cd94bf64577f815574b3a7fa93"
+   },
+   "3236": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "46e62e7aa3e140420c3ae96bdbcc5f785d8fc8c27f09ff7f1d1b9f38b4a90bb7"
+   },
+   "3237": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9517d58776a99d8209d4d0abbee32b191668fd4d7b7ad110a10a0384400183d8"
+   },
+   "3238": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1e5db2f85ce94b90884c0a453a7fc6c5526eb5746ee5faea8c083faf7124fbdf"
+   },
+   "3239": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "eaa332a0c6a26468144f87d10405e621730be4341090be30ce8ec31fa0baf780"
+   },
+   "3240": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "75c1524a2e142436524dc4eaa1d43f47b7ae4ff14e01542d3037660422773a05"
+   },
+   "3241": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.42,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f1aae9775f690060fefb712135b855d35bccb33d773e389c6f4ddc453fab83c3"
+   },
+   "3242": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 85.74,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "117c568c6414a503092ca6d5ba10193906c6583331d2aef20dffb913aad60de2"
+   },
+   "3243": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.68,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "81329f2db60fce25c54598a600de6afa044083a005f22721a0128ebfbd2caf1f"
+   },
+   "3244": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e6bfc1469151a742ed3c0d4315903e6811a68f97b315fe564cb2fdf05f7d2286"
+   },
+   "3245": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.7,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "93ad968dc2ad8e99950102680b552f1aed0aeb750c055f5c767db421655ed3d2"
+   },
+   "3246": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6ef0047dd1586283e9392d1d8f198c526ebf68469aacea169f5ba63c1c276838"
+   },
+   "3247": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.48,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a658c637df051a29757ed97b690aaab2ca4d8e9e8f659ac9cec4f4f0f7d09f5f"
+   },
+   "3248": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 89.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5923f9619c3f42f1ee84413e2379fcb3dc02caf8398b0a06ed60d34c1d2b46d4"
+   },
+   "3249": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d07456371b0f5455358df8b5643c149c71453554af25b4d9e1ad1855b8eceacb"
+   },
+   "3250": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.94,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "3b1adfb760ca77cca0c32965b22bbe94803fc74dabcdc139c3d307b10e325a44"
+   },
+   "3251": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e276e27f45cf06e9d6332f5627633a67ae2e2d809f08be3ddac7e61fcfa52b8a"
+   },
+   "3252": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5270d41b671fee48b0a2d3ee4248e6b063ed483265971068cadcae1d34552b35"
+   },
+   "3253": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f0450f1e4e6d0849d57de741f40815c0fabf74ac46b9e78fcc15727e4ba98455"
+   },
+   "3254": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 80.92,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0bb4fe1f9129119e508dabeac29276f5c8b4fae742ed06c254c1620b8291a3bd"
+   },
+   "3255": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "3b9f5690b129111ed4083d11c940ba0f1de93ba2e62b26eac8017699db36cde1"
+   },
+   "3256": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "cf310469b742777c400cb8ce3d1c4fed9b49ee4236a6462b0472120a124f6d12"
+   },
+   "3257": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.96000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9e511c1bb7cc75c857a1777f31de45529c4dcc5786e7d2b4537dea571fac1ebc"
+   },
+   "3258": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "2165a9ae105303d73170c0a5e65ad0ce04532eae335e69f68fd33912da8f7a70"
+   },
+   "3259": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a92a49aef3fe79f987dd3edc63adddce6bc457a499a6ffca7387d86915832aee"
+   },
+   "3260": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "61d68e93bfe5e55c8f950a37fb6e05ca715367d4e3d8495b7150987c1505d86e"
+   },
+   "3261": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "35468911558eddc71cd4dc6275119123ba449929964dec433ad3f423628e77f9"
+   },
+   "3262": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7b68c63835d44b51b237a48e80d3973acd1be473f0734c90658d18941b93e008"
+   },
+   "3263": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8570b7f4d912545f7aed6cef4b4b239b854a303cf65a4dcf8876f1c7af39e466"
+   },
+   "3264": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "4f16ae043a39ef148786678b90169b8d27b639e7d05bb79299e2836ad561f099"
+   },
+   "3265": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.48,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6834dfeb9a785bfb723e98b3610a7df0da2d69e6dec2f8db773c082dfac35696"
+   },
+   "3266": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.0,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d8577427df884d41f6a3554399601ebc4b824e00ec7701d05b17032c7ed67c42"
+   },
+   "3267": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "dab8ffcde688388b8c55c16f54b4c4291205207e1c1e9f10c9f20dbf559e379c"
+   },
+   "3268": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "3855afba72707fc1cf25ad12914e418dc8392ddce9bab14e36e8aa087c853957"
+   },
+   "3269": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e7ba27db2048ed6734da3a36d4b492ed67c446929b0c24c5951c80ce38b21deb"
+   },
+   "3270": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.12,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "480b0af13b31fb8c42f42c0d1c28911d2d8d9034dcf35633c2ad996245b29ec8"
+   },
+   "3271": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.06,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1accf031ca5c17dab034d863f649a578ce03f537ab486ca01d372c139f49d344"
+   },
+   "3272": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.66,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1ba5acfc05d08e10e75e1135e9e1df02e2fdc746b02f4c3bbf16344c5b5f019b"
+   },
+   "3273": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "68a8333e7010cfcca2d9cb67beb44b0a5ff419e9f0a4fb068f9a3257831379fc"
+   },
+   "3274": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 69.66,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "694a698fb180e4d077484c934a3151b243548960265bd1bf2f40aaab1b2e7c3a"
+   },
+   "3275": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8136ffda1e13d36e4b644b56aa82047f9df8ccc0b5593a21848d5cb93a9b9dff"
+   },
+   "3276": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e3e56a41af8fa8856da3eb55a2e286845c14bf340d756a79b5b8ccead3dbf60e"
+   },
+   "3277": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.42,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "4d13ea59fe6d59fa556f201d76947b006a390f67ee184d8682505e3ea9e8e2b3"
+   },
+   "3278": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.62,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "837f93249a795aa1623541dc9ad6d70d71609cdb0e0aa8252819ccf3f136e9cb"
+   },
+   "3279": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "34180de34851291327e44949e1b35dc40dbfde6a931a46a357594fadc0ef65f1"
+   },
+   "3280": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0b520baffe4db2526e281295181bf12c8b35b1804909dbc59c788e2533b8e206"
+   },
+   "3281": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "23a9c7db1be3c3788ec028bc3fb9f0752017fb21e14cf4136c10c0be146329d0"
+   },
+   "3282": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8812f3062396a8848f41684502c3e284527985ddbb5b968d7b3f5cd6e74c7f29"
+   },
+   "3283": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.4,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0983cc8ee43ad784544daf3f63529ee95fe27c553c94143ecfa19656a37013b9"
+   },
+   "3284": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7bc2f32c29d2ffc65fd40fbf405ed0bb06e89494e2f4173aa01380ee6a93d4ae"
+   },
+   "3285": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "48792bc94dcbec6121509f628c586697135327029496d38f8c77433c5ea51b48"
+   },
+   "3286": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "826c2b27639d2a48e0280798dc3789ad5b223b5df9e50f5f7bf9527e744c897c"
+   },
+   "3287": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6d8130adcfd945ba47b0ecfa7b214a060205e4aaade69540da4f83bce69c0495"
+   },
+   "3288": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d139054bb842c344f577b1dc24f4870e2f46584499ce7c7a5ef05d63eef9e6fb"
+   },
+   "3289": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.12,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7359eee58ca3c050c4ec5316f7c18ef1bd9ed011f2a903691dd3af37c918aca1"
+   },
+   "3290": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 82.56,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "71081ba09a28350cf7ff61170dd0419afc5741a72258c6aa6ea1bfff9d3b2444"
+   },
+   "3291": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f1e8d82d7f05904d911d5457747ddaccbaad6f846bdbbc4bf739f1ada172d54b"
+   },
+   "3292": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ac6ffb94be32cb43147af57177888538022c7f3c8fa605ac5a09096a3e98094a"
+   },
+   "3293": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0049622118f61e5271ba7eb8a569bb82d5d507a477292f6d63eb17c941e7b106"
+   },
+   "3294": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.24,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "62f8229df2f59b7841b189edebe563be35f016358f8b442cd4ac065e3cc42ba8"
+   },
+   "3295": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f033a5000c679ba5aa0769e4d30185f59b97a6def07780618b113e5094575627"
+   },
+   "3296": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "18a071571c10746d2abb8b74fdf92f3f365be58d363bdee3ed2f19034d9b34c8"
+   },
+   "3297": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 82.82000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e941f6ee9012653ef570ea90950715e1c087db1844f70e05b41f64c732b9b069"
+   },
+   "3298": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8d77d33cac138fafd2e84a89ede37399d5d26ea7b4368565145ee95f12c331df"
+   },
+   "3299": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.36,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "04706ffed6b345d5dc104297052fccb129a8ec8eaa4ae63675762dea4e80f281"
+   }
+  },
+  "SB": {
+   "3220": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "c762844df914c18f98d1b01cb930905b1e571b3c398a1fbaee04ff8af10ad7e4"
+   },
+   "3221": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 69.88,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "82cc2548a62f2ab4ec39edecf8eb8aa368da8699a43ca87f235b6c528a7c1afb"
+   },
+   "3222": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.46000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5edd94b58e95d14b9d41215b25aadaba5916c8f85a12993aa3ffba1120be5e5a"
+   },
+   "3223": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6f0cf6e65776349cd924dcb37c483b726ee2316c4a736fd4cda33168ebf30ff1"
+   },
+   "3224": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 93.36,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "428e3ec38bc5553dd317cddca17cd21644ff04a27dce9ed32955128dfdf9a786"
+   },
+   "3225": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "de11cbb69492ec500f252d0036bb32d135d6f68f61ba2405097fee41961fe9cc"
+   },
+   "3226": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 80.52,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9bc55c5e410cdd92611a9b5af153dd6922b17536937908fee524d1d273ad893c"
+   },
+   "3227": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.02,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5c01c85257a840f219b1fc154cb0e1b945a8ee19031516f31b6e47d652f5de13"
+   },
+   "3228": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "01a2499ed63bbe422456e3a960d2807c68a196014e7ed3e63e92956fe8bf9c1a"
+   },
+   "3229": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f4a5a1223cb5b7bf3b81c06ffeae55c77c5d6ede3285dbd52331c378438926ae"
+   },
+   "3230": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.86,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e230d658fb9ee8a7e95a774d6ac0f5502968125436b58dbdcc56442ccd8d8d23"
+   },
+   "3231": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.92,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9b3db76ad88e36219c91a51b0ab08a25a204f4d62902d89141bb56d2ccfb8633"
+   },
+   "3232": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "fall (sensor tilt)",
+    "sc": false,
+    "falls": 1,
+    "contact": 0,
+    "trace": "73744d98e1f3b243aa1897703339c1a35acdf8f1b32460169a765feda5a57faf"
+   },
+   "3233": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "23ad95f4bda6c4d4849fb27896026011eac233aa64dba54c0bd79111befdf945"
+   },
+   "3234": {
+    "attempt1": "no result (wall-clock timeout or crash)",
+    "ok": false,
+    "reason": "no result in any attempt",
+    "t": null,
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": null
+   },
+   "3235": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0c774241858c47cbaf2bae7320d746de98331679d562aa09c19a690deab3e8da"
+   },
+   "3236": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ca7d9f5f5642e4b5faec623befd019e30898991f7ea1b5e6b62bdaa666e63ffd"
+   },
+   "3237": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.32000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a779871c3978a2cbde16d72dd78e873ca6896115368cc3741d7b007d94f6bc5e"
+   },
+   "3238": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.32000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "47be5bc8e0d9e95d252bbc5320e74bc0afaf631bff36f17b580b2d01dd6a5368"
+   },
+   "3239": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.42,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7ca5e56e8e42ecb37bcce2f4c24c07eaf661652eb4a6084a68902d8425fb9e29"
+   },
+   "3240": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "vis_back: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "378ee3a95260ebdc66106cb96b718f9e9284782f6a4b30fd576979016f195e01"
+   },
+   "3241": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "45ca513b9099e5e108910939274e545fb9086c324e78f352c2fb148d6e90a5ec"
+   },
+   "3242": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "89f6fdafcdfb6e0b0e9cbf817908f6fd9013f6d5e44d24b94896197ca91f4331"
+   },
+   "3243": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "4b35d6ab11aa48f1259ab7ae1ac0961f1944e5610288f7712bef4b522f2813af"
+   },
+   "3244": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.56,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1d569f92b68d9ea05acbe89ce92039066c112e8b65fb7355977f9286d0c3617b"
+   },
+   "3245": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "23b4f73868f56a283f0e1471176e9a848fa0099bd37ec894bbafb8e3b8050713"
+   },
+   "3246": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "70200c5be55082955f2f4ce3059f390c68359a8e576e43280c6b2ba3eb2dbc3a"
+   },
+   "3247": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "fef7b405a7ac5b7f13e2475b29afc2fdf02d1027a9c240116681602d0d034efb"
+   },
+   "3248": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.10000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "df7628f3065d740236861485b4568da5b9a849172778d3f383725160248045d6"
+   },
+   "3249": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.64,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "2029c9a077c89a0c995b34343228a9f2860655b46d54d12656ce65f358a788ad"
+   },
+   "3250": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 84.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d0376bf6a73cdb3f7829777f0206f2bc7c6709799f97cecb44e400f03bcef0c5"
+   },
+   "3251": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5176e27d72e4d2017fbbd56cb4692c73d81e00fbc6b155cf3113dc26e4563b98"
+   },
+   "3252": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.9,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1d45e80324e27a958318b477bdae2703c303e51a4546e71878c2ce6176dacf03"
+   },
+   "3253": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "84f4a57b7406c9347835ee1854d0e510521ca8f9047cb1670979eb2148da2211"
+   },
+   "3254": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "85a50e4cefeb6b30e6e66225693ade977c3a5138e6f638aff64854d6f65b343a"
+   },
+   "3255": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 82.38,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "564eb4752cff60500e988c971b7a6f5f9640528f115d70832aafed2cfa3457ac"
+   },
+   "3256": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "74d899925eafe4424edf367d74d9b3fb872eebe9be8bc3aa3c01e762262bb8b4"
+   },
+   "3257": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.68,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8e6abb2a24db1a368afbca793b98064d43a5ae68c243633a8f5d9ecec3474963"
+   },
+   "3258": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e9eff4a8cc8dad0642d7352df914b8e1aa754901e58c7d8651fd6d677a4283a0"
+   },
+   "3259": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "vis_back: rack front lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "25128288374f11a53a3253017c3db466cf86664ea064d1fe213aa4263a4befbb"
+   },
+   "3260": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "11936bbd24795b575ed83077fc2b5b09f37d90e1e26a950d89b71b2271b513f2"
+   },
+   "3261": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.84,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9ce3c6d4c6ff88b1d38a566860c9f863457651c7d40a33cc26d1480ba81814a0"
+   },
+   "3262": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.72,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "823883f823346b6d1ee5f85b5a6975ef362bed3633d8250508bde514ee047b5b"
+   },
+   "3263": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.64,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7eeee63c9a97b623f6af8fdaaac9a43e39e21e5030c6911930e374f2ddd64f70"
+   },
+   "3264": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a67d6f89214a99d9a930dc41db5af30666b091638d085e66b33d44cbe0a87e6c"
+   },
+   "3265": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.96000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "09a4c917359ff925bafa739e05afebd79c45300b929e16df6b55c09f7c7f6317"
+   },
+   "3266": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.98,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5bd599175123919aafdee6b3083bae9419d2981c6d936d624a299199aa69e132"
+   },
+   "3267": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.46000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "01fcc061e26018533f7395eb638c71c983f4d622e6d704cbbe771e0640379861"
+   },
+   "3268": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d21c609367fbdca261dc7ae27af9523c2d49ed7f3bc23153d5f0786a01239229"
+   },
+   "3269": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.52,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "95e927e346610291cbce16956c9e4257432c6683ec56c094937113112659f8b4"
+   },
+   "3270": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b12e210b10bf5ad535fac72d5a6eaa9b4ceb9b631314622230eac65b2ffaa309"
+   },
+   "3271": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f74ef6143d6d89971034d25a322d229471937580673cab734d081cc97fa6dd07"
+   },
+   "3272": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "75f533632d33d16b0f03e9dc15ef1c675faae7c1aee729239a91d132fc096234"
+   },
+   "3273": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "149cefcd11e0264350d0a57e520b4a06f77a35f12a7462efd985625cf965eac5"
+   },
+   "3274": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.54,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f9ce5926c1dda795d99e500535ab3861fa4aaaa2de25b9b3e5bd4575fbb85e76"
+   },
+   "3275": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 88.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ee860acda417b35d19c70029e6a6d39b814223e3d4960d8170c02a9c750a2598"
+   },
+   "3276": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a7de56abe3aabfc3ada93824c1593f49d13b3432d83251bdb3a80384b699dd9b"
+   },
+   "3277": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.88,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "2821a45636082c12f5e98e8e35dae469a74af65b53b9f00e76f7b1d429d41b6a"
+   },
+   "3278": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.48,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b66fbc96f5191e493bf88e2c72563ec4087a8eec4df8f2733bbdcfacef30c2c2"
+   },
+   "3279": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 68.68,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9478c2e433571007eb94a37e0b1690666e473cea64f1e69161958255e9fb5d0e"
+   },
+   "3280": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.66,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "fafafe7385702ae16e57a97fde8e2421c2c9815c79154a618030f37918e740bb"
+   },
+   "3281": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "cb2223dbaab4ee48de2249dcf1d73c28db0a4437384795b8188335776e92f253"
+   },
+   "3282": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.96000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5903214f0f9546ea23d509f640f93670d661104b132c29e4880a9860fda01566"
+   },
+   "3283": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "3f4a3677648b10e0cfc3ca54d0e82404c79c6662d3ef52e0da03fbf3ea08795d"
+   },
+   "3284": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.76,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "03626ca9aa782c02710ca72d61f6bd964735d5f62ffbd1baaf8f5594539dbcea"
+   },
+   "3285": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "65babf8d446658a009e0f02da02cfe9e7714e56080413f94da3eba8980dbf153"
+   },
+   "3286": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "78bbf741ec9ef4dc1ad32accd678ee5c906090c38842d44b4e2da9ab290939d0"
+   },
+   "3287": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.5,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "214ad84b198c924ffd07e794262d118018575a94da99b962b9b02d57362bf72b"
+   },
+   "3288": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "08426fdfe0fce2b949a8f997cf49a1cce8196c229cd4179a789864316e10c902"
+   },
+   "3289": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.3,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "372b59d54dadabf3d62ebc9586e3f7cb81636a22b5f2ce01806baee7ae1e2037"
+   },
+   "3290": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 80.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "afbe1a623f38e43ae52f668c4ac844328e943c0e72ec692f079eecd8e19c58d3"
+   },
+   "3291": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "sc": true,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ab4d0e9a1b04040254b175a12a9580f5bbea27019771e4968a3167e3460b2f02"
+   },
+   "3292": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8bb3a4815cdf11c845cb3bec91f59e518303d7a433d5c9a949844f348359ac36"
+   },
+   "3293": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.94,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e430acd5a516da165cc573525f8982600bc5571a7733989f103e68eef2dd6d06"
+   },
+   "3294": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1b5fdc98bb6e10f95c1af48541d5c7787e5ded813b03f225eb2fb66703ce18ab"
+   },
+   "3295": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1f4bcedc82efc616dcf3c41a06b943c63702aa8adb9ea86a5c78d88b6d7935d4"
+   },
+   "3296": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.12,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9505ff44ec1f7d7cbf63beaf4a6f9c021739c7608717816252f36c665e6b1cdb"
+   },
+   "3297": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.24,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9397be860e6ccf88b853b60428243a079d77569af9fe370bfdd6032b67a8b287"
+   },
+   "3298": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.44,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "692c71189488583288e4ee14ac41ed013b96cb914ec6098835b366e7aef3e59a"
+   },
+   "3299": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "cc373219dbe715d8ee57f3c50b25d631a366af622a687147eae26debe9958199"
+   }
+  },
+  "V2": {
+   "3220": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "c762844df914c18f98d1b01cb930905b1e571b3c398a1fbaee04ff8af10ad7e4"
+   },
+   "3221": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 69.88,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "82cc2548a62f2ab4ec39edecf8eb8aa368da8699a43ca87f235b6c528a7c1afb"
+   },
+   "3222": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.46000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5edd94b58e95d14b9d41215b25aadaba5916c8f85a12993aa3ffba1120be5e5a"
+   },
+   "3223": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "6f0cf6e65776349cd924dcb37c483b726ee2316c4a736fd4cda33168ebf30ff1"
+   },
+   "3224": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 93.36,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "428e3ec38bc5553dd317cddca17cd21644ff04a27dce9ed32955128dfdf9a786"
+   },
+   "3225": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "de11cbb69492ec500f252d0036bb32d135d6f68f61ba2405097fee41961fe9cc"
+   },
+   "3226": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 80.52,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9bc55c5e410cdd92611a9b5af153dd6922b17536937908fee524d1d273ad893c"
+   },
+   "3227": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.02,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5c01c85257a840f219b1fc154cb0e1b945a8ee19031516f31b6e47d652f5de13"
+   },
+   "3228": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.28,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "c8b14eed68549c1ae37f4b0a64587557a292227686a00fa3cbad5b5759a7a41f"
+   },
+   "3229": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f4a5a1223cb5b7bf3b81c06ffeae55c77c5d6ede3285dbd52331c378438926ae"
+   },
+   "3230": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.86,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e230d658fb9ee8a7e95a774d6ac0f5502968125436b58dbdcc56442ccd8d8d23"
+   },
+   "3231": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.92,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9b3db76ad88e36219c91a51b0ab08a25a204f4d62902d89141bb56d2ccfb8633"
+   },
+   "3232": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "fall (sensor tilt)",
+    "sc": false,
+    "falls": 1,
+    "contact": 0,
+    "trace": "73744d98e1f3b243aa1897703339c1a35acdf8f1b32460169a765feda5a57faf"
+   },
+   "3233": {
+    "attempt1": "no result (wall-clock timeout or crash)",
+    "ok": false,
+    "reason": "no result in any attempt",
+    "t": null,
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": null
+   },
+   "3234": {
+    "attempt1": "no result (wall-clock timeout or crash)",
+    "ok": false,
+    "reason": "no result in any attempt",
+    "t": null,
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": null
+   },
+   "3235": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "0c774241858c47cbaf2bae7320d746de98331679d562aa09c19a690deab3e8da"
+   },
+   "3236": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ca7d9f5f5642e4b5faec623befd019e30898991f7ea1b5e6b62bdaa666e63ffd"
+   },
+   "3237": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.32000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a779871c3978a2cbde16d72dd78e873ca6896115368cc3741d7b007d94f6bc5e"
+   },
+   "3238": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.32000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "47be5bc8e0d9e95d252bbc5320e74bc0afaf631bff36f17b580b2d01dd6a5368"
+   },
+   "3239": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.42,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7ca5e56e8e42ecb37bcce2f4c24c07eaf661652eb4a6084a68902d8425fb9e29"
+   },
+   "3240": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "vis_back: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "378ee3a95260ebdc66106cb96b718f9e9284782f6a4b30fd576979016f195e01"
+   },
+   "3241": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 85.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1df3b7baa993489d736299d5e6d1f64c233eacaccac0a5f7f27fc1af5df61197"
+   },
+   "3242": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "89f6fdafcdfb6e0b0e9cbf817908f6fd9013f6d5e44d24b94896197ca91f4331"
+   },
+   "3243": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Rack lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "4b35d6ab11aa48f1259ab7ae1ac0961f1944e5610288f7712bef4b522f2813af"
+   },
+   "3244": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.56,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1d569f92b68d9ea05acbe89ce92039066c112e8b65fb7355977f9286d0c3617b"
+   },
+   "3245": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "23b4f73868f56a283f0e1471176e9a848fa0099bd37ec894bbafb8e3b8050713"
+   },
+   "3246": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7ec57e3b7ad7c93df047a638acb3f12ec6596f5003f38af94827de977ce7def9"
+   },
+   "3247": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "fef7b405a7ac5b7f13e2475b29afc2fdf02d1027a9c240116681602d0d034efb"
+   },
+   "3248": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.10000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "df7628f3065d740236861485b4568da5b9a849172778d3f383725160248045d6"
+   },
+   "3249": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.64,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "2029c9a077c89a0c995b34343228a9f2860655b46d54d12656ce65f358a788ad"
+   },
+   "3250": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 84.60000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d0376bf6a73cdb3f7829777f0206f2bc7c6709799f97cecb44e400f03bcef0c5"
+   },
+   "3251": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5176e27d72e4d2017fbbd56cb4692c73d81e00fbc6b155cf3113dc26e4563b98"
+   },
+   "3252": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.9,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1d45e80324e27a958318b477bdae2703c303e51a4546e71878c2ce6176dacf03"
+   },
+   "3253": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "84f4a57b7406c9347835ee1854d0e510521ca8f9047cb1670979eb2148da2211"
+   },
+   "3254": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.84,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "59fcfc5b222efcb77d8a9a457ae74b56144bcc7edecb8c2aeb889e37ee27a45d"
+   },
+   "3255": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 82.38,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "564eb4752cff60500e988c971b7a6f5f9640528f115d70832aafed2cfa3457ac"
+   },
+   "3256": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.98,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ea2f9e2073c7978deef57583cbd51d335c261273c04689e32280a058b0254fbc"
+   },
+   "3257": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.68,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8e6abb2a24db1a368afbca793b98064d43a5ae68c243633a8f5d9ecec3474963"
+   },
+   "3258": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e9eff4a8cc8dad0642d7352df914b8e1aa754901e58c7d8651fd6d677a4283a0"
+   },
+   "3259": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "vis_back: rack front lost",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "25128288374f11a53a3253017c3db466cf86664ea064d1fe213aa4263a4befbb"
+   },
+   "3260": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "11936bbd24795b575ed83077fc2b5b09f37d90e1e26a950d89b71b2271b513f2"
+   },
+   "3261": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.84,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9ce3c6d4c6ff88b1d38a566860c9f863457651c7d40a33cc26d1480ba81814a0"
+   },
+   "3262": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.72,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "823883f823346b6d1ee5f85b5a6975ef362bed3633d8250508bde514ee047b5b"
+   },
+   "3263": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.64,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7eeee63c9a97b623f6af8fdaaac9a43e39e21e5030c6911930e374f2ddd64f70"
+   },
+   "3264": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.78,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a67d6f89214a99d9a930dc41db5af30666b091638d085e66b33d44cbe0a87e6c"
+   },
+   "3265": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 79.96000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "09a4c917359ff925bafa739e05afebd79c45300b929e16df6b55c09f7c7f6317"
+   },
+   "3266": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.98,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5bd599175123919aafdee6b3083bae9419d2981c6d936d624a299199aa69e132"
+   },
+   "3267": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.46000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "01fcc061e26018533f7395eb638c71c983f4d622e6d704cbbe771e0640379861"
+   },
+   "3268": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d21c609367fbdca261dc7ae27af9523c2d49ed7f3bc23153d5f0786a01239229"
+   },
+   "3269": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.52,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "95e927e346610291cbce16956c9e4257432c6683ec56c094937113112659f8b4"
+   },
+   "3270": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b12e210b10bf5ad535fac72d5a6eaa9b4ceb9b631314622230eac65b2ffaa309"
+   },
+   "3271": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.64,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "a5bd97204dae484327c54da7a8b6b6326f9ca0558292ffe2dbc159cb70d5af3d"
+   },
+   "3272": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "75f533632d33d16b0f03e9dc15ef1c675faae7c1aee729239a91d132fc096234"
+   },
+   "3273": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.18,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "aaf469b74e721adac4d7fcd0811305337c24ea0f76e463ab096094c82f6f589a"
+   },
+   "3274": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 71.54,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "f9ce5926c1dda795d99e500535ab3861fa4aaaa2de25b9b3e5bd4575fbb85e76"
+   },
+   "3275": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 88.22,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "ee860acda417b35d19c70029e6a6d39b814223e3d4960d8170c02a9c750a2598"
+   },
+   "3276": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "walk_to: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b36383abdb43847f8aca82e2542f6f54be951123defd3d9862b6951535994e8d"
+   },
+   "3277": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.88,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "2821a45636082c12f5e98e8e35dae469a74af65b53b9f00e76f7b1d429d41b6a"
+   },
+   "3278": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.48,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "b66fbc96f5191e493bf88e2c72563ec4087a8eec4df8f2733bbdcfacef30c2c2"
+   },
+   "3279": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 68.68,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9478c2e433571007eb94a37e0b1690666e473cea64f1e69161958255e9fb5d0e"
+   },
+   "3280": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.66,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "fafafe7385702ae16e57a97fde8e2421c2c9815c79154a618030f37918e740bb"
+   },
+   "3281": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.16,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e74fd93c812656d6b92a6d381b3d8d134da1cc36cbc663d6e9fc6cfee60a5976"
+   },
+   "3282": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.96000000000001,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "5903214f0f9546ea23d509f640f93670d661104b132c29e4880a9860fda01566"
+   },
+   "3283": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.56,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "7609581029baa9cc0be6295dfce9832e8df7a5f7afe3b296834f15e0e768fa8c"
+   },
+   "3284": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 76.76,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "03626ca9aa782c02710ca72d61f6bd964735d5f62ffbd1baaf8f5594539dbcea"
+   },
+   "3285": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 78.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "65babf8d446658a009e0f02da02cfe9e7714e56080413f94da3eba8980dbf153"
+   },
+   "3286": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 85.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "80342ef9489708d824d21d4200730f3dfadc8a50f73c01746a6c4a7d0ed95cea"
+   },
+   "3287": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 72.5,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "214ad84b198c924ffd07e794262d118018575a94da99b962b9b02d57362bf72b"
+   },
+   "3288": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "08426fdfe0fce2b949a8f997cf49a1cce8196c229cd4179a789864316e10c902"
+   },
+   "3289": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 81.3,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "372b59d54dadabf3d62ebc9586e3f7cb81636a22b5f2ce01806baee7ae1e2037"
+   },
+   "3290": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 80.34,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "afbe1a623f38e43ae52f668c4ac844328e943c0e72ec692f079eecd8e19c58d3"
+   },
+   "3291": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.2,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "d64848623c1a6bbb38335bee471a1e6fe437d69a92ec2ba20658023446dbf5e6"
+   },
+   "3292": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "8bb3a4815cdf11c845cb3bec91f59e518303d7a433d5c9a949844f348359ac36"
+   },
+   "3293": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 75.94,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "e430acd5a516da165cc573525f8982600bc5571a7733989f103e68eef2dd6d06"
+   },
+   "3294": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1b5fdc98bb6e10f95c1af48541d5c7787e5ded813b03f225eb2fb66703ce18ab"
+   },
+   "3295": {
+    "attempt1": "result",
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "1f4bcedc82efc616dcf3c41a06b943c63702aa8adb9ea86a5c78d88b6d7935d4"
+   },
+   "3296": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 73.12,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9505ff44ec1f7d7cbf63beaf4a6f9c021739c7608717816252f36c665e6b1cdb"
+   },
+   "3297": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 74.24,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "9397be860e6ccf88b853b60428243a079d77569af9fe370bfdd6032b67a8b287"
+   },
+   "3298": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.44,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "692c71189488583288e4ee14ac41ed013b96cb914ec6098835b366e7aef3e59a"
+   },
+   "3299": {
+    "attempt1": "result",
+    "ok": true,
+    "t": 77.26,
+    "reason": "",
+    "sc": false,
+    "falls": 0,
+    "contact": 0,
+    "trace": "cc373219dbe715d8ee57f3c50b25d631a366af622a687147eae26debe9958199"
+   }
+  }
+ },
+ "scope": "Held-out test of --start-check-v2 (pre-registered in validation/dest_dock/start_check_v2_plan.md before any held-out run). Frozen code e237226d, seeds 3220-3299, all arms --solver stick --turn-offset 0.04 --sensor-error; S0 = no extra flag, SB = --tag-board, V2 = --tag-board --start-check-v2 (v2 implies --start-tag, so the V2-SB difference is start-tag fallback + tag arbitration of fit/odometry disagreements, not arbitration alone). Primary analysis: a run with no result counts as a failure (4 first-attempt wall-clock timeouts, rc=124, during a host load spike from unrelated jobs: V2 3233, S0 3233, SB 3234, V2 3234). Falls are counted from falls_total or a fall fail-mark (falls_total misses controller-detected sensor-tilt falls). Leakage tests (7) pass on the frozen code. Simulation only.",
+ "store": "workstation: nissan-dev-L3F5hlwD (raw runs, logs, driver.sh, frozen/)"
+}
