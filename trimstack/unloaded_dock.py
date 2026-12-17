@@ -40,7 +40,50 @@ def plane_band(z, f_px, spec, legacy):
     return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
 
 
-def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None):
+# Own-body depth filter (--self-mask, opt-in). Depth points within SELF_MASK_MARGIN_M of the robot's own arm and hand
+# geoms (both arms, shoulder pitch link and everything below it) are dropped before the fits. The margin is fixed a priori.
+SELF_MASK_MARGIN_M = .04
+_ARM_ROOT_BODIES = ('left_shoulder_pitch_link', 'right_shoulder_pitch_link')
+
+
+def _arm_body_ids(m):
+    roots = {m.body(n).id for n in _ARM_ROOT_BODIES}
+    ids = []
+    for b in range(1, m.nbody):
+        x = b
+        while x not in roots and x != 0:
+            x = m.body_parentid[x]
+        if x in roots:
+            ids.append(b)
+    return np.array(ids, dtype=int)
+
+
+def own_body_mask(m, d, P, margin=SELF_MASK_MARGIN_M):
+    """True for points P (N,3) lying within a bounding sphere of an own-arm geom, grown by margin.
+
+    Sensor-only: uses only the controller's nominal model m, its kinematics d (encoder joints and the controller's own
+    attitude estimate, after mj_kinematics) and the points. Each geom is the sphere geom_rbound about its origin, which
+    over-covers the true shape, so the filter errs toward dropping points. Vectorized over the points.
+    """
+    g = np.nonzero(np.isin(m.geom_bodyid, _arm_body_ids(m)))[0]
+    out = np.zeros(len(P), bool)
+    if len(g) == 0 or len(P) == 0:
+        return out
+    C = d.geom_xpos[g]
+    R = m.geom_rbound[g] + margin
+    lo = (C - R[:, None]).min(axis=0)
+    hi = (C + R[:, None]).max(axis=0)
+    idx = np.nonzero(np.all((P >= lo) & (P <= hi), axis=1))[0]     # cheap box test before the per-sphere loop
+    Q = P[idx]
+    hit = np.zeros(len(idx), bool)
+    for c, r in zip(C, R):
+        D = Q - c
+        hit |= np.einsum('ij,ij->i', D, D) <= r * r
+    out[idx] = hit
+    return out
+
+
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None, self_mask=False):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
@@ -48,6 +91,7 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=Non
     The observed front plane is x=0 in rack coordinates.
     noise_spec=None is the legacy fixed-band path. With a spec, every plane band is max(legacy, k*sigma_nominal(z)),
     and z is each pixel's observed depth. The heading vote is unchanged.
+    self_mask=True (opt-in, --self-mask) drops points on the robot's own arm and hand (own_body_mask) before the fits.
     """
     mj.mj_kinematics(m,d)
     mj.mj_camlight(m,d)
@@ -64,14 +108,20 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=Non
     ok = (P[:,2]>-.50) & (P[:,2]<.47) & (P[:,1]<.28) & (P[:,1]>-.79)
     ok &= (abs(P[:,0]-last_range)<.23) & (P[:,0]>.18)
     Q = P[ok, :2]
+    keep = None
+    if self_mask:
+        keep = ~own_body_mask(m, d, P[ok])
+        Q = Q[keep]
     if trace is not None:   # diagnostic recorder only (NAV_STARTCHECK_LOG); no effect on the fit
         trace.update(n_valid=int(len(z)), n_band=int(ok.sum()), seed_range=float(last_range),
                      cam_fwd_z_deg=float(np.degrees(np.arcsin(np.clip(-camera.xmat.reshape(3, 3)[2, 2], -1., 1.)))))
+        if keep is not None:
+            trace['n_self_kept'] = int(keep.sum())
     if len(Q) < 180:
         if trace is not None:
             trace['gate'] = 'points'
         return None
-    zQ = z[ok]
+    zQ = z[ok] if keep is None else z[ok][keep]
     f_px = K[0,0]
     step = max(1,len(Q)//5000)
     S = Q[::step]

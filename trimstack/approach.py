@@ -34,6 +34,7 @@ class Approach:
     retry_min_speed=.20
 
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
+    self_mask = False      # --self-mask (opt-in): drop own-arm depth points before the rack fits
 
     def __init__(self, root, slot, weights):
         if slot != 'S13':
@@ -137,7 +138,7 @@ class Approach:
         self.stage='Raise torso and arm for observation'
 
     def _visual(self,obs):
-        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias,noise_spec=self.noise_spec)
+        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias,noise_spec=self.noise_spec,self_mask=self.self_mask)
         if hit is None:
             return
         distance,bias,edge,n=hit

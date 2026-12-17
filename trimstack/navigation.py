@@ -28,7 +28,7 @@ from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT,
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
-from .unloaded_dock import NOMINAL_NOISE, plane_band, rack_front
+from .unloaded_dock import NOMINAL_NOISE, plane_band, rack_front, own_body_mask
 from .vision import intrinsics
 
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
@@ -82,8 +82,9 @@ EXTRINSIC_TRANS_M = .003
 MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
-def _body_points(d, depth, last_range, pooled=None):
-    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
+def _body_points(d, depth, last_range, pooled=None, m=None, self_mask=False):
+    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front.
+    self_mask (opt-in) drops the same own-arm points as rack_front; d must be kinematic (rack_front_gap calls it after rack_front)."""
     K = intrinsics(depth.shape)
     if pooled is None:
         camera = d.cam('g1_head_rgb')
@@ -95,6 +96,9 @@ def _body_points(d, depth, last_range, pooled=None):
         P, z = pooled      # --point-pool: the same points rack_front fitted, in the reference view's frame
     ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
     ok &= (abs(P[:, 0] - last_range) < .23) & (P[:, 0] > .18)
+    if self_mask:
+        keep = ~own_body_mask(m, d, P[ok])
+        return P[ok, :2][keep], z[ok][keep]
     return P[ok, :2], z[ok]
 
 
@@ -155,21 +159,23 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0., trace=None):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None,
+                   self_mask=False):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
     rack when it falls inside the window. rack_front itself is not modified. Returns
-    (distance, heading, edge, n, info) or None.
+    (distance, heading, edge, n, info) or None. self_mask (opt-in, --self-mask) applies the own-arm filter to
+    rack_front and to the gap-edge points alike.
     """
     rf = None if trace is None else {}
-    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled)
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled, self_mask=self_mask)
     if trace is not None:
         trace['rf'] = rf
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
-    Q, zQ = _body_points(d, depth, last_range, pooled=pooled)
+    Q, zQ = _body_points(d, depth, last_range, pooled=pooled, m=m, self_mask=self_mask)
     f_px = intrinsics(depth.shape)[0, 0]
     mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
@@ -281,12 +287,14 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec,
+                             self_mask=self.self_mask)
         if hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
-                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
+                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec,
+                                             self_mask=self.self_mask)
                 if hit is not None:
                     break
         rec = None
@@ -365,7 +373,7 @@ class MissionSkill(LocoSkill):
         if p is None or p['kind'] != 'vis_back' or 'target_range' not in p or depth is None:
             return
         hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
-                              noise_spec=self.noise_spec)
+                              noise_spec=self.noise_spec, self_mask=self.self_mask)
         if hit is not None:
             y_new = float(p['src_edge'] - hit[2])          # world y of the robot (estimate frame, heading near 0)
             fresh = 'y_vis' in p and self.t - p['y_t'] < .3
@@ -439,7 +447,7 @@ class Mission:
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
                  turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
-                 start_tag=False, start_check_v2=False):
+                 start_tag=False, start_check_v2=False, self_mask=False):
         self.root = Path(root)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
@@ -468,6 +476,7 @@ class Mission:
             self.tag_mj = None                     # allocated on first use (the model is loaded below)
         # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
         self.noise_spec = NOMINAL_NOISE if noise_aware else None
+        self.self_mask = bool(self_mask)      # --self-mask (opt-in): own-arm depth points dropped in every rack fit
         self.weights = weights
         self.dest_slot = dest_slot
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
@@ -481,6 +490,7 @@ class Mission:
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
         self.app.noise_spec = self.noise_spec
+        self.app.self_mask = self.self_mask
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
@@ -518,6 +528,7 @@ class Mission:
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
         skill = MissionSkill(self.root, self.weights)
         skill.noise_spec = self.noise_spec
+        skill.self_mask = self.self_mask
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
@@ -549,6 +560,7 @@ class Mission:
         self.dest = Dest(self.root, self.dest_slot, self.weights,
                          range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
         self.dest.noise_spec = self.noise_spec
+        self.dest.self_mask = self.self_mask
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
@@ -636,10 +648,10 @@ class Mission:
                 n_depth_valid=int(np.count_nonzero((depth > .15) & (depth < 3.))), attempts=[])
             if self.check.get('mode') == 'aisle':
                 # Aisle: range and plane heading from rack_front (yaw correction); the gap edge only when it exists.
-                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec, self_mask=skill.self_mask)
                 if raw is None:
                     for cand in ACQUIRE_RANGES:
-                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec, self_mask=skill.self_mask)
                         if raw is not None:
                             break
                 if raw is None:
@@ -647,14 +659,14 @@ class Mission:
                 else:
                     skill.last_range = float(raw[0])
                     gap = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI,
-                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec)
+                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec, self_mask=skill.self_mask)
                     self.check['fits'].append((float(raw[0]), float(raw[1]), None if gap is None else float(gap[2])))
             else:
-                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec, self_mask=skill.self_mask)
                 if hit is None:
                     # Round 11: acquisition sweep over candidate ranges when the odometry seed misses (sensor-only, as DestApproach).
                     for cand in ACQUIRE_RANGES:
-                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec, self_mask=skill.self_mask)
                         if hit is not None:
                             break
                 if hit is not None:
@@ -776,7 +788,8 @@ class Mission:
         seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
         for seed in seeds:
             hit = rack_front_gap(self.m, self.vd, ref['depth'], float(seed), self.skill.last_bias,
-                                 noise_spec=self.skill.noise_spec, pooled=(P_all, z_all))
+                                 noise_spec=self.skill.noise_spec, pooled=(P_all, z_all),
+                                 self_mask=self.skill.self_mask)
             if hit is not None:
                 log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
                            bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
@@ -813,7 +826,7 @@ class Mission:
         self.vd.qpos[:] = frames[-1]['q_pelvis']
         seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
         for seed in seeds:
-            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec)
+            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec, self_mask=self.skill.self_mask)
             if hit is not None:
                 log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
                            bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
@@ -1132,10 +1145,11 @@ class Mission:
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
             noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
-            start_check_v2=False):
+            start_check_v2=False, self_mask=False):
     mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
-                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2)
+                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2,
+                      self_mask=self_mask)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
@@ -1236,7 +1250,7 @@ def start_tag_eval(tag_log, truth, placement, layout):
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False):
+        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False, self_mask=False):
     out = Path(out)
     if start_check_v2 and not tag_board:
         raise ValueError('--start-check-v2 requires --tag-board')
@@ -1278,7 +1292,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
                                                           depth_average, point_pool, turn_timeout_accept, start_tag,
-                                                          start_check_v2))
+                                                          start_check_v2, self_mask))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -1482,6 +1496,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['point_pool'] = summary.get('point_pool')
     if turn_timeout_accept:
         result['turn_timeout_accept'] = True
+    if self_mask:
+        result['self_mask'] = True
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
@@ -1520,6 +1536,8 @@ if __name__ == '__main__':
                     help='scene only: install the AprilTag board plates and the placement offset, no policy use (off by default)')
     ap.add_argument('--start-tag', action='store_true',
                     help='start check: when the depth fits give fewer than 3, use the head-RGB AprilTag board (off by default)')
+    ap.add_argument('--self-mask', action='store_true',
+                    help='own-body filter: drop depth points within 0.04 m of the robot\'s own arm and hand geoms (off by default)')
     ap.add_argument('--start-check-v2', action='store_true',
                     help='start check: arbitrate a depth fit that disagrees with odometry by the rack tags; log fit counts. '
                          'Requires --tag-board, implies --start-tag (off by default)')
@@ -1528,4 +1546,4 @@ if __name__ == '__main__':
         turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
         sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
         depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept,
-        start_tag=a.start_tag, tag_board=a.tag_board, start_check_v2=a.start_check_v2)
+        start_tag=a.start_tag, tag_board=a.tag_board, start_check_v2=a.start_check_v2, self_mask=a.self_mask)
