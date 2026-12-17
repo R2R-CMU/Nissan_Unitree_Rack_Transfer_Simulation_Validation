@@ -1,0 +1,111 @@
+{
+ "scope": "Fresh dev seeds 460-479, simulation only, statistics only (no trajectories). Paired test of the opt-in --noise-aware policy band against the current code.",
+ "seeds": "460-479 (checked unused in navigation runs). Caveat: seed 463 appears in validation/december/retention/FINDINGS.md:102 as a perturbation seed of a different docked retention study; no navigation code was run on it before this test.",
+ "command": "--solver stick --turn-offset 0.04 plus arm flags. D: --sensor-error. E: --sensor-error --noise-aware. A': --noise-aware (sensor model off).",
+ "code_snapshot": {
+  "trimstack_navigation_sha256": "6720ff2f1d1141f55a533631a71e02aab132cf03fcd3f104f2ba5f01b40c37c7",
+  "trimstack_unloaded_dock_sha256": "93dfff5b12f3d8f4ac2f33f90699c900e49860a84c3855392904df37aec99fd9",
+  "note": "snapshot copied from the uncommitted worktree after the vote-stage revert; the flags-off path is identical to HEAD c49c1e84"
+ },
+ "identity_seed440": {
+  "flags_off_trace_sha256": "29cec111d962ce811c1d466047587bc360386454ba9376c198ffa54b0cf81893 (matches HEAD ablation)",
+  "sensor_error_trace_sha256_earlier_snapshot": "dc059353c677afd0d854885eb7fa77aa2c216050b31dc3a74c85ce3d385ba7c4 (matches HEAD ablation)"
+ },
+ "smoke_seed440_noise_aware": "sensor-error + noise-aware: s13 pass, dest pass, return failed with 'start check: rack not visible' (before the vote revert, the same seed failed earlier at 'vis_back: rack front lost')",
+ "arms": {
+  "D": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 10,
+   "full_loop": 10,
+   "failure_reasons": {
+    "none": 10,
+    "start check: rack not visible": 6,
+    "start check rejected: fit disagrees with odometry": 1,
+    "turn: move timeout": 2,
+    "Destination approach: Stopped outside the approach corridor": 1
+   }
+  },
+  "E": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 16,
+   "return_to_start": 0,
+   "full_loop": 0,
+   "failure_reasons": {
+    "start check: rack not visible": 16,
+    "Destination approach: Stopped outside the approach corridor": 3,
+    "vis_back: move timeout": 1
+   }
+  },
+  "Ap": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 0,
+   "full_loop": 0,
+   "failure_reasons": {
+    "start check rejected: fit disagrees with odometry": 3,
+    "start check: rack not visible": 16,
+    "Destination approach: Stopped outside the approach corridor": 1
+   }
+  }
+ },
+ "mcnemar_full_loop_D_vs_E": {
+  "n": 20,
+  "D_only": 10,
+  "E_only": 0,
+  "exact_two_sided_p": 0.001953
+ },
+ "d01_abs_error_mm_deg": {
+  "definition": "absolute error of the policy dock estimate at 'Destination dock ready' versus evaluator truth in the destination-local frame; x = -range vs truth x; y = estimate y vs truth y; yaw = policy heading bias vs truth yaw; nearest-rank p95",
+  "D": {
+   "x_mm": {
+    "n": 19,
+    "median": 1.487,
+    "p95": 4.29,
+    "max": 4.29
+   },
+   "y_mm": {
+    "n": 19,
+    "median": 2.492,
+    "p95": 7.338,
+    "max": 7.338
+   },
+   "yaw_deg": {
+    "n": 19,
+    "median": 1.226,
+    "p95": 5.502,
+    "max": 5.502
+   }
+  },
+  "E": {
+   "x_mm": {
+    "n": 16,
+    "median": 1.378,
+    "p95": 4.277,
+    "max": 4.277
+   },
+   "y_mm": {
+    "n": 16,
+    "median": 2.647,
+    "p95": 6.547,
+    "max": 6.547
+   },
+   "yaw_deg": {
+    "n": 16,
+    "median": 2.059,
+    "p95": 9.374,
+    "max": 9.374
+   }
+  }
+ },
+ "caveats": [
+  "The nominal noise spec (floor 0.6 mm, 0.08 px, 70 mm, k=3) equals the simulator's own true constants, so E is a best case for a matched datasheet, not a robustness test.",
+  "E regressed on this protocol: 0/20 full loops, all 10 D full loops lost, McNemar exact p=0.00195. The main failure ('start check: rack not visible') rose from 6 to 16.",
+  "A' (no sensor error, noise-aware) also gave 0/20; no matched model-off, no-noise-aware baseline was run on seeds 460-479, so A' cannot be compared against legacy code here.",
+  "Mechanism not diagnosed. Candidate: the wider plane mask may admit off-plane points into the gap-edge selection in gap_edge; untested.",
+  "Tuning rule: no tuning on 460-479. The vote window was tried on seed 440 and reverted; that revert is the only change after the smoke test."
+ ]
+}

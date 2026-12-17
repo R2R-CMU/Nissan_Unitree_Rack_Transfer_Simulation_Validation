@@ -43,6 +43,8 @@ def wrap(a):
 
 
 class LocoSkill:
+    noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
+
     def __init__(self, root, weights):
         self.root = Path(root)
         self.m = _model(self.root)
@@ -287,7 +289,7 @@ class LocoSkill:
         self.vd.qpos[2] = self.height
         self.vd.qpos[3:7] = self.quat
         self.vd.qpos[7:] = joints
-        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias)
+        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias, noise_spec=self.noise_spec)
         if self.mode == 'moving':
             self.moving_blocks += 1
         if hit is None:

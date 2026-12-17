@@ -1,0 +1,299 @@
+{
+ "baseline_stick": {
+  "100": {
+   "contact_ms": 0,
+   "controller_reason": "vis_back: rack front lost",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "101": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "102": {
+   "contact_ms": 0,
+   "controller_reason": "start check: correction limit reached",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "103": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "104": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "105": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "106": {
+   "contact_ms": 0,
+   "controller_reason": "turn: move timeout",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": true
+  },
+  "107": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "108": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "109": {
+   "contact_ms": 0,
+   "controller_reason": "Destination approach: Stopped outside the approach corridor",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "110": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "111": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "112": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "113": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "114": {
+   "contact_ms": 0,
+   "controller_reason": "Destination approach: Stopped outside the approach corridor",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "115": {
+   "contact_ms": 0,
+   "controller_reason": "start check rejected: fit disagrees with odometry",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "116": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "117": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "118": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "119": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  }
+ },
+ "decision_rule": "fewer turn timeouts than stick baseline on the same seeds; pass count not lower; zero falls and zero rack or invalid contact in the arm; no new failure class.",
+ "note": "Dev evaluation of the registered turn-offset candidate (0.04 rad). Dev seeds 100-119 only. Recorded after the validation launch but before any validation output was read. Validation (5260-5299) was launched by the coordinator-approved queue from commit 24c36d45 (navigation.py unchanged after it).",
+ "offset_origin": "0.04 rad was chosen from the 16-run empty-floor turn study (dev seeds 1-2) before this dev evaluation. A before/after check on those 16 residuals was done. The same residuals were read during the diagnosis. The offset was not tuned on seeds 100-119.",
+ "registered_in": "24c36d45 (PLAN.json phase4.turn_primitive_study, fix_candidate)",
+ "summary": {
+  "baseline_pass": 14,
+  "baseline_turn_timeouts": 1,
+  "offset_contact_runs": 0,
+  "offset_falls": 0,
+  "offset_pass": 18,
+  "offset_turn_timeouts": 0,
+  "rule_holds": true
+ },
+ "turn_offset_stick": {
+  "100": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "101": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "102": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "103": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "104": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "105": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "106": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "107": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "108": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "109": {
+   "contact_ms": 0,
+   "controller_reason": "start check: correction limit reached",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "110": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "111": {
+   "contact_ms": 0,
+   "controller_reason": "Destination approach: Stopped outside the approach corridor",
+   "falls": 0,
+   "full_loop_pass": false,
+   "turn_timeout": false
+  },
+  "112": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "113": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "114": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "115": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "116": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "117": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "118": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  },
+  "119": {
+   "contact_ms": 0,
+   "controller_reason": null,
+   "falls": 0,
+   "full_loop_pass": true,
+   "turn_timeout": false
+  }
+ }
+}

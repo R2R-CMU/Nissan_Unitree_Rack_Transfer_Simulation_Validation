@@ -21,29 +21,63 @@ else:
     from vision import intrinsics
 
 
-def rack_front(m, d, depth, last_range, heading_bias):
+# Policy-side nominal depth-noise spec: the datasheet model sigma(z) = sqrt(floor^2 + (z^2 * disp / (f * baseline))^2)
+# with the same functional form as the simulator's stereo model. These are fixed nominal constants. The policy never
+# reads the simulator's sensor-error flags or any seed-drawn error, and f comes from the calibrated intrinsics.
+# k = 3 is fixed a priori (3-sigma plane band), not tuned. Used only when a caller passes noise_spec (--noise-aware).
+NOMINAL_NOISE = dict(floor_m=.0006, disp_px=.08, baseline_m=.07, k=3.)
+
+
+def nominal_sigma_m(z, f_px, spec):
+    z = np.asarray(z, float)
+    return np.sqrt(spec['floor_m'] ** 2 + (z ** 2 * spec['disp_px'] / (f_px * spec['baseline_m'])) ** 2)
+
+
+def plane_band(z, f_px, spec, legacy):
+    """Half-width of a plane-fit band. Legacy: the fixed value. Noise-aware: max(legacy, k * sigma_nominal(z)) per point."""
+    if spec is None:
+        return legacy
+    return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
+
+
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
     and integrated gyroscope. A narrow line vote allows initial heading error.
     The observed front plane is x=0 in rack coordinates.
+    noise_spec=None is the legacy fixed-band path. With a spec, every plane band is max(legacy, k*sigma_nominal(z)),
+    and z is each pixel's observed depth. The heading vote is unchanged.
     """
     mj.mj_kinematics(m,d)
     mj.mj_camlight(m,d)
     camera = d.cam("g1_head_rgb")
     K = intrinsics(depth.shape)
-    v,u = np.nonzero((depth > .15) & (depth < 3.))
-    z = depth[v,u]
-    P = np.column_stack(((u-K[0,2])*z/K[0,0],(K[1,2]-v)*z/K[1,1],-z))
-    P = P @ camera.xmat.reshape(3,3).T + camera.xpos
+    if pooled is None:
+        v,u = np.nonzero((depth > .15) & (depth < 3.))
+        z = depth[v,u]
+        P = np.column_stack(((u-K[0,2])*z/K[0,0],(K[1,2]-v)*z/K[1,1],-z))
+        P = P @ camera.xmat.reshape(3,3).T + camera.xpos
+    else:
+        P, z = pooled      # --point-pool (navigation._pooled_fit): points already in this view's frame, with observed depths
     # Relative to pelvis. Remove floor, distant cells and probable self returns.
     ok = (P[:,2]>-.50) & (P[:,2]<.47) & (P[:,1]<.28) & (P[:,1]>-.79)
     ok &= (abs(P[:,0]-last_range)<.23) & (P[:,0]>.18)
     Q = P[ok, :2]
+    if trace is not None:   # diagnostic recorder only (NAV_STARTCHECK_LOG); no effect on the fit
+        trace.update(n_valid=int(len(z)), n_band=int(ok.sum()), seed_range=float(last_range),
+                     cam_fwd_z_deg=float(np.degrees(np.arcsin(np.clip(-camera.xmat.reshape(3, 3)[2, 2], -1., 1.)))))
     if len(Q) < 180:
+        if trace is not None:
+            trace['gate'] = 'points'
         return None
-    S = Q[::max(1,len(Q)//5000)]
+    zQ = z[ok]
+    f_px = K[0,0]
+    step = max(1,len(Q)//5000)
+    S = Q[::step]
+    zS = zQ[::step]
     best = (-1,None,None)
+    # The heading vote uses the legacy 3.3 mm bins for both paths: noise-aware bands apply to the plane fits only.
     for a in np.linspace(heading_bias-.105,heading_bias+.105,29):
         x = S[:,0]*np.cos(a)-S[:,1]*np.sin(a)
         votes = np.bincount(np.clip(np.rint(300*x).astype(int),0,750),minlength=751)
@@ -51,18 +85,29 @@ def rack_front(m, d, depth, last_range, heading_bias):
         if votes[k]>best[0]:
             best = (votes[k],a,k/300.)
     votes,a,b=best
+    if trace is not None:
+        trace.update(n_S=int(len(S)), votes=int(votes), vote_a=None if a is None else float(a), vote_b=None if b is None else float(b))
     if votes < 90:
+        if trace is not None:
+            trace['gate'] = 'vote'
         return None
     for width in (.005,.0025,.002):
-        mask = np.abs(S[:,0]*np.cos(a)-S[:,1]*np.sin(a)-b)<width
+        mask = np.abs(S[:,0]*np.cos(a)-S[:,1]*np.sin(a)-b) < plane_band(zS, f_px, noise_spec, width)
         group = S[mask]
+        if trace is not None:
+            trace.setdefault('groups', []).append(dict(width=width, n=int(len(group)),
+                                                       ptp=None if len(group) == 0 else float(np.ptp(group[:,1]))))
         if len(group)<80 or np.ptp(group[:,1])<.11:
+            if trace is not None:
+                trace['gate'] = 'group_%g' % width
             return None
         slope, inter = np.polyfit(group[:,1],group[:,0],1)
         a=np.arctan(slope)
         b=float(inter*np.cos(a))
-    mask = np.abs(Q[:,0]*np.cos(a)-Q[:,1]*np.sin(a)-b)<.0025
+    mask = np.abs(Q[:,0]*np.cos(a)-Q[:,1]*np.sin(a)-b) < plane_band(zQ, f_px, noise_spec, .0025)
     edge = Q[mask,0]*np.sin(a)+Q[mask,1]*np.cos(a)
+    if trace is not None:
+        trace.update(gate='ok', n_edge=int(len(edge)), fit_a=float(a), fit_b=float(b))
     return b,float(a),float(np.percentile(edge,99.9)),len(edge)
 
 

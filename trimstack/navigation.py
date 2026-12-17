@@ -13,6 +13,7 @@ stances in reach.json and scene.json) and is used only as the reference for fits
 Truth (base pose, contacts, falls) is read only by the parent harness, for scoring.
 """
 import argparse
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -27,7 +28,7 @@ from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT,
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
-from .unloaded_dock import rack_front
+from .unloaded_dock import NOMINAL_NOISE, plane_band, rack_front
 from .vision import intrinsics
 
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
@@ -39,6 +40,13 @@ STEP_BACK_LEG3_M = .18                      # round 9: step back only far enough
 STAND_S = 1.0                               # SONIC stand before the first primitive (as in loco_study)
 ARM_RAMP_S = 1.0                            # arms return to the hanging zero pose before any leg move
 CHECK_S = 1.0                               # start-pose visual check window
+# --depth-average (opt-in, start check only). Used only when the per-frame fits give fewer than 3. Fixed a priori, not tuned.
+AVG_FRAMES_MIN = 5                          # fewest window frames that can be averaged
+AVG_VALID_FRAC = .5                         # a pixel is averaged only when at least this share of the window frames is valid
+AVG_SWAY_M = .01                            # head-camera pose in the odometry frame (encoders, IMU attitude, odometry) must stay
+AVG_SWAY_RAD = np.radians(.3)              # within this of the first window frame
+# --point-pool (opt-in, start check only). Used only when the per-frame fits give fewer than 3. Fixed a priori, not tuned.
+POOL_FRAMES_MIN = 5                         # fewest window frames that can be pooled
 HALF_PI = np.pi / 2
 GAP_MIN_M = .12                             # empty band that separates the two racks' front planes
 GAP_BIN_M = .01
@@ -57,23 +65,40 @@ ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
-MISSION_WALK_SPEED = .28                    # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
+# Opt-in head-camera sensor-error model. --sensor-error = --sensor-error-noise (range noise + dropout) + --sensor-error-extrinsic
+# (head-camera extrinsic error); --sensor-latency is separate. Off by default: the legacy stream is unchanged.
+# Depth noise: sigma_z = sqrt(FLOOR^2 + (z^2 * DISP / (f * BASELINE))^2), the stereo model eps_z = z^2 * eps_d / (f * B)
+# (Keselman et al., "Intel RealSense Stereoscopic Depth Cameras", arXiv:1705.05548, Eq. 2; disparity RMS 0.08 px static
+# and 70 mm baseline from its R200 unit, Sec. 4.2). f is the simulated head camera's focal length in pixels.
+# The 0.6 mm floor is the constant carried over from the earlier docked study. Dropout 5% is that study's value.
+SENSOR_FLOOR_M = .0006
+SENSOR_DISP_PX = .08
+SENSOR_BASELINE_M = .07
+SENSOR_DROPOUT = .05
+# Head-camera extrinsic error, drawn once per episode from the seed (uniform per-axis bounds). ASSUMED magnitudes,
+# not measured on any hardware; these are the residual sizes a hand-eye calibration might leave.
+EXTRINSIC_ROT_DEG = .5
+EXTRINSIC_TRANS_M = .003
+MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
-def _body_points(d, depth, last_range):
-    """Front-plane candidate points in the pelvis frame: the projection and gate of unloaded_dock.rack_front."""
-    camera = d.cam('g1_head_rgb')
+def _body_points(d, depth, last_range, pooled=None):
+    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
     K = intrinsics(depth.shape)
-    v, u = np.nonzero((depth > .15) & (depth < 3.))
-    z = depth[v, u]
-    P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
-    P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
+    if pooled is None:
+        camera = d.cam('g1_head_rgb')
+        v, u = np.nonzero((depth > .15) & (depth < 3.))
+        z = depth[v, u]
+        P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
+        P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
+    else:
+        P, z = pooled      # --point-pool: the same points rack_front fitted, in the reference view's frame
     ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
     ok &= (abs(P[:, 0] - last_range) < .23) & (P[:, 0] > .18)
-    return P[ok, :2]
+    return P[ok, :2], z[ok]
 
 
-def gap_edge(e, hi=GAP_HI, min_group_m=0.):
+def gap_edge(e, hi=GAP_HI, min_group_m=0., trace=None):
     """Lateral face (pelvis frame, left positive) of the occupied group beside the empty band nearest the robot.
 
     Returns (edge or None, info). None when no band of at least GAP_MIN_M separates two occupied groups
@@ -86,6 +111,8 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
     edges = np.arange(GAP_LO, hi + GAP_BIN_M / 2, GAP_BIN_M)
     h, _ = np.histogram(sel, bins=edges)
     occ = h >= 5
+    if trace is not None:   # diagnostic recorder only (NAV_STARTCHECK_LOG)
+        trace.update(hist=h.tolist(), hist_lo_m=float(GAP_LO), n_sel=int(sel.size))
     groups = []
     i, n = 0, len(occ)
     while i < n:
@@ -98,6 +125,8 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
             i = j + 1
         else:
             i += 1
+    if trace is not None:
+        trace['occ_bins'] = [[int(i), int(j)] for i, j in groups]
     cands = []
     for k in range(len(groups) - 1):
         lo_g, hi_g = groups[k], groups[k + 1]
@@ -126,21 +155,29 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0.):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0.):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
     rack when it falls inside the window. rack_front itself is not modified. Returns
     (distance, heading, edge, n, info) or None.
     """
-    hit = rack_front(m, d, depth, last_range, heading_bias)
+    rf = None if trace is None else {}
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled)
+    if trace is not None:
+        trace['rf'] = rf
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
-    Q = _body_points(d, depth, last_range)
-    mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < .0025
+    Q, zQ = _body_points(d, depth, last_range, pooled=pooled)
+    f_px = intrinsics(depth.shape)[0, 0]
+    mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
-    edge, info = gap_edge(e, hi, min_group_m)
+    gt = None if trace is None else {}
+    edge, info = gap_edge(e, hi, min_group_m, trace=gt)
+    if trace is not None:
+        gt['info'] = info
+        trace['gap'] = gt
     if edge is None:
         return None
     return b, a, edge, int(e.size), info
@@ -244,12 +281,12 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias)
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
         if hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
-                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias)
+                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
                 if hit is not None:
                     break
         rec = None
@@ -284,6 +321,14 @@ class MissionSkill(LocoSkill):
     """LocoSkill with one added primitive: walk forward while holding an IMU heading (in the odometry frame)."""
 
     LOG = None      # diagnostic only (NAV_SETTLE_LOG): per-block settle criteria, set by Mission
+    TURN_FIX_BAND = None   # phase 4 (opt-in --turn-fix): rad. None = unchanged. Turn heading error in [YAW_TOL, band) uses the minimum step.
+    TURN_HANDOVER = None   # phase 4 variant B (opt-in --turn-handover): rad. Move phase hands a turn to settle inside this band.
+    TURN_OFFSET = None     # phase 4 candidate (opt-in --turn-offset): rad, aim turns this far beyond the requested angle.
+
+    def turn_in_place(self, angle):
+        if self.TURN_OFFSET is not None and angle:
+            angle = float(angle) + float(np.sign(angle)) * self.TURN_OFFSET
+        super().turn_in_place(angle)
     y_vis_last = None   # round 11: (visual y, time) of the last gap-edge fit during a target-range back-walk
 
     def _stop_check(self, gyro, rates):
@@ -319,7 +364,8 @@ class MissionSkill(LocoSkill):
         p = self.prim
         if p is None or p['kind'] != 'vis_back' or 'target_range' not in p or depth is None:
             return
-        hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
+        hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
+                              noise_spec=self.noise_spec)
         if hit is not None:
             y_new = float(p['src_edge'] - hit[2])          # world y of the robot (estimate frame, heading near 0)
             fresh = 'y_vis' in p and self.t - p['y_t'] < .3
@@ -334,6 +380,17 @@ class MissionSkill(LocoSkill):
                     speed=WALK_SPEED if speed is None else float(speed))
 
     def _twist(self):
+        p = self.prim
+        if self.TURN_FIX_BAND is not None and p is not None and p['kind'] == 'turn' and self.mode == 'moving':
+            # Deadband fix: the planner ignores yaw commands near the tolerance edge, so a small PI twist stalls the
+            # turn at 0.05-0.07 rad until the watchdog. The minimum step from the settle phase carries it through.
+            err = p['target'] - self.yaw_u
+            if YAW_TOL <= abs(err) < self.TURN_FIX_BAND:
+                return np.array([0., 0., np.sign(err) * .2])
+        if self.TURN_HANDOVER is not None and p is not None and p['kind'] == 'turn' and self.mode == 'moving':
+            # Variant B: zero twist once inside the handover band, so the move phase ends and settle takes over.
+            if abs(p['target'] - self.yaw_u) < self.TURN_HANDOVER:
+                return np.zeros(3)
         p = self.prim
         if p['kind'] == 'vis_back' and 'target_range' in p:
             # Round 11: stop when the head-depth range (rack_front, visual) reaches the target; waits for a fit.
@@ -380,17 +437,50 @@ class MissionSkill(LocoSkill):
 class Mission:
     """Child-side state machine. Sees sensor packets only."""
 
-    def __init__(self, root, weights):
+    def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
+                 turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
+                 start_tag=False, start_check_v2=False):
         self.root = Path(root)
+        # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
+        # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
+        self.turn_timeout_accept = bool(turn_timeout_accept)
+        # --depth-average: start-check fallback on the per-pixel mean of the window frames. Off: no buffering, no extra work.
+        self.depth_average = bool(depth_average)
+        self.avg_log = [] if self.depth_average else None
+        # --point-pool: start-check fallback on the pooled points of the window frames. Off: no buffering, no extra work.
+        self.point_pool = bool(point_pool)
+        self.pool_log = [] if self.point_pool else None
+        # --start-tag (opt-in, off by default): start-check fallback on the head-RGB board of AprilTags, used only when the
+        # depth fits give fewer than 3. Off: no import, no buffers, no extra work.
+        # --start-check-v2 (opt-in, off by default; needs --tag-board and implies --start-tag): rack-tag arbitration of a depth
+        # fit that disagrees with odometry, and a per-check fit-count log. Off: no log, no extra work.
+        self.start_check_v2 = bool(start_check_v2)
+        self.sc2_log = [] if self.start_check_v2 else None
+        self.start_tag = bool(start_tag)
+        self.tag_log = [] if self.start_tag else None
+        if self.start_tag:
+            from . import start_tag as tagmod
+            from . import handeye
+            from .vision import intrinsics as _intr
+            self.tagmod = tagmod
+            self.tag_det = handeye._detector()
+            self.tag_K = _intr(tagmod.RGB_HW)
+            self.tag_mj = None                     # allocated on first use (the model is loaded below)
+        # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
+        self.noise_spec = NOMINAL_NOISE if noise_aware else None
         self.weights = weights
+        self.dest_slot = dest_slot
+        self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
         self.m = _model(self.root)
+        self.cam_mj = mj.MjData(self.m) if self.depth_average else None
         self.qa, self.va, self.limits = _joint_set(self.m)
         self.cd = mj.MjData(self.m)            # joint-state mirror, used only for the torque law
         self.goal_s13 = observe_qpos(self.root, 'S13')
-        self.goal_dest = observe_qpos(self.root, DEST_SLOT)
+        self.goal_dest = observe_qpos(self.root, dest_slot)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
+        self.app.noise_spec = self.noise_spec
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
@@ -406,7 +496,11 @@ class Mission:
         self.debug = [] if os.environ.get('NAV_DEBUG_LOG') else None
         self.vis_to_active = False
         self.check_corrections = 0      # round 11: visual re-check after each start correction (at most two)
+        self.sc_log = [] if os.environ.get('NAV_STARTCHECK_LOG') else None   # diagnostic only; see _sc_try
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
+        MissionSkill.TURN_FIX_BAND = float(turn_fix) if turn_fix else None
+        MissionSkill.TURN_HANDOVER = float(turn_handover) if turn_handover else None
+        MissionSkill.TURN_OFFSET = float(turn_offset) if turn_offset else None
 
     # ---- utilities -----------------------------------------------------
     def _torque(self, tq, joints, rates):
@@ -423,6 +517,7 @@ class Mission:
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
         skill = MissionSkill(self.root, self.weights)
+        skill.noise_spec = self.noise_spec
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
@@ -447,8 +542,13 @@ class Mission:
         return self._event('S13 dock ready')
 
     def _start_dest(self):
-        self.dest = DestApproach(self.root, DEST_SLOT, self.weights,
-                                 range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        if self.crouch:
+            from .crouch import CrouchDestApproach as Dest
+        else:
+            Dest = DestApproach
+        self.dest = Dest(self.root, self.dest_slot, self.weights,
+                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+        self.dest.noise_spec = self.noise_spec
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
         self.dest.d.qpos[3:7] = self.skill.quat
@@ -457,6 +557,19 @@ class Mission:
         return self._event('Destination approach started')
 
     def _dest_done(self, joints):
+        if self.crouch:
+            # Opt-in: stand back up to walking height first. The dock event is recorded now (dock metric unchanged).
+            ev = self._event('Destination dock ready')   # the dock happened even if the stand-up is blocked
+            if self.dest.begin_stand_up():
+                self.stage = 'stand_up'
+                return ev
+            self.stage = 'failed'
+            self._event('failed stand-up')
+            return 'Destination dock ready'
+        self._leg3(joints)
+        return self._event('Destination dock ready')
+
+    def _leg3(self, joints):
         y_rack = float(self.dest.y)
         self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
         # Round 10b: no stand and no arm ramp at the dock (the contact starts there). Step back with the arms
@@ -465,10 +578,9 @@ class Mission:
                      ('walk_to_y', START[1], HALF_PI, 0.), ('turn', -HALF_PI), ('aisle_fit', ),
                      ('vis_to', -float(START[0])), ('check', )]
         self.stage = 'leg3_skill'
-        return self._event('Destination dock ready')
 
     # ---- per-millisecond step -------------------------------------------
-    def step(self, t, joints, rates, gyro, accel, depth, frame_s):
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
         self.ms = int(round(t * 1000))
         self.gyro_buf = (self.gyro_buf + [np.asarray(gyro, float)])[-20:]
         self.accel_buf = (self.accel_buf + [np.asarray(accel, float)])[-20:]
@@ -483,6 +595,17 @@ class Mission:
                 status['event'] = self._event('failed S13 approach')
                 self.stage = 'failed'
             return tau, status
+        if self.stage == 'stand_up':
+            tl = t - self.dest_t0
+            tau, _, _, reason, info = self.dest.tick(Sample(tl, joints.copy(), rates.copy(), gyro.copy(),
+                                                          accel.copy(), None, None, None))
+            if reason:
+                status.update(fail=True, reason='Stand-up: ' + str(reason))
+                status['event'] = self._event('failed stand-up')
+                self.stage = 'failed'
+            elif self.dest.stood:
+                self._leg3(joints)
+            return tau, status
         if self.stage == 'dest_approach':
             tl = t - self.dest_t0
             fs = tl if depth is not None else None
@@ -490,45 +613,63 @@ class Mission:
                                                           accel.copy(), None, depth, fs))
             if self.dest.ready:
                 status['event'] = self._dest_done(joints)
+                if self.stage == 'failed':
+                    status.update(fail=True, reason='Stand-up: ' + str(self.dest.reason))
             elif reason:
                 status.update(fail=True, reason='Destination approach: ' + str(reason))
                 status['event'] = self._event('failed destination approach')
                 self.stage = 'failed'
             return tau, status
         if self.stage in ('leg2_skill', 'leg3_skill'):
-            return self._skill_step(t, joints, rates, depth, status)
+            return self._skill_step(t, joints, rates, depth, status, rgb)
         status.update(done=self.stage == 'done', fail=self.stage == 'failed')
         return np.zeros(43), status
 
-    def _skill_step(self, t, joints, rates, depth, status):
+    def _skill_step(self, t, joints, rates, depth, status, rgb=None):
         skill = self.skill
+        pool_take = self.point_pool and self.check is not None and depth is not None and self.check.get('mode') != 'aisle'
         if self.check is not None and depth is not None:
             view = self._pelvis_view(joints)
+            frame = None if self.sc_log is None else dict(
+                t=round(float(t), 4), ms=self.ms, mode=self.check.get('mode'), odo_x=float(skill.p[0]), odo_y=float(skill.p[1]),
+                odo_heading=float(skill.heading), seed_range=float(skill.last_range), bias_seed=float(skill.last_bias),
+                n_depth_valid=int(np.count_nonzero((depth > .15) & (depth < 3.))), attempts=[])
             if self.check.get('mode') == 'aisle':
                 # Aisle: range and plane heading from rack_front (yaw correction); the gap edge only when it exists.
-                raw = rack_front(self.m, view, depth, skill.last_range, skill.last_bias)
+                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if raw is None:
                     for cand in ACQUIRE_RANGES:
-                        raw = rack_front(self.m, view, depth, float(cand), skill.last_bias)
+                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if raw is not None:
                             break
                 if raw is None:
                     self.check['fits'].append(None)
                 else:
                     skill.last_range = float(raw[0])
-                    gap = rack_front_gap(self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M)
+                    gap = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI,
+                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec)
                     self.check['fits'].append((float(raw[0]), float(raw[1]), None if gap is None else float(gap[2])))
             else:
-                hit = rack_front_gap(self.m, view, depth, skill.last_range, skill.last_bias)
+                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
                 if hit is None:
                     # Round 11: acquisition sweep over candidate ranges when the odometry seed misses (sensor-only, as DestApproach).
                     for cand in ACQUIRE_RANGES:
-                        hit = rack_front_gap(self.m, view, depth, float(cand), skill.last_bias)
+                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
                         if hit is not None:
                             break
                 if hit is not None:
                     skill.last_range = float(hit[0])
                 self.check['fits'].append(None if hit is None else (hit[0], hit[1], hit[2]))
+            if self.depth_average and self.check.get('mode') != 'aisle':
+                self.check.setdefault('frames', []).append(self._window_frame(view, depth, skill))
+            if frame is not None:
+                frame['fit'] = self.check['fits'][-1] if self.check['fits'] else None
+                frame['fit'] = None if frame['fit'] is None else [float(v) for v in frame['fit'] if v is not None]
+                self.sc_log.append(frame)
+        if self.start_tag and self.check is not None and rgb is not None and self.check.get('mode') != 'aisle':
+            est = self._tag_sample(rgb, joints)
+            self.check.setdefault('tags', []).append(est)
+            self.tag_log.append([round(float(t), 4), None if est is None else [float(v) for v in est]])
         if self.ms % 20 == 0 and self.ms > 0:
             *_, fallen = skill.block(joints, rates, np.asarray(self.gyro_buf, float),
                                      np.asarray(self.accel_buf, float), round(t, 6), depth=depth)
@@ -537,6 +678,9 @@ class Mission:
                 status.update(fail=True, reason='fall (sensor tilt)')
                 status['event'] = self._event('failed fall')
                 return np.zeros(43), status
+            if pool_take and self.check is not None:
+                # --point-pool: the pose is taken after this block's gyro and leg odometry, so it is at the depth frame's time.
+                self.check.setdefault('pool', []).append(self._pool_frame(depth, joints, skill))
             self._advance(status, joints)
             if self.stage in ('failed', 'done'):
                 status.update(done=self.stage == 'done', fail=self.stage == 'failed')
@@ -544,6 +688,146 @@ class Mission:
                     status['event'] = self.events[-1][1]
                 return np.zeros(43), status
         return self._torque(skill.job.targetq.copy(), joints, rates), status
+
+    def _tag_sample(self, rgb, joints):
+        """--start-tag: pelvis (x, y, yaw) from one head-RGB frame, or None. The camera is body-relative: the gyro attitude
+        with its heading removed, the policy height and the encoders. Only the layout's tag IDs are used."""
+        skill = self.skill
+        h = -float(skill.heading) / 2.
+        q = np.zeros(4)
+        mj.mju_mulQuat(q, np.array([np.cos(h), 0., 0., np.sin(h)]), np.asarray(skill.quat, float))
+        if self.tag_mj is None:
+            self.tag_mj = mj.MjData(self.m)
+        d = self.tag_mj
+        d.qpos[:] = 0.
+        d.qpos[2] = skill.height
+        d.qpos[3:7] = q
+        d.qpos[7:] = joints
+        mj.mj_kinematics(self.m, d)
+        mj.mj_camlight(self.m, d)
+        cam = d.cam('g1_head_rgb')
+        hit = self.tagmod.estimate_body_pose(rgb, self.tag_K, cam.xmat, cam.xpos, self.tagmod.LAYOUT, detector=self.tag_det)
+        if hit is None:
+            return None
+        x, y, yaw = self.tagmod.pose_xy_yaw(hit[0])
+        return (x, y, yaw, hit[1], hit[2])
+
+    @staticmethod
+    def _tag_fit(tags):
+        """--start-tag: medians over at least 3 frames with a board detection, or None."""
+        hits = [h for h in tags if h is not None]
+        if len(hits) < 3:
+            return None
+        return (float(np.median([h[0] for h in hits])), float(np.median([h[1] for h in hits])),
+                float(np.median([h[2] for h in hits])), len(hits))
+
+    def _window_frame(self, view, depth, skill):
+        """--depth-average: one start-check frame. The head-camera pose uses the odometry position, height and attitude
+        (policy state) with the joint encoders; view is the pelvis-frame qpos used by the fits."""
+        q = np.array(view.qpos, float)
+        q[:2] = skill.p
+        self.cam_mj.qpos[:] = q
+        mj.mj_kinematics(self.m, self.cam_mj)
+        mj.mj_camlight(self.m, self.cam_mj)      # camera poses are set by mj_camlight, as in unloaded_dock.rack_front
+        cam = self.cam_mj.cam('g1_head_rgb')
+        return dict(depth=np.array(depth, copy=True), q_pelvis=np.array(view.qpos, float),
+                    cam_xpos=np.array(cam.xpos, float), cam_xmat=np.array(cam.xmat, float).reshape(3, 3))
+
+    def _pool_frame(self, depth, joints, skill):
+        """--point-pool: one start-check frame. Keeps the depth, the pelvis-frame qpos used by rack_front (attitude from
+        skill.quat, height, encoders) and the odometry xy skill.p at the same time. Policy-visible state only."""
+        view = self._pelvis_view(joints)
+        return dict(depth=np.array(depth, copy=True), q=np.array(view.qpos, float), p=np.array(skill.p, float))
+
+    def _pooled_fit(self, frames):
+        """--point-pool: one start-check fit on all window points, moved into the last frame's pelvis frame.
+
+        rack_front projects each frame's depth through the encoder FK with the odometry attitude, so its points are in the
+        odometry axes relative to the pelvis xy. The only frame-to-frame motion left is the pelvis xy from odometry, so
+        each frame is shifted by (skill.p_i - skill.p_last). No rotation and no sway gate. Every point keeps its observed
+        depth for the plane bands. The fit is the unchanged rack_front_gap, with its thresholds and the same seed sweep.
+        """
+        log = dict(n_frames=len(frames), gate='none')
+        self.pool_log.append(log)
+        if len(frames) < POOL_FRAMES_MIN:
+            log['gate'] = 'too few frames'
+            return None
+        ref = frames[-1]
+        drift = max(float(np.hypot(*(f['p'] - ref['p']))) for f in frames)
+        log.update(pelvis_xy_spread_m=round(drift, 5))
+        P_all, z_all = [], []
+        for f in frames:
+            self.vd.qpos[:] = f['q']
+            mj.mj_kinematics(self.m, self.vd)
+            mj.mj_camlight(self.m, self.vd)
+            camera = self.vd.cam('g1_head_rgb')
+            K = intrinsics(f['depth'].shape)
+            v, u = np.nonzero((f['depth'] > .15) & (f['depth'] < 3.))
+            z = f['depth'][v, u]
+            P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
+            P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
+            P[:, :2] += f['p'] - ref['p']          # odometry xy of this frame relative to the reference frame
+            P_all.append(P)
+            z_all.append(z)
+        P_all = np.concatenate(P_all)
+        z_all = np.concatenate(z_all)
+        log.update(n_points=int(len(z_all)))
+        self.vd.qpos[:] = ref['q']
+        seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
+        for seed in seeds:
+            hit = rack_front_gap(self.m, self.vd, ref['depth'], float(seed), self.skill.last_bias,
+                                 noise_spec=self.skill.noise_spec, pooled=(P_all, z_all))
+            if hit is not None:
+                log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
+                           bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
+                return float(hit[0]), float(hit[1]), float(hit[2])
+        log['gate'] = 'fit'
+        return None
+
+    def _averaged_fit(self, frames):
+        """--depth-average: one start-check fit on the per-pixel mean depth of the window frames. Policy-visible inputs only.
+
+        Returns (range, heading, edge) or None. Gate: the head-camera pose stays within AVG_SWAY_M and AVG_SWAY_RAD of the
+        first frame. A pixel is averaged only when AVG_VALID_FRAC of the frames have a valid depth there. The fit and its
+        thresholds are the per-frame ones (rack_front, gap_edge), with the same seed and acquisition sweep.
+        """
+        log = dict(n_frames=len(frames), gate='none')
+        self.avg_log.append(log)
+        if len(frames) < AVG_FRAMES_MIN:
+            log['gate'] = 'too few frames'
+            return None
+        p0, R0 = frames[0]['cam_xpos'], frames[0]['cam_xmat']
+        drift = max(float(np.linalg.norm(f['cam_xpos'] - p0)) for f in frames)
+        rot = max(float(np.arccos(np.clip((np.trace(R0.T @ f['cam_xmat']) - 1.) / 2., -1., 1.))) for f in frames)
+        log.update(cam_drift_m=round(drift, 5), cam_rot_deg=round(float(np.degrees(rot)), 4))
+        if drift > AVG_SWAY_M or rot > AVG_SWAY_RAD:
+            log['gate'] = 'sway'
+            return None
+        stack = np.stack([f['depth'] for f in frames]).astype(np.float64)
+        valid = (stack > .15) & (stack < 3.)
+        cnt = valid.sum(axis=0)
+        need = int(np.ceil(AVG_VALID_FRAC * len(frames)))
+        mean = np.where(valid, stack, 0.).sum(axis=0) / np.maximum(cnt, 1)
+        avg = np.where(cnt >= need, mean, 0.).astype(np.float32)
+        log['valid_px'] = int(np.count_nonzero(cnt >= need))
+        self.vd.qpos[:] = frames[-1]['q_pelvis']
+        seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
+        for seed in seeds:
+            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec)
+            if hit is not None:
+                log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
+                           bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
+                return float(hit[0]), float(hit[1]), float(hit[2])
+        log['gate'] = 'fit'
+        return None
+
+    def _sc_try(self, frame, call, *args, **kw):
+        """Start-check diagnostic: the same pure fit call, with a trace dict when NAV_STARTCHECK_LOG is set. No effect on values."""
+        if frame is None:
+            return call(*args, **kw)
+        att = {}
+        frame['attempts'].append(att)
+        return call(*args, trace=att, **kw)
 
     def _pelvis_view(self, joints):
         """Pelvis-frame kinematics for rack_front (the frame LocoSkill uses for its own rack fit)."""
@@ -579,11 +863,16 @@ class Mission:
                                          duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
                 turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
-                if (not res['ok'] and res['kind'] == 'turn' and res['reason'] == 'settle timeout'
+                settle_to = res['reason'] == 'settle timeout'
+                move_to = self.turn_timeout_accept and res['reason'] == 'move timeout'
+                if (not res['ok'] and res['kind'] == 'turn' and (settle_to or move_to)
                         and turn_angle is not None):
                     residual = float(turn_angle - res['yaw_rad'])     # IMU-measured, sensor-only
                     if abs(residual) < TURN_ACCEPT_RAD:
-                        self.results[-1].update(ok=True, reason='settle timeout accepted', residual_rad=residual)
+                        accepted = 'settle timeout accepted' if settle_to else 'move timeout accepted'
+                        self.results[-1].update(ok=True, reason=accepted, residual_rad=residual)
+                        if move_to:
+                            self._event('turn move timeout accepted residual %.4f' % residual)
                         res = dict(res, ok=True)
                     else:
                         self.results[-1].update(residual_rad=residual)
@@ -691,6 +980,10 @@ class Mission:
         """Aisle start check: fit the source rack and correct the pose with two short primitives."""
         mode = self.check.get('mode')
         fits = [f for f in self.check['fits'] if f is not None]
+        frames = self.check.get('frames') or []
+        pool_frames = self.check.get('pool') or []
+        tags = self.check.get('tags') or []
+        n_window = len(self.check['fits'])
         self.check = None
         if mode == 'aisle':
             if len(fits) < 3:
@@ -723,25 +1016,57 @@ class Mission:
             if abs(yaw_abs) > YAW_TOL:
                 self.plan.insert(0, ('turn_fix_abs', float(self.skill.yaw_u - yaw_abs)))
             return
-        if len(fits) < 3:
+        if self.start_check_v2:   # per-frame valid fit count, logged before any fallback changes it
+            self.sc2_log.append(dict(t=round(self.ms * .001, 3), window=n_window, depth_fits=len(fits),
+                                     tag_frames=sum(h is not None for h in tags)))
+        averaged = False
+        pooled = False
+        if len(fits) < 3 and self.point_pool:
+            hit = self._pooled_fit(pool_frames)
+            if hit is not None:
+                fits, pooled = [hit], True        # --point-pool: counted as one fit, as the averaged path is
+        if len(fits) < 3 and self.depth_average and not pooled:
+            avg = self._averaged_fit(frames)
+            if avg is not None:
+                fits, averaged = [avg], True      # --depth-average: the check passes on either path
+        tag = None
+        if len(fits) < 3 and not averaged and not pooled and self.start_tag:
+            tag = self._tag_fit(tags)           # --start-tag: the board pose replaces the depth fit (same checks below)
+        if len(fits) < 3 and not averaged and not pooled and tag is None:
             self.stage = 'failed'
             status.update(fail=True, reason='start check: rack not visible')
             status['event'] = self._event('failed start check')
             return
-        rng_m = float(np.median([f[0] for f in fits]))
-        bias = float(np.median([f[1] for f in fits]))
-        y_est = self.src_edge - float(np.median([f[2] for f in fits]))
-        x_est = -rng_m
+        n_fit = len(fits)
+        if tag is not None:
+            x_est, y_est = tag[0], tag[1]
+            bias = float(wrap(tag[2] - self.skill.heading))     # yaw_abs = wrap(psi + bias) is then the board yaw
+            n_fit = tag[3]
+        else:
+            rng_m = float(np.median([f[0] for f in fits]))
+            bias = float(np.median([f[1] for f in fits]))
+            y_est = self.src_edge - float(np.median([f[2] for f in fits]))
+            x_est = -rng_m
         # Round 10b: reject a fit that disagrees with odometry by more than 0.3 m (seed 4 round 9 was 1 m off).
         odo_x, odo_y = float(self.skill.p[0]), float(self.skill.p[1])
         if abs(x_est - odo_x) > .30 or abs(y_est - odo_y) > .30:
-            self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=len(fits))
-            self.stage = 'failed'
-            status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
-            status['event'] = self._event('failed start check (inconsistent)')
-            return
+            if not (self.start_check_v2 and tag is None and self._arbitrate(x_est, y_est, odo_x, odo_y, tags)):
+                self.check_estimate = dict(x=x_est, y=y_est, odo_x=odo_x, odo_y=odo_y, rejected=True, n=n_fit,
+                                           **({'tag': True} if tag is not None else {}))
+                self.stage = 'failed'
+                status.update(fail=True, reason='start check rejected: fit disagrees with odometry')
+                status['event'] = self._event('failed start check (inconsistent)')
+                return
+            self.skill.p[0], self.skill.p[1] = x_est, y_est   # accepted fit: re-anchor odometry, as the aisle and vis_back gates do
+            self.skill.anchor = None
         dx, dy = START[0] - x_est, START[1] - y_est
-        self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=len(fits))
+        self.check_estimate = dict(x=x_est, y=y_est, bias=bias, n=n_fit)
+        if tag is not None:
+            self.check_estimate['tag'] = True
+        if averaged:
+            self.check_estimate['averaged'] = True
+        if pooled:
+            self.check_estimate['pooled'] = True
         psi = float(wrap(self.skill.heading))
         yaw_at_check = float(self.skill.yaw_u)
         yaw_abs = float(wrap(psi + bias))          # absolute yaw of the robot (the start yaw is 0)
@@ -749,7 +1074,7 @@ class Mission:
             # Round 9: already inside the start tolerance; a short correction would stall below the gait threshold.
             self.results.append(dict(kind='start_check', ok=True, reason='within tolerance, correction skipped',
                                      x_est=x_est, y_est=y_est, correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs,
-                                     n=len(fits)))
+                                     n=n_fit))
             self.act = None
             return
         if self.check_corrections >= 2:
@@ -761,6 +1086,9 @@ class Mission:
         self.check_corrections += 1
         if abs(dx) > .075 or abs(dy) > .075:
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
+            # A start-check-v2 stop compensation (goal extended by the 0.04 m walk_to stop) was tried on dev seed 3122 and
+            # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
+            # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
             self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
             self.act = ('walk_to',)
         else:
@@ -769,22 +1097,52 @@ class Mission:
             self.plan.append(('turn_fix_abs', yaw_at_check - (psi + bias)))
         self.plan.append(('check', ))               # visual re-check after the correction (closed loop, max 2 corrections)
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
-                                 correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=len(fits)))
+                                 correction=[float(dx), float(dy)], bias=bias, yaw_abs=yaw_abs, n=n_fit))
+
+    def _arbitrate(self, x_est, y_est, odo_x, odo_y, tags):
+        """--start-check-v2: the depth fit disagrees with odometry. The rack-tag pose decides. Inputs are head-RGB detections,
+        the depth fit and odometry only. Returns True to accept the depth fit."""
+        tag = self._tag_fit(tags)
+        rec = dict(t=round(self.ms * .001, 3), fit=[x_est, y_est], odo=[odo_x, odo_y])
+        if tag is None:
+            verdict = 'no tag pose'
+        else:
+            rec['tag'] = [tag[0], tag[1]]
+            if max(abs(tag[0] - x_est), abs(tag[1] - y_est)) <= .05:
+                verdict = 'accept fit'
+            elif abs(tag[0] - odo_x) <= .30 and abs(tag[1] - odo_y) <= .30:
+                verdict = 'reject: tag agrees with odometry'
+            else:
+                verdict = 'reject: tag agrees with neither'
+        rec['verdict'] = verdict
+        self.sc2_log.append(rec)
+        self._event('start check arbitration: ' + verdict)
+        return verdict == 'accept fit'
 
     def summary(self):
         return dict(results=self.results, events=self.events, stage=self.stage, check=getattr(self, 'check_estimate', None),
-                    dest_debug=self.debug, settle_log=MissionSkill.LOG)
+                    dest_debug=self.debug, settle_log=MissionSkill.LOG,
+                    dest_ready_estimate=getattr(self.dest, 'ready_estimate', None),
+                    dest_t0=self.dest_t0, startcheck_log=self.sc_log,
+                    **({'depth_average': self.avg_log} if self.depth_average else {}),
+                    **({'point_pool': self.pool_log} if self.point_pool else {}),
+                    **({'tag_log': self.tag_log} if self.start_tag else {}),
+                    **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}))
 
 
-def _worker(pipe, root, weights):
-    mission = Mission(root, weights)
+def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
+            noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
+            start_check_v2=False):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
+                      turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
+                      turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2)
     pipe.send('ready')
     while True:
         packet = pipe.recv()
         if packet is None:
             break
-        t, joints, rates, gyro, accel, depth, frame_s = packet
-        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s)
+        t, joints, rates, gyro, accel, depth, frame_s, rgb = packet
+        tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s, rgb)
         pipe.send((tau, status))
     pipe.send(mission.summary())
     pipe.close()
@@ -819,12 +1177,91 @@ def _pose_error(d, goal_xy, goal_yaw):
                 yaw=float(wrap(yaw - goal_yaw)))
 
 
-def run(out, seed, root=None, weights=None, max_s=150.):
+_ESTIMATE_LOG = os.environ.get('TRIM_ESTIMATE_LOG', '1') != '0'   # record-only; '0' disables the output fields
+
+
+def _truth_at(snap, t0):
+    """Evaluator truth at the dock-ready step (parent process only; never sent to the controller).
+    t is relative to the destination approach start, the same base as the policy's frame_s."""
+    if snap is None:
+        return None
+    return dict(t=round(snap['t'] - t0, 3), x=snap['base'][0], y=snap['base'][1], yaw=snap['yaw_rad'])
+
+
+def _head_extrinsic(m, seed):
+    """Perturb the g1_head_rgb camera pose on the parent's in-memory plant model only (the worker loads its own
+    model from the root, so the controller keeps nominal extrinsics). Returns the drawn error for the evaluator record."""
+    rng = np.random.default_rng([seed, 0x5E1])
+    rot = np.radians(rng.uniform(-EXTRINSIC_ROT_DEG, EXTRINSIC_ROT_DEG, 3))
+    trans = rng.uniform(-EXTRINSIC_TRANS_M, EXTRINSIC_TRANS_M, 3)
+    cid = m.camera('g1_head_rgb').id
+    q = np.zeros(4)
+    qe = np.array([1., 0., 0., 0.])
+    for axis, ang in zip(np.eye(3), rot):     # rotation about the camera's own x, y, z axes in turn
+        mj.mju_axisAngle2Quat(q, axis, ang)
+        tmp = np.zeros(4)
+        mj.mju_mulQuat(tmp, qe, q)
+        qe = tmp
+    quat = np.zeros(4)
+    mj.mju_mulQuat(quat, m.cam_quat[cid].copy(), qe)
+    m.cam_quat[cid] = quat
+    m.cam_pos[cid] = m.cam_pos[cid] + trans
+    return dict(rot_deg=np.degrees(rot).round(4).tolist(), trans_m=trans.round(6).tolist())
+
+
+def _sensor_depth(depth, rng, f_px):
+    """Per-pixel depth error (stereo quadratic model, floor in quadrature) and dropout, drawn on the simulator side."""
+    z = depth.astype(np.float64)
+    sig = np.sqrt(SENSOR_FLOOR_M ** 2 + (z ** 2 * SENSOR_DISP_PX / (f_px * SENSOR_BASELINE_M)) ** 2)
+    out = z + rng.normal(0., 1., z.shape) * sig
+    out[rng.random(z.shape) < SENSOR_DROPOUT] = 0.
+    return out.astype(np.float32)
+
+
+def start_tag_eval(tag_log, truth, placement, layout):
+    """Evaluation only: board-pose error of each start-check frame against the parent's truth at the same time stamp."""
+    truth_at = {round(float(r[0]), 4): r[1:] for r in (truth or [])}
+    rows = []
+    for t, est in tag_log:
+        tr = truth_at.get(round(float(t), 4))
+        if est is None or tr is None:
+            rows.append(dict(t=t, detected=est is not None))
+            continue
+        err_yaw = float(np.degrees(np.arctan2(np.sin(est[2] - tr[2]), np.cos(est[2] - tr[2]))))
+        rows.append(dict(t=t, detected=True, ex=est[0] - tr[0], ey=est[1] - tr[1], eyaw_deg=err_yaw))
+    return dict(layout=layout, placement=placement, frames=len(tag_log), detected=sum(1 for r in rows if r['detected']),
+                errors=[r for r in rows if r.get('ex') is not None])
+
+
+def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
+        turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
+        sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
+        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False):
     out = Path(out)
+    if start_check_v2 and not tag_board:
+        raise ValueError('--start-check-v2 requires --tag-board')
+    start_tag = bool(start_tag or start_check_v2)  # --start-check-v2 implies the --start-tag fallback
+    tag_board = bool(tag_board or start_tag)     # --start-tag implies --tag-board (same physical scene)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(os.environ['TRIM_ROOT'] if root is None else root)
     weights = os.environ['TRIM_MODELS'] if weights is None else weights
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
+    if start_tag and sensor_latency:
+        raise ValueError('--start-tag is not combined with --sensor-latency')
+    if tag_board:
+        # --tag-board: scene variant with the board plates and the per-seed placement offset (plant model only). No policy use.
+        from . import start_tag as tagmod
+        tag_dir = tagmod.build_scene(root, out / 'scene_start_tag', tagmod.LAYOUT, rot=tagmod.RGB_ROT)
+        m = mj.MjModel.from_xml_path(str(tag_dir / 'g1_free.xml'))
+        R_off, t_off = tagmod.draw_placement_offset(seed)
+        tagmod.apply_placement_offset(m, tagmod.LAYOUT, R_off, t_off)
+        placement = dict(trans_m=t_off.round(6).tolist(),
+                         rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(R_off) - 1) / 2, -1, 1)))), 4))
+    # Solver profile (engine.py convention). 'release' leaves the model untouched; 'stick' is impratio 50 for the physics model only.
+    if solver == 'stick':
+        m.opt.impratio = 50.
+    elif solver != 'release':
+        raise ValueError('Unknown solver profile')
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     d.qpos[:50] = start_qpos(root)
@@ -835,11 +1272,13 @@ def run(out, seed, root=None, weights=None, max_s=150.):
         d.qpos[3:7] = [np.cos(angle / 2), 0., 0., np.sin(angle / 2)]
     mj.mj_forward(m, d)
     goal_s13 = observe_qpos(root, 'S13')
-    goal_dest = observe_qpos(root, DEST_SLOT)
+    goal_dest = observe_qpos(root, dest_slot)
     start_truth = dict(x=float(d.qpos[0]), y=float(d.qpos[1]))
     ctx = mp.get_context('spawn')
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=_worker, args=(child, str(root), weights))
+    proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
+                                                          depth_average, point_pool, turn_timeout_accept, start_tag,
+                                                          start_check_v2))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -860,34 +1299,67 @@ def run(out, seed, root=None, weights=None, max_s=150.):
     reason = ''
     final = None
     wall0 = perf_counter()
+    # --sensor-error = --sensor-error-noise + --sensor-error-extrinsic (same streams, so the combined run is unchanged).
+    noise_on = bool(sensor_error or sensor_noise)
+    extrinsic_on = bool(sensor_error or sensor_extrinsic)
+    sensor_on = bool(noise_on or extrinsic_on or sensor_latency)
+    extrinsic = None
+    f_px = None
+    if extrinsic_on:
+        extrinsic = _head_extrinsic(m, seed)            # parent-side plant model only
+    if noise_on:
+        cid = m.camera('g1_head_rgb').id
+        f_px = (270 / 2.) / np.tan(np.radians(m.cam_fovy[cid]) / 2.)
+    srng = np.random.default_rng([seed, 0x5E2]) if noise_on else None   # per-frame depth error, simulator side
+    consumed = [] if sensor_on else None                # sha256 of each depth array sent to the controller (replay record)
+    held = None                                         # one-frame latency buffer (depth, frame_s)
     cam_renderer = mj.Renderer(m, height=270, width=480, max_geom=8000)
+    # --start-tag: head RGB frames at the depth rate, from a separate noise stream; truth is recorded for evaluation only.
+    rgb_renderer = mj.Renderer(m, height=tagmod.RGB_HW[0], width=tagmod.RGB_HW[1], max_geom=8000) if start_tag else None
+    tag_rng = np.random.default_rng([seed, 0x7A8]) if start_tag else None
+    tag_truth = [] if start_tag else None
     try:
         for i in range(int(round(max_s / .001))):
             t = i * .001
             depth = None
             frame = None
+            rgb = None
             if i % 100 == 0:
                 mj.mj_forward(m, d)
                 cam_renderer.update_scene(d, camera='g1_head_rgb')
                 cam_renderer.enable_depth_rendering()
                 depth = cam_renderer.render().copy()
                 cam_renderer.disable_depth_rendering()
-                if seed:
+                if noise_on:
+                    depth = _sensor_depth(depth, srng, f_px)
+                elif seed:
                     depth = depth + rng.normal(0, .0006, depth.shape)
                     depth[rng.random(depth.shape) < .05] = 0.
                 depth = depth.astype(np.float32)
                 frame = t
+                if start_tag:
+                    rgb_renderer.update_scene(d, camera='g1_head_rgb')
+                    rgb = tagmod.simulate_image_noise(rgb_renderer.render(), tag_rng)
+                    qd = d.qpos[3:7]
+                    tag_truth.append([round(t, 4), float(d.qpos[0]), float(d.qpos[1]),
+                                      float(np.arctan2(2 * (qd[0] * qd[3] + qd[1] * qd[2]), 1 - 2 * (qd[2] ** 2 + qd[3] ** 2)))])
+                if sensor_latency:
+                    # One frame (100 ms) of latency: the controller gets the previous frame with its own timestamp.
+                    depth, frame, held = (held[0], held[1], (depth, frame)) if held is not None else (None, None, (depth, frame))
             joints = d.qpos[7:50].copy()
             rates = d.qvel[6:49].copy()
             gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
             accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
-            parent.send((t, joints, rates, gyro, accel, depth, frame))
+            if consumed is not None and depth is not None:
+                consumed.append([round(t, 3), None if frame is None else round(float(frame), 3),
+                                 hashlib.sha256(depth.tobytes()).hexdigest()])
+            parent.send((t, joints, rates, gyro, accel, depth, frame, rgb))
             resp = parent.recv()
             tau, status = resp
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
                 leg_now = 2
-            if status['stage'] == 'leg3_skill' and leg_now == 2:
-                leg_now = 3
+            if status['stage'] in ('leg3_skill', 'stand_up') and leg_now == 2:
+                leg_now = 3          # stand-up contacts belong to the return leg, so the dock verdict covers the dock only
             # Evaluator checks on the plant state at this physics step.
             ground, invalid = _score(m, d)
             pairs_now = []
@@ -929,6 +1401,8 @@ def run(out, seed, root=None, weights=None, max_s=150.):
             reason = 'time limit'
     finally:
         cam_renderer.close()
+        if rgb_renderer is not None:
+            rgb_renderer.close()
     parent.send(None)
     summary = parent.recv()
     parent.close()
@@ -968,7 +1442,10 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                l2['leg_fall'], l2['rack_ms'], l2['invalid_ms'], l2['pairs'])
     leg3 = leg('mission done', t_dest, t_done, START[:2], 0., t_done is not None,
                l3['leg_fall'], l3['rack_ms'], l3['invalid_ms'], l3['pairs'])
-    result = dict(seed=seed, legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
+    result = dict(seed=seed, solver=solver, crouch=crouch, dest_slot=dest_slot, turn_fix=turn_fix, turn_handover=turn_handover, turn_offset=turn_offset,
+                  noise_aware=bool(noise_aware),
+                  crouch_code_sha256=sonic.file_sha256(Path(__file__).with_name('crouch.py')) if crouch else None,
+                  legs=dict(s13_dock=leg1, dest_dock=leg2, return_to_start=leg3),
                   full_loop_s=t_done, mission_end=final, controller_reason=final and final.get('reason') or reason,
                   events=[[t, n] for t, n in summary['events']], stage_marks=stage_t,
                   controller_results=summary['results'], check_estimate=summary.get('check'),
@@ -978,9 +1455,35 @@ def run(out, seed, root=None, weights=None, max_s=150.):
                   trace_sha256=None, code_sha256=sonic.file_sha256(Path(__file__)),
                   fail_marks=fail_name, s13_goal=goal_s13[:3].tolist(), dest_goal=goal_dest[:3].tolist(),
                   dest_debug=summary.get('dest_debug'), debug_truth=debug_truth, settle_log=summary.get('settle_log'),
-                  contact_log=contact_log[:600], contact_steps=len(contact_log))
+                  contact_log=contact_log[:600], contact_steps=len(contact_log),
+                  dest_ready_estimate=summary.get('dest_ready_estimate') if _ESTIMATE_LOG else None,
+                  dest_ready_truth=_truth_at(marks.get('Destination dock ready'), summary.get('dest_t0') or 0.) if _ESTIMATE_LOG else None)
+    if sensor_on:
+        # Evaluator record, written after the worker exits. The policy never received these parameters.
+        # With noise off and a nonzero seed the legacy constant 0.6 mm noise and 5% dropout still apply; record that.
+        legacy_noise = bool(seed) and not noise_on
+        result['sensor_model'] = dict(
+            depth_noise=dict(floor_m=SENSOR_FLOOR_M, disparity_px=SENSOR_DISP_PX, baseline_m=SENSOR_BASELINE_M,
+                             focal_px=None if f_px is None else round(float(f_px), 3), dropout=SENSOR_DROPOUT,
+                             source='Keselman et al., arXiv:1705.05548, Eq. 2 and Sec. 4.2') if noise_on else
+                       (dict(model='legacy_constant', sigma_m=0.0006, dropout=0.05) if legacy_noise else None),
+            head_extrinsic=extrinsic, latency_frames=1 if sensor_latency else 0,
+            consumed_frames=len(consumed), consumed_file='sensor_consumed.json')
+        (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
+    if start_tag:
+        result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
+    if start_check_v2:
+        result['start_check_v2'] = summary.get('start_check_v2')
+    if depth_average:
+        result['depth_average'] = summary.get('depth_average')
+    if point_pool:
+        result['point_pool'] = summary.get('point_pool')
+    if turn_timeout_accept:
+        result['turn_timeout_accept'] = True
+    if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
+        (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
     print(json.dumps({k: result[k] for k in ('seed', 'legs', 'full_loop_s', 'controller_reason', 'wall_s')},
                      default=str), flush=True)
@@ -992,5 +1495,37 @@ if __name__ == '__main__':
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--seed', type=int, required=True)
     ap.add_argument('--max-s', type=float, default=150.)
+    ap.add_argument('--dest-slot', default=DEST_SLOT)
+    ap.add_argument('--crouch', action='store_true')
+    ap.add_argument('--solver', choices=['release', 'stick'], default='release')
+    ap.add_argument('--turn-fix', type=float, default=None, help='phase 4: turn deadband band in rad (off by default)')
+    ap.add_argument('--turn-handover', type=float, default=None, help='phase 4 variant B: move-to-settle band (off by default)')
+    ap.add_argument('--turn-offset', type=float, default=None, help='phase 4 candidate: turn target offset in rad (off by default)')
+    ap.add_argument('--sensor-error', action='store_true',
+                    help='head depth noise, dropout and per-episode head-camera extrinsic error (off by default)')
+    ap.add_argument('--sensor-error-noise', action='store_true',
+                    help='sub-flag of --sensor-error: range-dependent depth noise and 5%% dropout, replacing the legacy constant noise (off by default)')
+    ap.add_argument('--sensor-error-extrinsic', action='store_true',
+                    help='sub-flag of --sensor-error: per-episode head-camera extrinsic error only; the legacy 0.6 mm noise and 5%% dropout still apply when seed is nonzero (off by default)')
+    ap.add_argument('--sensor-latency', action='store_true', help='deliver the previous depth frame, one frame (100 ms) late (off by default)')
+    ap.add_argument('--depth-average', action='store_true',
+                    help='start check: when the per-frame fits give fewer than 3, one fit on the per-pixel mean depth of the window (off by default)')
+    ap.add_argument('--point-pool', action='store_true',
+                    help='start check: when the per-frame fits give fewer than 3, one fit on the motion-compensated points of the window (off by default)')
+    ap.add_argument('--noise-aware', action='store_true',
+                    help='policy plane bands follow the nominal depth-noise datasheet spec (policy-side constant; off by default)')
+    ap.add_argument('--turn-timeout-accept', action='store_true',
+                    help='accept a turn that ends in a move timeout when |residual| < TURN_ACCEPT_RAD (off by default)')
+    ap.add_argument('--tag-board', action='store_true',
+                    help='scene only: install the AprilTag board plates and the placement offset, no policy use (off by default)')
+    ap.add_argument('--start-tag', action='store_true',
+                    help='start check: when the depth fits give fewer than 3, use the head-RGB AprilTag board (off by default)')
+    ap.add_argument('--start-check-v2', action='store_true',
+                    help='start check: arbitrate a depth fit that disagrees with odometry by the rack tags; log fit counts. '
+                         'Requires --tag-board, implies --start-tag (off by default)')
     a = ap.parse_args()
-    run(a.out, a.seed, max_s=a.max_s)
+    run(a.out, a.seed, max_s=a.max_s, dest_slot=a.dest_slot, crouch=a.crouch, solver=a.solver, turn_fix=a.turn_fix,
+        turn_handover=a.turn_handover, turn_offset=a.turn_offset, sensor_error=a.sensor_error, sensor_latency=a.sensor_latency,
+        sensor_noise=a.sensor_error_noise, sensor_extrinsic=a.sensor_error_extrinsic, noise_aware=a.noise_aware,
+        depth_average=a.depth_average, point_pool=a.point_pool, turn_timeout_accept=a.turn_timeout_accept,
+        start_tag=a.start_tag, tag_board=a.tag_board, start_check_v2=a.start_check_v2)
