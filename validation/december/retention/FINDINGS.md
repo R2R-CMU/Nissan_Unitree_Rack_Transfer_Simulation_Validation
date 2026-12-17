@@ -2074,3 +2074,17 @@ With the correct mapping:
   - Calpop was relaunched unchanged. Completed seeds are skipped and the interrupted seeds are rerun from the same seed.
   - The event is logged in the calpop store's INTERRUPTIONS.txt.
 - **Policy.** Navigation lanes are now capped at 4.
+
+**Destination corridor stops: cause found (development; record-only gait log, `dev/gait-log` b492c66f; truth for evaluation only).**
+- **Log identity.** With logging on and off the traces are identical. Both also match the 3300–3459 baseline on 3436, 3423 and 3389.
+- **Data.** 11 development seeds were logged: 7 corridor failures and 4 passes.
+- **Correction to the earlier "slide-back" reading.** It is not a slip:
+  - When the brake fires, both feet are on the ground (11/11) and staggered by 0.145–0.195 m.
+  - The trailing foot does not step again.
+  - The pelvis coasts a few centimetres forward, then returns over the stance. It settles at the feet midpoint at brake minus 0.005 m (±0.011 m, n = 11).
+  - The pelvis position at brake is almost the same in every run (−0.036 to −0.059 m). What separates passes from failures is the feet midpoint at brake: −0.092 to −0.079 m in the 7 failures, against −0.052 to +0.008 m in the 4 passes.
+- **Step quantum.** The midpoint advances by a full step at each touchdown:
+  - 0.15–0.21 m per step at the 0.20 m/s creep;
+  - 0.22–0.29 m per step at 0.32 m/s.
+  - One step is larger than the whole ±0.075 m corridor, so brake timing alone cannot fit the corridor. A failing run is one step short, and one more step would overshoot by about +0.09 m, past the +0.07 m shelf-contact point recorded in round 11.
+- **Implication.** A fix has to shape the last 2–3 steps so the final touchdown lands near the goal. It would use only the stance midpoint predicted from encoder forward kinematics and the visual range. That needs a measured step-length versus speed map, including the low-speed stall boundary, before any design. The same quantization probably explains the S13 corridor stops and seed 3174's repeated −0.080 m retries; those S13 runs are not logged yet.
