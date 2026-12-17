@@ -44,13 +44,13 @@ def acquisition(d):
     if 'Destination approach started' not in ev:
         return dict(reached=False)
     t0 = ev['Destination approach started']
+    assert 'dest_debug' in d, 'NAV_DEBUG_LOG was not set: no dest_debug'
     first = next((f for f in d.get('dest_debug') or [] if f.get('accepted')), None)
     if first is None:
         return dict(reached=True, acquired=False)
     ta = t0 + first['t']
     tr = [r for r in d.get('debug_truth') or [] if r[5] == 'dest_approach']
-    if not tr:
-        return dict(reached=True, acquired=True, truth=None)
+    assert tr, 'acquired run without dest_approach truth rows'
     s = min(tr, key=lambda r: abs(r[0] - ta))
     true_range = -s[1]; fit = first['hit']['distance']
     return dict(reached=True, acquired=True, t_local=first['t'], fit=round(fit, 4), true=round(true_range, 4),
@@ -89,7 +89,8 @@ for a in arms:
         no_dest_acquisition=sum(x['acq'].get('acquired') is False for x in reached),
         dest_rack_lost=sum(x['reason'] == 'Destination approach: Rack lost' for x in r),
         runs_with_fall=sum(x['fall'] for x in r), runs_with_contact=sum(x['contact'] for x in r),
-        failures=dict(collections.Counter(x['reason'] for x in r if not x['truth_ok'])),
+        runs_with_fall_or_contact=sum(x['fall'] or x['contact'] for x in r),
+        failures=dict(collections.Counter((x['reason'] or 'controller full loop, truth check failed') for x in r if not x['truth_ok'])),
         false_acquisition_seeds=[s for s in seeds if res[a][s]['acq'].get('false')])
 if len(arms) == 2:
     x, y = arms
@@ -98,17 +99,32 @@ if len(arms) == 2:
     out['pairs'][f'{x}_vs_{y}'] = dict(discordant={f'{x}_only': b, f'{y}_only': c}, mcnemar_exact_p=mcnemar(b, c),
                                        identical_traces=sum(res[x][s]['trace'] is not None and res[x][s]['trace'] == res[y][s]['trace'] for s in seeds))
     B, M = out['arms'][x], out['arms'][y]
-    enough = B['false_dest_acquisitions'] >= 3
+    # Addendum 1 (17 Dec 2026, before unblinding): for rule 1, an M run counts as a false acquisition if it has no result,
+    # or did not reach the destination approach on a seed where B reached it ('unknown = false', conservative against M).
+    unknown_M = [s for s in seeds if res[y][s]['acq'].get('reached') is None
+                 or (res[x][s]['acq'].get('reached') and not res[y][s]['acq'].get('reached'))]
+    M_false_r1 = M['false_dest_acquisitions'] + len(unknown_M)
+    B_false = B['false_dest_acquisitions']
+    out['pairs'][f'{x}_vs_{y}'].update(
+        M_unknown_counted_false=unknown_M, M_false_for_rule1=M_false_r1,
+        reached_differs=[s for s in seeds if bool(res[x][s]['acq'].get('reached')) != bool(res[y][s]['acq'].get('reached'))],
+        M_on_B_false_seeds={s: dict(acq=res[y][s]['acq'], truth_ok=res[y][s]['truth_ok'], reason=res[y][s]['reason']) for s in B['false_acquisition_seeds']},
+        note_mcnemar='With the -3 margin, b-c <= 3, so the exact two-sided p is >= 0.25: the McNemar clause cannot fire. Rule 2 is effectively the margin.')
+    enough = B_false >= 3
     out['pass_rule'] = dict(
-        r1_mechanism=bool(M['false_dest_acquisitions'] <= 1 and M['false_dest_acquisitions'] < B['false_dest_acquisitions']),
+        r1_mechanism=bool(M_false_r1 <= 1 and M_false_r1 < B_false),
+        r1_not_worse_when_few_events=bool(M_false_r1 <= 1 and M_false_r1 <= B_false),
         r1_enough_events_in_B=enough,
         r2_noninferior=bool(M['truth_checked_full_loops'] >= B['truth_checked_full_loops'] - 3 and not (b > c and mcnemar(b, c) < .05)),
-        r3_no_regression=bool(M['runs_with_fall'] <= B['runs_with_fall'] and M['runs_with_contact'] <= B['runs_with_contact']
+        # Addendum 1: both the combined count (the plan's wording) and the separate counts must not increase.
+        r3_no_regression=bool(M['runs_with_fall_or_contact'] <= B['runs_with_fall_or_contact']
+                              and M['runs_with_fall'] <= B['runs_with_fall'] and M['runs_with_contact'] <= B['runs_with_contact']
                               and M['loop_s_median'] is not None and B['loop_s_median'] is not None
                               and M['loop_s_median'] - B['loop_s_median'] <= 2.0))
     pr = out['pass_rule']
     out['verdict'] = ('PASS' if pr['r1_mechanism'] and pr['r2_noninferior'] and pr['r3_no_regression'] and enough else
-                      'NOT ENOUGH EVENTS (opt-in at most)' if pr['r2_noninferior'] and pr['r3_no_regression'] and not enough else 'FAIL')
+                      'NOT ENOUGH EVENTS (opt-in at most)' if (pr['r1_not_worse_when_few_events'] and pr['r2_noninferior']
+                                                              and pr['r3_no_regression'] and not enough) else 'FAIL')
 out['per_seed'] = {a: {s: res[a][s] for s in seeds} for a in arms}
 json.dump(out, open(OUT, 'w'), indent=1, default=str)
 print(json.dumps({k: out[k] for k in out if k != 'per_seed'}, indent=1, default=str))
