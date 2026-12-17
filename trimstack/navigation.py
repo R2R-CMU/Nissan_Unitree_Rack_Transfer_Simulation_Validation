@@ -56,6 +56,10 @@ AISLE_HI = 0.                               # round 11: upper lateral bound for 
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
+STRIDE_CORRECT = os.environ.get('NAV_DEV_STRIDE') == '1'   # development only: one-stride start correction (off by default)
+STRIDE_BAND = (.06, .13)                    # forward error band handled by one stride (m)
+STRIDE_ACROSS_M = .05                       # lateral error must be small; otherwise walk_to as before
+STRIDE_CMD_M = .05                          # walk_hold request; moved 0.078 m from standstill (walk_char_dev.json)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
 EDGE_BAND_M = .08
@@ -1089,8 +1093,16 @@ class Mission:
             # A start-check-v2 stop compensation (goal extended by the 0.04 m walk_to stop) was tried on dev seed 3122 and
             # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
             # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
-            self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
-            self.act = ('walk_to',)
+            along, across = c * dx - sn * dy, sn * dx + c * dy
+            if STRIDE_CORRECT and STRIDE_BAND[0] <= along <= STRIDE_BAND[1] and abs(across) <= STRIDE_ACROSS_M:
+                # Development (NAV_DEV_STRIDE): a forward error of about one stride is corrected by one short heading-held
+                # walk_hold. From standstill SONIC moves in stride quanta: walk_hold 0.04-0.08 m moved 0.073-0.078 m, while
+                # walk_to stops inside 0.04 m and barely moves (walk_char_dev.json). Inputs: the visual fit and the IMU heading.
+                self.skill.walk_hold(STRIDE_CMD_M, self.skill.yaw_u)
+                self.act = ('walk_hold',)
+            else:
+                self.skill.walk_to(CORRECT_GAIN * along, CORRECT_GAIN * across)
+                self.act = ('walk_to',)
         else:
             self.act = None
         if abs(yaw_abs) > CHECK_YAW_M:
@@ -1476,6 +1488,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
     if start_check_v2:
         result['start_check_v2'] = summary.get('start_check_v2')
+    if STRIDE_CORRECT:
+        result['dev_stride'] = True
     if depth_average:
         result['depth_average'] = summary.get('depth_average')
     if point_pool:
