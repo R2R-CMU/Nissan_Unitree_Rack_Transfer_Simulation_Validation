@@ -2088,3 +2088,34 @@ With the correct mapping:
   - 0.22–0.29 m per step at 0.32 m/s.
   - One step is larger than the whole ±0.075 m corridor, so brake timing alone cannot fit the corridor. A failing run is one step short, and one more step would overshoot by about +0.09 m, past the +0.07 m shelf-contact point recorded in round 11.
 - **Implication.** A fix has to shape the last 2–3 steps so the final touchdown lands near the goal. It would use only the stance midpoint predicted from encoder forward kinematics and the visual range. That needs a measured step-length versus speed map, including the low-speed stall boundary, before any design. The same quantization probably explains the S13 corridor stops and seed 3174's repeated −0.080 m retries; those S13 runs are not logged yet.
+
+**Gait-phase-aware approach brake: development v1–v6, then pre-registered** (`dev/phase-brake`; env `NAV_DEV_PHASE_BRAKE`, development only, off by default).
+
+**Mechanism** (gait logs, development seeds 3300–3459):
+- When the brake fires early in double support (0.12–0.33 s after the last touchdown), the robot settles at the feet midpoint.
+- When it fires late (≥ 0.45 s, or with a foot already lifting), the trailing foot completes its step. The robot then settles 0.08–0.14 m further forward (3341, 3404, 3450).
+
+**Brake rule.** The brake is deferred when the predicted settle point is short. The prediction is the visual pelvis range plus the feet-midpoint offset from encoder forward kinematics in the controller's own model. Deferral ends at the first of:
+- the next lift-off;
+- 0.45 s after the last touchdown (touchdowns detected from FK foot heights);
+- the estimated pelvis reaching the +0.02 m cap;
+- the walk deadline.
+
+No contact data or truth is used.
+
+**Development versions** (seeds chosen because they fail or sit near the boundary):
+
+| Version | Change | Outcome |
+|---|---|---|
+| v1 | Destination only, threshold −0.065 m | 6/6 destination corridor failures fixed (settled −0.002 to +0.042 m). 7 other seeds unchanged. 3404 regressed: deferral at −0.0658, stepped to +0.089 m. Flag-off trace identical to baseline. |
+| v2 | Also applied to S13, including retries | All 4 S13 corridor failures docked (S13 x −0.014 to +0.023 m). 3459 then failed later at a turn timeout. |
+| v3 | Added a 6 mm foot-lift check | 3404 fixed. 3389 regressed: the check fired on a slow heel rise. Stopped after 2 runs. |
+| v4 | Lift check removed; threshold −0.07 m | 3404 at +0.060 m (as baseline). 3390 at +0.014 m. 3459 failed at S13: the prediction jittered back over the threshold (10 Hz range against 50 Hz feet offset) and braked early. |
+| v5 | Review fixes (brake instead of timeout near the deadline; S13 deferred creep ≥ 0.15 m/s) | Frozen, never run. |
+| v6 | v5 plus a latched deferral | 7/7 full loops: 3322, 3388, 3429, 3459 (S13 failures) and 3389, 3436, 3404. S13 and destination x from −0.043 to +0.060 m. |
+
+**Review.** The reviewer found no leakage, and the flag-off path is unchanged. Two notes are carried into the test:
+- Overshoot is bounded only by observation: the maximum seen was +0.060 m.
+- At S13, a deferral replaces an undershoot that a retry could recover with an overshoot that cannot be recovered.
+
+**Pre-registered** in `validation/dest_dock/phase_brake_plan.md` (f13ff9d5). Paired test on fresh seeds 3460–3619, arms B and P. Launched 17 Dec.
