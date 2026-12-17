@@ -500,6 +500,7 @@ class Mission:
         self.debug = [] if os.environ.get('NAV_DEBUG_LOG') else None
         self.vis_to_active = False
         self.check_corrections = 0      # round 11: visual re-check after each start correction (at most two)
+        self.check_walks = 0            # development (NAV_DEV_STRIDE): position corrections only
         self.sc_log = [] if os.environ.get('NAV_STARTCHECK_LOG') else None   # diagnostic only; see _sc_try
         MissionSkill.LOG = [] if os.environ.get('NAV_SETTLE_LOG') else None
         MissionSkill.TURN_FIX_BAND = float(turn_fix) if turn_fix else None
@@ -1081,13 +1082,23 @@ class Mission:
                                      n=n_fit))
             self.act = None
             return
-        if self.check_corrections >= 2:
+        walk_needed = abs(dx) > .075 or abs(dy) > .075
+        if STRIDE_CORRECT:
+            # Development v3: a stride walk adds 0.05-0.14 rad of yaw, and the yaw-only turn that removes it used up the
+            # second correction (dev v2 seed 3414). Count position corrections (at most two) and all checks (at most four).
+            spent = self.check_walks >= 2 if walk_needed else False
+            limit = spent or self.check_corrections >= 4
+        else:
+            limit = self.check_corrections >= 2
+        if limit:
             self.stage = 'failed'
             status.update(fail=True, reason='start check: correction limit reached')
             status['event'] = self._event('failed start check (limit)')
             return
         self.plan = []
         self.check_corrections += 1
+        if walk_needed:
+            self.check_walks += 1
         if abs(dx) > .075 or abs(dy) > .075:
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
             # A start-check-v2 stop compensation (goal extended by the 0.04 m walk_to stop) was tried on dev seed 3122 and
