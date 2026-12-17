@@ -56,6 +56,7 @@ AISLE_HI = 0.                               # round 11: upper lateral bound for 
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
 GAIT_LOG = os.environ.get('NAV_GAIT_LOG') == '1'   # record only: parent gait log (feet, contacts, sub-stage); never read by the policy
+PHASE_BRAKE = os.environ.get('NAV_DEV_PHASE_BRAKE') == '1'   # development only: gait-phase-aware destination brake (off by default)
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
@@ -226,13 +227,15 @@ class DestApproach(Approach):
 
     def _walk(self, obs):
         d, job = self.d, self.job
+        if PHASE_BRAKE:
+            self._gait_track(obs)
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
         twist = np.zeros(3)
         if self.t >= .5 and self.halt is None:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
-            elif self.range < -self.goal[0] + self.brake_lead:
+            elif self.range < -self.goal[0] + self.brake_lead and (not PHASE_BRAKE or self._phase_brake_ok()):
                 self.stage = 'SONIC brake and settle'
                 self.halt = self.t
             elif self.t >= 5.6:
@@ -1144,7 +1147,8 @@ class Mission:
                     **({'depth_average': self.avg_log} if self.depth_average else {}),
                     **({'point_pool': self.pool_log} if self.point_pool else {}),
                     **({'tag_log': self.tag_log} if self.start_tag else {}),
-                    **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}))
+                    **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}),
+                    **({'phase_brake': getattr(self.dest, 'pb_log', None) if self.dest is not None else None} if PHASE_BRAKE else {}))
 
 
 def _foot_floor(m, d, feet):
@@ -1518,6 +1522,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
     if start_check_v2:
         result['start_check_v2'] = summary.get('start_check_v2')
+    if PHASE_BRAKE:
+        result['phase_brake'] = summary.get('phase_brake')
     if depth_average:
         result['depth_average'] = summary.get('depth_average')
     if point_pool:

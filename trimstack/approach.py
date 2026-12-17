@@ -100,6 +100,51 @@ class Approach:
         q[2]=-np.min(d.geom_xpos[soles,2]-m.geom_size[soles,0])
         return q
 
+    # --- development (NAV_DEV_PHASE_BRAKE): gait-phase-aware brake -----------------------------------------
+    # Inputs: encoder joints and the IMU-integrated attitude in the controller's own model, plus the visual range. Never
+    # contact data. Dev gait logs (FINDINGS, 17 Dec): a brake early in double support settles at the feet midpoint; a brake
+    # late in the step lets the trailing foot complete its step (+0.08..+0.14 m).
+    PB_TD_GAP = .02       # swing foot this much above the stance foot counts as airborne (m)
+    PB_TD_LAND = .008     # back within this of the stance foot height counts as a touchdown (m)
+    PB_SHORT = -.065      # predicted settle (feet midpoint, goal frame) below this: defer the brake
+    PB_LATE_S = .45       # brake once this long after the last touchdown (late in the step)
+    PB_CAP = .02          # never defer past an estimated pelvis position this far beyond the goal (m)
+
+    def _gait_track(self, obs):
+        if getattr(self, '_pb_kin', None) is None:
+            self._pb_kin = mj.MjData(self.m)
+            self._pb_feet = [self.m.body(n + '_ankle_roll_link').id for n in ('left', 'right')]
+            self._pb_air = [False, False]
+            self._pb_td = None
+            self.pb_log = []
+        k = self._pb_kin
+        k.qpos[:] = 0.
+        k.qpos[3:7] = self.d.qpos[3:7]
+        k.qpos[7:] = obs.joints
+        mj.mj_kinematics(self.m, k)
+        f = k.xpos[self._pb_feet]
+        z = f[:, 2]
+        for j in (0, 1):
+            if z[j] > z[1 - j] + self.PB_TD_GAP:
+                self._pb_air[j] = True
+            elif self._pb_air[j] and z[j] < z[1 - j] + self.PB_TD_LAND:
+                self._pb_air[j] = False
+                self._pb_td = self.t
+        c, s_ = np.cos(self.bias), np.sin(self.bias)
+        fwd = c * f[:, 0] - s_ * f[:, 1]      # rack-frame x offsets of the ankles from the pelvis
+        self._pb_mid = float(np.mean(fwd))
+
+    def _phase_brake_ok(self):
+        """True: brake now. Called only when the legacy brake condition holds."""
+        ex = -self.range - self.goal[0]
+        pred = ex + self._pb_mid
+        since = None if self._pb_td is None else self.t - self._pb_td
+        ok = (pred >= self.PB_SHORT or ex >= self.PB_CAP or since is None or since >= self.PB_LATE_S
+              or any(self._pb_air))
+        self.pb_log.append([round(self.t, 3), round(ex, 4), round(pred, 4), None if since is None else round(since, 3),
+                            int(any(self._pb_air)), int(ok)])
+        return ok
+
     def _retry(self):
         """Walk forward again from the settled stance (closed loop, bounded by max_retries)."""
         self.retries+=1
