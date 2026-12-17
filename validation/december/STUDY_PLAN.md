@@ -877,3 +877,39 @@ Both fixes leave every dev decision unchanged. Two trials re-planned on the fixe
 **Revised criterion.** The partner's side counts as clear if the settled part leaves **at least 29.9 mm** on the side opposite its lean. That is the minimum of the release's passing pair configurations. This is an evidence-based reference, not a loosening of a measured requirement. The yaw-0° pose meets it in all 96 cases, and it is the mirror image of the pair study's arrangement. The partner would go on the left, as in the photos' paired leaning.
 
 **Still provisional.** Pairing stays experimental, because the opposite-hand part is unmeasured. `right_orientation` and the lean side remain human-review items against the plant photos. The placement proxy is pre-registered next, with these release and settle conditions and this partner clearance, scored by the evaluator only.
+
+### Amendment 9, registration of check 1: calibration-population arm (17 December 2026; before any draw in the block)
+
+Feasibility draft: /home/r2r/nissan-dev-sojckJEs/calibration_population_arm_DRAFT.md (workstation). Code is the dev/inhand-wire head dc556266, frozen with `git archive` before the first draw.
+
+**Method (offline propagation).** For each draw k:
+1. `trimstack.inhand_calibration.produce(out_k, draw)` runs the 4e procedure: 30 poses, LOO QA, up to 3 attempts, covariance inflation. The draw's `wrist_root` copy is deleted after the draw; `calibration.json` and `calibration_eval.json` are kept.
+2. Every frame of the frame set is re-estimated with `estimate_in_hand(selection='4l', fast=True)`, using the draw's policy-visible X̂ and covariance. Inputs come from the recorded depth, joints, prior and CAD.
+3. The in-force 4f WindowFilter is applied (K=5, W=0.5 s, M=3, S=10.5 mm).
+4. Each issued estimate is compared with the recorded wrist-relative truth (evaluator only).
+
+Validity was checked before registration:
+- one frame reproduces its recorded output exactly;
+- the filter replay reproduces all 629 recorded issued decisions;
+- the physics does not depend on X, because the in-hand output is information only (policy.py 138–147).
+
+**Frame set (fixed by rule, not by result).** One run per slot, the lowest seed: comb-S13-770, comb-S19-770, comb-S24-770 (store /home/r2r/nissan-dev-A9IaXCCu), 210 hold frames. The calibration is made at the S13 posture, so S19 and S24 also test transfer. Results are reported per slot.
+
+**Seeds.**
+- Draw seeds 40000–40299 (N = 300). Retry seeds are 41000–41299 and 42000–42299; bootstrap streams add +7.
+- Grep of all branches and the draw directories on disk found no use of 40000–42306.
+- The known coupling (the bootstrap stream of draw s is the pose stream of draw s+7) affects only the covariance.
+
+**Pass rule.**
+- A draw is **bad** if any issued estimate in the frame set is outside the gate: error > 5 mm or > 3°, using the engine's strict convention.
+- A draw that fails QA on all 3 attempts is also counted as bad (conservative), and is reported separately as an availability failure.
+- **Pass: at most 1 bad draw of 300** (Wilson 95% upper bound about 1.9%).
+
+**Reported per draw:** QA verdict and attempts; truth calibration error (evaluator only); issued count; worst issued error; out-of-gate count; per-slot breakdown.
+
+**Stated limits.**
+1. **Noise-only population.** The simulated camera mount is the nominal mount on every draw. Draws vary only pixel noise, encoder noise and pose selection, from the assumed noise model (σ_px 0.382, σ_enc 2e-4). A physical mount tolerance would change the rendered frames and cannot be propagated from the store. This arm therefore tests whether the **4e procedure estimates X accurately enough under the modelled noise**. It does not cover mount, flex, timing or thermal errors outside the model. Those stay a hardware-readiness limitation (Amendment 9).
+2. **Palm gross-bias screen.** It is not part of this arm's pass rule. It is not wired into `produce()`, and its threshold is provisional with no shown power below about 4 mm. It stays required at calibration time for the held-out 611–615 runs (Amendment 9, check 3), where its threshold will be registered before those runs.
+3. **Shared frames.** The same 210 frames are used for every draw. The unit of the pass rule is the draw.
+
+**Runtime.** About 5.4 h of draws plus about 11–16 h of propagation, on 2 processes.
