@@ -1098,7 +1098,9 @@ class Mission:
                 # Development (NAV_DEV_STRIDE): a forward error of about one stride is corrected by one short heading-held
                 # walk_hold. From standstill SONIC moves in stride quanta: walk_hold 0.04-0.08 m moved 0.073-0.078 m, while
                 # walk_to stops inside 0.04 m and barely moves (walk_char_dev.json). Inputs: the visual fit and the IMU heading.
-                self.skill.walk_hold(STRIDE_CMD_M, self.skill.yaw_u)
+                # 0.20 m/s stalls after the visual back-walk (FINDINGS: walk stall after a step back); dev v1 at 0.20 moved
+                # the robot 0.03-0.04 m the wrong way on 3367/3408/3414. v2 uses the mission walk speed.
+                self.skill.walk_hold(STRIDE_CMD_M, self.skill.yaw_u, speed=MISSION_WALK_SPEED)
                 self.act = ('walk_hold',)
             else:
                 self.skill.walk_to(CORRECT_GAIN * along, CORRECT_GAIN * across)
