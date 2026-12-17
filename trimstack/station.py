@@ -57,11 +57,17 @@ def worker(f,args):
             subprocess.call([sys.executable,'-B','-m','trimstack.record','--blend',f.name],stdout=log,stderr=log)
         index()
 
-def loop_worker(f,seed):
+# Unloaded-loop profiles. 'standard' keeps the previous station command unchanged.
+# 'tagboard_v2' is the exact configuration of the pre-registered held-out test (start_check_v2_plan.md, seeds 3220-3299:
+# 60/80 full loops, Wilson 0.65-0.83): rack AprilTag board + start-check v2, gate solver, turn offset, head-camera error model.
+LOOP_PROFILES={'standard':[],
+               'tagboard_v2':['--solver','stick','--turn-offset','0.04','--sensor-error','--tag-board','--start-check-v2']}
+
+def loop_worker(f,seed,profile='standard'):
     global ACTIVE
     try:
         with (f/'station.log').open('ab') as log:
-            rc=subprocess.call([sys.executable,'-B','-m','trimstack.navigation','--out',str(f/'mission'),'--seed',str(seed)],
+            rc=subprocess.call([sys.executable,'-B','-m','trimstack.navigation','--out',str(f/'mission'),'--seed',str(seed)]+LOOP_PROFILES[profile],
                 cwd=str(Path(__file__).resolve().parents[1]),stdout=log,stderr=log)
         if rc:raise RuntimeError('Unloaded loop stopped unexpectedly. See station log.')
         res=read(f/'mission'/'result.json')
@@ -89,14 +95,16 @@ def start_unloaded(data):
     if shutil.disk_usage(STORE).free<10*1024**3:raise ValueError('Free disk space is low. Archive completed runs first.')
     seed=int(data.get('seed',0))
     if not 0<=seed<10000000:raise ValueError('Choose a seed from 0 to 9999999')
+    profile=data.get('loop_profile','standard')
+    if profile not in LOOP_PROFILES:raise ValueError('Unknown loop profile')
     name=datetime.now(timezone.utc).strftime('cell-%Y%m%dT%H%M%S-')+uuid.uuid4().hex[:6]
     f=valid(name);f.mkdir()
     save(f/'state.json',dict(id=name,state='starting',start=utc(),order={},phase='Starting unloaded loop',seconds=0.,backend='native'))
-    save(f/'config.json',dict(slot='UNLOADED',mode='unloaded',label='Unloaded rack-to-rack loop (no part)',backend='native',
-        seed=seed,depth=True,stock=True,walk=False,port=PORT))
+    save(f/'config.json',dict(slot='UNLOADED',mode='unloaded',label='Unloaded rack-to-rack loop (no part)'+(', rack tag board + start-check v2' if profile=='tagboard_v2' else ''),backend='native',
+        seed=seed,loop_profile=profile,loop_args=LOOP_PROFILES[profile],depth=True,stock=True,walk=False,port=PORT))
     ACTIVE=name
     save(f/'state.json',dict(id=name,state='running',start=utc(),order={},phase='Unloaded loop running',seconds=0.,backend='native'))
-    threading.Thread(target=loop_worker,args=(f,seed),daemon=True).start()
+    threading.Thread(target=loop_worker,args=(f,seed,profile),daemon=True).start()
     index()
     return {'active':ACTIVE}
 
