@@ -55,7 +55,7 @@ GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
-GAIT_LOG = bool(os.environ.get('NAV_GAIT_LOG'))   # record only: parent gait log (feet, contacts, sub-stage); never read by the policy
+GAIT_LOG = os.environ.get('NAV_GAIT_LOG') == '1'   # record only: parent gait log (feet, contacts, sub-stage); never read by the policy
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
@@ -1148,13 +1148,14 @@ class Mission:
 
 
 def _foot_floor(m, d, feet):
-    """Evaluator only: 1 if any contact joins the given foot body and a world-body geom (the floor), per foot."""
+    """Evaluator only: 1 if any contact joins the given foot body and the floor geom, per foot. Read before mj_step
+    integrates, so feet and contacts lag the trace pelvis pose by one physics step (1 ms)."""
     out = [0, 0]
+    floor = m.geom('floor').id
     for k in range(d.ncon):
         c = d.contact[k]
-        b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
         for j, f in enumerate(feet):
-            if (b1 == f and b2 == 0) or (b2 == f and b1 == 0):
+            if (c.geom1 == floor and m.geom_bodyid[c.geom2] == f) or (c.geom2 == floor and m.geom_bodyid[c.geom1] == f):
                 out[j] = 1
     return out
 
