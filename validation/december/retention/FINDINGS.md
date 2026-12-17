@@ -2119,3 +2119,30 @@ No contact data or truth is used.
 - At S13, a deferral replaces an undershoot that a retry could recover with an overshoot that cannot be recovered.
 
 **Pre-registered** in `validation/dest_dock/phase_brake_plan.md` (f13ff9d5). Paired test on fresh seeds 3460–3619, arms B and P. Launched 17 Dec.
+
+**Amendment 9 calibration-population arm: PASS** (registered 7a952d25, availability floor added a2b6e6c7; frozen dc556266; result `validation/december/calibration/calpop_40000_40299_stats.json`).
+
+**Result:**
+- **Draws.** 300/300 fresh `inhand_calibration.produce()` draws (4e) completed, each re-estimated offline on 210 frames (S13, S19, S24 sets).
+- **Bad draws: 0 of 300.** A bad draw is one that issues an estimate outside 5 mm / 3°, fails QA on all 3 attempts, or issues fewer than 63 of 70 frames in any slot. Wilson 95% upper bound 1.26%. Pass rule: at most 1 bad draw.
+- **Issued estimates:** 61,180 in total, none outside the gate.
+
+| Slot | Worst issued (mm) | Worst issued (°) |
+|---|---|---|
+| S13 | 3.91 | 0.91 |
+| S19 | 4.29 | 0.98 |
+| S24 | 3.99 | 1.08 |
+
+  - One raw S13 estimate fell outside the gate; the 4f window filter removed it before issue.
+  - No draw had zero issued frames.
+
+**Interruption.** The workstation OOM event on 17 Dec, 08:05–08:41, killed the driver while seeds 40133 and 40134 were in flight.
+- Both seeds were rerun from the same seed under the unchanged driver (sha256 verified against LAUNCH_SHA256). The 133 completed seeds were skipped.
+- The partial outputs of the killed attempts were overwritten, so bit-identity between the killed and rerun draws cannot be shown. The draws are seed-deterministic by construction.
+
+**Stated limits:**
+- The population is noise-only: the true mount is nominal.
+- The 2 mm independent check is still not achieved (Amendment 9), and that remains a hardware-readiness limitation.
+- This is not a "4g pass".
+
+**Next (Amendment 9).** Register the held-out 611–615 protocol before running it: a fresh calibration draw per run, plus the palm gross-bias screen at calibration time, with its threshold fixed in the registration.
