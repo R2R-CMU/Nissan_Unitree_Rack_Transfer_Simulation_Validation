@@ -108,7 +108,7 @@ class Approach:
     PB_TD_GAP = .02       # swing foot this much above the stance foot counts as airborne (m)
     PB_TD_LAND = .008     # back within this of the stance foot height counts as a touchdown (m)
     PB_SHORT = -.07       # predicted settle (feet midpoint, goal frame) below this: defer the brake (v4: was -.065; the v3 6 mm lift check was removed: it fired on the slow heel rise of dev seed 3389)
-    PB_LATE_S = .45       # brake once this long after the last touchdown (late in the step)
+    PB_LATE_S = .45       # brake once this long after the last touchdown, or at the next lift-off if earlier
     PB_CAP = .02          # never defer past an estimated pelvis position this far beyond the goal (m)
 
     def _gait_track(self, obs):
@@ -125,7 +125,6 @@ class Approach:
         mj.mj_kinematics(self.m, k)
         f = k.xpos[self._pb_feet]
         z = f[:, 2]
-        self._pb_z = z.copy()
         for j in (0, 1):
             if z[j] > z[1 - j] + self.PB_TD_GAP:
                 self._pb_air[j] = True
@@ -141,8 +140,12 @@ class Approach:
         ex = -self.range - self.goal[0]
         pred = ex + self._pb_mid
         since = None if self._pb_td is None else self.t - self._pb_td
+        # Brake now unless short and early: a deferral ends at the next lift-off, 0.45 s after the last touchdown, at the
+        # pelvis cap, or (v5, review) just before the walk deadline so a deferral never turns into an 'Approach timeout'.
+        near_deadline = self.t >= getattr(self, 'walk_deadline', 5.6) - .05
         ok = (pred >= self.PB_SHORT or ex >= self.PB_CAP or since is None or since >= self.PB_LATE_S
-              or any(self._pb_air))
+              or any(self._pb_air) or near_deadline)
+        self._pb_deferring = not ok
         self.pb_log.append([round(self.t, 3), round(ex, 4), round(pred, 4), None if since is None else round(since, 3),
                             int(any(self._pb_air)), int(ok)])
         return ok
@@ -218,6 +221,8 @@ class Approach:
             else:
                 self.stage='SONIC visual approach'
                 vx=min(.32,.15+.45*(self.range+self.goal[0]-.065))
+                if self.phase_brake and getattr(self,'_pb_deferring',False):
+                    vx=max(.15,vx)                      # v5 (review): keep the deferred creep at the gait threshold
                 if self.retries:
                     vx=max(self.retry_min_speed,vx)     # 0.15 m/s stalls the gait; keep the retry above threshold
                 vy=np.clip(1.35*(self.goal[1]-self.y),-.135,.135)
