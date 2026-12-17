@@ -68,3 +68,11 @@ The rule is made stricter, not looser.
      - with fewer than 3 B events, the result is "not enough events" only if count(P) ≤ 2 and count(P) ≤ B's corridor stops.
 2. **Settled position from truth.** The settled position at both docks is reported from truth (`debug_truth`) for every run, because `dock_error` is missing on exactly the overshoot failures. Also reported: P's outcome on every seed where B had a corridor stop.
 3. **Implementation.** `phase_brake_stats.py` is updated in the same commit. Nothing else changes: the code under test (f13ff9d5), seeds, arms and the other rules are unchanged.
+
+## Review note on the frozen code (17 December 2026; no rule change, recorded as limitations)
+
+The reviewer checked f6613a31..f13ff9d5 and found no correctness bugs. Low-severity limitations of the code under test:
+
+- **A latch can go stale.** `_pb_deferring` is updated only inside the brake zone. If range jitter moves the robot back out of the zone during a deferral, the next entry keeps deferring. Every exit is still bounded: lift-off, 0.45 s, the cap and the deadline.
+- **The latch is not logged.** `pb_log` does not record whether the latch was held.
+- **The 5.6 s deadline is defined twice.** It appears in `Approach.__init__` and in the DestApproach timeout, and the near-deadline guarantee depends on the two staying equal.
