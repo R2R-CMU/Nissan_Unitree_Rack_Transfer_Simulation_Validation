@@ -2042,3 +2042,35 @@ With the correct mapping:
 - **Constant forward shift ruled out.** The furthest point reaches up to +0.068 m (p99 +0.065 m) and the settled stance up to +0.060 m. Moving the brake point 0.03 m forward would put the tail past +0.075 m, and round 11 recorded a finger contact with the shelf at +0.07 m.
 - **Re-walking ruled out.** `--dest-retry` (FAIL, seed 3174) re-walked twice and slid back to about −0.080 m both times.
 - **Next (development only).** Find out whether the slide depends on how the stop is commanded (deceleration profile and gait phase), and fix it there. Any change that moves the stop point will carry a "no increase in contacts" rule in its test.
+
+**Start-check stride correction, development v1–v3: negative, not taken to a test** (branch `dev/soft-stop`: bf262327, 06f36a9a, a5e8e27e; env flag `NAV_DEV_STRIDE`, development only, off by default; flag off is trace-identical, checked on seed 3367).
+- **Idea.** Five of the eight start-check limit failures on 3300–3459 began with dx +0.08 to +0.11 m. A `walk_to` of 0.6 × error stops inside 0.04 m and barely moves. The variants replaced it with one short heading-held `walk_hold` (0.05 m request).
+- **Seeds.** 13 development seeds chosen *because the correction applies to them*. No rate can be claimed from them.
+
+| Variant | Change | Failures fixed | Regressions | Still failing |
+|---|---|---|---|---|
+| v1 | `walk_hold` at 0.20 m/s | 3372 | 3414 | 5 |
+| v2 | at 0.28 m/s (0.20 stalls after the back-walk) | 3367, 3372, 3416 | 3414 | 3303, 3408, 3418 |
+| v3 | v2, with yaw-only checks not counted toward the 2-correction limit (4 checks max) | 3367, 3372 (3416 pending) | 3414 | 3303, 3408, 3418 |
+
+- **v2 attempt 1.** It was killed by the workstation OOM event (see below) and rerun unchanged. The killed attempts are kept as `WV_*`.
+- **Why it does not converge.** Ground-truth displacement per primitive (B, XV and YV runs; pelvis truth from trace.json; evaluation only):
+  - **Short `walk_hold` (n = 21).** Median motion is +0.034 m forward (p10/p90 0.019/0.053), −0.022 m lateral, and +0.083 rad yaw (0.055/0.137). So it is not a fixed quantum, and the yaw it adds is close to the 0.10 rad gate.
+  - **Turns of 0.1–0.3 rad (n = 112).** They translate the robot only 9 mm (median; p90 23 mm). The dx changes seen after a turn are therefore mainly re-measurement after the yaw change, not motion.
+  - **Start-check fit accuracy (n = 192).** Error in x is median 0.000 m (p10/p90 −0.011/+0.007); error in y is median −0.003 m (−0.014/+0.010). Neither depends on yaw. The estimate is not the problem.
+  - **The S13 back-off.** It (leg 2 `vis_back`, base `_twist` [−0.2, 0, 0]) has no heading hold, and its yaw drifts by −0.083 rad (median; |dyaw| ≥ 0.10 in 39%). The leg-3 back-walk has a heading hold, and its drift is +0.030 rad (|dyaw| ≥ 0.10 in 6%).
+  - **`forward_m` is odometry, not truth.** For example, `vis_back` reports −0.29 m against −0.42 m true.
+- **Destination stop.** No gait-phase variable is logged: the trace has the pelvis pose only, with no foot or contact data and no halt time. Whether the stop phase predicts the slide-back cannot be decided from existing data. A record-only log of foot positions and halt/settle times is needed first.
+- **Conclusion.** Under SONIC, small corrections have side effects about the size of the start gates (0.075 m, 0.10 rad). Tuning the correction counter does not fix that, so the stride correction is shelved.
+- **Next.**
+  - Add record-only gait logging (foot positions and contacts, halt/settle times), with trace identity verified.
+  - Then look at the stop behaviour itself.
+
+**Workstation OOM event, 17 Dec 08:05–08:41.**
+- **Cause.** This session's 13 parallel navigation runs (about 8.5 GB each) on the shared 62 GB machine, together with other users' jobs.
+- **What was killed:** the 8770 station service, the calibration-population driver and its in-flight seeds 40133–40134, and all v2 runs.
+- **Recovery.**
+  - The station was restarted (same build, 6d4890a3); no trial was active.
+  - Calpop was relaunched unchanged. Completed seeds are skipped and the interrupted seeds are rerun from the same seed.
+  - The event is logged in the calpop store's INTERRUPTIONS.txt.
+- **Policy.** Navigation lanes are now capped at 4.
