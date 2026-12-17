@@ -55,6 +55,7 @@ GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
+GAIT_LOG = bool(os.environ.get('NAV_GAIT_LOG'))   # record only: parent gait log (feet, contacts, sub-stage); never read by the policy
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
@@ -578,6 +579,22 @@ class Mission:
                      ('walk_to_y', START[1], HALF_PI, 0.), ('turn', -HALF_PI), ('aisle_fit', ),
                      ('vis_to', -float(START[0])), ('check', )]
         self.stage = 'leg3_skill'
+
+    def detail(self):
+        """Record only (NAV_GAIT_LOG): the controller's own sub-stage and last commanded twist, for the parent's gait log.
+        Reads controller state; changes nothing."""
+        def tw(o):
+            v = getattr(o, 'last_twist', None)
+            return None if v is None else [round(float(x), 3) for x in v]
+        if self.stage == 'approach_s13' and getattr(self, 'app', None) is not None:
+            return [self.stage, str(self.app.stage), tw(self.app)]
+        if self.stage in ('dest_approach', 'stand_up') and getattr(self, 'dest', None) is not None:
+            return [self.stage, str(self.dest.stage), tw(self.dest)]
+        sk = self.skill
+        if sk is not None:
+            kind = sk.prim['kind'] if sk.prim is not None else None
+            return [self.stage, '%s:%s' % (kind, sk.mode), None]
+        return [self.stage, '', None]
 
     # ---- per-millisecond step -------------------------------------------
     def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
@@ -1130,6 +1147,18 @@ class Mission:
                     **({'start_check_v2': self.sc2_log} if self.start_check_v2 else {}))
 
 
+def _foot_floor(m, d, feet):
+    """Evaluator only: 1 if any contact joins the given foot body and a world-body geom (the floor), per foot."""
+    out = [0, 0]
+    for k in range(d.ncon):
+        c = d.contact[k]
+        b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
+        for j, f in enumerate(feet):
+            if (b1 == f and b2 == 0) or (b2 == f and b1 == 0):
+                out[j] = 1
+    return out
+
+
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
             noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
             start_check_v2=False):
@@ -1143,6 +1172,8 @@ def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=Non
             break
         t, joints, rates, gyro, accel, depth, frame_s, rgb = packet
         tau, status = mission.step(t, joints, rates, gyro, accel, depth, frame_s, rgb)
+        if GAIT_LOG:
+            status['detail'] = mission.detail()
         pipe.send((tau, status))
     pipe.send(mission.summary())
     pipe.close()
@@ -1290,6 +1321,10 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     trace = []
     # Diagnostic only (NAV_DEBUG_LOG): truth is logged by the parent for analysis and never sent to the controller.
     debug_truth = [] if os.environ.get('NAV_DEBUG_LOG') else None
+    # Record only (NAV_GAIT_LOG): evaluator-side foot positions and foot-floor contact, written to gait.json, never sent to
+    # the controller. trace.json is unchanged.
+    gait = [] if GAIT_LOG else None
+    feet = [m.body(n + '_ankle_roll_link').id for n in ('left', 'right')]
     contact_log = []   # evaluator only: time, stage, leg and the robot body / rack geom pairs of each contact step
     falls = 0
     prev_fell = False
@@ -1381,6 +1416,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             if i % 10 == 0:
                 trace.append([round(t, 3), d.qpos[:3].round(4).tolist(), d.qpos[3:7].round(5).tolist(),
                               status['stage'], int(bool(rack))])
+            if gait is not None and i % 10 == 0:
+                gait.append([round(t, 3), d.xpos[feet[0]].round(4).tolist(), d.xpos[feet[1]].round(4).tolist(),
+                             *_foot_floor(m, d, feet), status.get('detail')])
             if debug_truth is not None and i % 100 == 0:
                 debug_truth.append([round(t, 3), round(float(d.qpos[0]), 4), round(float(d.qpos[1]), 4), round(float(d.qpos[2]), 4),
                                     round(float(np.arctan2(sonic.rotation(d.qpos[3:7])[1, 0],
@@ -1471,6 +1509,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             consumed_frames=len(consumed), consumed_file='sensor_consumed.json')
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
+    if gait is not None:
+        (out / 'gait.json').write_text(json.dumps(gait) + '\n')
+        result['gait_log'] = 'gait.json'
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     if start_tag:
         result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
