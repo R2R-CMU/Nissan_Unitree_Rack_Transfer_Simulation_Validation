@@ -143,7 +143,10 @@ class Approach:
         # Brake now unless short and early: a deferral ends at the next lift-off, 0.45 s after the last touchdown, at the
         # pelvis cap, or (v5, review) just before the walk deadline so a deferral never turns into an 'Approach timeout'.
         near_deadline = self.t >= getattr(self, 'walk_deadline', 5.6) - .05
-        ok = (pred >= self.PB_SHORT or ex >= self.PB_CAP or since is None or since >= self.PB_LATE_S
+        # v6: once deferred, stay deferred (latch). The 10 Hz range against the 50 Hz feet offset makes pred jitter by a few
+        # mm; re-testing it let dev seed 3459 cross back over PB_SHORT and brake early (v4).
+        short = getattr(self, '_pb_deferring', False) or pred < self.PB_SHORT
+        ok = (not short or ex >= self.PB_CAP or since is None or since >= self.PB_LATE_S
               or any(self._pb_air) or near_deadline)
         self._pb_deferring = not ok
         self.pb_log.append([round(self.t, 3), round(ex, 4), round(pred, 4), None if since is None else round(since, 3),
