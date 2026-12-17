@@ -1,0 +1,137 @@
+{
+ "scope": "Fresh seeds 2000-2019 (unused), simulation only, statistics only (no trajectories, no depth frames). Opt-in --depth-average start-check fallback, default off. No tuning on 2000-2019. Dev smoke on 442/445/452 (already-used dev seeds) used only to check the implementation.",
+ "command": "--solver stick --turn-offset 0.04 plus arm flags. D: --sensor-error. F: --sensor-error --depth-average. A0: flags off. AF: --depth-average.",
+ "design": "Averaged path is a fallback only: used when the per-frame start-check fits give fewer than 3. Window frames (about 10) are buffered; head-camera pose in the odometry frame (skill.p, skill.height, skill.quat with joint encoders) must drift at most 1 cm and 0.3 deg over the window, else no averaged fit. Per-pixel mean over valid pixels (0.15-3 m), kept where at least 50% of frames are valid. One rack_front_gap fit with unchanged thresholds, same seed and ACQUIRE_RANGES sweep.",
+ "code_snapshot_sha256": "1c8d0da78522729d5c01fc32b87d52e081adc88a4b71190180fc136202723e52 (trimstack/navigation.py, final)",
+ "identity": {
+  "flags_off_seed440_trace_sha8": "29cec111 (match)",
+  "sensor_error_seed440_trace_sha8": "dc059353 (match)",
+  "note": "checked on the final code before the camera-pose fix; that fix only runs with the flag on"
+ },
+ "smoke_dev": {
+  "seeds": [
+   442,
+   445,
+   452
+  ],
+  "sensor_error_plus_depth_average": "start check still 'rack not visible' on all three; the averaged path gate was 'sway' on all three",
+  "sway_gate_values": {
+   "442": {
+    "cam_drift_m": 0.01335,
+    "cam_rot_deg": 2.3196
+   },
+   "445": {
+    "cam_drift_m": 0.00612,
+    "cam_rot_deg": 1.1947
+   },
+   "452": {
+    "cam_drift_m": 0.01041,
+    "cam_rot_deg": 1.4868
+   }
+  }
+ },
+ "arms": {
+  "D": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 10,
+   "full_loop": 10,
+   "averaged_fit_used": 0,
+   "failure_reasons": {
+    "Destination approach: Stopped outside the approach corridor": 1,
+    "vis_back: rack front lost": 1,
+    "turn: move timeout": 4,
+    "start check: rack not visible": 2,
+    "start check rejected: fit disagrees with odometry": 2
+   },
+   "loop_s": {
+    "n": 10,
+    "median": 79.96,
+    "p95": 84.04
+   }
+  },
+  "F": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 10,
+   "full_loop": 10,
+   "averaged_fit_used": 0,
+   "failure_reasons": {
+    "Destination approach: Stopped outside the approach corridor": 1,
+    "vis_back: rack front lost": 1,
+    "turn: move timeout": 4,
+    "start check: rack not visible": 2,
+    "start check rejected: fit disagrees with odometry": 2
+   },
+   "loop_s": {
+    "n": 10,
+    "median": 79.96,
+    "p95": 84.04
+   }
+  },
+  "A0": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 15,
+   "full_loop": 15,
+   "averaged_fit_used": 0,
+   "failure_reasons": {
+    "start check: correction limit reached": 3,
+    "vis_back: rack front lost": 1,
+    "fall (sensor tilt)": 1
+   },
+   "loop_s": {
+    "n": 15,
+    "median": 77.54,
+    "p95": 84.9
+   }
+  },
+  "AF": {
+   "n": 20,
+   "s13_dock": 20,
+   "destination_dock": 19,
+   "return_to_start": 15,
+   "full_loop": 15,
+   "averaged_fit_used": 0,
+   "failure_reasons": {
+    "start check: correction limit reached": 3,
+    "vis_back: rack front lost": 1,
+    "fall (sensor tilt)": 1
+   },
+   "loop_s": {
+    "n": 15,
+    "median": 77.54,
+    "p95": 84.9
+   }
+  }
+ },
+ "mcnemar_exact_full_loop": {
+  "D_vs_F": {
+   "x_only": 0,
+   "y_only": 0,
+   "p": 1.0,
+   "n": 20
+  },
+  "A0_vs_AF": {
+   "x_only": 0,
+   "y_only": 0,
+   "p": 1.0,
+   "n": 20
+  }
+ },
+ "trace_identity": {
+  "D_vs_F_identical_seeds": 20,
+  "A0_vs_AF_identical_seeds": 20
+ },
+ "averaged_path_fired": {
+  "starts_reaching_fallback": 2,
+  "gate_outcome": {
+   "sway": 2
+  }
+ },
+ "loop_time_note": "median and p95 over completed full loops (n stated), nearest-rank p95; median is the upper middle value for even n",
+ "interpretation": "Descriptive. The averaged fallback never produced a fit in 20 seeds because the policy-side sway gate (1 cm / 0.3 deg, fixed a priori) rejected both attempts. F is identical to D and AF to A0, so this paired test shows no effect of the feature, and does not test the averaging itself. Gate thresholds were not changed after seeing dev results."
+}

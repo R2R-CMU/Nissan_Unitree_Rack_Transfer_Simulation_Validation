@@ -1,0 +1,127 @@
+{
+  "scope": "Dev seeds 440-452 (already-used dev seeds), simulation only, statistics only (no per-frame data, no trajectories, no depth). Diagnosis of the D-arm start-check failure 'start check: rack not visible'. Instrumentation: trimstack/navigation.py and trimstack/unloaded_dock.py, opt-in env NAV_STARTCHECK_LOG=1 (default off).",
+  "command": "--solver stick --turn-offset 0.04 --sensor-error, seeds as listed; NAV_STARTCHECK_LOG=1 except where noted",
+  "identity": {
+    "flags_off_seed440_sha8": "29cec111",
+    "sensor_error_seed440_logger_off_sha8": "dc059353",
+    "sensor_error_seed440_logger_on_sha8": "dc059353",
+    "result": "match"
+  },
+  "runs": [
+    {
+      "run": "idoff_n440",
+      "seed": 440,
+      "logger": "off",
+      "trace_sha8": "29cec111",
+      "archived_sha8": "dc059353",
+      "sha_match_archived": null,
+      "return_to_start": "pass"
+    },
+    {
+      "run": "sens_n440_noenv",
+      "seed": 440,
+      "logger": "off",
+      "trace_sha8": "dc059353",
+      "archived_sha8": "dc059353",
+      "sha_match_archived": null,
+      "return_to_start": "pass"
+    },
+    {
+      "run": "sens_n440",
+      "seed": 440,
+      "logger": "on",
+      "trace_sha8": "dc059353",
+      "archived_sha8": "dc059353",
+      "sha_match_archived": true,
+      "return_to_start": "pass",
+      "start_frames": 10,
+      "usable_fits": 4,
+      "gap_edge_no_gap_attempts": 64,
+      "rack_front_vote_or_other_attempts": 32,
+      "frames_with_no_fit": 6,
+      "aisle_frames": 10
+    },
+    {
+      "run": "sens_n442",
+      "seed": 442,
+      "logger": "on",
+      "trace_sha8": "77e665ac",
+      "archived_sha8": "77e665ac",
+      "sha_match_archived": true,
+      "return_to_start": "start check: rack not visible",
+      "start_frames": 10,
+      "usable_fits": 2,
+      "gap_edge_no_gap_attempts": 73,
+      "rack_front_vote_or_other_attempts": 51,
+      "frames_with_no_fit": 8,
+      "aisle_frames": 10
+    },
+    {
+      "run": "sens_n445",
+      "seed": 445,
+      "logger": "on",
+      "trace_sha8": "9a3eadf7",
+      "archived_sha8": "9a3eadf7",
+      "sha_match_archived": true,
+      "return_to_start": "start check: rack not visible",
+      "start_frames": 10,
+      "usable_fits": 1,
+      "gap_edge_no_gap_attempts": 88,
+      "rack_front_vote_or_other_attempts": 41,
+      "frames_with_no_fit": 9,
+      "aisle_frames": 10
+    },
+    {
+      "run": "sens_n446",
+      "seed": 446,
+      "logger": "on",
+      "trace_sha8": "fc1ff983",
+      "archived_sha8": "fc1ff983",
+      "sha_match_archived": true,
+      "return_to_start": "pass",
+      "start_frames": 30,
+      "usable_fits": 29,
+      "gap_edge_no_gap_attempts": 54,
+      "rack_front_vote_or_other_attempts": 38,
+      "frames_with_no_fit": 1,
+      "aisle_frames": 10
+    },
+    {
+      "run": "sens_n448",
+      "seed": 448,
+      "logger": "on",
+      "trace_sha8": "15f48848",
+      "archived_sha8": "15f48848",
+      "sha_match_archived": true,
+      "return_to_start": "start check: rack not visible",
+      "start_frames": 10,
+      "usable_fits": 2,
+      "gap_edge_no_gap_attempts": 80,
+      "rack_front_vote_or_other_attempts": 45,
+      "frames_with_no_fit": 8,
+      "aisle_frames": 10
+    },
+    {
+      "run": "sens_n452",
+      "seed": 452,
+      "logger": "on",
+      "trace_sha8": "f6a01493",
+      "archived_sha8": "f6a01493",
+      "sha_match_archived": true,
+      "return_to_start": "start check: rack not visible",
+      "start_frames": 10,
+      "usable_fits": 1,
+      "gap_edge_no_gap_attempts": 80,
+      "rack_front_vote_or_other_attempts": 47,
+      "frames_with_no_fit": 9,
+      "aisle_frames": 10
+    }
+  ],
+  "notes": [
+    "Counts are per start-check window (about 10 frames per run; 446 logged 30 frames across its window).",
+    "Diagnosis: the start-check failure is at gap_edge (no 12 cm empty band), with rack_front passing at the odometry seed. Range about 1.41 m; depth sigma about 6.5 mm at that range vs about 1.2 mm at the 0.55 m aisle fit.",
+    "Counterfactual on logged occupancy groups: requiring min group width 3 cm recovers 0 extra gap detections (refutes the speck hypothesis).",
+    "Reviewer check (subagent): no behaviour-changing issues found in the instrumentation diff. Diagnostic note: a gap-less aisle fit logs as 2 values, not 3 with an explicit null (left as run; affects the log only).",
+    "Noise is drawn fresh per frame (trimstack/navigation.py _sensor_depth, srng at lines ~1031/1047), so temporal averaging is a candidate fix but untested: depth frames were not saved."
+  ]
+}

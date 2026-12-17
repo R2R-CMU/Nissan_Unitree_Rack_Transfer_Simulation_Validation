@@ -1,0 +1,882 @@
+{
+ "scope": "Paired fresh test of --point-pool (dev/dest-dock 3427c9c7), seeds 2020-2039, flags --solver stick --turn-offset 0.04. D = --sensor-error, P = D + --point-pool, A0 = flags off, AP = --point-pool. Simulation only.",
+ "store": "/home/r2r/nissan-dev-RgRTUU9V",
+ "arms": {
+  "D": {
+   "n": 20,
+   "full_loop": 12,
+   "wilson95": [
+    0.387,
+    0.781
+   ],
+   "loop_s_median": 77.03,
+   "loop_s_p95": 82.38,
+   "failures": {
+    "turn: move timeout": 1,
+    "S13 approach: Stopped outside the approach corridor": 2,
+    "start check rejected: fit disagrees with odometry": 2,
+    "start check: rack not visible": 3
+   },
+   "falls": 0,
+   "runs_with_pool_events": 0
+  },
+  "P": {
+   "n": 20,
+   "full_loop": 12,
+   "wilson95": [
+    0.387,
+    0.781
+   ],
+   "loop_s_median": 77.03,
+   "loop_s_p95": 82.38,
+   "failures": {
+    "turn: move timeout": 1,
+    "S13 approach: Stopped outside the approach corridor": 2,
+    "start check rejected: fit disagrees with odometry": 2,
+    "start check: rack not visible": 3
+   },
+   "falls": 0,
+   "runs_with_pool_events": 0
+  },
+  "A0": {
+   "n": 20,
+   "full_loop": 14,
+   "wilson95": [
+    0.481,
+    0.855
+   ],
+   "loop_s_median": 76.44999999999999,
+   "loop_s_p95": 84.94,
+   "failures": {
+    "turn: move timeout": 2,
+    "Destination approach: Stopped outside the approach corridor": 2,
+    "fall (sensor tilt)": 1,
+    "S13 approach: Stopped outside the approach corridor": 1
+   },
+   "falls": 0,
+   "runs_with_pool_events": 0
+  },
+  "AP": {
+   "n": 20,
+   "full_loop": 14,
+   "wilson95": [
+    0.481,
+    0.855
+   ],
+   "loop_s_median": 76.44999999999999,
+   "loop_s_p95": 84.94,
+   "failures": {
+    "turn: move timeout": 2,
+    "Destination approach: Stopped outside the approach corridor": 2,
+    "fall (sensor tilt)": 1,
+    "S13 approach: Stopped outside the approach corridor": 1
+   },
+   "falls": 0,
+   "runs_with_pool_events": 0
+  }
+ },
+ "pairs": {
+  "D_vs_P": {
+   "discordant": [
+    0,
+    0
+   ],
+   "mcnemar_exact_p": 1.0,
+   "trace_identical_seeds": 20
+  },
+  "A0_vs_AP": {
+   "discordant": [
+    0,
+    0
+   ],
+   "mcnemar_exact_p": 1.0,
+   "trace_identical_seeds": 20
+  }
+ },
+ "per_seed": {
+  "D": {
+   "2020": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f1cfe4c6"
+   },
+   "2021": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "aa5dcfb0"
+   },
+   "2022": {
+    "ok": true,
+    "t": 76.14,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2f2a9712"
+   },
+   "2023": {
+    "ok": true,
+    "t": 79.02,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "69ac1849"
+   },
+   "2024": {
+    "ok": true,
+    "t": 81.76,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "a01228f7"
+   },
+   "2025": {
+    "ok": true,
+    "t": 81.10000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ce89d3a4"
+   },
+   "2026": {
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "fail": [
+     "failed start check (inconsistent)"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "359db601"
+   },
+   "2027": {
+    "ok": true,
+    "t": 77.0,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "930aef6d"
+   },
+   "2028": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "82753cbc"
+   },
+   "2029": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "3c621376"
+   },
+   "2030": {
+    "ok": true,
+    "t": 82.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "564599ba"
+   },
+   "2031": {
+    "ok": true,
+    "t": 73.94,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "fab74eb5"
+   },
+   "2032": {
+    "ok": true,
+    "t": 77.06,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "37a03ce7"
+   },
+   "2033": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "524bc0e0"
+   },
+   "2034": {
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "fail": [
+     "failed start check (inconsistent)"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f9b3b1d8"
+   },
+   "2035": {
+    "ok": true,
+    "t": 74.72,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "b4a261c7"
+   },
+   "2036": {
+    "ok": true,
+    "t": 74.86,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "cfa9cfda"
+   },
+   "2037": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "eda216e1"
+   },
+   "2038": {
+    "ok": true,
+    "t": 73.82000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "69c5bca9"
+   },
+   "2039": {
+    "ok": true,
+    "t": 79.36,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "bd378e9a"
+   }
+  },
+  "P": {
+   "2020": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f1cfe4c6"
+   },
+   "2021": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "aa5dcfb0"
+   },
+   "2022": {
+    "ok": true,
+    "t": 76.14,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2f2a9712"
+   },
+   "2023": {
+    "ok": true,
+    "t": 79.02,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "69ac1849"
+   },
+   "2024": {
+    "ok": true,
+    "t": 81.76,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "a01228f7"
+   },
+   "2025": {
+    "ok": true,
+    "t": 81.10000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ce89d3a4"
+   },
+   "2026": {
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "fail": [
+     "failed start check (inconsistent)"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "359db601"
+   },
+   "2027": {
+    "ok": true,
+    "t": 77.0,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "930aef6d"
+   },
+   "2028": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "82753cbc"
+   },
+   "2029": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "3c621376"
+   },
+   "2030": {
+    "ok": true,
+    "t": 82.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "564599ba"
+   },
+   "2031": {
+    "ok": true,
+    "t": 73.94,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "fab74eb5"
+   },
+   "2032": {
+    "ok": true,
+    "t": 77.06,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "37a03ce7"
+   },
+   "2033": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "524bc0e0"
+   },
+   "2034": {
+    "ok": false,
+    "t": null,
+    "reason": "start check rejected: fit disagrees with odometry",
+    "fail": [
+     "failed start check (inconsistent)"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f9b3b1d8"
+   },
+   "2035": {
+    "ok": true,
+    "t": 74.72,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "b4a261c7"
+   },
+   "2036": {
+    "ok": true,
+    "t": 74.86,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "cfa9cfda"
+   },
+   "2037": {
+    "ok": false,
+    "t": null,
+    "reason": "start check: rack not visible",
+    "fail": [
+     "failed start check"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "eda216e1"
+   },
+   "2038": {
+    "ok": true,
+    "t": 73.82000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "69c5bca9"
+   },
+   "2039": {
+    "ok": true,
+    "t": 79.36,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "bd378e9a"
+   }
+  },
+  "A0": {
+   "2020": {
+    "ok": true,
+    "t": 78.72,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "c633b648"
+   },
+   "2021": {
+    "ok": true,
+    "t": 74.08,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "b3b89c1c"
+   },
+   "2022": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "6897c5b0"
+   },
+   "2023": {
+    "ok": true,
+    "t": 75.88,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "8efe44ee"
+   },
+   "2024": {
+    "ok": true,
+    "t": 75.12,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "08596ff7"
+   },
+   "2025": {
+    "ok": true,
+    "t": 70.76,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "778f303f"
+   },
+   "2026": {
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed destination approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "019bee94"
+   },
+   "2027": {
+    "ok": true,
+    "t": 76.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "0246eea3"
+   },
+   "2028": {
+    "ok": false,
+    "t": null,
+    "reason": "fall (sensor tilt)",
+    "fail": [
+     "failed fall"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f560b755"
+   },
+   "2029": {
+    "ok": true,
+    "t": 76.08,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "a2e1b50a"
+   },
+   "2030": {
+    "ok": true,
+    "t": 74.60000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2ca48854"
+   },
+   "2031": {
+    "ok": true,
+    "t": 79.46000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "42ef9bcb"
+   },
+   "2032": {
+    "ok": true,
+    "t": 84.68,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "d83f9325"
+   },
+   "2033": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "9831bdfb"
+   },
+   "2034": {
+    "ok": true,
+    "t": 84.3,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ef044917"
+   },
+   "2035": {
+    "ok": true,
+    "t": 84.94,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2f7e87ca"
+   },
+   "2036": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "c3b0a5a6"
+   },
+   "2037": {
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed destination approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "90a531b6"
+   },
+   "2038": {
+    "ok": true,
+    "t": 76.52,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ee3c43fd"
+   },
+   "2039": {
+    "ok": true,
+    "t": 80.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "151fe309"
+   }
+  },
+  "AP": {
+   "2020": {
+    "ok": true,
+    "t": 78.72,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "c633b648"
+   },
+   "2021": {
+    "ok": true,
+    "t": 74.08,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "b3b89c1c"
+   },
+   "2022": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "6897c5b0"
+   },
+   "2023": {
+    "ok": true,
+    "t": 75.88,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "8efe44ee"
+   },
+   "2024": {
+    "ok": true,
+    "t": 75.12,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "08596ff7"
+   },
+   "2025": {
+    "ok": true,
+    "t": 70.76,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "778f303f"
+   },
+   "2026": {
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed destination approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "019bee94"
+   },
+   "2027": {
+    "ok": true,
+    "t": 76.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "0246eea3"
+   },
+   "2028": {
+    "ok": false,
+    "t": null,
+    "reason": "fall (sensor tilt)",
+    "fail": [
+     "failed fall"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "f560b755"
+   },
+   "2029": {
+    "ok": true,
+    "t": 76.08,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "a2e1b50a"
+   },
+   "2030": {
+    "ok": true,
+    "t": 74.60000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2ca48854"
+   },
+   "2031": {
+    "ok": true,
+    "t": 79.46000000000001,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "42ef9bcb"
+   },
+   "2032": {
+    "ok": true,
+    "t": 84.68,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "d83f9325"
+   },
+   "2033": {
+    "ok": false,
+    "t": null,
+    "reason": "S13 approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed S13 approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "9831bdfb"
+   },
+   "2034": {
+    "ok": true,
+    "t": 84.3,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ef044917"
+   },
+   "2035": {
+    "ok": true,
+    "t": 84.94,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "2f7e87ca"
+   },
+   "2036": {
+    "ok": false,
+    "t": null,
+    "reason": "turn: move timeout",
+    "fail": [
+     "failed turn"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "c3b0a5a6"
+   },
+   "2037": {
+    "ok": false,
+    "t": null,
+    "reason": "Destination approach: Stopped outside the approach corridor",
+    "fail": [
+     "failed destination approach"
+    ],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "90a531b6"
+   },
+   "2038": {
+    "ok": true,
+    "t": 76.52,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "ee3c43fd"
+   },
+   "2039": {
+    "ok": true,
+    "t": 80.38,
+    "reason": "",
+    "fail": [],
+    "falls": 0,
+    "pool_events": 0,
+    "trace": "151fe309"
+   }
+  }
+ }
+}

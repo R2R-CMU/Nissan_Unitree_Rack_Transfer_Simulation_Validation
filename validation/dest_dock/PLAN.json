@@ -1,0 +1,302 @@
+{
+  "study": "dest-dock: unloaded walk-to-dock at destination openings with an opt-in crouch transition",
+  "scope_note": "Simulation only. No part is carried. Dock only; the return leg is recorded but is not a dock criterion.",
+  "base_commit": "af40a30b",
+  "code": {
+    "new_module": "trimstack/crouch.py (CrouchDestApproach, crouch_path per-waypoint warm-started IK, crouch_legs)",
+    "changed": "trimstack/navigation.py: Mission and run() gain dest_slot (default D01) and crouch (default False) parameters; CLI --dest-slot and --crouch. Default path is unchanged (see replay check).",
+    "review": "Reviewer (Opus) found no HIGH issues; MEDIUM straight-line joint interpolation (ankle drift 25 mm at D17) was fixed before validation with per-waypoint IK (measured drift 0.46 mm D07, 2.1 mm D17)."
+  },
+  "configurations": {
+    "C0_baseline_D01": {
+      "command": "python -m trimstack.navigation --out DIR --seed N",
+      "dest_slot": "D01",
+      "crouch": false,
+      "role": "round-13 standing dock; control for the destination leg"
+    },
+    "C1_crouch_D07": {
+      "command": "python -m trimstack.navigation --out DIR --seed N --dest-slot D07 --crouch",
+      "dest_slot": "D07",
+      "crouch": true,
+      "role": "mid-crouch destination (base z 0.7416, knee 0.80)"
+    }
+  },
+  "slot_status": {
+    "note": "dest_dock_qualifies() requires the dock y to lie beyond the +y end post of the destination rack (target_post1_0, edge y -0.150). Only D01 and D07 qualify with the current lateral reference.",
+    "D01": {
+      "stance_class": "standing",
+      "base_z": 0.7842,
+      "knee": 0.3,
+      "qualifies": true
+    },
+    "D07": {
+      "stance_class": "mid crouch",
+      "base_z": 0.7416,
+      "knee": 0.8,
+      "qualifies": true
+    },
+    "D02-D06": {
+      "stance_class": "standing",
+      "qualifies": false
+    },
+    "D08-D12": {
+      "stance_class": "mid crouch",
+      "base_z": 0.7416,
+      "qualifies": false
+    },
+    "D13-D16": {
+      "stance_class": "deep crouch",
+      "base_z": 0.6719,
+      "knee": 1.25,
+      "qualifies": false
+    },
+    "D17-D18": {
+      "stance_class": "deepest crouch",
+      "base_z": 0.6217,
+      "knee": 1.5,
+      "qualifies": false
+    },
+    "S25-S30": {
+      "stance_class": "deep/deepest crouch",
+      "qualifies": "not testable: Approach accepts only S13 (needs the c24ca54c lateral-reference generalization)"
+    },
+    "decision": "Only C1 (D07) and the C0 control are in scope for validation. The other slots are a capability limit of the lateral reference, recorded as not tested, not as failures."
+  },
+  "metrics": {
+    "dest_dock_success": "navigation.run legs.dest_dock.success",
+    "dock_error": "legs.dest_dock.dock_error x, y, yaw, evaluator truth minus design goal",
+    "dock_time_s": "legs.dest_dock.time_s, from 'Destination approach started' to 'Destination dock ready' events",
+    "falls": "falls_total and legs.dest_dock.falls",
+    "rack_contact_ms": "legs.dest_dock.rack_contact_ms, zero threshold: any contact step counts",
+    "invalid_contact_ms": "legs.dest_dock.invalid_contact_ms",
+    "registration": "the 'Destination dock ready' event (head-depth estimate accepted at the stance) plus the controller reason",
+    "return_leg": "legs.return_to_start: recorded only, not a dock criterion"
+  },
+  "pass_rule": {
+    "dock_pass": "dest_dock.success is true, which requires |x| and |y| <= 0.075 m, |yaw| <= 0.16 rad, no falls, zero rack_contact_ms and zero invalid_contact_ms. The 'Destination dock ready' event must occur.",
+    "any_contact": "Any rack or invalid contact step fails the run, however short (0 ms threshold)."
+  },
+  "failure_classes": [
+    "F1 corridor stop: 'Stopped outside the approach corridor'",
+    "F2 rack lost or no recent estimate",
+    "F3 crouch blocked: 'Crouch transition blocked' (IK or support/collision check)",
+    "F4 unexpected stance height",
+    "F5 could not settle at observation stance",
+    "F6 approach timeout or settle timeout",
+    "F7 fall",
+    "F8 contact: rack or invalid contact steps",
+    "F9 dock error outside tolerance",
+    "F10 other"
+  ],
+  "seeds": {
+    "dev_tuning_range": "0-999",
+    "dev_used_so_far": [
+      0,
+      1,
+      2
+    ],
+    "dev_use_declared": "D07 bring-up only (seeds 0-2 and the bitwise check on seed 0). No parameter was tuned after dev results; the code was fixed before validation.",
+    "validation_range": "5200-5299 (fresh perturbed)",
+    "validation_planned": "5200-5209 (10 seeds), identical seeds for C0 and C1 (paired)",
+    "validation_reserved_unspent": "5210-5299 remain unspent for the full 100-seed design; they are not used in this study",
+    "forbidden": "5000-5199 (spent or reserved) and 900001+"
+  },
+  "analysis": {
+    "per_configuration": "pass count, Wilson 95% CI, median and p95 dock_time_s (passing and failing runs with a dock time), every failure with its class",
+    "paired": "C1 versus C0 on the same seeds, reported as counts only; no pooling across slots"
+  },
+  "limitations_declared": [
+    "The validation is 10 seeds per configuration, far below the 100 per slot stated in the brief. Wilson intervals are wide.",
+    "A full mission costs about 5 to 7 minutes of wall time on the shared host, so the full 24-slot 100-seed design is not feasible in this session.",
+    "Seeds 5210-5299 are unspent and may be used only under a later pre-registered amendment."
+  ],
+  "solver_profile": {
+    "primary": "stick (impratio 50, physics model only; set by navigation.run(solver='stick') / --solver stick). Gate for this study per the owner.",
+    "secondary": "release (default impratio 5 from the XML; navigation default). Reported separately, never pooled with stick.",
+    "default_behaviour": "solver defaults to 'release' and leaves the model untouched, so existing runs are unchanged.",
+    "release_runs_started_before_declaration": {
+      "note": "Started before the solver declaration by an earlier queue under the default (release) profile. Kept, not discarded, reported as the release secondary, and not counted as primary validation.",
+      "dev": [
+        "dev_s0_final_C1 (crouch D07, seed 0)"
+      ],
+      "validation_release_secondary": [
+        "val_C0_5200",
+        "val_C1_5200",
+        "val_C0_5201",
+        "val_C1_5201",
+        "val_C1_5202",
+        "val_C0_5202",
+        "val_C1_5203",
+        "val_C0_5203"
+      ],
+      "queue_stopped_at": "seed 5203; seeds 5204-5209 under release were not started"
+    },
+    "primary_validation": "stick_C1_5200..5209 and stick_C0_5200..5209 (paired)",
+    "dev_sanity": "dev_s0_stick_C1 and bitwise_default_s0b (default path trace must equal 733b94a9 for seed 0)"
+  },
+  "review_after_validation": {
+    "reviewer_2": "No HIGH. MEDIUM: waypoint ankle targets are re-anchored to the previous solution (drift could accumulate; measured worst 2.1 mm at D17 and 0.46 mm at D07). MEDIUM: result.json does not record solver, crouch or dest_slot (mapping is by run name, see RESULTS.json). MEDIUM: _Arm.ff checks lateral support only, so fore-aft centre-of-mass shift at deep crouch is not checked. LOW: no joint-limit margin; per-component step clip.",
+    "decision": "Not changed after validation started, to keep the pre-registration valid. Listed as limitations."
+  },
+  "phase2": {
+    "status": "pre-registered before phase-2 validation runs; code frozen at the commit that carries this file",
+    "changes_since_phase1": [
+      "Stand-up after the destination dock (CrouchDestApproach.begin_stand_up / tick; Mission stage 'stand_up'), so the loop continues to the return from a standing posture. Opt-in with crouch.",
+      "Single ankle anchor per transition (crouch_path no longer re-anchors per waypoint).",
+      "Joint-limit margin 0.012 rad (as _Arm.solve); per-joint IK step clip 0.05 rad.",
+      "result.json records solver, crouch, dest_slot and crouch_code_sha256."
+    ],
+    "phase1_results_note": "Phase-1 validation (5200-5209) ran on the earlier code (re-anchored waypoints, no stand-up). Reported as phase 1 only, not pooled with phase 2.",
+    "configurations": {
+      "P2_C1_crouch_stand_D07": "navigation --dest-slot D07 --crouch --solver stick: full loop (S13 dock, crouch dock D07, stand-up, return to start).",
+      "P2_C0_standing_D01": "navigation --solver stick: full loop with the standing dock at D01 (control, no crouch)."
+    },
+    "slot_set": {
+      "tested": [
+        "D07 (mid crouch, lateral gate passes)",
+        "D01 (standing control, lateral gate passes)"
+      ],
+      "reduced_from_brief": "The other destination slots (D02-D06, D08-D18) and S25-S30 are not run. They fail the lateral gate and no lateral reference is validated yet (see lateral_reference below). This slot reduction is declared here before validation, as the coordinator allowed."
+    },
+    "seeds": {
+      "validation": "5210-5219 (10 seeds), paired between P2_C1 and P2_C0",
+      "unspent": "5220-5299, not used in this phase",
+      "dev_used": "0 (stand-up and default-path checks); 0-2 in phase 1"
+    },
+    "pass_rule": {
+      "dock": "Destination dock ready event and dest_dock.success (|x|,|y| <= 0.075 m, |yaw| <= 0.16 rad, no falls, zero rack and invalid contact ms).",
+      "full_loop": "Dock pass and stand-up completes (no failed stand-up) and return_to_start.success, with zero falls and zero rack or invalid contact ms over the whole mission.",
+      "primary_metric": "full_loop pass count per configuration, Wilson 95%; median and p95 full_loop_s over full-loop passes; dock pass counted separately."
+    },
+    "failure_classes_added": [
+      "F11 stand-up blocked or could not stand up"
+    ],
+    "lateral_reference": {
+      "status": "Not delivered in phase 2.",
+      "evidence": "Destination front-face head-depth returns are dense at D02, D09 and D13 stances (for example 14k-41k points in the front band), so isolated divider edges are not identified with the current window and gap logic. Dividers are 3 mm thick at a 141 mm pitch (target_divider_*, cheeks at y -0.177 and -1.023). Gap-based fitting for interior openings needs a dedicated study. Tags were not checked in phase 2."
+    },
+    "limits": [
+      "10 seeds per configuration: intervals are wide.",
+      "Two slots only. The reduction is declared above."
+    ]
+  },
+  "phase3": {
+    "status": "pre-registered before any phase-3 run. Code frozen at the commit that carries this section.",
+    "purpose": "Amendment 6 section 5: a paired stick-versus-release comparison of the baseline unloaded loop.",
+    "decision_statement": "This is a measurement, not an adoption. Stick is not adopted and the release profile remains the pass criterion. The paired difference is reported with a McNemar exact p-value. No decision on the profile is made in this phase.",
+    "configuration": {
+      "C_baseline": "Baseline unloaded loop, D01 standing dock, default code path (no --crouch, no dest_slot override, default crouch False).",
+      "release_arm": "navigation --seed N (solver release, the default).",
+      "stick_arm": "navigation --seed N --solver stick (impratio 50 on the physics model only)."
+    },
+    "seeds": {
+      "range": "5220-5259 (40 fresh perturbed seeds)",
+      "pairing": "identical seeds in both arms",
+      "forbidden": "5000-5199 spent/reserved; 900001+ not used; 5200-5219 used in phases 1-2"
+    },
+    "pass_rule": "Full loop pass: legs s13_dock, dest_dock and return_to_start all success; no falls (falls_total 0); zero rack_contact_ms and zero invalid_contact_ms in every leg; mission reaches 'mission done' (full_loop_s not null).",
+    "metrics": [
+      "Full-loop pass count with Wilson 95% CI, for each arm.",
+      "Median and p95 full_loop_s over full-loop passes, for each arm.",
+      "Falls, rack contacts (ms and bodies), invalid contacts, per arm.",
+      "Every failure per run with its class (leg and controller reason).",
+      "Paired table: both pass, stick only, release only, both fail; McNemar exact two-sided p-value on the discordant pairs (b = release pass and stick fail, c = stick pass and release fail; p = 2*P(X<=min(b,c)) with X~Binomial(b+c, 0.5), capped at 1)."
+    ],
+    "analysis_rules": "Report the paired difference in pass rate with the discordant counts. Do not pool with phases 1-2 (different code states). Do not reclassify any run.",
+    "limits": [
+      "40 paired seeds give limited power; a non-significant result is not evidence of equivalence.",
+      "Host load was high during phase 2; wall-time medians are affected by load and are reported as measured.",
+      "Lateral reference for D02-D18 is out of scope for this phase."
+    ],
+    "reviewer_open_items": [
+      "Reviewer (final, no HIGH): MEDIUM stand-up completion does not check pelvis height against walk_z (crouch-only code). MEDIUM stand-up contacts are counted in leg 2 (crouch-only). LOW failed stand-up event name in the parent stage map. These touch only the crouch path, which phase 3 does not run; they are open and recorded, not fixed, to keep the code frozen for this pre-registration."
+    ],
+    "concurrency": "At most 3 sims. Dropped to 2 while the 1-minute load is above 60. Nothing killed."
+  },
+  "phase4": {
+    "status": "Registered before any phase-4 evaluation run. Diagnosis used dev seeds 100-111 (reproduction) and read-only phase-3 logs (clues only, not evaluation).",
+    "diagnosis": {
+      "symptom": "Return-leg 'turn: move timeout' under stick (5/40 paired seeds: 5230, 5244, 5246, 5252, 5254) and release (2/40: 5220, 5223). Stick and release both show it.",
+      "mechanism": "The final in-place turn reaches the 0.05 rad IMU tolerance edge and creeps there. In the move phase the PI twist is nonzero but small, and the planner ignores small yaw commands, so the heading stalls at 0.05-0.07 rad (the stall lasts about 2 s in seed 106) until the move watchdog (2 s + |dyaw|/0.25) fires. In the settle phase the minimum step of 0.2 rad/s is applied, but the move phase never gets there.",
+      "evidence": [
+        "All 9 turn timeouts in phase 3 end with heading residual 0.049-0.056 rad (YAW_TOL 0.05). Passing runs end inside tolerance.",
+        "Dev seed 106 under stick: heading 0.182 at t 62.6-64.9 s (stalled), 0.058 at 67.1 s, timeout at 67.2 s. The same seed under release passes through 0.063-0.069 and completes."
+      ],
+      "ruled_out": "Foot slip and SONIC saturation are not the cause here: the heading is stationary, not oscillating, and the tilt, gyro and rate checks pass. The difference between arms is the trajectory, not a structural stick effect."
+    },
+    "fix": {
+      "name": "turn deadband breaker (MissionSkill.TURN_FIX_BAND)",
+      "definition": "In the move phase of a turn, when YAW_TOL <= |heading error| < band (band 0.15 rad), the twist is sign(err) * 0.2 rad/s, the minimum step already used in settle. Otherwise unchanged.",
+      "flag": "navigation --turn-fix 0.15 (default off; None leaves the code path unchanged).",
+      "arm_scope": "Evaluated under stick only."
+    },
+    "dev_evaluation": {
+      "seeds": "100-119 (20). Baseline stick on 100-111 already run; baseline stick on 112-119 added. Fix arm: stick + --turn-fix 0.15 on 100-119.",
+      "decision_rule": "Fix holds if: (a) turn timeouts in the fix arm are fewer than in baseline on the same seeds, (b) the full-loop pass count in the fix arm is not lower than baseline, (c) zero falls and zero rack or invalid contact in the fix arm, and (d) no new failure class appears."
+    },
+    "validation": {
+      "seeds": "5260-5299 (40, fresh). Paired: stick baseline vs stick + --turn-fix 0.15.",
+      "conditional": "Run only if the dev decision rule holds.",
+      "metrics": "Full-loop pass with Wilson 95%, McNemar exact (paired), median/p95 loop time, falls, contacts, every failure with class."
+    },
+    "concurrency": "At most 3 sims. Drop to 2 when load above 60. Nothing killed.",
+    "dev_result_variant_A": {
+      "arm": "stick + --turn-fix 0.15 on dev 100-119 vs stick baseline (100-119).",
+      "baseline": {
+        "pass": 14,
+        "turn_timeouts": 1,
+        "n": 20
+      },
+      "fix_A": {
+        "pass": 10,
+        "turn_timeouts": 8,
+        "n": 20
+      },
+      "decision": "Variant A does NOT hold (decision rule failed: more turn timeouts and fewer passes). Not evaluated on validation seeds. Kept as a negative result under --turn-fix."
+    },
+    "variant_B_registered": {
+      "name": "move-to-settle handover band (MissionSkill.TURN_HANDOVER, flag --turn-handover 0.08)",
+      "definition": "In the move phase of a turn, zero twist once |heading error| < 0.08 rad. This ends the move phase and hands over to settle, which already applies the 0.05 tolerance hold and the 0.12 rad settle-timeout acceptance. Default (None) is unchanged.",
+      "arm_scope": "stick only",
+      "dev_evaluation": "Dev seeds 100-119, stick + --turn-handover 0.08. Same decision rule as above.",
+      "validation": "Conditional on the dev rule. Seeds 5260-5299, paired against stick baseline, 40 seeds."
+    },
+    "dev_result_variant_B": {
+      "arm": "stick + --turn-handover 0.08 on dev 100-119.",
+      "baseline": {
+        "pass": 14,
+        "turn_timeouts": 1,
+        "n": 20
+      },
+      "variant_B": {
+        "pass": 15,
+        "turn_timeouts": 0,
+        "n": 20,
+        "contact_runs": [
+          "d4hand_stk_114: 149 ms rack and 149 ms invalid contact in the destination leg"
+        ],
+        "falls": 0
+      },
+      "decision": "Variant B does NOT hold: the zero-contact condition of the dev rule is violated on seed 114. Not run on validation seeds."
+    },
+    "outcome": "No fix is validated. No phase-4 validation run was made. The turn-timeout mechanism is characterised (deadband at the tolerance edge, see diagnosis). Variant A and variant B are both negative on dev. Both flags remain off by default.",
+    "crouch_medium_fixes": "Committed separately: stand-up completes only at walking height (encoder-FK within 0.02 m), and stand-up contacts are attributed to leg 3. Reviewed with no HIGH or MEDIUM findings. Dev check: D07 crouch seed 0 full loop passes, 77.1 s, zero contacts; default bitwise unchanged.",
+    "turn_primitive_study": {
+      "method": "Empty floor (racks, sources, parts collision-disabled), stick, dev seeds 1-2. Mission turn_in_place primitive (loco_study skillturn:<deg>) at -90, -45, -20, -5, +5, +20, +45, +90 degrees. Residual = truth turn minus commanded angle.",
+      "findings": [
+        "Residuals are small and mostly one-sided: undershoot 1.5-4 deg on -90, -45, -20, +20, +45, +90; overshoot +2 deg on +5. The turn stops when the heading error first falls inside the 0.05 rad (2.9 deg) tolerance, so the stop lands near the tolerance edge on the approach side.",
+        "Failures in the study: -20 deg settle timeout on both seeds (residual +4.0 deg), -5 deg move timeout on seed 2 (residual +3.3 deg).",
+        "The nine phase-3 turn timeouts all end at heading residual +0.049 to +0.056 rad, i.e. the same short-side sign. This matches the undershoot pattern for negative turns.",
+        "The +0.025 rad/s zero-command drift is of the same order as the negative-turn undershoot over 2-3 s, but it does not explain the +5 and +20 cases. A drift feedforward is not used: cancelling +0.025 would need a command of about -0.02 to -0.2, which the curve shows realises a positive rate (sign reversal). So a drift feedforward is undefined in the region it would act."
+      ],
+      "fix_candidate": {
+        "name": "turn target offset (MissionSkill.TURN_OFFSET, flag --turn-offset 0.04)",
+        "definition": "turn_in_place(angle) aims at angle + sign(angle) * 0.04 rad, so the move phase stops near the true angle instead of short of it.",
+        "arm_scope": "stick only, opt-in flag, default off.",
+        "post_hoc_check": "On the 16 study runs, mean absolute residual 2.18 deg -> 1.32 deg, but the maximum rises from 4.08 to 4.50 deg. This is a prediction, not a validated result.",
+        "dev_evaluation": "Dev seeds 100-119, stick + --turn-offset 0.04. Same decision rule as variants A and B: fewer turn timeouts than the stick baseline on the same seeds, pass count not lower, zero falls and zero rack or invalid contact in the arm, and no new failure class."
+      },
+      "validation": "Only if the dev rule holds: seeds 5260-5299 paired against stick baseline."
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "scope": "Descriptive dev measurement, seeds 440-459, simulation only, no decision rule. Statistics only; no trajectories.",
+  "code": "navigation.py at commit 6eb6e0c3 (flag split); arms A-C run from its snapshot; arm D is store nissan-dev-jCiN3EdZ (86d3ceb0 code, identical sensor-error path)",
+  "command": "--solver stick --turn-offset 0.04 plus the arm flags, seeds 440-459",
+  "arms": {
+    "A": {
+      "description": "model off (legacy constant noise 0.6 mm + 5% dropout; no extrinsic)",
+      "n": 20,
+      "s13_dock": 20,
+      "destination_dock": 18,
+      "return_to_start": 15,
+      "full_loop": 15,
+      "failure_reasons": {
+        "none": 15,
+        "turn: move timeout": 3,
+        "Destination approach: Stopped outside the approach corridor": 2
+      }
+    },
+    "B": {
+      "description": "--sensor-error-noise (range noise + 5% dropout; no extrinsic)",
+      "n": 20,
+      "s13_dock": 20,
+      "destination_dock": 17,
+      "return_to_start": 10,
+      "full_loop": 10,
+      "failure_reasons": {
+        "none": 11,
+        "start check: rack not visible": 2,
+        "Destination approach: Stopped outside the approach corridor": 2,
+        "turn: move timeout": 2,
+        "start check rejected: fit disagrees with odometry": 2,
+        "Destination approach: Rack lost": 1
+      }
+    },
+    "C": {
+      "description": "--sensor-error-extrinsic (legacy noise kept; extrinsic only)",
+      "n": 20,
+      "s13_dock": 20,
+      "destination_dock": 20,
+      "return_to_start": 20,
+      "full_loop": 20,
+      "failure_reasons": {
+        "none": 20
+      }
+    },
+    "D": {
+      "description": "--sensor-error (range noise + dropout + extrinsic)",
+      "n": 20,
+      "s13_dock": 20,
+      "destination_dock": 19,
+      "return_to_start": 9,
+      "full_loop": 8,
+      "failure_reasons": {
+        "none": 9,
+        "start check: rack not visible": 7,
+        "start check: correction limit reached": 1,
+        "turn: move timeout": 3
+      }
+    }
+  },
+  "mcnemar_full_loop": {
+    "A_vs_D": {
+      "x_only": 8,
+      "y_only": 1,
+      "exact_two_sided_p": 0.039062
+    },
+    "B_vs_D": {
+      "x_only": 7,
+      "y_only": 5,
+      "exact_two_sided_p": 0.774414
+    },
+    "C_vs_D": {
+      "x_only": 12,
+      "y_only": 0,
+      "exact_two_sided_p": 0.000488
+    },
+    "A_vs_B": {
+      "x_only": 9,
+      "y_only": 4,
+      "exact_two_sided_p": 0.266846
+    },
+    "A_vs_C": {
+      "x_only": 0,
+      "y_only": 5,
+      "exact_two_sided_p": 0.0625
+    },
+    "B_vs_D_extrinsic_given_noise": {
+      "x_only": 7,
+      "y_only": 5,
+      "exact_two_sided_p": 0.774414
+    }
+  },
+  "mcnemar_return_to_start": {
+    "A_vs_D": {
+      "x_only": 7,
+      "y_only": 1,
+      "exact_two_sided_p": 0.070312
+    },
+    "C_vs_D": {
+      "x_only": 11,
+      "y_only": 0,
+      "exact_two_sided_p": 0.000977
+    }
+  },
+  "identity_checks": {
+    "seed": 440,
+    "flags_off_new_code_sha256": "29cec111d962ce811c1d466047587bc360386454ba9376c198ffa54b0cf81893",
+    "parent_2bfc7e11_flags_off_sha256": "29cec111d962ce811c1d466047587bc360386454ba9376c198ffa54b0cf81893",
+    "sensor_error_new_code_sha256": "dc059353c677afd0d854885eb7fa77aa2c216050b31dc3a74c85ce3d385ba7c4",
+    "jCiN3EdZ_sensor_error_sha256": "dc059353c677afd0d854885eb7fa77aa2c216050b31dc3a74c85ce3d385ba7c4",
+    "result": "both match"
+  },
+  "notes": [
+    "Arm A/B/C/D seeds 440-459 use the same seeds and command; per-seed rows are withheld (statistics only).",
+    "Flags off with nonzero seed keeps the legacy constant 0.6 mm noise and 5% dropout, so arm A is not a noise-free arm; B vs A compares the range model with the legacy constant model, not noise on vs off.",
+    "Full loop = s13_dock, dest_dock and return_to_start all succeeded. Seed 454 arm D returned to start with dest_dock failed.",
+    "Arm D return failures \"start check: rack not visible\" = 7 (all in the final 1 s start-check window after the vis_to back-walk)."
+  ]
+}

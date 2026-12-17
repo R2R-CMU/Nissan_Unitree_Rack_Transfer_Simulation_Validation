@@ -33,6 +33,8 @@ class Approach:
     retry_budget_s=3.0
     retry_min_speed=.20
 
+    noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
+
     def __init__(self, root, slot, weights):
         if slot != 'S13':
             raise ValueError('Outer-edge localization qualified only for S13')
@@ -72,6 +74,7 @@ class Approach:
         self.nom=None
         self.imu=np.array([1.,0.,0.,0.])
         self.ready=False
+        self.ready_estimate=None   # record only: first accepted stance estimate (no control use)
         self.reason=''
         self.info={'phase':self.stage,'sensor':'Head depth, gyro and encoders'}
         self.ramp=None
@@ -134,7 +137,7 @@ class Approach:
         self.stage='Raise torso and arm for observation'
 
     def _visual(self,obs):
-        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias)
+        hit=rack_front(self.m,self.d,obs.depth,self.range,self.bias,noise_spec=self.noise_spec)
         if hit is None:
             return
         distance,bias,edge,n=hit
@@ -226,6 +229,9 @@ class Approach:
                     self.nom[:7]=est[:7]
                     self.imu=est[3:7].copy()
                     self.ready=True
+                    if self.ready_estimate is None and np.all(np.isfinite(est[:7])):
+                        self.ready_estimate=dict(range=float(self.range), y=float(self.y), bias=float(self.bias),
+                                                 frame_s=float(self.last_seen), est=est[:7].tolist())
                     self.stage='Ready for head registration'
                     self.info['estimated_base']=est[:7].tolist()
         if self.reason:

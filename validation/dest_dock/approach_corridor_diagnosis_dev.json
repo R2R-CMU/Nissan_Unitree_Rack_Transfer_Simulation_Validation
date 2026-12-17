@@ -1,0 +1,125 @@
+{
+  "scope": "Diagnosis of 'Stopped outside the approach corridor' (S13 approach and Destination approach) in the unloaded rack-to-rack loop. Simulation only. Dev seeds 0-999 only; fresh seeds 2000-2039 were not used for analysis. Statistics only; no per-seed series, no trajectories. No sims were run. No code or policy change. Not committed.",
+  "data_handling": {
+    "dedupe": "Dev result.json files with trace.json, deduplicated on trace_sha256 (776 raw, 533 unique traces). The stores include identical reruns across labels.",
+    "excluded_from_truth_stats": "2 dest corridor failures and 20 other dest-approach traces in store XblzPo92 have no dest_goal in result.json, so truth errors cannot be computed.",
+    "live_store_note": "Store kX59vvYi has live T0/T1 lanes and was excluded from the scan. A first broad grep read result.json files there, read-only, before the exclusion was applied.",
+    "code_versions": "Corridor failures occur under 9 different code_sha256 values, so the mechanism is not specific to one revision."
+  },
+  "check": {
+    "bounds": "|ex| <= 0.075 m, |ey| <= 0.075 m, |world yaw| <= 0.16 rad. Goal is the slot observe pose, x and y only (dest_goal or s13_goal).",
+    "where": "DestApproach._begin_transition (trimstack/navigation.py L266-271, destination). Approach._begin_transition (trimstack/approach.py L112-118, S13). Evaluated once, when the settle gate passes: t >= halt + 1.45 s, rack seen within 0.3 s, leg rates < 0.2 rad/s, gyro < 0.1.",
+    "policy_visible_estimate": "_estimated_pose() (approach.py L88-100): x = -range from the visual rack-front fit (depth), y = lateral edge estimate, yaw = d.qpos[3:7] integrated from gyro in Approach.tick (approach.py L193-194) plus bias. The IMU-integrated heading is the only orientation source, not truth.",
+    "retry_path": "S13Approach (navigation.py L195) sets max_retries = 2, retry_brake_lead .03, retry_min_speed .15. Approach.retry_entry_tol = .04 (approach.py L31): an undershoot beyond 0.04 m re-walks forward before the transition. DestApproach overrides _begin_transition with no retry branch and inherits max_retries = 0, so the destination dock never re-approaches."
+  },
+  "approach_controller_before_stop": {
+    "creep": "vx = 0.20 m/s inside 0.25 m of the goal (range estimate)",
+    "far": "vx = min(0.32, 0.15 + 0.45 * (range + goal_x - 0.065))",
+    "lateral": "vy = clip(1.35 * (goal_y - y_est), -0.135, 0.135)",
+    "yaw": "clip(-1.2 * yaw_est, -0.32, 0.32)",
+    "brake": "when range < -goal_x + 0.06: twist set to zero (DestApproach), settle 1.45 s, then the corridor check"
+  },
+  "counts": {
+    "unique_corridor_traces": 27,
+    "dest_corridor_unique": 23,
+    "dest_corridor_with_goal_for_truth_analysis": 21,
+    "s13_corridor_unique": 4,
+    "dest_approach_entries_unique_with_goal": 483,
+    "dest_corridor_failure_rate_with_goal": "21/483 = 4.3%",
+    "dest_approach_entries_unique_all": 503,
+    "dest_corridor_failure_rate_all": "23/503 = 4.6%",
+    "s13_approach_entries_unique": 533,
+    "s13_corridor_failure_rate": "4/533 = 0.75%"
+  },
+  "by_code_version_dest": {
+    "note": "Dest corridor failures / dest entries per code_sha256 prefix, unique traces. Shown to rule out a single-revision cause.",
+    "ab736dfc": "2/77",
+    "5a0cce69": "2/69",
+    "6720ff2f": "5/60",
+    "fd0dbf33": "4/59",
+    "6fc8dec6": "3/27",
+    "2dc2d5bb": "1/24",
+    "b214be71": "1/20",
+    "d1090594": "1/20",
+    "aef7b70d": "1/20",
+    "5953664d": "2/5 (no goal in result.json)",
+    "4b262b26": "1/1",
+    "all_other_hashes": "0 failures"
+  },
+  "estimate_vs_truth_at_check": {
+    "estimate_stored": false,
+    "evidence": "All 27 corridor traces have dest_debug, settle_log, debug_truth, check_estimate and dest_ready_estimate null. dest_ready_estimate is written only at dock ready; check_estimate only by the start check. The estimate minus truth gap at the stop cannot be computed from stored dev data. This is an unmet item. Recording the estimate at the corridor check would need a sim run, which the rule forbids here because more than 3 traces exist.",
+    "truth_at_check_n21": {
+      "x_outside": 19,
+      "y_outside": 1,
+      "yaw_outside": 0,
+      "all_inside_by_truth": 1,
+      "all_inside_margin_m": 0.0012
+    },
+    "truth_end_ex_m_median": -0.081,
+    "truth_end_ex_m_p10_p90": [-0.090, -0.076],
+    "truth_end_ey_m_median": -0.017,
+    "truth_end_yaw_rad_median": 0.085,
+    "interpretation": "In 19 of 21 truth-analysable failures the truth is outside on x, so the robot is short. A perfect estimate would also have stopped the approach in these cases. One case is inside by 1.2 mm, which is borderline or an estimate error. One case is outside on y by 0.011 m as x is inside."
+  },
+  "timeline_truth_relative_to_goal_median": {
+    "note": "Time is elapsed from the first dest_approach trace row, at the same elapsed time for failures and successes. Estimates are not available, so these are truth values.",
+    "t_3.0_s_ex_m": {"fail": -0.260, "success": -0.143},
+    "t_4.0_s_ex_m": {"fail": -0.051, "success": -0.008},
+    "t_4.5_s_ex_m": {"fail": -0.049, "success": -0.002},
+    "t_5.0_s_ex_m": {"fail": -0.075, "success": 0.000},
+    "t_5.4_s_ex_m": {"fail": -0.079, "success": 0.006},
+    "t_3.0_s_yaw_rad": {"fail": 0.003, "success": -0.004},
+    "t_5.4_s_yaw_rad": {"fail": 0.079, "success": 0.033},
+    "fail_peak_ex_m_median_in_window": -0.026,
+    "fail_drift_back_last_1p2_s_m_median": -0.052,
+    "fail_drift_back_last_1p2_s_m_p10_p90": [-0.067, -0.047],
+    "success_drift_back_last_1p2_s_m_median": "not reported. Success windows end after the settle, so the window tail is not time-matched."
+  },
+  "pre_approach_state": {
+    "start_ex_m_median": {"fail": -0.869, "success": -0.766},
+    "start_abs_yaw_rad_median": {"fail": 0.075, "success": 0.063},
+    "start_abs_ey_m_median": {"fail": 0.067, "success": 0.069},
+    "fail_rate_by_start_ex": {
+      "[-1.0,-0.9)": "5/47",
+      "[-0.9,-0.8)": "12/129",
+      "[-0.8,-0.7)": "2/185",
+      "[-0.7,-0.5)": "2/118"
+    },
+    "fail_rate_by_start_abs_yaw": {
+      "[0.00,0.05)": "2/176",
+      "[0.05,0.10)": "12/178",
+      "[0.10,0.20)": "7/127"
+    },
+    "fail_rate_by_start_abs_ey": {
+      "[0.00,0.05)": "10/176",
+      "[0.05,0.10)": "3/181",
+      "[0.10,0.20)": "6/107",
+      "[0.20,1.00)": "2/19",
+      "note": "not monotone; the lateral start offset does not explain failures"
+    },
+    "preceding_turn_residual": "The start heading offset (truth) is used as the residual. controller_results turn entries are not comparable: the last turn before the destination differs between failing and successful runs, so no residual is reported from them.",
+    "gait_sway": {
+      "yaw_sd_1.5_3.0_s_rad": {"fail": 0.027, "success": 0.025},
+      "y_sd_1.5_3.0_s_m": {"fail": 0.058, "success": 0.057},
+      "yaw_sd_3.0_4.5_s_rad": {"fail": 0.033, "success": 0.018},
+      "y_sd_3.0_4.5_s_m": {"fail": 0.031, "success": 0.020}
+    }
+  },
+  "s13_failures_n4_directional_only": {
+    "durations_s": [5.36, 6.4, 9.8, 14.44],
+    "success_duration_median_s": 6.9,
+    "success_fraction_over_8s": "17/323 (5.3%), likely retried approaches",
+    "start_ex_m_median": {"fail": -0.949, "success": -0.933},
+    "start_yaw_rad_median": {"fail": 0.036, "success": 0.000},
+    "ex_at_3.0_s_m_median": {"fail": -0.244, "success": -0.104},
+    "end_ex_m_median": {"fail": -0.079, "success": 0.000},
+    "interpretation": "The two longer failures (9.8 s, 14.4 s) appear to have used the existing S13 retry and still stopped short. The retry path works in most cases but does not fix the failure."
+  },
+  "classification": "Motion, not estimate, in the cases with truth data. The approach reaches about 0.026 m short of the goal (inside the bound), then slides back about 0.05 m in the last 1.2 s before the check, while heading rises from about 0.03 to 0.08 rad. Extra sway between 3.0 and 4.5 s is also visible (yaw sd 0.033 vs 0.018; y sd 0.031 vs 0.020). Successes do not slide. Failures start about 0.1 m farther out and with a larger start heading offset, so they reach the stop later and with less margin. The start offset is a risk factor, not a proven cause.",
+  "proposed_single_fix": {
+    "description": "Give DestApproach the same closed-loop re-approach that S13Approach already has: max_retries = 2, retry_brake_lead = .03, retry_min_speed = .15, and the existing retry_entry_tol = .04 undershoot rule. This needs a new retry branch in DestApproach._begin_transition, because the override currently has none. Parameter values are copied from S13. Not implemented. Note: trimstack/navigation.py is being edited by another agent in this worktree, so this change must wait for that edit to land.",
+    "why_not_relax_bound": "Widening the 0.075 m bound is a tolerance change. NEXT_AGENT requires tolerances tied to real insertion tolerance, so it is excluded.",
+    "pre_stated_test": "Paired sims on dev seeds 480-599 (120 seeds; none of 480-599 appear in the dev set analysed here), flags --solver stick --turn-offset 0.04 --sensor-error, baseline vs fix. Baseline is expected to show about 4.6% dest corridor failures (about 5-6 of 120). Pass if the fix gives 0 dest corridor failures in 120 paired approaches, or at most 1 if the baseline shows at least 5, with zero falls, zero rack or invalid contact, no new failure class, and median dest cycle time increase at most 3 s. Fail otherwise. Do not use seeds 2000-2039."
+  }
+}
