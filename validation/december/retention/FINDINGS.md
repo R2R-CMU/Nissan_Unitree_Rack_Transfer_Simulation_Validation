@@ -1993,3 +1993,52 @@ With the correct mapping:
   - Rejecting own-body points (nominal model plus encoders, which is permitted) is a reusable fix. It also matters once the hand carries a part.
   - Choosing the best-supported sweep candidate is the alternative. An earlier sweep-on-rejected variant lost seeds in round 5d, so this must be tested.
   - Both go to a pre-registered test on fresh seeds. At about a 4% event rate, a full-loop McNemar test on 80 seeds is underpowered, so the endpoint will be the mechanism (first accepted range against truth) plus non-inferiority on full loops.
+
+**`--self-mask` paired test on fresh seeds 3300–3459: NOT ENOUGH EVENTS. The mask is inert, so it stays opt-in at most** (plan `validation/dest_dock/self_mask_plan.md` with Addendum 1; code frozen at 8e689d82; result `validation/dest_dock/self_mask_test_3300_3459.json`).
+
+- **Runs.** 160 seeds × 2 arms. Every run exited cleanly and wrote a result. There were no timeouts, so the second-attempt sensitivity analysis does not apply.
+- **Flag check.** All M runs recorded `self_mask: true`.
+- **Mechanism (primary).** The own-hand false acquisition did not occur on any of the fresh seeds:
+  - B: 0 false first acquisitions in the 153 runs that reached the destination approach.
+  - M: 0 of 153.
+  - The largest first-fit error was 21 mm; the median was 2.6 mm.
+  - On seeds 3220–3299 the rate had been 5 events in about 160 runs. The difference from 0 in 153 is within chance for a rare event (Fisher p ≈ 0.06).
+- **Identical arms.** B and M are trace-identical on all 160 seeds, so the mask never removed a point that changed a decision.
+- **Rule outcomes:**
+  - r1 (mechanism): not demonstrable, because B had 0 events (fewer than 3).
+  - r2 (full loops): B 131/160 and M 131/160 truth-checked full loops (Wilson 95% 0.752–0.871), with 0 discordant pairs.
+  - r3: no regression.
+  - Pre-registered verdict: **NOT ENOUGH EVENTS (opt-in at most).**
+- **Baseline profile measured on these seeds** (`--solver stick --turn-offset 0.04 --sensor-error --tag-board --start-check-v2`, identical in both arms):
+  - Full loops: 131/160, 81.9% (95% CI 75.2–87.1%).
+  - Loop time: median 77.4 s, p95 85.1 s.
+  - Failures (29), by reason:
+    - start check: correction limit reached, 8;
+    - destination approach: stopped outside the corridor, 7;
+    - S13 approach: stopped outside the corridor, 4;
+    - turn: move timeout, 4;
+    - fall (sensor tilt), 2;
+    - turn: settle timeout, 1;
+    - vis_back: rack front lost, 1;
+    - destination: Rack lost, 1 (seed 3456, whose first fit was correct to 8 mm, so not the own-hand mechanism);
+    - controller full loop that failed the truth check, 1.
+- **Decision.** The mask is kept as an opt-in flag, default off. It is **not** added to the served profile, because it has no demonstrated benefit there.
+- **Next.** The reliability bottleneck is now the corridor stops (11 of 29) and the start-check correction limit (8 of 29), not destination acquisition. Those are next.
+- **Where things are.** The flag's code is on `dev/self-mask` (99dead03, opt-in, default off) and is not merged into main. Main has the plan, the analysis script and the result only.
+- **Addendum, written after unblinding (analysis only, no rule changes):**
+  - **Precondition still present.** The odometry seed range was more than 0.23 m from the true range on the first destination frame in 138 of 153 runs, so the acquisition sweep is still what finds the rack. The own-hand false fit is therefore latent, not removed. Under this profile it simply did not occur on these seeds.
+  - **Comparison caveat.** The earlier 5 events came from a different mix of arms (S0 and SB, with and without the board), so the rate comparison above is between different profiles and only indicative.
+  - **Seeds 3300–3459 are now development seeds** for the corridor and start-check problems below, because truth was read per seed to diagnose them. The next test uses fresh seeds.
+
+**Destination corridor stops on 3300–3459 (development diagnosis; truth used for evaluation only)**
+- **What fails.** In all 7 corridor stops the robot ended 0.078–0.092 m short. Lateral offset and yaw were inside the bounds.
+- **Not an estimation error.** The controller's estimates agree with truth within 3 mm.
+- **Mechanism: slide-back after the brake.** The robot moves backward between its furthest point and the settled stance. In ex (signed distance past the goal, negative = short):
+  - Across all 153 runs, the slide is spread over 0–0.072 m.
+  - Passing runs: median slide 0.009 m (p90 0.038 m); median furthest point +0.011 m.
+  - Failing runs: median slide 0.065 m; median furthest point −0.025 m.
+  - The slide does not correlate with yaw (r = −0.05).
+  - A failure is a short furthest point combined with a large slide.
+- **Constant forward shift ruled out.** The furthest point reaches up to +0.068 m (p99 +0.065 m) and the settled stance up to +0.060 m. Moving the brake point 0.03 m forward would put the tail past +0.075 m, and round 11 recorded a finger contact with the shelf at +0.07 m.
+- **Re-walking ruled out.** `--dest-retry` (FAIL, seed 3174) re-walked twice and slid back to about −0.080 m both times.
+- **Next (development only).** Find out whether the slide depends on how the stop is commanded (deceleration profile and gait phase), and fix it there. Any change that moves the stop point will carry a "no increase in contacts" rule in its test.
