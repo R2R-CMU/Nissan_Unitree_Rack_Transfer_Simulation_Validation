@@ -107,7 +107,8 @@ class Approach:
     # late in the step lets the trailing foot complete its step (+0.08..+0.14 m).
     PB_TD_GAP = .02       # swing foot this much above the stance foot counts as airborne (m)
     PB_TD_LAND = .008     # back within this of the stance foot height counts as a touchdown (m)
-    PB_SHORT = -.065      # predicted settle (feet midpoint, goal frame) below this: defer the brake
+    PB_SHORT = -.07       # predicted settle (feet midpoint, goal frame) below this: defer the brake (v3: was -.065)
+    PB_LIFT = .006        # v3: a foot this much above the other is lifting; its step will complete, so brake now
     PB_LATE_S = .45       # brake once this long after the last touchdown (late in the step)
     PB_CAP = .02          # never defer past an estimated pelvis position this far beyond the goal (m)
 
@@ -125,6 +126,7 @@ class Approach:
         mj.mj_kinematics(self.m, k)
         f = k.xpos[self._pb_feet]
         z = f[:, 2]
+        self._pb_z = z.copy()
         for j in (0, 1):
             if z[j] > z[1 - j] + self.PB_TD_GAP:
                 self._pb_air[j] = True
@@ -140,8 +142,9 @@ class Approach:
         ex = -self.range - self.goal[0]
         pred = ex + self._pb_mid
         since = None if self._pb_td is None else self.t - self._pb_td
+        lifting = abs(self._pb_z[0] - self._pb_z[1]) > self.PB_LIFT
         ok = (pred >= self.PB_SHORT or ex >= self.PB_CAP or since is None or since >= self.PB_LATE_S
-              or any(self._pb_air))
+              or any(self._pb_air) or lifting)
         self.pb_log.append([round(self.t, 3), round(ex, 4), round(pred, 4), None if since is None else round(since, 3),
                             int(any(self._pb_air)), int(ok)])
         return ok
