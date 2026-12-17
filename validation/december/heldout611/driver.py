@@ -190,6 +190,14 @@ class Driver:
         self.env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1', MUJOCO_GL='egl',
                         PYTHONPATH=str(REPO))
         self.lock = threading.Lock()
+        self.stop = None                      # set by an integrity stop or an interrupt; queued runs are then not run
+        self.ledger = self.store / 'heldout611' / 'heldout_ledger'
+
+    def next_heldout_index(self):
+        """Index in the frozen list after the last ledgered held-out draw (draws are used in list order)."""
+        used = {int(p.name[4:]) for p in self.ledger.glob('draw*')} if self.ledger.is_dir() else set()
+        idx = [i for i, d in enumerate(HELDOUT_DRAWS) if d in used]
+        return max(idx) + 1 if idx else 0
 
     def log(self, msg):
         with self.lock:
@@ -207,7 +215,11 @@ class Driver:
         if len(set(runs)) != len(runs):
             raise SystemExit('repeated run in --runs')
         k = a.redraws + 1
-        draws = HELDOUT_DRAWS[:k * len(runs)] if a.draws == 'heldout' else parse_draws(a.draws)
+        if a.draws == 'heldout':
+            i0 = self.next_heldout_index()
+            draws = HELDOUT_DRAWS[i0:i0 + k * len(runs)]
+        else:
+            draws = parse_draws(a.draws)
         if len(draws) < k * len(runs):
             raise SystemExit(f'need {k * len(runs)} draws for {len(runs)} runs with {a.redraws} redraws, got {len(draws)}')
         seeds = {s for _, s in runs}
@@ -220,8 +232,9 @@ class Driver:
         else:
             if not seeds <= HELDOUT_SEEDS:
                 raise SystemExit('--heldout runs must use engine seeds 611-615')
-            if not set(draws) <= set(HELDOUT_DRAWS):
-                raise SystemExit('--heldout draws must come from heldout_draws.json')
+            i0 = self.next_heldout_index()
+            if draws != HELDOUT_DRAWS[i0:i0 + len(draws)] or len(draws) < k * len(runs):
+                raise SystemExit(f'--heldout draws must be the next unused stretch of heldout_draws.json, from index {i0}')
         all_seeds = [s for d in draws for s in seeds_of(d)]
         if len(set(all_seeds)) != len(all_seeds):
             raise SystemExit('draws share derived calibration seeds (draw + 1000 r); space them apart')
@@ -230,7 +243,7 @@ class Driver:
 
     def header(self, plan):
         rev = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip()
-        dirty = subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=REPO, text=True).strip()
+        dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=REPO, text=True).strip()
         return dict(schema='heldout611_driver_plan/1', created=utc(), simulation_only=True, heldout=bool(self.a.heldout),
                     revision=rev, worktree_dirty=bool(dirty), repo=str(REPO), store=str(self.store),
                     threshold_mm=self.a.threshold_mm, redraws=self.a.redraws, lanes=self.a.lanes,
@@ -253,9 +266,13 @@ class Driver:
         rec = dict(schema='heldout611_run/1', slot=item['slot'], seed=item['seed'], plan_index=item['index'],
                    draw_block=item['draws'], threshold_mm=self.a.threshold_mm, started=utc(), draws_tried=[], status=None)
         try:
+            if self.stop:
+                raise RuntimeError(f'aborted before start: {self.stop}')
             return self._one(item, rec)
         except BaseException as exc:          # noqa: BLE001 - recorded, never swallowed silently
             import traceback
+            if isinstance(exc, (SystemExit, KeyboardInterrupt)) and not self.stop:
+                self.stop = f'{type(exc).__name__}: {exc}'   # integrity stop: no further run starts
             rec.update(status='FAILED', failures=rec.get('failures', []) + [f'driver exception: {type(exc).__name__}: {exc}'],
                        traceback=traceback.format_exc()[-4000:], ended=utc())
             self.log(f"{item['slot']} s{item['seed']}: FAILED by exception {type(exc).__name__}: {exc}")
@@ -389,6 +406,8 @@ def main():
     if not 1 <= a.lanes <= MAX_LANES or a.redraws < 0:
         raise SystemExit(f'lanes must be 1..{MAX_LANES}, redraws >= 0')
     drv = Driver(a)
+    if not (drv.store / 'libraries').is_dir():
+        raise SystemExit('TRIM_RUNS has no libraries/ (copy them as batch.sh does)')
     plan = drv.plan()
     head = drv.header(plan)
     head['slot_preflight'] = [preflight_slot(s, drv.store) for s in sorted({p['slot'] for p in plan})]
@@ -408,7 +427,7 @@ def main():
                 raise SystemExit(f'draw {d} already used in this batch')
     if a.heldout:
         # Store-level ledger: a reserved seed or draw is used once across all batches.
-        ledger = drv.store / 'heldout611' / 'heldout_ledger'
+        ledger = drv.ledger
         ledger.mkdir(parents=True, exist_ok=True)
         names = [n for p in plan for n in [f'seed{p["slot"]}-{p["seed"]}'] + [f'draw{d}' for d in p['draws']]]
         used = [n for n in names if (ledger / n).exists()]
@@ -420,7 +439,14 @@ def main():
     (drv.batch / 'logs').mkdir(parents=True, exist_ok=True)
     write_new(drv.batch / f'plan-{datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")}.json', head)
     with ThreadPoolExecutor(max_workers=a.lanes) as ex:
-        recs = list(ex.map(drv.one, plan))
+        futs = [ex.submit(drv.one, p) for p in plan]
+        try:
+            recs = [f.result() for f in futs]
+        except KeyboardInterrupt:
+            drv.stop = 'KeyboardInterrupt'      # queued runs record FAILED 'aborted' without running
+            recs = [f.result() for f in futs]
+    if drv.stop:
+        print(f'STOPPED: {drv.stop}', flush=True)
     summary = [dict(slot=r['slot'], seed=r['seed'], status=r['status'], run_id=r.get('run_id')) for r in recs]
     print(json.dumps(summary, indent=1))
     if any(r['status'] != 'OK' for r in recs):

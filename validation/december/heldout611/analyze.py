@@ -18,6 +18,9 @@ NOMINAL_HOLD_FRAMES = 70       # 'hold for visual check' lasts 7.0 s (motion.py)
 FLOOR = 0.90
 HELDOUT_SEEDS = set(range(611, 616))
 ALL_SLOTS = {f'S{i}' for i in range(13, 25)}
+PINNED_SHA = '565e6547a43b58df479a052ff56893df083ffe633ac400791842cefe08961dcf'   # = driver.HELDOUT_FILE_SHA
+_hf = Path(__file__).with_name('heldout_draws.json')
+FROZEN = set(json.loads(_hf.read_text())['draws']) if _hf.exists() and hashlib.sha256(_hf.read_bytes()).hexdigest() == PINNED_SHA else set()
 
 
 def sha(p):
@@ -63,7 +66,8 @@ def frames_stats(run):
         probs.append(f'{len(bad)} issued frames without an evaluator error (counted out of gate)')
     oog = [r for r in issued if r in bad or r['issued_err_mm'] > GATE_MM or r['issued_err_deg'] > GATE_DEG]
     raw_acc = [r for r in rows if r.get('raw_ok')]
-    raw_oog = [r for r in raw_acc if r.get('raw_err_mm') is not None and (r['raw_err_mm'] > GATE_MM or r['raw_err_deg'] > GATE_DEG)]
+    raw_oog = [r for r in raw_acc if r.get('raw_err_mm') is None or r.get('raw_err_deg') is None
+               or r['raw_err_mm'] > GATE_MM or r['raw_err_deg'] > GATE_DEG]
     reasons = {}
     for r in rows:
         if not r.get('raw_ok'):
@@ -84,7 +88,9 @@ def header_checks(plans):
                 clean_tree=not any(h.get('worktree_dirty') for h in heads), single_revision=len(revs) == 1, revisions=revs,
                 seeds_611_615=bool(runs) and {r['seed'] for r in runs} <= HELDOUT_SEEDS,
                 slot_set_all_12=bool(runs) and {r['slot'] for r in runs} == ALL_SLOTS,
-                heldout_draws_sha=sorted({h.get('heldout_draws_sha') for h in heads if h.get('heldout_draws_sha')}))
+                heldout_draws_sha=sorted({h.get('heldout_draws_sha') for h in heads if h.get('heldout_draws_sha')}),
+                heldout_draws_sha_pinned=bool(heads) and all(h.get('heldout_draws_sha') == PINNED_SHA for h in heads),
+                draws_from_frozen_list=bool(runs) and all(d in FROZEN for r in runs for d in r.get('draws', [])))
 
 
 def analyse_record(r):
@@ -109,7 +115,7 @@ def analyse_record(r):
             row['palm_beta_true_mm'] = pe.get('beta_true_mm')
         st, probs = frames_stats(run)
         row['problems'] += probs
-    rp = r.get('replay', {})
+    rp = r.get('replay') or {}
     row['replay'] = dict(exact=rp.get('exact'), different_commands=rp.get('different_commands'), hold_exact=rp.get('hold_exact'))
     if r.get('run_id') and not (rp.get('exact') and rp.get('exit', 0) == 0):
         row['problems'].append('replay not exact')
@@ -131,12 +137,15 @@ def main():
     batch = Path(a.batch)
     plans = [load(p)[0] for p in sorted(batch.glob('plan-*.json'))]
     planned = [(r['slot'], r['seed']) for h in plans if h for r in h.get('runs', [])]
+    plan_rows = {(r['slot'], r['seed']): r for h in plans if h for r in h.get('runs', [])}
     problems = []
     if len(set(planned)) != len(planned):
         problems.append('a (slot, seed) is planned more than once in this batch')
     final, started = {}, {}
     for p in sorted((batch / 'records').glob('*.json')):
         r, err = load(p)
+        if r is not None and not isinstance(r, dict):
+            r, err = None, f'{p.name}: not a JSON object'
         if r is None:
             problems.append(f'unreadable record {err}'); continue
         key = (r.get('slot'), r.get('seed'))
@@ -157,7 +166,24 @@ def main():
                        issued_out_of_gate_counted=0, availability=0., availability_floor_met=False,
                        palm_rejects=0, calibration_failures=0, palm_errors=0, replay={})
         else:
-            row = analyse_record(r)
+            try:
+                row = analyse_record(r)
+            except Exception as exc:
+                row = dict(slot=key[0], seed=key[1], status=r.get('status'), run_id=r.get('run_id'), ok=False,
+                           problems=[f'analysis error: {type(exc).__name__}: {exc}'], raw=None, recorded_frames=0,
+                           expected_frames=NOMINAL_HOLD_FRAMES, issued_counted=0, issued_out_of_gate_counted=0,
+                           availability=0., availability_floor_met=False, palm_rejects=0, calibration_failures=0,
+                           palm_errors=0, replay={})
+            plan_row = plan_rows.get(key)
+            tried = row.get('draws_tried') or []
+            if plan_row is not None and tried != plan_row['draws'][:len(tried)]:
+                row['problems'].append('draws tried are not a prefix of the planned draw block'); row['ok'] = False
+            plan_revs = {h.get('revision') for h in plans if h}
+            if row.get('revision') and row['revision'] not in plan_revs:
+                row['problems'].append(f'run revision {row["revision"][:8]} differs from the plan revision'); row['ok'] = False
+            if not row['ok']:
+                row['issued_counted'] = row['issued_out_of_gate_counted'] = 0
+                row['availability'] = 0.; row['availability_floor_met'] = False
         runs.append(row)
     okr = [r for r in runs if r['ok']]; bad = [r for r in runs if not r['ok']]
     exp = sum(r['expected_frames'] for r in runs); iss = sum(r['issued_counted'] for r in runs)
