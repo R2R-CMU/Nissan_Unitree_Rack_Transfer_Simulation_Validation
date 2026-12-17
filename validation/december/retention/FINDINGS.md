@@ -1970,3 +1970,26 @@ With the correct mapping:
   - Merge to main with the flag off by default, after the seed-440 identity check.
   - Offer V2 as an opt-in profile that depends on the tag board.
   - A separate, pre-registered fix for the correction-walk resolution limit, and for the destination approach failures, which are now the largest class.
+
+**Destination "rack lost" is mostly a false first fit on the robot's own right hand** (diagnosis of held-out seeds 3220–3299, which are now development seeds for this problem; frozen e237226d; truth used for evaluation only).
+
+- **Scope.** Destination-approach outcomes over arms S0 and SB (V2 is identical to SB before the destination leg):
+  - 131 OK;
+  - 6 "rack lost";
+  - 10 stopped outside the corridor.
+- **Method.** The six "rack lost" runs were rerun with the record-only `NAV_DEBUG_LOG`. Every trace hash is identical to the original run. `rack_front_gap` was then replayed offline on the saved frames, using the controller's own nominal model, its encoder joints and its integrated attitude.
+- **Mechanism, in 5 of 6 runs** (3220, 3225, 3243, 3246, 3279):
+  - Odometry seeds the approach 0.4–0.5 m short of the true range: seed 0.66–0.84 m against true 1.12–1.29 m. That is outside the fit window of ±0.23 m.
+  - So the acquisition sweep runs. Its first candidate (0.5 m) accepts a fit at 0.270–0.272 m with 351–495 front points.
+  - The depth image and forward kinematics place that fit on the robot's own right hand and forearm: the right wrist link sits at pelvis-frame x 0.21 m, y −0.12 m.
+  - Later candidates (0.9–1.3 m) would have found the real rack at 1.128–1.133 m with about 2,600 points (true 1.124 m), but the sweep stops at the first fit.
+  - After acceptance the sweep is switched off, and every later frame is seeded at 0.27 m and finds no points, so the approach declares "Rack lost" at 0.5 s.
+- **Latent hazard.** Had the hand fit persisted, 0.27 m is below the brake threshold. The controller could then have declared itself docked about 0.9 m from the rack. A fix must therefore reject the fit, not rely on later frames failing.
+- **Correction.** The earlier idea of a longer grace period would not fix this. The diagnosis agent's suggested cadence-phase explanation is also not the mechanism.
+- **Seed 3229 is different.** The first fit was correct (0.960 m against 0.958 m true). On the later frames the rack front is still found, but the gap-edge step fails. The robot had started 0.27 m to the side.
+- **Corridor misses (10).** These are real truth undershoots, 8–10 cm against the 7.5 cm bound; one is yaw and one lateral. Failing runs reach the stop faster (0.10–0.13 m/s against about 0.06) and rock back 5–8 cm after braking. This is a correlation, not yet a demonstrated cause. A re-walk retry was already tested and failed (26/40 against 26/40).
+- **Board effect.** S0 and SB fail on different seeds because the board is visible in the depth images from frame 0, so the runs diverge by about 0.5 s. The two arms share no failing seed, which is within chance. The board has no contact geometry.
+- **Next.**
+  - Rejecting own-body points (nominal model plus encoders, which is permitted) is a reusable fix. It also matters once the hand carries a part.
+  - Choosing the best-supported sweep candidate is the alternative. An earlier sweep-on-rejected variant lost seeds in round 5d, so this must be tested.
+  - Both go to a pre-registered test on fresh seeds. At about a 4% event rate, a full-loop McNemar test on 80 seeds is underpowered, so the endpoint will be the mechanism (first accepted range against truth) plus non-inferiority on full loops.
