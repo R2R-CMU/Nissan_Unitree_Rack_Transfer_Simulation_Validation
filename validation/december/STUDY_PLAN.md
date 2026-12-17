@@ -913,3 +913,11 @@ Validity was checked before registration:
 3. **Shared frames.** The same 210 frames are used for every draw. The unit of the pass rule is the draw.
 
 **Runtime.** About 5.4 h of draws plus about 11–16 h of propagation, on 2 processes.
+
+**Registration note (17 December 2026; before the first draw in the block).** A draw that makes the estimator refuse most
+frames would pass "no issued estimate out of gate" without being a usable calibration. A draw is therefore also
+**bad** if, in any slot, fewer than 63 of the 70 frames (90%, the held-out availability floor) are issued. Driver
+store: /home/r2r/nissan-dev-ikJMCnJd, frozen dc556266. Before launch, the driver re-propagated the three recorded runs
+with their recorded calibrations (draws 9201, 9204 and 9207) and matched them exactly on 210/210 frames, in raw and
+issued results and errors (maximum difference 0.0). Re-drawing seed 9201 reproduced its calibration files byte for
+byte.
