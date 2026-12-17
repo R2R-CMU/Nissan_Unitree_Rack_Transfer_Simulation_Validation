@@ -287,14 +287,17 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
+        # --self-mask is scoped to destination acquisition (before the first accepted fit), where the own-hand false fit
+        # was shown (FINDINGS 815ff677); once acquired, fits are unmasked as before.
+        acq_mask = bool(self.self_mask and not self.acquired)
         hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec,
-                             self_mask=self.self_mask)
+                             self_mask=acq_mask)
         if hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
                 hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec,
-                                             self_mask=self.self_mask)
+                                     self_mask=acq_mask)
                 if hit is not None:
                     break
         rec = None
@@ -476,7 +479,7 @@ class Mission:
             self.tag_mj = None                     # allocated on first use (the model is loaded below)
         # --noise-aware: the policy's plane bands use the nominal datasheet spec. Policy-side only; no simulator flag reaches here.
         self.noise_spec = NOMINAL_NOISE if noise_aware else None
-        self.self_mask = bool(self_mask)      # --self-mask (opt-in): own-arm depth points dropped in every rack fit
+        self.self_mask = bool(self_mask)      # --self-mask (opt-in): own-arm depth points dropped in destination acquisition fits only
         self.weights = weights
         self.dest_slot = dest_slot
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
@@ -490,7 +493,6 @@ class Mission:
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
         self.app = S13Approach(self.root, 'S13', weights)
         self.app.noise_spec = self.noise_spec
-        self.app.self_mask = self.self_mask
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
@@ -528,7 +530,6 @@ class Mission:
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
         skill = MissionSkill(self.root, self.weights)
         skill.noise_spec = self.noise_spec
-        skill.self_mask = self.self_mask
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
