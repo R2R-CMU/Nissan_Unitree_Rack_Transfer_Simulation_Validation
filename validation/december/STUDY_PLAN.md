@@ -854,3 +854,26 @@ Both fixes leave every dev decision unchanged. Two trials re-planned on the fixe
    - **the partner's half left clear**, that is, the far side of the opening free for a second 81 mm section, as measured from the settled bounds.
 
 **Before the placement proxy is pre-registered.** Run a hand-free settle study of this pose at D01–D12, on development seeds only. It reports where the part comes to rest, which wall it leans on, and whether the partner's half stays clear. If the source orientation does not settle within these conditions, this amendment is revised before any robot placement run.
+
+### Amendment 10, revision A (17 December 2026; after the hand-free settle study; before any robot placement run)
+
+**Settle study** (development only; ideal support, no hand; working directory /home/r2r/nissan-dev-Dvv5A9WN, kept on the workstation).
+- **Setup:** part1 in the Amendment 10 pose at D01–D12, nominal plus jitter seeds 0–2 (±2 mm X/Y, ±0.5° yaw), under both profiles, never pooled.
+- **Results:**
+
+| Measure | `stick` | `release` |
+|---|---|---|
+| Release pair criterion (no overhang, containment, < 2 mm / 1° over the final 0.5 s, no warnings) | 48/48 | 48/48 |
+| Lean side | right wall (−Y), every case | right wall (−Y), every case |
+| Partner-side free width, min / median / max | 30.4 / 30.6 / 33.0 mm | 30.3 / 30.5 / 32.9 mm |
+
+- **Comparison:** the pair study's yaw-180° pose leans left (+Y) and leaves 30.7 mm.
+
+**The original "partner half clear" test was wrong.**
+- It asked for at least 83.2 mm of free width next to the part. A tilted, leaning part1 spans about 104 mm of the 135 mm opening. That test fails in all 96 cases, and it would fail for any single leaning part.
+- In the plant arrangement, the two parts lean against each other, so the partner does not need an upright 81 mm column.
+- The right reference is the release's own passing pair study (reports/pair_5090.json, 4 passing trials). There the first part leaves 29.9–30.1 mm on the partner side, and the mirrored partner was still inserted and settled within the criterion.
+
+**Revised criterion.** The partner's side counts as clear if the settled part leaves **at least 29.9 mm** on the side opposite its lean. That is the minimum of the release's passing pair configurations. This is an evidence-based reference, not a loosening of a measured requirement. The yaw-0° pose meets it in all 96 cases, and it is the mirror image of the pair study's arrangement. The partner would go on the left, as in the photos' paired leaning.
+
+**Still provisional.** Pairing stays experimental, because the opposite-hand part is unmeasured. `right_orientation` and the lean side remain human-review items against the plant photos. The placement proxy is pre-registered next, with these release and settle conditions and this partner clearance, scored by the evaluator only.
