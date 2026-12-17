@@ -813,3 +813,44 @@ Both fixes leave every dev decision unchanged. Two trials re-planned on the fixe
 - **Reporting.** Every failure is reported with its failure class and its re-look log. The result is reported alongside 97/100 (seeds 5300-5399) and 99/100 (seeds 5400-5499) and is never pooled with them. Re-look time is counted in simulated cycle time.
 
 **Not claimed.** Nothing here claims re-look success on the full 100-seed refusal class, on other slots beyond the confirmatory design, or on physical hardware. No hardware claim is made.
+
+## Amendment 9: owner-delegated decision on calibration validity (17 December 2026, before any held-out in-hand run)
+
+**Decision.** On 17 December 2026 the owner delegated the open calibration-validity question (FINDINGS, "Corrected 4g", options (i)–(iii)) to the coordinator in chat ("just make the best decisions yourselves based on our end goals"). The coordinator chose **option (iii)**: in simulation, calibration validity is established **end to end**, not by an independent online 2 mm shared-bias detector.
+
+**What this replaces.** It replaces the Amendment 6 §3 open item "no calibrated estimate counts until a calibration check that can detect a shared bias has been registered and passed" with the two checks below. The gate itself is **unchanged**: issued wrist-relative estimates within 5 mm and 3° of evaluator truth.
+
+**What is not claimed.** The independent 2 mm shared-bias check was **not achieved**: palm registration bias 0.63 mm mean against a 0.3 mm target, and 0 of 5 detections below about 4 mm. It is recorded as a **hardware-readiness limitation**. Nothing here is a "4g pass". On hardware, calibration validity needs its own physical check.
+
+**Checks required before any calibrated estimate counts:**
+1. **Calibration-population arm (evaluator side).**
+   - Run the registered 4e procedure on at least 300 fresh calibration draws, from seeds checked unused and fixed in the registration.
+   - Propagate each draw's evaluator-only calibration error through the issued in-hand estimates to the gate.
+   - Pass rule: at most 1 draw of 300 takes an issued estimate outside 5 mm / 3°. That gives a Wilson 95% upper bound on the bad-draw rate of about 1.9%.
+   - Why it is needed: the 15 held-out runs alone bound the bad-draw rate only at about 18% (0 of 15). The dev numbers can also exceed the gate when combined: a 4e error of up to 3.29 mm plus the worst exact-calibration fit error of 2.78 mm is more than 5 mm.
+   - The draws come from the **assumed** calibration-noise and tolerance model. Real error sources outside that model (mount flex, timing, thermal) are not covered.
+   - The propagation method, the seeds and the frames are fixed in the registration, before any draw is run.
+2. **Held-out 611–615, end to end.** Use a fresh calibration draw per run, with the unchanged gate and the exact-replay requirement of the held-out proposal (dev/inhand-wire). Each run's truth calibration error is reported (evaluator only).
+3. **Palm gross-bias screen.** It runs at calibration time, using permitted sensors only. A calibration that fails the screen is redone, and the redo is counted and reported. Its measured power (0 of 5 below about 4 mm; 3 and 5 mm injections recovered) is stated wherever it is cited. The threshold is fixed in the registration.
+
+**Order.** Register the population arm, then the held-out protocol. If the population arm fails, the held-out run is not started; the calibration procedure (number of poses, pose spread) is changed under a new amendment and tested on new seeds.
+
+## Amendment 10: provisional simulation spec for short trims at D01–D12 (17 December 2026, owner-delegated; before any placement run or placement scoring)
+
+**Status.** This is a provisional **simulation** placement specification, chosen by the coordinator under the same delegation. It is not Nissan's answer. `right_orientation` remains a pending human review against the plant photos, never an automatic approval (KPI.md).
+
+**What the sources say.** KJ slides 3–4 state that D01–D12 take a 90900 single inserted, or 90902 as "2 parts (L/R) per slot, leaning, as in the plant". scene.json gives the mode "insert 90900 or lean 90902 pair" with no single-part pose. The release's 240/240 single-part study placed only 90900 (part2) in D01–D12. The only part1 destination pose in the release is the mirrored-pair study (reports/pair_5090.json, D03, 4 of 6). It puts the scanned part at roll 90° and yaw 180°, under ideal external support and with no hand.
+
+**Decision.**
+1. **One measured short trim per opening, in its half of the L/R leaning arrangement.** The opposite-hand part is unmeasured. AGENT_PROMPT forbids representing a mirrored guess as the real part, and NEXT_AGENT step 2 asks for its measured geometry before paired placement. Paired insertion therefore stays experimental and never counts toward a KPI. Two same-hand parts in one opening are not a left/right pair and are not used.
+2. **Order.** S13–S24 map to D01–D12 one to one, filled from the upper left, row by row (KPI.md). An occupied opening is never reused.
+3. **Pose: the source orientation.** Use roll 90° and yaw 0° in the rack frame, the S13 placement quaternion (0.7071, 0.7071, 0, 0): long axis along the slot depth, the gripped end at the opening, 6 mm mouth setback.
+   - Yaw 180° (the pair study's pose) is rejected for the robot. The right hand holds the near end from extraction, and both racks face the same aisle. Yaw 180° would put the gripped end first and the hand about 0.45 m deep in the slot, or need a regrasp that is not built.
+   - The source orientation is also the one whose clearances are already measured (±54.8 mm vertical, ±26.9 mm lateral per side; FINDINGS, Insertion Phase 1).
+4. **Release.** Release centred and let the part lean. Placement requires all of the following:
+   - the end at the opening with no forward overhang;
+   - full containment;
+   - stable after free settle, using the released pair-study criterion (under 2 mm and 1° over the final 0.5 s);
+   - **the partner's half left clear**, that is, the far side of the opening free for a second 81 mm section, as measured from the settled bounds.
+
+**Before the placement proxy is pre-registered.** Run a hand-free settle study of this pose at D01–D12, on development seeds only. It reports where the part comes to rest, which wall it leans on, and whether the partner's half stays clear. If the source orientation does not settle within these conditions, this amendment is revised before any robot placement run.
