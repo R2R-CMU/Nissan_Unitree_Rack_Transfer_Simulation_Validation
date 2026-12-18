@@ -6,9 +6,15 @@ import numpy as np
 import mujoco as mj
 from .job import read,sha
 from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix
-from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad
+from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_design
 from .grasps import rank
 from .sensor_contract import validate
+from .inhand import estimate_in_hand,refused
+from .inhand_filter import WindowFilter
+
+def cad_path(root,slot):
+    slots,parts=_design(str(Path(root).resolve()))
+    return str(Path(root)/parts[slots[slot]['part']]['visual'])
 
 # Amendment 8 re-look. Off unless TRIM_RELOOK=1. Triggered only by the half-surface refusal, before any pick.
 # Each look is an executed waist move (50-vector indices: 19 waist yaw, 21 waist pitch), then a settle test.
@@ -72,10 +78,19 @@ class Sample:
     tactile: np.ndarray|None=None
 
 class Controller:
-    def __init__(self,root,order,lib,settings=None):
+    def __init__(self,root,order,lib,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
         self.root=Path(root)
         settings=settings or settings_for({})
         self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
+        # Amendment 4l selection ('4l' or None). None is the default estimator; the policy never reads truth.
+        self.selection=selection
+        self.cam=cam  # in-hand camera (Amendment 4); the head is the default
+        # Amendment 4c calibration X and Sigma_X (policy input, from the registered procedure) and the
+        # Amendment 4f causal filter. Both are off unless the wrist configuration is selected.
+        self.calibration=calibration
+        self.filter=WindowFilter() if issue else None
+        self.turn_profile=turn
+        self.force=force  # dev-only (Amendment 3); None in every default run
         self.slot=order['source']
         self.nom=dock_qpos(self.root,self.slot)
         self.imu=self.nom[3:7].copy()
@@ -91,6 +106,22 @@ class Controller:
         self.looks=[]
         self.info={'samples':lib['count'],'library':len(lib['candidates']),'ranked':0,
                    'candidate':None,'reason':'','confidence':None,'rejected':[]}
+        self.in_hand_hist=[]
+    def in_hand(self,obs):
+        """Read-only in-hand estimate from encoders and one depth frame. Never alters the command.
+        With the wrist configuration the raw estimate also goes through the Amendment 4f filter; the
+        issued estimate is information only and is returned beside the raw result."""
+        prior=np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'],float))
+        result=estimate_in_hand(self.root,self.cam,obs.depth,obs.joints,prior,
+                                cad_path(self.root,self.slot),obs.t-obs.frame_s,calibration=self.calibration,
+                                selection=self.selection)
+        self.info['in_hand']=result
+        if self.filter is None:
+            return result
+        issued=self.filter.update(obs.frame_s,np.asarray(result['T_wrist_part']) if result['ok'] else None)
+        if issued is not None:
+            issued=dict(t=issued['t'],T=issued['T'].tolist(),n=issued['n'],spread_mm=issued['spread_mm'])
+        return result,issued
     def observe(self,obs):
         self.observed=True
         self.recapture_pending=False
@@ -119,15 +150,20 @@ class Controller:
             options.sort(key=lambda c:(c.get('bench_full') and c['sort_score']>=cutoff,
                                       c.get('closure_allowance_rad',0.) if c['sort_score']>=cutoff else 0.,
                                       c['sort_score']),reverse=True)
+        if self.force:
+            options=[c for c in options if c['id']==self.force]
+            self.info['forced']=self.force
         self.info['ranked']=len(options)
         if not options:
-            self.info['reason']='No collision-free grasp in this library'
+            self.info['reason']=(f'forced candidate {self.force} not in ranked options' if self.force
+                                 else 'No collision-free grasp in this library')
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear)
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile)
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
+        self.info['turn']=self.pick.turn
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
@@ -159,7 +195,7 @@ class Controller:
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
         if obs.rgb is not None and (not self.observed or self.recapture_pending):self.observe(obs)
-        elif obs.depth is not None and self.pick and self.pick.candidate is not None:
+        elif obs.rgb is not None and obs.depth is not None and self.pick and self.pick.candidate is not None:
             self.verify_exit(obs)
             return None,'Check extraction',self.pick.grip_effort,self.info['reason'],self.info
         if self.look is not None:
@@ -185,13 +221,26 @@ class Controller:
             self.recapture_pending=True
             self.info['retry_t']=round(obs.t,4)
             return np.zeros(43),'Retry approach',float(policy.grip_effort),self.info['reason'],{'recapture_request':True}
+        # Depth-only frames during the hold: an information output. The command is unchanged.
+        if obs.rgb is None and obs.depth is not None:
+            if self.pick and self.pick.candidate is not None and self.pick.phase=='hold for visual check':
+                out=self.in_hand(obs)
+            else:
+                result=refused(self.cam,'outside hold phase' if self.pick and self.pick.candidate is not None
+                               else 'no grasp candidate')
+                self.info['in_hand']=result
+                out=(result,None) if self.filter is not None else result
+            if self.filter is None:
+                return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':out}
+            result,issued=out
+            return cmd,phase,float(policy.grip_effort),self.info['reason'],{'in_hand':result,'in_hand_issued':issued}
         return cmd,phase,float(policy.grip_effort),self.info['reason'],self.info if obs.rgb is not None else None
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,settings=None):
+    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib,settings)
+        self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         self.approach=None
         if weights:
             from .approach_align import AlignedApproach as Approach
@@ -216,9 +265,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,settings=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
     try:
-        worker=Mission(root,order,lib,weights,settings)
+        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection)
         pipe.send('ready')
         while True:
             data=pipe.recv()

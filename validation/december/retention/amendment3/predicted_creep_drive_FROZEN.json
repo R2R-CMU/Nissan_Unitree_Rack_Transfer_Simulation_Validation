@@ -1,0 +1,366 @@
+[
+ {
+  "id": "part1-83-28098-c80",
+  "mean_ratio_primary": 3.313,
+  "sum_Ft_N_secondary": 15.4686,
+  "sum_Fn_N": 13.1127,
+  "digits": [
+   "thumb",
+   "middle",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 10.377,
+   "middle": 1.7611,
+   "index": 0.9747
+  },
+  "pad_ratio": {
+   "thumb": 0.3862,
+   "middle": 2.7339,
+   "index": 6.8188
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "middle": true,
+   "index": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 1
+ },
+ {
+  "id": "part1-83-28098-c42",
+  "mean_ratio_primary": 2.6653,
+  "sum_Ft_N_secondary": 3.0493,
+  "sum_Fn_N": 2.0815,
+  "digits": [
+   "thumb",
+   "middle",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 1.495,
+   "middle": 0.3877,
+   "index": 0.1989
+  },
+  "pad_ratio": {
+   "thumb": 0.5988,
+   "middle": 3.6186,
+   "index": 3.7786
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "middle": true,
+   "index": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 2
+ },
+ {
+  "id": "part1-83-66784-c42",
+  "mean_ratio_primary": 2.3167,
+  "sum_Ft_N_secondary": 5.3378,
+  "sum_Fn_N": 4.8887,
+  "digits": [
+   "thumb",
+   "index",
+   "middle"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 2.2919,
+   "index": 2.2252,
+   "middle": 0.3716
+  },
+  "pad_ratio": {
+   "thumb": 0.3824,
+   "index": 1.0902,
+   "middle": 5.4774
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false,
+   "middle": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 3
+ },
+ {
+  "id": "part1-123-137929-c80",
+  "mean_ratio_primary": 1.1352,
+  "sum_Ft_N_secondary": 14.9747,
+  "sum_Fn_N": 16.373,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 10.7623,
+   "index": 5.6107
+  },
+  "pad_ratio": {
+   "thumb": 0.434,
+   "index": 1.8364
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 4
+ },
+ {
+  "id": "part1-123-137929-c42",
+  "mean_ratio_primary": 1.1352,
+  "sum_Ft_N_secondary": 3.4266,
+  "sum_Fn_N": 3.7466,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 2.4627,
+   "index": 1.2839
+  },
+  "pad_ratio": {
+   "thumb": 0.434,
+   "index": 1.8364
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 5
+ },
+ {
+  "id": "part1-83-66784-c80",
+  "mean_ratio_primary": 1.1132,
+  "sum_Ft_N_secondary": 15.6749,
+  "sum_Fn_N": 19.9169,
+  "digits": [
+   "thumb",
+   "index",
+   "middle"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 11.4751,
+   "index": 5.3777,
+   "middle": 3.064
+  },
+  "pad_ratio": {
+   "thumb": 0.2998,
+   "index": 1.2624,
+   "middle": 1.7774
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false,
+   "middle": true
+  },
+  "torque_clipped": [],
+  "predicted_rank": 6
+ },
+ {
+  "id": "part1-83-35696-c120",
+  "mean_ratio_primary": 0.9501,
+  "sum_Ft_N_secondary": 36.4115,
+  "sum_Fn_N": 43.9113,
+  "digits": [
+   "thumb",
+   "index",
+   "middle"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 19.9829,
+   "index": 15.3857,
+   "middle": 8.5427
+  },
+  "pad_ratio": {
+   "thumb": 0.343,
+   "index": 1.1894,
+   "middle": 1.3178
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false,
+   "middle": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 7
+ },
+ {
+  "id": "part1-83-35696-c80",
+  "mean_ratio_primary": 0.9483,
+  "sum_Ft_N_secondary": 20.5388,
+  "sum_Fn_N": 24.7596,
+  "digits": [
+   "thumb",
+   "index",
+   "middle"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 0,
+  "pad_Fn_N": {
+   "thumb": 11.2765,
+   "index": 8.6491,
+   "middle": 4.834
+  },
+  "pad_ratio": {
+   "thumb": 0.3452,
+   "index": 1.1958,
+   "middle": 1.304
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false,
+   "middle": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 8
+ },
+ {
+  "id": "part1-123-100632-c42",
+  "mean_ratio_primary": 0.9067,
+  "sum_Ft_N_secondary": 0.4836,
+  "sum_Fn_N": 0.62,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 0.3846,
+   "index": 0.2354
+  },
+  "pad_ratio": {
+   "thumb": 0.3799,
+   "index": 1.4336
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 9
+ },
+ {
+  "id": "part1-83-35696-c42",
+  "mean_ratio_primary": 0.7458,
+  "sum_Ft_N_secondary": 3.6482,
+  "sum_Fn_N": 4.8953,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [
+   "middle"
+  ],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 2.4867,
+   "index": 2.4086
+  },
+  "pad_ratio": {
+   "thumb": 0.7125,
+   "index": 0.7791
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 10
+ },
+ {
+  "id": "part1-37-8290-c80",
+  "mean_ratio_primary": 0.4902,
+  "sum_Ft_N_secondary": 6.318,
+  "sum_Fn_N": 13.2016,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 7.0429,
+   "index": 6.1587
+  },
+  "pad_ratio": {
+   "thumb": 0.3174,
+   "index": 0.6629
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 11
+ },
+ {
+  "id": "part1-37-8290-c42",
+  "mean_ratio_primary": 0.4902,
+  "sum_Ft_N_secondary": 1.3364,
+  "sum_Fn_N": 2.7925,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 1.4898,
+   "index": 1.3027
+  },
+  "pad_ratio": {
+   "thumb": 0.3174,
+   "index": 0.6629
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 12
+ },
+ {
+  "id": "part1-37-8290-c120",
+  "mean_ratio_primary": 0.4902,
+  "sum_Ft_N_secondary": 11.4022,
+  "sum_Fn_N": 23.8249,
+  "digits": [
+   "thumb",
+   "index"
+  ],
+  "dropped_negative_normal": [],
+  "nullity": 1,
+  "pad_Fn_N": {
+   "thumb": 12.7103,
+   "index": 11.1147
+  },
+  "pad_ratio": {
+   "thumb": 0.3174,
+   "index": 0.6629
+  },
+  "slide_flag_ratio_over_mu": {
+   "thumb": false,
+   "index": false
+  },
+  "torque_clipped": [],
+  "predicted_rank": 13
+ }
+]

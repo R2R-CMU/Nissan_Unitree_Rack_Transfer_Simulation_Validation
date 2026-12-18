@@ -5,13 +5,18 @@ from tempfile import TemporaryDirectory
 from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
+from scipy.spatial.transform import Rotation
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
+from .inhand import CAMERAS,GATE
+from .inhand_calibration import load_calibration,check_calibration
+from .inhand_study import build_wrist_root
+from .motion import TURN_PROFILES
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
-def scene_for(slot,profile,stock):
+def scene_for(slot,profile,stock,root=ROOT):
     if stock and profile!='standard':raise ValueError('Use standard contacts for a full rack')
-    if stock:return (ROOT/'g1_free.xml').read_text()
+    if stock:return (Path(root)/'g1_free.xml').read_text()
     sys.path.insert(0,str(ROOT/'tools'))
     from build import make,with_fine_contacts
     sc=read(ROOT/'scene.json')
@@ -21,6 +26,21 @@ def scene_for(slot,profile,stock):
 def model(xml):
     # Only the asset search path changes. MJCF names and coordinates are unchanged.
     return mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
+
+def capture_depth(renderer,d,cam):
+    """Depth-only frame for the in-hand estimate. Same clock convention as capture()."""
+    frame_s=round(float(d.time),6)
+    renderer.update_scene(d,camera=cam)
+    renderer.enable_depth_rendering()
+    try:depth=renderer.render().copy()
+    finally:renderer.disable_depth_rendering()
+    return depth,frame_s
+
+def hold_noise(depth,rng):
+    """Same depth model as the walk frames: 0.6 mm sigma and 5 percent dropout. Declared in Amendment 4."""
+    depth=depth+rng.normal(0,.0006,depth.shape).astype(np.float32)
+    depth[rng.random(depth.shape)<.05]=0.
+    return depth
 
 def capture(renderer,d):
     frame_s=round(float(d.time),6)
@@ -38,7 +58,8 @@ def encode_jpeg(path,rgb):
 
 def closure_outcome(closure,closure_max,hold_reached):
     """Evaluator-only closure fields. Drift is wrist-relative, measured from the last grip-closure tick.
-    The closure screen is reported, not part of the retention pass rule (Amendment 1 and 6)."""
+    The closure screen is reported, not part of the retention pass rule (Amendment 1 and 6).
+    The screen counts only when the hold was reached (Amendment 3, Task 5)."""
     return dict(closure_end_mm=round(closure[0],3),closure_end_deg=round(closure[1],3),
         closure_max_mm=round(closure_max[0],3),closure_max_deg=round(closure_max[1],3),
         closure_screen=bool(hold_reached and closure[0]<=5. and closure[1]<=3.))
@@ -75,15 +96,77 @@ def tactile_reading(raw,rng,bias):
     value=np.clip(value,0.,TACTILE_MAX_N)
     return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N, bias
 
+def hold_error(est,truth):
+    """Evaluator-only comparison of a wrist-to-part estimate with the simulator truth at the same frame."""
+    if not est['ok'] or est.get('T_wrist_part') is None:return None
+    Te=np.asarray(est['T_wrist_part'],float)
+    return dict(err_mm=round(float(np.linalg.norm(Te[:3,3]-np.asarray(truth['truth_t']))*1000),4),
+                err_deg=round(float(np.degrees(np.linalg.norm(Rotation.from_matrix(Te[:3,:3].T@np.asarray(truth['truth_R'])).as_rotvec()))),4))
+
+def wrist_result(folder,hold_records,hold_truth,hold_issued):
+    """Evaluator-side result.json for the wrist configuration: raw and issued error against truth, per hold frame.
+    Nothing here is read by the policy, and no command depends on it."""
+    raw={r['k']:(r,t) for r,t in zip(hold_records,hold_truth)}
+    issued={h['k']:h for h in hold_issued}
+    rows=[]
+    for k in sorted(raw):
+        r,t=raw[k]; i=issued.get(k)
+        rows.append(dict(k=k,t=t['t'],raw_ok=r['in_hand']['ok'],raw_reason=r['in_hand']['reason'],
+                         raw_err_mm=None if 'err_mm' not in t else t['err_mm'],raw_err_deg=None if 'err_deg' not in t else t['err_deg'],
+                         issued=None if i is None or i['issued'] is None else True,
+                         issued_err_mm=None if i is None or i['err'] is None else i['err']['err_mm'],
+                         issued_err_deg=None if i is None or i['err'] is None else i['err']['err_deg']))
+    def stats(vals):
+        vals=[v for v in vals if v is not None]
+        return dict(count=len(vals),median=round(float(np.median(vals)),4) if vals else None,max=round(float(np.max(vals)),4) if vals else None)
+    ir=[x for x in rows if x['issued']]
+    summary=dict(frames=len(rows),raw_accepted=sum(x['raw_ok'] for x in rows),
+                 raw_refused_by_reason={k:sum(1 for x in rows if not x['raw_ok'] and x['raw_reason']==k) for k in sorted({x['raw_reason'] for x in rows if not x['raw_ok']})},
+                 issued=len(ir),issued_out_of_gate=sum(1 for x in ir if x['issued_err_mm'] is not None and (x['issued_err_mm']>5. or x['issued_err_deg']>3.)),
+                 raw_err_mm=stats([x['raw_err_mm'] for x in rows]),raw_err_deg=stats([x['raw_err_deg'] for x in rows]),
+                 issued_err_mm=stats([x['issued_err_mm'] for x in ir]),issued_err_deg=stats([x['issued_err_deg'] for x in ir]))
+    save(folder/'result.json',dict(scope='Evaluator-side truth comparison of the wrist in-hand path. Read-only: no command depends on it.',
+                                   gate_mm=5.,gate_deg=3.,summary=summary,frames=rows))
+    return summary
+
+def check_forced_candidate(config,live,store):
+    """Dev-only forcing of one library candidate (Amendment 3). Refused on the live path, the archive store,
+    and any config that does not carry the declared diagnostic marker. Default is off."""
+    if 'force_candidate' not in config:return
+    if config.get('dev_diagnostic')!='amendment-3':raise ValueError('forced candidate needs dev_diagnostic=amendment-3')
+    if live:raise ValueError('forced candidate refused on the live station path')
+    archive=Path('/home/r2r/nissan-dec-runs').resolve(); st=Path(store).resolve()
+    if st==archive or st.is_relative_to(archive) or st==(Path.home()/'nissan-dec-runs').resolve():
+        raise ValueError('forced candidate refused on the archive or station store')
+    if not re.fullmatch(r'part[0-9]+-[0-9]+-[0-9]+-c[0-9]+',str(config['force_candidate'])):raise ValueError('bad candidate id')
+
 def simulate(folder,config,live=False):
+    check_forced_candidate(config,live,STORE)
     db=Inventory()
     order=db.next(config['slot'])
     slot=order['source']; pid=order['part']; seed=config['seed']
     walk=config.get('walk',False)
+    cam=config.get('in_hand_cam','g1_head_rgb')
+    if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
+    # Amendment 4 wrist configuration (flag inhand_wrist, off by default). The model is a run-local
+    # scene variant with the wrist camera; TRIM_ROOT is never written. Flag off: vroot is ROOT.
+    wrist=bool(config.get('inhand_wrist',False))
+    if wrist and (cam!='wrist_cam' or walk or not config['stock'] or not config['depth']):
+        raise ValueError('inhand_wrist needs wrist_cam, docked full stock and depth')
+    # Amendment 4l selection (flag inhand_select, off by default): only on the wrist path, recorded in config.
+    selection=config.get('inhand_select')
+    if selection not in (None,'4l'):raise ValueError('Unknown in-hand selection')
+    if selection and not wrist:raise ValueError('inhand_select needs inhand_wrist')
+    vroot=build_wrist_root(folder/'wrist_root') if wrist else ROOT
+    calibration=None
+    if wrist:
+        cal=load_calibration(folder/'inhand_calibration.json')
+        if cal['record']['wrist_approach_sha']!=sha(vroot/'approach.xml'):raise ValueError('Calibration is for another wrist model')
+        calibration=dict(X=cal['X'],cov=cal['cov'])  # the policy receives the estimator inputs only
     weights=os.environ['TRIM_MODELS'] if walk else None
-    xml=scene_for(slot,config['profile'],config['stock'])
+    xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
     # 'stick' (impratio 50) suppresses soft-contact creep inside the friction cone.
@@ -108,7 +191,11 @@ def simulate(folder,config,live=False):
     save(folder/'order.json',dict(order=order,config=config,weights=sha(libfile),asset_manifest=sha(ROOT/'SHA256SUMS'),
          scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
-         joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated'))
+         joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
+         in_hand_cam=cam,in_hand_depth_hz=100 if (not walk and config['depth']) else None,
+         in_hand_approach_sha=sha(vroot/'approach.xml'),
+         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else [],
+         **({'inhand_wrist':dict(calibration_sha=sha(folder/'inhand_calibration.json'),filter='Amendment 4f WindowFilter, unchanged')} if wrist else {})))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.
     if walk:
@@ -140,8 +227,8 @@ def simulate(folder,config,live=False):
     hands=HandAudit(m)
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
-    inputs=design_tree(ROOT,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings))
+    inputs=design_tree(vroot,design.name)
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -154,6 +241,8 @@ def simulate(folder,config,live=False):
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
+    hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
+    if not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
     recapture_at=None
@@ -211,6 +300,13 @@ def simulate(folder,config,live=False):
                         recapture_at=None
                 if settings['relook'] and k==observe_at:
                     np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
+                if not walk and config['depth'] and stage=='hold for visual check' and k%100==0:
+                    # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
+                    depth,frame_s=capture_depth(renderer,d,cam)
+                    depth=hold_noise(depth,hold_rng)
+                    np.savez(folder/'hold'/f'{k:05d}.npz',depth=depth)
+                    w=d.xmat[hand].reshape(3,3)
+                    hold_pending[k]=dict(truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -237,6 +333,18 @@ def simulate(folder,config,live=False):
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
                     if packet['dock']['ready']:
                         walking=False;observe_at=k+1
+                elif packet is not None and 'in_hand' in packet:
+                    est=packet['in_hand'];truth=hold_pending.pop(k)
+                    err=hold_error(est,truth)
+                    # Wrist configuration only: the Amendment 4f issued estimate (information only).
+                    issued=packet.get('in_hand_issued','absent')
+                    if issued!='absent':
+                        hold_issued.append(dict(k=k,t=truth['t'],issued=issued,err=hold_error(dict(ok=issued is not None,
+                            T_wrist_part=None if issued is None else issued['T']),truth)))
+                    hold_records.append(dict(k=k,t=truth['t'],in_hand=est,**({} if issued=='absent' else dict(in_hand_issued=issued))))
+                    hold_truth.append(dict(k=k,t=truth['t'],truth_t_m=truth['truth_t'],truth_R=truth['truth_R'],
+                                           **({} if err is None else dict(err)),
+                                           in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
                 elif packet is not None:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
@@ -327,6 +435,7 @@ def simulate(folder,config,live=False):
                 _,_,_,reason,info=reply()
                 s.update(info);save(folder/'exit.json',info)
             np.savez_compressed(folder/'end_sensor.npz',rgb=end_rgb,**({'depth':end_depth} if config['depth'] else {}))
+            if hold_pending:raise RuntimeError('In-hand reply missing for hold frames '+str(sorted(hold_pending)))
     finally:
         try:a.send(None)
         except (EOFError,BrokenPipeError,ConnectionResetError):pass
@@ -360,12 +469,26 @@ def simulate(folder,config,live=False):
             **({'exit_check':info['exit_check']} if 'exit_check' in info else {}))
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
     if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
+    if info.get('turn') is not None:outcome['turn']=info['turn']
+    if config.get('force_candidate'):outcome['forced']=config['force_candidate']
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
             grip_drift_mm=round(drift,3),grip_angle_deg=round(angle,3),
             min_floor_clearance_mm=round(min_height*1000,2),min_front_clearance_mm=round(min_clearance*1000,2),
             retention_screen=bool(held_ticks>=6998 and continuous>=6998 and hands.clean and not contacts and
                 min_clearance>.01 and min_height>.05 and drift<=5. and angle<=3.))
+    if hold_records or hold_truth:
+        save(folder/'in_hand.json',hold_records)
+        save(folder/'in_hand_truth.json',hold_truth)
+        if wrist:wrist_result(folder,hold_records,hold_truth,hold_issued)
+        acc=[h for h in hold_truth if 'err_mm' in h]
+        reasons={}
+        for r in hold_records:reasons[r['in_hand']['reason']]=reasons.get(r['in_hand']['reason'],0)+1
+        outcome['in_hand']=dict(camera=cam,gate_mm=5.,gate_deg=3.,frames=len(hold_records),accepted=sum(1 for r in hold_records if r['in_hand']['ok']),
+            refused_by_reason=reasons,accepted_in_gate=sum(h['in_gate'] for h in acc),accepted_out_gate=sum(not h['in_gate'] for h in acc),
+            worst_accepted_err_mm=max((h['err_mm'] for h in acc),default=None),worst_accepted_err_deg=max((h['err_deg'] for h in acc),default=None),
+            median_accepted_err_mm=float(np.median([h['err_mm'] for h in acc])) if acc else None,
+            median_accepted_err_deg=float(np.median([h['err_deg'] for h in acc])) if acc else None)
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)
@@ -374,6 +497,7 @@ def simulate(folder,config,live=False):
     print(folder.name,json.dumps(outcome),flush=True)
 
 def run(folder,config,live=False):
+    check_forced_candidate(config,live,STORE)
     folder.mkdir(parents=True,exist_ok=True)
     # Always record the effective policy settings, so a replay never depends on the replayer's env.
     config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
@@ -398,9 +522,26 @@ if __name__=='__main__':
     p.add_argument('--walk',action='store_true')
     p.add_argument('--live',action='store_true')
     p.add_argument('--contact-log',action='store_true')
+    p.add_argument('--turn',choices=sorted(TURN_PROFILES),default=None)
     p.add_argument('--id',required=True)
+    p.add_argument('--force-candidate',default=None)
+    p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default='g1_head_rgb')
+    p.add_argument('--dev-diagnostic',default=None)
+    p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
+    p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
+    p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
+    if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in ('g1_head_rgb','wrist_cam')):
+        p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
+    if a.inhand_wrist:a.in_hand_cam='wrist_cam'
+    if a.inhand_select and not a.inhand_wrist:p.error('--inhand-select needs --inhand-wrist')
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
+    check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
-    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {})),a.live)
+    if a.inhand_wrist:
+        # The per-shift calibration is copied into the run folder before the run, so replay reads the same input.
+        save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
+    run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
+        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
+        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

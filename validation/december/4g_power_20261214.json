@@ -1,0 +1,21 @@
+{
+ "N": 30,
+ "alpha": 0.001,
+ "threshold_T": 16.26623619623813,
+ "sigma_pose_mm": {
+  "1.0": {
+   "fpr": 0.001,
+   "power_delta_2mm": 1.0,
+   "power_delta_3mm": 1.0,
+   "power_delta_4mm": 1.0,
+   "power_delta_5mm": 1.0
+  },
+  "2.0": {
+   "fpr": 0.0011,
+   "power_delta_2mm": 0.9509,
+   "power_delta_3mm": 1.0,
+   "power_delta_4mm": 1.0,
+   "power_delta_5mm": 1.0
+  }
+ }
+}

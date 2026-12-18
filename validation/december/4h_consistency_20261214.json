@@ -1,0 +1,391 @@
+{
+ "note": "Amendment 4h consistency checks, dev only, stick, simulation only. Answers to the coordinator questions 1-3 on the 8 B runs plus S13 seed 0. No registration rule changed; nothing registered.",
+ "Q1_hold_completed": {
+  "g4h-stick-S13-1": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 453,
+   "hold_frames": 70
+  },
+  "g4h-stick-S13-2": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 451,
+   "hold_frames": 70
+  },
+  "g4h-stick-S19-0": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 70
+  },
+  "g4h-stick-S19-1": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 70
+  },
+  "g4h-stick-S19-2": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 70
+  },
+  "g4h-stick-S24-0": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 70
+  },
+  "g4h-stick-S24-1": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 69
+  },
+  "g4h-stick-S24-2": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 458,
+   "hold_frames": 70
+  },
+  "g0-stick-S13-0": {
+   "extended_hold": true,
+   "hold_ms": 6999,
+   "closure_grip_pass": false,
+   "engine_stop": "Grip and full clearance need independent confirmation",
+   "traj_samples": 451,
+   "hold_frames": 70
+  }
+ },
+ "Q1_note": "All 9 runs reached the full 6999 ms hold. None passed the closure grip screen. Trajectory length 451-458 samples (40 ms index). Only the final frame (k=18300) lies outside the joint record; the engine marks it outside-hold-phase, the dump no-joint-sample. No other frame is affected.",
+ "Q2_engine_vs_dump_reasons": {
+  "g4h-stick-S13-1": {
+   "engine": {
+    "low explanation": 70
+   },
+   "dump": {
+    "low explanation": 70
+   },
+   "agreement": "70/70"
+  },
+  "g4h-stick-S13-2": {
+   "engine": {
+    "weak covariance": 53,
+    "low explanation": 17
+   },
+   "dump": {
+    "low explanation": 18,
+    "weak covariance": 52
+   },
+   "agreement": "69/70"
+  },
+  "g4h-stick-S19-0": {
+   "engine": {
+    "low explanation": 67,
+    "weak covariance": 2,
+    "outside hold phase": 1
+   },
+   "dump": {
+    "low explanation": 67,
+    "weak covariance": 2,
+    "no joint sample": 1
+   },
+   "agreement": "69/70"
+  },
+  "g4h-stick-S19-1": {
+   "engine": {
+    "weak covariance": 58,
+    "low explanation": 12
+   },
+   "dump": {
+    "weak covariance": 57,
+    "low explanation": 12,
+    "no joint sample": 1
+   },
+   "agreement": "69/70"
+  },
+  "g4h-stick-S19-2": {
+   "engine": {
+    "low explanation": 68,
+    "weak covariance": 2
+   },
+   "dump": {
+    "low explanation": 69,
+    "weak covariance": 1
+   },
+   "agreement": "69/70"
+  },
+  "g4h-stick-S24-0": {
+   "engine": {
+    "low explanation": 69,
+    "outside hold phase": 1
+   },
+   "dump": {
+    "low explanation": 69,
+    "no joint sample": 1
+   },
+   "agreement": "69/70"
+  },
+  "g4h-stick-S24-1": {
+   "engine": {
+    "low explanation": 55,
+    "weak covariance": 14
+   },
+   "dump": {
+    "low explanation": 55,
+    "weak covariance": 14
+   },
+   "agreement": "69/69"
+  },
+  "g4h-stick-S24-2": {
+   "engine": {
+    "low explanation": 69,
+    "weak covariance": 1
+   },
+   "dump": {
+    "low explanation": 69,
+    "weak covariance": 1
+   },
+   "agreement": "70/70"
+  },
+  "g0-stick-S13-0": {
+   "engine": {
+    "weak covariance": 60,
+    "low explanation": 10
+   },
+   "dump": {
+    "weak covariance": 60,
+    "low explanation": 10
+   },
+   "agreement": "70/70"
+  }
+ },
+ "Q2_note": "Engine and dump agree on 69-70 of 70 frames per run. Disagreements are single frames at weak covariance vs low explanation, so the dump does not invent or drop candidates. Engine candidate frames equal dump candidate frames within 1. Low-explanation dominance is in the engine itself.",
+ "Q3_offset_from_nominal_prior": {
+  "g4h-stick-S13-1": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 70,
+     "med_offset_mm": 15.0,
+     "max_offset_mm": 17.1,
+     "med_rot_deg": 4.5,
+     "max_rot_deg": 5.2
+    }
+   }
+  },
+  "g4h-stick-S13-2": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "weak covariance": {
+     "n": 53,
+     "med_offset_mm": 13.9,
+     "max_offset_mm": 15.5,
+     "med_rot_deg": 3.8,
+     "max_rot_deg": 4.4
+    },
+    "low explanation": {
+     "n": 17,
+     "med_offset_mm": 13.2,
+     "max_offset_mm": 15.4,
+     "med_rot_deg": 3.6,
+     "max_rot_deg": 4.3
+    }
+   }
+  },
+  "g4h-stick-S19-0": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 67,
+     "med_offset_mm": 14.8,
+     "max_offset_mm": 16.1,
+     "med_rot_deg": 4.7,
+     "max_rot_deg": 5.2
+    },
+    "weak covariance": {
+     "n": 2,
+     "med_offset_mm": 15.0,
+     "max_offset_mm": 16.0,
+     "med_rot_deg": 4.8,
+     "max_rot_deg": 5.2
+    },
+    "outside hold phase": {
+     "n": 1,
+     "med_offset_mm": 16.2,
+     "max_offset_mm": 16.2,
+     "med_rot_deg": 5.2,
+     "max_rot_deg": 5.2
+    }
+   }
+  },
+  "g4h-stick-S19-1": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "weak covariance": {
+     "n": 58,
+     "med_offset_mm": 18.3,
+     "max_offset_mm": 19.8,
+     "med_rot_deg": 4.9,
+     "max_rot_deg": 5.5
+    },
+    "low explanation": {
+     "n": 12,
+     "med_offset_mm": 18.6,
+     "max_offset_mm": 19.6,
+     "med_rot_deg": 5.0,
+     "max_rot_deg": 5.4
+    }
+   }
+  },
+  "g4h-stick-S19-2": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 68,
+     "med_offset_mm": 14.8,
+     "max_offset_mm": 16.2,
+     "med_rot_deg": 4.7,
+     "max_rot_deg": 5.2
+    },
+    "weak covariance": {
+     "n": 2,
+     "med_offset_mm": 15.1,
+     "max_offset_mm": 15.7,
+     "med_rot_deg": 4.8,
+     "max_rot_deg": 5.0
+    }
+   }
+  },
+  "g4h-stick-S24-0": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 69,
+     "med_offset_mm": 14.8,
+     "max_offset_mm": 16.1,
+     "med_rot_deg": 4.7,
+     "max_rot_deg": 5.2
+    },
+    "outside hold phase": {
+     "n": 1,
+     "med_offset_mm": 16.2,
+     "max_offset_mm": 16.2,
+     "med_rot_deg": 5.2,
+     "max_rot_deg": 5.2
+    }
+   }
+  },
+  "g4h-stick-S24-1": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 55,
+     "med_offset_mm": 15.4,
+     "max_offset_mm": 17.5,
+     "med_rot_deg": 4.6,
+     "max_rot_deg": 5.4
+    },
+    "weak covariance": {
+     "n": 14,
+     "med_offset_mm": 16.7,
+     "max_offset_mm": 17.5,
+     "med_rot_deg": 5.1,
+     "max_rot_deg": 5.4
+    }
+   }
+  },
+  "g4h-stick-S24-2": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "low explanation": {
+     "n": 69,
+     "med_offset_mm": 14.9,
+     "max_offset_mm": 16.3,
+     "med_rot_deg": 4.7,
+     "max_rot_deg": 5.3
+    },
+    "weak covariance": {
+     "n": 1,
+     "med_offset_mm": 15.6,
+     "max_offset_mm": 15.6,
+     "med_rot_deg": 5.0,
+     "max_rot_deg": 5.0
+    }
+   }
+  },
+  "g0-stick-S13-0": {
+   "prior_t_mm": [
+    312.5,
+    57.0,
+    -76.1
+   ],
+   "by_reason": {
+    "weak covariance": {
+     "n": 60,
+     "med_offset_mm": 14.6,
+     "max_offset_mm": 16.4,
+     "med_rot_deg": 4.0,
+     "max_rot_deg": 4.6
+    },
+    "low explanation": {
+     "n": 10,
+     "med_offset_mm": 14.7,
+     "max_offset_mm": 15.4,
+     "med_rot_deg": 4.1,
+     "max_rot_deg": 4.3
+    }
+   }
+  }
+ },
+ "Q3_note": "True in-hand offset from the prior is 13-20 mm and 3.6-5.5 deg for all frames, for registered and failed frames alike. The search window (+-75 mm, +-15 deg per axis) contains truth. The search window is not the cause. Failure appears inside the fit (inlier count and explanation), per run. Next diagnostic, without changing the rule: log best-fit pose error on low-explanation frames to see whether ICP reaches truth and is then rejected by the inlier gate (threshold issue) or converges elsewhere (local minimum)."
+}

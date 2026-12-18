@@ -1,0 +1,152 @@
+{
+ "note": "Amendment 4h ICP best-fit diagnostic, dev only, stick, simulation only. Final ICP pose vs truth is evaluator-only. Visibility covariate = fraction of front-facing CAD samples at TRUE pose with full observed depth point within 3 mm (evaluator only). No rule change.",
+ "runs": {
+  "icp_g4h-stick-S13-1": {
+   "n": 70,
+   "reasons": {
+    "low explanation": 70
+   },
+   "inlier_fraction_median": 0.1427,
+   "inlier_fraction_max": 0.149,
+   "final_icp_err_mm_median": 1.03,
+   "final_icp_err_mm_worst": 5.71,
+   "final_icp_err_deg_median": 0.57,
+   "final_icp_err_deg_worst": 2.67,
+   "visible_fraction_median": 0.095,
+   "low_expl_visible_fraction_median": 0.095,
+   "low_expl_frames_within_5mm_3deg": 66
+  },
+  "icp_g4h-stick-S13-2": {
+   "n": 70,
+   "reasons": {
+    "low explanation": 18,
+    "weak covariance": 52
+   },
+   "inlier_fraction_median": 0.152,
+   "inlier_fraction_max": 0.1598,
+   "final_icp_err_mm_median": 0.84,
+   "final_icp_err_mm_worst": 7.65,
+   "final_icp_err_deg_median": 0.49,
+   "final_icp_err_deg_worst": 3.56,
+   "visible_fraction_median": 0.094,
+   "low_expl_visible_fraction_median": 0.095,
+   "low_expl_frames_within_5mm_3deg": 16
+  },
+  "icp_g4h-stick-S19-0": {
+   "n": 69,
+   "reasons": {
+    "low explanation": 67,
+    "weak covariance": 2
+   },
+   "inlier_fraction_median": 0.144,
+   "inlier_fraction_max": 0.1515,
+   "final_icp_err_mm_median": 0.91,
+   "final_icp_err_mm_worst": 5.13,
+   "final_icp_err_deg_median": 0.41,
+   "final_icp_err_deg_worst": 3.02,
+   "visible_fraction_median": 0.093,
+   "low_expl_visible_fraction_median": 0.093,
+   "low_expl_frames_within_5mm_3deg": 66
+  },
+  "icp_g4h-stick-S19-1": {
+   "n": 69,
+   "reasons": {
+    "weak covariance": 57,
+    "low explanation": 12
+   },
+   "inlier_fraction_median": 0.153,
+   "inlier_fraction_max": 0.1585,
+   "final_icp_err_mm_median": 0.97,
+   "final_icp_err_mm_worst": 3.47,
+   "final_icp_err_deg_median": 0.5,
+   "final_icp_err_deg_worst": 1.2,
+   "visible_fraction_median": 0.087,
+   "low_expl_visible_fraction_median": 0.087,
+   "low_expl_frames_within_5mm_3deg": 12
+  },
+  "icp_g4h-stick-S19-2": {
+   "n": 70,
+   "reasons": {
+    "low explanation": 69,
+    "weak covariance": 1
+   },
+   "inlier_fraction_median": 0.1445,
+   "inlier_fraction_max": 0.1507,
+   "final_icp_err_mm_median": 1.0,
+   "final_icp_err_mm_worst": 4.67,
+   "final_icp_err_deg_median": 0.58,
+   "final_icp_err_deg_worst": 2.69,
+   "visible_fraction_median": 0.093,
+   "low_expl_visible_fraction_median": 0.093,
+   "low_expl_frames_within_5mm_3deg": 69
+  },
+  "icp_g4h-stick-S24-0": {
+   "n": 69,
+   "reasons": {
+    "low explanation": 69
+   },
+   "inlier_fraction_median": 0.144,
+   "inlier_fraction_max": 0.1497,
+   "final_icp_err_mm_median": 1.0,
+   "final_icp_err_mm_worst": 5.6,
+   "final_icp_err_deg_median": 0.55,
+   "final_icp_err_deg_worst": 2.38,
+   "visible_fraction_median": 0.093,
+   "low_expl_visible_fraction_median": 0.093,
+   "low_expl_frames_within_5mm_3deg": 67
+  },
+  "icp_g4h-stick-S24-1": {
+   "n": 69,
+   "reasons": {
+    "low explanation": 55,
+    "weak covariance": 14
+   },
+   "inlier_fraction_median": 0.1465,
+   "inlier_fraction_max": 0.1552,
+   "final_icp_err_mm_median": 1.29,
+   "final_icp_err_mm_worst": 8.22,
+   "final_icp_err_deg_median": 0.61,
+   "final_icp_err_deg_worst": 4.49,
+   "visible_fraction_median": 0.091,
+   "low_expl_visible_fraction_median": 0.091,
+   "low_expl_frames_within_5mm_3deg": 50
+  },
+  "icp_g4h-stick-S24-2": {
+   "n": 70,
+   "reasons": {
+    "low explanation": 69,
+    "weak covariance": 1
+   },
+   "inlier_fraction_median": 0.1447,
+   "inlier_fraction_max": 0.15,
+   "final_icp_err_mm_median": 0.97,
+   "final_icp_err_mm_worst": 4.95,
+   "final_icp_err_deg_median": 0.52,
+   "final_icp_err_deg_worst": 2.58,
+   "visible_fraction_median": 0.092,
+   "low_expl_visible_fraction_median": 0.092,
+   "low_expl_frames_within_5mm_3deg": 69
+  },
+  "icp_g0-stick-S13-0": {
+   "n": 70,
+   "reasons": {
+    "weak covariance": 60,
+    "low explanation": 10
+   },
+   "inlier_fraction_median": 0.153,
+   "inlier_fraction_max": 0.158,
+   "final_icp_err_mm_median": 1.04,
+   "final_icp_err_mm_worst": 3.37,
+   "final_icp_err_deg_median": 0.52,
+   "final_icp_err_deg_worst": 1.38,
+   "visible_fraction_median": 0.093,
+   "low_expl_visible_fraction_median": 0.092,
+   "low_expl_frames_within_5mm_3deg": 10
+  }
+ },
+ "pooled_low_explanation": {
+  "frames": 439,
+  "within_5mm_3deg": 425
+ },
+ "verdict": "Threshold issue, not local minimum and not view geometry. Final ICP lands within 5 mm/3 deg on 425 of 439 low-explanation frames (median 1.02 mm). Inlier fraction sits at the 0.15 gate (median 0.144-0.153), while inlier counts are around 570 against a gate of 60, so the denominator (about 13,000 observed points including non-CAD surfaces) dilutes the fraction. The visibility covariate is about 9% on every run and on both registered and refused frames, so it does not separate them. No rule changed; nothing registered."
+}

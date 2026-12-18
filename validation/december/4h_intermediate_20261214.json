@@ -1,0 +1,48 @@
+{
+ "note": "Dev-range sanitized summary (simulation only). Amendment-free intermediate record; no threshold or rule set here.",
+ "release_reproduction": {
+  "run": "S13 seed 0, release",
+  "physics_truth_identical_to_archived": true,
+  "pose_error_mm": 5.327,
+  "engine_inhand_accepted_now": 43,
+  "engine_inhand_accepted_archived": 65,
+  "cause": "worktree inhand.py carries Amendment 4b/4c extrinsic covariance absent at archived revision 0e5b924e"
+ },
+ "calibrated_dump_draw5000": {
+  "accept_flags_match": "70/70",
+  "accepted": 62,
+  "errors_identical": true,
+  "worst_mm": 3.864,
+  "worst_deg": 1.483
+ },
+ "stick_s13_seed0": {
+  "pose_error_mm": 3.765,
+  "engine_inhand_accepted": 0,
+  "refused": {
+   "weak covariance": 60,
+   "low explanation": 10
+  }
+ },
+ "dev_calibrations_S13_keys_0_19": {
+  "passed": 20,
+  "of": 20,
+  "err_t_mm_min": 0.3048730553205346,
+  "err_t_mm_max": 2.406979179990677
+ },
+ "stick_dev_decomposition_S13_seed0_draws_0_19": {
+  "note": "Dev only (draws 0-19, engine seed 0, stick). Exact-X reference = estimator with nominal FK camera, T_candidate of refused frames (60 of 70 frames). Filter = registered 4f rule 746346bc, unchanged.",
+  "exact_X_candidate_median_mm": 0.941,
+  "exact_X_candidate_worst_mm": 2.775,
+  "raw_accepted_calibrated_out_of_gate": 0,
+  "raw_worst_mm_max": 3.55,
+  "filter_draws_passed": "20 of 20",
+  "filter_issued_out_of_gate": 0,
+  "filter_worst_issued_mm_max": 2.94,
+  "not_done": [
+   "calibration-check amendment and power/FP study",
+   "S13 diagnosis write-up beyond decomposition",
+   "held-out seeds 611-615 under stick",
+   "reviewer review"
+  ]
+ }
+}

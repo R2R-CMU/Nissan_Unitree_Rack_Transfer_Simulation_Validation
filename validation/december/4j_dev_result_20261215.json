@@ -1,0 +1,111 @@
+{
+ "note": "Amendment 4j dev evaluation (dense CAD inlier association; all other gates unchanged), dev stick, 9 runs. Criterion (a) FAILED: 14 accepted main frames outside 5 mm / 3 deg. Criterion (b) FAILED: 13 accepted control frames outside the gate at 7/4, 10/5 and 20/8 mm-deg offsets; flipped prior 0 accepted. Amendment 4j is NOT adopted. Not tuned.",
+ "result": {
+  "runs": {
+   "g0-stick-S13-0": {
+    "main_frames": 70,
+    "accepted": 70,
+    "availability": 1.0,
+    "false_accept_outside_gate": 0,
+    "worst_mm": 3.37,
+    "worst_deg": 1.38
+   },
+   "g4h-stick-S13-1": {
+    "main_frames": 70,
+    "accepted": 70,
+    "availability": 1.0,
+    "false_accept_outside_gate": 4,
+    "worst_mm": 5.71,
+    "worst_deg": 2.67
+   },
+   "g4h-stick-S13-2": {
+    "main_frames": 70,
+    "accepted": 70,
+    "availability": 1.0,
+    "false_accept_outside_gate": 2,
+    "worst_mm": 7.65,
+    "worst_deg": 3.56
+   },
+   "g4h-stick-S19-0": {
+    "main_frames": 69,
+    "accepted": 69,
+    "availability": 1.0,
+    "false_accept_outside_gate": 1,
+    "worst_mm": 5.13,
+    "worst_deg": 3.02
+   },
+   "g4h-stick-S19-1": {
+    "main_frames": 69,
+    "accepted": 69,
+    "availability": 1.0,
+    "false_accept_outside_gate": 0,
+    "worst_mm": 3.47,
+    "worst_deg": 1.2
+   },
+   "g4h-stick-S19-2": {
+    "main_frames": 70,
+    "accepted": 70,
+    "availability": 1.0,
+    "false_accept_outside_gate": 0,
+    "worst_mm": 4.67,
+    "worst_deg": 2.69
+   },
+   "g4h-stick-S24-0": {
+    "main_frames": 69,
+    "accepted": 69,
+    "availability": 1.0,
+    "false_accept_outside_gate": 2,
+    "worst_mm": 5.6,
+    "worst_deg": 2.38
+   },
+   "g4h-stick-S24-1": {
+    "main_frames": 69,
+    "accepted": 69,
+    "availability": 1.0,
+    "false_accept_outside_gate": 5,
+    "worst_mm": 8.22,
+    "worst_deg": 4.49
+   },
+   "g4h-stick-S24-2": {
+    "main_frames": 70,
+    "accepted": 70,
+    "availability": 1.0,
+    "false_accept_outside_gate": 0,
+    "worst_mm": 4.95,
+    "worst_deg": 2.58
+   }
+  },
+  "pooled": {
+   "accepted": 626,
+   "false_accept": 14,
+   "p95_mm": 3.11,
+   "worst_mm": 8.22,
+   "p95_deg": 1.7,
+   "worst_deg": 4.49
+  },
+  "control": {
+   "off7_4": {
+    "n": 90,
+    "ok": 90,
+    "out": 3
+   },
+   "off10_5": {
+    "n": 90,
+    "ok": 90,
+    "out": 5
+   },
+   "off20_8": {
+    "n": 90,
+    "ok": 90,
+    "out": 2
+   },
+   "flip180x": {
+    "n": 90,
+    "ok": 0,
+    "out": 0
+   }
+  },
+  "runtime_sec_median": 9.16,
+  "runtime_sec_p95": 10.93
+ }
+}

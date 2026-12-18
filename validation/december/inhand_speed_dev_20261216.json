@@ -1,0 +1,163 @@
+{
+ "scope": "Dev only. Simulation only. Offline replay of the 9 combined-batch runs (629 hold frames), selection 4l, calibration per run. Default estimator unchanged; fast=True is the speed variant.",
+ "revision_base": "d4572f19 (inhand.py identical to cf16f2ff)",
+ "harness": "/home/r2r/nissan-dev-9x84P5G5 (frames.py, eq_all.py, timing.py, old_sample.py). Inputs: bus.npz sensor row k joints, frames.npz frame clock, hold/k depth, run inhand_calibration.json, library candidate prior.",
+ "reference": "Recorded in_hand.json of the batch (old path). Fresh default-path reruns on 26 frames reproduce it exactly (dT 0, same metadata).",
+ "profile": {
+  "note": "cProfile of one estimate, frame comb-S13-770 k=11100, same host, same moment, sequential; cProfile adds overhead",
+  "before_top": [
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:211(dense_residual)",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:164(_score)",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:135(_front)",
+   "{method 'reduce' of 'numpy.ufunc' objects}",
+   "{built-in method numpy._core._multiarray_umath.c_einsum}",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:141(_icp)",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:105(_occluders)",
+   "/home/r2r/.local/share/reel-to-real/latency-g7xzu7oS/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:38(_wrapit)"
+  ],
+  "after_top": [
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:253(_match_fast)",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:172(_score_all)",
+   "{method 'reduce' of 'numpy.ufunc' objects}",
+   "{built-in method numpy._core._multiarray_umath.c_einsum}",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:141(_icp)",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:105(_occluders)",
+   "{method 'nonzero' of 'numpy.ndarray' objects}",
+   "/home/r2r/nissan-dec-wt-inhand-wire/trimstack/inhand.py:135(_front)"
+  ]
+ },
+ "latency_s": {
+  "sample": "30 frames, every 21st of 629, interleaved old then new, same process, sequential",
+  "old_wall_median": 10.373,
+  "old_wall_p95": 11.477,
+  "new_wall_median": 1.197,
+  "new_wall_p95": 1.479,
+  "old_cpu_median": 10.206,
+  "new_cpu_median": 1.192,
+  "new_cpu_p95": 1.441,
+  "speedup_median": 8.67,
+  "contention": "host load about 45 on 32 cores during all timings; figures are not a clean benchmark"
+ },
+ "latency_full_629_new_only": {
+  "wall_median": 1.283,
+  "wall_p95": 1.837
+ },
+ "equivalence": {
+  "frames": 629,
+  "accept_refuse_decision_equal": 629,
+  "selected_fit_equal": 629,
+  "fit_residual_lists_equal": 629,
+  "inliers_equal": 629,
+  "max_pose_diff_mm": 0.0,
+  "max_pose_diff_deg": 0.0,
+  "reasons_seen": [
+   "registered"
+  ],
+  "refusal_paths_exercised": false,
+  "timing_sample_decisions_equal": 30,
+  "timing_sample_n": 30,
+  "reference_recheck_fresh_old": {
+   "frames": 26,
+   "same_metadata": 26,
+   "max_dT_mm": 0.0
+  }
+ },
+ "target": "0.5 s median single-threaded NOT met: about 1.2 s median (contended host). Justification of a different number is not established: control-need requirement not verified.",
+ "remaining_cost": "CAD-frame match of 24 fits (about 0.45 s cProfile), batched start scoring (0.15 s), ICP and occluder build (about 0.1 s)",
+ "not_done": [
+  "refusal-path equivalence (no refusals occur in the batch)",
+  "selection None/4j equivalence (fast path for those only uses the scoring and occluder changes, not checked)",
+  "GPU not used: torch is not in the runtime"
+ ],
+ "equivalence_refusal": {
+  "scope": "Dev only, offline. Every 7th combined-batch hold frame (90 frames of 629, all 9 runs). Streams off7_4, off10_5, off20_8, flip180x are wrong priors built from the library prior as in eval_run.py. Plus selection 4j on the main stream. fast=False vs fast=True.",
+  "items": 540,
+  "all_decisions_equal": true,
+  "all_selected_fit_equal": true,
+  "max_pose_diff_mm": 0,
+  "by_stream_and_selection": [
+   {
+    "stream": "main",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "off10_5",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "flip180x",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "low explanation": 71,
+     "ambiguous fit": 10,
+     "residual too large": 8,
+     "weak CAD match": 1
+    }
+   },
+   {
+    "stream": "off7_4",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "off20_8",
+    "selection": "4l",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   },
+   {
+    "stream": "main",
+    "selection": "4j",
+    "items": 90,
+    "same_decision": 90,
+    "same_selected_fit": 90,
+    "same_inliers_residual_sigma": 90,
+    "max_pose_diff_mm": 0.0,
+    "ref_reasons": {
+     "registered": 90
+    }
+   }
+  ],
+  "refusal_reasons_exercised": [
+   "ambiguous fit",
+   "low explanation",
+   "residual too large",
+   "weak CAD match"
+  ],
+  "note": "flip180x produces refusals (low explanation, ambiguous fit, residual too large, weak CAD match). Offset streams are accepted, not refused. Recorded from fast=False reference path on this machine."
+ }
+}

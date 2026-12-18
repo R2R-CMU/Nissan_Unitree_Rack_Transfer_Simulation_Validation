@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .job import ROOT, STORE
+from .job import ROOT, STORE, sha
 from .policy import Controller, Mission, Sample
 from .vision import estimate
 
@@ -82,8 +82,11 @@ def terminal_check(policy,folder,k):
 def replay(folder):
     from tempfile import TemporaryDirectory
     from .sensor_contract import design_tree
+    meta=json.loads((folder/'order.json').read_text())
+    # The wrist configuration replays against the run's own scene variant (approach.xml with wrist_cam).
+    source_root=folder/'wrist_root' if meta['config'].get('inhand_wrist') else ROOT
     with TemporaryDirectory(prefix='trim-replay-') as work:
-        return replay_design(folder,design_tree(ROOT,work))
+        return replay_design(folder,design_tree(source_root,work))
 
 
 def replay_design(folder,design):
@@ -97,13 +100,16 @@ def replay_design(folder,design):
     # so the env fallback is kept for that key only; any mismatch shows up as a command divergence, not a silent pass.
     settings=_policy.settings_for(dict(config,relook=bool(config.get('relook',False))))
     walk=not meta['robot_docked']
-    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py']
+    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py']
+    wrist=bool(config.get('inhand_wrist'))
+    if wrist:
+        files+=['inhand_filter.py','inhand_calibration.py']
     if walk:
         files+=['approach.py','approach_align.py','unloaded.py','unloaded_dock.py']
     for name in files:
         digest=hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
         require(digest==source.get(name), 'Policy version mismatch in '+name)
-    # Do not pass configuration, seeds, run filenames or historical outputs to Mission.
+    # Do not pass seeds, run filenames or historical outputs to Mission. Only the fixed turn profile is passed.
     order=meta['order']
     lib=json.loads((folder/'library.json').read_text())
     require(lib['part_id']==order['part'], 'Library mismatch')
@@ -115,7 +121,24 @@ def replay_design(folder,design):
         require(sorted(packet.files)==['frame_s','ticks'],'Invalid frame clock schema')
         captures=frame_clock(packet['ticks'],packet['frame_s'],len(rows))
     job,library=public_job(order,lib)
-    policy=Mission(design,job,library,weights,settings)
+    cam=config.get('in_hand_cam','g1_head_rgb')
+    if 'in_hand_approach_sha' in meta:
+        require(sha(design/'approach.xml')==meta['in_hand_approach_sha'],'Scene variant approach.xml differs from the recorded run')
+    calibration=None
+    if wrist:
+        from .inhand_calibration import load_calibration
+        cal=load_calibration(folder/'inhand_calibration.json')
+        require(sha(folder/'inhand_calibration.json')==meta['inhand_wrist']['calibration_sha'],'Calibration differs from the recorded run')
+        calibration=dict(X=cal['X'],cov=cal['cov'])
+    policy=Mission(design,job,library,weights,settings,turn=config.get('turn'),cam=cam,calibration=calibration,issue=wrist,
+                   selection=config.get('inhand_select'))
+    # Amendment 4: depth-only hold frames and their recorded in-hand outputs.
+    hold_frames=set(int(f.stem) for f in (folder/'hold').glob('*.npz')) if (folder/'hold').exists() else set()
+    recorded={}
+    if (folder/'in_hand.json').exists():
+        recorded={r['k']:r for r in json.loads((folder/'in_hand.json').read_text())}
+    require(set(recorded)==hold_frames,'Hold frames and recorded in-hand outputs disagree')
+    hold_checked=0;hold_same=True
     observed_at=None if walk else 650
     predicted=[]
     phases=[]
@@ -132,6 +155,8 @@ def replay_design(folder,design):
         elif k==pending_recapture:
             rgb,depth=image(folder/f'recapture-{k:05d}.npz',['rgb','depth'] if config['depth'] else ['rgb'])
             pending_recapture=None
+        elif k in hold_frames:
+            rgb,depth=image(folder/'hold'/f'{k:05d}.npz',['depth'])
         require((k in captures)==(rgb is not None or depth is not None),
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
@@ -140,6 +165,13 @@ def replay_design(folder,design):
             pending_recapture=k+1
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
+        if data and 'in_hand' in data:
+            require(k in hold_frames,'In-hand output without a hold frame at tick '+str(k))
+            hold_checked+=1
+            same_k=json.loads(json.dumps(data['in_hand'],allow_nan=False))==recorded[k]['in_hand']
+            if wrist:
+                same_k=same_k and json.loads(json.dumps(data['in_hand_issued'],allow_nan=False))==recorded[k]['in_hand_issued']
+            hold_same=hold_same and same_k
         require(np.shape(cmd)==(43,) and np.isfinite(cmd).all(),'Invalid replay torque')
         if not phases or phases[-1]!=phase:
             phases.append(phase)
@@ -163,7 +195,8 @@ def replay_design(folder,design):
                 observed_ms=observed_at if observed_at is not None and observed_at<len(rows) else None,
                 final_command_status=reason or phases[-1],
                 terminal_status=exit_reason,terminal_exact=exit_exact,
-                exact=bool(same.all() and exit_exact is not False),
+                hold_frames=len(hold_frames),hold_checked=hold_checked,hold_exact=bool(hold_same and hold_checked==len(recorded)),
+                exact=bool(same.all() and exit_exact is not False and hold_same and hold_checked==len(recorded)),
                 different_commands=int((~same.all(axis=1)).sum()),
                 max_abs_delta=float(np.max(np.abs(predicted-logged))))
 
