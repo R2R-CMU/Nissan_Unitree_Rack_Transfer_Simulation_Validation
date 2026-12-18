@@ -244,7 +244,7 @@ class Mission:
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         self.approach=None
         # Transfer (opt-in, trimstack.carry): after the hold, the navigation skill carries the part to the destination.
-        # Built here, before the 'ready' reply, so no network load happens mid-run.
+        # The navigation object is built here, before 'ready'. Its skill networks load when the carry starts.
         self.transfer=transfer
         self.carry=None
         self.source=order['source']

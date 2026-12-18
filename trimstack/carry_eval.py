@@ -37,7 +37,8 @@ class CarryEval:
         self.obj = m.geom_bodyid == part_body
         self.robot = m.body_rootid[m.geom_bodyid] == self.pelvis
         names = [m.body(i).name for i in range(m.nbody)]
-        self.left_body = np.array([n.startswith('left_') for n in names])
+        # Left arm only (shoulder to hand). Left leg bodies are not arm contacts.
+        self.left_body = np.array([n.startswith('left_') and any(w in n for w in ('shoulder', 'elbow', 'wrist', 'hand')) for n in names])
         self.hand_body = np.array([n.startswith(HAND_BODY_PREFIX) or n in HAND_BODY_EXTRA for n in names])
         self.dest_slot = dest_slot
         self.goal = observe_qpos(ROOT, dest_slot)
