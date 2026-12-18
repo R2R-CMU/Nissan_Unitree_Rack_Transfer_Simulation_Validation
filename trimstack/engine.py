@@ -198,7 +198,7 @@ def simulate(folder,config,live=False):
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
          in_hand_cam=cam,in_hand_depth_hz=100 if (in_hand_hold and not walk and config['depth']) else None,
          in_hand_approach_sha=sha(vroot/'approach.xml'),
-         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else [],
+         control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if (in_hand_hold and not walk and config['depth']) else [],
          **({'inhand_wrist':dict(calibration_sha=sha(folder/'inhand_calibration.json'),filter='Amendment 4f WindowFilter, unchanged')} if wrist else {})))
     save(folder/'library.json',lib)
     # Reset poses only before physics starts. The randomization is hidden from the policy.

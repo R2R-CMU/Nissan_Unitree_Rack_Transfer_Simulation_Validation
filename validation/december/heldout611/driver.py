@@ -29,19 +29,31 @@ Resume: --resume BATCH/plan.json starts only planned runs without a final record
     records are kept; analyze.py uses attempt 1 for the primary result and reports attempt 2 as sensitivity.
 SIGINT/SIGTERM set a stop flag: runs not yet started get 'aborted' records; running steps finish and are recorded.
 
-Reserved for the held-out test: engine seeds 611-615, the frozen draw list heldout_draws.json (sha pinned below) and
-RESERVED_SEEDS = every derived calibration seed (d+1000r, d+1000r+7, r=0..2) and palm seed (3,000,000+2d, +1) of those
-draws. Without --heldout these are refused.
+Registrations (registration.py; each file pinned by sha): heldout611 (SPENT, seeds 611-615, heldout611/heldout_draws.json)
+and heldout_v2 (seeds 641-645, heldout_v2/heldout_draws.json). Reserved: the engine seeds of every known registration and
+RESERVED_SEEDS = every derived calibration seed (d+1000r, d+1000r+7, r=0..2) and palm seed (3,000,000+2d, +1) of every
+registered draw list. Without --heldout these are refused (also on resume).
+
+--heldout needs --registration FILE and enforces every field of it unconditionally: the full slot x engine-seed grid,
+redraws, threshold, the frozen draws from the start of the list (--draws heldout), relook (--relook must be given iff the
+registration has relook) and index_clear (--index-clear must equal it), palm_n_frames (= palm_screen.N_FRAMES, also passed
+to palm_screen), relook_max (= policy.RELOOK_MAX), solver/selection/wrist path (= this driver's engine command). A spent
+registration is refused. HEAD must contain REQUIRED_ANCESTORS and the registration's required_ancestors
+(git merge-base --is-ancestor); the result is recorded in plan.json. A resumed held-out plan re-verifies the registration
+sha; legacy held-out plans (no registration) are not resumed.
 
 Usage: driver.py --batch NAME --runs S13:0 [S19:1 ...] --draws 70100-70102 --threshold-mm 4.94 [--redraws 2] [--lanes 1]
-                 [--dry-run] [--heldout]
+                 [--dry-run] [--relook] [--index-clear M]
+       driver.py --heldout --registration validation/december/heldout_v2/registration.json --batch NAME --runs S13:641 ...
+                 --draws heldout --threshold-mm 4.94 --redraws 2 --relook --index-clear 0.005 [--lanes 2] [--dry-run]
        driver.py --resume STORE/heldout611/NAME/plan.json [--lanes 1] [--dry-run]
 Env as in the study plan (TRIM_ROOT, TRIM_MODELS, TRIM_RUNS, MUJOCO_GL=egl, OMP_NUM_THREADS=1). TRIM_RUNS must hold libraries/.
 
 Gate-1 configuration (Amendments 7 and 8): --relook sets TRIM_RELOOK=1 and --index-clear M sets TRIM_INDEX_CLEAR_DEV=M for
 the engine. Both are written to plan.json (relook, index_clear, engine_env) and asserted in each run's config.json
 (relook, relook_max, index_clear) in both directions. The caller's TRIM_RELOOK / TRIM_INDEX_CLEAR_DEV and the other
-policy dev knobs are removed from the driver environment, so only the planned values reach any step. A resumed batch
+policy dev knobs (STRIPPED_ENV) are removed from the driver environment, so only the planned values reach any step;
+plan.json and every run record list each of them with the value the steps received (null = removed). A resumed batch
 takes them from plan.json, never from the command line or the shell. Plans without these keys (made before the
 options existed) resume with relook off and index_clear 0, asserted.
 """
@@ -53,7 +65,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 PY = sys.executable
 sys.path.insert(0, str(REPO))
-HELDOUT_SEEDS = set(range(611, 616))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registration as regmod                                   # noqa: E402
+HELDOUT_SEEDS = set(range(611, 616))                            # heldout611 (spent); legacy plans
 HELDOUT_FILE = Path(__file__).with_name('heldout_draws.json')
 HELDOUT_FILE_SHA = '565e6547a43b58df479a052ff56893df083ffe633ac400791842cefe08961dcf'
 CAL_ATTEMPTS = 3                  # inhand_calibration.MAX_ATTEMPTS: seeds draw + 1000 r (+7 for the bootstrap)
@@ -61,7 +75,13 @@ FRAME_SEED_BASE = 3_000_000
 MAX_LANES = 2
 RELOOK_MAX = 2                    # trimstack.policy.RELOOK_MAX, recorded by the engine when re-look is on
 # Policy dev knobs read from the environment; none may leak from the caller's shell into a planned run.
-DEV_KNOBS = ('TRIM_RELOOK', 'TRIM_INDEX_CLEAR_DEV', 'TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV', 'TRIM_PAD_MODE', 'TRIM_OBS_ONLY')
+DEV_KNOBS = ('TRIM_RELOOK', 'TRIM_INDEX_CLEAR_DEV', 'TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV', 'TRIM_PAD_MODE', 'TRIM_OBS_ONLY',
+             'TRIM_ESTIMATE_LOG')
+STRIPPED_ENV = ('TRIM_REVISION',) + DEV_KNOBS     # removed from the caller's environment; gate-1 knobs then set explicitly
+# Gate-1 implementation commits (Amendments 7, 7 addendum, 8) every held-out plan's HEAD must contain.
+REQUIRED_ANCESTORS = ('fd642af5d2b6b657858a19912c71cdb6e864c0f6', 'cecb999904a12251c7044473e3162739a3ee4a02',
+                      'b3d236f875e005e29720c5778143cfae58e33538')
+ENGINE_SPEC = dict(solver='stick', inhand_select='4l', inhand_wrist=True, in_hand_cam='wrist_cam', stock=True)
 
 
 def gate1_env(relook, index_clear):
@@ -127,12 +147,51 @@ def seeds_of(d):
     return derived_seeds(d) + [frame_seed(d), frame_seed(d) + 1]
 
 
-HELDOUT_DRAWS = load_heldout_draws()
-RESERVED_SEEDS = frozenset(s for d in HELDOUT_DRAWS for s in seeds_of(d))
+HELDOUT_DRAWS = load_heldout_draws()                            # heldout611 list (legacy name)
+REGISTRATIONS = regmod.all_known()
+if REGISTRATIONS['heldout611']['_draws'] != HELDOUT_DRAWS:
+    raise SystemExit('heldout611 registration and heldout_draws.json disagree')
+RESERVED_ENGINE_SEEDS = frozenset(n for r in REGISTRATIONS.values() for n in r['engine_seeds'])
+RESERVED_SEEDS = frozenset(s for r in REGISTRATIONS.values() for d in r['_draws'] for s in seeds_of(d))
 
 
 def reserved_draw(d):
     return bool(set(seeds_of(d)) & RESERVED_SEEDS)
+
+
+def ancestry():
+    """git merge-base --is-ancestor for each REQUIRED_ANCESTORS commit (and those passed). Returns {commit: bool}."""
+    return {c: subprocess.run(['git', 'merge-base', '--is-ancestor', c, 'HEAD'], cwd=REPO, capture_output=True).returncode == 0
+            for c in REQUIRED_ANCESTORS}
+
+
+def check_registration(reg, runs, draws_spec, redraws, threshold_mm, relook, index_clear):
+    """Every field of a held-out registration, unconditionally. Raises SystemExit on the first violation.
+    Returns the recorded checks (ancestry included)."""
+    from trimstack import palm_screen, policy
+    name = reg['name']
+    def need(ok, msg):
+        if not ok:
+            raise SystemExit(f'--heldout {name}: {msg}')
+    need(reg['status'] == 'registered' and not reg['_spent'],
+         f'registration is spent (status {reg["status"]!r}, registration.SPENT); only an unspent registration can run')
+    need({(s, n) for s, n in runs} == {(s, n) for s in reg['slots'] for n in reg['engine_seeds']} and len(runs) == reg['n_runs'],
+         f'runs must be the full grid {len(reg["slots"])} slots x engine seeds {reg["engine_seeds"]} ({reg["n_runs"]} runs)')
+    need(draws_spec == 'heldout', 'draws must be the frozen list from its start (--draws heldout)')
+    need(redraws == reg['redraws'], f'--redraws {redraws} differs from the registration ({reg["redraws"]})')
+    need(threshold_mm == reg['threshold_mm'], f'--threshold-mm {threshold_mm} differs from the registration ({reg["threshold_mm"]})')
+    need(bool(relook) is bool(reg['relook']), f'--relook is {"on" if relook else "missing"}; the registration has relook={reg["relook"]}')
+    need(float(index_clear) == float(reg['index_clear']), f'--index-clear {index_clear} differs from the registration ({reg["index_clear"]})')
+    need(reg['relook_max'] == (RELOOK_MAX if reg['relook'] else 0) and policy.RELOOK_MAX == RELOOK_MAX,
+         f'relook_max: registration {reg["relook_max"]}, driver {RELOOK_MAX}, policy {policy.RELOOK_MAX}')
+    need(palm_screen.N_FRAMES == reg['palm_n_frames'], f'palm_screen.N_FRAMES {palm_screen.N_FRAMES} != {reg["palm_n_frames"]}')
+    need(all(reg[k] == v for k, v in ENGINE_SPEC.items()), f'engine spec {ENGINE_SPEC} differs from the registration')
+    anc = ancestry()
+    anc.update({c: subprocess.run(['git', 'merge-base', '--is-ancestor', c, 'HEAD'], cwd=REPO, capture_output=True).returncode == 0
+                for c in reg['required_ancestors']})
+    need(all(anc.values()), f'HEAD does not contain {[c[:8] for c, ok in anc.items() if not ok]}')
+    return dict(registration=reg['name'], registration_sha=reg['_sha'], ancestry=anc, ancestry_ok=True,
+                palm_n_frames=palm_screen.N_FRAMES, policy_relook_max=policy.RELOOK_MAX)
 
 
 def preflight_slot(slot, store):
@@ -252,8 +311,7 @@ class Driver:
         self.name = batch
         env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1', MUJOCO_GL='egl',
                    PYTHONPATH=str(REPO))
-        env.pop('TRIM_REVISION', None)        # the engine must record the real git HEAD
-        for k in DEV_KNOBS:                   # only the planned gate-1 values reach the steps (set below)
+        for k in STRIPPED_ENV:                # real git HEAD; only the planned gate-1 values reach the steps (set below)
             env.pop(k, None)
         env.update(gate1_env(opts['relook'], opts['index_clear']))
         self.env = env
@@ -267,7 +325,7 @@ class Driver:
             print(f'[{utc()}] {msg}', flush=True)
 
     # ---------------------------------------------------------------- plan
-    def make_plan(self, a):
+    def make_plan(self, a, reg=None):
         from trimstack.inhand_study import SLOTS
         runs = []
         for spec in a.runs:
@@ -279,34 +337,48 @@ class Driver:
             raise SystemExit('repeated run in --runs')
         runs.sort(key=lambda r: (r[1], slot_key(r[0])))          # pinned order: seed, then slot
         k = a.redraws + 1
-        draws = HELDOUT_DRAWS[:k * len(runs)] if a.draws == 'heldout' else parse_draws(a.draws)
+        seeds = {s for _, s in runs}
+        checks = None
+        if not a.heldout:
+            if reg is not None:
+                raise SystemExit('--registration is only for --heldout plans')
+            if a.draws == 'heldout':
+                raise SystemExit("--draws heldout needs --heldout and --registration")
+            draws = parse_draws(a.draws)
+            if seeds & RESERVED_ENGINE_SEEDS:
+                raise SystemExit(f'engine seeds {sorted(seeds & RESERVED_ENGINE_SEEDS)} are reserved for a held-out registration')
+            bad = [d for d in draws if reserved_draw(d)]
+            if bad:
+                raise SystemExit(f'draws {bad[:5]} touch RESERVED_SEEDS of a registered held-out list')
+        else:
+            if reg is None:
+                raise SystemExit('--heldout needs --registration FILE')
+            checks = check_registration(reg, runs, a.draws, a.redraws, a.threshold_mm, a.relook, a.index_clear)
+            draws = reg['_draws']
         if len(draws) < k * len(runs):
             raise SystemExit(f'need {k * len(runs)} draws for {len(runs)} runs with {a.redraws} redraws, got {len(draws)}')
         draws = draws[:k * len(runs)]
-        seeds = {s for _, s in runs}
-        if not a.heldout:
-            if seeds & HELDOUT_SEEDS:
-                raise SystemExit('engine seeds 611-615 are reserved for the held-out test (use --heldout)')
-            bad = [d for d in draws if reserved_draw(d)]
-            if bad:
-                raise SystemExit(f'draws {bad[:5]} touch RESERVED_SEEDS of the held-out list (use --heldout)')
-        else:
-            if not seeds <= HELDOUT_SEEDS:
-                raise SystemExit('--heldout runs must use engine seeds 611-615')
-            if draws != HELDOUT_DRAWS[:len(draws)]:
-                raise SystemExit('--heldout draws must be the frozen list from its start (use --draws heldout)')
+        if a.heldout and draws != reg['_draws'][:len(draws)]:
+            raise SystemExit('--heldout draws must be the frozen list from its start (use --draws heldout)')
         all_seeds = [s for d in draws for s in seeds_of(d)]
         if len(set(all_seeds)) != len(all_seeds):
             raise SystemExit('draws share derived calibration seeds (draw + 1000 r); space them apart')
         rev = git_rev()
+        from trimstack.palm_screen import N_FRAMES
         plan = [dict(index=i, slot=s, seed=n, draws=draws[i * k:(i + 1) * k]) for i, (s, n) in enumerate(runs)]
-        return dict(schema='heldout611_driver_plan/2', created=utc(), simulation_only=True, heldout=bool(a.heldout),
+        return dict(schema='heldout611_driver_plan/3', created=utc(), simulation_only=True, heldout=bool(a.heldout),
                     batch=self.name, revision=rev, worktree_dirty=git_dirty(), repo=str(REPO), store=str(self.store),
                     threshold_mm=a.threshold_mm, redraws=a.redraws,
-                    frame_seed_rule=f'{FRAME_SEED_BASE} + 2*draw', heldout_draws_sha=HELDOUT_FILE_SHA, palm_n_frames=12,
+                    registration=(dict(name=reg['name'], path=regmod.KNOWN[reg['name']][0], sha=reg['_sha'],
+                                       engine_seeds=reg['engine_seeds'], slots=reg['slots']) if reg else None),
+                    registration_checks=checks, ancestry=checks['ancestry'] if checks else ancestry(),
+                    reserved_registrations={n: r['_sha'] for n, r in REGISTRATIONS.items()},
+                    frame_seed_rule=f'{FRAME_SEED_BASE} + 2*draw',
+                    heldout_draws_sha=reg['draws_sha'] if reg else HELDOUT_FILE_SHA, palm_n_frames=N_FRAMES,
                     solver='stick', inhand_select='4l', inhand_wrist=True,
                     relook=bool(a.relook), relook_max=RELOOK_MAX if a.relook else 0, index_clear=float(a.index_clear),
-                    engine_env=gate1_env(a.relook, a.index_clear),
+                    engine_env={kk: gate1_env(a.relook, a.index_clear).get(kk) for kk in STRIPPED_ENV},
+                    stripped_env_knobs=list(STRIPPED_ENV),
                     order_rule='runs sorted by engine seed, then slot number', draw_rule='run i uses draws[i*(R+1):(i+1)*(R+1)]',
                     attempt_rule='attempt 1 is primary; a run killed before its final record (or by a signal) may be '
                                  'rerun once as attempt 2 with identical inputs, reported as sensitivity',
@@ -479,7 +551,8 @@ class Driver:
                 self.log(f'{slot} s{seed} draw {draw}: calibration QA failed'); continue
             out = cal / 'palm_screen.json'
             code, wall, rss = timed([PY, '-B', '-m', 'trimstack.palm_screen', str(cal), str(tr['frame_seed']),
-                                     '--threshold-mm', str(o['threshold_mm']), '--out', str(out)], self.env, REPO,
+                                     '--threshold-mm', str(o['threshold_mm']), '--n-frames', str(o['palm_n_frames']),
+                                     '--out', str(out)], self.env, REPO,
                                     logs / f'palm-{draw}.log', logs / f'palm-{draw}.time')
             tr['palm'] = dict(exit=code, wall_s=wall, peak_rss_kb=rss, result=str(out))
             if killed_code(code):
@@ -517,7 +590,7 @@ class Driver:
         cmd = [PY, '-B', '-m', 'trimstack.engine', '--slot', slot, '--seed', str(seed), '--stock', '--solver', 'stick',
                '--inhand-wrist', '--inhand-calibration', str(cal_json), '--inhand-select', '4l', '--id', rid]
         rec['engine_cmd'] = cmd
-        rec['engine_env'] = {k: self.env[k] for k in gate1_env(False, 0.)}
+        rec['engine_env'] = {k: self.env.get(k) for k in STRIPPED_ENV}     # null = removed from the caller's environment
         wait_for_memory(o['min_free_gb'], self.log)
         if self.stop:
             return self.stopped(item, rec, attempt, 'before the engine')
@@ -601,7 +674,8 @@ def main():
     ap.add_argument('--draws', help="calibration draws, e.g. 70100-70108 or 70100,70101; 'heldout' = frozen list")
     ap.add_argument('--threshold-mm', type=float)
     ap.add_argument('--redraws', type=int, default=2)
-    ap.add_argument('--heldout', action='store_true', help='allow the reserved held-out seeds and draws')
+    ap.add_argument('--heldout', action='store_true', help='a held-out plan: needs --registration, enforced in full')
+    ap.add_argument('--registration', help='held-out registration JSON (validation/december/heldout_v2/registration.json)')
     ap.add_argument('--resume', help='PLANFILE: run only planned runs without a final record (original blocks)')
     ap.add_argument('--lanes', type=int, default=1)
     ap.add_argument('--min-free-gb', type=float, default=18., help='MemAvailable needed before each sim (12 GB reserve + one sim)')
@@ -615,17 +689,34 @@ def main():
     if a.resume:
         planfile = Path(a.resume).resolve()
         head = json.loads(planfile.read_text())
-        if head.get('schema') != 'heldout611_driver_plan/2':
+        if head.get('schema') not in ('heldout611_driver_plan/2', 'heldout611_driver_plan/3'):
             raise SystemExit('not a plan file of this driver')
-        if a.relook or a.index_clear:
-            raise SystemExit('--relook/--index-clear are fixed by the plan; a resume takes them from plan.json')
+        if a.relook or a.index_clear != 0. or a.registration or a.heldout:
+            raise SystemExit('--relook/--index-clear/--registration/--heldout are fixed by the plan; a resume takes them from plan.json')
+        if head['heldout']:
+            if not head.get('registration'):
+                raise SystemExit('legacy held-out plan without a registration (heldout611 is spent); not resumed')
+            reg = regmod.load(head['registration']['name'])
+            if reg['_sha'] != head['registration']['sha'] or head['heldout_draws_sha'] != reg['draws_sha']:
+                raise SystemExit('plan was made with another registration or held-out list')
+            check_registration(reg, [(r['slot'], r['seed']) for r in head['runs']], 'heldout', head['redraws'],
+                               head['threshold_mm'], head.get('relook'), head.get('index_clear'))
+            if [d for r in sorted(head['runs'], key=lambda r: r['index']) for d in r['draws']] != reg['_draws'][:reg['block'] * len(head['runs'])]:
+                raise SystemExit('plan draws are not the registered frozen list')
+            want_env = {k: gate1_env(reg['relook'], reg['index_clear']).get(k) for k in STRIPPED_ENV}
+            if (head.get('palm_n_frames') != reg['palm_n_frames'] or head.get('engine_env') != want_env
+                    or head.get('solver') != reg['solver'] or head.get('inhand_select') != reg['inhand_select']
+                    or head.get('relook_max') != reg['relook_max']):
+                raise SystemExit('plan palm_n_frames/engine_env/solver/inhand_select/relook_max differ from the registration')
+        else:
+            if {r['seed'] for r in head['runs']} & RESERVED_ENGINE_SEEDS or any(reserved_draw(d) for r in head['runs'] for d in r['draws']):
+                raise SystemExit('plan uses engine seeds or draws reserved for a held-out registration')
         drv = Driver(head['batch'], dict(threshold_mm=head['threshold_mm'], redraws=head['redraws'], lanes=a.lanes,
                                          min_free_gb=a.min_free_gb, heldout=head['heldout'], revision=head['revision'],
-                                         relook=bool(head.get('relook', False)), index_clear=float(head.get('index_clear', 0.))))
+                                         relook=bool(head.get('relook', False)), index_clear=float(head.get('index_clear', 0.)),
+                                         palm_n_frames=int(head.get('palm_n_frames', 12))))
         if planfile != (drv.batch / 'plan.json').resolve():
             raise SystemExit('the plan file must be BATCH/plan.json of its own batch')
-        if head['heldout_draws_sha'] != HELDOUT_FILE_SHA:
-            raise SystemExit('plan was made with another held-out list')
         lockf = take_lock(drv)                                    # before reading any run state
         todo = []
         for item in head['runs']:
@@ -651,11 +742,16 @@ def main():
             raise SystemExit('bad batch name or redraws')
         if not (0. <= a.index_clear <= .02):
             raise SystemExit('--index-clear must be 0 to 0.02 m')
+        if bool(a.heldout) != bool(a.registration):
+            raise SystemExit('--heldout and --registration go together')
+        reg = regmod.load(a.registration) if a.registration else None
+        from trimstack.palm_screen import N_FRAMES
         drv = Driver(a.batch, dict(threshold_mm=a.threshold_mm, redraws=a.redraws, lanes=a.lanes, min_free_gb=a.min_free_gb,
-                                   heldout=a.heldout, revision=None, relook=a.relook, index_clear=a.index_clear))
+                                   heldout=a.heldout, revision=None, relook=a.relook, index_clear=a.index_clear,
+                                   palm_n_frames=N_FRAMES))
         if not (drv.store / 'libraries').is_dir():
             raise SystemExit('TRIM_RUNS has no libraries/ (copy them as batch.sh does)')
-        head = drv.make_plan(a)
+        head = drv.make_plan(a, reg)
         head['slot_preflight'] = [preflight_slot(s, drv.store) for s in sorted({p['slot'] for p in head['runs']}, key=slot_key)]
         if a.dry_run:
             print(json.dumps(head, indent=1))

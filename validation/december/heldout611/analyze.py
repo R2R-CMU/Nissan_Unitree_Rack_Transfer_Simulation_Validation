@@ -17,10 +17,18 @@ Gate-1 configuration (opt-in): --require-relook and/or --require-index-clear M a
 header records relook=True / index_clear=M (and the matching engine_env), and that every run folder's config.json
 records relook=True with relook_max=2 / index_clear=M. Without these options the output is unchanged.
 
+Registration (--registration FILE, e.g. validation/december/heldout_v2/registration.json): the plan-spec and 'valid'
+checks are read from the registration (engine seeds, slots, n_runs, redraws, block, threshold, palm frames, the frozen
+list and its sha), the gate-1 checks become mandatory with the registration's relook / index_clear, and the plan must
+record that registration (name and sha) with every ancestry check true. Header key seeds_611_615 is then named
+seeds_registered. Without --registration the spent heldout611 spec below is used unchanged, so its analysis reproduces.
+
 Usage: python -B validation/december/heldout611/analyze.py BATCH_DIR [--out FILE] [--require-relook] [--require-index-clear M]
+                                                                     [--registration FILE]
 """
-import argparse, hashlib, json
+import argparse, hashlib, json, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GATE_MM, GATE_DEG = 5., 3.
 NOMINAL_HOLD_FRAMES = 70       # 'hold for visual check' lasts 7.0 s (motion.py) and is sampled every 100 ticks (engine.py)
@@ -95,14 +103,42 @@ def header_checks(plans):
     revs = sorted({str(h.get('revision')) for h in heads})
     return dict(n_plan_files=len(heads), heldout_flag=all(h.get('heldout') for h in heads) if heads else False,
                 clean_tree=not any(h.get('worktree_dirty') for h in heads), single_revision=len(revs) == 1, revisions=revs,
-                seeds_611_615=bool(runs) and {r['seed'] for r in runs} <= HELDOUT_SEEDS,
+                **{SEEDS_KEY: bool(runs) and {r['seed'] for r in runs} <= HELDOUT_SEEDS},
                 slot_set_all_12=bool(runs) and {r['slot'] for r in runs} == ALL_SLOTS,
                 heldout_draws_sha=sorted({h.get('heldout_draws_sha') for h in heads if h.get('heldout_draws_sha')}),
                 heldout_draws_sha_pinned=bool(heads) and all(h.get('heldout_draws_sha') == PINNED_SHA for h in heads),
                 draws_from_frozen_list=bool(runs) and all(d in FROZEN for r in runs for d in r.get('draws', [])),
                 draws_frozen_list_in_order=bool(runs) and bool(FROZEN) and
                 [d for r in sorted(runs, key=lambda r: r.get('index', 0)) for d in r.get('draws', [])] ==
-                json.loads(_hf.read_text())['draws'][:sum(len(r.get('draws', [])) for r in runs)])
+                frozen_list()[:sum(len(r.get('draws', [])) for r in runs)])
+
+
+SEEDS_KEY = 'seeds_611_615'
+REG = None
+
+
+def frozen_list():
+    return json.loads(_hf.read_text())['draws'] if FROZEN else []
+
+
+def configure(reg):
+    """Use a registration's spec instead of the spent heldout611 constants."""
+    global HELDOUT_SEEDS, ALL_SLOTS, PINNED_SHA, _hf, FROZEN, REGISTERED, SEEDS_KEY, REG
+    HELDOUT_SEEDS, ALL_SLOTS, PINNED_SHA = set(reg['engine_seeds']), set(reg['slots']), reg['draws_sha']
+    _hf = Path(reg['_path']).parents[3] / reg['draws_file']
+    FROZEN = set(reg['_draws'])
+    REGISTERED = dict(n_runs=reg['n_runs'], redraws=reg['redraws'], threshold_mm=reg['threshold_mm'],
+                      palm_n_frames=reg['palm_n_frames'], block=reg['block'], relook_max=reg['relook_max'])
+    SEEDS_KEY, REG = 'seeds_registered', reg
+
+
+def registration_checks(plans, reg):
+    h = plans[0] if len(plans) == 1 else {}
+    pr = h.get('registration') or {}
+    anc = h.get('ancestry') or {}
+    return dict(plan_registration=pr.get('name') == reg['name'] and pr.get('sha') == reg['_sha'],
+                plan_ancestry_ok=bool(anc) and all(anc.values()) and
+                set(reg['required_ancestors']) <= set(anc) and bool((h.get('registration_checks') or {}).get('ancestry_ok')))
 
 
 def analyse_record(r):
@@ -151,11 +187,11 @@ def spec_checks(plans, finals, planned):
     c, why = {}, []
     h = plans[0] if len(plans) == 1 else {}
     runs = h.get('runs', [])
-    frozen = json.loads(_hf.read_text())['draws'] if FROZEN else []
+    frozen = frozen_list()
     keys = {(r.get('slot'), r.get('seed')) for r in runs}
     c['single_plan_file'] = len(plans) == 1
     c['n_runs_60'] = len(runs) == REGISTERED['n_runs'] and len(keys) == len(runs)
-    c['full_grid_12x5'] = keys == {(s_, n) for s_ in ALL_SLOTS for n in HELDOUT_SEEDS}
+    c['full_grid_12x5' if REG is None else 'full_grid_registered'] = keys == {(s_, n) for s_ in ALL_SLOTS for n in HELDOUT_SEEDS}
     c['redraws_2'] = h.get('redraws') == REGISTERED['redraws']
     c['blocks_3_frozen_in_order'] = (all(len(r.get('draws', [])) == REGISTERED['block'] for r in runs) and bool(frozen) and
                                      [d for r in sorted(runs, key=lambda r: r.get('index', 0)) for d in r.get('draws', [])]
@@ -178,7 +214,7 @@ def gate1_checks(plans, runs, relook, index_clear):
     h = plans[0] if len(plans) == 1 else {}
     env = h.get('engine_env') or {}
     if relook:
-        c['plan_relook'] = h.get('relook') is True and h.get('relook_max') == 2 and env.get('TRIM_RELOOK') == '1'
+        c['plan_relook'] = h.get('relook') is True and h.get('relook_max') == REGISTERED.get('relook_max', 2) and env.get('TRIM_RELOOK') == '1'
     if index_clear is not None:
         c['plan_index_clear'] = (isinstance(h.get('index_clear'), (int, float)) and float(h['index_clear']) == index_clear
                                  and env.get('TRIM_INDEX_CLEAR_DEV') == repr(float(index_clear)))
@@ -188,7 +224,7 @@ def gate1_checks(plans, runs, relook, index_clear):
             continue
         cfg, _ = load(Path(r['run_dir']) / 'config.json')
         cfg = cfg if isinstance(cfg, dict) else {}
-        if relook and not (cfg.get('relook') is True and cfg.get('relook_max') == 2):
+        if relook and not (cfg.get('relook') is True and cfg.get('relook_max') == REGISTERED.get('relook_max', 2)):
             ok_r = False
         if index_clear is not None and not (isinstance(cfg.get('index_clear'), (int, float)) and float(cfg['index_clear']) == index_clear):
             ok_i = False
@@ -228,7 +264,18 @@ def main():
     ap.add_argument('--require-relook', action='store_true', help='require the Amendment 8 re-look (plan and every run config)')
     ap.add_argument('--require-index-clear', type=float, default=None, metavar='M',
                     help='require Amendment 7 index clearance M metres (plan and every run config)')
+    ap.add_argument('--registration', help='read the plan spec and valid checks from this held-out registration')
     a = ap.parse_args()
+    if a.registration:
+        import registration as regmod
+        reg = regmod.load(a.registration)
+        if reg['name'] == 'heldout611':
+            raise SystemExit('heldout611 predates registrations: analyse it without --registration (the default spec)')
+        configure(reg)
+        if a.require_relook and not reg['relook'] or (a.require_index_clear is not None and a.require_index_clear != reg['index_clear']):
+            raise SystemExit('--require-relook/--require-index-clear contradict the registration')
+        a.require_relook = bool(reg['relook'])
+        a.require_index_clear = float(reg['index_clear'])
     batch = Path(a.batch)
     problems = []
     plans = []
@@ -304,13 +351,17 @@ def main():
                       note='As recorded in runs that are not OK; not part of the primary figures.')
     hdr = header_checks(plans)
     spec, spec_fail = spec_checks(plans, finals, planned)
+    if REG is not None:
+        rc = registration_checks(plans, REG)
+        spec.update(rc)
+        spec_fail += [k for k, v in rc.items() if not v]
     if a.require_relook or a.require_index_clear is not None:
         run_recs = [f[1][0] for by in finals.values() for f in by.items()]
         g1 = gate1_checks(plans, run_recs, a.require_relook, a.require_index_clear)
         spec.update(g1)
         spec_fail += [k for k, v in g1.items() if not v]
     hdr_keys = ('heldout_flag', 'clean_tree', 'single_revision', 'heldout_draws_sha_pinned', 'draws_from_frozen_list',
-                'draws_frozen_list_in_order', 'slot_set_all_12', 'seeds_611_615')
+                'draws_frozen_list_in_order', 'slot_set_all_12', SEEDS_KEY)
     invalid_reasons = ([f'header: {k}' for k in hdr_keys if not hdr[k]] + [f'spec: {k}' for k in spec_fail] +
                        [f'problem: {p}' for p in problems] + ([] if plans else ['no plan']))
     if not spec['complete_attempt1_finals']:

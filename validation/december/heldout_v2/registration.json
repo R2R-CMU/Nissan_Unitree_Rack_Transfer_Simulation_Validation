@@ -1,0 +1,51 @@
+{
+ "schema": "heldout_registration/1",
+ "name": "heldout_v2",
+ "status": "registered",
+ "simulation_only": true,
+ "note": "One-shot held-out test of calibrated wrist in-hand pose estimation with the gate-1 configuration (Amendments 7 and 8: TRIM_RELOOK=1, TRIM_INDEX_CLEAR_DEV=0.005). Engine seeds 641-645 verified unused in every run store and repo validation file on 2026-12-18. Driver/analyze: --registration this file; every field is enforced.",
+ "engine_seeds": [
+  641,
+  642,
+  643,
+  644,
+  645
+ ],
+ "n_runs": 60,
+ "slots": [
+  "S13",
+  "S14",
+  "S15",
+  "S16",
+  "S17",
+  "S18",
+  "S19",
+  "S20",
+  "S21",
+  "S22",
+  "S23",
+  "S24"
+ ],
+ "redraws": 2,
+ "block": 3,
+ "threshold_mm": 4.94,
+ "palm_n_frames": 12,
+ "solver": "stick",
+ "inhand_select": "4l",
+ "inhand_wrist": true,
+ "in_hand_cam": "wrist_cam",
+ "stock": true,
+ "order_rule": "runs sorted by engine seed, then slot number",
+ "draw_rule": "run i uses draws[i*(R+1):(i+1)*(R+1)]",
+ "frame_seed_rule": "3000000 + 2*draw",
+ "relook": true,
+ "relook_max": 2,
+ "index_clear": 0.005,
+ "draws_file": "validation/december/heldout_v2/heldout_draws.json",
+ "draws_sha": "3864bc6a4a3fece4cbb44746c2898d54833f81f38894c69b90c98f91531879f0",
+ "required_ancestors": [
+  "fd642af5d2b6b657858a19912c71cdb6e864c0f6",
+  "cecb999904a12251c7044473e3162739a3ee4a02",
+  "b3d236f875e005e29720c5778143cfae58e33538"
+ ]
+}
