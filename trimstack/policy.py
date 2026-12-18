@@ -27,6 +27,7 @@ def settings_for(config):
     relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
     if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
     return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+HOLD_REASON_TRANSFER='visual lift confirmation required'   # Pick's end-of-hold reason (motion.Pick._finish)
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
@@ -238,11 +239,19 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
+    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None):
         self.last_tick=self.last_image=None
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         self.approach=None
-        if weights:
+        # Transfer (opt-in, trimstack.carry): after the hold, the navigation skill carries the part to the destination.
+        # Built here, before the 'ready' reply, so no network load happens mid-run.
+        self.transfer=transfer
+        self.carry=None
+        self.source=order['source']
+        if transfer:
+            from .carry import TransferMission
+            self.nav=TransferMission(root,weights,dest_slot=transfer)
+        elif weights:
             from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights))
     def tick(self,obs):
@@ -252,6 +261,16 @@ class Mission:
                 raise ValueError('Repeated or reordered image')
             self.last_image=obs.frame_s
         self.last_tick=obs.t
+        if self.carry is not None:
+            return self.carry.tick(obs)
+        if self.transfer:
+            cmd,phase,effort,reason,data=self.pick.tick(obs)
+            p=self.pick.pick
+            if p is not None and p.done and reason==HOLD_REASON_TRANSFER:
+                from .carry import Carry
+                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t)
+                return self.carry.tick(obs)
+            return cmd,phase,effort,reason,data
         if self.approach:
             dock=self.approach
             cmd,phase,effort,reason,data=dock.tick(obs)
@@ -265,9 +284,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None):
     try:
-        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection)
+        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection,transfer=transfer)
         pipe.send('ready')
         while True:
             data=pipe.recv()

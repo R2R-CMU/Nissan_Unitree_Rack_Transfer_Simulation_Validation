@@ -12,6 +12,7 @@ from .inhand import CAMERAS,GATE
 from .inhand_calibration import load_calibration,check_calibration
 from .inhand_study import build_wrist_root
 from .motion import TURN_PROFILES
+from .carry_eval import CarryEval
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock,root=ROOT):
@@ -154,6 +155,10 @@ def simulate(folder,config,live=False):
     if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
+    # Transfer (opt-in): after a verified hold the policy carries the part to the destination dock (trimstack.carry).
+    transfer=config.get('transfer')
+    if transfer and (transfer!='D01' or walk or not config['stock'] or not config['depth'] or 'in_hand_cam' in config or config.get('inhand_wrist')):
+        raise ValueError('transfer needs docked full stock depth, destination D01, and no in-hand or walk option')
     # Amendment 4 wrist configuration (flag inhand_wrist, off by default). The model is a run-local
     # scene variant with the wrist camera; TRIM_ROOT is never written. Flag off: vroot is ROOT.
     wrist=bool(config.get('inhand_wrist',False))
@@ -169,7 +174,7 @@ def simulate(folder,config,live=False):
         cal=load_calibration(folder/'inhand_calibration.json')
         if cal['record']['wrist_approach_sha']!=sha(vroot/'approach.xml'):raise ValueError('Calibration is for another wrist model')
         calibration=dict(X=cal['X'],cov=cal['cov'])  # the policy receives the estimator inputs only
-    weights=os.environ['TRIM_MODELS'] if walk else None
+    weights=os.environ['TRIM_MODELS'] if (walk or transfer) else None
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -229,10 +234,13 @@ def simulate(folder,config,live=False):
     settings=settings_for(config)
     a,b=ctx.Pipe()
     hands=HandAudit(m)
+    carry_eval=CarryEval(m,body,m.body('right_wrist_yaw_link').id,transfer) if transfer else None
+    carry_log=[];carry_rng=np.random.default_rng(90003+seed);carrying=False
+    if transfer:(folder/'carry').mkdir()
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
-    inputs=design_tree(vroot,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection))
+    inputs=design_tree(vroot,design.name,all_racks=bool(transfer))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection,transfer))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -273,7 +281,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(34000 if walk else 22500):
+            for k in range(34000 if walk else (60000 if transfer else 22500)):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':
@@ -318,6 +326,11 @@ def simulate(folder,config,live=False):
                     np.savez_compressed(folder/'sensors.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
                     encode_jpeg(folder/'head.jpg',rgb)
                     pose0=d.xpos[body].copy()
+                if transfer and stage.startswith('Carry') and k%100==0:
+                    # Transfer depth frames: the policy's own input (noise model as the hold frames), decimated 2x for the navigation.
+                    depth,frame_s=capture_depth(renderer,d,'g1_head_rgb')
+                    depth=hold_noise(depth,carry_rng)
+                    np.savez_compressed(folder/'carry'/f'{k:05d}.npz',depth=depth[::2,::2].copy())
                 if frame_s is not None:
                     ticks.append(k);captured.append(frame_s)
                 tactile,tact_bias=tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)
@@ -327,6 +340,7 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                carrying=bool(transfer) and phase.startswith('Carry')
                 if OBS_ONLY and not reason and packet is not None and packet.get('vision') and packet['vision'].get('ok'):
                     reason='observation only'
                 if packet is not None and packet.get('recapture_request') and recapture_at is None:
@@ -349,6 +363,8 @@ def simulate(folder,config,live=False):
                     hold_truth.append(dict(k=k,t=truth['t'],truth_t_m=truth['truth_t'],truth_R=truth['truth_R'],
                                            **({} if err is None else dict(err)),
                                            in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
+                elif packet is not None and ('carry' in packet or 'carry_end' in packet):
+                    carry_log.append(packet)
                 elif packet is not None:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
@@ -357,7 +373,7 @@ def simulate(folder,config,live=False):
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 tact_buf.append(pad_normal_forces(m,d,pad_bodies))
-                hands.observe(d.contact.geom,k)
+                if not carrying:hands.observe(d.contact.geom,k)
                 if walk and observe_at is None:
                     gw=d.contact.geom
                     hit=gw[(robot[gw[:,0]]&fixture[gw[:,1]])|(robot[gw[:,1]]&fixture[gw[:,0]])]
@@ -371,7 +387,7 @@ def simulate(folder,config,live=False):
                 if any(x.number for x in d.warning):raise RuntimeError('MuJoCo solver warning')
                 if k==observe_at:
                     init_parts=d.qpos[50:].copy().reshape(-1,7)
-                if observe_at is not None and k>=observe_at:
+                if observe_at is not None and k>=observe_at and not carrying:
                     poses.append(d.xpos[body].copy()-pose0)
                     wrist_xyz.append(d.xpos[hand].copy());part_xyz.append(d.xpos[body].copy());stages.append(stage)
                     g=d.contact.geom
@@ -418,6 +434,9 @@ def simulate(folder,config,live=False):
                         if ref is None:ref=(pos.copy(),rot.copy())
                         drift=max(drift,float(np.linalg.norm(pos-ref[0])*1000))
                         angle=max(angle,float(np.degrees(np.arccos(np.clip((np.trace(ref[1].T@rot)-1)*.5,-1,1)))))
+                if carry_eval is not None and carrying:
+                    if not carry_eval.started:carry_eval.start(d,k)
+                    carry_eval.tick(d,k)
                 if live and (k%80==0 or reason):
                     for name in dict.fromkeys(['overview', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source']):
                         if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
@@ -474,6 +493,7 @@ def simulate(folder,config,live=False):
     if lastdraw is not None:outcome['withdraw_mm']=round(lastdraw,2)
     if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if info.get('turn') is not None:outcome['turn']=info['turn']
+    if carry_eval is not None:outcome['carry']=carry_eval.report(d,reason,carry_log,carry_log[-1].get('carry_end') if carry_log else None)
     if config.get('force_candidate'):outcome['forced']=config['force_candidate']
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
@@ -533,6 +553,7 @@ if __name__=='__main__':
     p.add_argument('--dev-diagnostic',default=None)
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
+    p.add_argument('--transfer',choices=['D01'],default=None,help='after a verified hold, carry the part to this destination dock (development, off by default)')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
@@ -548,4 +569,4 @@ if __name__=='__main__':
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
-        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)
+        **({'transfer':a.transfer} if a.transfer else {}),**({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

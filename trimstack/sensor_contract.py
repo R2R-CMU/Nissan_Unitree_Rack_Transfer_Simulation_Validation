@@ -28,15 +28,16 @@ def public_job(order, library):
     return job, lib
 
 
-def design_tree(root, target):
-    """Export static robot/rack geometry, nominal poses and CAD. Never export reset poses."""
+def design_tree(root, target, all_racks=False):
+    """Export static robot/rack geometry, nominal poses and CAD. Never export reset poses.
+    all_racks=True (transfer only) also exports the destination rack, whose nominal slot poses the carry needs."""
     root, target = Path(root).resolve(), Path(target)
     target.mkdir(parents=True, exist_ok=True)
     if any(target.iterdir()):
         raise ValueError('Empty design directory required')
     scene = read(root/'scene.json')
     racks = [{'slots': [fields(s, 'id pos size row floor_m mode part')
-                        for s in rack['slots']]} for rack in scene['racks'][:1]]
+                        for s in rack['slots']]} for rack in scene['racks'][:(None if all_racks else 1)]]
     parts = [fields(p, 'id visual size_m com_m mass_kg') for p in scene['parts']]
     save(target/'scene.json', dict(racks=racks, parts=parts))
     slots = [fields(s, 'id qpos_at_target arm_rad') for s in read(root/'reach.json')['slots']]
