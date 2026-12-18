@@ -2179,3 +2179,17 @@ No contact data or truth is used.
 - **The estimator held up:** across the 58 OK runs, 0 of 3936 issued in-hand estimates fell outside 5 mm / 3° (worst 3.40 mm / 1.00°). Availability was ≥ 94.3% per OK run.
 - **What happens next:** the gate is unchanged and Amendment 9 is not satisfied. The retention and observability failure classes are the blockers, as they are for gate 1.
 - **Erratum (same day).** The held-out code lacked the gate-1 fixes: the Amendment 7 index clearance and the Amendment 8 re-look. Neither is an ancestor of 2ecfe7f8, and the runs used neither flag. The attribution of the two failures to the "open gate-1 problems" is withdrawn. The verdict is unchanged. See the STUDY_PLAN erratum.
+
+**Post-hoc diagnostic of the two held-out failures. Development evidence only: seeds 611–615 are spent and the Amendment 11 verdict is unchanged.**
+- **Setup:** main db269bb6, head-camera gate-1 engine path (no wrist), stick solver, store /home/r2r/nissan-dev-9LkpaZmz. Each failed seed was run with the gate-1 configuration off and on (`TRIM_RELOOK=1 TRIM_INDEX_CLEAR_DEV=0.005`).
+
+| Seed | Gate-1 config off | Gate-1 config on |
+|---|---|---|
+| S20 / 614 | "observability refused: half-surface fits disagree" at Settle at source, the same as held-out | normal end, "Check extraction"; the re-look did **not** fire |
+| S15 / 615 | "opposed finger load lost" in the hold, the same as held-out | normal end, "Check extraction" |
+
+- **Reading:**
+  - Both held-out failures reproduce without the gate-1 configuration, even on the head-camera path, and neither occurs with it.
+  - On S20 the refusal did not occur at all with the configuration on, so the difference comes from the configuration changing the pre-grasp state, not from the re-look. Which of the two settings is responsible is not identified.
+  - Two development runs only.
+- **Next:** integrate the in-hand path onto main with the gate-1 configuration (branch dev/integ-inhand, in progress), then register a new held-out test that requires these flags.
