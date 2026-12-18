@@ -2193,3 +2193,18 @@ No contact data or truth is used.
   - On S20 the refusal did not occur at all with the configuration on, so the difference comes from the configuration changing the pre-grasp state, not from the re-look. Which of the two settings is responsible is not identified.
   - Two development runs only.
 - **Next:** integrate the in-hand path onto main with the gate-1 configuration (branch dev/integ-inhand, in progress), then register a new held-out test that requires these flags.
+
+**In-hand branch integrated onto main with the gate-1 configuration** (dev/integ-inhand: merge 0b45b21a, follow-ups a0a4c4be / 7c1f1779 / 8b071d42, main sync 6769acc5; development seeds only).
+- **Main's gate-1 behaviour is unchanged when the in-hand path is off.** Main 714470b4 against the merged code, S13 seed 3, stick, `TRIM_RELOOK=1 TRIM_INDEX_CLEAR_DEV=0.005`: bus, trajectory, sensors, frames, evaluation and the images are byte-identical.
+- **The in-hand path is unchanged when the gate-1 configuration is off.** 2ecfe7f8 against the merged code, S19 seed 3, same calibration: ctrl is bitwise equal over 18438 ticks, and in_hand.json, in_hand_truth.json and all 70 hold frames are byte-identical.
+- **In-hand runs with the gate-1 configuration** (driver `--relook --index-clear 0.005`), S13, S19 and S24 at seed 6:
+  - all 3 OK; 204 of 210 issued, 0 out of gate, worst 3.35 mm / 0.86°;
+  - every replay exact;
+  - index clearance fired in all 3; the re-look in none.
+- **Re-look combined with the in-hand path**, S20 dev seed 95 (the known refusal seed):
+  - the refusal fired at 0.65 s (split 9.9 mm) and one waist re-look recovered;
+  - normal end; 68 of 70 issued, 0 out of gate, worst 2.13 mm / 0.80°;
+  - replay exact, 0 differing commands.
+- **Engine change:** in-hand hold frames are now opt-in (`--in-hand-cam` or `--inhand-wrist`). A plain engine run no longer captures head hold frames. `inhand_study.py` always passes `--in-hand-cam`.
+- **Tests:** all 48 unit tests pass, including the sensor-contract and leakage tests.
+- **Review:** an independent review found no privileged data reaching the policy. Its 3 MEDIUM findings are fixed in 8b071d42.
