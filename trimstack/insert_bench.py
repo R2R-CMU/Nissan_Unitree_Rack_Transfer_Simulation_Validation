@@ -163,7 +163,13 @@ class Bench:
             target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
             f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
             d = self.d
-            d.ctrl[:] = self.tau(d.qpos, d.qvel, target, f)
+            sensed = d.qpos[7:50][self.order]
+            raw = f + self.kp * (target - sensed) - self.kd * d.qvel[6:49][self.order]
+            d.ctrl[:] = np.clip(raw, -self.limit, self.limit)
+            # finger PD torque before clipping, against the joint actuator force limit (hardware bound)
+            fr = np.abs(raw[-7:])
+            rec['finger_tau_peak'] = round(max(rec.get('finger_tau_peak', 0.), float(fr.max())), 4)
+            rec['finger_sat_ticks'] = rec.get('finger_sat_ticks', 0) + int(np.any(fr > self.limit[-7:]))
             mj.mj_step(self.m, d)
             grips.append(self.grip_effort(target))
             c = self.contacts()
@@ -223,14 +229,16 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                hand_rack_ticks=sum(r['hand_rack_ticks'] for r in bench.log),
                part_other_ticks=sum(r['part_other_ticks'] for r in bench.log),
                part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
+               finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
+               finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log)
     return res
 
 
-def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., close_over=0.):
+def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch'):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
-                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232, close_over=close_over)
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232)
     q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
@@ -238,9 +246,10 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., close_over=0.):
     T_est = T_truth.copy()
     T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
     if dy is None:
-        segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand)
+        segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze, raise_order=raise_order)
     else:
-        segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz))
+        segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
+                            raise_order=raise_order)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
 
@@ -254,19 +263,21 @@ def main(argv=None):
     ap.add_argument('--dy', type=float, default=None, help='push offset dy (m); default: grid search')
     ap.add_argument('--dz', type=float, default=0.)
     ap.add_argument('--label', default='variant')
-    ap.add_argument('--close-over', type=float, default=0., help='dev: closure beyond the library posture (fraction)')
+    ap.add_argument('--squeeze', type=float, default=0., help='extra closure before the raise (fraction of close-open)')
+    ap.add_argument('--raise-order', default='pitch', choices=['pitch', 'slerp'])
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
-                                                                    a.close_over)
+                                                                    a.squeeze, a.raise_order)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand)
+    res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
     res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
                        hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
-                       err_mm=a.err_mm, close_over=a.close_over, grid=grid,
+                       err_mm=a.err_mm, squeeze=a.squeeze, raise_order=a.raise_order, grid=grid,
                        stages=[{k: v for k, v in st.items()} for st in rep.get('stages', [])])
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
