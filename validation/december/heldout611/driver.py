@@ -191,6 +191,7 @@ def check_registration(reg, runs, draws_spec, redraws, threshold_mm, relook, ind
                 for c in reg['required_ancestors']})
     need(all(anc.values()), f'HEAD does not contain {[c[:8] for c, ok in anc.items() if not ok]}')
     blobs = regmod.blob_checks(reg)
+    need(bool(blobs), 'registration pins no implementation blobs (pinned_blobs)')
     need(all(blobs.values()), f'gate-1 implementation files differ from the registration\'s pinned blobs: {[p for p, ok in blobs.items() if not ok]}')
     return dict(registration=reg['name'], registration_sha=reg['_sha'], ancestry=anc, ancestry_ok=True, pinned_blobs_ok=blobs,
                 palm_n_frames=palm_screen.N_FRAMES, policy_relook_max=policy.RELOOK_MAX)

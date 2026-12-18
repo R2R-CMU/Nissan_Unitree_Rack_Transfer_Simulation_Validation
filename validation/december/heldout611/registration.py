@@ -14,7 +14,7 @@ KNOWN = {   # name: (repo-relative path, sha256 of the registration file)
     'heldout611': ('validation/december/heldout611/registration.json',
                    '0315bb13b6ce95249f98044b6ec31aedf843c12bfe4e5ed744c5e8ea164ec4f7'),
     'heldout_v2': ('validation/december/heldout_v2/registration.json',
-                   'af981bdfc576f479568aa0941a51a66361bc3ff5260adedde27c9d93b340e88e'),
+                   '42b24f3d68523e467b6e79b63e299436a1ae0691e681321c42cfc78ece857c3c'),
 }
 # Registrations whose test has run. Registration files are immutable once frozen (their sha stays pinned above, so an
 # analysis keeps matching it); a test is marked spent HERE, never by editing its file. The driver refuses spent names.

@@ -146,14 +146,15 @@ def registration_checks(plans, reg, records=()):
     try:
         c['revision_ancestry_recomputed'] = bool(rev) and all(regmod.ancestry_checks(reg, rev).values())
         blobs = regmod.blob_checks(reg, rev) if rev else {}
-        c['revision_pinned_blobs'] = bool(rev) and all(blobs.values())
+        c['revision_pinned_blobs'] = bool(rev) and bool(blobs) and all(blobs.values())
     except Exception:
         c['revision_ancestry_recomputed'] = c['revision_pinned_blobs'] = False
     gate = {'TRIM_RELOOK': '1' if reg['relook'] else '0', 'TRIM_INDEX_CLEAR_DEV': repr(float(reg['index_clear']))}
     def env_ok(env):
-        return isinstance(env, dict) and bool(env) and all(env.get(k) == gate.get(k) for k in set(env) | set(gate))
+        return (isinstance(env, dict) and set(env) == set(h.get('engine_env') or {}) and set(gate) <= set(env)
+                and all(env.get(k) == gate.get(k) for k in env))
     c['plan_engine_env_exact'] = env_ok(h.get('engine_env'))
-    c['records_engine_env_exact'] = all(env_ok(r.get('engine_env')) for r in records if r.get('run_id'))   # engine started
+    c['records_engine_env_exact'] = all(env_ok(r.get('engine_env')) for r in records if r.get('engine_cmd'))   # engine command built
     return c
 
 
@@ -368,7 +369,7 @@ def main():
     hdr = header_checks(plans)
     spec, spec_fail = spec_checks(plans, finals, planned)
     if REG is not None:
-        rc = registration_checks(plans, REG, [f[1][0] for by in finals.values() for f in by.items()])
+        rc = registration_checks(plans, REG, [r for by in finals.values() for lst in by.values() for r in lst])
         spec.update(rc)
         spec_fail += [k for k, v in rc.items() if not v]
     if a.require_relook or a.require_index_clear is not None:

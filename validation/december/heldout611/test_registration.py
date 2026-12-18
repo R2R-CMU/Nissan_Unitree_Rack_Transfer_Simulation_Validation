@@ -116,11 +116,15 @@ class Registration(unittest.TestCase):
         reg = regmod.load(V2)
         plan = self.drv.make_plan(args(), reg)
         env = dict(plan['engine_env'])
-        recs = [dict(run_id='x', engine_env=env), dict(run_id=None)]
+        recs = [dict(run_id='x', engine_cmd=['e'], engine_env=env), dict(run_id='y'), dict(run_id=None)]
         c = analyze.registration_checks([plan], reg, recs)
         self.assertTrue(all(c.values()), c)
         leaked = dict(env, TRIM_PAD_MODE='soft')
-        self.assertFalse(analyze.registration_checks([plan], reg, [dict(run_id='x', engine_env=leaked)])['records_engine_env_exact'])
+        self.assertFalse(analyze.registration_checks([plan], reg, [dict(run_id='x', engine_cmd=['e'], engine_env=leaked)])['records_engine_env_exact'])
+        extra = dict(env, TRIM_OTHER=None)
+        self.assertFalse(analyze.registration_checks([plan], reg, [dict(engine_cmd=['e'], engine_env=extra)])['records_engine_env_exact'])
+        with self.assertRaisesRegex(SystemExit, 'pins no implementation'):
+            driver.check_registration(dict(reg, pinned_blobs={}), [(r.split(':')[0], int(r.split(':')[1])) for r in GRID], 'heldout', 2, 4.94, True, 0.005)
         old = dict(plan, revision='cecb999904a12251c7044473e3162739a3ee4a02')
         c = analyze.registration_checks([old], reg, recs)
         self.assertFalse(c['revision_ancestry_recomputed'] or c['revision_pinned_blobs'])
