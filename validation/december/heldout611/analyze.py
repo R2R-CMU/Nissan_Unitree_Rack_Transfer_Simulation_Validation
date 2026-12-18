@@ -88,7 +88,7 @@ def frames_stats(run):
 def header_checks(plans):
     heads = [h for h in plans if h]
     runs = [r for h in heads for r in h.get('runs', [])]
-    revs = sorted({h.get('revision') for h in heads})
+    revs = sorted({str(h.get('revision')) for h in heads})
     return dict(n_plan_files=len(heads), heldout_flag=all(h.get('heldout') for h in heads) if heads else False,
                 clean_tree=not any(h.get('worktree_dirty') for h in heads), single_revision=len(revs) == 1, revisions=revs,
                 seeds_611_615=bool(runs) and {r['seed'] for r in runs} <= HELDOUT_SEEDS,
@@ -137,6 +137,35 @@ def analyse_record(r):
     row['availability'] = row['issued_counted'] / row['expected_frames']
     row['availability_floor_met'] = row['availability'] >= FLOOR
     return row
+
+
+REGISTERED = dict(n_runs=60, redraws=2, threshold_mm=4.94, palm_n_frames=12, block=3)
+
+
+def spec_checks(plans, finals, planned):
+    """The registered held-out plan, exactly. Returns (checks, reasons)."""
+    c, why = {}, []
+    h = plans[0] if len(plans) == 1 else {}
+    runs = h.get('runs', [])
+    frozen = json.loads(_hf.read_text())['draws'] if FROZEN else []
+    keys = {(r.get('slot'), r.get('seed')) for r in runs}
+    c['single_plan_file'] = len(plans) == 1
+    c['n_runs_60'] = len(runs) == REGISTERED['n_runs'] and len(keys) == len(runs)
+    c['full_grid_12x5'] = keys == {(s_, n) for s_ in ALL_SLOTS for n in HELDOUT_SEEDS}
+    c['redraws_2'] = h.get('redraws') == REGISTERED['redraws']
+    c['blocks_3_frozen_in_order'] = (all(len(r.get('draws', [])) == REGISTERED['block'] for r in runs) and bool(frozen) and
+                                     [d for r in sorted(runs, key=lambda r: r.get('index', 0)) for d in r.get('draws', [])]
+                                     == frozen[:REGISTERED['block'] * len(runs)])
+    c['threshold_4_94'] = h.get('threshold_mm') == REGISTERED['threshold_mm']
+    cmd = h.get('engine_cmd', '')
+    c['engine_cmd_stick_4l_wrist'] = all(t in cmd for t in ('--solver stick', '--inhand-select 4l', '--inhand-wrist', '--inhand-calibration'))
+    c['plan_palm_n_frames_12'] = h.get('palm_n_frames') == REGISTERED['palm_n_frames']
+    pn = [t.get('palm', {}).get('n_frames') for by in finals.values() for lst in by.values() for r in lst
+          for t in r.get('draws_tried', []) if t.get('palm', {}).get('n_frames') is not None]
+    c['records_palm_n_frames_12'] = all(n == REGISTERED['palm_n_frames'] for n in pn)
+    c['complete_attempt1_finals'] = bool(planned) and all(1 in finals.get(k, {}) for k in planned)
+    why = [k for k, v in c.items() if not v]
+    return c, why
 
 
 def empty_row(key, status, problem):
@@ -240,13 +269,18 @@ def main():
                       issued_out_of_gate=sum((r['raw'] or {}).get('issued_out_of_gate', 0) for r in bad),
                       note='As recorded in runs that are not OK; not part of the primary figures.')
     hdr = header_checks(plans)
-    valid = bool(plans) and not problems and all(hdr[k] for k in ('heldout_flag', 'clean_tree', 'single_revision',
-                                                                    'heldout_draws_sha_pinned', 'draws_from_frozen_list',
-                                                                    'draws_frozen_list_in_order',
-                                                                    'slot_set_all_12', 'seeds_611_615'))
+    spec, spec_fail = spec_checks(plans, finals, planned)
+    hdr_keys = ('heldout_flag', 'clean_tree', 'single_revision', 'heldout_draws_sha_pinned', 'draws_from_frozen_list',
+                'draws_frozen_list_in_order', 'slot_set_all_12', 'seeds_611_615')
+    invalid_reasons = ([f'header: {k}' for k in hdr_keys if not hdr[k]] + [f'spec: {k}' for k in spec_fail] +
+                       [f'problem: {p}' for p in problems] + ([] if plans else ['no plan']))
+    if not spec['complete_attempt1_finals']:
+        missing = [f'{k[0]}:{k[1]}' for k in planned if 1 not in finals.get(k, {})]
+        invalid_reasons.append(f'incomplete: {len(missing)} planned runs without an attempt-1 final record ({", ".join(missing[:6])})')
+    valid = not invalid_reasons
     out = dict(scope='Dev analysis, simulation only. Evaluator truth from result.json. No pass decision.',
                gate_mm=GATE_MM, gate_deg=GATE_DEG, nominal_hold_frames=NOMINAL_HOLD_FRAMES, floor=FLOOR, batch=str(batch),
-               valid=valid, plan_header=hdr, batch_problems=problems, pooled=pooled, failed_runs_raw=raw_failed,
+               valid=valid, invalid_reasons=invalid_reasons, plan_spec=spec, plan_header=hdr, batch_problems=problems, pooled=pooled, failed_runs_raw=raw_failed,
                runs=runs, sensitivity_attempt2=sensitivity,
                sensitivity_note='Attempt-2 reruns (identical inputs) after a killed attempt 1; not part of the primary figures.')
     txt = json.dumps(out, indent=1, default=float)

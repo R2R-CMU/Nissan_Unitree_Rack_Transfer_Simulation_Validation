@@ -5,7 +5,8 @@ Per planned run (engine seed, slot), in plan order:
   (b) palm screen (trimstack.palm_screen, policy inputs only) with threshold T. beta_hat > T, no accepted frame or a
       non-finite statistic is a reject; a calibration QA failure (exit 1) or a palm-screen error (exit 1) also consumes
       the draw. At most R redraws. A run with no accepted draw is FAILED, never skipped. A step that ends by a signal or
-      any exit code other than 0/1 is an integrity stop for that run: FAILED, killed=True, no redraw.
+      any exit code other than 0/1 ends that run with no redraw: a signal exit is 'killed' (rerun-eligible), any other code
+      is FAILED 'integrity: ...' (not rerun). An integrity SystemExit is never 'killed'; only SIGINT/SIGTERM are.
       The evaluator-only truth report is written after the decision is recorded and is never read here.
   (c) engine, exactly as /tmp/inhand_dev/batch.sh: python -m trimstack.engine --slot S --seed N --stock --solver stick
       --inhand-wrist --inhand-calibration CAL/calibration.json --inhand-select 4l --id ID   (TRIM_REVISION removed;
@@ -199,6 +200,26 @@ def killed_code(code):
     return code is None or code < 0 or code >= 128 or code not in (0, 1)
 
 
+def signal_code(code):
+    """The step ended by a signal (GNU time reports 128 + signal; Python reports a negative code)."""
+    return code is not None and (code < 0 or code >= 128)
+
+
+def orphan_pids(batch_dir, name):
+    """PIDs of live processes from an earlier driver of this batch (cmdline names the batch dir or a run id of it)."""
+    out = []
+    for d in Path('/proc').iterdir():
+        if not d.name.isdigit() or int(d.name) == os.getpid():
+            continue
+        try:
+            cmd = (d / 'cmdline').read_bytes().replace(b'\0', b' ').decode(errors='replace')
+        except OSError:
+            continue
+        if str(batch_dir) in cmd or f' {name}-S' in cmd:
+            out.append((int(d.name), cmd[:160]))
+    return out
+
+
 class Driver:
     def __init__(self, batch, opts):
         self.o = opts                         # threshold_mm, redraws, lanes, min_free_gb, heldout, revision
@@ -211,6 +232,7 @@ class Driver:
         self.env = env
         self.lock = threading.Lock()
         self.stop = None                      # integrity stop or signal: queued runs are recorded 'aborted', not run
+        self.signal_stop = False              # True only when SIGINT/SIGTERM set the stop (rerun-eligible 'killed')
         self.ledger = self.store / 'heldout611' / 'ledger'
 
     def log(self, msg):
@@ -254,7 +276,8 @@ class Driver:
         return dict(schema='heldout611_driver_plan/2', created=utc(), simulation_only=True, heldout=bool(a.heldout),
                     batch=self.name, revision=rev, worktree_dirty=git_dirty(), repo=str(REPO), store=str(self.store),
                     threshold_mm=a.threshold_mm, redraws=a.redraws,
-                    frame_seed_rule=f'{FRAME_SEED_BASE} + 2*draw', heldout_draws_sha=HELDOUT_FILE_SHA,
+                    frame_seed_rule=f'{FRAME_SEED_BASE} + 2*draw', heldout_draws_sha=HELDOUT_FILE_SHA, palm_n_frames=12,
+                    solver='stick', inhand_select='4l', inhand_wrist=True,
                     order_rule='runs sorted by engine seed, then slot number', draw_rule='run i uses draws[i*(R+1):(i+1)*(R+1)]',
                     attempt_rule='attempt 1 is primary; a run killed before its final record (or by a signal) may be '
                                  'rerun once as attempt 2 with identical inputs, reported as sensitivity',
@@ -282,20 +305,29 @@ class Driver:
         return out
 
     def ledger_take(self, item, attempt):
-        """Exclusive ledger entries for this run, written just before its first calibration (with the started record)."""
+        """Exclusive ledger entries for this run, taken right after its started record is written.
+        Recoverable: an entry already held by this batch's attempt 1 of the same run (crash between entries) is accepted;
+        an entry held by anything else is an integrity failure. Attempt 2 also (re)takes any missing attempt-1 entry."""
         self.ledger.mkdir(parents=True, exist_ok=True)
-        tag = f'{self.name} a{attempt} {utc()}\n'
-        names = self.ledger_names(item, attempt)
-        taken = [n for n in names if (self.ledger / n).exists()]
-        if taken:
-            raise SystemExit(f'ledger entries already taken: {taken}')
-        if attempt == 2:
-            for n in [f'seed{item["slot"]}-{item["seed"]}'] + [f'draw{d}' for d in item['draws']]:
-                p = self.ledger / n
-                if not p.exists() or not p.read_text().startswith(f'{self.name} a1 '):
-                    raise SystemExit(f'attempt 2 needs the attempt-1 ledger entry {n} of this batch')
+        mine1 = f'{self.name} a1 {item["slot"]}-s{item["seed"]} '
+        a1_names = self.ledger_names(item, 1)
+        names = a1_names + (self.ledger_names(item, 2) if attempt == 2 else [])
+        taken = []
         for n in names:
-            with (self.ledger / n).open('x') as f:
+            p = self.ledger / n
+            if not p.exists():
+                continue
+            if n in a1_names and p.read_text().startswith(mine1):
+                continue
+            taken.append(n)
+        if taken:
+            raise SystemExit(f'integrity: ledger entries already taken: {taken}')
+        for n in names:
+            p = self.ledger / n
+            if p.exists():
+                continue
+            tag = (mine1 if n in a1_names else f'{self.name} a{attempt} {item["slot"]}-s{item["seed"]} ') + utc() + '\n'
+            with p.open('x') as f:
                 f.write(tag)
         return names
 
@@ -306,7 +338,16 @@ class Driver:
         return [f'seed{item["slot"]}-{item["seed"]}.a2']
 
     def ledger_conflicts(self, todo):
-        return [n for item, att in todo for n in self.ledger_names(item, att) if (self.ledger / n).exists()]
+        """Entries a todo run would need that are held by anything other than this batch's attempt 1 of that run."""
+        bad = []
+        for item, att in todo:
+            mine1 = f'{self.name} a1 {item["slot"]}-s{item["seed"]} '
+            a1_names = self.ledger_names(item, 1)
+            for n in a1_names + (self.ledger_names(item, 2) if att == 2 else []):
+                p = self.ledger / n
+                if p.exists() and not (n in a1_names and p.read_text().startswith(mine1)):
+                    bad.append(n)
+        return bad
 
     def check_tree(self):
         rev, dirty = git_rev(), git_dirty()
@@ -324,6 +365,8 @@ class Driver:
             return self._one(item, rec, attempt)
         except BaseException as exc:          # noqa: BLE001 - recorded, never swallowed silently
             import traceback
+            if isinstance(exc, KeyboardInterrupt):
+                self.signal_stop = True
             if isinstance(exc, (SystemExit, KeyboardInterrupt)) and not self.stop:
                 self.stop = f'{type(exc).__name__}: {exc}'
             msg = f'{type(exc).__name__}: {exc}'
@@ -331,16 +374,35 @@ class Driver:
                 # Failed before the started record (tree check, ledger): nothing consumed; not final, resumable.
                 self.stop = self.stop or f'pre-start failure: {msg}'
                 return self.abort(item, attempt, rec, f'pre-start failure: {msg}')
-            rec.update(status='FAILED', failures=rec.get('failures', []) + [f'driver exception: {msg}'],
+            kind = 'killed by signal' if isinstance(exc, KeyboardInterrupt) else 'integrity' if isinstance(exc, SystemExit) else 'driver exception'
+            rec.update(status='FAILED', failures=rec.get('failures', []) + [f'{kind}: {msg}'],
                        traceback=traceback.format_exc()[-4000:], ended=utc())
-            if self.stop:
-                rec['killed'] = True              # stopped mid-run: eligible for one labelled rerun
+            if isinstance(exc, KeyboardInterrupt) or (self.signal_stop and not isinstance(exc, SystemExit)):
+                rec['killed'] = True              # signal stop mid-run: eligible for one labelled rerun
             self.counters(rec)
             self.log(f"{item['slot']} s{item['seed']} a{attempt}: FAILED by exception {msg}")
             rec.pop('_started_here', None)
             if not self.rec_name(item, attempt).exists():
                 write_new(self.rec_name(item, attempt), rec)
             return rec
+
+    def stopped(self, item, rec, attempt, where):
+        """Stop flag seen mid-run: rerun-eligible ('killed') only if a signal set it; otherwise an integrity failure."""
+        if self.signal_stop:
+            rec.update(killed=True, failures=[f'killed by signal: stopped {where} ({self.stop})'])
+        else:
+            rec.update(failures=[f'integrity: stopped {where} ({self.stop})'])
+        return self.finish(item, rec, attempt, None)
+
+    def step_stop(self, item, rec, attempt, tr, step, code):
+        """A step ended by a signal (rerun-eligible) or by an unexpected exit code (integrity, not rerun)."""
+        if signal_code(code):
+            tr['outcome'] = f'{step} killed by signal (exit {code})'
+            rec.update(killed=True, failures=[tr['outcome']])
+        else:
+            tr['outcome'] = f'integrity: {step} exit {code}'
+            rec.update(failures=[tr['outcome']])
+        return self.finish(item, rec, attempt, None)
 
     def abort(self, item, attempt, rec, reason):
         rec = {k: v for k, v in rec.items() if not k.startswith('_')}
@@ -363,15 +425,14 @@ class Driver:
         logs.mkdir(parents=True, exist_ok=True)
         calroot = self.batch / ('cal' if attempt == 1 else f'cal-a{attempt}')
         self.check_tree()
-        rec['ledger'] = self.ledger_take(item, attempt)
-        rec.update(status='STARTED', started=utc())
+        rec.update(status='STARTED', started=utc(), ledger=self.ledger_names(item, 1) + (self.ledger_names(item, 2) if attempt == 2 else []))
         write_new(self.rec_name(item, attempt, '.started'), rec)
         rec['_started_here'] = True
+        self.ledger_take(item, attempt)
         accepted = None
         for draw in item['draws']:
             if self.stop:
-                rec.update(killed=True, failures=[f'stopped before draw {draw}: {self.stop}'])
-                return self.finish(item, rec, attempt, None)
+                return self.stopped(item, rec, attempt, f'before draw {draw}')
             cal = calroot / f'draw{draw}'
             if cal.exists():
                 raise SystemExit(f'{cal} exists: a draw is never reused')
@@ -382,9 +443,7 @@ class Driver:
                                     logs / f'cal-{draw}.log', logs / f'cal-{draw}.time')
             tr['calibration'] = dict(exit=code, wall_s=wall, peak_rss_kb=rss, ok=code == 0 and (cal / 'calibration.json').exists())
             if killed_code(code):
-                tr['outcome'] = f'calibration killed (exit {code})'
-                rec.update(killed=True, failures=[tr['outcome']])
-                return self.finish(item, rec, attempt, None)
+                return self.step_stop(item, rec, attempt, tr, 'calibration', code)
             if not tr['calibration']['ok']:
                 tr['outcome'] = 'calibration QA failed'
                 self.log(f'{slot} s{seed} draw {draw}: calibration QA failed'); continue
@@ -394,9 +453,7 @@ class Driver:
                                     logs / f'palm-{draw}.log', logs / f'palm-{draw}.time')
             tr['palm'] = dict(exit=code, wall_s=wall, peak_rss_kb=rss, result=str(out))
             if killed_code(code):
-                tr['outcome'] = f'palm screen killed (exit {code})'
-                rec.update(killed=True, failures=[tr['outcome']])
-                return self.finish(item, rec, attempt, None)
+                return self.step_stop(item, rec, attempt, tr, 'palm screen', code)
             if code != 0 or not out.exists():
                 tr['outcome'] = 'palm screen error'
                 self.log(f'{slot} s{seed} draw {draw}: palm screen error'); continue
@@ -413,8 +470,7 @@ class Driver:
                                self.env, REPO, logs / f'truth-{draw}.log', logs / f'truth-{draw}.time')
             tr['truth_report'] = dict(path=str(cal / 'palm_screen_eval.json'), exit=code, note='evaluator only; not read by the driver')
             if killed_code(code):
-                rec.update(killed=True, failures=[f'truth report killed (exit {code})'])
-                return self.finish(item, rec, attempt, None)
+                return self.step_stop(item, rec, attempt, tr, 'truth report', code)
             if dec['accept']:
                 accepted = tr; break
         if accepted is None:
@@ -433,8 +489,7 @@ class Driver:
         rec['engine_cmd'] = cmd
         wait_for_memory(o['min_free_gb'], self.log)
         if self.stop:
-            rec.update(killed=True, failures=[f'stopped before the engine: {self.stop}'])
-            return self.finish(item, rec, attempt, None)
+            return self.stopped(item, rec, attempt, 'before the engine')
         self.check_tree()
         self.log(f'{rid}: engine start')
         code, wall, rss = timed(cmd, self.env, REPO, logs / f'{rid}.log', logs / f'{rid}.time')
@@ -446,7 +501,7 @@ class Driver:
         failures = []
         if code != 0 or st.get('state') == 'error':
             failures.append(f'engine exit {code}, state {st.get("state")}')
-            if killed_code(code):
+            if signal_code(code):
                 rec['killed'] = True
         if (run / 'config.json').exists() and (run / 'order.json').exists():
             try:
@@ -488,6 +543,18 @@ class Driver:
         return rec
 
 
+def take_lock(drv):
+    """One driver process per batch, held for the process lifetime (the open file is returned and kept)."""
+    import fcntl
+    drv.batch.mkdir(parents=True, exist_ok=True)
+    lockf = open(drv.batch / 'driver.lock', 'a')
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f'another driver holds {drv.batch / "driver.lock"}')
+    return lockf
+
+
 def git_rev():
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip()
 
@@ -522,6 +589,7 @@ def main():
             raise SystemExit('the plan file must be BATCH/plan.json of its own batch')
         if head['heldout_draws_sha'] != HELDOUT_FILE_SHA:
             raise SystemExit('plan was made with another held-out list')
+        lockf = take_lock(drv)                                    # before reading any run state
         todo = []
         for item in head['runs']:
             stt = drv.state(item)
@@ -564,24 +632,25 @@ def main():
         if conflicts:
             raise SystemExit(f'ledger entries already taken: {conflicts[:6]}')
         (drv.batch / 'records').mkdir(parents=True, exist_ok=True)
+        lockf = take_lock(drv)
         write_new(drv.batch / 'plan.json', head)                  # written once
         drv.o['revision'] = head['revision']
         todo = [(item, 1) for item in head['runs']]
     if not (drv.store / 'libraries').is_dir():
         raise SystemExit('TRIM_RUNS has no libraries/')
     drv.check_tree()
-    import fcntl
-    lockf = open(drv.batch / 'driver.lock', 'a')
-    try:
-        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)     # one driver process per batch, held for its lifetime
-    except BlockingIOError:
-        raise SystemExit(f'another driver holds {drv.batch / "driver.lock"}')
+    orphans = orphan_pids(drv.batch, drv.name)
+    if orphans:
+        print(f'WARNING: {len(orphans)} live process(es) from an earlier driver of this batch (not killed):', flush=True)
+        for pid, cmd in orphans:
+            print(f'  pid {pid}: {cmd}', flush=True)
     if a.resume:
         conflicts = drv.ledger_conflicts(todo)
         if conflicts:
             raise SystemExit(f'ledger entries already taken: {conflicts[:6]}')
 
     def on_signal(signum, frame):
+        drv.signal_stop = True
         drv.stop = drv.stop or f'signal {signal.Signals(signum).name}'
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, on_signal)
@@ -594,6 +663,7 @@ def main():
                 try:
                     recs.append(f.result()); break
                 except KeyboardInterrupt:
+                    drv.signal_stop = True
                     drv.stop = drv.stop or 'KeyboardInterrupt'   # queued runs record 'aborted'; running ones finish
     if drv.stop:
         print(f'STOPPED: {drv.stop}', flush=True)
