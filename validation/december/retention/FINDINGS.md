@@ -2178,3 +2178,4 @@ No contact data or truth is used.
   - in the 2 failed runs, the in-hand estimator was never reached: one stopped at the source observability refusal, the other at grip-retention loss in the hold.
 - **The estimator held up:** across the 58 OK runs, 0 of 3936 issued in-hand estimates fell outside 5 mm / 3° (worst 3.40 mm / 1.00°). Availability was ≥ 94.3% per OK run.
 - **What happens next:** the gate is unchanged and Amendment 9 is not satisfied. The retention and observability failure classes are the blockers, as they are for gate 1.
+- **Erratum (same day).** The held-out code lacked the gate-1 fixes: the Amendment 7 index clearance and the Amendment 8 re-look. Neither is an ancestor of 2ecfe7f8, and the runs used neither flag. The attribution of the two failures to the "open gate-1 problems" is withdrawn. The verdict is unchanged. See the STUDY_PLAN erratum.

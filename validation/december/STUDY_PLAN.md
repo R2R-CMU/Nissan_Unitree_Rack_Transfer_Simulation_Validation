@@ -1049,3 +1049,13 @@ The analysis is `analyze.py`, with `valid = True` and no invalid reasons. The re
 - The rule failed because of the source-side observability refusal (1/60) and the grip-retention loss (1/60). These are the same open problems already tracked: gate 1 retention and the Amendment 8 half-surface refusal.
 - Amendment 9 check 2 is therefore not met. Calibration validity is not established end to end, and no claim of it is made.
 - A new held-out check needs fresh seeds and a new registration after the retention and observability fixes. 611–615 are now used.
+
+**Erratum to the Amendment 11 result (18 December 2026, after unblinding; the verdict is unchanged).**
+- **Missing gate-1 fixes.** The held-out code (dev/heldout-611 2ecfe7f8, based on dev/inhand-wire dc556266) branched from main before the gate-1 fixes:
+  - Amendment 7 (planning-side index clearance, fd642af5 / cecb9999);
+  - Amendment 8 (executed waist re-look on the half-surface refusal, b3d236f8).
+- **Not in the held-out runs.** Neither is an ancestor of 2ecfe7f8. The runs carried neither `TRIM_INDEX_CLEAR_DEV=0.005` nor `TRIM_RELOOK=1`. Gate 1 passed 300/300 with both.
+- **Registration defect.** Amendment 11 did not state or require the gate-1 configuration. That was a defect in the registration.
+- **Retraction.** The result entry's statement that the two failures are "the same open problems already tracked (gate 1 retention and the Amendment 8 half-surface refusal)" is withdrawn. They may be classes that main already addresses and that the in-hand branch never received.
+- **Verdict.** FAIL stands. It is not reinterpreted, and seeds 611–615 stay spent.
+- **Next.** A post-hoc development diagnostic of the two failed seeds on main, with the gate-1 configuration on and off, will be reported as development evidence only. The next registration will require the in-hand branch to be integrated onto main with the gate-1 configuration.
