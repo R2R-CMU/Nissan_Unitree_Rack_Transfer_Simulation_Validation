@@ -11,15 +11,32 @@ Starts when the Pick reaches 'visual lift confirmation required' and keeps the p
 Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (540x960, decimated 2x to the
 navigation resolution), and the design data. Never simulator truth.
 """
+import os
+
 import mujoco as mj
 import numpy as np
 
 from .motion import observe_qpos
-from .navigation import Mission as NavMission, STEP_BACK_LEG1_M, STAND_S, HALF_PI
+from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI
+from .locomotion import VIS_LEAD
 from .unloaded import sonic
 
 HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
+
+
+CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
+
+
+class CarryStepSkill(MissionSkill):
+    """Skill for the carry: the visual step back uses CARRY_STEP_SPEED. All other primitives are unchanged."""
+
+    def _twist(self):
+        p = self.prim
+        if p is not None and p['kind'] == 'vis_back' and 'target_range' not in p and p.get('r0') is not None \
+                and p['travel'] < p['distance'] - VIS_LEAD:
+            return np.array([-CARRY_STEP_SPEED, 0., 0.])
+        return super()._twist()
 
 
 class TransferMission(NavMission):
@@ -28,6 +45,24 @@ class TransferMission(NavMission):
     def __init__(self, root, weights, dest_slot='D01'):
         super().__init__(root, weights, dest_slot=dest_slot)
         self.stage = 'idle'
+
+    def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
+        """Navigation's _new_skill with the carry skill class (same seeding)."""
+        skill = CarryStepSkill(self.root, self.weights)
+        skill.noise_spec = self.noise_spec
+        skill.quat = np.asarray(quat, float).copy()
+        skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
+        skill.yaw_u = skill.heading
+        skill.p = np.array([x_rack, y_rack], float)
+        skill.anchor = None
+        skill.stance = None
+        skill.last_range = float(range_m)
+        skill.last_bias = float(bias)
+        skill.last_joints = np.asarray(joints, float).copy()
+        skill.hold_arms()
+        self.gyro_buf, self.accel_buf = [], []
+        self.skill = skill
+        return skill
 
     def start(self, quat, range_true, y, range_gate, joints):
         """range_true seeds the odometry x (-range). range_gate seeds the head-depth fit. The fit is acquired from
@@ -61,6 +96,9 @@ def held_indices(m):
 
 POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carry posture
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
+LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
+LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+LEFT_FRAC = float(os.environ.get('TRIM_LEFT_FRAC', '0.5'))     # fraction of the left arm's hold angle removed (zero = full HOME)
 WAIST_TO_ZERO = False   # the waist ramps to zero with the arm (set False to keep the hold waist)
 POSTURE_DROP_M = .15    # the carry posture lowers the hand this far (world z), keeping its orientation
 
@@ -139,6 +177,13 @@ class Carry:
             goal[act] = float(sonic.HOME[k])
             legs.append(act)
         ramp = np.concatenate([ramp, np.array(legs, int)])
+        # Left shoulder, elbow and wrist to zero (hanging, as navigation's control). The left forearm held forward adds
+        # forward mass; in the control the left arm hangs. The left hand is not moved.
+        left = [i for i in range(m.nu) if 'left' in m.joint(m.actuator_trnid[i, 0]).name
+                and any(w in m.joint(m.actuator_trnid[i, 0]).name for w in LEFT_WORDS)] if LEFT_TO_HOME else []
+        for i in left:
+            goal[i] = float(base[i]) * (1. - LEFT_FRAC)
+        ramp = np.concatenate([ramp, np.array(left, int)])
         self.ramp_idx = ramp
         tgts, ffs = [], []
         try:

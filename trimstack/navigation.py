@@ -1288,6 +1288,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             3: dict(t0=None, leg_fall=0, rack_ms=0, invalid_ms=0, pairs=set())}
     leg_now = 1
     trace = []
+    carry_log = [] if os.environ.get('TRIM_CARRY_LOG') else None   # diagnostic only, see the step-back analysis
+    leg2_t0 = None
     # Diagnostic only (NAV_DEBUG_LOG): truth is logged by the parent for analysis and never sent to the controller.
     debug_truth = [] if os.environ.get('NAV_DEBUG_LOG') else None
     contact_log = []   # evaluator only: time, stage, leg and the robot body / rack geom pairs of each contact step
@@ -1391,6 +1393,18 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
                                 sonic.rotation(d.qpos[3:7])[1, 0], sonic.rotation(d.qpos[3:7])[0, 0])))
                 marks.setdefault(status['event'], snap)
                 stage_t[status['event']] = t
+            if carry_log is not None and status['stage'] == 'leg2_skill' and leg2_t0 is None:
+                leg2_t0 = t
+            if carry_log is not None and leg2_t0 is not None and t - leg2_t0 < 4.:
+                # Diagnostic (TRIM_CARRY_LOG): plant truth for the step-back analysis only. Never sent to the controller.
+                R = sonic.rotation(d.qpos[3:7])
+                vb = R.T @ d.qvel[:3]
+                carry_log.append(dict(t=round(t - leg2_t0, 3), stage=status['stage'], base=d.qpos[:3].round(4).tolist(),
+                                      vel_body=vb.round(4).tolist(), gyro_body=d.qvel[3:6].round(4).tolist(),
+                                      grav_body=(R.T @ np.array([0., 0., -1.])).round(4).tolist(),
+                                      leg_q=d.qpos[7:19].round(4).tolist(), leg_tau=np.asarray(tau)[:12].round(3).tolist(),
+                                      com_minus_midfeet_x=round(float(d.subtree_com[m.body('pelvis').id][0] - 0.5 * (
+                                          d.xpos[m.body('left_ankle_roll_link').id][0] + d.xpos[m.body('right_ankle_roll_link').id][0])), 4)))
             d.ctrl[:] = tau
             mj.mj_step(m, d)
             if status['done'] or status['fail']:
@@ -1471,6 +1485,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             consumed_frames=len(consumed), consumed_file='sensor_consumed.json')
         (out / 'sensor_consumed.json').write_text(json.dumps(consumed) + '\n')
     (out / 'trace.json').write_text(json.dumps(trace) + '\n')
+    if carry_log is not None:
+        (out / 'carry_log.json').write_text(json.dumps(carry_log) + '\n')
     result['trace_sha256'] = sonic.file_sha256(out / 'trace.json')
     if start_tag:
         result['start_tag'] = start_tag_eval(summary.get('tag_log') or [], tag_truth, placement, tagmod.LAYOUT)
