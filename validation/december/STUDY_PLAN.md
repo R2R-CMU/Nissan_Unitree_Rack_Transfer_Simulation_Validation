@@ -1012,3 +1012,40 @@ A failed run counts as 0 issued in the primary figures. Raw figures of failed ru
 - **Store:** TRIM_RUNS=/home/r2r/nissan-dev-tM8loW2R (fresh, no ledger entries); batch `heldout611`.
 - **Command:** `driver.py --batch heldout611 --heldout --draws heldout --threshold-mm 4.94 --redraws 2 --lanes 2 --runs <the 60 SLOT:SEED pairs>`.
 - **Concurrency:** may run alongside other simulations, since no criterion depends on wall time.
+
+### Amendment 11 result (18 December 2026): FAIL under the registered rule. The in-hand estimate itself had zero out-of-gate estimates.
+
+The batch ran at the frozen code (2ecfe7f8) and finished all 60 runs with attempt 1 only: no kills and no reruns.
+The analysis is `analyze.py`, with `valid = True` and no invalid reasons. The result is in `validation/december/heldout611/heldout611_analysis.json` (store paths redacted).
+
+| Condition (Amendment 11 pass rule) | Result | Pass |
+|---|---|---|
+| 1. valid (plan as registered, complete, clean tree, single revision) | True | yes |
+| 2. every run OK (attempt 1) | 58 / 60 (Wilson 0.886–0.991) | **no** |
+| 3a. issued estimates outside 5 mm or 3° | 0 of 3936 (Wilson upper 0.1%) | yes |
+| 3b. issued estimates within gate | 100% | yes |
+| 4. availability ≥ 90%, per run and pooled | 58 / 60 runs; pooled 93.7% | **no** (per run) |
+
+**The two failed runs.** Both failed outside the in-hand estimator, and both had passed calibration and the palm screen.
+- **S20, seed 614.** The engine stopped at "Settle at source" with *observability refused: half-surface fits disagree*. This is the pre-grasp perception refusal (see Amendment 8). The run never reached the hold, so no estimate was issued. Palm β̂ was 2.14 mm. Replay was exact.
+- **S15, seed 615.** The engine stopped in the hold with *opposed finger load lost*, a grip-retention failure (the part was not held). No estimate was issued. Palm β̂ was 2.83 mm.
+
+**The 58 OK runs.**
+- 3936 of 4060 expected hold frames issued.
+- The lowest per-run availability was 94.3%.
+- Zero raw accepted frames out of gate.
+- Worst issued error: 3.40 mm (S19, seed 611) and 1.00° (S17, seed 612).
+- Every run used the calibrated wrist path.
+- Every replay was exact, with 0 differing commands.
+
+**Calibration.**
+- The palm screen rejected 1 draw (S20, seed 613), and the redraw was accepted. That gives 1 palm reject in 61 held-out draws.
+- There were no calibration QA failures and no palm-screen errors.
+- Evaluator-only truth calibration error: median 1.24 mm, max 2.77 mm.
+
+**Reading.**
+- Under the rule as registered, the held-out check **does not pass**. The gate is not changed.
+- The in-hand estimate, given an accepted calibration and a reached hold, issued no out-of-gate estimate in 3936 issued frames.
+- The rule failed because of the source-side observability refusal (1/60) and the grip-retention loss (1/60). These are the same open problems already tracked: gate 1 retention and the Amendment 8 half-surface refusal.
+- Amendment 9 check 2 is therefore not met. Calibration validity is not established end to end, and no claim of it is made.
+- A new held-out check needs fresh seeds and a new registration after the retention and observability fixes. 611–615 are now used.
