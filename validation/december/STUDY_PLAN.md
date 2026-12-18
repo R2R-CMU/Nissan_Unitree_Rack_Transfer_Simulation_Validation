@@ -921,3 +921,94 @@ store: /home/r2r/nissan-dev-ikJMCnJd, frozen dc556266. Before launch, the driver
 with their recorded calibrations (draws 9201, 9204 and 9207) and matched them exactly on 210/210 frames, in raw and
 issued results and errors (maximum difference 0.0). Re-drawing seed 9201 reproduced its calibration files byte for
 byte.
+
+## Amendment 11: registration of the held-out in-hand runs 611–615 (Amendment 9, checks 2 and 3; 18 December 2026, before any held-out in-hand run)
+
+**Status of the prerequisites.**
+- Check 1 (the calibration-population arm) passed: 0 of 300 draws were bad (`validation/december/calibration/calpop_40000_40299_stats.json`).
+- Engine seeds 611–615 and draws 80000–80990 and 90000–90790 have never been used.
+- Every development check below used other seeds.
+
+**Code.** The code is frozen at branch `dev/heldout-611`, commit `2ecfe7f8 (pushed)`. The base is `dev/inhand-wire` dc556266, whose `STUDY_PLAN.md` holds Amendments 4i–4l: the 4l selection and the 4j CAD set.
+- `trimstack/palm_screen.py` is the palm gross-bias screen. It uses only policy-visible inputs: rendered wrist depth, encoder joint readings with noise, the palm CAD, and X̂ and its covariance from `calibration.json`. The truth report is a separate, evaluator-only step that the policy never reads.
+- `validation/december/heldout611/driver.py` and `analyze.py` run and score the test.
+- `heldout_draws.json` is the frozen list of 180 draws (sha pinned in the driver). The union of every derived seed is unique and disjoint from all earlier ranges.
+- These files were independently reviewed four times. Every HIGH or MEDIUM finding was fixed before freezing.
+
+**Scope. These are stated narrowings of the Amendment 4 and 4a held-out set, which was 240 trials over cameras A and D and both solvers.**
+- 12 slots S13–S24 × engine seeds 611–615 = **60 runs**, each run once. A run killed by a signal may be rerun once (see below).
+- **Wrist camera D only.** Amendments 4b–4l and 9 concern the calibrated wrist estimate. The head-only condition A is not part of the calibration-validity question.
+- **Solver: stick only.** This is the owner's gate profile (Amendment 6).
+- **Path:** `--inhand-wrist --inhand-calibration <that run's calibration> --inhand-select 4l --stock`. The engine uses the reference estimator path (`fast=False`).
+
+**Per-run procedure. Runs execute in the pinned order (seed, then slot), with at most 2 lanes.**
+1. Produce a fresh calibration from the run's draw block. Each run owns 3 draws from the frozen list.
+2. Run the palm screen:
+   - 12 frames; frame seed 3,000,000 + 2 × draw.
+   - Statistic: v2 mean, β̂ = ‖t‖ + 0.35 m · ‖rotvec‖ over the accepted frames. A frame with fewer than 1500 matches is refused.
+   - Reject if β̂ > T = 4.94 mm, if no frame is accepted, or if β̂ is not finite.
+   - A rejected draw is redrawn from the run's block, at most 2 times. A run with no accepted draw is FAILED.
+3. Run the engine. Before the run starts, assert that the config, order and audit show the wrist path, 4l and that calibration's sha. The tree must be clean and HEAD unchanged.
+4. Run an exact sensor replay. A differing command makes the run FAILED.
+
+**Interruption rule.**
+- Ledger entries are taken at the start of a run.
+- A never-started run may be started later, on its original block (`--resume`).
+- A run killed by a signal (exit 130/137, or SIGINT/SIGTERM) may be rerun once with identical inputs, as attempt 2.
+- The primary result always uses attempt 1. A killed attempt 1 counts as failed with 0 issued frames. Attempt 2 is reported as sensitivity only.
+- An integrity stop is FAILED and is never rerun.
+- The single TRIM_RUNS store and the batch name are fixed at launch and reported.
+
+**Pass rule (Amendment 4, unchanged, applied to this condition).** All of the following must hold:
+1. **valid = True** from `analyze.py`:
+   - plan as registered: 60 runs over 12 slots × 611–615, 2 redraws, 3-draw blocks from the frozen list in order, T = 4.94, 12 frames, stick, 4l;
+   - every planned run has a final attempt-1 record;
+   - clean tree and a single revision;
+   - no unplanned or duplicate records.
+2. Every one of the 60 runs is OK (attempt 1): an accepted calibration, engine exit 0, calibrated-path asserts passed, exact replay.
+3. Pooled over the 60 runs:
+   - zero issued estimates outside 5 mm or 3° of evaluator truth;
+   - at least 95% of issued estimates within the gate.
+4. Availability (issued over expected hold frames, expected = max(70, recorded)) is at least 90% in every run and pooled.
+
+A failed run counts as 0 issued in the primary figures. Raw figures of failed runs are reported separately. If any condition fails, the result is FAIL, reported with every failing run and frame, and the gate is not changed.
+
+**Reported for every run.**
+- Truth calibration error and palm β̂ against β_true (evaluator-only).
+- Palm rejects.
+- Worst issued error.
+- Availability.
+- Replay result.
+- Wall time.
+
+**Evidence behind the palm threshold (development only).**
+- Fresh draws 70000–70039, old frame-seed rule: β̂ ran from 0.38 to 4.18 mm, with 0 of 40 above T. β̂ correlates with β_true (r = 0.95).
+- Including the smoke and slot passes, 1 false reject in 44 draws: draw 70120 scored β̂ 10.2 mm against a true 2.46 mm, caused by one wrong-minimum frame.
+- Power is gross only:
+  - 0 of 5 natural out-of-budget draws (2.24–3.32 mm) were detected;
+  - injected 3 mm bias was recovered in 2 of 3;
+  - injected 5 mm bias was recovered in 3 of 3.
+- So the screen is a gross-fault screen for biases of about 5 mm and above.
+
+**Development evidence for the procedure (not held-out).**
+- All 12 slots reached the hold on dev seeds with 70 hold frames.
+- The 8-slot pass (S14, S15, S17, S18, S20–S23) issued 542 of 560 frames, with 0 out of gate and exact replay.
+- The smokes on S13, S16 and S19 behaved the same way.
+- A kill-and-resume test completed on the original blocks.
+
+**Claims and limits.**
+- The test covers in-hand estimate validity on the calibrated wrist path only. The retention screen is not computed on these runs.
+- The noise-only population of Amendment 9 still holds: the true mount is nominal.
+- The 2 mm independent check is not achieved, and that remains a hardware-readiness limitation.
+- 60 runs with 0 failures bound the per-run failure rate at about 6% (Wilson upper bound). The 300-draw arm bounds the per-draw calibration rate.
+- No onboard-compute claim is made.
+
+**Errata to Amendment 9 (no rule change).**
+- The largest 4e calibration error in the population arm is 3.48 mm, not 3.29 mm.
+- The 3 mm palm injection was recovered in 2 of 3 cases, not 3 of 3.
+
+**Launch.**
+- **Code:** a dedicated detached worktree at 2ecfe7f8, left untouched for the whole batch.
+- **Store:** TRIM_RUNS=/home/r2r/nissan-dev-tM8loW2R (fresh, no ledger entries); batch `heldout611`.
+- **Command:** `driver.py --batch heldout611 --heldout --draws heldout --threshold-mm 4.94 --redraws 2 --lanes 2 --runs <the 60 SLOT:SEED pairs>`.
+- **Concurrency:** may run alongside other simulations, since no criterion depends on wall time.
