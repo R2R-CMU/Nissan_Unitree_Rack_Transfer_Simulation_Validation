@@ -76,3 +76,33 @@ The reviewer checked f6613a31..f13ff9d5 and found no correctness bugs. Low-sever
 - **A latch can go stale.** `_pb_deferring` is updated only inside the brake zone. If range jitter moves the robot back out of the zone during a deferral, the next entry keeps deferring. Every exit is still bounded: lift-off, 0.45 s, the cap and the deadline.
 - **The latch is not logged.** `pb_log` does not record whether the latch was held.
 - **The 5.6 s deadline is defined twice.** It appears in `Approach.__init__` and in the DestApproach timeout, and the near-deadline guarantee depends on the two staying equal.
+
+## Result (18 December 2026): FAIL under the pre-registered rule (Addendum 1). The flag stays development-only.
+
+All 320 runs completed (rc = 0, no reruns). The result file is `phase_brake_test_3460_3619.json`.
+
+| | B | P |
+|---|---|---|
+| Truth-checked full loops | 103/160 (Wilson 0.567–0.714) | 118/160 (0.664–0.800) |
+| Corridor stops (S13 / destination) | 24 (12 / 12) | 3 (3 / 0) |
+| Approach failures, any reason | 29 | 7 |
+| Runs with a fall / any contact | 2 / 3 | 2 / 3 |
+| Loop time, median / p95 | 78.5 / 85.8 s | 78.4 / 86.4 s |
+| Truth settled position at the destination, max | +0.086 m | +0.088 m |
+
+- **Paired comparison:** the discordant pairs are 22 P-only passes against 7 B-only passes, exact McNemar p = 0.008. 106 seeds have identical traces in both arms.
+- **Rule 1 fails.** The Addendum 1 count for P is 7 approach failures:
+  - 3 S13 corridor stops;
+  - 3 destination "Rack lost";
+  - 1 destination "No recent rack estimate at observation stance".
+
+  That is more than 2.
+  - **Scoring defect in the script:** it also counted seed 3584 a second time as "did not reach the destination", giving 8. That run is an S13 corridor stop that the script counted twice. The verdict is the same either way.
+  - **Rule 2 passes:** P 118 against B 103, with p < 0.05 in P's favour.
+  - **Rule 3 passes.**
+- **P on the 24 B corridor-stop seeds:**
+  - 16 full loops;
+  - 2 S13 corridor stops, settled at −0.095 m and −0.076 m;
+  - 6 later failures of a different class (all "turn: move timeout"), all of which had docked at both racks within the corridor.
+- **The baseline differs between seed blocks.** B scored 103/160 here, against 131/160 for the same profile on 3300–3459. A rerun of B seed 3462 with the 3300–3459 frozen tree (8e689d82) reproduced this test's trace exactly, so the code is equivalent and the gap is between the seed blocks. Pass rates should therefore be compared only within a paired test.
+- **Not adopted.** Under the pre-registered rule the change does not join the opt-in profile. Its effect on corridor stops (24 → 3) and on full loops (+15, p = 0.008) is recorded as the measured result. Any adoption will need a new pre-registered test on fresh seeds, decided before it is run. The rules above are not reinterpreted.
