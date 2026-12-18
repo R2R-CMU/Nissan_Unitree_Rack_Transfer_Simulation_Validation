@@ -147,6 +147,10 @@ def simulate(folder,config,live=False):
     slot=order['source']; pid=order['part']; seed=config['seed']
     walk=config.get('walk',False)
     cam=config.get('in_hand_cam','g1_head_rgb')
+    # In-hand hold frames (Amendment 4) are opt-in: only a config that names an in-hand camera (--in-hand-cam, or
+    # --inhand-wrist) captures depth-only hold frames. Without it the run is main's gate-1 run, unchanged: no hold
+    # frames, no in-hand estimate in the policy process (a head estimate costs about 60 s per frame).
+    in_hand_hold='in_hand_cam' in config
     if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
@@ -192,7 +196,7 @@ def simulate(folder,config,live=False):
          scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
-         in_hand_cam=cam,in_hand_depth_hz=100 if (not walk and config['depth']) else None,
+         in_hand_cam=cam,in_hand_depth_hz=100 if (in_hand_hold and not walk and config['depth']) else None,
          in_hand_approach_sha=sha(vroot/'approach.xml'),
          control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if not walk else [],
          **({'inhand_wrist':dict(calibration_sha=sha(folder/'inhand_calibration.json'),filter='Amendment 4f WindowFilter, unchanged')} if wrist else {})))
@@ -242,7 +246,7 @@ def simulate(folder,config,live=False):
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
-    if not walk:(folder/'hold').mkdir()
+    if in_hand_hold and not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
     recapture_at=None
@@ -300,7 +304,7 @@ def simulate(folder,config,live=False):
                         recapture_at=None
                 if settings['relook'] and k==observe_at:
                     np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
-                if not walk and config['depth'] and stage=='hold for visual check' and k%100==0:
+                if in_hand_hold and not walk and config['depth'] and stage=='hold for visual check' and k%100==0:
                     # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
                     depth,frame_s=capture_depth(renderer,d,cam)
                     depth=hold_noise(depth,hold_rng)
@@ -525,13 +529,13 @@ if __name__=='__main__':
     p.add_argument('--turn',choices=sorted(TURN_PROFILES),default=None)
     p.add_argument('--id',required=True)
     p.add_argument('--force-candidate',default=None)
-    p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default='g1_head_rgb')
+    p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default=None,help='capture in-hand hold frames with this camera (off by default)')
     p.add_argument('--dev-diagnostic',default=None)
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
-    if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in ('g1_head_rgb','wrist_cam')):
+    if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'
     if a.inhand_select and not a.inhand_wrist:p.error('--inhand-select needs --inhand-wrist')
@@ -544,4 +548,4 @@ if __name__=='__main__':
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
-        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam!='g1_head_rgb' else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)
+        **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)
