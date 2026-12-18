@@ -95,7 +95,10 @@ def header_checks(plans):
                 slot_set_all_12=bool(runs) and {r['slot'] for r in runs} == ALL_SLOTS,
                 heldout_draws_sha=sorted({h.get('heldout_draws_sha') for h in heads if h.get('heldout_draws_sha')}),
                 heldout_draws_sha_pinned=bool(heads) and all(h.get('heldout_draws_sha') == PINNED_SHA for h in heads),
-                draws_from_frozen_list=bool(runs) and all(d in FROZEN for r in runs for d in r.get('draws', [])))
+                draws_from_frozen_list=bool(runs) and all(d in FROZEN for r in runs for d in r.get('draws', [])),
+                draws_frozen_list_in_order=bool(runs) and bool(FROZEN) and
+                [d for r in sorted(runs, key=lambda r: r.get('index', 0)) for d in r.get('draws', [])] ==
+                json.loads(_hf.read_text())['draws'][:sum(len(r.get('draws', [])) for r in runs)])
 
 
 def analyse_record(r):
@@ -209,7 +212,7 @@ def main():
             row = row_for(started[key][1], key, plan_rows[key], plan_revs)
             row.update(ok=False, issued_counted=0, issued_out_of_gate_counted=0, availability=0., availability_floor_met=False)
             row['problems'].append('attempt 1 has no final record (killed)')
-        elif key in aborted:
+        elif any(r.get('attempt', 1) == 1 for r in aborted.get(key, [])):
             row = empty_row(key, 'ABORTED', 'never started (aborted)')
         else:
             row = empty_row(key, 'MISSING', 'planned run without any record')
@@ -219,6 +222,8 @@ def main():
             sensitivity.append(row_for(f2[0], key, plan_rows[key], plan_revs))
         elif 2 in started.get(key, {}):
             sensitivity.append(empty_row(key, 'STARTED', 'attempt 2 has no final record'))
+        elif any(r.get('attempt') == 2 for r in aborted.get(key, [])):
+            sensitivity.append(empty_row(key, 'ABORTED', 'attempt 2 aborted before start'))
     okr = [r for r in runs if r['ok']]; bad = [r for r in runs if not r['ok']]
     exp = sum(r['expected_frames'] for r in runs); iss = sum(r['issued_counted'] for r in runs)
     oog = sum(r['issued_out_of_gate_counted'] for r in runs)
@@ -237,6 +242,7 @@ def main():
     hdr = header_checks(plans)
     valid = bool(plans) and not problems and all(hdr[k] for k in ('heldout_flag', 'clean_tree', 'single_revision',
                                                                     'heldout_draws_sha_pinned', 'draws_from_frozen_list',
+                                                                    'draws_frozen_list_in_order',
                                                                     'slot_set_all_12', 'seeds_611_615'))
     out = dict(scope='Dev analysis, simulation only. Evaluator truth from result.json. No pass decision.',
                gate_mm=GATE_MM, gate_deg=GATE_DEG, nominal_hold_frames=NOMINAL_HOLD_FRAMES, floor=FLOOR, batch=str(batch),
