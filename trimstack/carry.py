@@ -11,6 +11,7 @@ Starts when the Pick reaches 'visual lift confirmation required' and keeps the p
 Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (540x960, decimated 2x to the
 navigation resolution), and the design data. Never simulator truth.
 """
+import mujoco as mj
 import numpy as np
 
 from .motion import observe_qpos
@@ -57,49 +58,148 @@ def held_indices(m):
     return np.array(out, int)
 
 
+POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carry posture
+POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
+POSTURE_DROP_M = .15    # the carry posture lowers the hand this far (world z), keeping its orientation
+
+
+def _smooth(u):
+    u = min(1., max(0., u))
+    return (3. - 2.*u)*u*u
+
+
 class Carry:
-    """Owns the post-hold ticks. The Pick object is finished and only supplies its final targets and gains."""
+    """Owns the post-hold ticks. The Pick object is finished and supplies its final targets, gains and arm model.
+
+    Phases: 'posture' (legs and hand on the Pick hold law; right shoulder, elbow, wrist and waist ramp to the
+    carry posture with gravity feedforward from the arm model), then 'walk' (navigation SONIC drives the legs;
+    the held joints keep the final carry posture on the Pick law).
+    """
 
     def __init__(self, nav, pick, imu, root, slot, t_hold):
         self.nav = nav
         self.pick = pick
         self.imu = np.asarray(imu, float).copy()
-        self.ticks = 0
         self.root = root
-        self.idx = held_indices(pick.arm.m)
+        self.slot = slot
         self.t_hold = float(t_hold)
-        self.started = False
+        self.m = pick.arm.m
+        self.idx = held_indices(self.m)                   # right arm, hand and waist
+        self.arm_idx = np.array([i for i in self.idx if '_hand_' not in self.m.joint(self.m.actuator_trnid[i, 0]).name])
+        self.target = np.array(pick.target, float)        # actuator order, current hold target
+        self.ff = np.array(pick.ff, float)
+        self.phase = 'posture'
+        self.t_posture = None
+        self.t_seed = None
+        self.ticks = 0
         self.done = False
         self.reason = ''
         self.events = []
-        self.slot = slot
+        self.posture = dict(status=None)
         self.dock_est = None
+        self.ramp_idx = np.array([], int)
+        self.plan = None          # planned at the first posture tick, from the encoders (the Pick's own target differs)
 
-    def _hold_torque(self, joints, rates):
+    def _plan_posture(self, base):
+        """Carry posture by inverse kinematics on the arm model, then a smooth joint ramp with gravity feedforward.
+
+        base: actuator-order encoder angles at the start of the posture (the real pose). The hand keeps its wrist
+        orientation and drops POSTURE_DROP_M. A failed plan (IK, contact, support or torque limit) is recorded and
+        the carry starts the walk from the hold as before.
+        """
+        a = self.pick.arm
+        m = self.m
+        q = observe_qpos(self.root, self.slot).copy()     # nominal base pose and attitude, as the Pick's model
+        full = np.zeros(43); full[a.order] = base
+        q[7:] = full
+        try:
+            a.d.qpos[:] = q
+            mj.mj_kinematics(m, a.d)
+            hand_p = a.d.xpos[a.hand].copy(); hand_R = a.d.xmat[a.hand].reshape(3, 3).copy()
+            goal_q = a.solve(q.copy(), hand_p + np.array([0., 0., -POSTURE_DROP_M]), hand_R)
+        except Exception as exc:
+            self.posture = dict(status='failed', stage='ik', reason=str(exc))
+            return None
+        goal = np.array(base, float)
+        ramp = np.array([i for i in self.arm_idx if 'waist' not in m.joint(m.actuator_trnid[i, 0]).name])
+        for i in ramp:
+            goal[i] = goal_q[m.jnt_qposadr[m.actuator_trnid[i, 0]]]
+        self.ramp_idx = ramp
+        tgts, ffs = [], []
+        try:
+            for u in np.linspace(0., 1., POSTURE_STEPS):
+                ang = base + _smooth(u)*(goal - base)
+                joints = full.copy()
+                joints[a.order[ramp]] = ang[ramp]          # only the right shoulder, elbow and wrist move
+                q[7:] = joints
+                ffs.append(a.ff(q.copy(), 0., None))       # actuator order, gravity only (part weight not modelled)
+                tgts.append(ang)
+        except Exception as exc:                            # Unreachable (contact, support, torque limit)
+            self.posture = dict(status='failed', stage='ramp', waypoint=len(ffs), reason=str(exc))
+            return None
+        self.posture = dict(status='planned', steps=POSTURE_STEPS, drop_m=POSTURE_DROP_M,
+                            hand_from=[round(float(v), 3) for v in hand_p],
+                            hand_to=[round(float(v), 3) for v in hand_p + np.array([0., 0., -POSTURE_DROP_M])],
+                            goal_arm_rad=[round(float(goal[i]), 3) for i in ramp])
+        return dict(t=np.linspace(0., POSTURE_S, POSTURE_STEPS), tgt=np.array(tgts), ff=np.array(ffs), goal=goal)
+
+    def _pick_law(self, joints, rates):
         a = self.pick.arm
         sensed = np.asarray(joints, float)[a.order]
         qd = np.asarray(rates, float)[a.order]
-        cmd = self.pick.ff + a.kp*(self.pick.target - sensed) - a.kd*qd
-        return np.clip(cmd, -a.limit, a.limit)
+        return np.clip(self.ff + a.kp*(self.target - sensed) - a.kd*qd, -a.limit, a.limit)
 
-    def start(self, obs):
-        """Seed leg 2 from the nominal source dock and the integrated pelvis attitude. Design data only."""
-        # The engine starts the pick, and the policy takes its nominal, from observe_qpos (policy imports it as dock_qpos).
+    def _posture_law(self, joints, rates, u_t):
+        """Pick law on every joint, with the posture ramp on the right arm and waist (not the hand)."""
+        a = self.pick.arm
+        plan = self.plan
+        tgt = np.array(self.target)
+        ff = np.array(self.ff)
+        k = np.interp(u_t, plan['t'], np.arange(len(plan['t'])))
+        i0 = int(np.floor(k)); i1 = min(i0 + 1, len(plan['t']) - 1); f = k - i0
+        ang = plan['tgt'][i0] + f*(plan['tgt'][i1] - plan['tgt'][i0])
+        ffw = plan['ff'][i0] + f*(plan['ff'][i1] - plan['ff'][i0])
+        tgt[self.ramp_idx] = ang[self.ramp_idx]
+        ff[self.ramp_idx] = ffw[self.ramp_idx]
+        sensed = np.asarray(joints, float)[a.order]
+        qd = np.asarray(rates, float)[a.order]
+        cmd = ff + a.kp*(tgt - sensed) - a.kd*qd
+        return np.clip(cmd, -a.limit, a.limit), tgt, ff
+
+    def _walk_start(self, obs):
         base = observe_qpos(self.root, self.slot)
         rng = -float(base[0])
         self.nav.start(self.imu.copy(), rng, float(base[1]), rng, obs.joints)
-        self.started = True
+        self.t_seed = float(obs.t)
 
     def tick(self, obs):
-        if not self.started:
-            self.start(obs)
-        # The navigation clock is the engine clock. Its 20 ms control blocks then land on the 100 ms depth frames
-        # (ms % 20 == 0). A relative clock starting at the hold end misaligned them and the visual fit never ran.
+        self.ticks += 1
+        if self.t_posture is None:
+            self.t_posture = float(obs.t)
+            self.events.append([round(obs.t - self.t_hold, 3), 'carry posture start'])
+        if self.phase == 'posture' and self.t_posture is not None and self.plan is None and self.posture.get('status') is None:
+            self.plan = self._plan_posture(np.asarray(obs.joints, float)[self.pick.arm.order])
+            self.events.append([round(obs.t - self.t_hold, 3), 'posture plan: ' + str(self.posture)])
+        if self.phase == 'posture':
+            if self.plan is None:
+                # No feasible posture: hold as before and start the walk immediately.
+                self.phase = 'walk'
+                self._walk_start(obs)
+            else:
+                u = obs.t - self.t_posture
+                cmd, tgt, ff = self._posture_law(obs.joints, obs.rates, u)
+                if u >= POSTURE_S:
+                    self.target, self.ff = tgt, ff
+                    self.phase = 'walk'
+                    self._walk_start(obs)
+                    self.events.append([round(obs.t - self.t_hold, 3), 'carry walk start'])
+                return cmd, 'Carry posture', 0., '', None
+        # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
         frame = None if depth is None else obs.frame_s
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
-        tau[self.idx] = self._hold_torque(obs.joints, obs.rates)[self.idx]
+        tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
@@ -116,6 +216,5 @@ class Carry:
                                  heading_rad=round(float(self.nav.skill.heading), 4),
                                  stage=self.nav.stage, events=self.events)
             packet = dict(packet or {}, carry_end=self.dock_est)
-        self.ticks += 1
-        phase = 'Carry hold' if self.ticks == 1 else 'Carry walk'
+        phase = 'Carry walk'
         return tau, phase, float(self.pick.grip_effort), reason, packet
