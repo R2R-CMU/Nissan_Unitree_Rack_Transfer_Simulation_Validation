@@ -262,7 +262,7 @@ class InsertPlanner:
         return float(min(vals))
 
     # ---- planning -----------------------------------------------------------------------
-    def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch'):
+    def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -363,7 +363,7 @@ class InsertPlanner:
         qi_full = run('insert', lambda: self._ik_track(stages[-1][2][-1], insert(), sched))
         o_stop = o_final
         qi = qi_full
-        if push is not None:
+        if push is not None or stop_insert:
             # insert until the hand first comes within PUSH_STOP_M of a rack face (the last clear step is kept)
             # the stop is judged with the fingers open: release opens the hand at the stop
             hc = []

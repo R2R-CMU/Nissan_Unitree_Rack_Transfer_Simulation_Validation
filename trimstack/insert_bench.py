@@ -230,7 +230,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     return res
 
 
-def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch'):
+def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push'):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232)
@@ -241,10 +241,20 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     T_est = T_truth.copy()
     T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
     if dy is None:
-        segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze, raise_order=raise_order)
+        if mode == 'insert':
+            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+                                stop_insert=True)
+            rep, grid = dict(planner.report), []
+        else:
+            segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
+                                                       raise_order=raise_order)
     else:
-        segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
-                            raise_order=raise_order)
+        if mode == 'insert':   # no push: insert to the stop, release, retract, walk
+            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+                                stop_insert=True)
+        else:
+            segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
+                                raise_order=raise_order)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
 
@@ -260,13 +270,14 @@ def main(argv=None):
     ap.add_argument('--label', default='variant')
     ap.add_argument('--squeeze', type=float, default=0., help='extra closure before the raise (fraction of close-open)')
     ap.add_argument('--raise-order', default='pitch', choices=['pitch', 'slerp'])
+    ap.add_argument('--mode', default='push', choices=['push', 'insert'], help='insert: no push, stop then release')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
-                                                                    a.squeeze, a.raise_order)
+                                                                    a.squeeze, a.raise_order, a.mode)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand)
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
