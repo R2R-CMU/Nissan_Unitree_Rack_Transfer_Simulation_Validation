@@ -1,0 +1,281 @@
+"""DEVELOPMENT BENCH, warm-started from a recorded hold. Not a pipeline trial. Simulation only.
+
+The bench loads the engine's stocked scene (g1_free.xml, stick solver, impratio 50), puts the robot at the D01
+insertion dock with the arm, hand and waist encoders of the recorded S15 hold, and places the part at the recorded
+truth wrist-to-part transform (bench initialisation only). The planner never sees truth: it receives the nominal
+dock, the nominal design and the in-hand pose with a configurable error (a stand-in for the wrist estimate).
+Segments run under the Pick PD law with gravity feedforward from the planner. Contacts, part pose and grip effort
+are recorded per segment. After the final walk the part free-settles for 1.0 s and is scored with place_eval.score.
+Run:  python -m trimstack.insert_bench --err-mm 0 0 0 --dy -0.02 --dz 0 --out DIR
+"""
+import argparse, json
+from pathlib import Path
+import numpy as np, mujoco as mj
+from .engine import scene_for, model
+from .job import ROOT
+from .motion import _layout
+from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat
+from .place_eval import score
+
+HOLD_RUN = Path('/home/r2r/nissan-dec-runs/holdD-S15-0-native-standard')
+CANDIDATE_LIB = Path('/home/r2r/nissan-dev-MZ5plE5L/libraries/part1.json')
+DT = .001
+DOCK_BASE = np.array([-0.51, 0.0725, 0.78420218, 1., 0., 0., 0.])   # D01 insertion dock (nominal)
+BENCH_PART = 'part_S15'
+RACK_BODIES = ('target_cart', 'source_cart')
+GRIP_MIN_N_M = .06       # check grip threshold (Pick: 'no opposed finger load')
+FREE_SETTLE_S = 1.0
+SETTLE_S = .5
+
+
+def hold_truth(m):
+    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench."""
+    z = np.load(HOLD_RUN / 'trajectory.npz', allow_pickle=True)
+    qf = np.asarray(z['final_qpos'], float)
+    d = mj.MjData(m)
+    d.qpos[:] = qf
+    mj.mj_kinematics(m, d)
+    Tw = np.eye(4); Tw[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
+    Tw[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
+    Tp = np.eye(4); Tp[:3, :3] = d.xmat[m.body(BENCH_PART).id].reshape(3, 3)
+    Tp[:3, 3] = d.xpos[m.body(BENCH_PART).id]
+    return qf[:50].copy(), np.linalg.inv(Tw) @ Tp
+
+
+def part_vertices(m):
+    """Visual vertices of the part in its body frame (the free-joint frame), from the part_S15_skin mesh."""
+    g = m.geom(BENCH_PART + '_skin').id
+    mid = m.geom_dataid[g]
+    adr, n = m.mesh_vertadr[mid], m.mesh_vertnum[mid]
+    v = m.mesh_vert[adr:adr + n].astype(float)
+    return v @ mj_quat_to_mat(m.geom_quat[g]).T + m.geom_pos[g]
+
+
+def classify(m, g):
+    name = m.body(m.geom_bodyid[g]).name
+    if name == 'world':
+        return 'floor'
+    if name == BENCH_PART:
+        return 'part'
+    if name in RACK_BODIES:
+        return 'rack'
+    if name.startswith('right_hand_'):
+        return 'hand'
+    if name.startswith('part_S'):
+        return 'other_part'
+    return 'robot'
+
+
+class Bench:
+    def __init__(self, planner, q_hold, T_truth):
+        self.P = planner
+        self.m = model(scene_for('S15', 'standard', True, ROOT))
+        self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
+        self.d = mj.MjData(self.m)
+        self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
+        self.order = np.array([self.m.jnt_qposadr[self.m.actuator_trnid[a, 0]] - 7 for a in range(self.m.nu)])
+        if not np.array_equal(self.order, planner.arm.order):
+            raise RuntimeError('actuator order differs from the planner model')
+        self.q_hold, self.T_truth = q_hold, T_truth
+        self.verts = part_vertices(self.m)
+        self.part_adr = self.m.jnt_qposadr[self.m.joint(BENCH_PART + '_free').id]
+        self.log = []
+        self.warn0 = 0
+        self.ref = None
+
+    def reset(self):
+        d, m = self.d, self.m
+        mj.mj_resetData(m, d)
+        d.qpos[:7] = DOCK_BASE
+        d.qpos[7:50] = self.q_hold[7:50]
+        mj.mj_kinematics(m, d)
+        wrist = np.eye(4)
+        wrist[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
+        wrist[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
+        T = wrist @ self.T_truth
+        a = self.part_adr
+        d.qpos[a:a + 3] = T[:3, 3]
+        d.qpos[a + 3:a + 7] = _quat_wxyz(T[:3, :3])
+        mj.mj_forward(m, d)
+        self.warn0 = int(sum(d.warning[i].number for i in range(len(d.warning))))
+
+    def tau(self, q, qd, target, ff):
+        sensed = q[7:50][self.order]
+        rates = qd[6:49][self.order]
+        return np.clip(ff + self.kp * (target - sensed) - self.kd * rates, -self.limit, self.limit)
+
+    def grip_effort(self, target):
+        sensed = self.d.qpos[7:50][self.order]
+        err = np.abs(sensed - target)
+        eff = np.minimum(err[-7:] * self.kp[-7:], self.limit[-7:])
+        return float(min(eff[:3].max(), eff[3:].max()))
+
+    def contacts(self):
+        """Contact pairs that involve the part, the hand or the robot with the rack (dist <= 0)."""
+        out = dict(part_rack=0, hand_rack=0, part_robot=0, part_other=0, robot_rack=0, pairs=set())
+        for c in self.d.contact:
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(self.m, c.geom1), classify(self.m, c.geom2)
+            kinds = {k1, k2}
+            if kinds == {'part', 'rack'}:
+                out['part_rack'] += 1
+            elif kinds == {'hand', 'rack'}:
+                out['hand_rack'] += 1
+            elif kinds == {'part', 'hand'} or ('part' in kinds and 'robot' in kinds):
+                out['part_robot'] += 1      # hand and robot contact with the part both count as touching
+            elif 'part' in kinds and 'other_part' in kinds:
+                out['part_other'] += 1
+            elif 'robot' in kinds and 'rack' in kinds:
+                out['robot_rack'] += 1
+            else:
+                continue
+            out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
+        return out
+
+    def in_hand(self):
+        """Part pose in the wrist frame from the bench state (evaluator-side diagnostic only)."""
+        m, d = self.m, self.d
+        w = m.body('right_wrist_yaw_link').id
+        b = m.body(BENCH_PART).id
+        Tw = np.eye(4); Tw[:3, :3] = d.xmat[w].reshape(3, 3); Tw[:3, 3] = d.xpos[w]
+        Tp = np.eye(4); Tp[:3, :3] = d.xmat[b].reshape(3, 3); Tp[:3, 3] = d.xpos[b]
+        return np.linalg.inv(Tw) @ Tp
+
+    def name(self, g):
+        return self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name
+
+    def run(self, name, seconds, angles, ff, times, poses):
+        """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
+        n = len(angles)
+        angles, ff = np.asarray(angles, float), np.asarray(ff, float)
+        t = 0.
+        rec = dict(stage=name, seconds=seconds, part_rack_ticks=0, hand_rack_ticks=0, part_robot_ticks=0,
+                   part_other_ticks=0, robot_rack_ticks=0, pairs=set(), grip_min=None, grip_max=None)
+        grips = []
+        steps = int(round(seconds / DT))
+        for _ in range(steps):
+            t += DT
+            u = min(1., t / seconds)
+            frac = (3. - 2. * u) * u * u * (n - 1)
+            k = min(int(frac), n - 2) if n > 1 else 0
+            s = frac - k
+            target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
+            f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
+            d = self.d
+            d.ctrl[:] = self.tau(d.qpos, d.qvel, target, f)
+            mj.mj_step(self.m, d)
+            grips.append(self.grip_effort(target))
+            c = self.contacts()
+            for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
+                             ('part_robot', 'part_robot_ticks'), ('part_other', 'part_other_ticks'),
+                             ('robot_rack', 'robot_rack_ticks')):
+                rec[dst] += int(c[key] > 0)
+            rec['pairs'] |= c['pairs']
+            times.append(float(self.d.time))
+            poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
+            rel = self.in_hand()
+            if self.ref is None:
+                self.ref = rel
+            dt_mm = 1e3 * np.linalg.norm(rel[:3, 3] - self.ref[:3, 3])
+            ang = np.degrees(np.arccos(np.clip((np.trace(self.ref[:3, :3].T @ rel[:3, :3]) - 1) / 2, -1, 1)))
+            rec['slip_mm_max'] = max(rec.get('slip_mm_max', 0.), round(float(dt_mm), 2))
+            rec['slip_deg_max'] = max(rec.get('slip_deg_max', 0.), round(float(ang), 2))
+        rec['grip_min'] = round(min(grips), 4) if grips else None
+        rec['grip_max'] = round(max(grips), 4) if grips else None
+        rec['part_z_end'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
+        rec['pairs'] = sorted('|'.join(p) for p in rec['pairs'])
+        self.log.append(rec)
+        return rec
+
+
+def dest_slots(root):
+    """Destination openings (scene.json dicts, as the evaluator scores them)."""
+    _, slots, _ = _layout(Path(root))
+    return {k: v for k, v in slots.items() if k.startswith('D')}
+
+
+def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate):
+    """Warm start, settle and grip check, planned segments, free settle, placement score."""
+    bench = Bench(planner, q_hold, T_truth)
+    bench.reset()
+    d, m = bench.d, bench.m
+    body = m.body(BENCH_PART).id
+    com_w = d.xpos[body] + d.xmat[body].reshape(3, 3) @ planner.com
+    arm_q = d.qpos[:50].copy()
+    arm_q[-7:] = planner.closed_posture(candidate)   # commanded closure, as the planner's hold posture
+    hold_a, hold_f = planner.arm.bank(np.asarray([arm_q]), [planner.mass], [com_w])
+    times, poses = [], []
+    settle = bench.run('settle', SETTLE_S, np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0), times, poses)
+    if settle['grip_min'] is None or settle['grip_min'] < GRIP_MIN_N_M:
+        return dict(label=label, placed=False, failed=['grip check before motion'], grip_before=settle['grip_min'],
+                    log=bench.log)
+    for name, seconds, angles, ff in segments:
+        bench.run(name, seconds, angles, ff, times, poses)
+    last_a, last_f = segments[-1][2][-1], segments[-1][3][-1]
+    bench.run('free settle', FREE_SETTLE_S, np.repeat([last_a], 2, 0), np.repeat([last_f], 2, 0), times, poses)
+    T, P = np.asarray(times), np.asarray(poses)
+    robot_touching = bool(bench.contacts()['part_robot'] > 0)
+    warnings = int(sum(d.warning[i].number for i in range(len(d.warning)))) - bench.warn0
+    res = score(bench.verts, T, P, dest, list(slots.values()), robot_touching=robot_touching, warnings=warnings)
+    res.update(label=label, grip_before=settle['grip_min'], robot_touching=robot_touching,
+               part_rack_ticks=sum(r['part_rack_ticks'] for r in bench.log),
+               hand_rack_ticks=sum(r['hand_rack_ticks'] for r in bench.log),
+               part_other_ticks=sum(r['part_other_ticks'] for r in bench.log),
+               part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
+               segments=bench.log)
+    return res
+
+
+def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., close_over=0.):
+    """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
+    planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232, close_over=close_over)
+    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
+    if cand is None:
+        raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
+    T_est = T_truth.copy()
+    T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
+    if dy is None:
+        segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand)
+    else:
+        segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz))
+        rep, grid = dict(planner.report), []
+    return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='DEVELOPMENT BENCH, not a pipeline trial (simulation only).')
+    ap.add_argument('--candidate', default='part1-83-66784-c80')
+    ap.add_argument('--dest', default='D01')
+    ap.add_argument('--err-mm', nargs=3, type=float, default=[0., 0., 0.],
+                    help='in-hand estimate error (wrist frame, mm), given to the planner only')
+    ap.add_argument('--dy', type=float, default=None, help='push offset dy (m); default: grid search')
+    ap.add_argument('--dz', type=float, default=0.)
+    ap.add_argument('--label', default='variant')
+    ap.add_argument('--close-over', type=float, default=0., help='dev: closure beyond the library posture (fraction)')
+    ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
+    a = ap.parse_args(argv)
+    if a.dy is None and a.dz:
+        ap.error('--dz needs --dy (the grid search chooses dz itself)')
+    root = ROOT
+    planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
+                                                                    a.close_over)
+    cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
+    res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand)
+    res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
+                       hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
+                       err_mm=a.err_mm, close_over=a.close_over, grid=grid,
+                       stages=[{k: v for k, v in st.items()} for st in rep.get('stages', [])])
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
+    print(json.dumps({k: res.get(k) for k in ('label', 'placed', 'failed', 'lean_side', 'partner_free_width_mm',
+                                              'mouth_setback_mm', 'final_half_second_span_mm',
+                                              'final_half_second_angle_deg', 'part_rack_ticks', 'hand_rack_ticks',
+                                              'part_robot_ticks', 'grip_before')}, default=float))
+
+
+if __name__ == '__main__':
+    main()
