@@ -200,6 +200,7 @@ class _Arm:
         self.m = m = _model(root)
         self.d = mj.MjData(m)
         self.stance = None
+        self.turn = None  # set by Pick; _tail -> turn_trim reads it (None = baseline turn)
         self.strict_turn = False
         self.turn_record = None
         self.turn_realized = {}

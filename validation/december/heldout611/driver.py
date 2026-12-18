@@ -37,6 +37,13 @@ Usage: driver.py --batch NAME --runs S13:0 [S19:1 ...] --draws 70100-70102 --thr
                  [--dry-run] [--heldout]
        driver.py --resume STORE/heldout611/NAME/plan.json [--lanes 1] [--dry-run]
 Env as in the study plan (TRIM_ROOT, TRIM_MODELS, TRIM_RUNS, MUJOCO_GL=egl, OMP_NUM_THREADS=1). TRIM_RUNS must hold libraries/.
+
+Gate-1 configuration (Amendments 7 and 8): --relook sets TRIM_RELOOK=1 and --index-clear M sets TRIM_INDEX_CLEAR_DEV=M for
+the engine. Both are written to plan.json (relook, index_clear, engine_env) and asserted in each run's config.json
+(relook, relook_max, index_clear) in both directions. The caller's TRIM_RELOOK / TRIM_INDEX_CLEAR_DEV and the other
+policy dev knobs are removed from the driver environment, so only the planned values reach any step. A resumed batch
+takes them from plan.json, never from the command line or the shell. Plans without these keys (made before the
+options existed) resume with relook off and index_clear 0, asserted.
 """
 import argparse, hashlib, json, math, os, re, signal, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -52,6 +59,14 @@ HELDOUT_FILE_SHA = '565e6547a43b58df479a052ff56893df083ffe633ac400791842cefe0896
 CAL_ATTEMPTS = 3                  # inhand_calibration.MAX_ATTEMPTS: seeds draw + 1000 r (+7 for the bootstrap)
 FRAME_SEED_BASE = 3_000_000
 MAX_LANES = 2
+RELOOK_MAX = 2                    # trimstack.policy.RELOOK_MAX, recorded by the engine when re-look is on
+# Policy dev knobs read from the environment; none may leak from the caller's shell into a planned run.
+DEV_KNOBS = ('TRIM_RELOOK', 'TRIM_INDEX_CLEAR_DEV', 'TRIM_PRESHAPE_DEV', 'TRIM_PAD_STOP_DEV', 'TRIM_PAD_MODE', 'TRIM_OBS_ONLY')
+
+
+def gate1_env(relook, index_clear):
+    """The engine environment for the planned gate-1 configuration (always explicit, also when off)."""
+    return {'TRIM_RELOOK': '1' if relook else '0', 'TRIM_INDEX_CLEAR_DEV': repr(float(index_clear))}
 
 
 def frame_seed(d):
@@ -166,8 +181,9 @@ def timed(cmd, env, cwd, log_path, time_path):
     return p.returncode, round(wall, 1), rss
 
 
-def assert_run(run, cal_json, slot, seed):
-    """Checks (d): the run used the calibrated wrist path, 4l and this attempt's calibration file. Returns failures."""
+def assert_run(run, cal_json, slot, seed, relook=False, index_clear=0.):
+    """Checks (d): the run used the calibrated wrist path, 4l, this attempt's calibration file and the planned
+    gate-1 configuration (re-look and index clearance, checked both on and off). Returns failures."""
     bad = []
     def need(ok, msg):
         if not ok:
@@ -179,6 +195,13 @@ def assert_run(run, cal_json, slot, seed):
     need(cfg.get('solver') == 'stick', 'config.solver is not stick')
     need(cfg.get('stock') is True and cfg.get('depth') is True, 'config is not stock+depth')
     need(cfg.get('seed') == seed and cfg.get('slot') == slot, 'config seed/slot differ from the plan')
+    need(cfg.get('relook') is bool(relook), f'config.relook is {cfg.get("relook")!r}, plan {bool(relook)}')
+    need(cfg.get('relook_max') == (RELOOK_MAX if relook else 0), f'config.relook_max is {cfg.get("relook_max")!r}')
+    need(isinstance(cfg.get('index_clear'), (int, float)) and float(cfg['index_clear']) == float(index_clear),
+         f'config.index_clear is {cfg.get("index_clear")!r}, plan {float(index_clear)}')
+    oc = json.loads((run / 'order.json').read_text()).get('config', {})
+    need(oc.get('relook') == cfg.get('relook') and oc.get('index_clear') == cfg.get('index_clear'),
+         'order.json config relook/index_clear differ from config.json')
     order = json.loads((run / 'order.json').read_text())
     want = sha(cal_json)
     need(sha(run / 'inhand_calibration.json') == want, 'run inhand_calibration.json differs from the accepted calibration.json')
@@ -187,7 +210,8 @@ def assert_run(run, cal_json, slot, seed):
     audit = json.loads((run / 'audit.json').read_text()) if (run / 'audit.json').exists() else {}
     need(audit.get('in_hand', {}).get('camera') == 'wrist_cam', 'audit in_hand.camera is not wrist_cam (or no hold)')
     need((run / 'result.json').exists(), 'result.json missing')
-    return bad, dict(revision=cfg.get('revision'), calibration_sha=want)
+    return bad, dict(revision=cfg.get('revision'), calibration_sha=want, relook=cfg.get('relook'),
+                     relook_max=cfg.get('relook_max'), index_clear=cfg.get('index_clear'))
 
 
 def slot_key(slot):
@@ -229,6 +253,9 @@ class Driver:
         env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1', MUJOCO_GL='egl',
                    PYTHONPATH=str(REPO))
         env.pop('TRIM_REVISION', None)        # the engine must record the real git HEAD
+        for k in DEV_KNOBS:                   # only the planned gate-1 values reach the steps (set below)
+            env.pop(k, None)
+        env.update(gate1_env(opts['relook'], opts['index_clear']))
         self.env = env
         self.lock = threading.Lock()
         self.stop = None                      # integrity stop or signal: queued runs are recorded 'aborted', not run
@@ -278,10 +305,13 @@ class Driver:
                     threshold_mm=a.threshold_mm, redraws=a.redraws,
                     frame_seed_rule=f'{FRAME_SEED_BASE} + 2*draw', heldout_draws_sha=HELDOUT_FILE_SHA, palm_n_frames=12,
                     solver='stick', inhand_select='4l', inhand_wrist=True,
+                    relook=bool(a.relook), relook_max=RELOOK_MAX if a.relook else 0, index_clear=float(a.index_clear),
+                    engine_env=gate1_env(a.relook, a.index_clear),
                     order_rule='runs sorted by engine seed, then slot number', draw_rule='run i uses draws[i*(R+1):(i+1)*(R+1)]',
                     attempt_rule='attempt 1 is primary; a run killed before its final record (or by a signal) may be '
                                  'rerun once as attempt 2 with identical inputs, reported as sensitivity',
-                    engine_cmd='python -m trimstack.engine --slot S --seed N --stock --solver stick --inhand-wrist '
+                    engine_cmd=' '.join(f'{k}={v}' for k, v in gate1_env(a.relook, a.index_clear).items()) +
+                               ' python -m trimstack.engine --slot S --seed N --stock --solver stick --inhand-wrist '
                                '--inhand-calibration CAL/calibration.json --inhand-select 4l --id ID',
                     runs=plan)
 
@@ -487,6 +517,7 @@ class Driver:
         cmd = [PY, '-B', '-m', 'trimstack.engine', '--slot', slot, '--seed', str(seed), '--stock', '--solver', 'stick',
                '--inhand-wrist', '--inhand-calibration', str(cal_json), '--inhand-select', '4l', '--id', rid]
         rec['engine_cmd'] = cmd
+        rec['engine_env'] = {k: self.env[k] for k in gate1_env(False, 0.)}
         wait_for_memory(o['min_free_gb'], self.log)
         if self.stop:
             return self.stopped(item, rec, attempt, 'before the engine')
@@ -505,7 +536,7 @@ class Driver:
                 rec['killed'] = True
         if (run / 'config.json').exists() and (run / 'order.json').exists():
             try:
-                bad, info = assert_run(run, cal_json, slot, seed)
+                bad, info = assert_run(run, cal_json, slot, seed, o['relook'], o['index_clear'])
             except Exception as exc:
                 bad, info = [f'assertion check error: {type(exc).__name__}: {exc}'], {}
             rec['assertions'] = dict(passed=not bad, failures=bad, **info)
@@ -575,6 +606,9 @@ def main():
     ap.add_argument('--lanes', type=int, default=1)
     ap.add_argument('--min-free-gb', type=float, default=18., help='MemAvailable needed before each sim (12 GB reserve + one sim)')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--relook', action='store_true', help='gate-1 Amendment 8 re-look: TRIM_RELOOK=1 (new plan only)')
+    ap.add_argument('--index-clear', type=float, default=0., metavar='M',
+                    help='gate-1 Amendment 7 index clearance in metres: TRIM_INDEX_CLEAR_DEV=M (new plan only; 0 = off)')
     a = ap.parse_args()
     if not 1 <= a.lanes <= MAX_LANES:
         raise SystemExit(f'lanes must be 1..{MAX_LANES}')
@@ -583,8 +617,11 @@ def main():
         head = json.loads(planfile.read_text())
         if head.get('schema') != 'heldout611_driver_plan/2':
             raise SystemExit('not a plan file of this driver')
+        if a.relook or a.index_clear:
+            raise SystemExit('--relook/--index-clear are fixed by the plan; a resume takes them from plan.json')
         drv = Driver(head['batch'], dict(threshold_mm=head['threshold_mm'], redraws=head['redraws'], lanes=a.lanes,
-                                         min_free_gb=a.min_free_gb, heldout=head['heldout'], revision=head['revision']))
+                                         min_free_gb=a.min_free_gb, heldout=head['heldout'], revision=head['revision'],
+                                         relook=bool(head.get('relook', False)), index_clear=float(head.get('index_clear', 0.))))
         if planfile != (drv.batch / 'plan.json').resolve():
             raise SystemExit('the plan file must be BATCH/plan.json of its own batch')
         if head['heldout_draws_sha'] != HELDOUT_FILE_SHA:
@@ -612,8 +649,10 @@ def main():
             raise SystemExit('a new plan needs --batch, --runs, --draws and --threshold-mm')
         if not re.fullmatch('[a-zA-Z0-9_]{1,24}', a.batch) or a.redraws < 0:
             raise SystemExit('bad batch name or redraws')
+        if not (0. <= a.index_clear <= .02):
+            raise SystemExit('--index-clear must be 0 to 0.02 m')
         drv = Driver(a.batch, dict(threshold_mm=a.threshold_mm, redraws=a.redraws, lanes=a.lanes, min_free_gb=a.min_free_gb,
-                                   heldout=a.heldout, revision=None))
+                                   heldout=a.heldout, revision=None, relook=a.relook, index_clear=a.index_clear))
         if not (drv.store / 'libraries').is_dir():
             raise SystemExit('TRIM_RUNS has no libraries/ (copy them as batch.sh does)')
         head = drv.make_plan(a)

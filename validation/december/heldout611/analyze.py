@@ -13,7 +13,11 @@ sensitivity_attempt2. Duplicate finals of one attempt are flagged; records of un
 'valid' requires every plan-header check (held-out flag, clean tree, single revision, pinned list sha, frozen draws,
 all 12 slots, seeds 611-615) and no batch problem (an unreadable plan file makes the analysis invalid).
 
-Usage: python -B validation/december/heldout611/analyze.py BATCH_DIR [--out FILE]
+Gate-1 configuration (opt-in): --require-relook and/or --require-index-clear M add plan_spec checks that the plan
+header records relook=True / index_clear=M (and the matching engine_env), and that every run folder's config.json
+records relook=True with relook_max=2 / index_clear=M. Without these options the output is unchanged.
+
+Usage: python -B validation/december/heldout611/analyze.py BATCH_DIR [--out FILE] [--require-relook] [--require-index-clear M]
 """
 import argparse, hashlib, json
 from pathlib import Path
@@ -168,6 +172,33 @@ def spec_checks(plans, finals, planned):
     return c, why
 
 
+def gate1_checks(plans, runs, relook, index_clear):
+    """Opt-in plan_spec checks for the gate-1 configuration (Amendments 7 and 8). Never raises."""
+    c = {}
+    h = plans[0] if len(plans) == 1 else {}
+    env = h.get('engine_env') or {}
+    if relook:
+        c['plan_relook'] = h.get('relook') is True and h.get('relook_max') == 2 and env.get('TRIM_RELOOK') == '1'
+    if index_clear is not None:
+        c['plan_index_clear'] = (isinstance(h.get('index_clear'), (int, float)) and float(h['index_clear']) == index_clear
+                                 and env.get('TRIM_INDEX_CLEAR_DEV') == repr(float(index_clear)))
+    ok_r = ok_i = True
+    for r in runs:
+        if not r.get('run_id') or not r.get('run_dir'):
+            continue
+        cfg, _ = load(Path(r['run_dir']) / 'config.json')
+        cfg = cfg if isinstance(cfg, dict) else {}
+        if relook and not (cfg.get('relook') is True and cfg.get('relook_max') == 2):
+            ok_r = False
+        if index_clear is not None and not (isinstance(cfg.get('index_clear'), (int, float)) and float(cfg['index_clear']) == index_clear):
+            ok_i = False
+    if relook:
+        c['runs_config_relook'] = ok_r
+    if index_clear is not None:
+        c['runs_config_index_clear'] = ok_i
+    return c
+
+
 def empty_row(key, status, problem):
     return dict(slot=key[0], seed=key[1], status=status, ok=False, problems=[problem], raw=None, recorded_frames=0,
                 expected_frames=NOMINAL_HOLD_FRAMES, issued_counted=0, issued_out_of_gate_counted=0, availability=0.,
@@ -194,6 +225,9 @@ def row_for(r, key, plan_row, plan_revs):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('batch'); ap.add_argument('--out')
+    ap.add_argument('--require-relook', action='store_true', help='require the Amendment 8 re-look (plan and every run config)')
+    ap.add_argument('--require-index-clear', type=float, default=None, metavar='M',
+                    help='require Amendment 7 index clearance M metres (plan and every run config)')
     a = ap.parse_args()
     batch = Path(a.batch)
     problems = []
@@ -270,6 +304,11 @@ def main():
                       note='As recorded in runs that are not OK; not part of the primary figures.')
     hdr = header_checks(plans)
     spec, spec_fail = spec_checks(plans, finals, planned)
+    if a.require_relook or a.require_index_clear is not None:
+        run_recs = [f[1][0] for by in finals.values() for f in by.items()]
+        g1 = gate1_checks(plans, run_recs, a.require_relook, a.require_index_clear)
+        spec.update(g1)
+        spec_fail += [k for k, v in g1.items() if not v]
     hdr_keys = ('heldout_flag', 'clean_tree', 'single_revision', 'heldout_draws_sha_pinned', 'draws_from_frozen_list',
                 'draws_frozen_list_in_order', 'slot_set_all_12', 'seeds_611_615')
     invalid_reasons = ([f'header: {k}' for k in hdr_keys if not hdr[k]] + [f'spec: {k}' for k in spec_fail] +
