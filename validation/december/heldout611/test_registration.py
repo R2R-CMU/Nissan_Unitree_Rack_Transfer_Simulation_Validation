@@ -101,6 +101,30 @@ class Registration(unittest.TestCase):
         self.assertIsNone(plan['registration'])
         self.assertEqual(plan['runs'][0]['draws'], [60000, 60010, 60020])
 
+    def test_pinned_blobs(self):
+        reg = regmod.load(V2)
+        self.assertEqual(set(reg['pinned_blobs']), {'trimstack/policy.py', 'trimstack/motion.py', 'trimstack/engine.py'})
+        self.assertTrue(all(regmod.blob_checks(reg).values()))
+        # gate-1 code before Amendment 8 (policy.py at cecb9999 lacks the re-look) must fail the pin
+        self.assertFalse(all(regmod.blob_checks(reg, 'cecb999904a12251c7044473e3162739a3ee4a02').values()))
+        bad = dict(reg, pinned_blobs=dict(reg['pinned_blobs'], **{'trimstack/policy.py': '0' * 40}))
+        with self.assertRaisesRegex(SystemExit, 'pinned blobs'):
+            driver.check_registration(bad, [(r.split(':')[0], int(r.split(':')[1])) for r in GRID], 'heldout', 2, 4.94, True, 0.005)
+
+    def test_analyze_registration_checks(self):
+        import analyze
+        reg = regmod.load(V2)
+        plan = self.drv.make_plan(args(), reg)
+        env = dict(plan['engine_env'])
+        recs = [dict(run_id='x', engine_env=env), dict(run_id=None)]
+        c = analyze.registration_checks([plan], reg, recs)
+        self.assertTrue(all(c.values()), c)
+        leaked = dict(env, TRIM_PAD_MODE='soft')
+        self.assertFalse(analyze.registration_checks([plan], reg, [dict(run_id='x', engine_env=leaked)])['records_engine_env_exact'])
+        old = dict(plan, revision='cecb999904a12251c7044473e3162739a3ee4a02')
+        c = analyze.registration_checks([old], reg, recs)
+        self.assertFalse(c['revision_ancestry_recomputed'] or c['revision_pinned_blobs'])
+
     def test_tampered_registration_refused(self):
         p = Path(self.tmp.name) / 'r.json'
         p.write_text((regmod.REPO / V2).read_text().replace('0.005', '0.004'))

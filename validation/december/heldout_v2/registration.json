@@ -3,7 +3,7 @@
  "name": "heldout_v2",
  "status": "registered",
  "simulation_only": true,
- "note": "One-shot held-out test of calibrated wrist in-hand pose estimation with the gate-1 configuration (Amendments 7 and 8: TRIM_RELOOK=1, TRIM_INDEX_CLEAR_DEV=0.005). Engine seeds 641-645 verified unused in every run store and repo validation file on 2026-12-18. Driver/analyze: --registration this file; every field is enforced.",
+ "note": "One-shot held-out test of calibrated wrist in-hand pose estimation with the gate-1 configuration (Amendments 7 and 8: TRIM_RELOOK=1, TRIM_INDEX_CLEAR_DEV=0.005). Engine seeds 641-645 verified unused in every run store and repo validation file on 2026-12-18. Driver/analyze: --registration this file; every field is enforced. pinned_blobs: git blob shas of the gate-1 implementation files (policy.py re-look, motion.py index clearance, engine.py config) at the code validated in the integration checks (0e3e1851, identical at 06758031); HEAD must match them exactly, so a revert or conflict resolution that drops the gate-1 code is refused even when the ancestry check passes. One-shot rule: when the result is recorded, heldout_v2 is added to registration.SPENT in the same commit, and only the batch named in Amendment 12 counts.",
  "engine_seeds": [
   641,
   642,
@@ -47,5 +47,10 @@
   "fd642af5d2b6b657858a19912c71cdb6e864c0f6",
   "cecb999904a12251c7044473e3162739a3ee4a02",
   "b3d236f875e005e29720c5778143cfae58e33538"
- ]
+ ],
+ "pinned_blobs": {
+  "trimstack/policy.py": "10cd1f4531a8de8a359a63432656f2b7da6da917",
+  "trimstack/motion.py": "4b618fdc3d3ff2aa747d22a5a60d3c1b4daa253c",
+  "trimstack/engine.py": "f47667d7298bb1741d7e0c2c07c5cc12f5f45324"
+ }
 }

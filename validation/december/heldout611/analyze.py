@@ -132,13 +132,29 @@ def configure(reg):
     SEEDS_KEY, REG = 'seeds_registered', reg
 
 
-def registration_checks(plans, reg):
+def registration_checks(plans, reg, records=()):
+    """Registration checks. Ancestry and the pinned gate-1 blobs are recomputed with git against the plan's revision
+    (not only read from plan.json); every non-gate dev knob must be null in the plan's and in each record's engine_env."""
+    import registration as regmod
     h = plans[0] if len(plans) == 1 else {}
     pr = h.get('registration') or {}
     anc = h.get('ancestry') or {}
-    return dict(plan_registration=pr.get('name') == reg['name'] and pr.get('sha') == reg['_sha'],
-                plan_ancestry_ok=bool(anc) and all(anc.values()) and
-                set(reg['required_ancestors']) <= set(anc) and bool((h.get('registration_checks') or {}).get('ancestry_ok')))
+    rev = h.get('revision')
+    c = dict(plan_registration=pr.get('name') == reg['name'] and pr.get('sha') == reg['_sha'],
+             plan_ancestry_ok=bool(anc) and all(anc.values()) and
+             set(reg['required_ancestors']) <= set(anc) and bool((h.get('registration_checks') or {}).get('ancestry_ok')))
+    try:
+        c['revision_ancestry_recomputed'] = bool(rev) and all(regmod.ancestry_checks(reg, rev).values())
+        blobs = regmod.blob_checks(reg, rev) if rev else {}
+        c['revision_pinned_blobs'] = bool(rev) and all(blobs.values())
+    except Exception:
+        c['revision_ancestry_recomputed'] = c['revision_pinned_blobs'] = False
+    gate = {'TRIM_RELOOK': '1' if reg['relook'] else '0', 'TRIM_INDEX_CLEAR_DEV': repr(float(reg['index_clear']))}
+    def env_ok(env):
+        return isinstance(env, dict) and bool(env) and all(env.get(k) == gate.get(k) for k in set(env) | set(gate))
+    c['plan_engine_env_exact'] = env_ok(h.get('engine_env'))
+    c['records_engine_env_exact'] = all(env_ok(r.get('engine_env')) for r in records if r.get('run_id'))   # engine started
+    return c
 
 
 def analyse_record(r):
@@ -352,7 +368,7 @@ def main():
     hdr = header_checks(plans)
     spec, spec_fail = spec_checks(plans, finals, planned)
     if REG is not None:
-        rc = registration_checks(plans, REG)
+        rc = registration_checks(plans, REG, [f[1][0] for by in finals.values() for f in by.items()])
         spec.update(rc)
         spec_fail += [k for k, v in rc.items() if not v]
     if a.require_relook or a.require_index_clear is not None:

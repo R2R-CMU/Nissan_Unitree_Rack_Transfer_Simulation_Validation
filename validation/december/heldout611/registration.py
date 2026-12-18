@@ -14,7 +14,7 @@ KNOWN = {   # name: (repo-relative path, sha256 of the registration file)
     'heldout611': ('validation/december/heldout611/registration.json',
                    '0315bb13b6ce95249f98044b6ec31aedf843c12bfe4e5ed744c5e8ea164ec4f7'),
     'heldout_v2': ('validation/december/heldout_v2/registration.json',
-                   '9d32261115ab6046f513a6ae1e5942ad5ec7966a5e3f0c43938acf04263092e7'),
+                   'af981bdfc576f479568aa0941a51a66361bc3ff5260adedde27c9d93b340e88e'),
 }
 # Registrations whose test has run. Registration files are immutable once frozen (their sha stays pinned above, so an
 # analysis keeps matching it); a test is marked spent HERE, never by editing its file. The driver refuses spent names.
@@ -55,6 +55,23 @@ def load(path_or_name):
     if reg['block'] != reg['redraws'] + 1:
         raise SystemExit(f'registration {name}: block must be redraws + 1')
     return dict(reg, _path=str(path), _sha=got, _draws=draws, _spent=name in SPENT or reg['status'] == 'spent')
+
+
+def blob_checks(reg, rev='HEAD'):
+    """{path: True if the file at rev has the registration's pinned git blob sha} (empty if none pinned)."""
+    import subprocess
+    out = {}
+    for path, want in (reg.get('pinned_blobs') or {}).items():
+        got = subprocess.run(['git', 'rev-parse', f'{rev}:{path}'], cwd=REPO, capture_output=True, text=True)
+        out[path] = got.returncode == 0 and got.stdout.strip() == want
+    return out
+
+
+def ancestry_checks(reg, rev='HEAD'):
+    """{commit: True if commit is an ancestor of rev} for the registration's required_ancestors."""
+    import subprocess
+    return {c: subprocess.run(['git', 'merge-base', '--is-ancestor', c, rev], cwd=REPO, capture_output=True).returncode == 0
+            for c in reg['required_ancestors']}
 
 
 def all_known():
