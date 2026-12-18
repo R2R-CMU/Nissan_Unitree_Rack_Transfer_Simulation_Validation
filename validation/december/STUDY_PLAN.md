@@ -1062,6 +1062,133 @@ The analysis is `analyze.py`, with `valid = True` and no invalid reasons. The re
 
 ---
 
+
+## Amendment 12: registration of the held-out in-hand runs 641–645 with the gate-1 configuration (18 December 2026, before any run on seeds 641–645)
+
+**Why this exists.**
+- The Amendment 11 test (seeds 611–615) FAILED, and that verdict stands.
+- Its registration did not require the gate-1 configuration of Amendments 7 and 8 (index clearance 0.005 m, waist re-look with at most 2 re-looks). That was a registration defect (see the Amendment 11 erratum).
+- Seeds 611–615 and the heldout611 draw list are spent. They are reserved and may not be reused for any test or tuning.
+- This amendment registers a new, one-shot held-out test with fresh engine seeds and a fresh frozen draw list. The gate-1 configuration is required and enforced by code.
+
+**What changes from Amendment 11.** Only these items change:
+- **Engine seeds:** 641–645. Verified unused on 2026-12-18 in every run store under /home/r2r and in every repo validation file.
+- **Draw list:** `validation/december/heldout_v2/heldout_draws.json`, sha 3864bc6a…879f0.
+  - 180 draws: 85000 + 10k (k = 0…99) and 95000 + 10k (k = 0…79).
+  - Every derived calibration seed and palm frame seed is disjoint from every earlier draw, including the spent heldout611 list (`make_heldout_draws.py --list heldout_v2 --check`).
+- **Configuration:** required. The registration fixes relook = True, relook_max = 2 and index_clear = 0.005 m. The driver refuses `--heldout` unless all three hold:
+  1. `--registration validation/december/heldout_v2/registration.json` (sha pinned in `registration.py`) is given, and the CLI matches every field;
+  2. HEAD contains fd642af5, cecb9999 and b3d236f8;
+  3. the git blob shas of `trimstack/policy.py`, `motion.py` and `engine.py` equal the pinned values. policy.py and motion.py are the integration-validated gate-1 code of 0e3e1851. engine.py is the version at 06758031, which differs from 0e3e1851 only in when order.json's `control_inputs_hold` metadata line is written; the development pass ran on it.
+- **Analysis:** `analyze.py --registration <same file>`. Validity additionally requires the registration name and sha in plan.json, ancestry and blob pins recomputed with git against the plan revision, and engine_env in the plan and in every engine-started record exactly equal to the gate-1 knobs (all other dev knobs null). It also requires relook and index_clear in every run's config.json.
+
+**Unchanged from Amendment 11.** The Amendment 11 sections *Scope*, *Per-run procedure*, *Interruption rule* and *Reported for every run* apply verbatim. There are two substitutions: engine seeds 611–615 become 641–645, and the frozen list becomes the heldout_v2 list above. The batch is `heldout_v2`.
+
+**Pass rule.** This is the Amendment 11 block verbatim. The only substitution is 611–615 → 641–645:
+
+**Pass rule (Amendment 4, unchanged, applied to this condition).** All of the following must hold:
+1. **valid = True** from `analyze.py`:
+   - plan as registered: 60 runs over 12 slots × 641–645, 2 redraws, 3-draw blocks from the frozen list in order, T = 4.94, 12 frames, stick, 4l;
+   - every planned run has a final attempt-1 record;
+   - clean tree and a single revision;
+   - no unplanned or duplicate records.
+2. Every one of the 60 runs is OK (attempt 1): an accepted calibration, engine exit 0, calibrated-path asserts passed, exact replay.
+3. Pooled over the 60 runs:
+   - zero issued estimates outside 5 mm or 3° of evaluator truth;
+   - at least 95% of issued estimates within the gate.
+4. Availability (issued over expected hold frames, expected = max(70, recorded)) is at least 90% in every run and pooled.
+
+A failed run counts as 0 issued in the primary figures. Raw figures of failed runs are reported separately. If any condition fails, the result is FAIL, reported with every failing run and frame, and the gate is not changed.
+
+**Stated tightening of condition 1 (validity only; no change to conditions 2–4).** In addition, `analyze.py --registration` requires all of the following. Any failure makes valid = False, and so the result is FAIL:
+- the registration name and sha are recorded in plan.json;
+- ancestry and the pinned blobs, recomputed with git against the plan revision, pass;
+- engine_env in the plan and in every record with an engine command equals the gate-1 knobs exactly, with all other dev knobs null;
+- relook = True (max 2) and index_clear = 0.005 are in the plan and in every run's config.json.
+
+**Pre-listed upstream stop reasons (reported separately; still FAILED under rule 2).** Any run that stops before the hold is a failed run under rule 2. The report will classify each such stop, without changing the verdict, as one of:
+- observability refusal (half-surface fits disagree) after the re-look budget is spent;
+- opposed finger load lost;
+- pick/withdrawal integrity stop;
+- calibration or palm-screen rejection (no accepted draw);
+- engine error or timeout;
+- replay mismatch;
+- other (quoted verbatim).
+
+**Secondary endpoint (no pass power).** The in-hand estimator's accuracy, conditional on reaching the hold: out-of-gate count and in-gate fraction over the runs that reached the hold. This is descriptive only. It cannot rescue a FAIL and is not a gate.
+
+**Development evidence (not held-out; seeds and draws disjoint from the registration).**
+- 9-slot gate-1 pass (S14–S18, S20–S23, engine seed 7, draws 60000–60260, `--relook --index-clear 0.005`, 2 lanes) at the registration commit **06758031**, not at the launch commit:
+  - 9 of 9 runs OK, with 612 of 630 hold frames issued (availability 0.971);
+  - 0 out of gate (worst 2.80 mm / 1.00°), 0 palm rejects, and every replay exact;
+  - the gate-1 plan and per-run config checks all passed;
+  - the index clearance acted in all 9 runs (shift 4.24–5.30 mm);
+  - **the re-look fired 0 times in this pass.**
+- Launch-commit code differs from 06758031 only in the driver, analyze and registration files (pinned engine/policy/motion blobs identical). On these 9 real records, `analyze.py --registration` gives revision_ancestry_recomputed, revision_pinned_blobs, plan_engine_env_exact and records_engine_env_exact all True. The batch is invalid only for the expected held-out header reasons.
+- Re-look exercise at the launch commit: S20, dev seed 95, draws 76300–76320. These are the same inputs as the relook95 run at 6769acc5, which fired 1 look and was OK. Result: the re-look fired once (look 1 at t = 0.65 s, half-surface split 9.9 mm). The trajectory, sensor stream, in-hand estimates, in-hand truth, evaluation and frame files are byte-identical to the 6769acc5 run. The driver record is OK and the exact replay shows 0 differing commands.
+- Wall-clock margin: the only wall-clock limit in the engine is a 70 s wait for each sensor reply. Under load 34 on 32 cores, whole dev runs took 570–696 s and no sensor timeout occurred in these 9 runs or in the 60 heldout611 runs.
+- Pre-launch store scan (all /home/r2r/nissan-dev-* and nissan-dec-runs* stores; config, plan, record, order, result and calibration files):
+  - 1,577 distinct engine seeds, with 0 in 641–645 (the spent 611–615 are found, as expected);
+  - `make_heldout_draws.py --list heldout_v2 --check --used <scan>` prints ok against 355 scanned draws.
+
+**One-shot rule.**
+- heldout_v2 is added to `registration.SPENT` in the same commit that records the result.
+- Only the batch named under Launch counts. Any other batch on these seeds or draws is invalid and must be reported.
+- Known limit: the reserved-seed guard lives in the driver only. A direct `trimstack.engine` or `inhand_calibration` call is not refused. Before launch and again before analysis, the run stores are scanned for any use of seeds 641–645 or the reserved derived seeds outside the batch, and the scan result is reported.
+
+**Review.** The driver, analyze and registration code was independently reviewed three times (06758031, 017fe397, 50b2dc12). Every HIGH or MEDIUM finding was fixed before freezing. Two LOW notes remain open; both concern only hand-edited files:
+- a record carrying a run_id but no engine_cmd would skip the engine_env check;
+- the expected engine_env key set is read from the plan itself.
+
+The driver's own resume checks guard both for driver-written data.
+
+**Claims and limits.** These are as in Amendment 11:
+- The test covers in-hand estimate validity on the calibrated wrist path with the gate-1 configuration.
+- The retention screen is not computed.
+- The true mount is nominal (noise-only population).
+- The 2 mm independent check is not achieved.
+- 60 of 60 OK bounds the per-run failure rate at about 6% (95% Wilson upper bound).
+- No onboard-compute claim is made.
+
+**Launch.**
+- **Code:** 50b2dc12 (branch `dev/heldout-v2-fix`, fast-forwarded into main) (pushed), in a dedicated detached worktree that is not touched during the batch.
+- **Store:** TRIM_RUNS=/home/r2r/nissan-dev-kXmuxC7U (fresh; it holds only `libraries/`, whose hashes are identical to the dev pass and heldout611 stores: part1 aea5952a…, part2 a9e5215d…, part3 9c81dcd3…); batch `heldout_v2`.
+- **Command:** `driver.py --batch heldout_v2 --heldout --registration validation/december/heldout_v2/registration.json --draws heldout --threshold-mm 4.94 --redraws 2 --relook --index-clear 0.005 --lanes 2 --runs <the 60 SLOT:SEED pairs>`.
+
+## Amendment 13: owner decision to develop every phase now (18 December 2026; development scope only, no gate changes)
+
+The owner directed in chat on 18 December 2026: "focus on retention unlock all the phases!!! we need to get things done and then keep perfecting it", then widened minutes later to "focus not only on retention but everything and unlock all the phases!!!".
+
+**What changes.**
+- Development of every later phase starts now, in parallel with the Amendment 12 test, for the short trim (S13–S24 → D01–D12):
+  - loaded walking from the source to the destination rack;
+  - docking at the destination;
+  - insertion and release;
+  - placement verification and recovery;
+  - return to the start;
+  - continuous multi-part operation.
+- The other open fronts are worked in parallel, not after retention:
+  - the remaining unloaded navigation failures;
+  - the long trim and pillar cover (gate 2);
+  - the station and KPI reporting.
+- Earlier text in this plan and in NEXT_AGENT.md says loaded walking and placement stay disabled until gate 1 passes. That now applies to *claims and qualification* only, not to development runs.
+
+**What does not change.**
+- Gate 1 has two parts:
+  - **the hold criterion:** passed 300/300 under Amendment 8;
+  - **the pre-walk condition:** closure drift at most 5 mm / 3°, or a validated in-hand re-estimate. This part is still open, and it depends on Amendment 12.
+- No result from a loaded phase is reported as qualified, as a KPI or as reliability until all of the following hold:
+  - gate 1, including the pre-walk condition, has passed;
+  - that phase has passed its own screen, registered before its held-out trials.
+- Every development run of a loaded phase is labelled "development; gate 1 pre-walk condition pending" in FINDINGS and on the station.
+- All other rules are unchanged:
+  - no privileged simulator information in the policy;
+  - right arm only;
+  - no welding, teleporting, friction changes or prescribed object motion;
+  - no reset between phases;
+  - every trial is kept;
+  - held-out seeds are never used for tuning.
+
 # Amendments 4i, 4j and 4l as registered on dev/inhand-wire, merged here
 
 _Merge note (18 December 2026, integration of dev/heldout-611 2ecfe7f8 onto main 714470b4; text only)._ The sections below were registered on the in-hand branch (dev/inhand-wire, carried by dev/heldout-611) on 15 December 2026, after the Correction to Amendment 6 and in parallel with Amendments 7–11 on main. They are reproduced verbatim and in their original order; their dates and "before any … evaluation" statements refer to that branch. Nothing above this block is changed by the merge.
