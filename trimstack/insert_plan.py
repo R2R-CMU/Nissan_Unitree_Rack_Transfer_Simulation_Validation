@@ -1,0 +1,419 @@
+"""Destination insertion planner for a short trim (part1) into a D-slot opening. Simulation only.
+
+Inputs are policy-legal: nominal design data (scene.json, CAD, reach.json), the robot model
+(approach.xml, which already contains the source and destination racks), the robot's own joint
+encoders at the end of the source pick, and estimates supplied by the caller (dock base pose,
+in-hand transform, opening offsets). The planner never reads simulator ground truth.
+Distances to racks and robot are queried only to check the planned path before it is commanded.
+
+Geometry (Amendment 10, source orientation): the part's CAD long axis runs along world +x, with
+the CAD y axis up (quat wxyz (0.7071, 0.7071, 0, 0), i.e. +90 degrees about x). The gripped end
+is the -x end (the hand sits behind it). The leading +x end enters the mouth first. At align the
+leading end stands FRONT_OFF_M outside the mouth. At the end of the insert the gripped end is
+SETBACK_M inside the mouth, so the part is fully inside the opening.
+
+Segments use the (name, duration, angles, ff) format of motion.Pick (motor order, 43 joints).
+"""
+import json
+from pathlib import Path
+
+import mujoco as mj
+import numpy as np
+from scipy.spatial import ConvexHull
+from scipy.spatial.transform import Rotation
+
+from .motion import Unreachable, _Arm, _layout
+
+FRONT_OFF_M = .030      # leading end stands this far outside the mouth at align
+SETBACK_M = .006        # gripped end finishes this far INSIDE the mouth (source S13 placement: x=+0.006)
+RAISE_S, ALIGN_S, INSERT_S = 1.65, .6, 2.70   # raise mirrors the 1.65 s turn; insert = withdraw
+RELEASE_S, RETRACT_S, RETRACT_M, WALK_S = .6, 1.5, .25, 1.5
+WALK_DROP_M = .25      # walking posture: lower the empty wrist this far (keeps the orientation)
+N_RAISE, N_HOLD, N_INSERT, N_MOVE = 40, 12, 120, 24
+PART_BODY, PART_GEOM = 'insert_part', 'insert_part_geom'
+RACK_BODIES = ('target_cart', 'source_cart')
+HAND_PREFIX = 'right_hand_'
+WRIST_PARENT = 'right_wrist_yaw_link'   # the part is welded here; not a clearance partner
+PART_QUERY_M = .05                       # distance queries are capped at this range
+ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
+
+
+def _cad(root, part_id):
+    """Convex hull vertices (part frame), bounding box, and the scene part record."""
+    scene = json.loads((Path(root) / 'scene.json').read_text())
+    part = [p for p in scene['parts'] if p['id'] == part_id][0]
+    raw = np.fromfile(Path(root) / part['visual'], offset=84,
+                      dtype=[('normal', '<f4', (3,)), ('xyz', '<f4', (3, 3)), ('tag', '<u2')])
+    V = np.unique(raw['xyz'].astype(float).reshape(-1, 3), axis=0)
+    hull = ConvexHull(V)
+    return V[hull.vertices], V.min(0), V.max(0), part
+
+
+def _insert_model(root, part_id):
+    """approach.xml plus one massless convex part body welded to the right wrist.
+
+    The part geom has no contacts (contype = conaffinity = 0). Clearance to racks and robot is
+    measured with explicit distance queries, so the hand grip never needs a contact mask."""
+    spec = mj.MjSpec.from_file(str(Path(root) / 'approach.xml'))
+    hull, lo, hi, part = _cad(root, part_id)
+    spec.add_mesh(name=PART_GEOM + '_mesh', uservert=hull.flatten().tolist())
+    body = spec.body(WRIST_PARENT).add_body(name=PART_BODY, pos=[0., 0., 0.], quat=[1., 0., 0., 0.])
+    body.add_geom(name=PART_GEOM, type=mj.mjtGeom.mjGEOM_MESH, meshname=PART_GEOM + '_mesh',
+                  density=1e-9, contype=0, conaffinity=0)
+    return spec.compile(), lo, hi, part
+
+
+def _undo_turn(R_part_hold):
+    """Reverse of the downward turn. The turn pitches the wrist about world y from a pre-turn pose.
+
+    Returns (R_pre, pitch): the part orientation with the long axis horizontal along +x, and the
+    pitch about world y that the turn applied. The residual roll is then corrected to ROT_X_90."""
+    best = None
+    for th in np.linspace(0., np.pi, 3601):
+        R = _rot_y_world(-th) @ R_part_hold
+        err = np.linalg.norm(R[:, 0] - np.array([1., 0., 0.]))
+        if best is None or err < best[0]:
+            best = (err, th, R)
+    _, th, R_pre = best
+    return R_pre, th
+
+
+def _rot_y_world(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[c, 0., s], [0., 1., 0.], [-s, 0., c]])
+
+
+def mj_quat_to_mat(quat):
+    out = np.empty(9)
+    mj.mju_quat2Mat(out, np.ascontiguousarray(quat, dtype=float))
+    return out.reshape(3, 3)
+
+
+def _quat_wxyz(R):
+    x, y, z, w = Rotation.from_matrix(R).as_quat()
+    return np.array([w, x, y, z])
+
+
+class InsertPlanner:
+    """Plan one insertion from an estimated dock base and an estimated in-hand transform.
+
+    base:       7-vector pelvis pose (x, y, z, quat wxyz) of the dock estimate.
+    torso_end:  optional waist triple (qpos 19:22) that the torso sweeps to during the insert.
+    mouth_x, y_c, z_c: estimated mouth plane and opening centre (default: nominal scene.json).
+    """
+
+    def __init__(self, root, dest_slot, base, *, torso_align=None, torso_end=None, mouth_x=0., y_c=None,
+                 z_c=None, part_id='part1'):
+        self.root = Path(root)
+        _, slots, _ = _layout(self.root)
+        op = slots[dest_slot]
+        if not op['mode'].startswith('insert') or 'part1' not in op.get('compatible', []):
+            raise ValueError('slot %s is not a part1 insertion opening' % dest_slot)
+        self.slot = dest_slot
+        self.y_c = float(op['pos'][1] if y_c is None else y_c)
+        self.z_c = float(op['pos'][2] if z_c is None else z_c)
+        self.mouth_x = float(mouth_x)
+        self.base = np.asarray(base, float).copy()
+        self.torso_align = None if torso_align is None else np.asarray(torso_align, float)
+        self.torso_end = None if torso_end is None else np.asarray(torso_end, float)
+        self.m, self.lo, self.hi, self.part = _insert_model(self.root, part_id)
+        if np.abs(self.lo + self.hi).max() > 1e-3:
+            raise ValueError('CAD origin is not at the bounding-box centre')
+        self.mass = float(self.part['mass_kg'])
+        self.com = np.asarray(self.part['com_m'], float)
+        self.part_body = self.m.body(PART_BODY).id
+        self.part_geom = self.m.geom(PART_GEOM).id
+        self.arm = self._bind_arm()
+        self.rack_geoms, self.robot_geoms = [], []
+        for g in range(self.m.ngeom):
+            name = self.m.body(self.m.geom_bodyid[g]).name
+            if g in (self.part_geom, self.arm.floor) or name == 'world':
+                continue
+            if name in RACK_BODIES:
+                self.rack_geoms.append(g)
+            elif not name.startswith(HAND_PREFIX) and name != WRIST_PARENT:
+                self.robot_geoms.append(g)
+        self.report = {}
+        self._seeds = np.random.default_rng(20261218).uniform(.03, .97, size=(40, 7))
+
+    def _bind_arm(self):
+        """The _Arm bookkeeping (gains, limits, motor order, finger names) on the augmented model."""
+        arm = _Arm(self.root)           # cached approach model, used only for its tables
+        m = self.m
+        arm.m, arm.d = m, mj.MjData(m)
+        arm.J = np.empty((6, m.nv))
+        arm.hand = m.body(WRIST_PARENT).id
+        arm.pelvis = m.body('pelvis').id
+        arm.feet = [m.body(k + '_ankle_roll_link').id for k in ('left', 'right')]
+        arm.floor = m.geom('floor').id
+        arm.motor = m.actuator_trnid[:, 0]
+        arm.order = m.jnt_qposadr[arm.motor] - 7
+        arm.limit = m.jnt_actfrcrange[arm.motor, 1].copy()
+        arm.ranges = m.jnt_range[30:37].T
+        arm.fingers = [m.joint(i).name for i in range(m.njnt - 7, m.njnt)]
+        return arm
+
+    # ---- kinematics ---------------------------------------------------------------------
+    def set_in_hand(self, T_wrist_part):
+        T = np.asarray(T_wrist_part, float)
+        if T.shape != (4, 4) or not np.isfinite(T).all() or abs(np.linalg.det(T[:3, :3]) - 1) > 1e-3:
+            raise ValueError('T_wrist_part must be a finite SE(3) matrix')
+        self.T_wp = T
+        self.m.body_pos[self.part_body] = T[:3, 3]
+        self.m.body_quat[self.part_body] = _quat_wxyz(T[:3, :3])
+
+    def _fk(self, q):
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        return d.xpos[self.arm.hand].copy(), d.xmat[self.arm.hand].reshape(3, 3).copy()
+
+    def _part_pose(self, q):
+        p, R = self._fk(q)
+        T = np.eye(4)
+        T[:3, :3], T[:3, 3] = R, p
+        return T @ self.T_wp
+
+    def _wrist_for_part(self, R_part, p_part):
+        """Wrist pose (position, rotation) that places the part origin at p_part with R_part."""
+        Rw = R_part @ self.T_wp[:3, :3].T
+        return p_part - Rw @ self.T_wp[:3, 3], Rw
+
+    def _solve_near(self, q, p, R):
+        """IK from the previous posture. A large joint step, or a failed solve, triggers a search over
+        fixed-seed random arm postures; the converged solution closest to q is kept (branch switch)."""
+        try:
+            cand = self.arm.solve(q, p, R)
+            if np.abs(cand[36:43] - q[36:43]).max() <= .12:
+                return cand
+            first = cand
+        except Unreachable as exc:
+            first = None
+            failure = exc
+        lo, hi = self.arm.ranges
+        best = None if first is None else (np.abs(first[36:43] - q[36:43]).max(), first)
+        for seed in self._seeds:
+            s = q.copy()
+            s[36:43] = lo + (hi - lo) * seed
+            try:
+                cand = self.arm.solve(s, p, R)
+            except Unreachable:
+                continue
+            step = np.abs(cand[36:43] - q[36:43]).max()
+            if best is None or step < best[0]:
+                best = (step, cand)
+        if best is None:
+            raise failure
+        return best[1]
+
+    def _align_posture(self, q0, p, R, torso):
+        """Nearest (max joint change) IK solution of the align wrist pose, from many seeds."""
+        best = None
+        seeds = np.vstack([self._seeds, np.random.default_rng(7).uniform(.03, .97, size=(160, 7))])
+        lo, hi = self.arm.ranges
+        for u in seeds:
+            s = q0.copy()
+            s[36:43] = lo + (hi - lo) * u
+            s[19:22] = torso
+            try:
+                cand = self.arm.solve(s, p, R)
+            except Unreachable:
+                continue
+            step = np.abs(cand[36:43] - q0[36:43]).max()
+            if best is None or step < best[0]:
+                best = (step, cand)
+        if best is None:
+            raise Unreachable('no align posture')
+        return best[1]
+
+    def _ik_track(self, q, poses, torso=None):
+        q = q.copy()
+        out = []
+        for k, (p, R) in enumerate(poses):
+            if torso is not None:
+                q[19:22] = torso[k]
+            q = self._solve_near(q, p, R)
+            out.append(q.copy())
+        if len(out) > 1 and np.max(np.abs(np.diff(out, axis=0))) > .28:
+            raise Unreachable('discontinuous insert track')
+        return out
+
+    def _clearance(self, q, released=None):
+        """(part-to-rack, part-to-robot) minimum distance at posture q, metres (hand excluded).
+
+        released: (p, R) world pose of the part once it has left the hand. The part then stays in
+        the opening, so its geom is placed there and the robot distance is not defined (None)."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        if released is not None:
+            # MuJoCo centres mesh geoms on their centroid: the geom frame is the body frame composed
+            # with the stored geom offset. Place the body at the released pose, then compose.
+            Rb = released[1]
+            Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
+            d.geom_xpos[self.part_geom] = released[0] + Rb @ self.m.geom_pos[self.part_geom]
+            d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
+        z = np.zeros(6)
+        dr = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.rack_geoms)
+        if released is not None:
+            return float(dr), None
+        dl = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.robot_geoms)
+        return float(dr), float(dl)
+
+    def _margin(self, q):
+        r = self.arm.ranges
+        vals = [np.min(np.minimum(q[36:43] - r[0], r[1] - q[36:43]))]
+        for j in range(self.m.njnt):
+            adr = self.m.jnt_qposadr[j]
+            if 19 <= adr <= 21:
+                lo, hi = self.m.jnt_range[j]
+                vals.append(min(q[adr] - lo, hi - q[adr]))
+        return float(min(vals))
+
+    # ---- planning -----------------------------------------------------------------------
+    def plan(self, q_hold, T_wrist_part, candidate):
+        """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
+
+        q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
+        base is replaced by self.base. T_wrist_part: part pose in the wrist frame (estimate).
+        candidate: library grasp with 'T_part_hand', 'open' and 'close' finger postures.
+        """
+        if float(candidate['T_part_hand'][0][3]) > 0:
+            raise ValueError('gripped end is the +x end; this planner grips the -x end only')
+        self.set_in_hand(T_wrist_part)
+        shut = self.arm.fingers_q(candidate['close'])
+        opened = self.arm.fingers_q(candidate['open'])
+        q0 = np.asarray(q_hold, float).copy()
+        q0[:7] = self.base
+        q0[-7:] = shut
+        torso0 = q0[19:22].copy()
+        self.report = dict(slot=self.slot, candidate=candidate.get('id'), failure=None)
+
+        o_align, o_final = self.targets()
+        hold = self._part_pose(q0)
+        self.report.update(hold_origin=hold[:3, 3].round(4).tolist(), align_origin=o_align.round(4).tolist(),
+                           final_origin=o_final.round(4).tolist(),
+                           insert_travel_m=round(float(o_final[0] - o_align[0]), 4))
+        stages = []  # (name, seconds, qs, part_origin_or_None, weight_profile)
+
+        def run(name, fn):
+            try:
+                return fn()
+            except Unreachable as exc:
+                self.report['failure'] = '%s: %s' % (name, exc)
+                raise
+
+        # 1 raise trim: from the hold to the align posture, a joint-space move (smoothstep) to the
+        # nearest IK solution of the align pose. The move is checked for clearance and torque below.
+        pw_al, Rw_al = self._wrist_for_part(ROT_X_90, o_align)
+        t_al = torso0 if self.torso_align is None else self.torso_align
+        q_al = run('align posture', lambda: self._align_posture(q0, pw_al, Rw_al, t_al))
+        self.report['align_branch_step_rad'] = round(float(np.abs(q_al[36:43] - q0[36:43]).max()), 4)
+        raise_qs = []
+        for k in range(N_RAISE):
+            s = k / (N_RAISE - 1)
+            s = s * s * (3 - 2 * s)
+            q = (1 - s) * q0 + s * q_al
+            q[19:22] = (1 - s) * torso0 + s * t_al
+            raise_qs.append(q)
+        if np.max(np.abs(np.diff(raise_qs, axis=0))) > .28:
+            raise Unreachable('discontinuous raise move')
+        stages.append(('raise trim', RAISE_S, raise_qs, 'full'))
+
+        # 2 align at mouth: hold the posture while the estimate is checked.
+        stages.append(('align at mouth', ALIGN_S, [raise_qs[-1]] * N_HOLD, 'full'))
+
+        # 3 insert: straight +x push, optional torso sweep (reverse of the withdraw sweep).
+        def insert():
+            poses = []
+            for u in np.linspace(0., 1., N_INSERT):
+                p = (1 - u) * o_align + u * o_final
+                poses.append(self._wrist_for_part(ROT_X_90, p))
+            return poses
+        t_end = t_al if self.torso_end is None else self.torso_end
+        sched = [t_al + (t_end - t_al) * (k / (N_INSERT - 1)) for k in range(N_INSERT)]
+        qi = run('insert', lambda: self._ik_track(stages[-1][2][-1], insert(), sched))
+        stages.append(('insert', INSERT_S, qi, 'full'))
+
+        # 4 release: fingers open at the final posture; the arm is still.
+        rel = []
+        for u in np.linspace(0., 1., N_HOLD):
+            q = qi[-1].copy()
+            q[-7:] = shut + (opened - shut) * u
+            rel.append(q)
+        stages.append(('release', RELEASE_S, rel, 'release'))
+
+        # 5 retract: hand back -x out of the mouth, fingers open, no part load.
+        p_end, R_end = self._wrist_for_part(ROT_X_90, o_final)
+        def retract():
+            return [(p_end + np.array([-RETRACT_M * u, 0., 0.]), R_end) for u in np.linspace(0., 1., N_MOVE)]
+        qr = run('retract', lambda: self._ik_track(rel[-1], retract()))
+        for q in qr:
+            q[-7:] = opened
+        stages.append(('retract', RETRACT_S, qr, 'free'))
+
+        # 6 walk posture: wrist to a side-hanging pose at the dock base, orientation kept.
+        p_now, R_now = self._fk(qr[-1])
+        goal = p_now + np.array([0., 0., -WALK_DROP_M])
+        qw = run('walk posture', lambda: self._ik_track(
+            qr[-1], [(p_now + (goal - p_now) * u, R_now) for u in np.linspace(0., 1., N_MOVE)]))
+        for q in qw:
+            q[-7:] = opened
+        stages.append(('walk posture', WALK_S, qw, 'free'))
+
+        out, rows = [], []
+        for name, seconds, qs, profile in stages:
+            if profile == 'free':
+                weights = [0.] * len(qs)
+            elif profile == 'release':
+                weights = list(self.mass * np.linspace(1., 0., len(qs)))
+            else:
+                weights = [self.mass] * len(qs)
+            points = [self._part_pose(q)[:3, 3] + self._part_pose(q)[:3, :3] @ self.com
+                      if w > 0 else None for q, w in zip(qs, weights)]
+            try:
+                angles, ff = self.arm.bank(np.asarray(qs), weights, points)
+            except Unreachable as exc:
+                self.report['failure'] = '%s: %s' % (name, exc)
+                raise
+            out.append((name, seconds, angles, ff))
+            rows.append(self._stage_row(name, qs, ff, profile, released_pose=(o_final, ROT_X_90) if
+                                        name in ('retract', 'walk posture') else None))
+        self.report['stages'] = rows
+        if min(r['clear_rack_min_mm'] for r in rows) < 0:
+            self.report['failure'] = 'part-rack penetration'
+            raise Unreachable('part-rack penetration along the plan')
+        self.report['qpath'] = [q for _, _, qs, _ in stages for q in qs]
+        self.report['margin_min_rad'] = round(min(r['margin_min_rad'] for r in rows), 4)
+        self.report['clear_rack_min_mm'] = min(r['clear_rack_min_mm'] for r in rows)
+        self.report['clear_robot_min_mm'] = min(r['clear_robot_min_mm'] for r in rows if r['clear_robot_min_mm'] is not None)
+        self.report['torque_ratio_max'] = round(max(r['torque_ratio_max'] for r in rows), 3)
+        self.report['torso_align'] = t_al.round(4).tolist()
+        self.report['torso_end'] = t_end.round(4).tolist()
+        return out
+
+    def targets(self):
+        """Part-origin targets (origin = CAD bounding-box centre) for align and for the end of the insert.
+        The gripped (-x) end finishes SETBACK_M inside the mouth, as the source placement does
+        (S13 origin x = 0.2318 = SETBACK_M - lo_x)."""
+        o_align = np.array([self.mouth_x - FRONT_OFF_M - self.hi[0], self.y_c, self.z_c])
+        o_final = np.array([self.mouth_x + SETBACK_M - self.lo[0], self.y_c, self.z_c])
+        return o_align, o_final
+
+    def _stage_row(self, name, qs, ff, profile, released_pose=None):
+        cr, cl = [], []
+        for q in qs:
+            dr, dl = self._clearance(q, released_pose)
+            cr.append(dr)
+            if dl is not None:
+                cl.append(dl)
+        ratio = float(np.max(np.abs(ff) / self.arm.limit))
+        return dict(stage=name, n=len(qs), margin_min_rad=round(min(self._margin(q) for q in qs), 4),
+                    clear_rack_min_mm=round(1000 * min(cr), 2),
+                    clear_robot_min_mm=round(1000 * min(cl), 2) if cl else None,
+                    torque_ratio_max=round(ratio, 3))
+
+
+def plan_insert(root, dest_slot, q_hold, T_wrist_part, candidate, *, base, torso_end=None, **kw):
+    """Segment list for one insertion. Keyword options are those of InsertPlanner."""
+    return InsertPlanner(root, dest_slot, base, torso_end=torso_end, **kw).plan(q_hold, T_wrist_part, candidate)

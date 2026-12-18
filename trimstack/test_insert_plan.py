@@ -1,0 +1,100 @@
+"""Physics-free checks for the destination insertion planner. Run: python -m unittest trimstack.test_insert_plan
+
+No simulation is stepped. The design-data checks need TRIM_ROOT and are skipped without it."""
+import json
+import os
+import unittest
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, _quat_wxyz,
+                                   _undo_turn, _rot_y_world, mj_quat_to_mat)
+
+ROOT = os.environ.get('TRIM_ROOT')
+
+
+def _rot_x(a):
+    c, s = np.cos(a), np.sin(a)
+    return np.array([[1., 0, 0], [0, c, -s], [0, s, c]])
+
+
+class RotationConventions(unittest.TestCase):
+    def test_target_is_placement_quaternion(self):
+        # Amendment 10 / scene placement quaternion wxyz (0.7071, 0.7071, 0, 0): +90 degrees about x.
+        self.assertTrue(np.allclose(np.abs(_quat_wxyz(ROT_X_90)), [0.70710678, 0.70710678, 0, 0], atol=1e-6))
+        self.assertTrue(np.allclose(ROT_X_90[:, 0], [1, 0, 0]))  # long axis stays on +x
+        self.assertTrue(np.allclose(ROT_X_90[:, 1], [0, 0, 1]))  # CAD y (0.170 m) points up
+
+    def test_quaternion_round_trip(self):
+        rng = np.random.default_rng(3)
+        for _ in range(20):
+            R = Rotation.random(random_state=rng.integers(1 << 31)).as_matrix()
+            self.assertTrue(np.allclose(mj_quat_to_mat(_quat_wxyz(R)), R, atol=1e-9))
+
+    def test_undo_turn_recovers_pitch(self):
+        # A pre-turn pose with the long axis horizontal along +x, then a pitch about world y.
+        R_pre = _rot_x(1.9)
+        for theta in (0.3, 0.9, 1.4):
+            R_hold = _rot_y_world(theta) @ R_pre
+            R_back, th = _undo_turn(R_hold)
+            self.assertAlmostEqual(th, theta, delta=2e-3)
+            self.assertTrue(np.allclose(R_back[:, 0], [1, 0, 0], atol=2e-3))
+
+
+class TargetGeometry(unittest.TestCase):
+    """Target origins from CAD extents alone (no model compile)."""
+
+    def _planner(self, lo, hi, mouth_x=0., y_c=-0.2475, z_c=1.17):
+        P = InsertPlanner.__new__(InsertPlanner)
+        P.mouth_x, P.y_c, P.z_c = mouth_x, y_c, z_c
+        P.lo, P.hi = np.asarray(lo, float), np.asarray(hi, float)
+        return P
+
+    def setUp(self):
+        self.lo = [-0.2258, -0.0852, -0.0406]
+        self.hi = [0.2258, 0.0852, 0.0406]
+
+    def test_align_front_end_outside_mouth(self):
+        o_align, _ = self._planner(self.lo, self.hi).targets()
+        self.assertAlmostEqual(o_align[0] + self.hi[0], -FRONT_OFF_M, places=9)
+        self.assertEqual(o_align[1:].tolist(), [-0.2475, 1.17])
+
+    def test_gripped_end_sits_setback_inside_mouth(self):
+        _, o_final = self._planner(self.lo, self.hi).targets()
+        self.assertAlmostEqual(o_final[0] + self.lo[0], SETBACK_M, places=9)
+
+    def test_insert_travel_is_pick_scale(self):
+        o_align, o_final = self._planner(self.lo, self.hi).targets()
+        self.assertAlmostEqual(o_final[0] - o_align[0], 0.4876, places=3)
+
+    @unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
+    def test_final_origin_matches_source_placement(self):
+        scene = json.loads((Path(ROOT) / 'scene.json').read_text())
+        s13 = [p for p in scene['placements'] if p['part'] == 'part1' and p['slot'] == 'S13'][0]
+        part = [p for p in scene['parts'] if p['id'] == 'part1'][0]
+        size = np.asarray(part['size_m'], float)
+        # Source placement: the gripped end sits SETBACK_M inside the source mouth (x = 0).
+        self.assertAlmostEqual(s13['pos'][0], SETBACK_M + size[0] / 2, delta=2e-4)
+        _, o_final = self._planner([-size[0] / 2, -size[1] / 2, -size[2] / 2],
+                                   [size[0] / 2, size[1] / 2, size[2] / 2]).targets()
+        self.assertAlmostEqual(o_final[0], s13['pos'][0], delta=2e-4)
+
+
+class Guards(unittest.TestCase):
+    def test_plus_x_grip_is_refused_before_any_model_work(self):
+        P = InsertPlanner.__new__(InsertPlanner)
+        cand = {'id': 'plus-x', 'T_part_hand': np.array([[1, 0, 0, .1], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]]).tolist(),
+                'open': {}, 'close': {}}
+        with self.assertRaises(ValueError):
+            P.plan(np.zeros(50), np.eye(4), cand)
+
+    @unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
+    def test_source_slot_is_refused(self):
+        with self.assertRaises(ValueError):
+            InsertPlanner(ROOT, 'S13', [-0.5, 0.07, 0.784, 1, 0, 0, 0])
+
+
+if __name__ == '__main__':
+    unittest.main()
