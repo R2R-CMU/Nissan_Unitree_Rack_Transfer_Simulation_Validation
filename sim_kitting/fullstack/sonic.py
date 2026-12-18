@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import tempfile
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -167,6 +168,17 @@ class SonicTracker:
         self.action = np.zeros(29)
         self.targets = HOME.copy()
         self.calls = 0
+        # Experiment knob (default off): hide selected joint groups from the
+        # proprioceptive history (position error 0, velocity 0, last action 0).
+        # NAMES order: 0-11 legs, 12-14 waist, 15-28 arms. Carry uses
+        # TRIM_SONIC_BLIND=arms_waist to show HOME-equivalent arm/waist channels.
+        blind = os.environ.get("TRIM_SONIC_BLIND", "")
+        groups = {"arms": range(15, 29), "waist": range(12, 15)}
+        raw = np.zeros(29, bool)
+        for name in blind.replace("_", " ").split():
+            for k in groups.get(name, ()):
+                raw[k] = True
+        self.blind = raw[TO_CODE]
 
     def update(self, data, reference_joints, reference_vel, reference_quats):
         """Expect ten future frames, 0.1 s apart, joints in named G1 hardware order."""
@@ -181,11 +193,18 @@ class SonicTracker:
         x[601:661] = (
             ref_orient.ravel()
         )  # root heights (11) and single-frame rotation (6) precede this field
+        pos = (data.qpos[self.qadr] - HOME)[TO_CODE]
+        vel = data.qvel[self.vadr][TO_CODE]
+        act = self.action.copy()
+        if self.blind.any():
+            pos = np.where(self.blind, 0.0, pos)
+            vel = np.where(self.blind, 0.0, vel)
+            act = np.where(self.blind, 0.0, act)
         seq = (
             data.qvel[3:6].copy(),
-            (data.qpos[self.qadr] - HOME)[TO_CODE],
-            data.qvel[self.vadr][TO_CODE],
-            self.action.copy(),
+            pos,
+            vel,
+            act,
             relative @ np.array([0.0, 0.0, -1.0]),
         )
         if not self.history:
