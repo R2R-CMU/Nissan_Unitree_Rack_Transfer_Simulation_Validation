@@ -325,6 +325,7 @@ class Driver:
     def _one(self, item, rec, attempt):
         o, slot, seed = self.o, item['slot'], item['seed']
         logs = self.batch / 'logs' / f'a{attempt}'
+        logs.mkdir(parents=True, exist_ok=True)
         calroot = self.batch / ('cal' if attempt == 1 else f'cal-a{attempt}')
         self.check_tree()
         rec['ledger'] = self.ledger_take(item, attempt)
