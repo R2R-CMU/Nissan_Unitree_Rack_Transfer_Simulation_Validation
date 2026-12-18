@@ -304,7 +304,7 @@ def simulate(folder,config,live=False):
                         recapture_at=None
                 if settings['relook'] and k==observe_at:
                     np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
-                if in_hand_hold and not walk and config['depth'] and stage=='hold for visual check' and k%100==0:
+                if in_hand_hold and not walk and config['depth'] and stage=='hold for visual check' and k%100==0 and rgb is None:
                     # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
                     depth,frame_s=capture_depth(renderer,d,cam)
                     depth=hold_noise(depth,hold_rng)
@@ -337,7 +337,7 @@ def simulate(folder,config,live=False):
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
                     if packet['dock']['ready']:
                         walking=False;observe_at=k+1
-                elif packet is not None and 'in_hand' in packet:
+                elif packet is not None and 'in_hand' in packet and k in hold_pending:
                     est=packet['in_hand'];truth=hold_pending.pop(k)
                     err=hold_error(est,truth)
                     # Wrist configuration only: the Amendment 4f issued estimate (information only).

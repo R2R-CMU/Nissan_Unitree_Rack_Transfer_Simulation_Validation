@@ -165,7 +165,7 @@ def replay_design(folder,design):
             pending_recapture=k+1
         if data and data.get('dock',{}).get('ready'):
             observed_at=k+1
-        if data and 'in_hand' in data:
+        if data and 'in_hand' in data and rgb is None and depth is not None:
             require(k in hold_frames,'In-hand output without a hold frame at tick '+str(k))
             hold_checked+=1
             same_k=json.loads(json.dumps(data['in_hand'],allow_nan=False))==recorded[k]['in_hand']

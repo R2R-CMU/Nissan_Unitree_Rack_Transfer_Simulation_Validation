@@ -714,7 +714,12 @@ class Pick:
                 arm.turn = None if stage == 0 else TURN_PROFILES[turn]
                 if stage == 1 and chosen is None:
                     break
+                if stage == 1:
+                    # Re-plan the chosen candidate with the clearance budget it had in stage 0, so the
+                    # profile turn does not change the approach through a spent budget.
+                    arm.clear_evals, arm.clear_wall = chosen_budget
                 for cand in ([chosen] if stage == 1 else candidates):
+                    budget = (arm.clear_evals, arm.clear_wall)
                     try:
                         ready = self.initial_qpos.copy()
                         ready[21:24] = dock_qpos(root,slot)[21:24]
@@ -761,7 +766,7 @@ class Pick:
                         if stage == 0:
                             chosen, chosen_stance = cand, list(arm.stance)
                             base_segments, base_record = segments, arm.turn_record
-                            base_clearance, base_ctx = arm.last_clearance, arm.ctx
+                            base_clearance, base_ctx, chosen_budget = arm.last_clearance, arm.ctx, budget
                         else:
                             self.candidate = cand
                             self.clearance = arm.last_clearance
@@ -781,6 +786,7 @@ class Pick:
                 self.turn = base_record
                 self.clearance = base_clearance
                 arm.ctx = base_ctx  # the executed path is the baseline plan (index-pad re-anchor uses it)
+                arm.turn = None     # and its baseline turn
                 self.path.extend(base_segments)
         self.target, self.ff = self.path[0][2][0], self.path[0][3][0]
         self.hold_reason = ('no feasible grasp at this dock' if T_world_part is not None
