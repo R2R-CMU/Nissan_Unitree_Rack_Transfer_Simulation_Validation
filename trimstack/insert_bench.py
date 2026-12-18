@@ -99,11 +99,6 @@ class Bench:
         mj.mj_forward(m, d)
         self.warn0 = int(sum(d.warning[i].number for i in range(len(d.warning))))
 
-    def tau(self, q, qd, target, ff):
-        sensed = q[7:50][self.order]
-        rates = qd[6:49][self.order]
-        return np.clip(ff + self.kp * (target - sensed) - self.kd * rates, -self.limit, self.limit)
-
     def grip_effort(self, target):
         sensed = self.d.qpos[7:50][self.order]
         err = np.abs(sensed - target)

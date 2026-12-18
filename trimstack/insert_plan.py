@@ -300,7 +300,10 @@ class InsertPlanner:
             q = q0.copy()
             q[-7:] = shut + (over - shut) * v
             sq.append(q)
-        stages.append(('squeeze', SQUEEZE_S, sq, 'full'))
+        if float(squeeze) != 0.:
+            stages.append(('squeeze', SQUEEZE_S, sq, 'full'))
+        else:
+            sq = [q0]    # no squeeze: the raise starts from the library hold exactly as before
         self.report['squeeze'] = float(squeeze)
 
         def run(name, fn):
@@ -435,8 +438,9 @@ class InsertPlanner:
             def retract2():
                 return [(p_pe + np.array([-RETRACT_M * u, 0., 0.]), R_pe) for u in np.linspace(0., 1., N_MOVE)]
             qr2 = run('retract after push', lambda: self._ik_track(qp[-1], retract2()))
-            for q in qr2:
-                q[-7:] = opened
+            for i, q in enumerate(qr2):
+                v = min(1., i / max(1, N_HOLD - 1))      # ramp the fingers from the push posture to open
+                q[-7:] = fing + (opened - fing) * v
             stages.append(('retract after push', RETRACT_S, qr2, 'free'))
             pose_of['retract after push'] = [o_final] * len(qr2)
             last = qr2
