@@ -42,6 +42,8 @@ PUSH_BACK_M = .05           # push variant: retract after release, then the push
 PUSH_CLEAR_MIN_MM = 5.      # push variant: an offset is accepted only if the hand keeps this clearance everywhere
 PUSH_FRAC = .5             # push variant: finger closure during the push (0 open, 1 closed)
 N_PUSH = 60
+PUSH_MAX_M = .40                 # palm push: search range for the contact origin
+PUSH_REACH_TOL_M = .003          # the palm must reach the setback to within this
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
 
 
@@ -132,6 +134,7 @@ class InsertPlanner:
         self.part_geom = self.m.geom(PART_GEOM).id
         self.arm = self._bind_arm()
         self.rack_geoms, self.robot_geoms, self.hand_geoms = [], [], []
+        self.palm_geoms = []
         for g in range(self.m.ngeom):
             name = self.m.body(self.m.geom_bodyid[g]).name
             if g in (self.part_geom, self.arm.floor) or name == 'world':
@@ -142,6 +145,8 @@ class InsertPlanner:
                 # hand and palm collision geoms (the palm is on the wrist link); visual-only geoms are skipped
                 if self.m.geom_contype[g] or self.m.geom_conaffinity[g]:
                     self.hand_geoms.append(g)
+                    if name == WRIST_PARENT:
+                        self.palm_geoms.append(g)
             elif not name.startswith(HAND_PREFIX) and name != WRIST_PARENT:
                 self.robot_geoms.append(g)
         self.report = {}
@@ -391,7 +396,8 @@ class InsertPlanner:
 
         # 5 retract: hand back -x, fingers open, no part load.
         p_end, R_end = self._wrist_for_part(ROT_X_90, o_stop)
-        back = PUSH_BACK_M if push is not None else RETRACT_M
+        # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
+        back = PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M
         def retract():
             return [(p_end + np.array([-back * u, 0., 0.]), R_end) for u in np.linspace(0., 1., N_MOVE)]
         # the torso completes its sweep to the end posture during the retract (the stop may be earlier)
@@ -429,20 +435,31 @@ class InsertPlanner:
             qp = run('push', lambda: self._ik_track(pp[-1], push_track()))
             for q in qp:
                 q[-7:] = fing
-            stages.append(('push', PUSH_S, qp, 'free'))
-            # the part is at the stop until the hand reaches it, then travels with the push
-            # the part stays at the stop until the hand reaches it, then travels with the push (x only)
-            pose_of['push'] = [np.array([max(o[0], o_stop[0]), o_stop[1], o_stop[2]]) for o in o_path]
+            # contact model: the leading hand geom (palm or fingers) pushes the part's gripped (-x) end face. The
+            # part stays at the stop until a hand geom reaches it, then moves with the hand (smallest x that is not
+            # penetrated), never behind the stop. The wrist-target origin is not used.
+            px = [self._palm_origin(q, o_stop) for q in qp]
+            # the push ends when the part reaches the setback (the hand is not driven further)
+            reach = [x >= o_final[0] - PUSH_REACH_TOL_M for x in px]
+            if not any(reach):
+                self.report['push_reach_mm'] = round(1000 * float(px[-1] - o_final[0]), 2)
+                self.report['failure'] = 'push short of the setback'
+                raise Unreachable('push: part reaches x=%.3f, setback %.3f' % (px[-1], o_final[0]))
+            kf = reach.index(True)
+            qp, px = qp[:kf + 1], px[:kf + 1]
+            stages.append(('push', PUSH_S * len(qp) / N_PUSH, qp, 'free'))
+            pose_of['push'] = [np.array([x, o_stop[1], o_stop[2]]) for x in px]
+            self.report['push_reach_mm'] = round(1000 * float(px[-1] - o_final[0]), 2)
             # 8 retract after the push, fingers open
             p_pe, R_pe = self._fk(qp[-1])
             def retract2():
-                return [(p_pe + np.array([-RETRACT_M * u, 0., 0.]), R_pe) for u in np.linspace(0., 1., N_MOVE)]
+                return [(p_pe + np.array([-PUSH_BACK_M * u, 0., 0.]), R_pe) for u in np.linspace(0., 1., N_MOVE)]
             qr2 = run('retract after push', lambda: self._ik_track(qp[-1], retract2()))
             for i, q in enumerate(qr2):
                 v = min(1., i / max(1, N_HOLD - 1))      # ramp the fingers from the push posture to open
                 q[-7:] = fing + (opened - fing) * v
             stages.append(('retract after push', RETRACT_S, qr2, 'free'))
-            pose_of['retract after push'] = [o_final] * len(qr2)
+            pose_of['retract after push'] = [pose_of['push'][-1]] * len(qr2)
             last = qr2
 
         # walk posture: wrist to a side-hanging pose, orientation kept.
@@ -559,6 +576,36 @@ class InsertPlanner:
         z = np.zeros(6)
         return min(mj.mj_geomDistance(self.m, d, g, r, PART_QUERY_M, z)
                    for g in self.hand_geoms for r in self.rack_geoms)
+
+    def _part_dist(self, q, pose, geoms):
+        """Minimum distance (m) from the part geom (at world pose (p, R)) to geoms at posture q."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        p, Rb = pose[0], pose[1]
+        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
+        d.geom_xpos[self.part_geom] = p + Rb @ self.m.geom_pos[self.part_geom]
+        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
+        z = np.zeros(6)
+        return min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in geoms)
+
+    def _palm_origin(self, q, o_stop):
+        """Part origin during the push at posture q: o_stop until the leading hand geom (palm or finger)
+        touches the part, then the smallest x that no hand geom penetrates (bisection)."""
+        def pen(x):
+            return self._part_dist(q, (np.array([x, o_stop[1], o_stop[2]]), ROT_X_90), self.hand_geoms)
+        if pen(o_stop[0]) >= 0:
+            return float(o_stop[0])
+        lo, hi = float(o_stop[0]), float(o_stop[0]) + PUSH_MAX_M
+        if pen(hi) < 0:
+            raise Unreachable('palm would penetrate the part beyond %.2f m' % PUSH_MAX_M)
+        for _ in range(30):
+            mid = .5 * (lo + hi)
+            if pen(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return hi
 
     def _hand_part(self, q, released):
         """Minimum hand-geom to part distance (m) at posture q, with the part at the released pose."""
