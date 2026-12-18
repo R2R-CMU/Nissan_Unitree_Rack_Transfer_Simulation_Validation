@@ -8,6 +8,11 @@ max(70, recorded); more than 70 recorded is flagged. Raw figures of runs that ar
 Calibrated path: each run folder is re-checked (config, order.json calibration hash, run copy of the calibration).
 Plan header checks: held-out flag, clean tree, single revision, seeds 611-615, slot set S13-S24 (reported, not raised).
 
+Attempts: attempt 1 is primary (a killed attempt 1 counts as failed); an attempt-2 rerun is reported under
+sensitivity_attempt2. Duplicate finals of one attempt are flagged; records of unplanned keys are not counted.
+'valid' requires every plan-header check (held-out flag, clean tree, single revision, pinned list sha, frozen draws,
+all 12 slots, seeds 611-615) and no batch problem (an unreadable plan file makes the analysis invalid).
+
 Usage: python -B validation/december/heldout611/analyze.py BATCH_DIR [--out FILE]
 """
 import argparse, hashlib, json
@@ -131,60 +136,89 @@ def analyse_record(r):
     return row
 
 
+def empty_row(key, status, problem):
+    return dict(slot=key[0], seed=key[1], status=status, ok=False, problems=[problem], raw=None, recorded_frames=0,
+                expected_frames=NOMINAL_HOLD_FRAMES, issued_counted=0, issued_out_of_gate_counted=0, availability=0.,
+                availability_floor_met=False, palm_rejects=0, calibration_failures=0, palm_errors=0, replay={})
+
+
+def row_for(r, key, plan_row, plan_revs):
+    try:
+        row = analyse_record(r)
+    except Exception as exc:
+        row = empty_row(key, r.get('status'), f'analysis error: {type(exc).__name__}: {exc}')
+        row['run_id'] = r.get('run_id')
+    tried = row.get('draws_tried') or []
+    if plan_row is not None and tried != plan_row['draws'][:len(tried)]:
+        row['problems'].append('draws tried are not a prefix of the planned draw block'); row['ok'] = False
+    if row.get('revision') and row['revision'] not in plan_revs:
+        row['problems'].append(f'run revision {row["revision"][:8]} differs from the plan revision'); row['ok'] = False
+    if not row['ok']:
+        row['issued_counted'] = row['issued_out_of_gate_counted'] = 0
+        row['availability'] = 0.; row['availability_floor_met'] = False
+    row['attempt'] = r.get('attempt', 1)
+    return row
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('batch'); ap.add_argument('--out')
     a = ap.parse_args()
     batch = Path(a.batch)
-    plans = [load(p)[0] for p in sorted(batch.glob('plan-*.json'))]
-    planned = [(r['slot'], r['seed']) for h in plans if h for r in h.get('runs', [])]
-    plan_rows = {(r['slot'], r['seed']): r for h in plans if h for r in h.get('runs', [])}
     problems = []
+    plans = []
+    for p in sorted(batch.glob('plan.json')) + sorted(batch.glob('plan-*.json')):
+        h, err = load(p)
+        if not isinstance(h, dict):
+            problems.append(f'unreadable plan file {p.name}: {err or "not a JSON object"} (analysis invalid)'); continue
+        plans.append(h)
+    if not plans:
+        problems.append('no readable plan file (analysis invalid)')
+    planned = [(r['slot'], r['seed']) for h in plans for r in h.get('runs', [])]
+    plan_rows = {(r['slot'], r['seed']): r for h in plans for r in h.get('runs', [])}
+    plan_revs = {h.get('revision') for h in plans}
     if len(set(planned)) != len(planned):
         problems.append('a (slot, seed) is planned more than once in this batch')
-    final, started = {}, {}
+    finals, started, aborted = {}, {}, {}
     for p in sorted((batch / 'records').glob('*.json')):
         r, err = load(p)
         if r is not None and not isinstance(r, dict):
             r, err = None, f'{p.name}: not a JSON object'
         if r is None:
             problems.append(f'unreadable record {err}'); continue
-        key = (r.get('slot'), r.get('seed'))
-        if p.name.endswith('.started.json'):
-            started[key] = r
-        elif key in final:
-            problems.append(f'more than one final record for {key}; the first is used')
+        key, att = (r.get('slot'), r.get('seed')), r.get('attempt', 1)
+        if '.aborted' in p.name:
+            aborted.setdefault(key, []).append(r)
+        elif p.name.endswith('.started.json'):
+            started.setdefault(key, {})[att] = r
         else:
-            final[key] = r
-    runs = []
-    for key in dict.fromkeys(planned + list(final) + list(started)):
-        r = final.get(key) or started.get(key)
-        if key not in planned:
-            problems.append(f'record not in any plan: {key}')
-        if r is None:
-            row = dict(slot=key[0], seed=key[1], status='MISSING', ok=False, problems=['planned run without any record'],
-                       raw=None, recorded_frames=0, expected_frames=NOMINAL_HOLD_FRAMES, issued_counted=0,
-                       issued_out_of_gate_counted=0, availability=0., availability_floor_met=False,
-                       palm_rejects=0, calibration_failures=0, palm_errors=0, replay={})
+            finals.setdefault(key, {}).setdefault(att, []).append(r)
+    for key, by in finals.items():
+        for att, lst in by.items():
+            if len(lst) > 1:
+                problems.append(f'{len(lst)} final records for {key} attempt {att}; the earliest started is used')
+                lst.sort(key=lambda r: r.get('started') or r.get('ended') or '')
+    unplanned = sorted({k for k in list(finals) + list(started) + list(aborted) if k not in plan_rows}, key=str)
+    if unplanned:
+        problems.append(f'records not in any plan (not counted): {unplanned}')
+    runs, sensitivity = [], []
+    for key in planned:
+        f1 = finals.get(key, {}).get(1)
+        if f1:
+            row = row_for(f1[0], key, plan_rows[key], plan_revs)
+        elif 1 in started.get(key, {}):
+            row = row_for(started[key][1], key, plan_rows[key], plan_revs)
+            row.update(ok=False, issued_counted=0, issued_out_of_gate_counted=0, availability=0., availability_floor_met=False)
+            row['problems'].append('attempt 1 has no final record (killed)')
+        elif key in aborted:
+            row = empty_row(key, 'ABORTED', 'never started (aborted)')
         else:
-            try:
-                row = analyse_record(r)
-            except Exception as exc:
-                row = dict(slot=key[0], seed=key[1], status=r.get('status'), run_id=r.get('run_id'), ok=False,
-                           problems=[f'analysis error: {type(exc).__name__}: {exc}'], raw=None, recorded_frames=0,
-                           expected_frames=NOMINAL_HOLD_FRAMES, issued_counted=0, issued_out_of_gate_counted=0,
-                           availability=0., availability_floor_met=False, palm_rejects=0, calibration_failures=0,
-                           palm_errors=0, replay={})
-            plan_row = plan_rows.get(key)
-            tried = row.get('draws_tried') or []
-            if plan_row is not None and tried != plan_row['draws'][:len(tried)]:
-                row['problems'].append('draws tried are not a prefix of the planned draw block'); row['ok'] = False
-            plan_revs = {h.get('revision') for h in plans if h}
-            if row.get('revision') and row['revision'] not in plan_revs:
-                row['problems'].append(f'run revision {row["revision"][:8]} differs from the plan revision'); row['ok'] = False
-            if not row['ok']:
-                row['issued_counted'] = row['issued_out_of_gate_counted'] = 0
-                row['availability'] = 0.; row['availability_floor_met'] = False
+            row = empty_row(key, 'MISSING', 'planned run without any record')
         runs.append(row)
+        f2 = finals.get(key, {}).get(2)
+        if f2:
+            sensitivity.append(row_for(f2[0], key, plan_rows[key], plan_revs))
+        elif 2 in started.get(key, {}):
+            sensitivity.append(empty_row(key, 'STARTED', 'attempt 2 has no final record'))
     okr = [r for r in runs if r['ok']]; bad = [r for r in runs if not r['ok']]
     exp = sum(r['expected_frames'] for r in runs); iss = sum(r['issued_counted'] for r in runs)
     oog = sum(r['issued_out_of_gate_counted'] for r in runs)
@@ -200,9 +234,15 @@ def main():
                       issued=sum((r['raw'] or {}).get('issued', 0) for r in bad),
                       issued_out_of_gate=sum((r['raw'] or {}).get('issued_out_of_gate', 0) for r in bad),
                       note='As recorded in runs that are not OK; not part of the primary figures.')
+    hdr = header_checks(plans)
+    valid = bool(plans) and not problems and all(hdr[k] for k in ('heldout_flag', 'clean_tree', 'single_revision',
+                                                                    'heldout_draws_sha_pinned', 'draws_from_frozen_list',
+                                                                    'slot_set_all_12', 'seeds_611_615'))
     out = dict(scope='Dev analysis, simulation only. Evaluator truth from result.json. No pass decision.',
                gate_mm=GATE_MM, gate_deg=GATE_DEG, nominal_hold_frames=NOMINAL_HOLD_FRAMES, floor=FLOOR, batch=str(batch),
-               plan_header=header_checks(plans), batch_problems=problems, pooled=pooled, failed_runs_raw=raw_failed, runs=runs)
+               valid=valid, plan_header=hdr, batch_problems=problems, pooled=pooled, failed_runs_raw=raw_failed,
+               runs=runs, sensitivity_attempt2=sensitivity,
+               sensitivity_note='Attempt-2 reruns (identical inputs) after a killed attempt 1; not part of the primary figures.')
     txt = json.dumps(out, indent=1, default=float)
     if a.out:
         with open(a.out, 'x') as f:
