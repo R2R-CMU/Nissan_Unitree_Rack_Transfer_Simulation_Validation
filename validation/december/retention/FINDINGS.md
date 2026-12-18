@@ -2153,3 +2153,21 @@ No contact data or truth is used.
   - **Consequence.** The held-out runs use the reference path in the engine. Their own exact-replay requirement covers the issued decisions on that path.
 - **Correction to the Amendment 9 text.** The largest 4e calibration error in the population arm is 3.48 mm, not 3.29 mm. 28 of 300 draws exceed 2 mm and 3 exceed 3 mm. These are calibration errors before the in-hand estimate. Issued in-hand estimates stayed within 4.29 mm and 1.08° of truth.
 - **Correction to the palm-screen evidence.** The 3 mm injection was recovered in 2 of 3 cases at the provisional T = 4.94 mm, not in all 3. The 5 mm injection was recovered in 3 of 3. The draws that fell out of the 2 mm budget were 2.24–3.32 mm, not 1.3–3.3 mm. The screen is a gross-bias screen only.
+
+**Gait-phase-aware approach brake, paired test on fresh seeds 3460–3619: FAIL under the pre-registered rule. The flag stays development-only** (plan and result in `validation/dest_dock/phase_brake_plan.md`; code `dev/phase-brake` f13ff9d5).
+
+| | B (served profile) | P (+ phase brake) |
+|---|---|---|
+| Full loops | 103/160 | 118/160 |
+| Corridor stops | 24 | 3 |
+| Falls / contacts | 2 / 3 | 2 / 3 |
+| Loop time, median | 78.5 s | 78.4 s |
+
+- **Paired comparison:** P passed on 22 seeds where B failed, and B passed on 7 where P failed (McNemar p = 0.008).
+- **Why it fails:** rule 1 (Addendum 1, written before unblinding) allows at most 2 P approach failures of any reason. P had 7. The script reported 8 because it counted seed 3584 twice.
+- **What P still lost:**
+  - 3 S13 corridor stops;
+  - 3 destination "Rack lost";
+  - 1 "No recent rack estimate".
+- **The baseline varies by seed block.** The same B profile scored 131/160 on 3300–3459 and 103/160 here. A cross-tree rerun of seed 3462 reproduced its trace exactly, so this is seed-block variation, not a code difference. Absolute pass rates from different seed blocks are not comparable; only paired comparisons are.
+- **Next:** adopting the brake would need a new pre-registered test on fresh seeds.
