@@ -16,6 +16,7 @@ import numpy as np
 
 from .motion import observe_qpos
 from .navigation import Mission as NavMission, STEP_BACK_LEG1_M, STAND_S, HALF_PI
+from .unloaded import sonic
 
 HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
@@ -60,6 +61,7 @@ def held_indices(m):
 
 POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carry posture
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
+WAIST_TO_ZERO = False   # the waist ramps to zero with the arm (set False to keep the hold waist)
 POSTURE_DROP_M = .15    # the carry posture lowers the hand this far (world z), keeping its orientation
 
 
@@ -124,6 +126,19 @@ class Carry:
         ramp = np.array([i for i in self.arm_idx if 'waist' not in m.joint(m.actuator_trnid[i, 0]).name])
         for i in ramp:
             goal[i] = goal_q[m.jnt_qposadr[m.actuator_trnid[i, 0]]]
+        # Waist to zero, as navigation's own stance (WAIST_TO_ZERO). Holding -0.2 rad conditions SONIC on a leaning torso.
+        waist = np.array([i for i in self.arm_idx if 'waist' in m.joint(m.actuator_trnid[i, 0]).name], int)
+        if WAIST_TO_ZERO:
+            goal[waist] = 0.
+            ramp = np.concatenate([ramp, waist])
+        # Legs ramp to SONIC's HOME stance. The navigation starts SONIC from HOME; from the pick's stance its gait
+        # drifted forward (diagnosed: hip -0.10 / knee 0.30 at hand-off, against HOME -0.31 / 0.67).
+        legs = []
+        for k in range(12):
+            act = m.actuator(sonic.NAMES[k]).id
+            goal[act] = float(sonic.HOME[k])
+            legs.append(act)
+        ramp = np.concatenate([ramp, np.array(legs, int)])
         self.ramp_idx = ramp
         tgts, ffs = [], []
         try:
