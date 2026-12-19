@@ -419,10 +419,16 @@ class Carry:
         if SQUEEZE == 0.0:
             return tgt
         a = self.pick.arm
+        m = self.m
         cand = self.pick.candidate
-        span = a.fingers_q(cand['close']) - a.fingers_q(cand['open'])
+        span_joint = a.fingers_q(cand['close']) - a.fingers_q(cand['open'])     # joint order (a.fingers)
         out = np.array(tgt, float)
-        out[-7:] = out[-7:] + SQUEEZE * span
+        span = np.zeros(7); lo = np.zeros(7); hi = np.zeros(7)
+        for k in range(7):                                                      # actuator order (the Pick target's order)
+            jid = int(a.motor[-7 + k])                                          # a.motor holds joint ids, actuator order
+            j = a.fingers.index(m.joint(jid).name)
+            span[k] = span_joint[j]; lo[k], hi[k] = m.jnt_range[jid]
+        out[-7:] = np.clip(out[-7:] + SQUEEZE * span, lo, hi)                  # overdrive, within the finger joint range
         self.squeeze_log = dict(fraction=SQUEEZE, span_rad=[round(float(v), 4) for v in span])
         return out
 
@@ -456,6 +462,8 @@ class Carry:
                     self.phase = 'walk'
                     self._walk_start(obs)
                     self.events.append([round(obs.t - self.t_hold, 3), 'carry walk start'])
+                    if SQUEEZE != 0.0:
+                        self.events.append([round(obs.t - self.t_hold, 3), 'finger squeeze ' + json.dumps(self.squeeze_log)])
                 return cmd, 'Carry posture', 0., '', None
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
