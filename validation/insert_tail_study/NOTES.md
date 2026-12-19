@@ -528,3 +528,17 @@ Bench, released Dex3, rack D01 scene, part1 at the -90 rest. Four rack-screened 
 - 0-807-1, opp_first, open-extra 0.5, three seeds (none/3/4): thumb 19.6/19.5/19.4 N, middle 17.2/19.8/14.6 N; rest-referenced total displacement 3.7/3.2/4.5 mm. Forces pass; the total displacement gate (under 3 mm) fails on all three seeds. Close-phase change 3.7/2.9/4.1 mm.
 - 0-1205-0, opp_first, same approach: the index never loads (0 N, pad or link), part 10.1 to 11.6 mm from rest. Fails.
 - insert_bench planner: the documented arguments fail in planning with the rack collision at every commit tested (a966f262, 6fb04edb, bf9a9826, 94b1791c, f426d133 and HEAD 387167b5), so no commit in that range separates pass from fail. The 18 Dec 23:48 reference (out44) was made at 94b1791c, which fails now with identical arguments, so the cause is not a commit change. It is a non-commit difference (environment or inputs); not isolated.
+
+## Planner failure: the input difference is --mode insert (19 Dec; correction to the bisect section above)
+
+- The earlier bisect used the documented arguments without --mode insert, so the planner ran push mode (plan with a push stage). In push mode the planner hits the rack collision (target_cheek0_1 / right_hand_middle_0_link) at every commit tested. Those bisect results are valid for push mode only. The "no commit cause" conclusion was for the wrong configuration.
+- The reference run (out44 H2, 18 Dec 23:48) has stages settle, squeeze, raise trim, align, insert, lower, release, settle, free settle, with no push stage: insert mode.
+- Run now at HEAD with --mode insert --dy 0 --squeeze 0.3 --zc 1.17 --place --raise-order slerp reproduces the reference JSON exactly: mouth setback -105.93 mm, partner 23.15 mm (place_eval 23.26), part_rack_ticks 2702, part_robot_ticks 8543, grip_before 0.2197. JSON: validation/insert_tail_study/insert_bench/insert_mode_dy0_D01_c80_20261219.json.
+- Inputs checked: the planner opens only the hold trajectory, the repo code, the candidate library copy, g1_free.xml, parts/part1/visual.stl, reach.json and scene.json in the workcell. It does not open validation/insert_tail_study/reach/reach_part1_D*.json. Fresh bytecode cache gives the same planner failure in push mode.
+- Step 4 (insert mode, the release): the part leaves the hand. Grip falls to 0.0033 N at release, 0.0001 N after the settle and 0 at free settle. The part does not reach the slot: setback -105.9 mm, not inside. Rests at part origin z 1.0956 m, lowest vertex -0.01 mm over the floor, stable by place_eval, with partner clearance 23.3 mm on the -Y lean side. Orientation error 25.1 deg, roll about 25 deg from upright (lean_roll_deg 24.96). Pre-push stability gate fails (whole-part lowest -21.7 mm).
+
+## Roll authority, 0-807-1 (opp_first, open-extra 0.5; numbers in close_study/roll_authority_0807_20261219.json)
+
+- Slope of achieved over commanded roll: 0.47 (none), 0.51 (seed 3), 0.51 (seed 4). Threshold 0.8: fails. Achieved roll reaches 3.9 / 3.8 / 4.1 deg at +10 commanded and -6.0 / -6.2 / -6.1 deg at -10.
+- Drift: part displacement from rest rises to 14.5 to 15.9 mm on the -10 leg and ends at 13.2 / 14.5 / 12.5 mm. Both digits stay loaded to the +10 end (18 to 20 N each), then lose load on the return (thumb 0 N by the -2.5 end on seed 3).
+- Path not run: the slope and drift gates fail.
