@@ -26,6 +26,11 @@ BACK_SPEED = .20         # Characterized: -0.10 m/s gives no backward progress; 
 MOVE_TIMEOUT = 2.0       # Base watchdog, plus request-scaled time in _timeout. Never waits forever.
 FORWARD_LEAD = .02       # Stop this far before the target while moving at SPEED.
 YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrated heading.
+# dev/nav3 NAV3_TURN_FIX (step table, validation/dest_dock/nav3_plan.md (step table addendum)): standstill yaw command 0.1 rad/s realized 0.067,
+# 0.2 realized 0.11 and 0.3 realized 0.17 (mean over 3 s). Smaller commands produce no rotation, so a turn command below
+# TURN_MIN_W is raised to it, and a turn that has not changed yaw for TURN_STALL_S is accepted when residual < TURN_STALL_RAD.
+TURN_MIN_W = .2
+TURN_STALL_S, TURN_STALL_RAD, TURN_STALL_DYAW = .5, .1, .01
 TURN_KP = 1.5
 TURN_KI = .8
 TURN_WMAX = .42
@@ -190,7 +195,10 @@ class LocoSkill:
             if abs(err) < YAW_TOL:
                 return np.zeros(3)
             p['I'] = float(np.clip(p['I'] + err * DT, -.5, .5))
-            return np.array([0., 0., np.clip(TURN_KP * err + TURN_KI * p['I'], -TURN_WMAX, TURN_WMAX)])
+            w = float(np.clip(TURN_KP * err + TURN_KI * p['I'], -TURN_WMAX, TURN_WMAX))
+            if os.environ.get('NAV3_TURN_FIX') == '1' and 0. < abs(w) < TURN_MIN_W:
+                w = float(np.sign(w) * TURN_MIN_W)
+            return np.array([0., 0., w])
         if p['kind'] == 'walk_to':
             delta = p['goal'] - self.p
             dist = float(np.linalg.norm(delta))
@@ -201,6 +209,18 @@ class LocoSkill:
             speed = WALK_SPEED
             return np.array([*(body * speed), 0.])
         raise ValueError(p['kind'])
+
+    def _turn_stalled(self):
+        """dev/nav3 NAV3_TURN_FIX: a turn whose residual is under TURN_STALL_RAD and whose yaw has not moved by
+        TURN_STALL_DYAW for TURN_STALL_S is accepted (the gait does not respond to the small command)."""
+        p = self.prim
+        if p['kind'] != 'turn':
+            return False
+        if 'ref_yaw' not in p or abs(self.yaw_u - p['ref_yaw']) > TURN_STALL_DYAW:
+            p['ref_yaw'], p['ref_t'] = float(self.yaw_u), float(self.t)
+            return False
+        err = p['target'] - self.yaw_u
+        return abs(err) < TURN_STALL_RAD and abs(err) >= YAW_TOL and self.t - p['ref_t'] >= TURN_STALL_S
 
     def _timeout(self):
         """Watchdog scaled to the request: 2 s plus time at the characterized speed."""
@@ -263,6 +283,9 @@ class LocoSkill:
             self._finish(False, 'tilt above limit')
         elif self.mode == 'moving' and self.t - self.prim['t0'] > self._timeout():
             self._finish(False, 'move timeout')
+        elif self.mode == 'moving' and os.environ.get('NAV3_TURN_FIX') == '1' and self._turn_stalled():
+            self._finish(True, 'turn stall accepted')
+            twist = np.zeros(3)
         elif self.mode == 'moving':
             twist = self._twist()
             if os.environ.get('NAV3_TRACE') and self.prim['kind'] in ('turn', 'walk_to', 'step_back', 'walk_hold'):
