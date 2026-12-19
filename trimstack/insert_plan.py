@@ -260,6 +260,11 @@ def _lerp_poses(p_a, R_a, p_b, R_b, n):
             for u in np.linspace(0., 1., n)]
 
 
+def limp_mode_requested(release_mode):
+    """True when the release is the limp release (no open stage)."""
+    return release_mode == 'limp'
+
+
 class InsertPlanner:
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
 
@@ -471,7 +476,8 @@ class InsertPlanner:
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
-             retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0):
+             retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
+             finger_open=None, release_order=None):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -489,6 +495,10 @@ class InsertPlanner:
         hand-part closest pair (0 = no move; the reversed track is then not IK-solved).
         retract_nudge_dir: optional world-frame 3-vector; with it the nudge goes along this direction instead of the
         closest pair (development sweep; normalised).
+        finger_open: optional (thumb, middle, index) open fractions at the release (non-place release only; each is the
+        fraction of the grip-to-open travel, like open_frac). None = open_frac for all fingers (default).
+        release_order: None (all fingers together, default) or 'thumb_first' (thumb over the first half of the release,
+        the other fingers over the second half; non-place release only).
         hand_part_override_mm: development only. A release-stage hand-part penetration no deeper than this (mm) is
         logged in report['overrides'] and not raised. 0 = the gate as it is.
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
@@ -497,6 +507,10 @@ class InsertPlanner:
         """
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
+        if release_order not in (None, 'thumb_first'):
+            raise ValueError("release_order must be None or 'thumb_first'")
+        if (finger_open is not None or release_order is not None) and (place or limp_mode_requested(release_mode)):
+            raise ValueError('finger_open and release_order are defined for the non-place open release only')
         # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
         stop_insert = bool(stop_insert or place)
         self.set_in_hand(T_wrist_part)
@@ -670,11 +684,31 @@ class InsertPlanner:
             stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
             stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
         elif not limp:
-            rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
-            for u in np.linspace(0., 1., N_HOLD):
-                q = base_q.copy()
-                q[-7:] = fing_now + (rel_open - fing_now) * u
-                rel.append(q)
+            if finger_open is None and release_order is None:
+                rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = base_q.copy()
+                    q[-7:] = fing_now + (rel_open - fing_now) * u
+                    rel.append(q)
+            else:
+                # joint order: thumb (0-2), middle (3-4), index (5-6), as InsertPlanner.arm.fingers
+                if release_order not in (None, 'thumb_first'):
+                    raise ValueError("release_order must be None or 'thumb_first'")
+                fo = np.full(7, float(open_frac))
+                if finger_open is not None:
+                    th, mi, ix = [float(v) for v in finger_open]
+                    if not all(0. <= v <= 1. for v in (th, mi, ix)):
+                        raise ValueError('finger_open fractions must be in [0, 1]')
+                    fo[0:3], fo[3:5], fo[5:7] = th, mi, ix
+                rel_open = fing_now + (opened - fing_now) * fo
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = base_q.copy()
+                    if release_order == 'thumb_first':
+                        uf = np.array([min(1., u / .5)] * 3 + [min(1., max(0., (u - .5) / .5))] * 4)
+                    else:
+                        uf = np.full(7, u)
+                    q[-7:] = fing_now + (rel_open - fing_now) * uf
+                    rel.append(q)
             stages.append(('release', RELEASE_S, rel, 'release'))
 
         # 5 retract: hand back -x, fingers open, no part load.

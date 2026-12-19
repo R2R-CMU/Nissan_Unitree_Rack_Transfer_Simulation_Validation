@@ -1,0 +1,184 @@
+{
+ "scope": "development; per-finger open at release (thumb 1.0, middle 0.5, index 1.0; simultaneous); release +6.0 mm; squeeze 0.3 slerp; reversed retract; +z 1 mm nudge; NORMAL check, no override. Development, not a pass claim (n=5 holds).",
+ "runs": [
+  {
+   "run": "h0",
+   "hold": "seed 0 recorded",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 39.61,
+    "mouth_setback_mm": 10.68,
+    "orientation_error_deg": 10.43,
+    "failed": []
+   },
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 10.114,
+     "peak_force_N": 3.915,
+     "peak_outward_pull_N": 1.097
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.002,
+     "peak_force_N": 0.0,
+     "peak_outward_pull_N": -0.0
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 0.008,
+     "peak_force_N": 0.0,
+     "peak_outward_pull_N": -0.0
+    }
+   ]
+  },
+  {
+   "run": "h1",
+   "hold": "hold 1",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 34.99,
+    "mouth_setback_mm": 10.32,
+    "orientation_error_deg": 13.98,
+    "failed": []
+   },
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 10.341,
+     "peak_force_N": 2.367,
+     "peak_outward_pull_N": 1.04
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.091,
+     "peak_force_N": 0.603,
+     "peak_outward_pull_N": 0.084
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 0.014,
+     "peak_force_N": 1.209,
+     "peak_outward_pull_N": 0.463
+    }
+   ]
+  },
+  {
+   "run": "h2",
+   "hold": "hold 2",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.57,
+    "mouth_setback_mm": 9.69,
+    "orientation_error_deg": 13.55,
+    "failed": []
+   },
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 8.685,
+     "peak_force_N": 1.533,
+     "peak_outward_pull_N": 0.906
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.015,
+     "peak_force_N": 0.719,
+     "peak_outward_pull_N": -0.0
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 0.016,
+     "peak_force_N": 1.208,
+     "peak_outward_pull_N": 0.47
+    }
+   ]
+  },
+  {
+   "run": "h3",
+   "hold": "hold 3",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 36.56,
+    "mouth_setback_mm": 9.47,
+    "orientation_error_deg": 12.76,
+    "failed": []
+   },
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 8.629,
+     "peak_force_N": 1.728,
+     "peak_outward_pull_N": 1.114
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.032,
+     "peak_force_N": 0.528,
+     "peak_outward_pull_N": 0.052
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 0.006,
+     "peak_force_N": 1.183,
+     "peak_outward_pull_N": 0.459
+    }
+   ]
+  },
+  {
+   "run": "h4",
+   "hold": "hold 4",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 37.93,
+    "mouth_setback_mm": 9.38,
+    "orientation_error_deg": 11.71,
+    "failed": []
+   },
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 8.35,
+     "peak_force_N": 1.744,
+     "peak_outward_pull_N": 1.069
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.011,
+     "peak_force_N": 0.943,
+     "peak_outward_pull_N": -0.0
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 0.007,
+     "peak_force_N": 1.117,
+     "peak_outward_pull_N": 0.437
+    }
+   ]
+  }
+ ],
+ "overtravel_plan_kinematic": {
+  "note": "plan feasibility with the per-finger release, normal check",
+  "+0mm (trailing end 6 mm)": "ok",
+  "+4mm (trailing end 10 mm)": "ok",
+  "+10mm (trailing end 16 mm)": "ok"
+ },
+ "slot_backstop": {
+  "note": "D_back wall x=0.827 m, half thickness 0.006 m (scene.json); nominal D01 floor 0.824 m from mouth; part about 452 mm long in the slot"
+ }
+}
