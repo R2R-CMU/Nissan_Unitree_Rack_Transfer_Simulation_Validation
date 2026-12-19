@@ -352,8 +352,20 @@ class DestApproach(Approach):
                         self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start', retry=self.retries))
                         return
                     self.retry_log.append(dict(t=round(float(self.t), 3), event='retries exhausted', retry=self.retries))
+                    # Transfer gate: the window is the acceptance, not the navigation corridor (75 mm).
+                    self.reason = 'Dock window not reached after retries'
+                    return
                 self._begin_transition()
             elif self.t - self.halt > 2.5:
+                # Transfer gate: a settle that never quiets still gets the visual window check and a retry (if any).
+                if self.window is not None and self.retries < self.MAX_RETRIES and not self._window_ok(yaw):
+                    self.retries += 1
+                    self.retry_t0 = float(self.t)
+                    self.retry_stage = True
+                    self.halt = None
+                    self.stage = 'retry servo'
+                    self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start (settle timeout)', retry=self.retries))
+                    return
                 self.reason = 'Leg motion still above settle tolerance'
         _trace_corridor(self, 'dest_walk')
 
