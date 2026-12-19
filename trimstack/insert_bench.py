@@ -86,7 +86,6 @@ def classify(m, g):
 class Bench:
     def __init__(self, planner, q_hold, T_truth):
         self.P = planner
-        self.planner = planner
         self.m = model(scene_for('S15', 'standard', True, ROOT))
         self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
         self.d = mj.MjData(self.m)
@@ -171,7 +170,7 @@ class Bench:
         """Planner FK of the hand body (same as the planned wrist) for a motor-order arm posture."""
         q = self.d.qpos[:50].copy()
         q[7:50][self.order] = motor_angles
-        return self.planner._fk(q)
+        return self.P._fk(q)
 
     def correct(self, target, sensed, rec):
         """Closed-loop wrist correction on the arm target: damped least squares on the planned-vs-measured wrist
@@ -188,11 +187,12 @@ class Bench:
             J[:3, j] = (p2 - p_s) / 1e-4
             J[3:, j] = Rotation.from_matrix(R2 @ R_s.T).as_rotvec() / 1e-4
         step = J.T @ np.linalg.solve(J @ J.T + CORR_LAMBDA ** 2 * np.eye(6), e)
-        if CORR_MODE == 'pi':      # proportional on the measured-vs-planned wrist error, plus a slow integral
-            self.off[29:36] = np.clip(self.off[29:36] + np.clip(CORR_KI * step, -CORR_STEP_RAD, CORR_STEP_RAD),
-                                      -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
-        else:                      # 'p': the offset follows the current error (no windup under motion lag)
-            self.off[29:36] = np.clip(CORR_KP * step, -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
+        if CORR_MODE == 'pi':      # integral: accumulates the error (windup under motion lag; kept as an option)
+            new = self.off[29:36] + CORR_KI * step
+        else:                      # 'p': the offset follows the current error, rate-limited per update
+            new = CORR_KP * step
+        change = np.clip(new - self.off[29:36], -CORR_STEP_RAD, CORR_STEP_RAD)
+        self.off[29:36] = np.clip(self.off[29:36] + change, -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
         rec.setdefault('drift', []).append(dict(wrist_mm=round(1e3 * float(np.linalg.norm(e_p)), 2),
                                              wrist_deg=round(float(np.degrees(np.linalg.norm(e_r))), 3),
                                              off_max_rad=round(float(np.abs(self.off).max()), 4)))
@@ -218,15 +218,15 @@ class Bench:
             f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
             d = self.d
             sensed = d.qpos[7:50][self.order]
-            if self.corr_on and name in CORR_STAGES:
-                if i_tick % CORR_EVERY == 0:
-                    self.correct(target + self.off, sensed, rec)
-                target = target + self.off
+            planned = target
+            if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
+                self.correct(planned, sensed, rec)      # error against the PLANNED posture, not the offset command
             if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
                 rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
-            raw = f + self.kp * (target - sensed) - self.kd * d.qvel[6:49][self.order]
+            target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
+            raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
             if trigger:
-                e = np.abs(target[ARM] - sensed[ARM]).max()
+                e = np.abs(planned[ARM] - sensed[ARM]).max()
                 arm_err.append(e)
                 if i_tick == TRIG_BASE_TICKS - 1:
                     base = float(np.mean(arm_err))
