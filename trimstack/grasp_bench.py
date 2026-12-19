@@ -76,7 +76,8 @@ class Bench:
         self.directory = Path(spec.get("package", root)) / profile / pid
         meta = self.meta = json.loads((self.directory / "properties.json").read_text())
         scene = json.loads((root / "scene.json").read_text())
-        rack = scene["racks"][0]
+        # spec rack_index: which rack to check against (default 0, the source rack; 1 = the destination racks)
+        rack = scene["racks"][int(spec.get("rack_index", 0))]
         slots = [
             s
             for s in rack["slots"]
@@ -90,8 +91,10 @@ class Bench:
             raise ValueError("No supported slot specified")
         s = self.slot = slots[0]
         C = np.array(s["pos"])
-        pl = next(x for x in scene["placements"] if x["slot"] == s["id"])
-        R = Rot.from_quat(np.roll(spec.get("quat_wxyz", pl["quat"]), -1)).as_matrix()
+        # placement quaternion: spec quat_wxyz, else the scene placement (destination slots have none: identity)
+        pl = next((x for x in scene["placements"] if x["slot"] == s["id"]), None)
+        quat = spec.get("quat_wxyz", pl["quat"] if pl else [1.0, 0.0, 0.0, 0.0])
+        R = Rot.from_quat(np.roll(quat, -1)).as_matrix()
         v = np.fromfile(
             self.directory / "visual.stl",
             offset=84,
@@ -133,7 +136,8 @@ class Bench:
                 continue
             p = np.asarray(g["pos"]) - C
             h = np.asarray(g["size"]) / 2
-            if np.any(abs(p[1:]) - h[1:] > self.half[1:] + 0.08):
+            # spec rack_full: keep every contact geom (the destination rest needs the shelf below the slot)
+            if np.any(abs(p[1:]) - h[1:] > self.half[1:] + 0.08) and not spec.get("rack_full"):
                 continue
             ET.SubElement(
                 w,

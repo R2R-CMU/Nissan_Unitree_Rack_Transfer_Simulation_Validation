@@ -342,3 +342,41 @@ Force-only pads (motor, gear 1, pad on slide joint under mocap carrier that foll
 
 Pivot results after the part-rack gate fix (tail_slide_path.py now adds `part-rack: penetration` to the step failures):
 unchanged. The stopped steps and the two complete candidates are the same as in the correction above.
+
+
+## Real-hand pinch trial on the Bench (20 Dec): the released hand, not a proxy
+
+Scene: destination rack D01 (all contact geoms; Bench spec rack_index 1, rack_full), part1 free at the -90 tail-down rest,
+Bench hand with its real finger actuators and fingertip friction, Bench six-axis fixture (90 N / 5 N m). Script:
+tools/insert_study/hand_pinch_trial.py. Phases: approach (fingers open), close to the candidate targets, follow the pivot
+path (fixture wrist = commanded part pose composed with T_wrist_part), open, retract 0.12 m, re-approach and re-grasp at the
+measured part pose (PERCEPTION STAND-IN), push to +6 mm, open, retract 0.12 m (-x), score. place_eval is evaluator truth.
+The push is a grasp push (fingers closed on the tab), not an open-finger fingertip push. Results from the final script
+(tools/insert_study/hand_pinch_trial.py at the commit that adds this section; JSON in tail_pinch/hand_*.json; orientation
+error 26.3 deg is the value in that JSON, to 0.1 deg).
+
+- part1-tail-5-44-1, seed 0: after close, normal force thumb 0.0 N, index 8.3 N, middle 2.6 N (the thumb does not touch in
+  this scene); part lifted z +15 mm during close. Path complete (81 steps), max origin error 15.1 mm (gate 20 mm). Finish
+  push travel 22.2 mm. place_eval: released, stable, inside; NOT placed (partner_side_clear fails: free width 0.19 mm, need
+  83 mm); lean right (-Y); orientation error 26.3 deg. Hand clear of the part at scoring.
+- part1-tail-5-44-1, seed 1 (approach jitter up to 1 mm / 1 deg, stand-in): path complete, max origin error 19.6 mm, push
+  travel 23.1 mm; NOT placed (partner free width 0.02 mm); orientation error 26.6 deg.
+- part1-tail-5-44-1, seed 2: path complete, max origin error 14.6 mm, push travel 21.7 mm; NOT placed (partner free width
+  0.88 mm); orientation error 25.9 deg.
+- part1-tail-4-357-1, seed 0: after close only the thumb touches (29.7 N); the path FAILS at step 42 (origin error 20.1 mm).
+  Not pushed or scored.
+
+Corrections to the earlier draft of this section (uncommitted, replaced): the first runs scored place_eval with the fingers
+still closed (robot_touching hard-coded False), and the final retraction went into the rack (+x). Both are fixed. The
+released/stable result above is from the fixed script. Also fixed: the fixture quaternion targets were not sign-aligned,
+which changed the tail-4-357-1 path (step 52 to step 42); tail-5-44-1 numbers did not change.
+
+Reading: in the rack-inclusive scene the grasp does not reproduce the screened pinch. The screen ran with no rack geoms
+(no_rack); with the rack present, the thumb (screened as contact at closure 0.15) does not touch for tail-5-44-1, so the
+grasp is index plus middle. The candidate posture does not transfer to the rack-inclusive bench; the pinch search needs a
+rack-inclusive screen before any of these runs is called a pinch. None of the three tail-5-44-1 runs placed the part: the
+partner side is blocked and the part leans 26 deg.
+
+Bench defaults: unchanged (regression check against HEAD grasp_bench.py matched geom count, body count, rest state, tail
+transform and geom positions for default, no_rack and source-slot specs). New optional spec keys: rack_index (default 0),
+quat_wxyz without a scene placement (identity fallback), rack_full (skip the 8 cm rack filter).
