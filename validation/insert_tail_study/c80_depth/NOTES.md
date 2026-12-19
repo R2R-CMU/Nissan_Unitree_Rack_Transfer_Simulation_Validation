@@ -101,3 +101,56 @@ Data: `mouth_stall_20261220.json` (evaluation-only logs; timeline arrays replace
 - Sign: planner error sign (not the executed offset) decides the outcome. Cells with the + planner sign fall (pelvis drop about 715 mm, setback -2.6 to -3.1 m). Cells with the - sign stay upright and miss the partner gate at 25.9 to 28.3 mm.
 - Split tests (single-axis): planner error 3 mm in ey alone placed (partner 34.46 mm); 0.5 deg yaw alone placed (30.48 mm). Combined planner error with nominal executed base collapsed on two reproductions.
 - Interpretation: this grid is a window in the planner-error sign and in the combined error, not an executed-offset window. A dock-time re-estimate is therefore the relevant lever; no window is established by this grid.
+
+## Follow-up 20261219c: axis tolerance, combined cliff, fall mechanism, creep, closed-loop options (DEVELOPMENT; gate pending; not a pass claim)
+
+Data: `axis_cliff_creep_20261219.json` (summaries only). Setup: hold 0, exec base 0/0, normal check, evaluation rack log on. Planner error via `--plan-base-ey` / `--plan-base-yaw-deg` (ey, yaw), and `--est-dt-mm` (x).
+
+**Single-axis tolerance (partner gate 29.9 mm; nominal 39.61 mm):**
+
+| case | placed | partner mm | failure | pelvis drop max mm |
+|---|---|---|---|---|
+| ey -3 / -2 / -1 mm | yes / yes / yes | 35.45 / 39.00 / 30.64 | none | 0.6 |
+| ey +1 / +2 / +3 mm | yes / yes / yes | 35.15 / 40.17 / 34.46 | none | 0.6 |
+| yaw -0.5 deg | no | 28.69 | partner_side_clear | 0.6 |
+| yaw -0.25 deg | no | 29.24 | partner_side_clear | 0.6 |
+| yaw +0.25 deg | yes | 36.27 | none | 0.6 |
+| yaw +0.5 deg | yes | 30.48 | none (legs err 0.024 rad) | 0.8 |
+| x (depth) -2 mm | yes | 30.37 | none | 0.6 |
+| x (depth) +2 mm | yes | 39.90 | none | 0.6 |
+
+- ey alone is not the binding axis in this range (no fall, all placed, partner non-monotonic in ey: the lateral error mostly moves partner by a few mm).
+- Yaw is one-sided: negative yaw fails the partner gate already at -0.25 deg; positive yaw up to +0.5 places.
+- Depth: x -2 mm is at the gate margin (30.37 mm); x -3 mm fails (earlier result).
+
+**Combined cliff (exec 0/0, planner ey and yaw together):**
+
+| planner (ey mm, yaw deg) | placed | partner mm | pelvis drop max mm | legs err max rad |
+|---|---|---|---|---|
+| +3, +0.25 | yes | 31.12 | 0.8 | 0.024 |
+| +1, +0.5 | yes | 31.28 | 0.8 | 0.025 |
+| +2, +0.5 | no (fell) | 520.5 | 715.3 | 0.073 |
+| +3, +0.5 | no (fell) | 547.5 | 715.7 | 0.074 |
+
+The fall needs both a lateral planner error of about +2 mm or more and a yaw of +0.5 deg. A single-axis error of up to 3 mm or 0.5 deg does not fall. The fall reproduces: the +3/+0.5 cell rerun twice with identical inputs gives the same fall (partner 547.5 mm both times). The earlier reading that "+3 mm/+0.5 deg falls at nominal base" is confirmed here, but the cliff is a joint-error cliff, not a single-axis tolerance.
+
+**Fall mechanism (+3/+0.5, no stall detector; evaluation rack log):**
+- All of it happens inside the insert stage, not during the torso sweep or the release. Part-rack contact (target_divider_D01, part-frame x about +215 mm, leading end) starts about 3.8 s with normal force 10 to 12 N, falls to 0 by 4.5 s.
+- Pelvis x starts moving backward (-x) at about 3.9 s (-521 to -625 mm by 4.5 s), at the same time as the contact force. Pelvis z stays at 783 to 785 mm until 4.5 s, then sinks: drop over 50 mm at about 5.3 s, minimum about 68 mm by 5.6 s.
+- Leg tracking error rises 0.0031 (3.8 s) to 0.0098 (3.9 s) to 0.025 (4.5 s) to 0.07 (end). Torso error rises to about 0.03 rad, then decreases.
+- Reading: the hand presses the part onto the lip during the insert, and the reaction pushes the body back in -x. The legs do not hold (no balance controller in sim, the legs hold a fixed configuration) and the body tips. Support-polygon / CoM margin is not computed in this item (not measured).
+- Not logged: hand-rack contact forces (the rack log only has part-rack contacts). A hand-rack spike is therefore NOT ruled out and NOT shown.
+
+**Does the stall detector trip before the fall, and does the abort prevent it?** Yes, in the one case run with it on (+3/+0.5, planner error, `--stall-detector`). Trip at t = 3.90 s (leg error 0.00991 rad, u 0.241, part z 1122 mm). Abort (stall hold 0.3 s, backout 2.0 s): pelvis drop 2.1 mm, no fall, part not placed (partner 48.24 mm; failed correct_opening, inside, stable, released). The trip comes about 1.4 s before the 50 mm pelvis drop. Caveats: one case only; the yaw +0.5 single-axis case (legs err 0.024 rad) was NOT run with the detector, so whether it trips is untested; it would sit above the 0.008 rad threshold.
+
+**Creep in-hand Monte Carlo (items 1, DEVELOPMENT; gate pending).** Setup: 20 empirical in-hand samples on holds 0 and 2 (40 draws per rate), creep T = 40 s dock to release (assumed; the sim's own dock-to-release is about 6 s, so the physical timing must be confirmed), direction (2,-1,-1)/sqrt(6) in the wrist-frame measured dy:dx:dz, applied as a shift of the estimate in the part frame (frame mapping not measured). Rotation creep (3.5 to 5.7 deg) NOT included.
+- Result: rate 0 mm/s placed 38/40 (Wilson 95% 83.5 to 98.6). Rate 0.3 mm/s (12 mm): 0/40 placed (Wilson 0.0 to 8.8; 33 partner_side_clear, 7 retract penetration). Rate 0.5 mm/s (20 mm): 0/40 placed (Wilson 0.0 to 8.8; 38 retract or nudge penetration, 2 other).
+- Approximation caveat: the bench has no knob that moves the true part in hand while the planner stays blind. The creep was applied as a planner-estimate shift of E minus creep (the final placed error matches a blind planner with a truth shift of creep; the planned hand path differs and is computed with the creep included). The result therefore is not a clean "blind" measurement. A true in-hand truth-shift knob is needed to close this. Direction of bias is not established.
+- Reading: a dock-time estimate alone does not hold at these rates. A re-estimate immediately before insert (or a closed-loop correction) is needed; the margin is already negative at 12 mm of creep.
+- A first pass with the sign the other way (planner error E + creep) gave a planner-rejection pattern and is not used. Scratch only.
+
+**Closed-loop options (design note, no code; accuracy from the tolerances above).** Tolerances (one-sided where noted): x about -2.5 mm (between -2 and -3), yaw about -0.2 deg on the negative side (between 0 and -0.25), joint ey +2 mm together with +0.5 deg falls. Combined budget for a re-estimate at insert: roughly 1 mm in x and 0.1 deg in yaw relative to the slot, with lateral margin.
+- (a) Camera re-estimate of the slot relative to the hand just before insert (wrist or head camera, rack AprilTags, rack geometry). This removes the base estimate error. Needed accuracy: about 1 mm and 0.1 deg in the slot frame at 0.3 to 0.5 m. Typical tag pose errors at that range are of the same order or larger than this; measured accuracy is needed before any claim. Multiple tags per slot would be required.
+- (b) Compliant or force-limited insert using joint effort only. This does not correct the error; it caps the reaction that tips the body (the fall starts with 10 to 12 N of contact). Needed: a cap well below the 10 N contact seen before the fall, plus the stall trip. It would turn a fall into a missed insert, not a placement.
+- (c) Bounded search or retry. After an abort the part is held near the mouth (not lost), so a retry is possible. Search range must cover the error (a few mm, 0.5 deg) with steps of about 0.5 mm and 0.1 deg; the cost is retries and the risk of wearing the part edge.
+- Recommendation for the next item: a true in-hand truth-shift knob (to measure creep without the approximation), a stall-detector test on the yaw +0.5 case, and a hand-rack force log.

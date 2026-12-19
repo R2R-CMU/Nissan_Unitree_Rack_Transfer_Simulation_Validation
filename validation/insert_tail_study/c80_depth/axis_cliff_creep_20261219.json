@@ -1,0 +1,213 @@
+{
+ "label": "DEVELOPMENT; gate pending; not a pass claim. Planner-error axis separation and combined cliff at exec base 0/0, hold 0, normal check. Evaluation logs summarized only.",
+ "axis_single": {
+  "base": {
+   "placed": true,
+   "partner_mm": 39.61,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00332,
+   "stall_trip": null
+  },
+  "ey_-0.003": {
+   "placed": true,
+   "partner_mm": 35.45,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00517,
+   "stall_trip": null
+  },
+  "ey_-0.002": {
+   "placed": true,
+   "partner_mm": 39.0,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00366,
+   "stall_trip": null
+  },
+  "ey_-0.001": {
+   "placed": true,
+   "partner_mm": 30.64,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00372,
+   "stall_trip": null
+  },
+  "ey_0.001": {
+   "placed": true,
+   "partner_mm": 35.15,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00369,
+   "stall_trip": null
+  },
+  "ey_0.002": {
+   "placed": true,
+   "partner_mm": 40.17,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00333,
+   "stall_trip": null
+  },
+  "ey_0.003": {
+   "placed": true,
+   "partner_mm": 34.46,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00371,
+   "stall_trip": null
+  },
+  "yaw_-0.5": {
+   "placed": false,
+   "partner_mm": 28.69,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00691,
+   "stall_trip": null
+  },
+  "yaw_-0.25": {
+   "placed": false,
+   "partner_mm": 29.24,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00432,
+   "stall_trip": null
+  },
+  "yaw_0.25": {
+   "placed": true,
+   "partner_mm": 36.27,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00366,
+   "stall_trip": null
+  },
+  "yaw_0.5": {
+   "placed": true,
+   "partner_mm": 30.48,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.8,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.02416,
+   "stall_trip": null
+  },
+  "x_-2": {
+   "placed": true,
+   "partner_mm": 30.37,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00371,
+   "stall_trip": null
+  },
+  "x_2": {
+   "placed": true,
+   "partner_mm": 39.9,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.6,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.00332,
+   "stall_trip": null
+  }
+ },
+ "combined": {
+  "combo_ey0.003_yaw0.25": {
+   "placed": true,
+   "partner_mm": 31.12,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.8,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.02428,
+   "stall_trip": null
+  },
+  "combo_ey0.001_yaw0.5": {
+   "placed": true,
+   "partner_mm": 31.28,
+   "failed": [],
+   "pelvis_drop_max_mm": 0.8,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.0245,
+   "stall_trip": null
+  },
+  "combo_ey0.002_yaw0.5": {
+   "placed": false,
+   "partner_mm": 520.52,
+   "failed": [
+    "correct_opening",
+    "inside"
+   ],
+   "pelvis_drop_max_mm": 715.3,
+   "pelvis_drop_over50mm": true,
+   "legs_err_max_rad": 0.07342,
+   "stall_trip": null
+  },
+  "combo_ey0.003_yaw0.5_nostall_check": {
+   "placed": false,
+   "partner_mm": 547.5,
+   "failed": [
+    "correct_opening",
+    "inside"
+   ],
+   "pelvis_drop_max_mm": 715.7,
+   "pelvis_drop_over50mm": true,
+   "legs_err_max_rad": 0.07371,
+   "stall_trip": null
+  },
+  "plus3_plus0p5_stall": {
+   "placed": false,
+   "partner_mm": 48.24,
+   "failed": [
+    "correct_opening",
+    "inside",
+    "stable",
+    "released"
+   ],
+   "pelvis_drop_max_mm": 2.1,
+   "pelvis_drop_over50mm": false,
+   "legs_err_max_rad": 0.03538,
+   "stall_trip": {
+    "t": 3.9,
+    "u": 0.2411,
+    "leg_err_rad": 0.00991,
+    "part_z_mm": 1122.03
+   }
+  }
+ },
+ "creep_mc": {
+  "note": "See NOTES. Creep applied as dock-estimate shift (see NOTES caveat); 40 draws per rate (20 samples x holds 0,2).",
+  "rate_0_mm_s": {
+   "placed": 38,
+   "n": 40
+  },
+  "rate_0p3_mm_s": {
+   "placed": 0,
+   "n": 40,
+   "failures": {
+    "partner_side_clear": 33,
+    "retract_penetration": 7
+   }
+  },
+  "rate_0p5_mm_s": {
+   "placed": 0,
+   "n": 40,
+   "failures": {
+    "retract_or_nudge_penetration": 38,
+    "partner_side_clear": 1,
+    "correct_opening_inside": 1
+   }
+  }
+ }
+}
