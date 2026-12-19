@@ -49,6 +49,7 @@ N_LOWER = 24
 RELEASE_OPEN_S = 1.0            # place: slow open, index/middle first, thumb last
 N_RELEASE = 40
 SETTLE_S = .5                   # place: settle after release, before any push
+PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >= 29.9 mm)
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
 
@@ -130,7 +131,6 @@ class InsertPlanner:
         self.slot_xy = [(float(op['pos'][0]), float(op['pos'][0]) + float(op['size'][0])),
                         (float(op['pos'][1]) - float(op['size'][1]) / 2, float(op['pos'][1]) + float(op['size'][1]) / 2)]
         self.y_c = float(op['pos'][1] if y_c is None else y_c)
-        self.centre_com = False
         self.z_c = float(op['pos'][2] if z_c is None else z_c)
         self.mouth_x = float(mouth_x)
         self.base = np.asarray(base, float).copy()
@@ -279,7 +279,7 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None, place=False, open_order='thumb_last'):
+             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -307,8 +307,14 @@ class InsertPlanner:
         torso0 = q0[19:22].copy()
         self.report = dict(slot=self.slot, candidate=candidate.get('id'), failure=None)
 
-        self.centre_com = bool(place)
-        o_align, o_final = self.targets()
+        # place mode: the part's -y face rests on the lean wall (-y slot wall), LEAN_GAP_M off it, so the
+        # wall catches a lean and the partner side keeps its clearance; the COM is centred by this offset
+        y_lean = None
+        if place and lean_wall:
+            # origin placed so the partner-side clearance (far wall) is PARTNER_TARGET_MM, the part leaning on the
+            # lean (-y) wall side; the rule needs >= 29.9 mm
+            y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3
+        o_align, o_final = self.targets(centre_com=bool(place) and not lean_wall, y_override=y_lean)
         hold = self._part_pose(q0)
         self.report.update(hold_origin=hold[:3, 3].round(4).tolist(), align_origin=o_align.round(4).tolist(),
                            final_origin=o_final.round(4).tolist(),
@@ -634,13 +640,13 @@ class InsertPlanner:
         """Finger posture commanded while holding: the library close posture (the Pick command)."""
         return self.arm.fingers_q(candidate['close'])
 
-    def targets(self):
+    def targets(self, centre_com=False, y_override=None):
         """Part-origin targets (origin = CAD bounding-box centre) for align and for the end of the insert.
         The gripped (-x) end finishes SETBACK_M inside the mouth, as the source placement does
         (S13 origin x = 0.2318 = SETBACK_M - lo_x)."""
         # centre_com: the origin is offset so the COM (world y = -CAD z) sits on the slot centre line; the
         # part then stands on its base with no lateral offset (the settle study parts are laterally centred)
-        y = self.y_c + (float(self.com[2]) if self.centre_com else 0.)
+        y = float(y_override) if y_override is not None else self.y_c + (float(self.com[2]) if centre_com else 0.)
         o_align = np.array([self.mouth_x - FRONT_OFF_M - self.hi[0], y, self.z_c])
         o_final = np.array([self.mouth_x + SETBACK_M - self.lo[0], y, self.z_c])
         return o_align, o_final

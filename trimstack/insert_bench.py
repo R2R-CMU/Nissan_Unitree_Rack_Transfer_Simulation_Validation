@@ -318,7 +318,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
-                 z_c=1.1232, place=False, open_order='thumb_last'):
+                 z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -331,7 +331,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     if dy is None:
         if mode == 'insert':
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
-                                stop_insert=True, place=place, open_order=open_order)
+                                stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -339,16 +339,16 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     else:
         if mode == 'insert':   # no push: insert to the stop, release, retract, walk
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
-                                stop_insert=True, place=place, open_order=open_order)
+                                stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
-                                raise_order=raise_order, place=place, open_order=open_order)
+                                raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
 
 
 def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False,
-              open_order='thumb_last'):
+              open_order='thumb_last', lean_wall=False):
     """Closed-loop replan after the raise: the planner receives the encoders and the in-hand pose measured
     at that moment. The in-hand pose is the bench truth plus err_mm (stand-in for the wrist estimator)."""
     def rest(bench):
@@ -362,13 +362,13 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
         kw = dict(squeeze=0., raise_order=raise_order, hold_fingers=fingers)
         if mode == 'insert':
-            segs = P2.plan(q_now, T_est, cand, push=None, stop_insert=True, place=place, open_order=open_order, **kw)
+            segs = P2.plan(q_now, T_est, cand, push=None, stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall, **kw)
         elif dy is None:
             segs, _, _ = P2.plan_push_search(q_now, T_est, cand, squeeze=0., raise_order=raise_order,
                                              hold_fingers=fingers)
         else:
             segs = P2.plan(q_now, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), place=place,
-                           open_order=open_order, **kw)
+                           open_order=open_order, lean_wall=lean_wall, **kw)
         bench.replan = dict(T_est=np.round(T_est, 4).tolist(), fingers=np.round(fingers, 4).tolist(),
                             stop_origin_x=P2.report.get('stop_origin_x'), push=P2.report.get('push'),
                             push_reach_mm=P2.report.get('push_reach_mm'), stop_support=P2.report.get('stop_support'))
@@ -392,6 +392,7 @@ def main(argv=None):
     ap.add_argument('--replan', action='store_true', help='closed loop: replan the rest after the raise')
     ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
     ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous'])
+    ap.add_argument('--lean', action='store_true', help='place mode: part rests on the lean (-y) slot wall')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.place and a.dy is None:
@@ -401,17 +402,18 @@ def main(argv=None):
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                     a.squeeze, a.raise_order, a.mode, a.zc, a.place,
-                                                                    a.open_order)
+                                                                    a.open_order, a.lean)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
-                                                  a.open_order)
+                                                  a.open_order, a.lean)
             if a.replan else None)
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest)
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
     res['z_c'] = a.zc
     res['place'] = a.place
     res['open_order'] = a.open_order
+    res['lean_wall'] = a.lean
     res['stop_support'] = rep.get('stop_support')
     res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
                        hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
