@@ -298,6 +298,14 @@ class DestApproach(Approach):
     pulses = 0
     twf_starts = 0
     TWF_BACK_W = .42            # back-turn rate cap (rad/s); TRIM_DEST_TWF_BACK_W, default .42 = unchanged
+    PP = False                  # TRIM_DEST_PP (experiment, default off): pure-pursuit re-approach in the retry phase (implies PULSE budget)
+    PP_BACK_M = .35             # back off this far first (no in-place turn)
+    PP_V = .20
+    PP_LOOK_M = .40             # look-ahead distance on the goal line
+    PP_KP = 1.2
+    PP_WMAX = .32
+    PP_STOP_EX = .06            # brake point: range error at which the forward walk stops (coast about 0.05 m)
+    pp = None
     FWD_MIN = 0.0               # test knob (TRIM_DEST_FWD_MIN, default 0 = off): floor the retry forward speed when ex > 3 cm
     TWF_FORCE_LAT = 0.0         # test knob (TRIM_DEST_TWF_FORCE_LAT, default 0 = off): force one TWF correction at the dock settle
     twf_forced = False
@@ -369,8 +377,48 @@ class DestApproach(Approach):
         self.pulse = dict(end=float(self.t) + float(dur), twist=twist)
         return twist, False
 
+    def _pp_twist(self, yaw):
+        """Pure-pursuit re-approach: back off, then walk forward at PP_V while steering yaw to a look-ahead point on the goal
+        line. No in-place turn and no lateral command. Visual ex, ey and the estimator yaw only."""
+        ex = float(self.range + self.goal[0])
+        ey = float(self.goal[1] - self.y)
+        if self.window is None:
+            return np.zeros(3), True
+        wy, wyaw = self.window
+        if ex <= .03 and abs(ey) <= wy and abs(yaw) <= wyaw:
+            self.pp = None
+            return np.zeros(3), True
+        if self.t - self.retry_t0 > self.PULSE_TIMEOUT_S:
+            return np.zeros(3), True
+        if self.pp is None and abs(ey) <= wy:
+            return self._pulse_twist(yaw)          # only forward/yaw left: the pulse servo handles those (no attempt running)
+        if self.pp is None:
+            if self.pulses >= self.PULSE_MAX:
+                return np.zeros(3), True
+            self.pulses += 1
+            self.pp = dict(phase='back', t0=float(self.t), dur=self.PP_BACK_M / self.PULSE_VREAL)
+        p = self.pp
+        if p['phase'] == 'back':
+            if self.t - p['t0'] < p['dur']:
+                return np.array([-self.PP_V, 0., 0.]), False      # body frame: straight back
+            p['phase'], p['t0'] = 'fwd', float(self.t)
+            return np.zeros(3), False
+        if ex <= self.PP_STOP_EX:
+            # brake: hold for a fresh fix; if the lateral error is still out, drop the attempt (next tick backs off again)
+            p.setdefault('brake_t', float(self.t))
+            if abs(ey) <= wy:
+                self.pp = None                     # lateral inside the window: the pulse servo does the last few cm
+                return self._pulse_twist(yaw)
+            if self.t - p['brake_t'] >= self.PULSE_WAIT_S:
+                self.pp = None                     # still out after a fresh fix: next tick starts a new back-off (one pulse)
+            return np.zeros(3), False
+        look = max(self.PP_LOOK_M, .2)
+        desired = float(np.arctan2(ey, look))      # heading toward the goal-line point ahead (rack frame)
+        wz = float(np.clip(self.PP_KP * (desired - yaw), -self.PP_WMAX, self.PP_WMAX))
+        return np.array([self.PP_V, 0., wz]), False  # body-frame forward with yaw steering: sideways motion comes from the heading
+
     def _twf_active(self, yaw):
-        if not self.TWF:
+        if not self.TWF or self.PP:
             return False
         ey = float(self.goal[1] - self.y)
         if self.PULSE and self.pulse is not None and self.t < self.pulse['end'] + self.PULSE_WAIT_S:
@@ -445,7 +493,7 @@ class DestApproach(Approach):
             if self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
                 twist, done = np.zeros(3), False
             else:
-                twist, done = self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw)
+                twist, done = self._pp_twist(yaw) if self.PP else (self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw))
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))
@@ -490,6 +538,7 @@ class DestApproach(Approach):
                         self.retries += 1
                         self.retry_t0 = float(self.t)
                         self.retry_stage = True
+                        self.pp = None
                         self.halt = None
                         self.stage = 'retry servo'
                         self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start', retry=self.retries))
@@ -505,6 +554,7 @@ class DestApproach(Approach):
                     self.retries += 1
                     self.retry_t0 = float(self.t)
                     self.retry_stage = True
+                    self.pp = None
                     self.halt = None
                     self.stage = 'retry servo'
                     self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start (settle timeout)', retry=self.retries))

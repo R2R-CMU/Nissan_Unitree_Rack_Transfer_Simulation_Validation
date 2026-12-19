@@ -211,7 +211,8 @@ class TransferMission(NavMission):
         self.dest.TWF_FORCE_LAT = float(os.environ.get('TRIM_DEST_TWF_FORCE_LAT', '0') or 0)   # test knob: forced dock correction
         self.dest.FWD_MIN = float(os.environ.get('TRIM_DEST_FWD_MIN', '0') or 0)   # test knob: retry forward speed floor
         self.dest.TWF_BACK_W = float(os.environ.get('TRIM_DEST_TWF_BACK_W', '0.42') or 0.42)   # back-turn rate cap (experiment)
-        self.dest.PULSE = os.environ.get('TRIM_DEST_PULSE', '0') == '1'   # pulse servo for the retry phase (experiment)
+        self.dest.PP = os.environ.get('TRIM_DEST_PP', '0') == '1'   # pure-pursuit re-approach (experiment)
+        self.dest.PULSE = os.environ.get('TRIM_DEST_PULSE', '0') == '1' or self.dest.PP   # pulse servo for the retry phase (experiment)
         self.dest.PULSE_MAX = int(os.environ.get('TRIM_DEST_PULSE_MAX', '10')) if self.dest.PULSE else 10
         self.dest.LAT_MIN = min(float(os.environ.get('TRIM_DEST_LAT_MIN', '0')), self.dest.LAT_CLIP)   # floor never above the clip
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
