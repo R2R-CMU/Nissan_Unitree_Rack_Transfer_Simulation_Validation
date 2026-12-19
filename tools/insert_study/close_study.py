@@ -47,6 +47,8 @@ if a.lift_mm and not a.roll_sweep:
 if a.out.exists():
     sys.exit('choose a new output directory')
 sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
+sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan/tools/insert_study')
+from grip_schedule import open_pose, close_pose
 from trimstack.grasp_bench import Bench, NAMES, Tq
 from trimstack.job import ROOT
 
@@ -68,7 +70,7 @@ b = Bench(ROOT, 'part1', spec={'source_slot': 'D01', 'rack_index': 1, 'quat_wxyz
 m, d = b.m, b.d
 if a.open_extra:
     _lo = np.array([m.jnt_range[m.joint(k).id][0] for k in NAMES]); _hi = np.array([m.jnt_range[m.joint(k).id][1] for k in NAMES])
-    op = np.clip(_op_raw - a.open_extra * (cl - _op_raw), _lo, _hi)
+    op = open_pose(_op_raw, cl, a.open_extra, _lo, _hi)
 DT = m.opt.timestep
 part_rest = np.r_[rest0[:3] - centre, rest0[3:7]]
 if a.seed is not None:
@@ -237,8 +239,7 @@ def close_q(f):
         o2 = cl + (op - cl) * a.gap_frac
         return o2 + f * (cl - o2)
     if a.variant == 'opp_first':
-        win = {j: (0.0, 0.5) for j in opp_j}
-        win.update({j: (0.5, 1.0) for j in thumb_idx})
+        return close_pose(f, 'opp_first', op, cl)
     elif a.variant == 'thumb_first':
         win = {j: (0.0, 0.5) for j in thumb_idx}
         win.update({j: (0.5, 1.0) for j in opp_j})

@@ -48,6 +48,9 @@ ap.add_argument('--step-s', type=float, default=0.1)
 ap.add_argument('--allow-partial', action='store_true', help='follow the pivot path only up to its kinematic stop')
 ap.add_argument('--cl-target', choices=['rest', 'init'], default='rest', help='closed-loop target: -20 leaning rest (rest) or release-map initial pose, upright nominal at slot-centre y (init)')
 ap.add_argument('--closed-loop', type=int, default=0, help='path-end pose correction iterations (labelled pose stand-in)')
+ap.add_argument('--close-order', choices=['sim', 'opp_first'], default='sim', help='sim: all digits close together (default, earlier design); opp_first: opposing digits first, thumb second (close_study order)')
+ap.add_argument('--open-extra', type=float, default=0.0, help='open the digits this fraction of the close-open travel beyond the candidate open pose (close_study approach; joint limits respected). 0 = candidate open pose')
+ap.add_argument('--grip-min-N', type=float, default=3.0, help='post-close grip assertion (enforced only with --close-order opp_first): thumb and the opposing digit must each reach this force, else the path is not run')
 ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
@@ -57,6 +60,8 @@ sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
 from trimstack.grasp_bench import Bench, NAMES, Tq
 from trimstack.job import ROOT
 from trimstack import place_eval
+sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan/tools/insert_study')
+from grip_schedule import open_pose, close_pose, opposing_digit, grip_passed
 
 pinch = json.loads(a.pinch.read_text())
 cand = next(c for c in pinch['candidates'] if c['id'] == a.candidate)
@@ -75,6 +80,9 @@ cl = np.array([cand['close'][k] for k in NAMES])
 
 b = Bench(ROOT, 'part1', spec={'source_slot': 'D01', 'rack_index': 1, 'quat_wxyz': rest0[3:7].tolist(), 'rack_full': True})
 m, d = b.m, b.d
+if a.open_extra:
+    _lo = np.array([m.jnt_range[m.joint(k).id][0] for k in NAMES]); _hi = np.array([m.jnt_range[m.joint(k).id][1] for k in NAMES])
+    op = open_pose(op, cl, a.open_extra, _lo, _hi)
 DT = m.opt.timestep
 rng = np.random.default_rng(a.seed) if a.seed is not None else None
 part_rest = np.r_[rest0[:3] - centre, rest0[3:7]]
@@ -153,6 +161,21 @@ def contact_normals():
                 out[nm] += abs(float(f6[0]))
     return {k: round(v_, 3) for k, v_ in out.items()}
 
+def rack_contacts():
+    """Part-rack normal force and hand-rack contact count/force (evaluation logging only)."""
+    rack_g = set(np.where(b.groups == 0)[0].tolist())
+    part_g = set(np.where(b.groups == 5)[0].tolist())
+    hand_g = set(np.where((b.groups >= 1) & (b.groups <= 4))[0].tolist())
+    f6 = np.zeros(6); part_rack = 0.0; hand_rack = 0.0; n_hand = 0
+    for i in range(d.ncon):
+        c = d.contact[i]
+        g1, g2 = int(c.geom1), int(c.geom2)
+        if (g1 in rack_g and g2 in part_g) or (g2 in rack_g and g1 in part_g):
+            mj.mj_contactForce(m, d, i, f6); part_rack += abs(float(f6[0]))
+        elif (g1 in rack_g and g2 in hand_g) or (g2 in rack_g and g1 in hand_g):
+            mj.mj_contactForce(m, d, i, f6); hand_rack += abs(float(f6[0])); n_hand += 1
+    return dict(part_rack_N=round(part_rack, 3), hand_rack_N=round(hand_rack, 3), hand_rack_contacts=n_hand)
+
 def hand_touch_part():
     part_g = set(np.where(b.groups == 5)[0].tolist())
     hand_g = set(np.where((b.groups >= 1) & (b.groups <= 4))[0].tolist())
@@ -179,20 +202,33 @@ def log_ori(tag):
     ori_log[tag] = dict(ori(part_now()), tail_x_mm=round(tail_x_mm(part_now()), 2),
                         origin_bench_mm=np.round(1e3 * part_now()[:3], 2).tolist(), normal_N=contact_normals())
 
-log = dict(label=a.label, candidate=a.candidate, variant=a.variant, seed=a.seed, hold_s=a.hold_s, steps=[])
+log = dict(label=a.label, candidate=a.candidate, variant=a.variant, seed=a.seed, hold_s=a.hold_s, steps=[],
+           close_order=a.close_order, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op])
 
 # ---- A. approach (fingers open), 1.0 s
 drive(1.0, lerp(h_pre, h_grasp), lambda f: op)
 # ---- B. close to the candidate targets over 1.0 s, hold 1.0 s
-drive(1.0, lambda f: h_grasp, lambda f: op + f * (cl - op))
+drive(1.0, lambda f: h_grasp, lambda f: close_pose(f, a.close_order, op, cl))
 drive(1.0, lambda f: h_grasp, lambda f: cl)
 p_grasp_part = part_now().copy()
 log['after_close'] = dict(normal_N=contact_normals(), part_origin_mm=np.round(1e3 * (p_grasp_part[:3] - part_rest[:3]), 2).tolist(),
-                          tail_x_mm=round(tail_x_mm(p_grasp_part), 2))
+                          tail_x_mm=round(tail_x_mm(p_grasp_part), 2), contacts=rack_contacts())
+# grip assertion (before any path motion): thumb and the opposing digit each >= grip_min_N
+_digits = cand.get('digits') or cand.get('contact_digits')
+if _digits is None:
+    _scr = json.loads((a.pinch.parent / 'pinch_rack_screen.json').read_text())
+    _digits = next(c_ for c_ in _scr['candidates'] if c_['id'] == a.candidate)['digits']
+opp_d = opposing_digit(_digits)
+grip_ok = grip_passed(log['after_close']['normal_N'], opp_d, a.grip_min_N)
+grip_abort = a.close_order == 'opp_first' and not grip_ok      # the assertion gates the path only for the opposed grip; default runs keep their behaviour
+log['grip_check'] = dict(opp_digit=opp_d, threshold_N=a.grip_min_N, thumb_N=log['after_close']['normal_N']['thumb'],
+                         opp_N=log['after_close']['normal_N'][opp_d], passed=grip_ok, enforced=a.close_order == 'opp_first')
 # ---- C. pivot path
 Rend = Rot.from_quat(np.r_[rest_end[4:7], rest_end[3]])
 slerp = Slerp([0.0, 1.0], Rot.concatenate([Rot_rest, Rend]))
 path = [(np.asarray(s['origin_mm'], float) * 1e-3 - centre, slerp(float(s['t']))) for s in pivot_steps]
+if grip_abort:
+    path = []                                   # abort: the path is not run without the opposed grip
 prev = h_grasp
 fail = None
 for i, (p_k, R_k) in enumerate(path):
@@ -203,7 +239,7 @@ for i, (p_k, R_k) in enumerate(path):
     # EVALUATOR ABORT: stop when the sim part leaves the commanded pose by more than 20 mm (sim truth, not a policy input)
     err = 1e3 * float(np.linalg.norm(qp[:3] - p_k))
     log['steps'].append(dict(k=i, t=round(float(pc['steps'][i]['t']), 3), origin_err_mm=round(err, 2),
-                             tail_x_mm=round(tail_x_mm(qp), 2), normal_N=contact_normals()))
+                             tail_x_mm=round(tail_x_mm(qp), 2), normal_N=contact_normals(), **rack_contacts()))
     if err > 20.0:
         fail = dict(step=i, reason='part did not follow the fixture, origin error %.1f mm' % err)
         break
@@ -212,7 +248,11 @@ log['path_steps_run'] = len(path)
 log['pivot_complete'] = bool(pc.get('path_complete'))
 if path:
     log['commanded_end_orientation_vs_rest_deg'] = round(float(np.degrees((path[-1][1].inv() * R_ref).magnitude())), 6)
-if not path:
+if not path and grip_abort:
+    log['path_failure'] = dict(step=None, reason='grip check failed before the path (thumb %.2f N, %s %.2f N; need %.1f N each); path not run' % (
+        log['grip_check']['thumb_N'], opp_d, log['grip_check']['opp_N'], a.grip_min_N))
+    fail = log['path_failure']
+elif not path:
     log['path_failure'] = dict(step=0, reason='kinematic pivot path has no steps (stopped at %s)' % pc.get('stopped_at'))
     fail = log['path_failure']
 if fail is None:
@@ -384,6 +424,8 @@ if fail is None and pc.get('path_complete') and hist_t[-1] - hist_t[0] >= 0.5:
     world_q = np.asarray(hist_q, float).copy(); world_q[:, :3] += centre
     log['place_eval'] = place_eval.score(b.verts, np.asarray(hist_t), world_q, slot, slots=scene_slot,
                                          robot_touching=hand_touch_part(), warnings=0)
+elif grip_abort:
+    log['place_eval'] = 'not scored: grip check failed before the path (opp_first)'
 else:
     log['place_eval'] = 'not scored: path failed or pivot path incomplete (kinematic stop at %s)' % pc.get('stopped_at')
 log['warnings'] = int(sum(d.warning[i].number for i in range(len(d.warning))))

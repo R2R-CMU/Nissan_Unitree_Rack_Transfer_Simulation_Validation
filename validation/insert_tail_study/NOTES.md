@@ -582,3 +582,15 @@ Pivot solver (tail_slide_path.py --pivot) for part1-tail-0-807-1 (rack_candidate
 
 Trial (hand_pinch_trial.py, release_no_push, 0-807-1, new path): path failed at step 52 (origin error 20.4 mm). After close only the thumb loads (22.3 N); index and middle are 0 N. This is NOT the opposed grip (close_study opp_first with open-extra 0.5 loaded thumb 19.6 N and middle 17.2 N). The trial script has no opp_first or open-extra option, so this run does not test the opposed pinch. place_eval not scored.
 - Next (proposal, not run): add the opp_first close and open-extra 0.5 approach to hand_pinch_trial, or screen candidates for a loaded opposed pair before the path run. Do not read the trial as a grip-capacity result.
+
+## Opposed grip ported to the hand trial, 0-807-1 pivot path (19 Dec; development; cause not isolated)
+
+Code: tools/insert_study/grip_schedule.py (shared open_pose / close_pose / grip_passed) is used by close_study.py (identical outputs: reproduced close_study_C 0-807-1 optimal_snone exactly, gate 19.573 / 17.199 / 3.694 mm and all 300 samples) and by hand_pinch_trial.py.
+hand_pinch_trial.py new flags: --close-order {sim,opp_first} (default sim), --open-extra (default 0), --grip-min-N (default 3). Defaults reproduce the earlier release_no_push run on pivot_0807 exactly (same failure at step 52, same per-step digit forces and origin errors, same place_eval). Only new output keys: grip_check, close_order, open_extra, open_used_rad.
+Grip assertion (enforced with opp_first only): thumb and opposing digit each >= 3 N after the close, before any path motion; abort logs the failure and skips the path.
+
+Run: opp_first, open-extra 0.5, seed none, pivot_0807.json (81 steps). Grip check passed: thumb 19.56 N, middle 17.20 N, part-rack 1.04 N, hand-rack 0 N.
+- Path failed at step 51 (of 81): origin error 21.0 mm. Step 0 already 3.65 mm, 9.6 mm at step 8, 17.1 mm at step 48.
+- No digit unloaded: at step 51 thumb 21.6 N, middle 23.3 N. Part-rack force spikes to 14 N at step 48. Hand-rack contacts 0 throughout.
+- So the failure is origin tracking (the part does not follow the planned origin), not a digit unloading. Seeds 3 and 4 not run (not promising).
+- place_eval not scored (path failed). Lift/roll/orientation not evaluated.
