@@ -54,6 +54,7 @@ def nav3_trace(rec):
 
 
 class LocoSkill:
+    turn_wmax = None      # per-instance yaw-rate cap (experiment); None = module TURN_WMAX
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
 
     def __init__(self, root, weights):
@@ -190,7 +191,8 @@ class LocoSkill:
             if abs(err) < YAW_TOL:
                 return np.zeros(3)
             p['I'] = float(np.clip(p['I'] + err * DT, -.5, .5))
-            return np.array([0., 0., np.clip(TURN_KP * err + TURN_KI * p['I'], -TURN_WMAX, TURN_WMAX)])
+            wmax = self.turn_wmax or TURN_WMAX
+            return np.array([0., 0., np.clip(TURN_KP * err + TURN_KI * p['I'], -wmax, wmax)])
         if p['kind'] == 'walk_to':
             delta = p['goal'] - self.p
             dist = float(np.linalg.norm(delta))
@@ -285,7 +287,8 @@ class LocoSkill:
                     self.prim['I'] = float(np.clip(self.prim['I'] + err * DT, -.5, .5))
                     # Final approach: the planner ignores small yaw commands, so use a minimum step.
                     step = np.sign(err) * max(abs(TURN_KP * err + TURN_KI * self.prim['I']), .2)
-                    twist = np.array([0., 0., np.clip(step, -TURN_WMAX, TURN_WMAX)])
+                    wmax = self.turn_wmax or TURN_WMAX
+                    twist = np.array([0., 0., np.clip(step, -wmax, wmax)])
             else:
                 ok_heading = True
             # Turns settle on heading only: the gait keeps the pelvis gyro above the stance threshold.

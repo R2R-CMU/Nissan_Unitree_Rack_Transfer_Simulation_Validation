@@ -199,7 +199,7 @@ class TransferMission(NavMission):
         self.dest.brake_hold = os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') == '1'
         self.dest.LAT_GAIN = float(os.environ.get('TRIM_DEST_LAT_GAIN', '1.35'))
         self.dest.LAT_CLIP = float(os.environ.get('TRIM_DEST_LAT_CLIP', '0.135'))
-        self.dest.LAT_MIN = float(os.environ.get('TRIM_DEST_LAT_MIN', '0'))
+        self.dest.LAT_MIN = min(float(os.environ.get('TRIM_DEST_LAT_MIN', '0')), self.dest.LAT_CLIP)   # floor never above the clip
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
         return ev
@@ -229,8 +229,7 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
-if os.environ.get('TRIM_CARRY_TURN_WMAX'):
-    locomotion.TURN_WMAX = float(os.environ['TRIM_CARRY_TURN_WMAX'])
+TURN_WMAX_CARRY = float(os.environ['TRIM_CARRY_TURN_WMAX']) if os.environ.get('TRIM_CARRY_TURN_WMAX') else None   # per-skill, not process-wide
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
@@ -259,6 +258,8 @@ class Carry:
 
     def __init__(self, nav, pick, imu, root, slot, t_hold):
         self.nav = nav
+        if TURN_WMAX_CARRY is not None:
+            nav.skill.turn_wmax = TURN_WMAX_CARRY      # this run's locomotion only
         self.pick = pick
         self.imu = np.asarray(imu, float).copy()
         self.root = root
