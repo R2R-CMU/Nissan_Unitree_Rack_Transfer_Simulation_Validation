@@ -694,3 +694,20 @@ Interpretation: the rack-feasible candidates in this list cannot resist the 1.13
 Note: the earlier file validation/insert_tail_study/close_study/grip_capacity_rack_20261219.json (v1) is not committed; v2 supersedes it.
 - v3 (final, after the second review): the pass flag uses the pure-couple value (passes_moment_pure_couple); the net-force-free value is only an upper bound. The LP records cap-limited or failed solves (lp_flags); none occurred in the v3 run. Ranking unchanged: 0-807-1 first (grip passes), no candidate passes 1.13 N m. Final file: validation/insert_tail_study/close_study/grip_capacity_rack_v3_20261219.json. The v2 file is superseded.
 - Known limits (stated, not isolated): joint-limit reactions, damping, and torsional friction are not in the LP (they can only understate capacity); the net-force-free variant is not a pure grasp bound.
+
+## Grip-capacity screen validation: positive control and quasi-static requirement (development label; cause not isolated)
+
+Scratch inputs and outputs are in /home/r2r/nissan-dev-IJSMMgIh/grip_control_20261219/ (control) and pose_log_20261219/ (plan). No claims about limits are made here.
+
+Positive control, library hold part1-83-66784-c80 at its close pose (T_wrist_part = inv(T_part_hand)):
+- All contacts (links counted): grip passes (pads plus links; pad-only fails: index and middle pads 0 N, thumb pad 14.5 N, index link 7.5 N, middle link 6.9 N). Pure-couple min over x,y,z 0.089 N·m; net-force-free min 0.886 N·m.
+- Excluding link contacts (--no-links): no contacts remain, grip fails, capacity 0.
+- Reading: the zero result from the rack screen is caused by excluding link contacts, not by a conservative model. The library hold depends on link contacts on index and middle. c80 scores non-zero once links count, so it is the design reference (not near zero).
+- c80 library max_payload_moment_Nm = 0.440 N·m, which lies between the pure-couple (0.089) and net-force-free (0.886) values. The earlier 1.13 N·m requirement (off-plan run) exceeds the c80 library payload, so it is likely too high for the plan and should not be used as the target without the quasi-static check below.
+- Rack screen with links counted (screen_v4_links.json): 0-807-1 grip passes (pad and links), pure min 0.007, free min 0.058; 0-1205-0 grip passes with links (index link 24.2 N), free min 0.204, pure 0.
+
+Quasi-static grip moment from pivot_resolve3 (plan, no sim; part mass 0.135 kg, weight 1.324 N; pinch point to part CoM lever ~238 mm; CoM and pinch in the part frame from library and the 0-807-1 pad centroid):
+- Worst case (all weight carried by the grip, shelf share 0): max |moment| about part x,y,z = 0.034, 0.170, 0.296 N·m over the plan steps (norm 0.343 N·m).
+- Shelf share 1 (shelf carries the weight): max moments 0.003, 0.002, 0.005 N·m.
+- The 3.65 mm post-close offset (1.39 mm downward) on a plan that rides the shelf at -0.05 mm means the 17 N shelf force may be the hand pressing the part into the shelf rather than the grip load. This quasi-static figure excludes that push.
+- Requirement is the worst case over steps for each axis; compare axis-wise against the screen's per-axis capacities (pure-couple or free as chosen), not against the norm.

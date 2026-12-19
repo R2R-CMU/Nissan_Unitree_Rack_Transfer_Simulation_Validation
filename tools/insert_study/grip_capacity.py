@@ -38,6 +38,7 @@ ap.add_argument('--approach-s', type=float, default=1.0)
 ap.add_argument('--open-extra', type=float, default=0.5)
 ap.add_argument('--grip-min-N', type=float, default=3.0)
 ap.add_argument('--m-req', type=float, default=None, help='required moment (N m) to rank against')
+ap.add_argument('--no-links', action='store_true', help='post-hoc control: ignore link contacts in the LP and grip sums (simulation unchanged, links still touch during close and hold)')
 a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output file')
@@ -189,6 +190,8 @@ for row in rows:
         g1, g2 = int(c.geom1), int(c.geom2)
         if (g1 in hand_g and g2 in part_g) or (g2 in hand_g and g1 in part_g):
             hand_geom = g1 if g1 in hand_g else g2
+            if a.no_links and not (m.geom(hand_geom).name or '').startswith('pad_'):
+                continue
             mj.mj_contactForce(m, d, i, f6)
             n_frame = np.array(c.frame[:3]).copy()            # geom1 -> geom2
             n_in = n_frame if g2 in part_g else -n_frame       # from the hand onto the part
@@ -217,6 +220,9 @@ for row in rows:
                 link_N[c['digit']] += c['Fn_sim']
     opp_key = opp if opp in normal else 'middle'
     gp = grip_passed(normal, opp_key, a.grip_min_N)
+    # the same check with link contacts counted (the library hold uses link contacts on index and middle)
+    normal_all = {k: normal[k] + link_N[k] for k in normal}
+    gp_links = grip_passed(normal_all, opp_key, a.grip_min_N)
 
     # capacities
     axes = {'x': Rpart[:, 0], 'y': Rpart[:, 1], 'z': Rpart[:, 2]}
@@ -238,6 +244,7 @@ for row in rows:
     flags = sorted(set(LP_FLAGS)); LP_FLAGS.clear()
     cap_pc_min = min(cap_pc[k] for k in ('x', 'y', 'z'))
     rec = dict(id=cand_id, digits=digits, opp_digit=opp_key, normal_N=normal, link_N=link_N, grip_check_passed=gp,
+               grip_check_with_links_passed=(None if a.no_links else gp_links), no_links_variant=bool(a.no_links),
                contacts=[dict(digit=c['digit'], body=c['body'], geom=c['geom'], pos_mm=[round(1e3 * float(v), 2) for v in c['pos']],
                               n_in=[round(float(v), 4) for v in c['n_in']], mu=round(c['mu'], 3),
                               Fn_sim_N=round(c['Fn_sim'], 2)) for c in contacts],
