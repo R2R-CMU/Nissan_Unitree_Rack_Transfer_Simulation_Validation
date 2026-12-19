@@ -139,3 +139,18 @@ committed copies, which are otherwise unchanged).
 
 Not computed: hand depth limit (open and closed) for part2 and part3 (the insert planner, grasp library and hull are part1-only in this tree); wrist IK per slot for part1 beyond D01 (earlier notes: D02-D06 fail at the current docking at the first step; D07-D12 not tested).
 Part1 hand depth (from earlier tail study): full open clears 5 mm to X = -103 and fails at -90; at -90 the max opening with 5 mm clearance is 0.6; at -80, 0.5.
+
+## Reach study, corrected sweep (part2 at D01, roll 90, bottom-rest z)
+
+Reviewer fixes applied to tools/insert_study/part_slot_reach.py: sweep seeded from the final pose, outward; joint-jump guard
+0.28 rad; part-rack >= 0 required; origin z = bottom-rest (2 mm above the floor) by default (--z-mode slot keeps the planner
+centre convention); torso argument removed (it had no effect).
+
+Result with the corrected tool (JSON: reach/reach4_part2_D01_bottom_z_fixed_sweep.json):
+- final IK solves at bases x -0.347 and -0.3, z 0.62 to 0.784 for 13 of 14 candidates
+- no candidate reaches the required X = +6 mm with hand-rack >= 5 mm and part-rack >= 0
+- at X = +6 mm the hand-rack is -15 mm (hand penetrates target_row1_shelf); at X <= -10 mm the outward IK jumps by 1.1 to 3.4 rad
+- the earlier pass results (slot-centre z, dock-seeded sweep, no jump guard) are superseded and are not valid
+
+Open issue: the bottom-rest z and the planner's slot-centre z give different hand clearances; which one is the true rest for part2 at
+D01 is not settled. Not checked: part-rack contact in physics.
