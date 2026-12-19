@@ -185,6 +185,11 @@ class LocoSkill:
             return np.array([-BACK_SPEED, 0., 0.])
         if p['kind'] == 'vis_back':
             if p['r0'] is None:
+                if os.environ.get('NAV3_VISBACK_HOLD') == '1':
+                    # dev/nav3 (panel 7210): while waiting for the first fit, hold the heading the walk-back began with.
+                    # The gait drifts in yaw at zero command; the rack front then falls outside the fit window.
+                    err = float(p['yaw_u0'] - self.yaw_u)
+                    return np.array([0., 0., float(np.clip(1.2 * err, -.32, .32)) if abs(err) > .03 else 0.])
                 return np.zeros(3)          # waiting for the first rack-front fit; block() keeps moving
             if p['travel'] >= p['distance'] - VIS_LEAD:
                 return np.zeros(3)
