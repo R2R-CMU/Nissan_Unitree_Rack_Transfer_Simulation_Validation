@@ -37,7 +37,7 @@ Data: `followup2_20261220.json` in this directory. Normal check (no override) fo
 **Item 3, drop before release (hold 2, executed base -0.03 m / -3 deg; trace from squeeze, new option `--trace-from`).**
 - Reproduced: planner-given-b2 run 454.92 mm (same as before); planner nominal (blind) 473.05 mm.
 - Control: nominal hold 2 (normal check) places, partner 35.57 mm; the part moves smoothly along +x at z about 1120 mm during the insert.
-- Offset case, timeline (10 ms truth samples, planned stage names):
+- Offset case, timeline (10 ms truth samples, planned stage names; per-tick and 100 ms arrays are not committed, only the summaries in `mouth_stall_20261220.json` `timeline_summary`):
   - 0 to 2.9 s (squeeze, raise, align): part in hand (hand-part contact flag 1 throughout).
   - 3.3 to 4.5 s (insert): x stalls near -225 mm and z rises 1121 to 1152 mm; the planned insert is horizontal.
   - 4.9 to 5.3 s: z climbs to about 1312 mm while x runs from -292 to -785 mm. The part is still in contact.
@@ -74,7 +74,7 @@ All ten depth runs placed. Mean partner: 36.93 (0), 35.47 (+10), 36.05 (+16). De
 
 ## Follow-up 20261220b: mouth event, stall detector (DEVELOPMENT; not a pass claim)
 
-Data: `mouth_stall_20261220.json` (evaluation-only logs, 100 ms timelines). Labels: DEVELOPMENT DIAGNOSTIC; the stall detector is default OFF.
+Data: `mouth_stall_20261220.json` (evaluation-only logs; timeline arrays replaced by summaries, the raw timelines are not committed). Labels: DEVELOPMENT DIAGNOSTIC; the stall detector is default OFF.
 
 **Item 1, mouth event (hold 2, executed base -0.03 m / -3 deg, nominal planner).**
 - First part-rack contact: t = 3.846 s, insert stage. Pair: `target_divider_D01` with `part_S15` (geom h119), world (0.0, -319.2, 1081.5) mm. In part frame this is (+225, -39, -12) mm: the leading end of the part, on the -y edge, at the slot mouth plane. Peak normal force 69 N, then 3 to 8 N for about 0.65 s (until 4.5 s), 650 contact ticks in total.
