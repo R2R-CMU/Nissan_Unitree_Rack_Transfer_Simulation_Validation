@@ -55,9 +55,15 @@ TAIL_BAND_M = .060       # trailing band (from the trailing end) used to find th
 GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
 
 
-def hold_truth(m):
-    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench."""
-    z = np.load(HOLD_RUN / 'trajectory.npz', allow_pickle=True)
+def hold_seed(run=None):
+    """Engine seed of a recorded hold run (its config.json). The seed selects the pick, so it is the grasp setup."""
+    return int(json.loads((Path(run or HOLD_RUN) / 'config.json').read_text())['seed'])
+
+
+def hold_truth(m, run=None):
+    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench.
+    run: hold run directory (default HOLD_RUN, seed 0)."""
+    z = np.load(Path(run or HOLD_RUN) / 'trajectory.npz', allow_pickle=True)
     qf = np.asarray(z['final_qpos'], float)
     d = mj.MjData(m)
     d.qpos[:] = qf
@@ -539,11 +545,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
-                 retract_reverse=False):
+                 retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
-    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
         raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
@@ -556,7 +562,9 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
                                 part_roll_deg=part_roll_deg, walk_back_m=walk_back_m,
-                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse)
+                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse,
+                                retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir,
+                                hand_part_override_mm=hand_part_override_mm)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -568,7 +576,9 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
                                 part_roll_deg=part_roll_deg, walk_back_m=walk_back_m,
-                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse)
+                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse,
+                                retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir,
+                                hand_part_override_mm=hand_part_override_mm)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
                                 raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall,
@@ -691,6 +701,16 @@ def main(argv=None):
                     help='insert mode: the release retract retraces the insert track (fingers held at the release posture)')
     ap.add_argument('--insert-stop-m', type=float, default=None,
                     help='insert mode: hand-to-rack clearance (m) that stops the insert (default PUSH_STOP_M; -1 = no stop)')
+    ap.add_argument('--seed', type=int, default=None,
+                    help='engine seed of the grasp (pick) to use; must equal the seed of --hold-run (default: the recorded seed-0 hold)')
+    ap.add_argument('--hold-run', default=None,
+                    help='recorded hold run directory (config.json seed, trajectory.npz); default: the seed-0 c80 hold')
+    ap.add_argument('--retract-nudge-mm', type=float, default=0.,
+                    help='insert mode with --retract-reverse: hand move away from the released part before the retract (mm)')
+    ap.add_argument('--retract-nudge-dir', nargs=3, type=float, default=None,
+                    help='world-frame direction for the nudge (default: the closest pair of the plan)')
+    ap.add_argument('--hand-part-override-mm', type=float, default=0.,
+                    help='DEVELOPMENT: release hand-part penetration (mm) allowed through the plan check; logged as an override')
     ap.add_argument('--walk-back-m', type=float, default=None,
                     help='insert mode: after the release, back out along the slot axis by this distance (m) before the walk')
     ap.add_argument('--open-frac', type=float, default=1.0,
@@ -715,13 +735,25 @@ def main(argv=None):
             ap.error('--push replan replaces the old push: drop --dy')
         a.mode = 'insert'      # plan to the stop, release and settle; the push is planned after the retract
     root = ROOT
+    nudge_used = bool(a.retract_nudge_mm or a.retract_nudge_dir is not None or a.hand_part_override_mm)
+    if nudge_used and (not a.retract_reverse or a.mode != 'insert' or a.replan or a.push == 'replan'):
+        ap.error('--retract-nudge-mm, --retract-nudge-dir and --hand-part-override-mm need --mode insert --retract-reverse '
+                 '(not with --replan or --push replan)')
+    if a.retract_nudge_dir is not None and not a.retract_nudge_mm:
+        ap.error('--retract-nudge-dir needs --retract-nudge-mm > 0')
+    if a.seed is not None and hold_seed(a.hold_run) != a.seed:
+        ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                     a.squeeze, a.raise_order, a.mode, a.zc, a.place,
                                                                     a.open_order, a.lean, a.release,
                                                                     open_frac=a.open_frac,
                                                                     insert_depth_m=a.insert_depth_mm * 1e-3,
                                                                     part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
-                                                                    stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse)
+                                                                    stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse,
+                                                                    retract_nudge_m=a.retract_nudge_mm * 1e-3,
+                                                                    retract_nudge_dir=a.retract_nudge_dir,
+                                                                    hand_part_override_mm=a.hand_part_override_mm,
+                                                                    hold_run=a.hold_run)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
@@ -742,6 +774,14 @@ def main(argv=None):
     res['lean_wall'] = a.lean
     res['release'] = a.release
     res['open_frac'] = a.open_frac
+    res['retract_nudge_mm'] = a.retract_nudge_mm
+    res['retract_nudge_dir'] = a.retract_nudge_dir
+    res['hand_part_override_mm'] = a.hand_part_override_mm
+    res['seed'] = hold_seed(a.hold_run)
+    res['hold_run'] = str(a.hold_run or HOLD_RUN)
+    res['plan_overrides'] = rep.get('overrides', [])
+    res['nudge_dir'] = rep.get('nudge_dir')
+    res['nudge_mm'] = rep.get('nudge_mm')
     res['free_settle_s'] = FREE_SETTLE_S
     res['stop_support'] = rep.get('stop_support')
     res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),

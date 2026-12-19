@@ -471,7 +471,7 @@ class InsertPlanner:
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
-             retract_reverse=False, retract_nudge_m=0.0):
+             retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -487,6 +487,10 @@ class InsertPlanner:
         retract_reverse: the release retract retraces the insert track (fingers at the release posture) instead of a straight -x line.
         retract_nudge_m: with retract_reverse, first move the hand this far (m) away from the released part along the plan's
         hand-part closest pair (0 = no move; the reversed track is then not IK-solved).
+        retract_nudge_dir: optional world-frame 3-vector; with it the nudge goes along this direction instead of the
+        closest pair (development sweep; normalised).
+        hand_part_override_mm: development only. A release-stage hand-part penetration no deeper than this (mm) is
+        logged in report['overrides'] and not raised. 0 = the gate as it is.
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
@@ -707,9 +711,16 @@ class InsertPlanner:
                 dist_hp, pt_part, pt_hand, _g = self._pieces_dist(self.arm.d, self.hand_geoms, PART_QUERY_M, (o_stop, R_ins))
                 # MuJoCo returns the closest-pair points with the normal pointing from the part piece to the hand when
                 # the pair is apart, and the opposite way when they overlap; dividing by the signed distance fixes both
-                if abs(dist_hp) < 1e-9:
-                    raise ValueError('nudge: no hand-part closest pair within the query cap; nothing to move away from')
-                v = (np.asarray(pt_hand, float) - np.asarray(pt_part, float)) / dist_hp * float(retract_nudge_m)
+                if retract_nudge_dir is not None:
+                    dv = np.asarray(retract_nudge_dir, float)
+                    if dv.shape != (3,) or not np.all(np.isfinite(dv)) or np.linalg.norm(dv) < 1e-9:
+                        raise ValueError('retract_nudge_dir must be a finite non-zero 3-vector, got %r' % (retract_nudge_dir,))
+                    v = dv / np.linalg.norm(dv) * float(retract_nudge_m)
+                else:
+                    # _pieces_dist returns the query cap (PART_QUERY_M) with zero points when no pair is in range
+                    if abs(dist_hp) < 1e-9 or dist_hp >= PART_QUERY_M - 1e-12:
+                        raise ValueError('nudge: no hand-part closest pair in range; give retract_nudge_dir')
+                    v = (np.asarray(pt_hand, float) - np.asarray(pt_part, float)) / dist_hp * float(retract_nudge_m)
                 qn = run('nudge', lambda: self._ik_track(q_rel, [(p0 + v * u, R0) for u in np.linspace(0., 1., N_MOVE)]))
                 for q in qn:
                     q[-7:] = fing_rel
@@ -848,8 +859,12 @@ class InsertPlanner:
                                         released=None if origins is None else [(o, R_ins) for o in origins]))
             if rows[-1].get('hand_part_min_mm') is not None and rows[-1]['hand_part_min_mm'] < 0 \
                     and name != 'push':
-                self.report['failure'] = '%s: hand-part penetration %.2f mm' % (name, rows[-1]['hand_part_min_mm'])
-                raise Unreachable('%s: hand penetrates the released part by %.2f mm' % (name, -rows[-1]['hand_part_min_mm']))
+                if hand_part_override_mm and rows[-1]['hand_part_min_mm'] >= -float(hand_part_override_mm):
+                    self.report.setdefault('overrides', []).append(dict(stage=name, hand_part_min_mm=rows[-1]['hand_part_min_mm'],
+                                                                        override_mm=float(hand_part_override_mm)))
+                else:
+                    self.report['failure'] = '%s: hand-part penetration %.2f mm' % (name, rows[-1]['hand_part_min_mm'])
+                    raise Unreachable('%s: hand penetrates the released part by %.2f mm' % (name, -rows[-1]['hand_part_min_mm']))
         self.report['stages'] = rows
         if min(r['clear_rack_min_mm'] for r in rows) < 0:
             self.report['failure'] = 'part-rack penetration'

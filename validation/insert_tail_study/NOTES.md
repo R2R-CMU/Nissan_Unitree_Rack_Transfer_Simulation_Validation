@@ -969,3 +969,16 @@ Post-release hand nudge (retract_nudge_m, option; c80 recorded hold, roll 0, sto
 Insert-only sim (coordinator step 1): the planner has no insert-only mode without a release; the planned end at +6.0 mm with open 0.5 does not plan (above), so an insert-only run at +6.0 mm cannot be produced with the present planner. Not run.
 
 Nudge v2 (after review: sign normalised by the signed distance, hand moved to the release posture before the query, reversed track offset by the nudge, nudge must be >= 0; nudge_check_v2_c80_20261219.json): still fails. +6.0 mm: 0 mm retract -0.43 mm; 3 mm nudge -0.78 mm; 5 mm nudge -2.43 mm. -35.9 mm: 0 mm -0.38 mm; 3 mm -0.73 mm; 5 mm -2.37 mm. The nearest-pair direction does not open the hand from the part, so step 2 is not closed. Default plan hash identical. Development result; no limitation claim.
+
+Retreat-direction sweep (kinematic, c80 recorded hold, squeeze 0.3 slerp, open 0.5, +6.0 mm, reversed retract; retreat_sweep_planned_c80_20261219.json). Hand move 1, 2, 3, 5 mm, then the reversed retract. Minimum over the whole retract (nudge and retract stages), raw:
+- none: hand-part -0.43 mm, hand-rack 3.1 mm.
+- Best hand-part: +z 1 mm (-0.21 mm, rack 3.1); -x+y 1 mm (-0.21, rack 2.4); -x 2 mm (-0.31, rack 3.1). All negative.
+- Every direction stays negative on hand-part at every distance (worst -5.3 mm at -y 5 mm); hand-rack falls to 0.1 mm for +y 3 mm and 1.0 mm for z+y 3 mm.
+- 5 mm in +y, z+y, -x+y fails in the release (cheek).
+No direction clears both hand-part and hand-rack at >= 0.5 mm, so the max-clearance rule has no winner.
+
+Settled-pose check (free-settle predicted settled pose for the +6.0 mm case, bench to world by slot_centre_m; retreat_sweep_settled_c80_20261219.json): the settled part overlaps the open hand by 12.3 mm (hand-part -12.31 mm), and 1 to 5 mm of any direction changes it by under 0.4 mm. Part-rack minimum 2.0 mm. The settled pose does not clear under any retreat tested. Recorded as a finding; the default gate is unchanged. (An earlier settled sweep used bench coordinates without the slot-centre offset and read 50 mm, which was a frame error; superseded.)
+
+Development run (not a pass claim): insert_bench --mode insert, squeeze 0.3, slerp, open 0.5, stop disabled, reversed retract, +z 1 mm retreat, plan-check override hand_part_override_mm 0.5 (logged: nudge -0.21 mm, retract -0.21 mm), seed 0 (recorded hold). Label "development; plan-check override 0.5 mm". place_eval: inside true, no_overhang true, stable true, partner_free_width 42.28 mm (gate >= 29.9), mouth setback 10.1 mm, orientation error 8.65 deg, settled in D01, placed true. The JSON carries no separate part-displacement-at-retract value (not measured in this run); part_rack_ticks 6827 and part_robot_ticks 7423 are contact-tick counts over the run. run_plancheck_override05_c80_20261219.json. This measures whether the 0.2 mm graze matters in the sim; it is a development result, not a pass claim.
+
+Seeds: insert_bench now takes --seed N, which must equal the config seed of --hold-run (checked; default is the seed-0 recorded hold). The engine seed selects the pick, so a seed other than 0 needs a forced engine pick with that seed first (measured-hold runs did this for seed 0 only). The bench itself has no other randomness.
