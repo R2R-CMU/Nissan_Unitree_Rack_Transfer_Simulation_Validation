@@ -60,9 +60,9 @@ def hold_seed(run=None):
     return int(json.loads((Path(run or HOLD_RUN) / 'config.json').read_text())['seed'])
 
 
-def hold_truth(m, run=None):
-    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench.
-    run: hold run directory (default HOLD_RUN, seed 0)."""
+def hold_frames(m, run=None):
+    """Recorded hold end: (encoder posture, truth wrist-to-part transform, wrist pose in the bench frame).
+    run: hold run directory (default HOLD_RUN, seed 0). Used only to initialise the bench and for evaluation."""
     z = np.load(Path(run or HOLD_RUN) / 'trajectory.npz', allow_pickle=True)
     qf = np.asarray(z['final_qpos'], float)
     d = mj.MjData(m)
@@ -72,7 +72,22 @@ def hold_truth(m, run=None):
     Tw[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
     Tp = np.eye(4); Tp[:3, :3] = d.xmat[m.body(BENCH_PART).id].reshape(3, 3)
     Tp[:3, 3] = d.xpos[m.body(BENCH_PART).id]
-    return qf[:50].copy(), np.linalg.inv(Tw) @ Tp
+    return qf[:50].copy(), np.linalg.inv(Tw) @ Tp, Tw
+
+
+def hold_truth(m, run=None):
+    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench."""
+    q, T, _ = hold_frames(m, run)
+    return q, T
+
+
+def base_pose_offset(ey, yaw_deg):
+    """Executed dock base with a docking error: ey (m, along bench y) and yaw (deg about z) from DOCK_BASE."""
+    b = np.array(DOCK_BASE, float)
+    p = b[:3] + np.array([0., float(ey), 0.])
+    from scipy.spatial.transform import Rotation as _R
+    x, y, z, w = (_R.from_euler('z', float(yaw_deg), degrees=True) * _R.from_quat([b[4], b[5], b[6], b[3]])).as_quat()
+    return np.array([p[0], p[1], p[2], w, x, y, z])
 
 
 def part_vertices(m):
@@ -100,8 +115,9 @@ def classify(m, g):
 
 
 class Bench:
-    def __init__(self, planner, q_hold, T_truth):
+    def __init__(self, planner, q_hold, T_truth, base=None):
         self.P = planner
+        self.base = np.asarray(DOCK_BASE if base is None else base, float)   # executed dock base (docking error)
         self.m = model(scene_for('S15', 'standard', True, ROOT))
         self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
         self.d = mj.MjData(self.m)
@@ -126,7 +142,7 @@ class Bench:
     def reset(self):
         d, m = self.d, self.m
         mj.mj_resetData(m, d)
-        d.qpos[:7] = DOCK_BASE
+        d.qpos[:7] = self.base
         d.qpos[7:50] = self.q_hold[7:50]
         mj.mj_kinematics(m, d)
         wrist = np.eye(4)
@@ -461,14 +477,14 @@ def part_trace(bench, times, poses, rel_start):
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False):
+                trace_part=False, exec_base=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
     push_fn(bench) -> segments: post-release push replan, called after the separation (or the retract).
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
-    bench = Bench(planner, q_hold, T_truth)
+    bench = Bench(planner, q_hold, T_truth, base=exec_base)
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
     bench.corr_on = bool(corr)
@@ -648,16 +664,28 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
-                 finger_open=None, release_order=None):
-    """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
+                 finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None):
+    """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
+    est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
+    applied to the estimate only; execution stays on the recorded truth."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
-    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
+    q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
         raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
     T_est = T_truth.copy()
     T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
+    if est_dt_mm is not None or est_rot_deg is not None:
+        # world perturbation of the estimated part pose: rotation about the part's own origin (not the world origin),
+        # then translation in the world frame
+        Rd = Rotation.from_rotvec(np.radians(np.zeros(3) if est_rot_deg is None else np.asarray(est_rot_deg, float))).as_matrix()
+        dt = (np.zeros(3) if est_dt_mm is None else np.asarray(est_dt_mm, float)) * 1e-3
+        Pw = Tw @ T_est
+        Pw2 = np.eye(4)
+        Pw2[:3, :3] = Rd @ Pw[:3, :3]
+        Pw2[:3, 3] = Pw[:3, 3] + dt
+        T_est = np.linalg.inv(Tw) @ Pw2
     if dy is None:
         if mode == 'insert':
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
@@ -810,6 +838,12 @@ def main(argv=None):
                     help='insert mode: per-finger open fractions at the release (default: --open-frac for all)')
     ap.add_argument('--release-order', default=None, choices=['thumb_first'],
                     help='insert mode: thumb opens first, then the others (default: all together)')
+    ap.add_argument('--est-dt-mm', nargs=3, type=float, default=None, metavar=('X', 'Y', 'Z'),
+                    help='DEVELOPMENT: world perturbation of the planner estimate of the part position (mm); execution unchanged')
+    ap.add_argument('--est-rot-deg', nargs=3, type=float, default=None, metavar=('X', 'Y', 'Z'),
+                    help='DEVELOPMENT: world rotation perturbation of the planner estimate (rotvec, deg)')
+    ap.add_argument('--exec-base-ey', type=float, default=None, help='DEVELOPMENT: executed dock base y offset (m); planner unchanged')
+    ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
     ap.add_argument('--trace-part', action='store_true',
                     help='DEVELOPMENT: write <label>_part_trace.json (truth part pose every 10 ms from the release, part-hand contact intervals)')
     ap.add_argument('--seed', type=int, default=None,
@@ -857,19 +891,36 @@ def main(argv=None):
         ap.error('--finger-open and --release-order need --mode insert without --place, --replan, --push replan or --release limp')
     if a.seed is not None and hold_seed(a.hold_run) != a.seed:
         ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
-    planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
-                                                                    a.squeeze, a.raise_order, a.mode, a.zc, a.place,
-                                                                    a.open_order, a.lean, a.release,
-                                                                    open_frac=a.open_frac,
-                                                                    insert_depth_m=a.insert_depth_mm * 1e-3,
-                                                                    part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
-                                                                    stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse,
-                                                                    retract_nudge_m=a.retract_nudge_mm * 1e-3,
-                                                                    retract_nudge_dir=a.retract_nudge_dir,
-                                                                    hand_part_override_mm=a.hand_part_override_mm,
-                                                                    hold_run=a.hold_run,
-                                                                    finger_open=None if a.finger_open is None else tuple(a.finger_open),
-                                                                    release_order=a.release_order)
+    exec_base = None
+    if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None:
+        exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0.)
+    try:
+        planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
+                                                                        a.squeeze, a.raise_order, a.mode, a.zc, a.place,
+                                                                        a.open_order, a.lean, a.release,
+                                                                        open_frac=a.open_frac,
+                                                                        insert_depth_m=a.insert_depth_mm * 1e-3,
+                                                                        part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
+                                                                        stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse,
+                                                                        retract_nudge_m=a.retract_nudge_mm * 1e-3,
+                                                                        retract_nudge_dir=a.retract_nudge_dir,
+                                                                        hand_part_override_mm=a.hand_part_override_mm,
+                                                                        hold_run=a.hold_run,
+                                                                        finger_open=None if a.finger_open is None else tuple(a.finger_open),
+                                                                        release_order=a.release_order,
+                                                                    est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg)
+        planned_stages = [r for r in (rep.get('stages') or []) if r.get('stage') in ('nudge', 'retract')]
+        overlap = [r['hand_part_min_mm'] for r in planned_stages if r.get('hand_part_min_mm') is not None]
+        racks = [r['hand_rack_min_mm'] for r in (rep.get('stages') or []) if r.get('hand_rack_min_mm') is not None]
+        planned = dict(planned_overlap_mm=min(overlap) if overlap else None, planned_hand_rack_min_mm=min(racks) if racks else None)
+    except Unreachable as exc:
+        out = Path(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        rec = dict(label=a.label, plan_failed=str(exc), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+                   exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm)
+        (out / (a.label + '.json')).write_text(json.dumps(rec, indent=1, default=float))
+        print(json.dumps(rec, default=float))
+        return
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
@@ -880,7 +931,7 @@ def main(argv=None):
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base)
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad
@@ -892,6 +943,10 @@ def main(argv=None):
     res['release'] = a.release
     res['open_frac'] = a.open_frac
     res['finger_open'] = a.finger_open
+    res.update(planned)
+    res['est_dt_mm'] = a.est_dt_mm
+    res['est_rot_deg'] = a.est_rot_deg
+    res['exec_base'] = None if exec_base is None else [float(v) for v in exec_base]
     res['release_order'] = a.release_order
     res['retract_nudge_mm'] = a.retract_nudge_mm
     res['retract_nudge_dir'] = a.retract_nudge_dir

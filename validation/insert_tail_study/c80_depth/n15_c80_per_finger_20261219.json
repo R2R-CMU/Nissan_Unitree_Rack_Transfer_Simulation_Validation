@@ -1,0 +1,259 @@
+{
+ "scope": "development; c80 forced picks on S15 with seeds 10-24 (new seeds, not 641-645/611-640/7200-7339/95000-96000); per-finger release (thumb 1.0, middle 0.5, index 1.0), normal check, no override. Development, not a pass claim.",
+ "placed_pass": {
+  "count": 11,
+  "n": 15,
+  "wilson95": [
+   0.48,
+   0.891
+  ]
+ },
+ "hold_reached": 14,
+ "rows": [
+  {
+   "seed": 10,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.48,
+    "mouth_setback_mm": 9.62,
+    "orientation_error_deg": 13.63,
+    "failed": []
+   }
+  },
+  {
+   "seed": 11,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.28,
+    "mouth_setback_mm": 9.82,
+    "orientation_error_deg": 13.78,
+    "failed": []
+   }
+  },
+  {
+   "seed": 12,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.45,
+    "mouth_setback_mm": 10.97,
+    "orientation_error_deg": 13.58,
+    "failed": []
+   }
+  },
+  {
+   "seed": 13,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 38.63,
+    "mouth_setback_mm": 9.02,
+    "orientation_error_deg": 11.21,
+    "failed": []
+   }
+  },
+  {
+   "seed": 14,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": false,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 29.15,
+    "mouth_setback_mm": 9.81,
+    "orientation_error_deg": 18.66,
+    "failed": [
+     "partner_side_clear"
+    ]
+   }
+  },
+  {
+   "seed": 15,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 36.03,
+    "mouth_setback_mm": 10.94,
+    "orientation_error_deg": 13.12,
+    "failed": []
+   }
+  },
+  {
+   "seed": 16,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.1,
+    "mouth_setback_mm": 9.76,
+    "orientation_error_deg": 13.93,
+    "failed": []
+   }
+  },
+  {
+   "seed": 17,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 36.48,
+    "mouth_setback_mm": 9.45,
+    "orientation_error_deg": 12.83,
+    "failed": []
+   }
+  },
+  {
+   "seed": 18,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 38.6,
+    "mouth_setback_mm": 9.29,
+    "orientation_error_deg": 11.22,
+    "failed": []
+   }
+  },
+  {
+   "seed": 19,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": null,
+    "inside": null,
+    "no_overhang": null,
+    "stable": null,
+    "partner_free_width_mm": null,
+    "mouth_setback_mm": null,
+    "orientation_error_deg": null,
+    "failed": null
+   }
+  },
+  {
+   "seed": 20,
+   "pick_stop": "opposed finger load lost",
+   "hold_reached": false,
+   "place_eval": {
+    "placed": null,
+    "inside": null,
+    "no_overhang": null,
+    "stable": null,
+    "partner_free_width_mm": null,
+    "mouth_setback_mm": null,
+    "orientation_error_deg": null,
+    "failed": null
+   }
+  },
+  {
+   "seed": 21,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": null,
+    "inside": null,
+    "no_overhang": null,
+    "stable": null,
+    "partner_free_width_mm": null,
+    "mouth_setback_mm": null,
+    "orientation_error_deg": null,
+    "failed": null
+   }
+  },
+  {
+   "seed": 22,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.43,
+    "mouth_setback_mm": 9.57,
+    "orientation_error_deg": 13.66,
+    "failed": []
+   }
+  },
+  {
+   "seed": 23,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 35.23,
+    "mouth_setback_mm": 10.83,
+    "orientation_error_deg": 13.76,
+    "failed": []
+   }
+  },
+  {
+   "seed": 24,
+   "pick_stop": "Grip and full clearance need independent confirmation",
+   "hold_reached": true,
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 34.69,
+    "mouth_setback_mm": 9.78,
+    "orientation_error_deg": 14.26,
+    "failed": []
+   }
+  }
+ ],
+ "failures": [
+  {
+   "seed": 20,
+   "reason": "pick did not reach hold: opposed finger load lost; plan rejected (rack collision)"
+  },
+  {
+   "seed": 19,
+   "reason": "hold reached; plan failed: discontinuous insert track"
+  },
+  {
+   "seed": 21,
+   "reason": "hold reached; plan failed: discontinuous insert track"
+  },
+  {
+   "seed": 14,
+   "reason": "placed false: partner_side_clear (partner 29.15 mm, below the 29.9 mm gate)"
+  }
+ ]
+}

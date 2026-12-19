@@ -1,0 +1,944 @@
+[
+ {
+  "run": "base_h0_ey+0.03",
+  "planned_overlap_mm": 3.47,
+  "planned_hand_rack_min_mm": 3.1,
+  "retract_drag_mm": 75.674,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": -0.0,
+   "setback": -81.08
+  }
+ },
+ {
+  "run": "base_h0_ey-0.03",
+  "planned_overlap_mm": 3.47,
+  "planned_hand_rack_min_mm": 3.1,
+  "retract_drag_mm": 0.0,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 643.46,
+   "setback": -2706.4
+  }
+ },
+ {
+  "run": "base_h0_yaw+3",
+  "planned_overlap_mm": 3.47,
+  "planned_hand_rack_min_mm": 3.1,
+  "retract_drag_mm": 66.76,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": -0.0,
+   "setback": -75.97
+  }
+ },
+ {
+  "run": "base_h0_yaw-3",
+  "planned_overlap_mm": 3.47,
+  "planned_hand_rack_min_mm": 3.1,
+  "retract_drag_mm": 0.278,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 376.2,
+   "setback": -2798.0
+  }
+ },
+ {
+  "run": "base_h2_ey+0.03",
+  "planned_overlap_mm": 2.79,
+  "planned_hand_rack_min_mm": 2.66,
+  "retract_drag_mm": 83.564,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 1.85,
+   "setback": -86.66
+  }
+ },
+ {
+  "run": "base_h2_ey-0.03",
+  "planned_overlap_mm": 2.79,
+  "planned_hand_rack_min_mm": 2.66,
+  "retract_drag_mm": 11.627,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 315.53,
+   "setback": -2837.22
+  }
+ },
+ {
+  "run": "base_h2_yaw+3",
+  "planned_overlap_mm": 2.79,
+  "planned_hand_rack_min_mm": 2.66,
+  "retract_drag_mm": 79.245,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": -0.0,
+   "setback": -85.39
+  }
+ },
+ {
+  "run": "base_h2_yaw-3",
+  "planned_overlap_mm": 2.79,
+  "planned_hand_rack_min_mm": 2.66,
+  "retract_drag_mm": 6.76,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 304.11,
+   "setback": -2806.69
+  }
+ },
+ {
+  "run": "h0_combined",
+  "planned_overlap_mm": 1.01,
+  "planned_hand_rack_min_mm": 4.04,
+  "retract_drag_mm": 0.067,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 30.36,
+   "setback": 14.4
+  }
+ },
+ {
+  "run": "h0_pitch+1",
+  "planned_overlap_mm": 3.04,
+  "planned_hand_rack_min_mm": 4.15,
+  "retract_drag_mm": 0.026,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.48,
+   "setback": 11.46
+  }
+ },
+ {
+  "run": "h0_pitch-1",
+  "planned_overlap_mm": 4.04,
+  "planned_hand_rack_min_mm": 2.04,
+  "retract_drag_mm": 1.37,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.37,
+   "setback": 10.13
+  }
+ },
+ {
+  "run": "h0_roll+1",
+  "plan_failed": "walk posture: no reachable drop"
+ },
+ {
+  "run": "h0_roll-1",
+  "planned_overlap_mm": 1.25,
+  "planned_hand_rack_min_mm": 6.45,
+  "retract_drag_mm": 0.038,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 34.65,
+   "setback": 10.48
+  }
+ },
+ {
+  "run": "h0_x+3",
+  "planned_overlap_mm": 2.92,
+  "planned_hand_rack_min_mm": 4.01,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 42.51,
+   "setback": 10.38
+  }
+ },
+ {
+  "run": "h0_x-3",
+  "planned_overlap_mm": 4.24,
+  "planned_hand_rack_min_mm": 2.19,
+  "retract_drag_mm": 1.057,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.81,
+   "setback": 11.22
+  }
+ },
+ {
+  "run": "h0_y+3",
+  "planned_overlap_mm": 0.53,
+  "planned_hand_rack_min_mm": 5.89,
+  "retract_drag_mm": 1.111,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 32.17,
+   "setback": 11.64
+  }
+ },
+ {
+  "run": "h0_y-3",
+  "planned_overlap_mm": 2.96,
+  "planned_hand_rack_min_mm": 0.3,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 40.78,
+   "setback": 9.7
+  }
+ },
+ {
+  "run": "h0_yaw+1",
+  "planned_overlap_mm": 3.77,
+  "planned_hand_rack_min_mm": 2.94,
+  "retract_drag_mm": 1.819,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 30.09,
+   "setback": 10.55
+  }
+ },
+ {
+  "run": "h0_yaw-1",
+  "planned_overlap_mm": 3.19,
+  "planned_hand_rack_min_mm": 3.29,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 41.29,
+   "setback": 10.74
+  }
+ },
+ {
+  "run": "h0_z+3",
+  "planned_overlap_mm": 2.32,
+  "planned_hand_rack_min_mm": 2.46,
+  "retract_drag_mm": 0.025,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 34.99,
+   "setback": 13.47
+  }
+ },
+ {
+  "run": "h0_z-3",
+  "planned_overlap_mm": 3.66,
+  "planned_hand_rack_min_mm": 3.74,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.14,
+   "setback": 7.6
+  }
+ },
+ {
+  "run": "h1_combined",
+  "planned_overlap_mm": 0.46,
+  "planned_hand_rack_min_mm": 3.48,
+  "retract_drag_mm": 0.068,
+  "place_eval": {
+   "placed": false,
+   "inside": false,
+   "no_overhang": false,
+   "stable": true,
+   "partner": 527.36,
+   "setback": -2867.16
+  }
+ },
+ {
+  "run": "h1_pitch+1",
+  "planned_overlap_mm": 3.18,
+  "planned_hand_rack_min_mm": 3.6,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 42.12,
+   "setback": 11.35
+  }
+ },
+ {
+  "run": "h1_pitch-1",
+  "planned_overlap_mm": 4.34,
+  "planned_hand_rack_min_mm": 1.51,
+  "retract_drag_mm": 2.022,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.39,
+   "setback": 9.75
+  }
+ },
+ {
+  "run": "h1_roll+1",
+  "plan_failed": "walk posture: no reachable drop"
+ },
+ {
+  "run": "h1_roll-1",
+  "planned_overlap_mm": 1.41,
+  "planned_hand_rack_min_mm": 5.9,
+  "retract_drag_mm": 1.796,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 31.77,
+   "setback": 10.09
+  }
+ },
+ {
+  "run": "h1_x+3",
+  "planned_overlap_mm": 3.09,
+  "planned_hand_rack_min_mm": 3.46,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 42.53,
+   "setback": 10.17
+  }
+ },
+ {
+  "run": "h1_x-3",
+  "planned_overlap_mm": 4.58,
+  "planned_hand_rack_min_mm": 1.67,
+  "retract_drag_mm": 1.492,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.71,
+   "setback": 10.5
+  }
+ },
+ {
+  "run": "h1_y+3",
+  "planned_overlap_mm": 0.81,
+  "planned_hand_rack_min_mm": 5.35,
+  "retract_drag_mm": 0.008,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.36,
+   "setback": 7.7
+  }
+ },
+ {
+  "run": "h1_y-3",
+  "plan_failed": "rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+ },
+ {
+  "run": "h1_yaw+1",
+  "planned_overlap_mm": 4.0,
+  "planned_hand_rack_min_mm": 2.45,
+  "retract_drag_mm": 2.093,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.76,
+   "setback": 10.21
+  }
+ },
+ {
+  "run": "h1_yaw-1",
+  "plan_failed": "walk posture: no reachable drop"
+ },
+ {
+  "run": "h1_z+3",
+  "planned_overlap_mm": 1.74,
+  "planned_hand_rack_min_mm": 1.87,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.52,
+   "setback": 13.25
+  }
+ },
+ {
+  "run": "h1_z-3",
+  "planned_overlap_mm": 3.65,
+  "planned_hand_rack_min_mm": 3.25,
+  "retract_drag_mm": 0.01,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 34.84,
+   "setback": 7.43
+  }
+ },
+ {
+  "run": "h2_combined",
+  "planned_overlap_mm": -0.74,
+  "planned_hand_rack_min_mm": 3.07,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.11,
+   "setback": 13.27
+  }
+ },
+ {
+  "run": "h2_pitch+1",
+  "planned_overlap_mm": 1.96,
+  "planned_hand_rack_min_mm": 3.6,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 42.33,
+   "setback": 10.57
+  }
+ },
+ {
+  "run": "h2_pitch-1",
+  "planned_overlap_mm": 3.42,
+  "planned_hand_rack_min_mm": 1.67,
+  "retract_drag_mm": 1.719,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.01,
+   "setback": 9.69
+  }
+ },
+ {
+  "run": "h2_roll+1",
+  "plan_failed": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+ },
+ {
+  "run": "h2_roll-1",
+  "planned_overlap_mm": 0.39,
+  "planned_hand_rack_min_mm": 6.03,
+  "retract_drag_mm": 2.244,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 30.79,
+   "setback": 9.47
+  }
+ },
+ {
+  "run": "h2_x+3",
+  "planned_overlap_mm": 2.19,
+  "planned_hand_rack_min_mm": 3.44,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 40.24,
+   "setback": 9.37
+  }
+ },
+ {
+  "run": "h2_x-3",
+  "planned_overlap_mm": 3.67,
+  "planned_hand_rack_min_mm": 1.88,
+  "retract_drag_mm": 1.856,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 27.66,
+   "setback": 10.2
+  }
+ },
+ {
+  "run": "h2_y+3",
+  "planned_overlap_mm": 0.03,
+  "planned_hand_rack_min_mm": 5.48,
+  "retract_drag_mm": 0.008,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.17,
+   "setback": 10.75
+  }
+ },
+ {
+  "run": "h2_y-3",
+  "plan_failed": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+ },
+ {
+  "run": "h2_yaw+1",
+  "planned_overlap_mm": 3.16,
+  "planned_hand_rack_min_mm": 2.4,
+  "retract_drag_mm": 2.607,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.92,
+   "setback": 9.72
+  }
+ },
+ {
+  "run": "h2_yaw-1",
+  "planned_overlap_mm": 2.42,
+  "planned_hand_rack_min_mm": 2.86,
+  "retract_drag_mm": 0.009,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 38.06,
+   "setback": 9.79
+  }
+ },
+ {
+  "run": "h2_z+3",
+  "planned_overlap_mm": 0.57,
+  "planned_hand_rack_min_mm": 2.0,
+  "retract_drag_mm": 0.009,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.04,
+   "setback": 12.54
+  }
+ },
+ {
+  "run": "h2_z-3",
+  "planned_overlap_mm": 2.29,
+  "planned_hand_rack_min_mm": 3.32,
+  "retract_drag_mm": 0.01,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.51,
+   "setback": 6.73
+  }
+ },
+ {
+  "run": "h3_combined",
+  "planned_overlap_mm": -0.7,
+  "planned_hand_rack_min_mm": 3.33,
+  "retract_drag_mm": 1.386,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.48,
+   "setback": 9.23
+  }
+ },
+ {
+  "run": "h3_pitch+1",
+  "planned_overlap_mm": 1.97,
+  "planned_hand_rack_min_mm": 3.76,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 43.26,
+   "setback": 10.46
+  }
+ },
+ {
+  "run": "h3_pitch-1",
+  "planned_overlap_mm": 3.52,
+  "planned_hand_rack_min_mm": 1.81,
+  "retract_drag_mm": 2.767,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.36,
+   "setback": 8.92
+  }
+ },
+ {
+  "run": "h3_roll+1",
+  "plan_failed": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+ },
+ {
+  "run": "h3_roll-1",
+  "planned_overlap_mm": 0.46,
+  "planned_hand_rack_min_mm": 6.16,
+  "retract_drag_mm": 0.009,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.77,
+   "setback": 9.08
+  }
+ },
+ {
+  "run": "h3_x+3",
+  "planned_overlap_mm": 2.14,
+  "planned_hand_rack_min_mm": 3.64,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 41.89,
+   "setback": 9.27
+  }
+ },
+ {
+  "run": "h3_x-3",
+  "planned_overlap_mm": 3.77,
+  "planned_hand_rack_min_mm": 2.04,
+  "retract_drag_mm": 2.775,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 29.09,
+   "setback": 9.87
+  }
+ },
+ {
+  "run": "h3_y+3",
+  "planned_overlap_mm": 0.08,
+  "planned_hand_rack_min_mm": 5.66,
+  "retract_drag_mm": 0.007,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.06,
+   "setback": 10.46
+  }
+ },
+ {
+  "run": "h3_y-3",
+  "planned_overlap_mm": 1.58,
+  "planned_hand_rack_min_mm": 0.02,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.87,
+   "setback": 8.33
+  }
+ },
+ {
+  "run": "h3_yaw+1",
+  "planned_overlap_mm": 3.15,
+  "planned_hand_rack_min_mm": 2.61,
+  "retract_drag_mm": 0.167,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.99,
+   "setback": 9.25
+  }
+ },
+ {
+  "run": "h3_yaw-1",
+  "planned_overlap_mm": 2.47,
+  "planned_hand_rack_min_mm": 2.97,
+  "retract_drag_mm": 0.007,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 37.4,
+   "setback": 9.6
+  }
+ },
+ {
+  "run": "h3_z+3",
+  "planned_overlap_mm": 0.58,
+  "planned_hand_rack_min_mm": 2.2,
+  "retract_drag_mm": 0.039,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.33,
+   "setback": 12.41
+  }
+ },
+ {
+  "run": "h3_z-3",
+  "planned_overlap_mm": 2.36,
+  "planned_hand_rack_min_mm": 3.48,
+  "retract_drag_mm": 0.01,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.17,
+   "setback": 6.67
+  }
+ },
+ {
+  "run": "h4_combined",
+  "planned_overlap_mm": -0.8,
+  "planned_hand_rack_min_mm": 3.34,
+  "retract_drag_mm": 2.291,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.81,
+   "setback": 9.19
+  }
+ },
+ {
+  "run": "h4_pitch+1",
+  "planned_overlap_mm": 1.86,
+  "planned_hand_rack_min_mm": 3.81,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 41.66,
+   "setback": 10.29
+  }
+ },
+ {
+  "run": "h4_pitch-1",
+  "planned_overlap_mm": 3.46,
+  "planned_hand_rack_min_mm": 1.85,
+  "retract_drag_mm": 0.023,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 34.68,
+   "setback": 8.68
+  }
+ },
+ {
+  "run": "h4_roll+1",
+  "plan_failed": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+ },
+ {
+  "run": "h4_roll-1",
+  "planned_overlap_mm": 0.4,
+  "planned_hand_rack_min_mm": 6.22,
+  "retract_drag_mm": 0.005,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 35.57,
+   "setback": 9.15
+  }
+ },
+ {
+  "run": "h4_x+3",
+  "planned_overlap_mm": 2.08,
+  "planned_hand_rack_min_mm": 3.64,
+  "retract_drag_mm": 0.004,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 43.13,
+   "setback": 9.22
+  }
+ },
+ {
+  "run": "h4_x-3",
+  "planned_overlap_mm": 3.7,
+  "planned_hand_rack_min_mm": 2.07,
+  "retract_drag_mm": 2.505,
+  "place_eval": {
+   "placed": false,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 28.42,
+   "setback": 9.76
+  }
+ },
+ {
+  "run": "h4_y+3",
+  "planned_overlap_mm": 0.03,
+  "planned_hand_rack_min_mm": 5.68,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.5,
+   "setback": 10.36
+  }
+ },
+ {
+  "run": "h4_y-3",
+  "planned_overlap_mm": 1.49,
+  "planned_hand_rack_min_mm": 0.03,
+  "retract_drag_mm": 0.01,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 36.34,
+   "setback": 8.23
+  }
+ },
+ {
+  "run": "h4_yaw+1",
+  "planned_overlap_mm": 3.05,
+  "planned_hand_rack_min_mm": 2.64,
+  "retract_drag_mm": 0.014,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 34.8,
+   "setback": 9.31
+  }
+ },
+ {
+  "run": "h4_yaw-1",
+  "planned_overlap_mm": 2.42,
+  "planned_hand_rack_min_mm": 3.01,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 39.94,
+   "setback": 9.64
+  }
+ },
+ {
+  "run": "h4_z+3",
+  "planned_overlap_mm": 0.49,
+  "planned_hand_rack_min_mm": 2.22,
+  "retract_drag_mm": 0.006,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 38.07,
+   "setback": 12.22
+  }
+ },
+ {
+  "run": "h4_z-3",
+  "planned_overlap_mm": 2.28,
+  "planned_hand_rack_min_mm": 3.49,
+  "retract_drag_mm": 0.007,
+  "place_eval": {
+   "placed": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "partner": 37.43,
+   "setback": 6.4
+  }
+ }
+]
