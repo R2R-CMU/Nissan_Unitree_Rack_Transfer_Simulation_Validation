@@ -255,3 +255,10 @@ class TestPlacementSetupAbort(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestInsertHeight(unittest.TestCase):
+    def test_part1_d01_height_is_measured_value(self):
+        # Measured window about 1.120-1.128 m (insert study NOTES); 1.17 placed 0/20 at L1, 1.1232 placed 18/20.
+        self.assertEqual(tp.PLACE_ZC_PART1_D01, 1.1232)
+        self.assertTrue(1.120 <= tp.PLACE_ZC_PART1_D01 <= 1.128)

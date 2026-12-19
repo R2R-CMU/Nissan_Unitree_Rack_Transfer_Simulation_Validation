@@ -13,6 +13,9 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 PLACE_BASE_Z = 0.78420218      # nominal pelvis height in the dock (planner convention)
+# Empirical per-destination insert height for part1/D01: the planner's z_c. The measured window is about 1.120-1.128 m
+# (insert study NOTES, z_c side-by-side 20261219j); 1.17 placed 0/20 at L1, 1.1232 placed 18/20. No design derivation found.
+PLACE_ZC_PART1_D01 = 1.1232
 PLACE_SETTINGS = dict(          # c80 settings of the bench (validation/insert_tail_study/NOTES.md, per-finger release)
     squeeze=0.3, raise_order='slerp', open_order='thumb_last', release_mode='open', open_frac=0.5,
     finger_open=(1.0, 0.5, 1.0), retract_reverse=True, retract_nudge_m=0.001, retract_nudge_dir=(0., 0., 1.),
@@ -48,8 +51,10 @@ def imu_roll_pitch(imu_wxyz):
 def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1'):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds)."""
     from .insert_plan import InsertPlanner
+    # The measured height applies to part1 at D01 only; other destinations and parts keep the previous planner value.
+    zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
-                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17, part_id=part_id)
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
     if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
