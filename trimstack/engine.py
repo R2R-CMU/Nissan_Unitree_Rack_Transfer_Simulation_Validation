@@ -557,7 +557,10 @@ def simulate(folder,config,live=False):
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
     save(folder/'state.json',s)
-    print(folder.name,json.dumps(outcome),flush=True)
+    shown = dict(outcome)
+    if 'char' in shown:   # per-tick creep and contact series stay in char_result.json only
+        shown['char'] = {k: v for k, v in shown['char'].items() if k not in ('creep', 'contacts')}
+    print(folder.name,json.dumps(shown),flush=True)
 
 def check_dock_flag(config,transfer,wrist):
     """inhand_dock (opt-in) is allowed only on a transfer run with full stock and depth, and no hold-frame or wrist option."""

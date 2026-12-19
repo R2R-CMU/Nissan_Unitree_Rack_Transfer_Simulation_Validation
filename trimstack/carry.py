@@ -247,6 +247,10 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
+NO_RAMP_ARM = os.environ.get('TRIM_CARRY_NO_RAMP', '0') == '1'   # experiment (default off): right shoulder, elbow, wrist and waist stay on the pick hold target
+WRIST_AXIS = os.environ.get('TRIM_CARRY_WRIST_AXIS', '')
+assert WRIST_AXIS in ('', 'x', 'y', 'z'), 'TRIM_CARRY_WRIST_AXIS must be x, y or z'          # experiment (default off): wrist-frame axis x|y|z for the carry IK orientation
+WRIST_DEG = float(os.environ.get('TRIM_CARRY_WRIST_DEG') or '0')    # experiment: rotation (deg) about WRIST_AXIS applied to the hand orientation goal
 TURN_WMAX_CARRY = float(os.environ['TRIM_CARRY_TURN_WMAX']) if os.environ.get('TRIM_CARRY_TURN_WMAX') else None   # per-skill, not process-wide
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
@@ -329,6 +333,11 @@ class Carry:
             a.d.qpos[:] = q
             mj.mj_kinematics(m, a.d)
             hand_p = a.d.xpos[a.hand].copy(); hand_R = a.d.xmat[a.hand].reshape(3, 3).copy()
+            if WRIST_AXIS and WRIST_DEG:
+                ax = {'x': [1., 0., 0.], 'y': [0., 1., 0.], 'z': [0., 0., 1.]}[WRIST_AXIS]
+                ang = np.radians(WRIST_DEG)
+                Kx = np.array([[0., -ax[2], ax[1]], [ax[2], 0., -ax[0]], [-ax[1], ax[0], 0.]])
+                hand_R = hand_R @ (np.eye(3) + np.sin(ang) * Kx + (1. - np.cos(ang)) * (Kx @ Kx))   # rotate about the hand's own axis
             goal_q = a.solve(q.copy(), hand_p + np.array([0., 0., -POSTURE_DROP_M]), hand_R)
         except Exception as exc:
             self.posture = dict(status='failed', stage='ik', reason=str(exc))
@@ -398,6 +407,8 @@ class Carry:
             # TRIM_CARRY_LEFT_TGT=home: left arm to SONIC HOME instead of hanging at zero (experiment, default zero).
             goal[i] = left_home[i] if (LEFT_TGT == 'home' and i in left_home) else float(base[i]) * (1. - LEFT_FRAC)
         ramp = np.concatenate([ramp, np.array(left, int)])
+        if NO_RAMP_ARM:
+            ramp = np.array([i for i in ramp if not any(w in m.joint(m.actuator_trnid[i, 0]).name for w in ('right_shoulder', 'right_elbow', 'right_wrist', 'waist'))], int)
         self.ramp_idx = ramp
         tgts, ffs = [], []
         try:

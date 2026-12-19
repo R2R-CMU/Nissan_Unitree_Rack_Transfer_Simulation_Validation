@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import mujoco as mj
 
 from .char_schedule import parse
 
@@ -80,6 +81,9 @@ class CharEval:
         self.bo_ref = None
         self.pre = []
         self.series = []
+        self.creep = []
+        self.contacts = []
+        self.static = None
         self.drop_phase = None
         self.left_hits = []
         self.drop_t = None
@@ -94,7 +98,7 @@ class CharEval:
         p = d.xpos[self.pelvis]
         return dict(t=float(d.time), x=float(p[0]), y=float(p[1]), yaw=float(_yaw(d.qpos[3:7])),
                     rel_p=w.T @ (d.xpos[self.part] - d.xpos[self.hand]), rel_R=w.T @ d.xmat[self.part].reshape(3, 3),
-                    part_z=float(d.xpos[self.part][2]))
+                    part_z=float(d.xpos[self.part][2]), part_xpos=d.xpos[self.part].copy(), wrist_R=w.copy())
 
     def event(self, name, k, d):
         """Called with the policy's event at the tick it is reported (pre-step state)."""
@@ -158,6 +162,8 @@ class CharEval:
         if not self.active:
             return
         s = self._snap(d)
+        if k % 100 == 0:
+            self._creep_log(k, d, s)
         yaw_now = s['yaw']
         if self.yaw_last is None:
             self.yaw_unwrapped = yaw_now
@@ -176,6 +182,51 @@ class CharEval:
             self.drop_t = round(float(d.time), 4)
             self.drop_phase = 'segment or hold'
         self.rows.append((round(float(d.time), 4), s['x'], s['y'], self.yaw_unwrapped, dist, drift_mm, drift_deg, s['part_z']))
+
+    def _static_frame(self, d):
+        """Evaluation only: right hand link positions in the wrist frame (mm), at the segment start."""
+        w = d.xmat[self.hand].reshape(3, 3)
+        out = {}
+        for b in range(self.m.nbody):
+            name = self.m.body(b).name
+            if name.startswith('right_hand_'):
+                out[name] = [round(float(v), 2) for v in w.T @ (d.xpos[b] - d.xpos[self.hand]) * 1000.]
+        return out
+
+    def _creep_log(self, k, d, s):
+        """Evaluation only, 0.1 s: part creep in the wrist frame and in world, gravity in the wrist frame, per-link contacts."""
+        if self.static is None:
+            self.static = self._static_frame(d)
+        g_h = s['wrist_R'].T @ np.array([0., 0., -1.])
+        dp_h = (s['rel_p'] - self.start['rel_p']) * 1000.
+        dp_w = (s['part_xpos'] - self.start['part_xpos']) * 1000.
+        self.creep.append(dict(t=round(float(d.time), 3), dp_hand_mm=[round(float(v), 3) for v in dp_h],
+                               dp_world_mm=[round(float(v), 3) for v in dp_w], g_hand=[round(float(v), 4) for v in g_h]))
+        self._contact_log(d)
+
+    def _contact_log(self, d):
+        """Evaluation only: normal and tangential force, friction ratio and slip for each part-to-right-hand contact."""
+        m = self.m
+        f6 = np.zeros(6); v6 = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1 = int(m.geom_bodyid[c.geom1]); b2 = int(m.geom_bodyid[c.geom2])
+            hb = b2 if b1 == self.part else (b1 if b2 == self.part else None)
+            if hb is None or not (hb == self.hand or m.body(hb).name.startswith('right_hand_')):   # palm geoms sit on the wrist yaw body
+                continue
+            mj.mj_contactForce(m, d, i, f6)
+            fn = abs(float(f6[0])); ft = float(np.hypot(f6[1], f6[2])); mu = float(c.friction[0])
+            mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_BODY, self.part, v6, 0)
+            vp = v6[3:] + np.cross(v6[:3], c.pos - d.xipos[self.part])
+            mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_BODY, hb, v6, 0)
+            vh = v6[3:] + np.cross(v6[:3], c.pos - d.xipos[hb])
+            rel = vp - vh
+            R = np.asarray(c.frame, float).reshape(3, 3)
+            slip = float(np.hypot(rel @ R[1], rel @ R[2])) * 1000.
+            self.contacts.append(dict(t=round(float(d.time), 3), link=m.body(hb).name, fn=round(fn, 4), ft=round(ft, 4),
+                                      mu=round(mu, 3), ratio=round(ft / (mu * fn), 4) if fn > 1e-9 else None,
+                                      slip_mm_s=round(slip, 4), solref=[round(float(x), 5) for x in c.solref],
+                                      solimp=[round(float(x), 4) for x in c.solimp]))
 
     def report(self, reason):
         rows = np.asarray(self.rows, float) if self.rows else np.zeros((0, 8))
@@ -243,6 +294,16 @@ class CharEval:
         # Policy visual series (estimate against truth at each packet), for diagnosis and the lateral comparison.
         out['visual_series'] = self.visual
         import os
+        out['creep'] = self.creep
+        out['contacts'] = self.contacts
+        out['static_hand_mm'] = self.static
+        gp = [int(g) for g in range(self.m.ngeom) if int(self.m.geom_bodyid[g]) == self.part]
+        m = self.m
+        out['solver'] = dict(impratio=float(m.opt.impratio), cone=int(m.opt.cone), noslip_iterations=int(m.opt.noslip_iterations),
+                             iterations=int(m.opt.iterations), solver=int(m.opt.solver), timestep=float(m.opt.timestep),
+                             part_geom_solref=[round(float(x), 5) for x in m.geom_solref[gp[0]]] if gp else None,
+                             part_geom_solimp=[round(float(x), 4) for x in m.geom_solimp[gp[0]]] if gp else None,
+                             part_geom_friction=[round(float(x), 4) for x in m.geom_friction[gp[0]]] if gp else None)
         out['env'] = {k: v for k, v in sorted(os.environ.items()) if k.startswith('TRIM_')}   # full launch environment
         # Realised pelvis-frame velocity from truth (0.1 s differences) against the commanded twist logged by the policy.
         cmd = {v['t']: (v.get('cmd_vx'), v.get('cmd_wz')) for v in self.visual}
