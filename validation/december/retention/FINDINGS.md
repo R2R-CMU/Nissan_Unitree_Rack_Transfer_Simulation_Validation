@@ -2418,3 +2418,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Per-finger release places 16 of 20 forced-pick holds.
   - Under deliberate estimate errors, partner width is most sensitive to depth: x −3 mm fails 5 of 5 holds (27.7–29.8 mm). Pitch −1° and yaw +1° fail some holds. In two runs the robot stood ±0.03 m off its spot and the planner was told the offset exactly; both placed.
   - One base-offset case lost the part from the hand before release. The trace is pending.
+
+### 19 Dec, 10:45 EST: development update (gates pending)
+
+- **Carry: the arm posture drives creep (dev/carry e4500e2a, stand-still holds, 10 s, n = 3 each, rack-contact check 0 pairs; clearance rule N/A because there is no locomotion).**
+
+  | condition | creep mm/s | drift at 10 s, mm | index friction-cone ratio |
+  |---|---|---|---|
+  | pick posture, stand (seeds 9136–9138) | 0.36 / 0.52 / 0.53 | 4.45 / 6.23 / 6.40 | 0.49–0.85 |
+  | carry posture, stand (seeds 9139–9141) | 1.17 / 1.50 / 1.55 | 12.9 / 16.4 / 16.8 | 0.996–0.997 |
+  | carry, index-only squeeze 0.4 (seeds 9142–9143; 9144 lost the part in the back-out) | 0.42 / 0.55 | 5.0 / 6.4 | 0.87 / 0.17 |
+
+  - In the carry posture, the index finger sits at its friction-cone limit, while the thumb and middle finger stay well inside theirs. Gravity in the wrist frame is (0.46, 0.71, −0.52) in carry and (0.94, 0.06, −0.33) in pick.
+  - No condition meets 5 mm / 3° at 10 s on every run. The index squeeze set hit the stop rule (1 of 3 failed before the segment). The degree figures were not computed for these sets.
+  - A 90° wrist-twist candidate was not run. It is probably beyond IK reach.
+  - **Next.** Offline IK feasibility check for carry postures that keep the pick-like wrist orientation, then 3 + 3 seeds on the best candidate.
+- **Placement, part1/D01 (dev/insert-plan cfe5754c).**
+  - Monte Carlo over realistic in-hand estimate errors: 38 of 40 placed (Wilson 95% 83.5–98.6%).
+  - Adding +16 mm of insert depth gave 37 of 40, so depth is not a lever.
+  - With the base off by 0.03 m / 3°, the insert can lift the part and eject it at the slot mouth before release, losing the part.
+  - In progress: a proprioceptive insert-stall detector (joint tracking error or effort only; no contacts or truth) and an empirical dock-window map (ey −0.03 to +0.03 m × yaw −3/0/+3°).
+- Navigation development runs on seeds 7000–7019 await owner approval.
