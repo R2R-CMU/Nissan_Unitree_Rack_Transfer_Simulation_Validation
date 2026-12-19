@@ -2616,3 +2616,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Policy inputs: the rack-front fit at dock and the accepted 4l in-hand pose. No truth.
   - On rejection, hold the part and report not placed.
   - The first run is a wiring check on seed 9201, not a result.
+
+## 2026-12-19 16:05 — integration merge baseline; compliant insert negative (development; gates pending)
+
+- **dev/integ-place**, which merges dev/insert-plan into dev/carry:
+  - The policy design tree now exports the part collision manifest: CAD convex pieces, plus id, size, CoM and mass. The robot scene XML is not exported, because it embeds the placed part bodies.
+  - The posture planner now uses the per-piece collision model. With flags off it is not bit-identical to dev/carry. The first divergence is at the carry posture plan, with command differences of about 1e-10 N m. On seed 7 the integration run failed on approach timeout and dev/carry on dock window not reached, so seed 7 shows no regression either way.
+  - The merged planner is accepted as the integration baseline, pending a 3-seed non-regression check (9201, 9202, 9205) and a re-baselined flags-off identity test.
+- **Compliant insert** (feed-forward 0.5), planner-base Monte Carlo at 1 mm / 0.1°, 40 draws per variant:
+
+  | Variant | Placed | Wilson 95% | Fell | Peak force (median) |
+  |---|---|---|---|---|
+  | nominal | 32/40 | 65–90% | 0 | 8 N |
+  | compliant | 20/40 | 35–65% | 17 | 36 N |
+  | compliant + retry | 20/40 | 35–65% | 17 | 46 N |
+
+  - **Negative result.** Compliance doubles misses and causes falls.
+  - At 2 mm / 0.25°: 3/6 placed, 3 falls; the other 34 draws were not run.
+  - Development is moving to a retry with the nominal stiff arm.
+- Carry: the effort-maintaining grip does not prevent the seed 9205 drop. The floor-mode run still lost the part (583 mm off at nav_start).
