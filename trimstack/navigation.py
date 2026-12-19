@@ -307,6 +307,16 @@ class DestApproach(Approach):
     CL_TIMEOUT_S = 4.0
     CL_DELAY_S = 1.0            # step-table start latency of SONIC (measured about 1 s)
     odo = None
+    # Pre-dock station (TRIM_DEST_STATION, default off). Turns and TWF are allowed only at the station, 1.0 m (visual range)
+    # from the rack front, where the left hand (0.26 m dynamic reach, measured) plus 0.10 m clears the rack footprint. The
+    # rack front is the visual range zero (rack footprint depth scene.json racks[].size[0] = 0.83 m, front face at pelvis x=0).
+    # Only the policy's own range estimate is read; no scene geometry.
+    STATION = False
+    STATION_RANGE = 1.0
+    STATION_CLEAR = .36
+    BACKOUT_S = 6.0
+    backout_wanted = False
+    backout_t0 = None
     # Reach of the left hand from the pelvis, measured dynamically in simulation truth (evaluation only, not policy input):
     # max forward 0.077 m, max lateral 0.257 m, max horizontal radius 0.258 m over p150 and p164 (45.6-90 s).
     HAND_LAT_DYN = .257
@@ -431,6 +441,9 @@ class DestApproach(Approach):
         wz = float(np.clip(self.PP_KP * (desired - yaw), -self.PP_WMAX, self.PP_WMAX))
         return np.array([self.PP_V, 0., wz]), False  # body-frame forward with yaw steering: sideways motion comes from the heading
 
+    def _at_station(self):
+        return (not self.STATION) or float(self.range) >= self.STATION_RANGE - .05
+
     def _twf_active(self, yaw):
         if not self.TWF or self.PP:
             return False
@@ -440,6 +453,11 @@ class DestApproach(Approach):
         forced = self.TWF_FORCE_LAT > 0 and not self.twf_forced
         again = self.PULSE and self.twf_starts < self.PULSE_TWF_MAX and self.pulses < self.PULSE_MAX
         if (self.twf is None or self.twf['done']) and (abs(ey) > self.TWF_MIN_M or forced) and (again if self.PULSE else self.twf_retry != self.retries):
+            if not self._at_station():
+                if not self.backout_wanted:
+                    self.backout_wanted, self.backout_t0 = True, float(self.t)
+                return False                        # turns only at the station: back straight out first
+            self.backout_wanted = False
             lat = self.TWF_FORCE_LAT if forced else abs(ey)
             self.twf_forced = self.twf_forced or forced
             if self.PULSE:
@@ -529,15 +547,29 @@ class DestApproach(Approach):
             self.info.update(twist=twist.tolist(), retry=self.retries, twf=self.twf['stage'])
             return
         if self.retry_stage:
-            if self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
+            if self.STATION and self.backout_wanted:
+                # Station rule: back straight out to the station as one move; the servo is not consulted (no pulses, no turns).
+                if self._at_station() or self.t - self.backout_t0 > self.BACKOUT_S:
+                    self.backout_wanted = False
+                self.pulse = None
+                twist, done = np.array([-self.PP_V, 0., 0.]), False
+            elif self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
                 twist, done = np.zeros(3), False
             else:
                 twist, done = self._pp_twist(yaw) if self.PP else (self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw))
+                if self.STATION and not self._at_station() and abs(twist[2]) > 1e-9 and np.hypot(twist[0], twist[1]) < .05:
+                    # Pure in-place yaw away from the station: back out instead, and refund the pulse it used.
+                    if self.PULSE:
+                        self.pulses = max(0, self.pulses - 1)
+                    self.pulse = None
+                    self.backout_wanted, self.backout_t0 = True, float(self.t)
+                    twist, done = np.array([-self.PP_V, 0., 0.]), False
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))
-            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if self.PULSE else self.RETRY_TIMEOUT_S):
+            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if (self.PULSE or self.STATION) else self.RETRY_TIMEOUT_S):
                 self.retry_stage = False
+                self.backout_wanted, self.backout_t0 = False, None
                 self.halt = None
             self.last_twist = twist
             self.network.command(twist)
@@ -577,6 +609,7 @@ class DestApproach(Approach):
                         self.retries += 1
                         self.retry_t0 = float(self.t)
                         self.retry_stage = True
+                        self.backout_wanted, self.backout_t0 = False, None
                         self.pp = None
                         self.halt = None
                         self.stage = 'retry servo'
@@ -593,6 +626,7 @@ class DestApproach(Approach):
                     self.retries += 1
                     self.retry_t0 = float(self.t)
                     self.retry_stage = True
+                    self.backout_wanted, self.backout_t0 = False, None
                     self.pp = None
                     self.halt = None
                     self.stage = 'retry servo'
