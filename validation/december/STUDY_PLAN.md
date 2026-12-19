@@ -1176,15 +1176,15 @@ Pre-analysis store scan: engine seeds 641–645 appear in 60 run configs, all in
 - This is the 70 s wall-clock wait for a sensor reply. The machine was running development simulation lanes alongside the batch (load average about 40 on 32 cores). That is a stated fact about the conditions, not a rescue: the run counts as FAILED.
 
 **The 59 OK runs.**
-- 4006 of 4130 expected hold frames issued. The lowest per-run availability was 95.7%.
-- Zero issued and zero raw accepted frames out of gate.
+- 4006 of 4130 expected hold frames issued (97.0% over the OK runs). The pooled 95.4% in the table is 4006/4200: it also counts the failed run's 70 expected frames, none issued, as the rule requires. The lowest per-run availability was 95.7%.
+- Zero issued frames out of gate. One raw accepted frame was out of gate (S14, seed 645) and was not issued.
 - Worst issued error: 4.43 mm (S14, seed 645) and 1.15° (S13, seed 644).
 - Every run used the calibrated wrist path, and every replay was exact.
 
 **Calibration.**
 - The palm screen rejected 4 draws in total, and each run's redraw was accepted.
 - There were no calibration QA failures and no palm-screen errors.
-- Evaluator-only truth calibration error: median 1.05 mm, max 3.61 mm.
+- Evaluator-only truth calibration error over the 59 OK runs: median 1.05 mm, max 3.61 mm (over all 60 runs: median 1.02 mm, same max).
 
 **Reading.**
 - Under the rule as registered, the held-out check **does not pass**. The gate is not changed.

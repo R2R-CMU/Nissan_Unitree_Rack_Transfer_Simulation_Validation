@@ -2307,7 +2307,7 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - The default plain pick remains bit-identical to main.
 - **Navigation (dev/nav3).** NAV3_APPROACH_VCAP (speed cap 0.20 m/s near goal plus a speed-scaled brake lead), BRAKE_TIGHT and VISBACK_HOLD are implemented and reviewed. They are untested: the development runs await owner approval after a permission denial.
 
-### 19 Dec, 05:55 EST: Amendment 12 held-out in-hand test (heldout_v2), FAIL under the registered rule
+### 19 Dec, 05:44 EST: Amendment 12 held-out in-hand test (heldout_v2), FAIL under the registered rule
 
 - Valid batch, 60 runs. 59/60 OK, so rule 2 fails.
   - The failed run, S23 seed 645, stopped with "Sensor process timed out" (a 70 s wall-clock sensor wait) during the hold. Development lanes were running at the same time (load about 40 on 32 cores).
