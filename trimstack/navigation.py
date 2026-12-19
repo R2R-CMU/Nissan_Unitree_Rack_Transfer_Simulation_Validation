@@ -284,6 +284,19 @@ class DestApproach(Approach):
     TWF_DIR = 1.0               # heading sign experiment (TRIM_DEST_TWF_DIR); +1 = turn toward sign(ey)
     TWF_TURN_S = 6.0            # a 90 deg turn at the 0.42 rad/s cap takes about 4 s
     TWF_TOL_RAD = .05
+    PULSE = False               # TRIM_DEST_PULSE (experiment, default off): pulse servo in the retry phase, budget = pulses
+    PULSE_V = .20               # commanded pulse speed (m/s); realized about 0.155 (step table)
+    PULSE_VREAL = .155
+    PULSE_YAW = .20             # commanded yaw pulse (rad/s); realized about 0.113 (step table)
+    PULSE_YREAL = .113
+    PULSE_LEAD_S = .30          # brake lead subtracted from each pulse
+    PULSE_WAIT_S = .60          # hold after each pulse for a fresh visual fix
+    PULSE_MAX = 10              # budget: pulses + TWF starts
+    PULSE_TWF_MAX = 3           # TWF starts per approach
+    PULSE_TIMEOUT_S = 40.0      # overall retry-phase clock in pulse mode (replaces the 4 s clock)
+    pulse = None
+    pulses = 0
+    twf_starts = 0
     FWD_MIN = 0.0               # test knob (TRIM_DEST_FWD_MIN, default 0 = off): floor the retry forward speed when ex > 3 cm
     TWF_FORCE_LAT = 0.0         # test knob (TRIM_DEST_TWF_FORCE_LAT, default 0 = off): force one TWF correction at the dock settle
     twf_forced = False
@@ -317,14 +330,59 @@ class DestApproach(Approach):
         done = (ex <= .03 and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
+    def _can_retry(self):
+        if self.PULSE:   # both bounds: a settle retry that spends no pulse still counts as an attempt
+            return self.pulses < self.PULSE_MAX and self.retries < self.PULSE_MAX
+        return self.retries < self.MAX_RETRIES
+
+    def _pulse_twist(self, yaw):
+        """Pulse servo (TRIM_DEST_PULSE): realizable 0.2 pulses timed from the visual error, then a hold for a fresh fix.
+        Lateral is not pulsed: it goes through TWF. Each pulse uses one unit of the budget (self.pulses)."""
+        ex = float(self.range + self.goal[0])
+        ey = float(self.goal[1] - self.y)
+        if self.window is None:
+            return np.zeros(3), True
+        wy, wyaw = self.window
+        if ex <= .03 and abs(ey) <= wy and abs(yaw) <= wyaw:
+            self.pulse = None
+            return np.zeros(3), True
+        if self.t - self.retry_t0 > self.PULSE_TIMEOUT_S:
+            return np.zeros(3), True
+        if self.pulse is not None:
+            if self.t < self.pulse['end']:
+                return self.pulse['twist'], False
+            if self.t < self.pulse['end'] + self.PULSE_WAIT_S:
+                return np.zeros(3), False
+            self.pulse = None
+        if self.pulses >= self.PULSE_MAX:
+            return np.zeros(3), True
+        if abs(yaw) > wyaw:
+            dur = max(abs(yaw) / self.PULSE_YREAL - self.PULSE_LEAD_S, .05)
+            twist = np.array([0., 0., -float(np.sign(yaw)) * self.PULSE_YAW])
+        elif ex > .03:
+            dur = max(ex / self.PULSE_VREAL - self.PULSE_LEAD_S, .05)
+            twist = np.array([self.PULSE_V * np.cos(yaw), -self.PULSE_V * np.sin(yaw), 0.])
+        else:
+            return np.zeros(3), True            # only lateral is left: TWF handles it; with TWF off the window check decides
+        self.pulses += 1
+        self.pulse = dict(end=float(self.t) + float(dur), twist=twist)
+        return twist, False
+
     def _twf_active(self, yaw):
         if not self.TWF:
             return False
         ey = float(self.goal[1] - self.y)
+        if self.PULSE and self.pulse is not None and self.t < self.pulse['end'] + self.PULSE_WAIT_S:
+            return False                          # pulse or fresh-fix hold in progress: no TWF yet
         forced = self.TWF_FORCE_LAT > 0 and not self.twf_forced
-        if (self.twf is None or self.twf['done']) and (abs(ey) > self.TWF_MIN_M or forced) and self.twf_retry != self.retries:
+        again = self.PULSE and self.twf_starts < self.PULSE_TWF_MAX and self.pulses < self.PULSE_MAX
+        if (self.twf is None or self.twf['done']) and (abs(ey) > self.TWF_MIN_M or forced) and (again if self.PULSE else self.twf_retry != self.retries):
             lat = self.TWF_FORCE_LAT if forced else abs(ey)
             self.twf_forced = self.twf_forced or forced
+            if self.PULSE:
+                self.pulses += 1
+                self.twf_starts += 1
+                self.pulse = None
             self.twf = dict(stage='turn', h=float(self.TWF_DIR * (np.sign(ey) or 1.0) * np.pi / 2), lat=lat,
                             t0=float(self.t), t1=float(self.t), done=False)
             self.retry_log.append(dict(t=round(float(self.t), 3), event='twf start', h=round(self.twf['h'], 4),
@@ -347,9 +405,14 @@ class DestApproach(Approach):
         if tw['stage'] == 'walk':
             # Time-based: DestApproach has no odometry. Distance = |ey| at the commanded speed; the retry servo corrects the rest.
             if self.t - tw['t1'] >= (tw['lat'] + .01) / self.TWF_V or self.t - tw['t1'] > self.TWF_STAGE_S:
-                tw['stage'], tw['t1'] = 'back', float(self.t)
+                tw['stage'], tw['t1'] = ('fix' if self.PULSE else 'back'), float(self.t)
                 return np.zeros(3), False
             return np.array([self.TWF_V, 0., 0.]), False
+        if tw['stage'] == 'fix':
+            # Pulse mode: hold and take a fresh visual fix before the back-turn, so the turn decision uses a current ey.
+            if self.t - tw['t1'] >= self.PULSE_WAIT_S:
+                tw['stage'], tw['t1'] = 'back', float(self.t)
+            return np.zeros(3), False
         # back: always turn to the rack yaw (0 in the goal frame), as nav3 START_CORR v2 does
         err = wrap(0. - yaw)
         if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
@@ -362,13 +425,17 @@ class DestApproach(Approach):
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
         twist = np.zeros(3)
-        if self.retry_stage and self._twf_active(yaw):
+        clock_out = self.PULSE and self.retry_stage and self.t - self.retry_t0 > self.PULSE_TIMEOUT_S
+        if self.retry_stage and not clock_out and self._twf_active(yaw):
             twist, tdone = self._twf_twist(yaw)
             self.retry_log.append(dict(t=round(float(self.t), 3), event='twf', stage=self.twf['stage'], yaw=round(float(yaw), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), retry=self.retries))
             if tdone:
-                self.twf_retry = self.retries
-                self.retry_t0 = float(self.t)        # the retry clock restarts for the lateral servo after the turn back
+                if self.PULSE:
+                    self.pulse = dict(end=float(self.t), twist=np.zeros(3))   # hold for a fresh fix, then TWF may re-trigger
+                else:
+                    self.twf_retry = self.retries
+                    self.retry_t0 = float(self.t)        # the retry clock restarts for the lateral servo after the turn back
             self.last_twist = twist
             self.network.command(twist)
             self.info.update(twist=twist.tolist(), retry=self.retries, twf=self.twf['stage'])
@@ -377,11 +444,11 @@ class DestApproach(Approach):
             if self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
                 twist, done = np.zeros(3), False
             else:
-                twist, done = self._retry_twist(yaw)
+                twist, done = self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw)
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))
-            if done or self.t - self.retry_t0 > self.RETRY_TIMEOUT_S:
+            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if self.PULSE else self.RETRY_TIMEOUT_S):
                 self.retry_stage = False
                 self.halt = None
             self.last_twist = twist
@@ -418,7 +485,7 @@ class DestApproach(Approach):
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
                 if (self.window is not None and not self._window_ok(yaw)) or forced_now:
-                    if self.retries < self.MAX_RETRIES:
+                    if self._can_retry():
                         self.retries += 1
                         self.retry_t0 = float(self.t)
                         self.retry_stage = True
@@ -433,7 +500,7 @@ class DestApproach(Approach):
                 self._begin_transition()
             elif self.t - self.halt > 2.5:
                 # Transfer gate: a settle that never quiets still gets the visual window check and a retry (if any).
-                if self.window is not None and self.retries < self.MAX_RETRIES and not self._window_ok(yaw):
+                if self.window is not None and self._can_retry() and not self._window_ok(yaw):
                     self.retries += 1
                     self.retry_t0 = float(self.t)
                     self.retry_stage = True

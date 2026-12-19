@@ -210,6 +210,8 @@ class TransferMission(NavMission):
         self.dest.TWF_DIR = -1.0 if os.environ.get('TRIM_DEST_TWF_DIR', '1').strip().startswith('-') else 1.0   # sign only
         self.dest.TWF_FORCE_LAT = float(os.environ.get('TRIM_DEST_TWF_FORCE_LAT', '0') or 0)   # test knob: forced dock correction
         self.dest.FWD_MIN = float(os.environ.get('TRIM_DEST_FWD_MIN', '0') or 0)   # test knob: retry forward speed floor
+        self.dest.PULSE = os.environ.get('TRIM_DEST_PULSE', '0') == '1'   # pulse servo for the retry phase (experiment)
+        self.dest.PULSE_MAX = int(os.environ.get('TRIM_DEST_PULSE_MAX', '10')) if self.dest.PULSE else 10
         self.dest.LAT_MIN = min(float(os.environ.get('TRIM_DEST_LAT_MIN', '0')), self.dest.LAT_CLIP)   # floor never above the clip
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
@@ -520,6 +522,13 @@ class Carry:
                                   round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
                                   round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
                                   getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4)])
+            if int(round(obs.t * 1000)) % 5000 == 0 and os.environ.get('TRIM_DEST_LOG'):
+                # Periodic flush (logging only, TRIM_DEST_LOG set): a run cut by the trial clock still leaves its approach log.
+                with open(os.environ['TRIM_DEST_LOG'], 'w') as f:
+                    json.dump(dict(rows=self.dest_log, reason='periodic'), f, default=str)
+                if getattr(dest, 'retry_log', None) is not None:
+                    with open(os.environ['TRIM_DEST_LOG'] + '.retry.json', 'w') as f:
+                        json.dump(dict(retry=list(dest.retry_log)), f, default=str)
         if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
             # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
             self.dock_wait += 1
