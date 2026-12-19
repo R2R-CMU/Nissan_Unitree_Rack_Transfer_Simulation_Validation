@@ -2329,3 +2329,21 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - Opening the fingers collides with the slot cheek (target_cheek0_1 vs right_hand_middle_0_link) from 45.9 mm short of full depth inward. The deepest feasible release is 55.9 mm short.
   - Free-settle from there (hand removed): the part slides out and tips 39–43°, leaving partner free width 2.0–5.6 mm against 29.9 mm. No release run was made.
   - Next: an insertion-feasibility filter over the whole part1 grasp library (depth, hand and part clearance, release clearance, grasp position and holding moment).
+
+### 19 Dec, 06:30 EST: development update (gates pending)
+
+- **Carry: first-arrival analysis from existing logs (no new runs; dev/carry analysis).**
+  - At the first destination arrival, before any retry, the policy's visual lateral error was −0.04 to −0.30 m. It was −0.12 to −0.18 m in 7 of 10 runs, against a dock window of |ey| ≤ 0.03 m.
+  - In p180, each retry cycle shifted the robot by about −0.10 m in ey. The back-turn alone was about +0.16 m world y, which outweighs the out-turn (−0.04 to −0.07) and the walk (+0.01 to +0.04, realised backwards).
+  - A fixed aim-offset would land within the window with probability ≈ 0.45 (combined sd ≈ 0.05 m), so it is not adopted.
+  - The visual lateral estimate tracks truth within 0.02 m when facing the rack, but is off by ≈ 0.31 m at yaw −1.5 rad.
+  - Trial timeouts and "Rack lost" are simulated-time outcomes, so machine load did not cause them.
+  - Both part drops (p181, p182) happened during TWF in-place turns. No robot-link contact was logged; the cause is not yet determined.
+  - p183's 32.2 mm / 10.2° drift fails the 5 mm / 3° carry retention criterion.
+  - Next: a loaded turn and walk characterisation away from both racks, with the real picked part in c80 (harness in progress).
+- **Placement: nominal versus achieved hold (dev/insert-plan 51b3b57c → 7a6bc90f).**
+  - An insertion-feasibility filter over all 13 part1 grasps found 8 that release clear at full depth. Free-settle for those gives partner 30.5–31.1 mm, inside and stable. **Correction:** that used library-nominal in-hand poses.
+  - c80's achieved hold is 16.5° / 50.7 mm from its nominal, reproduced exactly by a forced pick. The 8-grasp result therefore does not predict real releases.
+  - In a forced-pick development check (S15, seed 0, n = 1 each), no other clear grasp reached a hold: early contact, opposed load lost, or no feasible grasp at the dock. This is not a limitation claim.
+  - c80 with its measured hold: release collides from −45.9 mm inward, as before.
+  - Open: the default raise (squeeze 0) plans to full depth but loses the part, while squeeze 0.3 with slerp fails planning at −61.9 mm. The confounded cells and the cheek-clearance check are being separated next.
