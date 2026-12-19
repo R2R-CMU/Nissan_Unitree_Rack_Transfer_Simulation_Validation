@@ -901,3 +901,21 @@ Partial-open release (c80, truth-hold convention; data partial_open_c80_*_202612
 Not done: the right-hand fingertip push from the release pose to +6.0 mm. The planner's push variant ties the push target to the insert depth, so it cannot yet push to +6 from -55.9 mm; this needs a planner change, not made in this round.
 
 Development result; cause not isolated. No limitation claim.
+
+## Post-release retract, convention check, and real-hand bench (development; cause not isolated)
+
+Convention (step 1): the library frame is documented as the wrist (right_wrist_yaw_link) with T_world_hand = T_world_part @ T_part_hand (trimstack/grasps.py:691), and grasp_bench uses the same relation. So T_wrist_part = inv(T_part_hand) is the documented convention. The 16 deg / 45 mm gap to the recorded c80 hold is therefore a physical difference between the library nominal and the recorded hold, not a convention error. No change to the feasibility table.
+
+Post-release retract (tools/insert_study/post_release_retract.py; planner option walk_back_m adds a 'clear rack' stage: back out along -x with fingers open, then the walk drop):
+- The 8 release-clear grasps at +6.0 mm: walk_back 0.10 to 0.20 m does not clear the walk posture for most. The retract then fails on part-rack penetration of the in-hand part (raise stage, source-cart side, pre-existing global check) or on wrist IK. Exception: part1-123-100632-c42 at roll 0 passes at 0.10, 0.15 and 0.20 m.
+- c80 with the recorded hold at -55.9 mm (roll -6 and 0): passes at 0.10 and 0.15 m; 0.20 m fails the clear-rack wrist IK at roll 0.
+- Planner option in_hand_pose_clear (default False): checks the in-hand part at its in-hand pose instead of the stale part pieces. Off by default; the stale check was the path to the raise-stage penetration report (-8.5 mm). Not changed by default.
+
+Real-hand bench (c80, insert mode, no place unless stated; data under validation not committed):
+- Default insert (squeeze 0, pitch raise): the part leaves the mouth, final trailing end -714 mm (no placement).
+- --place --dy 0 --squeeze 0.3 --raise-order slerp (the settings of the earlier -105.9 mm run): reproduces the stop at -107.8 mm (the stop is the hand-to-rack clearance stop, PUSH_STOP_M).
+- Full depth needs the stop disabled. With squeeze 0.3 and slerp the planner fails kinematically at -61.9 mm (wrist IK or discontinuous insert track), with or without roll -6 and walk back. With the default settings the full-depth plan is reachable but the sim run loses the part (-714 mm).
+- So a full-depth real-hand release is not yet reachable with a plan that is both kinematically valid and the one the sim has run. No seed run was made (insert_bench has no seed option).
+- Base-offset tolerance sweep: not run in this round.
+
+Development result; cause not isolated. No limitation claim.

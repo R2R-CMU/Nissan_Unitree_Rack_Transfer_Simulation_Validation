@@ -317,6 +317,7 @@ class InsertPlanner:
             elif not name.startswith(HAND_PREFIX) and name != WRIST_PARENT:
                 self.robot_geoms.append(g)
         self.report = {}
+        self.in_hand_pose_clear = False   # True: in-hand stages check the part at its in-hand pose (see _clearance_in_hand)
         self._seeds = np.random.default_rng(20261218).uniform(.03, .97, size=(40, 7))
 
     def _bind_arm(self):
@@ -434,6 +435,15 @@ class InsertPlanner:
                 best = (float(dist), ft[:3].copy(), ft[3:].copy(), int(o[j]))
         return best
 
+    def _clearance_in_hand(self, q):
+        """(part-to-rack, part-to-robot) at posture q with the part in the hand at its pose there (FK x T_wp)."""
+        d = self.arm.d
+        pose = self._part_pose(q)
+        pz = (pose[:3, 3], pose[:3, :3])
+        dr = self._pieces_dist(d, self.rack_geoms, PART_QUERY_M, pz)[0]
+        dl = self._pieces_dist(d, self.robot_geoms, PART_QUERY_M, pz)[0]
+        return float(dr), float(dl)
+
     def _clearance(self, q, released=None):
         """(part-to-rack, part-to-robot) minimum distance at posture q, metres (hand excluded).
 
@@ -460,7 +470,7 @@ class InsertPlanner:
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
-             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0.):
+             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -472,6 +482,7 @@ class InsertPlanner:
         insert_depth_m: offset of the trailing-end target from the planned end (m, +x deeper; 0 = planned end).
         stop_m: hand-to-rack clearance (m) at which the insert stops (default PUSH_STOP_M; -1 disables the stop).
         part_roll_deg: roll of the part about the slot (x) axis applied to ROT_X_90 (0 = planned orientation).
+        walk_back_m: after the release retract, back the hand out this far along -x (m) before the walk drop (None = off).
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
@@ -678,6 +689,17 @@ class InsertPlanner:
         if place:
             pose_of['settle'] = [o_stop] * N_HOLD
         last = qr
+
+        if walk_back_m is not None and float(walk_back_m) < 0:
+            raise ValueError('walk_back_m must be >= 0')
+        if walk_back_m and push is None and not limp:
+            # back out along the slot axis (fingers open) until the hand clears the rack front, then the walk drops
+            p0, R0 = self._fk(qr[-1])
+            qb = run('clear rack', lambda: self._ik_track(qr[-1], [(p0 + np.array([-float(walk_back_m) * u, 0., 0.]), R0)
+                                                                 for u in np.linspace(0., 1., N_MOVE)]))
+            stages.append(('clear rack', RETRACT_S, qb, 'free'))
+            pose_of['clear rack'] = [o_stop] * len(qb)
+            last = qb
 
         if push is not None:
             frac, dy, dz = float(push['frac']), float(push['dy']), float(push['dz'])
@@ -1270,7 +1292,10 @@ class InsertPlanner:
         cr, cl, ch, hp = [], [], [], []
         for i, q in enumerate(qs):
             rel = None if released is None else released[i]
-            dr, dl = self._clearance(q, rel)
+            if rel is None and self.in_hand_pose_clear:
+                dr, dl = self._clearance_in_hand(q)
+            else:
+                dr, dl = self._clearance(q, rel)
             cr.append(dr)
             if dl is not None:
                 cl.append(dl)
