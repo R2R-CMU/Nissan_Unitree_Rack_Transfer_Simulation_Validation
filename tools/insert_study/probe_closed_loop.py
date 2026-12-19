@@ -24,6 +24,8 @@ ap.add_argument('--target1', type=float, default=-20.0)
 ap.add_argument('--target2', type=float, default=6.0)
 ap.add_argument('--probe-r-mm', type=float, default=12.0)
 ap.add_argument('--seed', type=int, default=-1, help='release jitter seed (-1: nominal, no jitter)')
+ap.add_argument('--direction', default='axis', choices=['axis', 'horizontal'],
+                help='push along the part long axis (B3) or world +x with no vertical component (B4)')
 ap.add_argument('--stall-s', type=float, default=1.0)
 ap.add_argument('--max-s', type=float, default=40.0)
 a = ap.parse_args()
@@ -105,7 +107,8 @@ def tail_face(q):
     else:
         yt = com_y
     pt_b = face_b[np.argmin(np.abs(ys - yt))]
-    return q[:3] + Rq @ pt_b, Rq @ np.array([1., 0., 0.]), Rq
+    axis = Rq @ np.array([1., 0., 0.]) if a.direction == 'axis' else np.array([1., 0., 0.])
+    return q[:3] + Rq @ pt_b, axis, Rq
 
 def tail_x(q):
     Rq = S.mat(q[3:7])
@@ -125,7 +128,7 @@ def trace(tag, stage):
                              lowest_mm=round(1e3 * zmin, 2), elev_deg=round(elev, 2), probe_contacts=cons,
                              probe_mm=np.round(1e3 * d.mocap_pos[mid], 1).tolist()))
 
-log = dict(label=a.label, contact=a.contact, speed_mm_s=a.speed_mm_s, offset_mm=a.offset_mm, seed=a.seed,
+log = dict(label=a.label, contact=a.contact, direction=a.direction, speed_mm_s=a.speed_mm_s, offset_mm=a.offset_mm, seed=a.seed,
            pose_input='simulator state + constant bias 0 (STAND-IN for the wrist-camera estimate)',
            release_x_mm=a.release_x, trace=[], stages=[])
 trace(t, 'settled')

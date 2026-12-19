@@ -164,3 +164,16 @@ The hand world pose is fixed by the part pose, so hand-rack does not depend on t
 - part-rack -0.7 to +0.1 mm (the part sits on the floor at this pose).
 Conclusion: at the physics rest pose the open hand penetrates the rack for all candidates but one (+0.7 mm), at either dock.
 So the rest pose is not reachable with the hand in this grasp; the insertion stop must be shallower than the rest pose.
+
+## B4: horizontal end-face push (robot-free, 19 Dec 2026; development, gates pending)
+Same harness as B3 (`probe_closed_loop.py`, new `--direction horizontal`: world +x, no vertical component), release at −90 mm,
+10 mm/s, seed 0, pose input = simulator state (stand-in for the wrist-camera estimate). 2 runs.
+
+| contact | stall tail x (mm) | final pad x (mm) | elev (deg) | lowest (mm) | stable | both pads over floor |
+|---|---|---|---|---|---|---|
+| low  | −65.6 | −23.2 | 33.4 | −122.0 | no | no |
+| COM  | −76.4 | −20.3 | 42.3 | −149.2 | no | no |
+
+Result: a horizontal push also rotates the part about the floor lip (elevation rises from 16.6° to 33–42°, tail goes lower)
+and stalls 65–76 mm short. With B2/B3 (8 runs, along-axis), no unsupported end-face push from the tail-down rest
+reached −20 mm. Remaining route for part1/D01 with the current carry grasps: lift/support the tail while sliding (C).
