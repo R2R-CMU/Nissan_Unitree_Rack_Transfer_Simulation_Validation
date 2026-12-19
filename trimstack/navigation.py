@@ -64,7 +64,7 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
-BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .02, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
+BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
@@ -211,10 +211,12 @@ def _brake_hold_twist(app, yaw):
     check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
     if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
         return np.zeros(3)
+    if app.t - app.last_seen > .1:               # stale visual estimate: do not act on it
+        return np.zeros(3)
     vx = 0.
-    ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack): step forward
-    if abs(ex) > BRAKE_HOLD_X_M:
-        vx = float(np.clip(np.sign(ex) * BRAKE_HOLD_VX, -BRAKE_HOLD_VX, BRAKE_HOLD_VX))
+    ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack)
+    if ex > BRAKE_HOLD_X_M:                      # forward only: a backward hold at 0.15 m/s steps in place and stalls the stop
+        vx = BRAKE_HOLD_VX
     ey = float(app.goal[1] - app.y)
     vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
     wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
