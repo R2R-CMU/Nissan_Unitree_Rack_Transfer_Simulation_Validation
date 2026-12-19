@@ -58,6 +58,7 @@ CHECK_YAW_M = .10                           # round 11: start-check yaw correcti
 START_CORR_STEP_M, START_CORR_SPEED, START_CORR_MAX = .05, .28, 4   # dev/nav3 NAV3_START_CORR closed-loop: step cap (m), speed, max corrections
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
+VCAP_ZONE_M, VCAP_LEAD_K, VCAP_REF_MS = .40, .25, .20   # NAV3_APPROACH_VCAP: cap zone (m from goal), lead gain, reference speed
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
 EDGE_BAND_M = .08
 POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral here                            # empty band beyond a single-group edge (fallback only)
@@ -211,6 +212,14 @@ def _trace_corridor(app, src):
         twist=app.last_twist))
 
 
+def _float_env(name, default):
+    """Numeric opt-in env value; unset or unparsable returns the default (off)."""
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return float(default)
+
+
 def _brake_hold_twist(app, yaw):
     """dev/nav3 (env NAV3_BRAKE_HOLD=1): corridor-referenced hold during brake and settle. Uses the estimate the corridor
     check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
@@ -268,6 +277,10 @@ class DestApproach(Approach):
         self.debug = None
         # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
         self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
+        # dev/nav3 NAV3_APPROACH_VCAP (value = cap in m/s; unset or 0 = off): accepted (time, range) history for the
+        # policy's own approach-speed estimate (visual range rate; no truth).
+        self.vcap = _float_env('NAV3_APPROACH_VCAP', 0.)
+        self.rhist = []
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -287,7 +300,7 @@ class DestApproach(Approach):
         if self.t >= .5 and self.halt is None:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
-            elif self.range < -self.goal[0] + self.brake_lead:
+            elif self.range < -self.goal[0] + self._brake_lead_now():
                 self.stage = 'SONIC brake and settle'
                 self.halt = self.t
             elif self.t >= 5.6:
@@ -298,6 +311,8 @@ class DestApproach(Approach):
                     vx = self.CREEP_VX
                 else:
                     vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
+                if self.vcap > 0. and self.range < -self.goal[0] + VCAP_ZONE_M:
+                    vx = min(vx, self.vcap)          # dev/nav3: cap the approach speed near the goal
                 vy = np.clip(1.35 * (self.goal[1] - self.y), -.135, .135)
                 twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
                                   np.clip(-1.2 * yaw, -.32, .32)])
@@ -383,7 +398,24 @@ class DestApproach(Approach):
             rec['accepted'] = True
         self.range, self.bias, self.y = distance, bias, self.edge_y - edge
         self.last_seen = obs.frame_s
+        if self.vcap > 0.:
+            self.rhist = (self.rhist + [(float(obs.frame_s), float(distance))])[-6:]
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
+
+    def _approach_speed(self):
+        """Policy's own forward speed estimate from the accepted visual range history (None until 0.15 s of history)."""
+        if len(self.rhist) < 2 or self.rhist[-1][0] - self.rhist[0][0] < .15:
+            return None
+        return float((self.rhist[0][1] - self.rhist[-1][1]) / (self.rhist[-1][0] - self.rhist[0][0]))
+
+    def _brake_lead_now(self):
+        """Brake lead: the fixed lead, plus VCAP_LEAD_K per m/s of estimated speed above VCAP_REF_MS when the cap is on."""
+        if self.vcap <= 0.:
+            return self.brake_lead
+        v = self._approach_speed()
+        if v is None:
+            return self.brake_lead
+        return self.brake_lead + VCAP_LEAD_K * max(0., v - VCAP_REF_MS)
 
     def _sweep_best(self, obs, passes, near=None):
         """dev/nav3 (NAV3_DEST_REACQUIRE): over all candidate ranges, the passing fit with the most front points.
