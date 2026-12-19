@@ -20,6 +20,7 @@ import numpy as np
 from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI
 from . import locomotion
+from . import grip as grip_law
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
 
@@ -255,6 +256,18 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
 INDEX_SQUEEZE = float(os.environ.get('TRIM_CARRY_INDEX_SQUEEZE', '0'))   # experiment (default off): extra overdrive on the index finger joints only
 HOLD_HAND = os.environ.get('TRIM_CARRY_HOLD_HAND', '0') == '1'   # experiment (default off): right-hand joints stay at the pick-time closure targets and feedforward through the posture ramp and the carry
+GRIP_EFFORT = os.environ.get('TRIM_CARRY_GRIP_EFFORT', '0') == '1'   # experiment (default off): right-hand finger targets hold the hold-law effort, proprioception only (grip.py)
+GRIP_MODE = os.environ.get('TRIM_CARRY_GRIP_MODE') or 'literal'      # literal (sensed + tau/kp) or floor (more closed of that and the hold target)
+GRIP_RATE = float(os.environ.get('TRIM_CARRY_GRIP_RATE') or '0.002')  # rad per 1 ms tick, rate limit on the finger targets
+GRIP_MAX_NM = os.environ.get('TRIM_CARRY_GRIP_MAX_NM') or None       # per-joint overdrive cap: the target may go at most cap/kp past the hold target; unset = actuator force limit
+if GRIP_EFFORT and (SQUEEZE != 0.0 or INDEX_SQUEEZE != 0.0):
+    raise ValueError('TRIM_CARRY_GRIP_EFFORT replaces the squeeze overdrive; unset TRIM_CARRY_SQUEEZE and TRIM_CARRY_INDEX_SQUEEZE')
+if GRIP_EFFORT and GRIP_MODE not in grip_law.MODES:
+    raise ValueError('TRIM_CARRY_GRIP_MODE must be one of ' + ', '.join(grip_law.MODES))
+if GRIP_EFFORT and not (np.isfinite(GRIP_RATE) and GRIP_RATE > 0.):
+    raise ValueError('TRIM_CARRY_GRIP_RATE must be a positive number of rad per tick')
+if GRIP_EFFORT and GRIP_MAX_NM is not None and not (np.isfinite(float(GRIP_MAX_NM)) and float(GRIP_MAX_NM) > 0.):
+    raise ValueError('TRIM_CARRY_GRIP_MAX_NM must be a positive effort in N m')
 HAND_TRACE = os.environ.get('TRIM_CARRY_TRACE', '0') == '1'   # evaluation-side record of the right-hand targets, feedforward and commands (default off)
 NO_RAMP_ARM = os.environ.get('TRIM_CARRY_NO_RAMP', '0') == '1'   # experiment (default off): right shoulder, elbow, wrist and waist stay on the pick hold target
 WRIST_AXIS = os.environ.get('TRIM_CARRY_WRIST_AXIS', '')
@@ -341,6 +354,7 @@ class Carry:
         self.ramp_idx = np.array([], int)
         self.hand_idx = np.array([i for i in self.idx if '_hand_' in self.m.joint(self.m.actuator_trnid[i, 0]).name], int)
         self.hand_trace = [] if HAND_TRACE else None
+        self.grip = None          # TRIM_CARRY_GRIP_EFFORT state, set at the first carry tick
         self.plan = None          # planned at the first posture tick, from the encoders (the Pick's own target differs)
 
     def _plan_posture(self, base):
@@ -473,9 +487,13 @@ class Carry:
         a = self.pick.arm
         sensed = np.asarray(joints, float)[a.order]
         qd = np.asarray(rates, float)[a.order]
-        cmd = self.ff + a.kp*(self.target - sensed) - a.kd*qd
+        tgt, ff = self.target, self.ff
+        tgt_law, ff_law = self.target, self.ff
+        if self.grip is not None:
+            tgt_law, ff_law = self._grip_apply(self.target, self.ff, sensed)
+        cmd = ff_law + a.kp*(tgt_law - sensed) - a.kd*qd
         if self.hand_trace is not None:
-            self._hand_row('hold_or_walk', self.target, self.ff, sensed, cmd)
+            self._hand_row('hold_or_walk', tgt_law, ff_law, sensed, cmd)
         return np.clip(cmd, -a.limit, a.limit)
 
     def _hand_row(self, phase, tgt, ff, sensed, cmd):
@@ -507,10 +525,52 @@ class Carry:
             ff[self.hand_idx] = self.ff[self.hand_idx]
         sensed = np.asarray(joints, float)[a.order]
         qd = np.asarray(rates, float)[a.order]
-        cmd = ff + a.kp*(tgt - sensed) - a.kd*qd
+        tgt_law, ff_law = tgt, ff
+        if self.grip is not None:
+            tgt_law, ff_law = self._grip_apply(tgt, ff, sensed)   # the grip overlay drives the command only
+        cmd = ff_law + a.kp*(tgt_law - sensed) - a.kd*qd
         if self.hand_trace is not None:
-            self._hand_row('posture', tgt, ff, sensed, cmd)
+            self._hand_row('posture', tgt_law, ff_law, sensed, cmd)
         return np.clip(cmd, -a.limit, a.limit), tgt, ff
+
+    def _grip_start(self, obs):
+        """TRIM_CARRY_GRIP_EFFORT: the right-hand hold effort from encoders, rates and the hold law (proprioception only)."""
+        a = self.pick.arm
+        h = self.hand_idx
+        jid = a.motor[h]
+        sensed = np.asarray(obs.joints, float)[a.order][h]
+        qd = np.asarray(obs.rates, float)[a.order][h]
+        if not np.all(a.kp[h] > 0.):
+            raise ValueError('grip: hand position gains must be positive')
+        # Static hold effort (feedforward and position term). The damping term is the controller's own, not part of the closure.
+        tau = grip_law.hold_effort(self.ff[h], a.kp[h], self.target[h], sensed, np.zeros_like(qd), a.kd[h], a.limit[h])
+        cap = np.array(a.limit[h], float) if GRIP_MAX_NM is None else np.minimum(a.limit[h], float(GRIP_MAX_NM))
+        lo = np.asarray(self.m.jnt_range[jid, 0], float); hi = np.asarray(self.m.jnt_range[jid, 1], float)
+        hold = np.array(self.target[h], float)
+        tgt = grip_law.initial_target(tau, a.kp[h], sensed, hold, lo, hi, cap, GRIP_MODE)
+        self.grip = dict(h=h, tau=tau, cap=cap, kp=np.array(a.kp[h], float), lo=lo, hi=hi, hold=hold, tgt=tgt,
+                         hits=np.zeros(len(h), int), max_off=np.zeros(len(h)), ticks=0,
+                         names=[self.m.joint(int(j)).name for j in jid], mode=GRIP_MODE, rate=GRIP_RATE)
+        self.events.append([round(obs.t - self.t_hold, 3), 'grip effort start ' + json.dumps(dict(
+            tau_nm=[round(float(v), 4) for v in tau], cap_nm=[round(float(v), 4) for v in cap]))])
+
+    def _grip_apply(self, tgt, ff, sensed):
+        """TRIM_CARRY_GRIP_EFFORT: right-hand finger targets from the hold effort, one update per carry tick.
+        The hold effort already includes the feedforward, so the hand feedforward is zero. Other joints are unchanged."""
+        g = self.grip
+        h = g['h']
+        t_new, hit = grip_law.grip_target(g['tau'], g['kp'], sensed[h], g['hold'], g['tgt'], g['lo'], g['hi'], g['cap'],
+                                          GRIP_RATE, GRIP_MODE)
+        t_new = np.where(np.isfinite(t_new), t_new, g['tgt'])     # a non-finite encoder value keeps the previous target
+        g['tgt'] = t_new
+        g['hits'] = g['hits'] + hit
+        g['max_off'] = np.fmax(g['max_off'], np.abs(t_new - sensed[h]))   # NaN-safe for the report
+        g['ticks'] += 1
+        tgt = np.array(tgt, float)
+        ff = np.array(ff, float)
+        tgt[h] = t_new
+        ff[h] = 0.
+        return tgt, ff
 
     def _dock_in_hand(self, obs):
         """One in-hand estimate from the dock wrist frame (sensor-only: wrist depth, joints, library prior, calibration)."""
@@ -570,6 +630,8 @@ class Carry:
         if self.t_posture is None:
             self.t_posture = float(obs.t)
             self.events.append([round(obs.t - self.t_hold, 3), 'carry posture start'])
+        if GRIP_EFFORT and self.grip is None:
+            self._grip_start(obs)
         if self.phase == 'posture' and self.t_posture is not None and self.plan is None and self.posture.get('status') is None:
             self.plan = self._plan_posture(np.asarray(obs.joints, float)[self.pick.arm.order])
             self.events.append([round(obs.t - self.t_hold, 3), 'posture plan: ' + str(self.posture)])
@@ -669,6 +731,11 @@ class Carry:
                                  dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
             if self.hand_trace is not None:
                 self.dock_est['hand_trace'] = list(self.hand_trace)   # evaluation record only (TRIM_CARRY_TRACE=1)
+            if self.grip is not None:
+                g = self.grip
+                self.dock_est['grip'] = dict(mode=g['mode'], rate=g['rate'], names=g['names'], ticks=g['ticks'],
+                                             tau_nm=[round(float(v), 4) for v in g['tau']], cap_nm=[round(float(v), 4) for v in g['cap']],
+                                             cap_hit_ticks=[int(v) for v in g['hits']], max_offset_rad=[round(float(v), 4) for v in g['max_off']])
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
         return tau, phase, float(self.pick.grip_effort), reason, packet
