@@ -24,7 +24,7 @@ import mujoco as mj
 import numpy as np
 
 from .approach import Approach, start_qpos
-from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
+from .locomotion import LocoSkill, nav3_trace, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
@@ -192,11 +192,26 @@ def dest_dock_qualifies(root, slot):
     return bool(observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1])
 
 
+def _trace_corridor(app, src):
+    """dev/nav3 (env NAV3_TRACE): per-frame corridor controller record. Diagnostic only; reads state, sets none."""
+    if not os.environ.get('NAV3_TRACE'):
+        return
+    q = app._estimated_pose()
+    nav3_trace(dict(src=src, t=round(float(app.t), 3), err_xy=q[:2] - app.goal[:2], yaw_err=float(np.arctan2(
+        sonic.rotation(q[3:7])[1, 0], sonic.rotation(q[3:7])[0, 0])), range=float(app.range), y=float(app.y),
+        bias=float(app.bias), last_seen=float(app.last_seen), halt=app.halt, stage=app.stage, reason=app.reason,
+        twist=app.last_twist))
+
+
 class S13Approach(Approach):
     """Leg 1 with the closed-loop re-approach (round 13): up to two re-walks before the observation transition."""
     max_retries = 2
     retry_brake_lead = .03        # brake 3 cm before the goal: the retry walk coasts about 5 cm at 0.15 m/s
     retry_min_speed = .15
+
+    def _walk(self, obs):
+        super()._walk(obs)
+        _trace_corridor(self, 's13_walk')
 
 
 class DestApproach(Approach):
@@ -222,6 +237,10 @@ class DestApproach(Approach):
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
+    def _walk(self, obs):
+        super()._walk(obs)
+        _trace_corridor(self, 'dest_walk')
+
     brake_lead = .06     # round 11: was .03. Stops overshot the goal by +0.013..+0.051 m (round 11f, 5 seeds); a
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
     CREEP_ZONE_M = .25

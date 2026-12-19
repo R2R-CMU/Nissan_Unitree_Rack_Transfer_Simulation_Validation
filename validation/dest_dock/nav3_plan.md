@@ -33,3 +33,11 @@ Trace check: with the flag off, the wt tree must reproduce the baseline trace_sh
 - If the rule fails, the flag stays off and the result is reported as measured.
 
 Whatever the outcome, every failure is reported by class and by arm. The rule is not changed after the panel is seen.
+
+## Status (18 December 2026, later): panel stopped early
+
+The paired panel was stopped early by the coordinator after one pair (7100: B full loop 81.5 s; the F run was killed
+at its start). Reason: at roughly 5-10 min per run, 40 pairs take about 7-8 hours, and the panel competes for CPU with
+the held-out batch. The fix targets destination "Rack lost", about 1-2% of loops, which 40 pairs cannot resolve. The
+flag stays off by default and is not adopted. Partial outputs are kept at the worktree-external path
+`/home/r2r/nissan-dev-2rsm0cZs/panel2` (B/s7100 complete; F/s7100 incomplete).

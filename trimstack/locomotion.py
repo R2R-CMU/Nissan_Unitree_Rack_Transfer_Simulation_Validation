@@ -9,6 +9,8 @@ robot kinematics) with a gyro-integrated heading. A stance ankle is held fixed i
 estimated frame until the other foot becomes the lower foot. No plant state, contacts,
 part poses or evaluator files are read here. This module is not wired into approach.py.
 """
+import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -40,6 +42,15 @@ TILT_HOLD = .1
 
 def wrap(a):
     return (a + np.pi) % (2 * np.pi) - np.pi
+
+
+def nav3_trace(rec):
+    """dev/nav3 (env NAV3_TRACE=path): append one JSON record per call. Diagnostic only; no effect on control."""
+    path = os.environ.get('NAV3_TRACE')
+    if not path:
+        return
+    with open(path, 'a') as f:
+        f.write(json.dumps(rec, default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o)) + '\n')
 
 
 class LocoSkill:
@@ -289,7 +300,14 @@ class LocoSkill:
         self.vd.qpos[2] = self.height
         self.vd.qpos[3:7] = self.quat
         self.vd.qpos[7:] = joints
-        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias, noise_spec=self.noise_spec)
+        tr = {} if os.environ.get('NAV3_TRACE') else None      # dev/nav3 diagnostic only: no effect on the fit
+        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias, noise_spec=self.noise_spec, trace=tr)
+        if tr is not None:
+            nav3_trace(dict(src='vis_back', t=round(float(self.t), 3), mode=self.mode, kind=p['kind'],
+                            distance_target=p.get('distance'), travel=p.get('travel'), r0=p.get('r0'), r=p.get('r'),
+                            range_in=float(self.last_range), bias_in=float(self.last_bias),
+                            fit=None if hit is None else [float(hit[0]), float(hit[1]), float(hit[2]), int(hit[3])],
+                            rack_front=tr))
         if self.mode == 'moving':
             self.moving_blocks += 1
         if hit is None:
