@@ -258,3 +258,53 @@ validation/insert_tail_study/tail_pinch/pivot_81_samples.json (copied from the r
 - Fingertip check (tail-4-357-1): at the closure contact, the thumb pad touches (thumb_2 link, -0.78 mm). The middle digit
   touches with right_hand_middle_1_link (-0.59 mm), not with pad_middle. So the middle contact is a link, not a fingertip,
   and the candidate is not a clean fingertip pinch. Its 7.25 mm pad distance is the pad, not the contact.
+
+## Correction (20 Dec): planner rack model agrees with sim rest; the 119 mm mismatch was a solver bug
+
+Supersedes the pivot-validation and "pivot is not a valid model" statements above. Earlier text is kept as written.
+
+- Planner part-rack at the sim rest poses (InsertPlanner D01, mj_kinematics before the query): -90 rest
+  -0.006 mm (contact, target_row1_shelf at (0, -284.8, 1030) mm); -20 rest -0.009 mm (contact at (15.3, -258.6, 1030) mm).
+  Test: trimstack/test_insert_plan.py SimRestPartRack (passes; skipped without TRIM_ROOT).
+- The 119 mm z mismatch came from tail_slide_path.py's pivot z-search, not from the planner. The scan-from-above solver
+  stopped on the upper shelf (z 1.230 at the -20 pose); the scan-from-below solver took far-below points where the distance
+  query caps at 50 mm. Fixed by a descend-from-rest-height solver. Validation at the -20 rest: solved origin
+  (206.46, -270.15, 1111.07) mm vs sim (207.22, -270.15, 1111.11) mm (dz -0.04 mm).
+- Affected earlier numbers:
+  - "Lip-corner pivot (not a valid model...)" paragraph: superseded. The model is valid at the rest poses.
+  - Pivot-validation failure at z +119 mm (tail pinch section and pivot-mode paragraph): superseded by the corrected run.
+    The committed tail_pinch/pivot_81_samples.json (8eb89f92) is the pre-fix run; the corrected run is
+    tail_pinch/pivot_fixed_81_samples.json.
+  - Fixed-orientation slide path numbers (tail_pinch/slide_path_81_samples.json): not affected. They use the planner
+    part-rack directly, and the planner now checks out against the sim rests.
+  - Fingertip paragraph, tail-4-357-1 "middle contact is a link, not a pad": incorrect. The check matched body names only.
+    tail-5-44-1 with geom names shows pad_middle contact (-0.45 mm at closure 0.78) and thumb_2 / pad_thumb contact
+    (-0.98 mm at closure 0.15, -1.78 mm at 0.78). tail-4-357-1 is unverified at geom level.
+- Corrected lip-supported pivot (81 samples, tail_pinch/pivot_fixed_81_samples.json), 6 IK-ok candidates:
+  - part1-tail-2-44-0: stopped at t 0.288 (joint jump; hand-rack 50 mm cap).
+  - part1-tail-2-82-0: stopped at t 0.55 (hand-rack 2.78 mm; right_hand_middle_1_link vs target_row1_shelf).
+  - part1-tail-3-783-0: stopped at t 0.925 (hand-rack 4.81 mm; middle_0 vs target_divider_D01).
+  - part1-tail-4-44-0: stopped at t 0.788 (hand-rack 4.49 mm; middle_1 vs row1_shelf).
+  - part1-tail-4-357-1: complete. Part-rack min -0.05 mm (at the -0.05 gate, i.e. touching, not clear); hand-rack closed
+    min 10.37 mm, open 12.9 mm; lift range -0.04 to 91.94 mm.
+  - part1-tail-5-44-1: complete. Part-rack min -0.05 mm; hand-rack closed 25.81 mm, open 21.66 mm; lift -0.04 to 91.94 mm.
+
+Robot-free two-pad pinch physics (tools/insert_study/pinch_physics_trial.py, candidate part1-tail-5-44-1; thumb and
+middle pads as kinematic mocap spheres at the screened contacts; pads follow the corrected pivot path's commanded
+poses; part free; friction .65 as the probe template; no weld, no friction change):
+
+- Press 1.5 mm: normal force thumb 1.64 N, middle 1.73 N after the 0.5 s squeeze. Part drifted 4.5 mm from rest and
+  lifted, then slipped out of the pads: path failed at step 16 (origin error 20.5 mm). Pivot steps after failure not run;
+  release, finish push and place_eval not run.
+- Press 3.0 mm: thumb 1.71 N, middle 1.80 N. Drift 11.3 mm; path failed at step 12 (origin error 20.4 mm).
+- The normal force barely changes with penetration (1.5 mm and 3 mm both about 1.7 N), so the pad contact stiffness
+  does not set the grip here; treat these as a solver-limited result, not a grip-capacity result.
+- Result: the pinch does not hold the part through the pivot path. Task 4 (full robot bench) not run.
+- Dex3 1.4 N m limit: the trial reports pad normal forces only. Joint torque is not computed (no lever arms), so the
+  force-to-torque bound is not verified.
+- Open (LOW, not fixed, pivot results not rerun): tail_slide_path.py does not add the part-rack gate to the step failure
+  list. A penetrating pose is rejected only indirectly through the lift limit. The 6 pivot results above should be read
+  with that caveat. The -0.05 mm minimum on the two complete candidates is at the gate, not clear of contact.
+- Trial edits after the reviewer pass (test penetration bound; probe retracted before the final settle; place_eval only
+  when the path completes; truth-pose use labelled as an estimate stand-in) do not change the two results above, because
+  neither run got past the path.

@@ -201,3 +201,29 @@ class PartFamilies(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SimRestPartRack(unittest.TestCase):
+    """The planner's part-rack distance at the physics rest poses (world frame, release_map_rest_poses.json) is contact
+    (within a few tenths of a mm), not a gap or a penetration. Regression for a planner/sim mismatch that was really a
+    z-search bug in the tail slide tool (the planner rack agrees with the sim rests)."""
+
+    @unittest.skipUnless(ROOT, 'needs TRIM_ROOT')
+    def test_part_rack_is_contact_at_rest_poses(self):
+        import mujoco as mj
+        from trimstack.insert_bench import DOCK_BASE
+        from trimstack.insert_plan import PART_QUERY_M
+        rest_json = Path(__file__).resolve().parents[1] / 'validation' / 'insert_tail_study' / 'release_map_rest_poses.json'
+        rm = json.loads(rest_json.read_text())
+        P = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17)
+        mj.mj_kinematics(P.m, P.arm.d)
+        for case in rm['cases']:
+            run = next(r for r in case['runs'] if r.get('seed') is None)
+            pose = np.asarray(run['final_pose_m_wxyz'], float)
+            R = np.empty(9)
+            mj.mju_quat2Mat(R, pose[3:7])
+            dist = P._pieces_dist(P.arm.d, P.rack_geoms, PART_QUERY_M, (pose[:3], R.reshape(3, 3)))[0]
+            # signed distance (negative = penetration): a rest in contact is about 0 (within the 0.05 mm contact tolerance)
+            self.assertLess(dist * 1e3, 0.5, 'trailing %s mm: part not in contact with the rack' % case['trailing_end_x_mm'])
+            self.assertGreater(dist * 1e3, -0.5, 'trailing %s mm: part penetrates the rack' % case['trailing_end_x_mm'])

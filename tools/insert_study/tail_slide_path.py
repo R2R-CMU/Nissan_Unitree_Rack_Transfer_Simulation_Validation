@@ -82,10 +82,19 @@ def main():
         x_o = x_target - float((verts @ R.T)[:, 0].min())
         y_o = (1 - t) * p0[1] + t * p_end[1]
         pc = lambda z: part_rack_mm(P, np.array([x_o, y_o, z]), R)
-        z_ok = p0[2] + 0.2
-        while pc(z_ok - 0.001) >= PART_TOL_MM and z_ok - 0.001 > p0[2] - 0.2:
-            z_ok -= 0.001
+        # support z: start from the interpolated rest height (in contact at both ends), move up if that is not clear,
+        # then descend in 1 mm steps until the part first penetrates (part-rack < tolerance) and bisect. The part rests
+        # on the lowest feasible z of its band. (The planner query caps at 50 mm, so a scan from far below reads clear.)
+        z_start = (1 - t) * p0[2] + t * p_end[2]
+        z_ok = z_start
+        n_up = 0
+        while pc(z_ok) < PART_TOL_MM and n_up < 200:
+            z_ok += 0.001
+            n_up += 1
         z_bad = z_ok - 0.001
+        while pc(z_bad) >= PART_TOL_MM and z_bad > z_start - 0.3:
+            z_ok = z_bad
+            z_bad -= 0.001
         for _ in range(12):
             mid = 0.5 * (z_ok + z_bad)
             if pc(mid) >= PART_TOL_MM:
