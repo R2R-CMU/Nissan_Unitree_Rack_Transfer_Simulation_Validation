@@ -1,0 +1,30 @@
+{
+ "label": "1-82-1",
+ "candidate": "part1-tail-1-82-1",
+ "variant": "grasp_push",
+ "seed": null,
+ "hold_s": 2.0,
+ "steps": [],
+ "after_close": {
+  "normal_N": {
+   "thumb": 0.0,
+   "index": 0.0,
+   "middle": 0.0
+  },
+  "part_origin_mm": [
+   6.28,
+   -6.97,
+   1.66
+  ],
+  "tail_x_mm": -98.69
+ },
+ "path_failure": {
+  "step": 0,
+  "reason": "kinematic pivot path has no steps (stopped at 0)"
+ },
+ "path_steps_run": 0,
+ "pivot_complete": false,
+ "place_eval": "not scored: path failed or pivot path incomplete (kinematic stop at 0)",
+ "warnings": 0,
+ "sim_time_s": 3.0
+}

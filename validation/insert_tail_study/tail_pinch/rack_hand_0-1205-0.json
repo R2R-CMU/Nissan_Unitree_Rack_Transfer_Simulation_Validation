@@ -1,0 +1,207 @@
+{
+ "label": "0-1205-0",
+ "candidate": "part1-tail-0-1205-0",
+ "variant": "grasp_push",
+ "seed": null,
+ "hold_s": 2.0,
+ "steps": [
+  {
+   "k": 0,
+   "t": 0.0,
+   "origin_err_mm": 2.29,
+   "tail_x_mm": -103.61,
+   "normal_N": {
+    "thumb": 12.265,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 1,
+   "t": 0.013,
+   "origin_err_mm": 2.23,
+   "tail_x_mm": -102.63,
+   "normal_N": {
+    "thumb": 12.201,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 2,
+   "t": 0.025,
+   "origin_err_mm": 2.73,
+   "tail_x_mm": -101.17,
+   "normal_N": {
+    "thumb": 12.004,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 3,
+   "t": 0.038,
+   "origin_err_mm": 2.95,
+   "tail_x_mm": -100.03,
+   "normal_N": {
+    "thumb": 11.375,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 4,
+   "t": 0.05,
+   "origin_err_mm": 3.22,
+   "tail_x_mm": -98.84,
+   "normal_N": {
+    "thumb": 10.744,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 5,
+   "t": 0.062,
+   "origin_err_mm": 3.57,
+   "tail_x_mm": -97.62,
+   "normal_N": {
+    "thumb": 10.416,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 6,
+   "t": 0.075,
+   "origin_err_mm": 3.95,
+   "tail_x_mm": -96.37,
+   "normal_N": {
+    "thumb": 10.325,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 7,
+   "t": 0.088,
+   "origin_err_mm": 4.34,
+   "tail_x_mm": -95.18,
+   "normal_N": {
+    "thumb": 9.62,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "k": 8,
+   "t": 0.1,
+   "origin_err_mm": 4.79,
+   "tail_x_mm": -93.94,
+   "normal_N": {
+    "thumb": 9.201,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  }
+ ],
+ "after_close": {
+  "normal_N": {
+   "thumb": 12.553,
+   "index": 0.0,
+   "middle": 0.0
+  },
+  "part_origin_mm": [
+   2.21,
+   0.31,
+   0.43
+  ],
+  "tail_x_mm": -103.61
+ },
+ "path_failure": null,
+ "path_steps_run": 9,
+ "pivot_complete": false,
+ "commanded_end_orientation_vs_rest_deg": 24.183178,
+ "after_open": {
+  "part_origin_minus_commanded_end_mm": [
+   7.54,
+   -0.36,
+   1.78
+  ],
+  "tail_x_mm": -90.55,
+  "normal_N": {
+   "thumb": 0.954,
+   "index": 0.0,
+   "middle": 0.0
+  }
+ },
+ "finish_push": {
+  "tail_before_mm": -83.09,
+  "travel_mm": 89.09,
+  "time_s": 8.91,
+  "tail_x_after_mm": -70.61,
+  "normal_N": {
+   "thumb": 0.0,
+   "index": 0.0,
+   "middle": 0.0
+  }
+ },
+ "ori": {
+  "path_end": {
+   "roll_deg": 18.3,
+   "pitch_deg": 7.09,
+   "yaw_deg": 14.56,
+   "angle_deg": 25.05,
+   "tail_x_mm": -93.94,
+   "origin_bench_mm": [
+    113.92,
+    -1.11,
+    -133.37
+   ],
+   "normal_N": {
+    "thumb": 9.201,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  "after_push": {
+   "roll_deg": 51.18,
+   "pitch_deg": 4.77,
+   "yaw_deg": 15.42,
+   "angle_deg": 54.11,
+   "tail_x_mm": -70.61,
+   "origin_bench_mm": [
+    136.32,
+    12.43,
+    -107.71
+   ],
+   "normal_N": {
+    "thumb": 0.0,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  "final": {
+   "roll_deg": 49.14,
+   "pitch_deg": 1.67,
+   "yaw_deg": 12.97,
+   "angle_deg": 50.93,
+   "tail_x_mm": -77.82,
+   "origin_bench_mm": [
+    133.75,
+    17.56,
+    -121.51
+   ],
+   "normal_N": {
+    "thumb": 0.0,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  }
+ },
+ "final_tail_x_mm": -77.82,
+ "robot_touching_final": false,
+ "place_eval": "not scored: path failed or pivot path incomplete (kinematic stop at 9)",
+ "warnings": 0,
+ "sim_time_s": 22.31
+}

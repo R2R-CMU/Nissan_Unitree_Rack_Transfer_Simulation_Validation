@@ -45,6 +45,10 @@ ap.add_argument('--release-json', type=Path, default=Path('/home/r2r/nissan-dec-
 ap.add_argument('--push-to-mm', type=float, default=6.0)
 ap.add_argument('--push-speed-mm-s', type=float, default=10.0)
 ap.add_argument('--step-s', type=float, default=0.1)
+ap.add_argument('--allow-partial', action='store_true', help='follow the pivot path only up to its kinematic stop')
+ap.add_argument('--closed-loop', type=int, default=0, help='path-end pose correction iterations (labelled pose stand-in)')
+ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
+ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output directory')
@@ -57,7 +61,9 @@ pinch = json.loads(a.pinch.read_text())
 cand = next(c for c in pinch['candidates'] if c['id'] == a.candidate)
 piv = json.loads(a.pivot.read_text())
 pc = next(c for c in piv['candidates'] if c['id'] == a.candidate)
-assert pc.get('path_complete'), 'pivot path not complete (stopped at %s)' % pc.get('stopped_at')
+if not a.allow_partial:
+    assert pc.get('path_complete'), 'pivot path not complete (stopped at %s)' % pc.get('stopped_at')
+pivot_steps = pc['steps'] if pc.get('path_complete') else pc['steps'][:int(pc.get('stopped_at') or 0)]
 rest0 = np.asarray(pinch['rest_world_m_wxyz'], float)
 centre = np.asarray(pinch['slot_centre_m'], float)
 rel = json.loads(a.release_json.read_text())
@@ -185,7 +191,7 @@ log['after_close'] = dict(normal_N=contact_normals(), part_origin_mm=np.round(1e
 # ---- C. pivot path
 Rend = Rot.from_quat(np.r_[rest_end[4:7], rest_end[3]])
 slerp = Slerp([0.0, 1.0], Rot.concatenate([Rot_rest, Rend]))
-path = [(np.asarray(s['origin_mm'], float) * 1e-3 - centre, slerp(float(s['t']))) for s in pc['steps']]
+path = [(np.asarray(s['origin_mm'], float) * 1e-3 - centre, slerp(float(s['t']))) for s in pivot_steps]
 prev = h_grasp
 fail = None
 for i, (p_k, R_k) in enumerate(path):
@@ -201,9 +207,41 @@ for i, (p_k, R_k) in enumerate(path):
         fail = dict(step=i, reason='part did not follow the fixture, origin error %.1f mm' % err)
         break
 log['path_failure'] = fail
-log['commanded_end_orientation_vs_rest_deg'] = round(float(np.degrees((path[-1][1].inv() * R_ref).magnitude())), 6)
+log['path_steps_run'] = len(path)
+log['pivot_complete'] = bool(pc.get('path_complete'))
+if path:
+    log['commanded_end_orientation_vs_rest_deg'] = round(float(np.degrees((path[-1][1].inv() * R_ref).magnitude())), 6)
+if not path:
+    log['path_failure'] = dict(step=0, reason='kinematic pivot path has no steps (stopped at %s)' % pc.get('stopped_at'))
+    fail = log['path_failure']
 if fail is None:
     log_ori('path_end')
+    # ---- closed-loop path-end correction (labelled pose stand-in: the measured sim pose plays the camera estimate)
+    if a.closed_loop > 0 and pc.get('path_complete'):
+        def to4(pos, R_):
+            T_ = np.eye(4); T_[:3, :3] = R_.as_matrix(); T_[:3, 3] = pos; return T_
+        P_cmd = to4(path[-1][0], path[-1][1])
+        P_ref = to4(rest_end[:3] - centre, R_ref)
+        for it in range(a.closed_loop):
+            qm = part_now()
+            P_meas = to4(qm[:3], Rot.from_quat(np.r_[qm[4:7], qm[3]]))
+            P_new = P_ref @ np.linalg.inv(P_meas) @ P_cmd
+            dt_mm = 1e3 * float(np.linalg.norm(P_new[:3, 3] - P_cmd[:3, 3]))
+            dr_deg = float(np.degrees(Rot.from_matrix(P_cmd[:3, :3].T @ P_new[:3, :3]).magnitude()))
+            capped = False
+            if dt_mm > 10.0 or dr_deg > 5.0:
+                capped = True
+                f_ = min(1.0, 10.0 / max(dt_mm, 1e-9), 5.0 / max(dr_deg, 1e-9))
+                P_new[:3, 3] = P_cmd[:3, 3] + f_ * (P_new[:3, 3] - P_cmd[:3, 3])
+                rel_R = Rot.from_matrix(P_cmd[:3, :3].T @ P_new[:3, :3]).as_rotvec() * f_
+                P_new[:3, :3] = P_cmd[:3, :3] @ Rot.from_rotvec(rel_R).as_matrix()
+            P_cmd = P_new
+            wk = wrist_for(P_cmd[:3, 3], Rot.from_matrix(P_cmd[:3, :3]))
+            drive(1.0, lerp(prev, wk), lambda f: cl)
+            drive(0.5, lambda f: wk, lambda f: cl)
+            prev = wk
+            log.setdefault('closed_loop', []).append(dict(iter=it, correction_t_mm=round(dt_mm, 2), correction_rot_deg=round(dr_deg, 2), capped=capped))
+            log_ori('cl_iter_%d' % it)
 
     def release_open(h_end):
         drive(1.0, lambda f: h_end, lambda f: cl + f * (op - cl))
@@ -238,6 +276,7 @@ if fail is None:
                                   tail_x_after_mm=round(tail_x_mm(part_now()), 2), normal_N=contact_normals())
         log_ori('after_push')
         h_out = release_open(h_last)
+
 
     elif a.variant == 'release_no_push':
         h_out = release_open(prev.copy())
@@ -288,19 +327,60 @@ if fail is None:
         drive(1.0, lerp(h_last, h_out), lambda f: op)
         drive(1.0, lambda f: h_out, lambda f: op)
 
+    # ---- optional bounded nudge toward -Y after release. The open digit pad nearest the +Y side is placed 1.5 mm outside
+    # the part's +Y face at its x and z centre (commanded; the fixture stops where the rack or the part blocks it), then
+    # the wrist moves -Y in steps while the pad normal force is checked against --nudge-cap-N.
+    # PERCEPTION STAND-IN: the face position reads the measured part pose (sim state).
+    if a.nudge_mm > 0:
+        qn = part_now()
+        Rn = Rot.from_quat(np.r_[qn[4:7], qn[3]]).as_matrix()
+        pts = b.verts @ Rn.T + qn[:3]
+        ymax_face = pts[:, 1].max()
+        side = pts[pts[:, 1] >= ymax_face - 0.005]
+        xc, zc = side[:, 0].mean(), side[:, 2].mean()
+        pads0 = pad_positions(h_out, op)
+        j_nud = int(np.argmax([p_[1] for p_ in pads0]))
+        r_pad = float(m.geom_size[b.curr[j_nud]][0])
+        target = np.array([xc, ymax_face + r_pad + 0.0015, zc])
+        h_face = h_out.copy(); h_face[:3] += target - pads0[j_nud]
+        drive(1.0, lerp(h_out, h_face), lambda f: op)
+        pad_key = ['thumb', 'index', 'middle'][j_nud]
+        pad_reached = pad_positions(h_face, op)[j_nud]
+        h_cur = h_face.copy()
+        cap_hit = None
+        steps_nudge = 0
+        for k_n in range(10):
+            h_n = h_cur.copy(); h_n[1] -= a.nudge_mm * 1e-3 / 10
+            drive(0.1, lerp(h_cur, h_n), lambda f: op)
+            h_cur = h_n
+            steps_nudge = k_n + 1
+            fz = contact_normals()
+            if fz[pad_key] > a.nudge_cap_N:
+                cap_hit = dict(step=k_n, pad=pad_key, normal_N=fz[pad_key])
+                break
+        drive(1.0, lambda f: h_cur, lambda f: op)
+        log['nudge'] = dict(open_pad=pad_key, pad_radius_mm=round(1e3 * r_pad, 2), ymax_face_mm=round(1e3 * ymax_face, 2),
+                            face_target_mm=np.round(1e3 * target, 2).tolist(),
+                            pad_commanded_mm=np.round(1e3 * (target), 2).tolist(),
+                            pad_reached_mm=np.round(1e3 * pad_reached, 2).tolist(),
+                            commanded_nudge_mm=a.nudge_mm, steps_run=steps_nudge, cap_hit=cap_hit,
+                            normal_N=contact_normals(), part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist(),
+                            ori=ori(part_now()))
+        h_out = h_cur.copy()
+
     log_ori('final')
     log['ori'] = ori_log
     log['final_tail_x_mm'] = round(tail_x_mm(part_now()), 2)
     log['robot_touching_final'] = hand_touch_part()
 
-if fail is None and hist_t[-1] - hist_t[0] >= 0.5:
+if fail is None and pc.get('path_complete') and hist_t[-1] - hist_t[0] >= 0.5:
     scene_slot = json.loads((ROOT / 'scene.json').read_text())['racks'][1]['slots']
     slot = next(s_ for s_ in scene_slot if s_['id'] == 'D01')
     world_q = np.asarray(hist_q, float).copy(); world_q[:, :3] += centre
     log['place_eval'] = place_eval.score(b.verts, np.asarray(hist_t), world_q, slot, slots=scene_slot,
                                          robot_touching=hand_touch_part(), warnings=0)
 else:
-    log['place_eval'] = 'not scored: path failed'
+    log['place_eval'] = 'not scored: path failed or pivot path incomplete (kinematic stop at %s)' % pc.get('stopped_at')
 log['warnings'] = int(sum(d.warning[i].number for i in range(len(d.warning))))
 log['sim_time_s'] = round(t_clock, 2)
 out = a.out

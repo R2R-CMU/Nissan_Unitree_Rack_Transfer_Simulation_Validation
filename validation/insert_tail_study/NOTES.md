@@ -434,3 +434,49 @@ quat_wxyz without a scene placement (identity fallback), rack_full (skip the 8 c
   - part1-tail-4-1205-0: thumb, index (0.15, 0.15), q 1.84, surface thumb -0.96, index 6.38
   Not run through the path or the hand. Tail-5-44-1 is not in the rack-inclusive bank. Thumb contacts are now present in
   the screen, but the surface values are within about 2 mm of the pads, and this has not been checked on the hand.
+
+## Rack-inclusive candidates on the real hand, closed-loop, nudge (20 Dec)
+
+Inputs: tail_pinch/rack_candidates.json (the rack-inclusive screen, ik_ok set True: the pivot tool runs its own IK per
+step), tail_pinch/rack_pivot_81_samples.json (kinematic pivot, 81 samples). Hand: hand_pinch_trial.py, grasp-push variant,
+no seed, following the pivot path up to its kinematic stop (--allow-partial). place_eval is scored only when the pivot path
+reaches -20 and the hand path completes.
+
+Per candidate, quality order (JSON: tail_pinch/rack_hand_<id>.json):
+- 0-807-1 (quality 2.00): thumb 22.3 N after close, index 0, middle 0 (thumb-only grasp). Pivot path complete (kinematic). Hand
+  path FAILS at step 52 (origin error 20.4 mm; tail -54 mm). Not scored.
+- 0-1205-0 (1.95): thumb 12.6 N only. Pivot stops at step 9 (hand-rack 50 mm cap). Not scored.
+- 4-1205-0 (1.84): thumb 20.0 N only. Pivot stops at step 79. Hand path FAILS at step 42 (origin error 21.3 mm). Not scored.
+- 1-82-1 (1.53): no digit touches (0 N). Pivot stops at step 0. Not scored.
+- 1-113-1 (1.49): no digit touches. Pivot stops at step 0. Not scored.
+- 3-82-1 (1.44): no digit touches. Pivot stops at step 0. Not scored.
+- 3-807-0 (1.29): no digit touches. Pivot stops at step 73. Not scored (the hand never closed on the part).
+- 1-1205-0 (1.21): no digit touches. Pivot stops at step 70. Not scored.
+- Reading: of the 8 screened candidates, 3 have a real thumb contact after close and none has index or middle contact. Only 0-807-1 completes the kinematic
+  path, and its hand grasp is thumb-only and loses the part by step 52. No rack-inclusive candidate reaches -20 on the hand.
+
+Closed-loop path-end correction (labelled pose stand-in; the measured sim pose plays the camera estimate; corrections capped at
+10 mm and 5 deg per iteration; 2 iterations; before the push). Applied to tail-5-44-1 because no rack-inclusive candidate
+reaches -20 on the hand (0-807-1 fails at step 52, before the correction point):
+- seed None: path-end error 17.6 mm and 10.4 deg; iteration 1 gives 15.8 mm and 9.0 deg; iteration 2 holds the error near
+  8.6 deg; final angle 9.6 deg. Final origin y stays at about -10.5 mm (the -20 rest is -22.7 mm). place_eval: released,
+  stable, inside, NOT placed; partner -0.0 mm; orientation 25.0 deg.
+- seed 3: path-end error 15.7 mm and 10.3 deg; iterations to 14.1 mm and 8.9 deg; final angle 9.7 deg; partner 0.24 mm; 25.1 deg.
+- seed 4: path-end error 15.4 mm and 10.3 deg; iterations to 14.0 mm and 9.0 deg; final angle 9.6 deg; partner -0.0 mm; 25.0 deg.
+- Result: the closed loop reduces the orientation error by about 1 deg but does not move the part laterally, so partner
+  clearance stays at 0 to 0.24 mm, far from 29.9 mm. The correction is not enough at the path end.
+
+Lateral nudge toward -Y after release (hand_cl2_nudge_c5.json): NOT VALID as run. The open pad nearest the +Y side was
+commanded to 1.5 mm outside the +Y face at the mean x of that face (x about 414 mm, the far end of the part), and the approach
+crossed the part: the part was disturbed (final orientation 36.8 deg, release not stable, place_eval not released). An earlier
+nudge run (no face placement) gave zero pad force only because the pad never reached the part; that result is void. A valid nudge
+needs a +Y-side pad location at the grasp x. The rack-inclusive slot leaves about 1.3 mm between the part's +Y face and the wall
+at the final state, which makes a 24 mm pad clearance impossible there; this is a geometric argument, not a tested result.
+Not pursued further.
+
+Field names: the closed-loop records in the JSON files named measured_err_t_mm/_rot_deg in the first run. Those fields are the
+correction size (P_new minus P_cmd), capped at 10 mm and 5 deg. The measured error at the path end is the ori.path_end entry
+(about 10.4 deg, origin y about -10.2 mm). The files hand_cl2_*.json are from the final script (fields renamed to
+correction_t_mm and correction_rot_deg).
+
+Partner clearance needed: 29.9 mm (place_eval). Reached in none of the runs above (best 0.24 mm).
