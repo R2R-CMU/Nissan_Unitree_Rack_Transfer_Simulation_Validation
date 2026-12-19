@@ -22,9 +22,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tail_pinch_check as TP
 from trimstack.motion import Unreachable
-from trimstack.insert_plan import PART_QUERY_M
+from trimstack.insert_plan import PART_QUERY_M, PUSH_QUERY_M
 from trimstack.grasp_pinch import NAMES
 
+SUPPORT_GEOM = None   # set in main() from the model: D_shelf1
 PART_TOL_MM = -0.05   # part-rack gate: the physics rest sits in contact at -0.01 mm; anything below -0.05 mm is penetration
 HAND_MIN_MM = 5.0
 JUMP_MAX = 0.28
@@ -51,9 +52,14 @@ def main():
                          'the part-rack gate still applies')
     ap.add_argument('--roll-end-deg', type=float, default=None,
                     help='with --hover-mm: commanded roll (XYZ intrinsic, deg) at the trailing end; roll is linear from the -90 rest')
+    ap.add_argument('--clearance-mm', type=float, default=None,
+                    help='with --pivot: require the part to stay at least this far (mm, planner distance) from every rack geom '
+                         'except the support geom (D_shelf1, the lip shelf), at every step; default off')
     ap.add_argument('--roll-ramp-t', type=float, default=1.0,
                     help='with --hover-mm: fraction of the slide over which the commanded roll reaches --roll-end-deg, then holds')
     a = ap.parse_args()
+    if a.clearance_mm is not None and not a.pivot:
+        ap.error('--clearance-mm needs --pivot')
     if a.hover_mm is None:
         assert a.roll_end_deg is None and a.roll_ramp_t == 1.0, '--roll-end-deg and --roll-ramp-t need --hover-mm'
     if a.out.exists():
@@ -66,6 +72,8 @@ def main():
         sys.exit('no candidate with IK at the rest pose')
 
     P, q0 = TP.planner_setup()
+    global SUPPORT_GEOM
+    SUPPORT_GEOM = P.m.geom('target_row1_shelf').id       # the lip support (sim D_shelf1)
     verts = np.asarray(P.hull_V, float)
     rest = TP.rest_pose(-90.0)
     p0 = rest[:3].copy()                      # world frame
@@ -179,6 +187,16 @@ def main():
                 fails.append('joint jump')
             if part < PART_TOL_MM:
                 fails.append('part-rack: penetration %.2f mm' % part)
+            if a.clearance_mm is not None:
+                # clearance from every rack geom except the support shelf (sim D_shelf1; planner target_row1_shelf)
+                others = [g for g in P.rack_geoms if g != SUPPORT_GEOM]
+                P.arm.d.qpos[:] = qc
+                mj.mj_kinematics(P.m, P.arm.d)
+                dc, _, _, gc = P._pieces_dist(P.arm.d, others, PUSH_QUERY_M, (p, Rk))
+                step['clearance_mm'] = round(1e3 * float(dc), 2)
+                step['clearance_geom'] = ((P.m.geom(gc).name or P.m.body(P.m.geom_bodyid[gc]).name) if gc >= 0 else None)
+                if 1e3 * float(dc) < a.clearance_mm:
+                    fails.append('clearance: %.2f mm to %s (need %.1f)' % (1e3 * float(dc), step['clearance_geom'], a.clearance_mm))
             if hc < HAND_MIN_MM:
                 fails.append('hand-rack closed')
             if ho < HAND_MIN_MM:
@@ -214,7 +232,8 @@ def main():
                 % (a.roll_end_deg, a.roll_ramp_t, a.hover_mm))
     doc = dict(pivot_validation=val, scope='tail slide path, part1 at D01, ' + mode + '; kinematic, sampled, planner IK and clearance, no physics',
                gates=dict(part_rack_mm_min=PART_TOL_MM, hand_rack_mm_min=HAND_MIN_MM, joint_jump_rad_max=JUMP_MAX,
-                          samples=a.steps, lift_max_mm=LIFT_MAX_M * 1e3),
+                          samples=a.steps, lift_max_mm=LIFT_MAX_M * 1e3,
+                          clearance_mm_min=a.clearance_mm, clearance_excluded_geom='target_row1_shelf' if a.clearance_mm is not None else None),
                trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out,
                hover_mm=a.hover_mm, roll_end_deg=a.roll_end_deg, roll_ramp_t=a.roll_ramp_t)
     a.out.parent.mkdir(parents=True, exist_ok=True)

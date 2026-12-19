@@ -624,3 +624,18 @@ Rack-force spike (contact location and hinge angle):
 - So the spike is at the mouth edge of the floor, not the lip edge used by the lip sweep. Hand-rack contacts: 0 throughout.
 
 Limits: contacts lag the pose by one physics step (1 ms, under 0.1 mm at these speeds). Quaternion signs are not aligned in the log; the decomposition uses rotations, so this does not affect it.
+
+## Hand tracking, clearance re-solve, 0-807-1 (19 Dec; development; cause not isolated)
+
+Hand tracking (from the logged poses, no run). Correction to the earlier decomposition: the wrist position error is at most 1.3 mm (k36 to k51: 0.6 to 1.3 mm). The 2.6 to 9 mm "hand" term in the decomposition was mostly the wrist-orientation error (0.6 to 1.5 deg) multiplied by the 230 mm lever from the pinch point to the part origin. Fixture clip (estimated from logged poses, not logged by the trial): position demand about 18000 N/m times error peaks at about 23 N (clip 90 N); torque demand 75 times rotation error peaks at about 2.0 N m (clip 5 N m). No clip at steps 36 to 51 by this estimate. The trial logs no clip flags, so this is an estimate, not a measured clip count.
+
+Support and contacts. The planner's nearest rack geom along the whole solved path is target_row1_shelf (sim D_shelf1), at -0.05 mm: the intended lip support. The sim edge contacts at x=0 were D_shelf1 (support) and D_cheek0_1 (side wall at the mouth). The mouth-edge reading is therefore the intended support, plus a wall contact that appears only with the sim part deviation.
+
+Clearance gate on the fixed pivot path (tail_slide_path.py --clearance-mm; planner distance to all rack geoms except the support shelf; the z solve is unchanged, so this is a gate, not a re-solve of the path):
+- Margin 4 mm: infeasible. Stops at step 0 (rest pose): 2.40 mm to target_cheek0_1, the rest geometry itself.
+- Margin 2 mm: stops at step 61 (1.92 mm to the cheek region).
+- Margin 1 mm: stops at step 70 (0.96 mm).
+- Margin 0 (clearance profile of the whole path): clearance to target_cheek0_1 2.4 mm at step 0, 3.95 mm at step 8, 5.8 mm at step 16; then target_divider_D01 is the closest from step 24: 6.9 mm at step 24, 4.5 mm at step 40, 2.5 mm at step 56, 1.6 mm at step 64, 0.76 mm at step 72, 0 mm at step 80 (the final rest pose touches the divider, as the placed -20 rest does by construction).
+- Largest feasible uniform margin for this fixed 81-step path: 0 mm (the final rest contact). Largest margin reached at step 70: about 1 mm. A path that gains clearance would need the z and pose choice to use the clearance gate; that has not been built.
+- The formulation intends one support: D_shelf1 (lip shelf, target_row1_shelf). The 0 mm end contact with the divider is the placed rest, not a path contact to avoid.
+- Conclusion: the 4 mm requirement fails on the fixed pivot path (stops at step 0). Per the round rule, no clearance-margin run.
