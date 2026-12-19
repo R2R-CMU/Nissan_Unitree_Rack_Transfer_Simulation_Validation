@@ -480,3 +480,18 @@ correction size (P_new minus P_cmd), capped at 10 mm and 5 deg. The measured err
 correction_t_mm and correction_rot_deg).
 
 Partner clearance needed: 29.9 mm (place_eval). Reached in none of the runs above (best 0.24 mm).
+
+## Release-map initial pose as closed-loop target (tail-5-44-1, 2026-12-19)
+
+No-sim check (release_map.py construction, settle_study compile_slot/body_cloud/placed):
+- Release-map initial pose, trailing x -20: world pos (0.20579, -0.2475, 1.117192), quat wxyz (0.707107, 0.707107, 0, 0), rpy (90, 0, 0). Projected y extent 81.2 mm, centred on the slot.
+- Its settled rest (validation/insert_tail_study/release_map_rest_poses.json, -20 case): rpy (105.6, -0.1, -1.0), y extent 104.3 mm, lean right (-Y), partner 30.72 mm.
+- Our path-end / final state (hand_cl2_c5, roll from measured XYZ-intrinsic orientation): rpy (114.8, 2.2, -2.8), projected y extent 135.0 mm, partner 0.0 mm.
+- Roll sign: 90 (nominal) -> 105.6 (rest) -> 114.8 (ours). Same sign as the rest's lean, about 9 deg further. Not the opposite lean. The part spans the slot because it is rolled further in the same direction as the rest, not because it leans the other way.
+
+Closed loop toward the initial pose (hand_pinch_trial.py --cl-target init; same 10 mm / 5 deg caps per iteration; labelled pose stand-in):
+- 2 iterations, release_no_push (hand_clinit_nopush_*): correction stays ~25 deg (capped at 5 deg per step). Not inside: mouth setback -18.5 to -18.8 mm; partner 0.0 mm; orientation error 27.3 to 27.5 deg.
+- 2 iterations, release_fingertip_push (hand_clinit_fingertip_*): inside (setback +5.6 mm), partner 0.0 mm, not placed; orientation error 27.7 to 28.0 deg.
+- 6 iterations, release_no_push (hand_cl6init_nopush_*): the held part moves to about 3 deg from the -20 rest (origin y about +3 mm, roll about -2 deg relative to the rest), but the remaining correction is still about 17 deg and falls by only about 2 to 5 deg per step. After release the part springs back to roll +10.6 relative to the rest (final origin y -10.9 mm, bench). Not inside (setback -18.9 mm), partner 3.2 to 3.3 mm, orientation error 26.3 to 26.6 deg.
+
+Binding constraint: the fixture cannot rotate the held part to the upright nominal. The 5 deg per-iteration cap and the grip together limit progress to about 10 to 15 deg of the 25 deg gap; the part then rolls back to the leaning rest on release. The release-map nominal start is not reachable by this closed loop, so the nominal-start rest is not reproduced by this route.

@@ -46,6 +46,7 @@ ap.add_argument('--push-to-mm', type=float, default=6.0)
 ap.add_argument('--push-speed-mm-s', type=float, default=10.0)
 ap.add_argument('--step-s', type=float, default=0.1)
 ap.add_argument('--allow-partial', action='store_true', help='follow the pivot path only up to its kinematic stop')
+ap.add_argument('--cl-target', choices=['rest', 'init'], default='rest', help='closed-loop target: -20 leaning rest (rest) or release-map initial pose, upright nominal at slot-centre y (init)')
 ap.add_argument('--closed-loop', type=int, default=0, help='path-end pose correction iterations (labelled pose stand-in)')
 ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
@@ -221,7 +222,11 @@ if fail is None:
         def to4(pos, R_):
             T_ = np.eye(4); T_[:3, :3] = R_.as_matrix(); T_[:3, 3] = pos; return T_
         P_cmd = to4(path[-1][0], path[-1][1])
-        P_ref = to4(rest_end[:3] - centre, R_ref)
+        if a.cl_target == 'init':
+            # release-map initial pose (release_map.py: base + placed(roll90, trailing x -20, side 0, z +2 mm)), world (0.20579, -0.2475, 1.117192)
+            P_ref = to4(np.array([0.20579, -0.2475, 1.117192]) - centre, Rot.from_quat([0.7071067811865476, 0, 0, 0.7071067811865476]))
+        else:
+            P_ref = to4(rest_end[:3] - centre, R_ref)
         for it in range(a.closed_loop):
             qm = part_now()
             P_meas = to4(qm[:3], Rot.from_quat(np.r_[qm[4:7], qm[3]]))
