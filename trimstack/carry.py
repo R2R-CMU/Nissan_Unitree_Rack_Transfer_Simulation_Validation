@@ -38,6 +38,14 @@ PI_KP = float(os.environ.get('TRIM_PI_KP', '1.0'))
 PI_KI = float(os.environ.get('TRIM_PI_KI', '0.5'))
 PI_MAX = float(os.environ.get('TRIM_PI_MAX', '0.40'))
 PI_WINDOW = 0.5
+PI_LAT = os.environ.get('TRIM_CARRY_PI_LAT', '0') == '1'     # lateral and yaw-rate PI (sensor-only leg kinematics)
+PI_KY = float(os.environ.get('TRIM_PI_KY', '1.0'))
+PI_KIY = float(os.environ.get('TRIM_PI_KIY', '0.5'))
+PI_LPF = float(os.environ.get('TRIM_PI_LPF', '1.0'))
+PI_YMAX = float(os.environ.get('TRIM_PI_YMAX', '0.15'))
+PI_KW = float(os.environ.get('TRIM_PI_KW', '0.5'))
+PI_KIW = float(os.environ.get('TRIM_PI_KIW', '0.2'))
+PI_WMAX = float(os.environ.get('TRIM_PI_WMAX', '0.20'))
 
 
 class CarryStepSkill(MissionSkill):
@@ -69,12 +77,63 @@ class CarryStepSkill(MissionSkill):
         st['log'].append([round(t, 3), round(cmd, 4), round(est, 4), round(st['I'], 4), round(float(r) if r is not None else -1, 4)])
         return cmd
 
+    def block(self, joints, rates, gyro, accel, t_end, override=None, depth=None):
+        # Keep the block's sensor inputs for the sensor-only leg-kinematic estimate used by the PI.
+        self._io = (np.asarray(joints, float).copy(), np.asarray(rates, float).copy(), np.asarray(gyro[-1], float).copy())
+        return super().block(joints, rates, gyro, accel, t_end, override=override, depth=depth)
+
+    def _leg_velocity(self):
+        """Body-frame base velocity from the stance ankle: v_body = -(J_stance qdot + omega x p_stance).
+        Uses encoders and the pelvis IMU rate only (no sim base state)."""
+        joints, rates, omega = self._io
+        k = self.kin
+        k.qpos[:] = 0.
+        k.qpos[3] = 1.
+        k.qpos[7:] = joints
+        k.qvel[:] = 0.
+        k.qvel[6:18] = rates[:12]
+        mj.mj_kinematics(self.m, k)
+        feet = k.xpos[self.feet].copy()
+        s = int(np.argmin(feet[:, 2]))
+        jacp = np.zeros((3, self.m.nv))
+        mj.mj_jacBody(self.m, k, jacp, None, int(self.feet[s]))
+        v_foot = jacp @ k.qvel
+        return -(v_foot + np.cross(omega, feet[s]))
+
+    def _lat_command(self, vy_est, wz_est):
+        """PI on lateral velocity and yaw rate toward zero. Anti-windup by freezing the integral at saturation."""
+        st = self.__dict__.setdefault('_lat', dict(Iy=0., Iw=0., last_t=None, fy=None, fw=None))
+        t = float(self.t)
+        dt = 0. if st['last_t'] is None else max(0., t - st['last_t'])
+        st['last_t'] = t
+        # First-order low-pass on the sensor estimates (PI_LPF=1 disables).
+        a = PI_LPF if dt > 0 else 1.0
+        st['fy'] = vy_est if st['fy'] is None else st['fy'] + a * (vy_est - st['fy'])
+        st['fw'] = wz_est if st['fw'] is None else st['fw'] + a * (wz_est - st['fw'])
+        vy_est, wz_est = st['fy'], st['fw']
+        uy_raw = -(PI_KY * vy_est + PI_KIY * st['Iy'])
+        uw_raw = -(PI_KW * wz_est + PI_KIW * st['Iw'])
+        uy = float(np.clip(uy_raw, -PI_YMAX, PI_YMAX))
+        uw = float(np.clip(uw_raw, -PI_WMAX, PI_WMAX))
+        if uy == uy_raw:
+            st['Iy'] = float(np.clip(st['Iy'] + vy_est * dt, -1., 1.))
+        if uw == uw_raw:
+            st['Iw'] = float(np.clip(st['Iw'] + wz_est * dt, -1., 1.))
+        self.__dict__['_lat_log_last'] = (round(vy_est, 4), round(wz_est, 4), round(uy, 4), round(uw, 4))
+        return uy, uw
+
     def _twist(self):
         p = self.prim
         if p is not None and p['kind'] == 'vis_back' and 'target_range' not in p and p.get('r0') is not None \
                 and p['travel'] < p['distance'] - VIS_LEAD:
             if PI_ON:
-                return np.array([-self._pi_command(p), 0., 0.])
+                cmd = self._pi_command(p)
+                uy, uw = 0., 0.
+                if PI_LAT and getattr(self, '_io', None) is not None:
+                    vb = self._leg_velocity()
+                    uy, uw = self._lat_command(float(vb[1]), float(self._io[2][2]))
+                    self._pi.setdefault('lat', []).append([round(float(self.t), 3), round(float(vb[0]), 4), round(float(vb[1]), 4), round(float(self._io[2][2]), 4), round(uy, 4), round(uw, 4)])
+                return np.array([-cmd, uy, uw])
             return np.array([-CARRY_STEP_SPEED, 0., 0.])
         return super()._twist()
 
@@ -322,7 +381,8 @@ class Carry:
             self.reason = reason
             if PI_ON and os.environ.get('TRIM_PI_LOG'):
                 with open(os.environ['TRIM_PI_LOG'], 'w') as f:
-                    json.dump(dict(rows=self.nav.skill.__dict__.get('_pi', {}).get('log', []), reason=reason), f)
+                    pi = self.nav.skill.__dict__.get('_pi', {})
+                    json.dump(dict(rows=pi.get('log', []), lat=pi.get('lat', []), reason=reason), f)
             self.dock_est = dict(odometry_xy=[round(float(v), 4) for v in self.nav.skill.p],
                                  heading_rad=round(float(self.nav.skill.heading), 4),
                                  stage=self.nav.stage, events=self.events)

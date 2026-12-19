@@ -181,8 +181,17 @@ class SonicTracker:
         self.blind = raw[TO_CODE]
         # Observation shaping (experiment, default 1.0 = off): arm/waist position, velocity and last
         # action are scaled by alpha in the proprioceptive history, i.e. observed = HOME + alpha*(actual-HOME).
-        self.alpha = float(os.environ.get("TRIM_SONIC_ALPHA", "1.0"))
-        self.alpha_mask = np.isin(np.arange(29), list(groups["arms"]) + list(groups["waist"]))[TO_CODE]
+        # Per-group override: TRIM_SONIC_ALPHA_ARMS (both arms), _LEFT, _RIGHT, _WAIST; each falls back to TRIM_SONIC_ALPHA.
+        base = float(os.environ.get("TRIM_SONIC_ALPHA", "1.0"))
+        left, right = list(range(15, 22)), list(range(22, 29))
+        per = np.full(29, base)
+        arms = float(os.environ.get("TRIM_SONIC_ALPHA_ARMS", base))
+        per[left + right] = arms
+        per[left] = float(os.environ.get("TRIM_SONIC_ALPHA_LEFT", arms))
+        per[right] = float(os.environ.get("TRIM_SONIC_ALPHA_RIGHT", arms))
+        per[groups["waist"]] = float(os.environ.get("TRIM_SONIC_ALPHA_WAIST", base))
+        self.alpha_per_joint = per[TO_CODE]
+        self.alpha = 1.0 if np.all(self.alpha_per_joint == 1.0) else -1.0
 
     def update(self, data, reference_joints, reference_vel, reference_quats):
         """Expect ten future frames, 0.1 s apart, joints in named G1 hardware order."""
@@ -201,7 +210,7 @@ class SonicTracker:
         vel = data.qvel[self.vadr][TO_CODE]
         act = self.action.copy()
         if self.alpha != 1.0:
-            scale = np.where(self.alpha_mask, self.alpha, 1.0)
+            scale = self.alpha_per_joint
             pos, vel, act = pos * scale, vel * scale, act * scale
         if self.blind.any():
             pos = np.where(self.blind, 0.0, pos)
