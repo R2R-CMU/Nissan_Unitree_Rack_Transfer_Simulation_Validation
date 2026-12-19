@@ -265,7 +265,7 @@ log['final_tail_x_mm'] = round(tail_x_mm(d.qpos), 2)
 log['robot_touching_final'] = robot_touch_final()
 if fail is None and HIST_T[-1] - HIST_T[0] >= 0.5:
     log['place_eval'] = place_eval.score(v, np.asarray(HIST_T), np.asarray(HIST_Q), slot, slots=dest['slots'],
-                                         robot_touching=robot_touch_final(), warnings=0)
+                                         robot_touching=robot_touch_final(), warnings=int(sum(d.warning[i].number for i in range(len(d.warning)))))
 else:
     log['place_eval'] = 'not scored: path failed'
 log['warnings'] = int(sum(d.warning[i].number for i in range(len(d.warning))))

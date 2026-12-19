@@ -574,7 +574,8 @@ if fail is None and pc.get('path_complete') and hist_t[-1] - hist_t[0] >= 0.5:
     slot = next(s_ for s_ in scene_slot if s_['id'] == 'D01')
     world_q = np.asarray(hist_q, float).copy(); world_q[:, :3] += centre
     log['place_eval'] = place_eval.score(b.verts, np.asarray(hist_t), world_q, slot, slots=scene_slot,
-                                         robot_touching=hand_touch_part(), warnings=0)
+                                         robot_touching=hand_touch_part(),
+                                         warnings=int(sum(d.warning[i].number for i in range(len(d.warning)))))
 elif grip_abort:
     log['place_eval'] = 'not scored: grip check failed before the path (opp_first)'
 else:

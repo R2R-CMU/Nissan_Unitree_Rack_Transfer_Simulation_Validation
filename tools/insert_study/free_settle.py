@@ -106,7 +106,7 @@ for c in cases:
         if i % max(1, int(round(0.01 / dt))) == 0:
             ts.append(i * dt); qs.append(d.qpos[-7:].copy())
     world = np.asarray(qs, float).copy(); world[:, :3] += centre
-    pe = place_eval.score(b.verts, np.asarray(ts), world, slot, slots=scene_slot, robot_touching=False, warnings=0)
+    pe = place_eval.score(b.verts, np.asarray(ts), world, slot, slots=scene_slot, robot_touching=False, warnings=int(sum(d.warning[i].number for i in range(len(d.warning)))))
     fin = world[-1]
     out.append(dict(name=c['name'], start_pos_bench_m=c['pos_bench_m'], start_resolve_mm=np.round(1e3 * disp, 3).tolist(), start_resolve_iters=n_res, start_resolve_norm_mm=lift_mm, start_min_part_rack_dist_mm=start_min_dist_mm, final_world_quat=np.round(fin[3:7], 5).tolist(),
                     final_bench_mm=np.round(1e3 * (fin[:3] - centre), 2).tolist(),
