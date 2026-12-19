@@ -273,6 +273,11 @@ def simulate(folder,config,live=False):
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
     dock_rng=np.random.default_rng(90011+seed);dock_wrist_pending=False;dock_pending=None;dock_record=None
+    # Evaluation only (TRIM_TRUTH_PHASES=1, default off, transfer only): in-hand truth at carry start, navigation start and dock ready.
+    truth_phases=os.environ.get('TRIM_TRUTH_PHASES','0')=='1' and bool(transfer);truth_rows=[];truth_seen=set()
+    def truth_snap(label,k):
+        w=d.xmat[hand].reshape(3,3)
+        return dict(label=label,k=int(k),t=round(float(d.time),4),truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist())
     if in_hand_hold and not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
@@ -370,11 +375,17 @@ def simulate(folder,config,live=False):
                 cmd,phase,effort,reason,packet=reply()
                 if char_eval is not None and packet is not None:char_eval.packet(k,d,packet)
                 carrying=bool(transfer) and phase.startswith('Carry')
+                if truth_phases and phase=='Carry posture' and 'carry_start' not in truth_seen:
+                    truth_seen.add('carry_start');truth_rows.append(truth_snap('carry_start',k));save(folder/'phase_truth.json',truth_rows)
                 if OBS_ONLY and not reason and packet is not None and packet.get('vision') and packet['vision'].get('ok'):
                     reason='observation only'
                 if packet is not None and packet.get('recapture_request') and recapture_at is None:
                     recapture_at=k+1
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
+                if truth_phases and packet is not None and isinstance(packet.get('carry'),dict):
+                    lab={'Carry leg 2 start':'nav_start','Destination dock ready':'dock_ready'}.get(packet['carry'].get('event'))
+                    if lab and lab not in truth_seen:
+                        truth_seen.add(lab);truth_rows.append(truth_snap(lab,k));save(folder/'phase_truth.json',truth_rows)
                 if dock_wrist and packet is not None and isinstance(packet.get('carry'),dict) and packet['carry'].get('event')=='Destination dock ready':
                     dock_wrist_pending=True
                 if dock_wrist and packet is not None and 'dock_in_hand' in packet and dock_pending is not None:
