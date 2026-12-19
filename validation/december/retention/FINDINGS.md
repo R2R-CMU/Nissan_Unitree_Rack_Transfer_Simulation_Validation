@@ -2496,3 +2496,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Stand drift at 10 s: 2.4–3.0 mm; creep 0.22–0.28 mm/s.
   - The finger normals used were taken from simulator contact logs. That is privileged information, so the result is not claimable, and the commit is held on the workstation, unpushed.
   - It is being redone with normals derived from design data (hand model and grasp-library candidate), with a leak test.
+
+### 19 Dec, 12:55 EST: development update (gates pending)
+
+- **Loaded transfer, end to end (dev/carry a8b28fae + 75bb43c9; dock_lane config, part1 S15 → D01): 0 of 6 reached the destination dock.**
+  - Baseline, flags off, seeds 9197–9199: "Destination approach: Approach timeout" (54 s); "Dock window not reached after retries" (66.7 s and 62.2 s).
+  - Thumb-20 gravity reference, same seeds: "vis_back: move timeout" (26 s); "Destination approach: Rack lost" (47.9 s); "Lost rack while settling" (50 s).
+  - Pick and carry posture completed in all 6 (carry walk starts at about 19.5 s). No part drops were reported.
+  - The stop rule fired in both arms. In-hand drift at the dock and the dock-time in-hand re-estimate error could not be measured.
+  - Two earlier attempts (9194, 9195) were stopped by the operator to add evaluation snapshots and are kept.
+  - Loaded destination navigation is now the critical-path blocker. A log-only failure classification is in progress: locomotion under-realisation, perception loss, timeout budget, or lateral drift.
+- **Placement tolerance per axis, part1/D01 hold 0 (dev/insert-plan 90882209).** Planner base error at the nominal executed base.
+  - ey ±1…3 mm: all placed.
+  - yaw −0.25° and −0.5°: missed. Yaw +0.25° and +0.5°: placed.
+  - Depth −2 mm: placed at the margin (partner gap 30.4 against a 29.9 gate). Depth +2 mm: placed.
+  - Combined ey +2 mm with yaw +0.5° makes the robot fall, and this reproduces.
+  - Fall mechanism: about 10–12 N of part-on-divider contact during the insert pushes the body back; the pelvis drops more than 50 mm about 1.4 s later.
+  - The leg-error stall detector trips 1.4 s before the drop, and its abort prevented the fall in the one case tested (part held, not placed).
+  - Being checked: whether the bench's leg control matches the full engine's.
+- **Creep Monte Carlo (planner-shift method, caveat recorded).** It assumed 40 s between the dock estimate and release and gave 0 of 40 placed at 0.3 and at 0.5 mm/s. The sim's own dock-to-release time is about 6 s, so a re-run at 6 s and at 2 s is in progress.
+- **Carry gravity-reference knob.** Pushed as a single squashed commit with design-derived normals, a leak guard (unittest), and bit-identical behaviour with flags off.
+  - Per the reviewer, the reference as defined holds gravity along the digit's push direction, so the referenced digit sits on top of the part. The "thumb-20" result is described that way.
