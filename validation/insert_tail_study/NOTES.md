@@ -823,3 +823,9 @@ Re-solves (--pivot --resolve-clearance 3, rollend_20261219/):
 Partial releases on seed none (--allow-partial; not scored, because place_eval is not computed for an incomplete path): aim -6 path_end roll 5.13 deg, y -12.18 mm, final roll 6.78, y -11.58; aim -10 path_end roll 5.46, y -11.74, final roll 2.04, y -13.68. Baseline (pivot_resolve3) path_end roll 5.26, y -12.29. The aim barely changes the roll at the last executed step.
 
 Not done: place_eval for the aims, seeds 3 and 4. A complete aimed path needs a solver change (the hand gate and the final steps), not a flag change.
+
+## 0-807-1 path work stopped (development: specific to this grip; not a limitation of part1/D01)
+
+0-807-1 hinge grip cannot set part roll: development, specific to this grip; not a limitation of part1/D01. The aimed end (-6 and -10 deg roll offsets through tail_slide_path --pivot-roll-end-deg) barely changes the roll reached (about +5 deg whatever is commanded; path-end roll 5.1 to 5.5 deg). The shelf and lip contacts, not the hinge grip, set the part roll. The map needs about -6 deg (y -1 to +2) for margin, so this grip delivers a 9 to 13 deg gap that no path tweak closes. Path work on 0-807-1 is stopped.
+
+Three-pad family (thumb opposing both index and middle): not implemented in this round. The existing generator trimstack/grasp_pinch.py (tail_bank, _inverse, search) closes one opposing digit (digit in (0, 1)). A three-pad family needs a new inverse solve with all three pads loaded, a kinematic screen, grip_capacity with link contacts, and the lip-axis roll check, none of which exist yet.
