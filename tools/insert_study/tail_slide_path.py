@@ -14,6 +14,7 @@ result is a sampled envelope, not a continuous-path certificate.
 Usage: python -B tools/insert_study/tail_slide_path.py PINCH.json OUT.json [--candidate ID] [--steps N]
   OUT.json must not exist. Needs TRIM_ROOT, TRIM_MODELS, MUJOCO_GL=egl."""
 import argparse, json, sys
+from scipy.spatial.transform import Rotation as Rot
 from pathlib import Path
 import mujoco as mj
 import numpy as np
@@ -45,7 +46,16 @@ def main():
     ap.add_argument('--pivot', action='store_true',
                     help='lip-supported pivot: orientation slerped and y lerped from the -90 rest to the -20 rest, trailing end '
                          'prescribed, origin z the lowest value with part-rack >= tolerance (part on the lip)')
+    ap.add_argument('--hover-mm', type=float, default=None,
+                    help='with --pivot: hold the part this far above its lip-supported contact height (the same solver, for the commanded roll); '
+                         'the part-rack gate still applies')
+    ap.add_argument('--roll-end-deg', type=float, default=None,
+                    help='with --hover-mm: commanded roll (XYZ intrinsic, deg) at the trailing end; roll is linear from the -90 rest')
+    ap.add_argument('--roll-ramp-t', type=float, default=1.0,
+                    help='with --hover-mm: fraction of the slide over which the commanded roll reaches --roll-end-deg, then holds')
     a = ap.parse_args()
+    if a.hover_mm is None:
+        assert a.roll_end_deg is None and a.roll_ramp_t == 1.0, '--roll-end-deg and --roll-ramp-t need --hover-mm'
     if a.out.exists():
         sys.exit('choose a new output file')
     pinch = json.loads(a.pinch.read_text())
@@ -73,11 +83,24 @@ def main():
         p_end = rest_end[:3].copy()
         R_end = np.empty(9); mj.mju_quat2Mat(R_end, rest_end[3:7]); R_end = R_end.reshape(3, 3)
         slerp = Slerp([0.0, 1.0], Rot.from_matrix(np.stack([R0, R_end])))
+    if a.hover_mm is not None:
+        assert a.pivot and a.roll_end_deg is not None, '--hover-mm needs --pivot and --roll-end-deg'
+        assert 0.0 < a.roll_ramp_t <= 1.0, '--roll-ramp-t must be in (0, 1]'
+        rpy0 = Rot.from_matrix(R0).as_euler('XYZ', degrees=True)
+        rpy_end = Rot.from_matrix(R_end).as_euler('XYZ', degrees=True)
 
     def pose_at(t):
         if not a.pivot:
             return p0 + np.array([t * dx, 0.0, 0.0]), R0, None
-        R = slerp(float(t)).as_matrix()
+        hover = 0.0
+        if a.hover_mm is not None:
+            # commanded orientation: pitch/yaw lerp from the -90 rest to the -20 rest, roll lerp to --roll-end-deg
+            rpy = (1 - t) * rpy0 + t * rpy_end
+            rpy[0] = rpy0[0] + (a.roll_end_deg - rpy0[0]) * min(1.0, t / a.roll_ramp_t)
+            R = Rot.from_euler('XYZ', rpy, degrees=True).as_matrix()
+            hover = a.hover_mm * 1e-3
+        else:
+            R = slerp(float(t)).as_matrix()
         x_target = X0 * 1e-3 + t * dx          # trailing end (min x) prescribed
         x_o = x_target - float((verts @ R.T)[:, 0].min())
         y_o = (1 - t) * p0[1] + t * p_end[1]
@@ -101,7 +124,7 @@ def main():
                 z_ok = mid
             else:
                 z_bad = mid
-        return np.array([x_o, y_o, z_ok]), R, z_ok
+        return np.array([x_o, y_o, z_ok + hover]), R, z_ok
 
     out = []
     for row in rows:
@@ -179,17 +202,21 @@ def main():
         print(row['id'], 'complete' if rec['path_complete'] else 'stopped at step %s' % rec['stopped_at'], flush=True)
 
     val = None
-    if a.pivot:
+    if a.pivot and a.hover_mm is None:
         pz = pose_at(1.0)[0]
         val = dict(solved_origin_t1_mm=[round(1e3 * float(c), 2) for c in pz],
                    sim_rest_m20_origin_mm=[round(1e3 * float(c), 2) for c in p_end],
                    origin_difference_mm=[round(1e3 * float(c), 2) for c in (pz - p_end)])
         print(json.dumps(dict(pivot_validation=val)), flush=True)
     mode = 'lip-supported pivot (slerp orientation, prescribed trailing end, z on the lip)' if a.pivot else 'fixed rest orientation, lift only where needed'
+    if a.hover_mm is not None:
+        mode = ('hover pivot (roll lerp to %.1f deg reached at fraction %.2f, pitch/yaw lerp to the -20 rest, origin %.1f mm above the lip-support height)'
+                % (a.roll_end_deg, a.roll_ramp_t, a.hover_mm))
     doc = dict(pivot_validation=val, scope='tail slide path, part1 at D01, ' + mode + '; kinematic, sampled, planner IK and clearance, no physics',
                gates=dict(part_rack_mm_min=PART_TOL_MM, hand_rack_mm_min=HAND_MIN_MM, joint_jump_rad_max=JUMP_MAX,
                           samples=a.steps, lift_max_mm=LIFT_MAX_M * 1e3),
-               trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out)
+               trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out,
+               hover_mm=a.hover_mm, roll_end_deg=a.roll_end_deg, roll_ramp_t=a.roll_ramp_t)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, 'x') as fh:
         json.dump(doc, fh, indent=1)
