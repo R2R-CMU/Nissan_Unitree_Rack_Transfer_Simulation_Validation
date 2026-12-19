@@ -453,7 +453,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             if not pre_push['stable']:
                 pending = []     # gate failed: no push, the plan stops here
             elif sep_fn is not None:
-                pending = sep_fn(bench)   # release separation replaces the insert retract
+                try:
+                    pending = sep_fn(bench)   # release separation replaces the insert retract
+                except Unreachable as exc:
+                    push_rep['fail'] = 'separate: %s' % exc
+                    pending = []
         if name == ('separate' if sep_fn is not None else 'retract') and push_fn is not None:
             # post-release push replan, after the retract: the part pose is re-measured where the retract left it
             try:
@@ -493,6 +497,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
+        push_rep['fail'] = bench.push_fail
     if sep_fn is not None:
         res['separate'] = getattr(bench, 'sep_plan', None)
     if push_fn is not None:
@@ -555,7 +561,16 @@ def make_push(planner, cand, err_mm):
     def push(bench):
         bench.shift = None
         bench.off[:] = 0.
-        segs, rep = planner.plan_push_from(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        try:
+            segs, rep = planner.plan_push_from(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        except Unreachable as exc:
+            # no push: retract and walk from the measured posture (the hand must not stay above the part)
+            bench.push_fail = 'push plan: %s' % exc
+            opened = planner.arm.fingers_q(cand['open'])
+            segs, rep = planner.plan_after_push(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand, opened)
+            bench.push_plan = dict(fallback=True, reason=str(exc))
+            bench.push_after = rep
+            return segs
         bench.push_plan = rep
         bench.push_fing = np.asarray(rep['fingers'], float)
         return segs

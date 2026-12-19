@@ -156,7 +156,10 @@ def end_patch(tris, com_y, depth=PUSH_PATCH_DEPTH_M, band=PUSH_PATCH_BAND_M):
     m = (c[:, 0] <= T[:, :, 0].min() + depth) & (nu[:, 0] < -0.5) & (np.abs(c[:, 1] - com_y) <= band)
     if not m.any():
         return None
-    return np.average(c[m], axis=0, weights=A[m]), float(A[m].sum())
+    # average only the rearmost 5 mm of the selection: a centroid over the full depth can sit in air
+    rear = c[m][:, 0].min() + 5e-3
+    sel = np.where(m)[0][c[m][:, 0] <= rear]
+    return np.average(c[sel], axis=0, weights=A[sel]), float(A[sel].sum())
 
 
 def end_face(verts, p, R, patch=None):
@@ -974,17 +977,18 @@ class InsertPlanner:
         q0 = np.asarray(q_now, float).copy()
         q0[:7] = self.base
         q0[-7:] = opened
+        if self.patch is None:
+            raise Unreachable('no broad -x CAD patch at COM height: refusing the tab fallback')
         p_w0, R_w0 = self._fk(q0)
+        # whole-part gate first: a hanging part is the informative refusal
+        zlow = float((self.hull_V @ pose[1].T + pose[0])[:, 2].min() - self.floor_z)
+        if zlow < -PUSH_REST_M:
+            raise Unreachable('part hangs %.1f mm below the floor top (whole part, measured)' % (-1e3 * zlow))
         near = self.part_rack_detail(q0, pose)
         if near['dist_mm'] < 0:
             # fail closed: the planning copy already overlaps the rack at the measured pose, so no push is planned
             raise Unreachable('measured part pose overlaps the rack (%s, %.1f mm, planning copy)'
                               % (near['geom'], near['dist_mm']))
-        # whole-part gate on the measured pose: no vertex of the part may hang below the floor top (it would be
-        # supported by nothing, and the push would drag it)
-        zlow = float((self.hull_V @ pose[1].T + pose[0])[:, 2].min() - self.floor_z)
-        if zlow < -PUSH_REST_M:
-            raise Unreachable('part hangs %.1f mm below the floor top (whole part, measured)' % (-1e3 * zlow))
         target = pre_contact_target(face['centre'])
         table, opts = [], []
         for shape, fingers, pitches in (('fist', shut, (0.,)), ('palm', opened, PUSH_PITCHES_DEG)):
@@ -1065,6 +1069,8 @@ class InsertPlanner:
         for qq in qs:
             qq[-7:] = opened
         rack, part = self._hand_clearance(qs, pose)
+        if rack < PUSH_CLEAR_MM or part < 0.:      # fail closed: the lift must clear the rack and not press the part
+            raise Unreachable('separation lift: rack %.1f mm, part %.1f mm' % (rack, part))
         out, rows = self._bank_rows([('separate', max(RELEASE_S, 1.5 * lift_m / PUSH_SPEED_M_S), qs, [pose] * len(qs))])
         return out, dict(lift_mm=round(1e3 * lift_m, 1), rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
                          stages=[{k: v for k, v in r.items()} for r in rows])
