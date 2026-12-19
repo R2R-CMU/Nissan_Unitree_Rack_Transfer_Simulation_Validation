@@ -2460,3 +2460,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - A proprioceptive stall detector (leg tracking error > 0.008 rad for 20 ms; default off; tested off-by-default) stays silent on 5 nominal holds. It trips on both ejection cases about 1.5 s before the part leaves the mouth.
   - The abort that follows keeps the part held (not lost) but does not place it.
   - Dock-window grid (84 runs) in progress, now also recording balance collapse per cell.
+
+### 19 Dec, 11:55 EST: development update (gates pending)
+
+- **Carry with TRIM_QPLAN_GRAV_DEG=10 (dev/carry dbfabee1).** Gate 5 mm / 3° FAILS at 40 s in 3 of 3 runs.
+  - Back-out + 40 s hold (seeds 9166–9168, all valid): drift at 10/20/30/40 s is 2.95/5.73/7.92/9.44, 2.13/3.58/5.30/7.83 and 5.00/9.03/12.98/17.07 mm. Rotation at 40 s is 3.5, 4.7 and 5.7°.
+  - Creep is roughly linear at 0.25–0.4 mm/s and does not saturate. A full carry of about 60 s projects to 15–25 mm.
+  - Gravity limits of 2° and 10° do not differ at 10 s. Adding index squeeze 0.4 makes it worse (7.4 mm mean).
+  - The pick posture creeps at a similar rate (0.36–0.53 mm/s). Gate 1's hold screen (2.4–3.7 mm) was measured over a shorter window; the criterion is unchanged.
+- **Possible turn regression.** With GRAV10, the loaded CCW 1.0 rad turn at 0.20 completed in 1 of 3 runs (seeds 9169–9171); the other two stalled at 12° and 17°. Earlier CCW turns without the constraint all completed. A same-seed control without GRAV is running, and GRAV10 is not adopted in the dev config until it returns.
+- **2 s walk with GRAV10:** 3 of 3 completed, drift 1.9–2.7 mm, rotation under 1°. The drift reference (segment start or back-out start) is being checked before rates are compared.
+- **Next.**
+  - Residual creep mechanism from the existing contact logs: Coulomb slip versus soft-contact creep inside the cone. The solver profile is unchanged; any profile question goes to the owner.
+  - A planner gravity reference that loads contact normals, offline first.
+  - Placement Monte Carlo with 0.3 and 0.5 mm/s creep between the dock-time in-hand estimate and release.
