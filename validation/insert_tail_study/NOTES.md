@@ -1027,3 +1027,29 @@ Sensitivity to the in-hand estimate and to the base (c80, development DIAGNOSTIC
 - Earlier runs in sens_20261219 (h*, base_*) are INVALID: the estimate perturbation was not forwarded to the planner, and the rotations pivoted about the hold world origin. They are superseded by sens_v2_20261219 and are kept only as scratch with an INVALID note.
 - Scope: all of this is the bench (recorded hold and nominal docked base for the execution), not the integrated pipeline; the pipeline's in-hand estimate error (held-out worst 4.43 mm / 1.15 deg) and base error (window +-0.05 m) are not applied to the same runs except as the offsets above.
 - Larger n (n15_c80_per_finger_20261219.json): seeds 10-24 forced picks, per-finger release, normal check. Pick reached the hold in 14 of 15; placed 11 of 15 (Wilson 95% CI 0.48 to 0.89). Failures: seed 14 placed false (partner 29.15 mm, partner_side_clear); seed 19 and 21 hold reached, plan failed (discontinuous insert track); seed 20 pick stop "opposed finger load lost" and plan rejected (rack collision). Development result, not a pass claim.
+
+## Integration baseline: dev/integ-place (development; gate pending)
+
+Scope: merge of origin/dev/insert-plan into dev/carry (f6b17b19, no rebase), plus the uncommitted placement stage behind TRIM_TRANSFER_PLACE (default off).
+
+Design export (sensor_contract.design_tree): parts carry id, visual, size_m, com_m, mass_kg and the CAD collision manifest (parts/<id>/collision_NNN.obj). Exported files: approach.xml, scene.json (racks slots, parts), reach.json (slots), parts/part{1,2,3}/visual.stl and collision_NNN.obj (146, 98, 175 pieces), robot/ meshes referenced by approach.xml. g1_free.xml (assembled scene with placed parts) is not exported. Policy-side collision pieces equal the bench model's pieces (nearest-vertex distance 3.6e-9 m, test_design_contract).
+
+Baseline change (recorded, not a regression claim): flags-off output is NOT bit-identical to dev/carry. The first divergence is in the carry posture plan from the merged per-piece collision model (carry_plan uses the min clearance over the insert_part_geom_i pieces), about 1e-10 N m on the joints.
+- Seed 7 transfer, flags off: integration outcome "Destination approach: Approach timeout"; dev/carry outcome "Dock window not reached". Both failures.
+- Integ re-baseline on the final code: TRANSFER_PLACE unset equals =0 (bus, trajectory, evaluation identical). With =1, seed 7 never docks, so placement never starts; all ticks before the branch match the unset run (rebase-integ-tr7-on-r1 vs unset, identical).
+
+Dock regression (dock_lane flags, carry = dev/carry efb1b643 tree, integ = dev/integ-place; runs in the carry scratch store on the workstation, all kept):
+- Seed 9201: carry docked "docked with part", drift_end 30.05 mm, in-hand "low explanation" (not ok). Integ: "Dock window not reached after retries", not docked, not lost, drift_end 31.1 mm. Posture plan identical (16 steps, drop 0.15 m, same goal arm to the printed digits). Trajectory first differs at 18.04 s (carry posture phase), 3.8e-12 rad, then grows. THIS IS A DOCK OUTCOME REGRESSION on one seed; the cause is not established (a sub-1e-11 posture difference could be amplified by the contact dynamics; the per-piece model is the only code change on this path).
+- Seed 9202: carry "Dock window not reached", lost, drift 615 mm. Integ: same stop, lost, drift 695 mm. Both fail.
+- Seed 9205: carry "Dock window not reached", lost, drift 812 mm. Integ: same stop, lost, drift 1056 mm. Both fail.
+Posture plans: planned on all three seeds in both trees (16 steps, drop 0.15 m).
+
+Wiring run (TRIM_TRANSFER_PLACE=1, seed 9201, wire-integ-tr9201-on-r2): the run did not dock ("Dock window not reached after retries", drift_end 31.1 mm, not lost), the same outcome as the flags-off integ run. Placement never started, so placed / missed / fell / lost and peak force and leg error are not measured on this seed.
+Fix made after the first review: placement planning waits for a head-depth frame (the engine sends depth every 100 ticks), legs held meanwhile, 150-tick cap; plan_insert gets the nav destination slot.
+Open (reviewer, not fixed; placement stage is development and default off):
+- Stall rule: the arm-lag trigger runs on the insert segment, while the bench trigger is a contact trigger on the lower segment with a shift of the remaining plan; the insert stall is not validated on the stand.
+- A stall ends the run with no hold or backout (engine stops on the reason).
+- Slot and part id are still partly fixed (planner part1; slot from nav).
+- Exceptions from _rack_heading and base_estimate sit outside the try in _place_begin (they would crash, not reject).
+
+TODO (leak guard reachability): TestLoaderGuard checks the literal names (g1_free, engine.scene_for, place_eval, run imports) in the policy modules and in navigation.py, unloaded_dock.py and unloaded.py via text and import rules. It does not prove reachability: a name-based call-graph check from run_policy was tried and is too coarse (common names such as run and tick reach the engine and place_eval). A real call-graph or import-trace guard is still open.
