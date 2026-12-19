@@ -799,3 +799,12 @@ Target map (freesettle_20261219/target_map5, hand removed, 3 s settle, every sta
 - All cases stable, setback negative (outside the mouth by design of the -20 rest; the finish push moves it in).
 
 Not done this round: 2b (re-solve the pivot path to end at a negative-roll target; tail_slide_path's --roll-end-deg applies only to the hover path, so a pivot end-orientation parameter is needed); 2c (path end roll is +5.3 deg at path end in seed none, +5.8 seed 3, +3.1 seed 4, relative to the planned rest; an end aimed at -10 deg needs 2b); 2d (seeds none, 3, 4 with the new target need 2b).
+
+## Retract diagnosis: the part slides when released, not during the retract (development; cause not isolated)
+
+Flags added (default off): --clean-retract (back the hand off along the mean pad direction from the planned path-end centre by --retreat-mm 18, then withdraw; logs retract_disp_mm), --open-hold-s (probe: hold the open hand still and log the part origin).
+
+- Clean retract, seed none (cleanretract_20261219/clean_seed_none): path_end roll 5.26 deg, (190.3, -12.3, -62.7) mm; after_open roll 5.34, (191.3, -12.1, -62.0); after_retract roll 3.74, (284.6, -12.6, -60.4); final roll 3.76, (284.6, -12.5, -60.4). place_eval: inside true, stable true, setback 58.0 mm, orientation 20.0 (info), partner 1.17 mm. The withdraw itself moved the part 0.01 mm; the part moved +93 mm in x during the backoff.
+- Open-hold probe, hand held still and open for 2 s (cleanretract_20261219/hold_probe): origin shift from after_open is 0.2 mm at 0.25 s, 107.3 mm at 0.75 s, then constant to 1.75 s (y and z move under 1 mm). The part slides +107 mm in x within about 0.5 s of opening, with no hand motion.
+- Conclusion: the +x displacement occurs at release (slide after the grip opens), not in the retract. The retract premise was not supported. The clean backoff does not prevent the slide. The setback is set by the slide at release, so the release sequence (grip opening and where the part comes to rest) is the place to look.
+- Not done: the pivot end-orientation parameter (tail_slide_path --pivot-roll-end-deg), the aimed re-solves at -6 and -10 deg, and seeds 3 and 4 with the best aim.

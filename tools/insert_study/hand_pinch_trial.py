@@ -60,6 +60,9 @@ ap.add_argument('--tipup-mode', choices=['side', 'top'], default='side', help='s
 ap.add_argument('--tipup-press-cap-N', type=float, default=5.0, help='top mode: press/drag normal cap (N)')
 ap.add_argument('--lag-ff-json', type=Path, default=None, help='feedforward: command the hand orientation R_plan * Exp(-rel_k) using the per-step lag table (rel = part relative to plan, measured on a calibration seed)')
 ap.add_argument('--tipup-cap-N', type=float, default=10.0, help='abort the tip-up push when the index pad normal force exceeds this')
+ap.add_argument('--clean-retract', action='store_true', help='after opening: back the hand off the part along the planned pad-to-centre direction (--retreat-mm), then withdraw; logs the part displacement during the retract (default off = unchanged)')
+ap.add_argument('--open-hold-s', type=float, default=0.0, help='probe: hold the open hand still for this long after opening, logging the part origin (0 = off)')
+ap.add_argument('--retreat-mm', type=float, default=18.0, help='clean retract: backoff distance (mm)')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
 if a.out.exists():
@@ -339,9 +342,28 @@ if fail is None:
         drive(1.0, lambda f: h_end, lambda f: cl + f * (op - cl))
         drive(0.5, lambda f: h_end, lambda f: op)
         log_ori('after_open')                            # logging only (read-only)
-        h_out = h_end.copy(); h_out[0] -= 0.12           # out of the mouth (-x), as the approach came in
-        drive(1.0, lerp(h_end, h_out), lambda f: op)
+        if a.open_hold_s > 0:
+            o0 = part_now()[:3].copy(); hold_log = []
+            for _k in range(int(round(a.open_hold_s / 0.25))):
+                drive(0.25, lambda f: h_end, lambda f: op)
+                hold_log.append(dict(t=round((_k + 1) * 0.25, 2), origin_mm=np.round(1e3 * (part_now()[:3] - o0), 2).tolist()))
+            log['open_hold'] = dict(hold_s_requested=a.open_hold_s, hold_s_run=round(0.25 * len(hold_log), 2), hand_fixed=True, origin_shift_mm=hold_log)
+        h_start = h_end
+        part_before_retract = part_now()[:3].copy()          # baseline before ANY hand motion after opening (backoff included)
+        if a.clean_retract:
+            assert a.variant == 'release_no_push' and a.closed_loop == 0, '--clean-retract is validated only for release_no_push without --closed-loop (planned centre = path end)'
+            # back the hand off the part along the mean outward pad direction, from the PLANNED centre (path end), before withdrawing
+            pads_r = np.asarray(pad_positions(h_end, op), float)
+            n_out = pads_r.mean(axis=0) - path[-1][0]
+            assert np.linalg.norm(n_out) >= 0.003, 'clean retract: pad mean too close to the planned centre for a direction (%.4f m)' % np.linalg.norm(n_out)
+            n_out = n_out / np.linalg.norm(n_out)
+            h_start = h_end.copy(); h_start[:3] += n_out * a.retreat_mm * 1e-3
+            drive(0.8, lerp(h_end, h_start), lambda f: op)
+        h_out = h_start.copy(); h_out[0] -= 0.12         # out of the mouth (-x), as the approach came in
+        drive(1.0, lerp(h_start, h_out), lambda f: op)
         log_ori('after_retract')                         # logging only (read-only)
+        log['retract_disp_mm'] = dict(clean=bool(a.clean_retract), part_displacement_mm=np.round(1e3 * (part_now()[:3] - part_before_retract), 2).tolist(),
+                                      magnitude_mm=round(1e3 * float(np.linalg.norm(part_now()[:3] - part_before_retract)), 2))
         drive(1.0, lambda f: h_out, lambda f: op)
         return h_out
 
