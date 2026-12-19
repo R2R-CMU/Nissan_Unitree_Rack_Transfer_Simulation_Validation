@@ -44,6 +44,12 @@ PUSH_FRAC = .5             # push variant: finger closure during the push (0 ope
 N_PUSH = 60
 PUSH_MAX_M = .40                 # palm push: search range for the contact origin
 PUSH_REACH_TOL_M = .003          # the palm must reach the setback to within this
+LOWER_S = .8                     # place: lower-to-contact segment (hover -> floor backstop)
+N_LOWER = 24
+RELEASE_OPEN_S = 1.0            # place: slow open, index/middle first, thumb last
+N_RELEASE = 40
+SETTLE_S = .5                   # place: settle after release, before any push
+SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
 
 
@@ -119,6 +125,9 @@ class InsertPlanner:
         if not op['mode'].startswith('insert') or 'part1' not in op.get('compatible', []):
             raise ValueError('slot %s is not a part1 insertion opening' % dest_slot)
         self.slot = dest_slot
+        self.floor_z = float(op['floor_m'])
+        self.slot_xy = [(float(op['pos'][i]) - float(op['size'][i]) / 2, float(op['pos'][i]) + float(op['size'][i]) / 2)
+                        for i in (0, 1)]
         self.y_c = float(op['pos'][1] if y_c is None else y_c)
         self.z_c = float(op['pos'][2] if z_c is None else z_c)
         self.mouth_x = float(mouth_x)
@@ -268,7 +277,7 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None):
+             hold_fingers=None, place=False):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -283,6 +292,8 @@ class InsertPlanner:
         """
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
+        # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
+        stop_insert = bool(stop_insert or place)
         self.set_in_hand(T_wrist_part)
         shut = self.closed_posture(candidate)
         opened = self.arm.fingers_q(candidate['open'])
@@ -387,15 +398,41 @@ class InsertPlanner:
             o_stop = (1 - u_stop) * o_align + u_stop * o_final
             self.report['stop_origin_x'] = round(float(o_stop[0]), 4)
         stages.append(('insert', INSERT_S * len(qi) / N_INSERT, qi, 'full'))
+        self.report['stop_hover'] = self._support(o_stop)
+
+        base_q = qi[-1]
+        if place:
+            # 3b lower to contact: descend at the stop x and y until the bottom reaches the floor backstop
+            # (floor + bbox half-height). The bench stops this segment early on the policy's own load signal.
+            z_floor_c = self.floor_z + float(self.hi[1])
+            lp = []
+            for z in np.linspace(o_stop[2], z_floor_c, N_LOWER):
+                lp.append(self._wrist_for_part(ROT_X_90, np.array([o_stop[0], self.y_c, z])))
+            qlow = run('lower', lambda: self._ik_track(qi[-1], lp))
+            stages.append(('lower', LOWER_S, qlow, 'full'))
+            base_q = qlow[-1]
+            o_stop = np.array([o_stop[0], self.y_c, z_floor_c])
+            o_final = np.array([o_final[0], self.y_c, z_floor_c])   # the setback is reached on the floor
+            self.report['stop_contact'] = self._support(o_stop)
 
         # 4 release: fingers open at the stop posture; the arm is still.
         rel = []
-        fing_now = qi[-1][-7:].copy()     # release opens from the posture actually held (squeezed)
-        for u in np.linspace(0., 1., N_HOLD):
-            q = qi[-1].copy()
-            q[-7:] = fing_now + (opened - fing_now) * u
-            rel.append(q)
-        stages.append(('release', RELEASE_S, rel, 'release'))
+        fing_now = base_q[-7:].copy()     # release opens from the posture actually held (squeezed)
+        if place:
+            # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
+            for u in np.linspace(0., 1., N_RELEASE):
+                uf = np.array([min(1., max(0., (u - .5) / .5))] * 3 + [min(1., u / .6)] * 4)
+                q = base_q.copy()
+                q[-7:] = fing_now + (opened - fing_now) * uf
+                rel.append(q)
+            stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
+            stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
+        else:
+            for u in np.linspace(0., 1., N_HOLD):
+                q = base_q.copy()
+                q[-7:] = fing_now + (opened - fing_now) * u
+                rel.append(q)
+            stages.append(('release', RELEASE_S, rel, 'release'))
 
         # 5 retract: hand back -x, fingers open, no part load.
         p_end, R_end = self._wrist_for_part(ROT_X_90, o_stop)
@@ -404,13 +441,15 @@ class InsertPlanner:
         def retract():
             return [(p_end + np.array([-back * u, 0., 0.]), R_end) for u in np.linspace(0., 1., N_MOVE)]
         # the torso completes its sweep to the end posture during the retract (the stop may be earlier)
-        ts = qi[-1][19:22].copy()
+        ts = base_q[19:22].copy()
         torso_r = [ts + (t_end - ts) * u for u in np.linspace(0., 1., N_MOVE)]
         qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
         for q in qr:
             q[-7:] = opened
         stages.append(('retract', RETRACT_S if push is None else RETRACT_S * .5, qr, 'free'))
         pose_of = {'retract': [o_stop] * len(qr)}   # part origin per posture, for stages after release
+        if place:
+            pose_of['settle'] = [o_stop] * N_HOLD
         last = qr
 
         if push is not None:
@@ -529,6 +568,27 @@ class InsertPlanner:
         self.report['torso_align'] = t_al.round(4).tolist()
         self.report['torso_end'] = t_end.round(4).tolist()
         self.report['push'] = push
+        self.report['stop_support'] = dict(hover=self.report.get('stop_hover'), contact=self.report.get('stop_contact'))
+        return out
+
+    def _support(self, o):
+        """Stop report at part origin o: COM past the mouth edge (mm, + inside the mouth), bottom gap to the slot
+        floor (mm), and the fraction of the footprint over the floor when the bottom is on the floor."""
+        com_w = o + ROT_X_90 @ self.com
+        bottom = float(o[2] + self.lo[1])                 # bottom face (CAD y-min maps to world z-min)
+        gap = bottom - self.floor_z
+        out = dict(com_inside_mm=round(1e3 * float(com_w[0] - self.mouth_x), 2),
+                   com_y_m=round(float(com_w[1]), 4), com_z_m=round(float(com_w[2]), 4),
+                   bottom_gap_mm=round(1e3 * gap, 2), origin=np.round(o, 4).tolist())
+        if abs(gap) <= SUPPORT_TOL_MM * 1e-3:
+            fx = (float(o[0] + self.lo[0]), float(o[0] + self.hi[0]))
+            fy = (float(o[1] - self.hi[2]), float(o[1] + self.hi[2]))     # CAD z maps to world -y
+            ox = max(0., min(fx[1], self.slot_xy[0][1]) - max(fx[0], self.slot_xy[0][0])) / (fx[1] - fx[0])
+            oy = max(0., min(fy[1], self.slot_xy[1][1]) - max(fy[0], self.slot_xy[1][0])) / (fy[1] - fy[0])
+            out['floor_support_frac'] = round(float(ox * oy), 3)
+        else:
+            out['floor_support_frac'] = 0.
+        out['com_short'] = bool(out['com_inside_mm'] < 30.)
         return out
 
     def plan_push_search(self, q_hold, T_wrist_part, candidate, *, frac=PUSH_FRAC, dys=(-.02, -.01, 0., .01, .02),
