@@ -278,7 +278,7 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None, place=False):
+             hold_fingers=None, place=False, open_order='thumb_last'):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -421,8 +421,14 @@ class InsertPlanner:
         fing_now = base_q[-7:].copy()     # release opens from the posture actually held (squeezed)
         if place:
             # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
+            # open_order 'simultaneous' opens all fingers together over the same span (comparison variant)
+            if open_order not in ('thumb_last', 'simultaneous'):
+                raise ValueError('open_order must be thumb_last or simultaneous')
             for u in np.linspace(0., 1., N_RELEASE):
-                uf = np.array([min(1., max(0., (u - .5) / .5))] * 3 + [min(1., u / .6)] * 4)
+                if open_order == 'thumb_last':
+                    uf = np.array([min(1., max(0., (u - .5) / .5))] * 3 + [min(1., u / .6)] * 4)
+                else:
+                    uf = np.full(7, u)
                 q = base_q.copy()
                 q[-7:] = fing_now + (opened - fing_now) * uf
                 rel.append(q)

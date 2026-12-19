@@ -33,6 +33,7 @@ TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the 
 ARM = slice(29, 36)     # right arm motors in actuator (motor) order
 PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
 PRE_PUSH_DEG = 3.       # and tilt over the settle
+GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
 
 
 def hold_truth(m):
@@ -246,7 +247,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     pending = list(segments)
     replanned = False
     last_a = last_f = None
-    rel_start, pre_push = None, None
+    rel_start, pre_push, settle_hand_ticks = None, None, None
     while pending:
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
@@ -254,6 +255,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             rel_start = n0
         rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower'),
                         trace=(name in ('lower', 'release')))
+        if name == 'settle':
+            settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
         if rec.get('delta_arm') is not None:
             # the arm met the floor early: the rest of the plan is shifted so the arm holds the measured posture
@@ -269,13 +272,27 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             pre = score(bench.verts, T_w, P_w, dest, list(slots.values()), robot_touching=False, warnings=0)
             pre_push = dict(disp_mm=round(disp, 2), tilt_deg=round(tilt, 2), place_eval={
                 k: v for k, v in pre.items() if isinstance(v, (bool, int, float, str, type(None)))})
-            # stable: the settle is still (<= PRE_PUSH_MM, PRE_PUSH_DEG) AND place_eval places the released part
-            # in the intended opening (the settle motion alone can pass after the part has already tipped)
-            if disp > PRE_PUSH_MM or tilt > PRE_PUSH_DEG or not (pre.get('inside') and pre.get('correct_opening')):
-                pre_push['stable'] = False
-                pending = []     # no push from an unstable release: the plan stops here
-            else:
-                pre_push['stable'] = True
+            # pre-push gate (redefined): correct opening (place_eval), resting on the floor (lowest vertex within
+            # GATE_FLOOR_MM of the slot floor), still during the settle, and the hand clear of the rack during it.
+            # 'inside' is not gated: the push is what moves the part to the setback. The tilt is recorded, not gated
+            # (see the report: the settle study has lateral lean data, not roll).
+            Rp = mj_quat_to_mat(P_s[-1, 3:7])
+            wv = bench.verts @ Rp.T + P_s[-1, :3]
+            zmin = float(wv[:, 2].min())
+            # resting: the lowest vertex over the slot floor (x beyond the mouth) sits on the floor. A protruding
+            # end that droops outside the mouth is not support; it is recorded below.
+            over = wv[wv[:, 0] >= planner.mouth_x, 2]
+            zmin_floor = float(over.min()) if over.size else float('nan')
+            ok = {'correct_opening': bool(pre.get('correct_opening')),
+                  'resting': abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
+                  'still': disp <= PRE_PUSH_MM and tilt <= PRE_PUSH_DEG,
+                  'hand_clear': settle_hand_ticks == 0}
+            pre_push.update(gate=ok, lowest_over_floor_mm=round((zmin_floor - planner.floor_z) * 1e3, 2),
+                            lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
+                            settle_hand_rack_ticks=settle_hand_ticks)
+            pre_push['stable'] = all(ok.values())
+            if not pre_push['stable']:
+                pending = []     # gate failed: no push, the plan stops here
         if name == 'raise trim' and rest_fn is not None and not replanned:
             # closed loop: after the raise, plan the rest from the measured posture and the in-hand pose
             pending = rest_fn(bench)
@@ -300,7 +317,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
-                 z_c=1.1232, place=False):
+                 z_c=1.1232, place=False, open_order='thumb_last'):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -313,7 +330,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     if dy is None:
         if mode == 'insert':
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
-                                stop_insert=True, place=place)
+                                stop_insert=True, place=place, open_order=open_order)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -321,15 +338,16 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     else:
         if mode == 'insert':   # no push: insert to the stop, release, retract, walk
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
-                                stop_insert=True, place=place)
+                                stop_insert=True, place=place, open_order=open_order)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
-                                raise_order=raise_order, place=place)
+                                raise_order=raise_order, place=place, open_order=open_order)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
 
 
-def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False):
+def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False,
+              open_order='thumb_last'):
     """Closed-loop replan after the raise: the planner receives the encoders and the in-hand pose measured
     at that moment. The in-hand pose is the bench truth plus err_mm (stand-in for the wrist estimator)."""
     def rest(bench):
@@ -343,12 +361,13 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
         kw = dict(squeeze=0., raise_order=raise_order, hold_fingers=fingers)
         if mode == 'insert':
-            segs = P2.plan(q_now, T_est, cand, push=None, stop_insert=True, place=place, **kw)
+            segs = P2.plan(q_now, T_est, cand, push=None, stop_insert=True, place=place, open_order=open_order, **kw)
         elif dy is None:
             segs, _, _ = P2.plan_push_search(q_now, T_est, cand, squeeze=0., raise_order=raise_order,
                                              hold_fingers=fingers)
         else:
-            segs = P2.plan(q_now, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), place=place, **kw)
+            segs = P2.plan(q_now, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), place=place,
+                           open_order=open_order, **kw)
         bench.replan = dict(T_est=np.round(T_est, 4).tolist(), fingers=np.round(fingers, 4).tolist(),
                             stop_origin_x=P2.report.get('stop_origin_x'), push=P2.report.get('push'),
                             push_reach_mm=P2.report.get('push_reach_mm'), stop_support=P2.report.get('stop_support'))
@@ -371,6 +390,7 @@ def main(argv=None):
     ap.add_argument('--zc', type=float, default=1.1232, help='insert height of the opening centre (m)')
     ap.add_argument('--replan', action='store_true', help='closed loop: replan the rest after the raise')
     ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
+    ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous'])
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.place and a.dy is None:
@@ -379,15 +399,18 @@ def main(argv=None):
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
-                                                                    a.squeeze, a.raise_order, a.mode, a.zc, a.place)
+                                                                    a.squeeze, a.raise_order, a.mode, a.zc, a.place,
+                                                                    a.open_order)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
-    rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place)
+    rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
+                                                  a.open_order)
             if a.replan else None)
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest)
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
     res['z_c'] = a.zc
     res['place'] = a.place
+    res['open_order'] = a.open_order
     res['stop_support'] = rep.get('stop_support')
     res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
                        hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
