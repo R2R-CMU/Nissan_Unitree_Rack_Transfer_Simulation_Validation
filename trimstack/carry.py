@@ -260,6 +260,11 @@ CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # t
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
 QPLAN_GRAV_DEG = float(os.environ['TRIM_QPLAN_GRAV_DEG']) if os.environ.get('TRIM_QPLAN_GRAV_DEG') else None   # gravity-in-hand limit (experiment)
+QPLAN_GRAV_REF = os.environ.get('TRIM_QPLAN_GRAV_REF', 'hold')   # experiment: hold (default), thumb|index|middle (grasp normal), or x,y,z wrist-frame vector
+if QPLAN_GRAV_REF != 'hold' and QPLAN_GRAV_REF not in ('thumb', 'index', 'middle'):
+    _v = [float(t) for t in QPLAN_GRAV_REF.split(',')]
+    assert len(_v) == 3 and np.linalg.norm(_v) > 1e-6, 'TRIM_QPLAN_GRAV_REF: hold, thumb, index, middle, or three floats x,y,z'
+assert QPLAN_GRAV_REF == 'hold' or QPLAN_GRAV_DEG is not None, 'TRIM_QPLAN_GRAV_REF needs TRIM_QPLAN_GRAV_DEG (the reference has no effect without the limit)'
 CARRY_QPLAN = os.environ.get('TRIM_CARRY_QPLAN', '0') == '1'   # collision-aware posture planner (experiment)
 _QW = os.environ.get('TRIM_QPLAN_WAIST', 'fixed')                 # fixed (0), free, or a number
 CARRY_QPLAN_WAIST = None if _QW == 'free' else (0.0 if _QW == 'fixed' else float(_QW))
@@ -371,9 +376,18 @@ class Carry:
                 self.inhand_source = dict(source=src, pos=[round(float(t), 4) for t in inhand[0]],
                                           quat=[round(float(t), 4) for t in inhand[1]])
                 set_inhand(self._planner, *inhand)
-            res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST, gravity_deg=QPLAN_GRAV_DEG)
+            gref = None
+            if QPLAN_GRAV_REF != 'hold':
+                try:
+                    gref = self._planner.grasp_normal(qh, self.pick.candidate, QPLAN_GRAV_REF) if QPLAN_GRAV_REF in ('thumb', 'index', 'middle') else [float(v) for v in QPLAN_GRAV_REF.split(',')]
+                except (ValueError, KeyError) as exc:
+                    self.posture = dict(status='failed', stage='grav_ref', reason=str(exc))
+                    return None
+            res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST, gravity_deg=QPLAN_GRAV_DEG, gravity_ref=gref)
             self.qplan = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in res.items() if k != 'joints'}
             self.qplan['inhand'] = self.inhand_source
+            self.qplan['grav_ref'] = QPLAN_GRAV_REF
+            self.qplan['grav_deg'] = QPLAN_GRAV_DEG
             if not res['success'] or not res['path_ok']:
                 self.posture = dict(status='failed', stage='qplan', reason=res['message'], path_ok=res['path_ok'])
                 return None

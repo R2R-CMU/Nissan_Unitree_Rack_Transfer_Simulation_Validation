@@ -22,6 +22,10 @@ DROP_M = 0.15
 WEIGHTS = {'shoulder_pitch': 0.1, 'shoulder_roll': 1.0, 'shoulder_yaw': 1.0, 'elbow': 0.1,
            'wrist_roll': 1.0, 'wrist_pitch': 1.0, 'wrist_yaw': 1.0, 'waist_yaw': 0.5}
 PATH_SAMPLES = 40
+# The seven right-hand finger joints (the 'close' targets of a grasp library candidate).
+FINGER_JOINTS = ['right_hand_thumb_0_joint', 'right_hand_thumb_1_joint', 'right_hand_thumb_2_joint',
+                 'right_hand_index_0_joint', 'right_hand_index_1_joint', 'right_hand_middle_0_joint',
+                 'right_hand_middle_1_joint']
 
 
 def _names():
@@ -101,15 +105,52 @@ class CarryPlanner:
         dl = min(mj.mj_geomDistance(self.m, self.d, self.ip.part_geom, g, 0.05, z) for g in self.robot_geoms)
         return float(dr), float(dl)
 
-    def plan(self, q_hold, waist_yaw=None, gravity_deg=None):
+    def grasp_normal(self, q_hold, candidate, digit):
+        """Unit contact normal (wrist frame) of one digit, pointing from the digit toward the part (the library's
+        convention). Computed in the nominal hand model at the candidate's commanded
+        closure ('close' joint targets) with the part at its in-hand pose. Uses only the nominal model, the candidate's
+        commanded closure and T_part_hand. No run state, no sensed contacts."""
+        m, d = self.m, self.d
+        qfull = np.asarray(q_hold, float).copy()
+        for name in FINGER_JOINTS:
+            if name not in candidate['close']:
+                raise ValueError('grasp candidate %s has no closure target for %s' % (candidate.get('id'), name))
+            qfull[m.jnt_qposadr[m.joint(name).id]] = float(candidate['close'][name])
+        d.qpos[:] = qfull
+        mj.mj_forward(m, d)
+        wid = m.body('right_wrist_yaw_link').id
+        geoms = [g for g in self.ip.hand_geoms if m.body(m.geom_bodyid[g]).name.startswith('right_hand_%s' % digit)]
+        pads = [g for g in geoms if 'pad' in m.geom(g).name]
+        best, best_pts = np.inf, None
+        for g in (pads or geoms):
+            fromto = np.zeros(6)
+            dist = mj.mj_geomDistance(m, d, self.ip.part_geom, g, 0.05, fromto)
+            if dist < best:
+                best, best_pts = dist, fromto.copy()
+        if best_pts is None or best >= 0.05:
+            raise ValueError('no %s pad geometry within 0.05 m at the commanded closure' % digit)
+        if abs(best) < 1e-4:
+            raise ValueError('%s pad at contact depth ~0 at the commanded closure: direction undefined' % digit)
+        # fromto runs part -> digit when clear (best > 0) and flips when penetrating (best < 0); dividing by the signed
+        # distance gives part -> digit always. The library convention is digit -> part, so negate.
+        v = (best_pts[3:6] - best_pts[0:3]) / best
+        n_world = -v
+        n = d.xmat[wid].reshape(3, 3).T @ n_world
+        return (n / np.linalg.norm(n)).tolist()
+
+    def plan(self, q_hold, waist_yaw=None, gravity_deg=None, gravity_ref=None):
         """q_hold: full qpos (nq) of the hold posture. Returns dict with x (8 joint values) and diagnostics.
-        gravity_deg (optional, experiment): keep the gravity direction in the wrist frame within this angle of the hold."""
+        gravity_deg (optional, experiment): keep the gravity direction in the wrist frame within this angle of the reference.
+        gravity_ref (optional, experiment): unit reference direction in the wrist frame (default: gravity at the hold)."""
         qfull = np.asarray(q_hold, float).copy()
         x0 = qfull[self.qadr].copy()
         self._set(qfull, x0)
         wid = self.m.body('right_wrist_yaw_link').id
         g_world = np.array([0., 0., -1.])
         g_ref = self.d.xmat[wid].reshape(3, 3).T @ g_world              # gravity in the wrist frame at the hold
+        if gravity_ref is not None:
+            _r = np.asarray(gravity_ref, float)
+            g_ref = _r / np.linalg.norm(_r)
         hand0 = self.d.xpos[self.ip.arm.hand].copy()
         target = hand0 + np.array([0., 0., -DROP_M])
         tau0 = self._grip_torque()
