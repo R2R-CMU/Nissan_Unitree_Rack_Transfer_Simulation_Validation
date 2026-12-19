@@ -266,3 +266,20 @@ Classification (this set only):
 - **L2 falls (3):** a lateral lip catch. First contact is on the +y lip (part frame, +8 to +13 mm) with 11 to 25 N, and the lateral error at first contact is -2.2 to -4.7 mm. The insert is about 21 mm shorter than the reference, and the robot then falls. Yaw is small (under 0.15 deg). This is the one consistent lateral side in the set.
 - Hand-rack contact before the fall: none in the L2 cases (the hand does not contact the rack before the fall).
 - Lateral side: consistent only in the L2 falls (+y lip). The L1 misses show no consistent lateral side. A lateral bias may be the next step only for the L2 falls.
+
+## Follow-up 20261219h-yaw: commanded insert-yaw offset sweep (DEVELOPMENT; gate pending)
+
+Code: `--insert-yaw-offset-deg` (default 0) applies the offset through the planner estimate only (est_rot z minus the value; x and y must be 0). Dev planner-base draws (L1 and L2, 20 each), hold 0, same arguments as the nominal run. Offset 0 is the nominal hold-0 run of the same draws. Data: `yaw_bias_20261219h.json` (summary only).
+
+| level | yaw offset (deg) | placed / n | Wilson 95% | missed | fell (pelvis drop > 50 mm) | plan failed | peak part-rack force (N, max over draws) | max leg error (rad) |
+|---|---|---|---|---|---|---|---|---|
+| L1 | 0 | 18/20 | 69.9 to 97.2 | 2 | 0 | 0 | 11.4 | 0.0046 |
+| L1 | +0.2 | 20/20 | 83.9 to 100.0 | 0 | 0 | 0 | 15.2 | 0.0046 |
+| L1 | +0.4 | 18/20 | 69.9 to 97.2 | 2 | 0 | 0 | 15.2 | 0.0046 |
+| L2 | 0 | 14/20 | 48.1 to 85.5 | 6 | 3 | 0 | 60.2 | 0.0731 |
+| L2 | +0.2 | 16/20 | 58.4 to 91.9 | 3 | 1 | 1 | 45.2 | 0.0732 |
+| L2 | +0.4 | 16/20 | 58.4 to 91.9 | 3 | 1 | 1 | 41.5 | 0.0735 |
+
+Reading: no monotone trend. L1 peaks at +0.2 and returns to the baseline count at +0.4. L2 improves by two placements at both +0.2 and +0.4 and does not improve further, so the L2 gain is flat above +0.2. Every interval overlaps the baseline interval, so no offset is distinguishable from 0 at these n. Diminishing returns: no further yaw values are run. The yaw offset default stays 0.
+
+Lateral test at yaw +0.2: see the next section.

@@ -996,6 +996,9 @@ def main(argv=None):
     ap.add_argument('--insert-yaw-offset-deg', type=float, default=0.0,
                     help='DEVELOPMENT, default 0: commanded insert yaw offset (deg) of the placed part, applied through the '
                          'planner estimate (est_rot z minus this value); the same sign as the favourable --est-rot-deg Z -0.6 case')
+    ap.add_argument('--insert-lateral-offset-mm', type=float, default=0.0,
+                    help='DEVELOPMENT, default 0: commanded lateral insert offset (world y, mm), applied through the '
+                         'planner estimate (est_dt y plus this value); needs --mode insert, not with --replan')
     ap.add_argument('--stall-retry', action='store_true',
                     help='DEVELOPMENT, default off: on a stall trip, back off and retry the insert once (needs --stall-detector)')
     ap.add_argument('--log-rack', action='store_true',
@@ -1049,12 +1052,23 @@ def main(argv=None):
         ap.error('--finger-open and --release-order need --mode insert without --place, --replan, --push replan or --release limp')
     if a.stall_retry and not a.stall_detector:
         ap.error('--stall-retry needs --stall-detector')
-    if a.insert_yaw_offset_deg:
+    if a.insert_yaw_offset_deg or a.insert_lateral_offset_mm:
         if a.mode != 'insert':
-            ap.error('--insert-yaw-offset-deg needs --mode insert')
+            ap.error('--insert-yaw-offset-deg and --insert-lateral-offset-mm need --mode insert')
+        if a.replan:
+            # the replanned rest is built from the bench pose and ignores the estimate perturbations (as --est-dt-mm does)
+            ap.error('--insert-yaw-offset-deg and --insert-lateral-offset-mm are not applied with --replan')
+    if a.insert_yaw_offset_deg:
         rot = list(a.est_rot_deg) if a.est_rot_deg is not None else [0., 0., 0.]
+        if abs(rot[0]) > 0 or abs(rot[1]) > 0:
+            # subtracting from z is a pure yaw only when the rotation vector has no x/y part
+            ap.error('--insert-yaw-offset-deg needs --est-rot-deg x and y equal to 0')
         rot[2] -= a.insert_yaw_offset_deg
         a.est_rot_deg = rot
+    if a.insert_lateral_offset_mm:
+        dt = list(a.est_dt_mm) if a.est_dt_mm is not None else [0., 0., 0.]
+        dt[1] += a.insert_lateral_offset_mm
+        a.est_dt_mm = dt
     if a.seed is not None and hold_seed(a.hold_run) != a.seed:
         ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
     exec_base = None
@@ -1087,6 +1101,7 @@ def main(argv=None):
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         rec = dict(label=a.label, plan_failed=str(exc), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+                   insert_yaw_offset_deg=a.insert_yaw_offset_deg, insert_lateral_offset_mm=a.insert_lateral_offset_mm,
                    exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm,
                    plan_base_ey=a.plan_base_ey, plan_base_yaw_deg=a.plan_base_yaw_deg)
         (out / (a.label + '.json')).write_text(json.dumps(rec, indent=1, default=float))
@@ -1120,6 +1135,8 @@ def main(argv=None):
     res.update(planned)
     res['est_dt_mm'] = a.est_dt_mm
     res['est_rot_deg'] = a.est_rot_deg
+    res['insert_yaw_offset_deg'] = a.insert_yaw_offset_deg
+    res['insert_lateral_offset_mm'] = a.insert_lateral_offset_mm
     res['exec_base'] = None if exec_base is None else [float(v) for v in exec_base]
     res['plan_base'] = None if plan_base is None else [float(v) for v in plan_base]
     res['release_order'] = a.release_order

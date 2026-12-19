@@ -1,0 +1,80 @@
+{
+ "L1_offset_0": {
+  "n": 20,
+  "placed": 18,
+  "missed": 2,
+  "fell": 0,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   69.9,
+   97.2
+  ],
+  "peak_part_rack_N_max": 11.4,
+  "leg_err_max_rad": 0.0046
+ },
+ "L1_offset_0p2": {
+  "n": 20,
+  "placed": 20,
+  "missed": 0,
+  "fell": 0,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   83.9,
+   100.0
+  ],
+  "peak_part_rack_N_max": 15.2,
+  "leg_err_max_rad": 0.0046
+ },
+ "L1_offset_0p4": {
+  "n": 20,
+  "placed": 18,
+  "missed": 2,
+  "fell": 0,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   69.9,
+   97.2
+  ],
+  "peak_part_rack_N_max": 15.2,
+  "leg_err_max_rad": 0.0046
+ },
+ "L2_offset_0": {
+  "n": 20,
+  "placed": 14,
+  "missed": 6,
+  "fell": 3,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   48.1,
+   85.5
+  ],
+  "peak_part_rack_N_max": 60.2,
+  "leg_err_max_rad": 0.0731
+ },
+ "L2_offset_0p2": {
+  "n": 20,
+  "placed": 16,
+  "missed": 3,
+  "fell": 1,
+  "plan_failed": 1,
+  "placed_wilson95": [
+   58.4,
+   91.9
+  ],
+  "peak_part_rack_N_max": 45.2,
+  "leg_err_max_rad": 0.0732
+ },
+ "L2_offset_0p4": {
+  "n": 20,
+  "placed": 16,
+  "missed": 3,
+  "fell": 1,
+  "plan_failed": 1,
+  "placed_wilson95": [
+   58.4,
+   91.9
+  ],
+  "peak_part_rack_N_max": 41.5,
+  "leg_err_max_rad": 0.0735
+ }
+}
