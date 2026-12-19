@@ -547,7 +547,16 @@ def make_separate(planner, cand, err_mm):
     def sep(bench):
         bench.shift = None
         bench.off[:] = 0.
-        segs, rep = planner.plan_separate(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        try:
+            segs, rep = planner.plan_separate(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        except Unreachable as exc:
+            # no lift: retract straight back from the measured posture instead (no push is planned after this)
+            bench.push_fail = 'separate: %s' % exc
+            opened = planner.arm.fingers_q(cand['open'])
+            segs, rep = planner.plan_after_push(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand, opened)
+            bench.sep_plan = dict(fallback=True, reason=str(exc))
+            bench.push_after = rep
+            return segs
         bench.sep_plan = rep
         return segs
     return sep
