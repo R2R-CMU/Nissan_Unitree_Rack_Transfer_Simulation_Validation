@@ -254,6 +254,8 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
 INDEX_SQUEEZE = float(os.environ.get('TRIM_CARRY_INDEX_SQUEEZE', '0'))   # experiment (default off): extra overdrive on the index finger joints only
+HOLD_HAND = os.environ.get('TRIM_CARRY_HOLD_HAND', '0') == '1'   # experiment (default off): right-hand joints stay at the pick-time closure targets and feedforward through the posture ramp and the carry
+HAND_TRACE = os.environ.get('TRIM_CARRY_TRACE', '0') == '1'   # evaluation-side record of the right-hand targets, feedforward and commands (default off)
 NO_RAMP_ARM = os.environ.get('TRIM_CARRY_NO_RAMP', '0') == '1'   # experiment (default off): right shoulder, elbow, wrist and waist stay on the pick hold target
 WRIST_AXIS = os.environ.get('TRIM_CARRY_WRIST_AXIS', '')
 assert WRIST_AXIS in ('', 'x', 'y', 'z'), 'TRIM_CARRY_WRIST_AXIS must be x, y or z'          # experiment (default off): wrist-frame axis x|y|z for the carry IK orientation
@@ -337,6 +339,8 @@ class Carry:
         self.posture = dict(status=None)
         self.dock_est = None
         self.ramp_idx = np.array([], int)
+        self.hand_idx = np.array([i for i in self.idx if '_hand_' in self.m.joint(self.m.actuator_trnid[i, 0]).name], int)
+        self.hand_trace = [] if HAND_TRACE else None
         self.plan = None          # planned at the first posture tick, from the encoders (the Pick's own target differs)
 
     def _plan_posture(self, base):
@@ -469,7 +473,21 @@ class Carry:
         a = self.pick.arm
         sensed = np.asarray(joints, float)[a.order]
         qd = np.asarray(rates, float)[a.order]
-        return np.clip(self.ff + a.kp*(self.target - sensed) - a.kd*qd, -a.limit, a.limit)
+        cmd = self.ff + a.kp*(self.target - sensed) - a.kd*qd
+        if self.hand_trace is not None:
+            self._hand_row('hold_or_walk', self.target, self.ff, sensed, cmd)
+        return np.clip(cmd, -a.limit, a.limit)
+
+    def _hand_row(self, phase, tgt, ff, sensed, cmd):
+        """Evaluation-side record (TRIM_CARRY_TRACE=1): right-hand target, feedforward, sensed position and command every
+        50 ticks. Read only by the evaluator through the carry end record; never used by the policy."""
+        if self.ticks % 50:
+            return
+        h = self.hand_idx
+        self.hand_trace.append(dict(k=int(self.ticks), phase=phase, tgt=[round(float(v), 4) for v in np.asarray(tgt)[h]],
+                                    ff=[round(float(v), 4) for v in np.asarray(ff)[h]],
+                                    sensed=[round(float(v), 4) for v in np.asarray(sensed)[h]],
+                                    cmd=[round(float(v), 4) for v in np.asarray(cmd)[h]]))
 
     def _posture_law(self, joints, rates, u_t):
         """Pick law on every joint, with the posture ramp on the right arm and waist (not the hand)."""
@@ -483,9 +501,15 @@ class Carry:
         ffw = plan['ff'][i0] + f*(plan['ff'][i1] - plan['ff'][i0])
         tgt[self.ramp_idx] = ang[self.ramp_idx]
         ff[self.ramp_idx] = ffw[self.ramp_idx]
+        if HOLD_HAND:
+            # Right hand stays at the pick-time closure target and feedforward (hold), never the ramp or any carry goal.
+            tgt[self.hand_idx] = self.target[self.hand_idx]
+            ff[self.hand_idx] = self.ff[self.hand_idx]
         sensed = np.asarray(joints, float)[a.order]
         qd = np.asarray(rates, float)[a.order]
         cmd = ff + a.kp*(tgt - sensed) - a.kd*qd
+        if self.hand_trace is not None:
+            self._hand_row('posture', tgt, ff, sensed, cmd)
         return np.clip(cmd, -a.limit, a.limit), tgt, ff
 
     def _dock_in_hand(self, obs):
@@ -589,7 +613,8 @@ class Carry:
             self.dest_log.append([round(float(obs.t), 3), self.nav.stage, round(float(dest.range), 4),
                                   round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
                                   round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
-                                  getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4)])
+                                  getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4),
+                                  round(float(dest.bias), 5)])   # 11th field: rack-front fit heading (evaluation log; the accepted fit's bias)
             if int(round(obs.t * 1000)) % 5000 == 0 and os.environ.get('TRIM_DEST_LOG'):
                 # Periodic flush (logging only, TRIM_DEST_LOG set): a run cut by the trial clock still leaves its approach log.
                 with open(os.environ['TRIM_DEST_LOG'], 'w') as f:
@@ -642,6 +667,8 @@ class Carry:
                                  carry_posture=self.qplan if self.__dict__.get('qplan') else None,
                                  insert_target=dict(x=INSERT_X, y=INSERT_Y, yaw=0.0),
                                  dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
+            if self.hand_trace is not None:
+                self.dock_est['hand_trace'] = list(self.hand_trace)   # evaluation record only (TRIM_CARRY_TRACE=1)
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
         return tau, phase, float(self.pick.grip_effort), reason, packet
