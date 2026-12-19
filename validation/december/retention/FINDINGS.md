@@ -2530,3 +2530,16 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Creep at navigation start was unchanged (about 9 mm). Through the walk it was about 25–30% lower in translation and 30–50% lower in rotation (plateau 22–23 mm and 6.5–7.3°, against 28–31 mm and 10–10.5°). No lost hold. n = 3, so this is a direction only.
 - **Placement fall: the bench is not an artefact.** Both insert_bench and the engine's docked insert hold all 43 motors with the same PD law and gains, with legs driven to the planned posture. Neither runs a balance controller during the insert; SONIC is used only for walking and carry. A static CoM-margin check of the planned insert posture is in progress.
 - **Navigation.** The pending dev/nav3 switches act on navigation.DestApproach, which the loaded carry path uses. They were developed unloaded, so their loaded effect is untested; the runs await owner approval. Loaded-approach failure timelines and a retry-floor mismatch (navigation.py 0.15 m/s against approach.py 0.20) are recorded for the navigation stream.
+
+### 19 Dec, 13:55 EST: development update (gates pending)
+
+- **Dock-time in-hand re-estimate: cause of "low explanation" found; consistency-checked fix (dev/carry 40c904b4, TRIM_INHAND_DOCK_SELECTION=4l, default off).**
+  - The default association explains only about 13% of the observed points at any pose, against a gate of 15%. That holds even when the estimator is seeded from truth, so the seed was not the cause.
+  - All 5 dock-path re-estimates on record were rejected. Under selection 4l (existing dense association), the s9201 dock frame registers at 2.19 mm / 0.90° from the nominal seed.
+  - Policy-side acceptance uses no truth: 7 fixed seeds; accept only a pairwise-agreeing clique (3 mm / 1.5°) with no competing clique, whose mean lies within 60 mm / 20° of the library nominal. GATE values are unchanged.
+  - Offline, 20 perturbed starts (±40 mm, ±15°): 10 accepted, error 1.43–3.40 mm (mean 2.16), rotation ≤ 0.91°. The other 10 were rejected as ambiguous; no false acceptance was seen.
+  - Model bias floor (truth-seeded 4l): about 2.3 mm / 0.35°. Not yet exercised in a sim run.
+- **Carry posture ramp (TRIM_CARRY_POSTURE_S, default 1.5 s).** All of the 9–10 mm creep before navigation happens during the 1.5 s posture ramp; the step-back adds about 1 mm.
+  - A 3.0 s ramp lowers it to 7.4 mm mean (6.5–8.1). 4.5 s gives the same; rotation is unchanged.
+  - One 4.5 s run (s9201) docked with the part.
+- **Next.** Combined configuration end to end (GRAV10 + 3.0 s ramp + 4l dock check) on seeds 9203–9208, including whether the transfer path proceeds into insert and place.
