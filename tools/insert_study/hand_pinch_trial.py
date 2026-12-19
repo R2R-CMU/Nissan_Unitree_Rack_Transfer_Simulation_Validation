@@ -338,8 +338,10 @@ if fail is None:
     def release_open(h_end):
         drive(1.0, lambda f: h_end, lambda f: cl + f * (op - cl))
         drive(0.5, lambda f: h_end, lambda f: op)
+        log_ori('after_open')                            # logging only (read-only)
         h_out = h_end.copy(); h_out[0] -= 0.12           # out of the mouth (-x), as the approach came in
         drive(1.0, lerp(h_end, h_out), lambda f: op)
+        log_ori('after_retract')                         # logging only (read-only)
         drive(1.0, lambda f: h_out, lambda f: op)
         return h_out
 

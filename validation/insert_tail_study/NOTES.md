@@ -782,3 +782,20 @@ Labels: the plan shift (+2.93, +1.76, +2.39 mm and +1.39 mm variants) and the la
 Correction to item 3 above (the tolerance statement is withdrawn). The perturbed drop starts overlapped the rack (start_min_part_rack_dist_mm from -0.9 to -7.7 mm for roll +1..+8 and y -1..-4 mm). The first map therefore mixed overlap artifacts into its results. free_settle.py now lifts any overlapping or touching start in z by the overlap plus 0.6 mm and records start_lift_mm. The lift did not clear all overlaps: after lifting, roll +1..+8 and y -1..-4 mm still read negative distances (map_run3). Only these cases have clean starts (no contact, or touching at 0): base, roll -8, -4, -2, -1 (clean after lift), depth variants (base), y +1, +2, +4 (clean after lift). On those clean starts: partner stays at or above 29.9 mm for the base and roll -1 to -8 (30.7 to 37.4 mm), and falls below for y +1 (29.8), +2 (28.9) and +4 (27.2). Depth changes setback only. The roll and negative-y cases with overlap remain unresolved and are not used for a tolerance claim. Map run: freesettle_20261219/map_run3.
 
 Map run 4 (freesettle_20261219/map_run4, supersedes map_run3). free_settle.py sets a local 1 mm contact margin (gap 0) on the part and rack geoms so the start gap is measured; this slightly changes the settle (base partner 30.42 vs 30.73 mm in map_run3). Starts still overlapping after the z lift (roll +1..+8, y -1..-4 mm; start_min_part_rack_dist_mm negative) are NOT usable for tolerance claims: a z lift does not clear side-wall overlaps. Clean starts only (start gap >= 0 after lift): base 30.42 mm partner, roll -8 37.8, -4 34.1, -2 32.9, -1 31.7 (all pass); y +1 29.5 (fails), +2 28.7, +4 26.9 (fail). Depth changes setback only. On clean starts the both-pads partner (>= 29.9 mm) holds at the planned pose and for negative roll; it fails at y >= +1 mm. Positive roll and negative y cannot be read from this map.
+
+## Negative-roll target map, phase logging (design from the release map; development seeds; cause not isolated)
+
+Orientation error is report-only (right_orientation is a human-review item). The binding criteria are partner_free_width >= 29.9 mm, plus inside, no overhang and stable. The 15-23 deg orientation figures above are information only.
+
+Phase logging (permanent, read-only): release_open now logs ori 'after_open' and 'after_retract'. Plain seed-none release (phaselog_20261219/plain_phase) reproduces 29.71 / 19.12 / 0.61. Roll and origin: path_end 5.26 deg, (190.3, -12.3, -62.7) mm; after_open 5.34 deg, (191.3, -12.1, -62.0) mm (the part does not move at opening); after_retract 2.68 deg, (256.1, -12.6, -59.98) mm (the retract carries the part 65 mm in x and drops roll 2.6 deg); final 2.70 deg.
+
+Target map (freesettle_20261219/target_map5, hand removed, 3 s settle, every start resolved by the contact-normal resolver, which moved each start 2.5 to 3.5 mm in z to a 0.2 mm gap; logged per case):
+- roll -4: y -2: 28.0 (fail); y -1: 31.2; y 0: 34.2; y +1: 34.5; y +2: 33.7.
+- roll -6: y -2: 31.3; y -1: 36.6; y 0: 35.7; y +1: 35.3; y +2: 34.0.
+- Depth -5, 0, +5 mm changes setback only (-24.4 to -14.4 mm) and does not change partner width.
+- Partner >= 29.9 mm: roll -4 at y -1 to +2; roll -6 at y -2 to +2.
+- Partner >= 31.9 mm (2 mm margin): roll -6 at y -1 to +2; roll -4 at y 0 to +2. Roll -6 is the wider target (partner 33.9 to 36.6 mm at y -1 to +2).
+- Orientation (info only): roll -4 gives 12.5 to 13.3 deg; roll -6 gives 10.9 to 12.5 deg.
+- All cases stable, setback negative (outside the mouth by design of the -20 rest; the finish push moves it in).
+
+Not done this round: 2b (re-solve the pivot path to end at a negative-roll target; tail_slide_path's --roll-end-deg applies only to the hover path, so a pivot end-orientation parameter is needed); 2c (path end roll is +5.3 deg at path end in seed none, +5.8 seed 3, +3.1 seed 4, relative to the planned rest; an end aimed at -10 deg needs 2b); 2d (seeds none, 3, 4 with the new target need 2b).
