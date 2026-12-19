@@ -38,7 +38,8 @@ def design_tree(root, target, all_racks=False):
     scene = read(root/'scene.json')
     racks = [{'slots': [fields(s, 'id pos size row floor_m mode part')
                         for s in rack['slots']]} for rack in scene['racks'][:(None if all_racks else 1)]]
-    parts = [fields(p, 'id visual size_m com_m mass_kg') for p in scene['parts']]
+    parts = [dict(fields(p, 'id visual size_m com_m mass_kg'), collision=list(p.get('collision', [])))
+             for p in scene['parts']]      # CAD design info only: no placements, poses or randomisation
     save(target/'scene.json', dict(racks=racks, parts=parts))
     slots = [fields(s, 'id qpos_at_target arm_rad') for s in read(root/'reach.json')['slots']]
     save(target/'reach.json', dict(slots=slots))
@@ -46,6 +47,7 @@ def design_tree(root, target, all_racks=False):
     if any(e.get('name','').startswith('part') for e in xml.iter('body')) or xml.findall('.//include'):
         raise ValueError('Expected empty-cell kinematics')
     for name, folder in ([(p['visual'], 'parts') for p in parts] +
+                         [(c, 'parts') for p in parts for c in p['collision']] +
                          [(e.get('file'), 'robot') for e in xml.iter() if e.get('file')]):
         path = Path(name)
         if (path.is_absolute() or '..' in path.parts or
