@@ -70,7 +70,7 @@ BRAKE_HOLD_T0_S, BRAKE_HOLD_T1_S = .5, 1.4       # hold only after the coast (ab
 # Visual age gate: depth frames arrive every 0.1 s (trace last_seen steps 0.10 s) and --sensor-latency adds one frame,
 # so a fresh frame can be up to 0.2 s old.
 BRAKE_HOLD_STALE_S = .2
-BRAKE_TIGHT_X_M, BRAKE_TIGHT_Y_M, BRAKE_TIGHT_YAW_RAD = .02, .02, .05   # NAV3_BRAKE_TIGHT deadbands
+BRAKE_TIGHT_X_M, BRAKE_TIGHT_Y_M, BRAKE_TIGHT_YAW_RAD = .04, .02, .05   # NAV3_BRAKE_TIGHT deadbands (x .04: above a ~.03 m coast, below the .075 corridor)
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual

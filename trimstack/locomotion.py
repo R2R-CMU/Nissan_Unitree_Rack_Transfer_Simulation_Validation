@@ -189,7 +189,8 @@ class LocoSkill:
                     # dev/nav3 (panel 7210): while waiting for the first fit, hold the heading the walk-back began with.
                     # The gait drifts in yaw at zero command; the rack front then falls outside the fit window.
                     err = float(p['yaw_u0'] - self.yaw_u)
-                    return np.array([0., 0., float(np.clip(1.2 * err, -.32, .32)) if abs(err) > .03 else 0.])
+                    w = float(np.sign(err) * max(abs(1.2 * err), .2)) if abs(err) > .03 else 0.   # .2 rad/s minimum (step table)
+                    return np.array([0., 0., float(np.clip(w, -.32, .32))])
                 return np.zeros(3)          # waiting for the first rack-front fit; block() keeps moving
             if p['travel'] >= p['distance'] - VIS_LEAD:
                 return np.zeros(3)
