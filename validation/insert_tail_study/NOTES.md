@@ -154,3 +154,16 @@ Result with the corrected tool (JSON: reach/reach4_part2_D01_bottom_z_fixed_swee
 
 Open issue: the bottom-rest z and the planner's slot-centre z give different hand clearances; which one is the true rest for part2 at
 D01 is not settled. Not checked: part-rack contact in physics.
+
+## Part2 at D01: hand-rack at the physics rest pose (one-off, kinematic, open hand)
+
+Pose: release_map_part2_D01_roll90.json, X = +6 mm, no jitter (world origin 0.40994, -0.268764, 1.043464 m; quat wxyz
+0.411036, 0.911618, 0.000812, -0.000671; lowest over floor -0.01 mm). Wrist from the planner convention (inv T_part_hand).
+- base (x -0.347, z 0.784), standing: hand-rack -4.0 to -15.7 mm for 6 IK-solved candidates (hand penetrates the rack);
+  part2-123-37306 IK fails
+- base (x -0.347, z 0.62), crouch: hand-rack +6.2 to +17.9 mm for 11 candidates; part2-123-105329 -0.3 mm, 83-82102-c42 -1.0 mm,
+  part2-123-48126 -11.0 mm; part2-123-37306 IK fails
+- part-rack +1.3 to +1.6 mm at z 0.62 (the part is in the opening at the physics rest)
+- Conclusion for the convention question: the physics rest pose is low (origin z 1.043 vs the slot centre 1.17). At the
+  standing dock the hand hits the rack; at the crouch stance (base z 0.62) most candidates clear 5 mm. The earlier 13/14
+  pass (slot-centre z) was the wrong convention.
