@@ -65,7 +65,7 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
-BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
+BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .20     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
