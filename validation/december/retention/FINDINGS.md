@@ -2635,3 +2635,15 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - At 2 mm / 0.25°: 3/6 placed, 3 falls; the other 34 draws were not run.
   - Development is moving to a retry with the nominal stiff arm.
 - Carry: the effort-maintaining grip does not prevent the seed 9205 drop. The floor-mode run still lost the part (583 mm off at nav_start).
+
+## 2026-12-19 16:40 — placement retry negative; loaded dock is outcome-sensitive (development; gates pending)
+
+- **Stiff arm with one stall retry** (hold 0, same planner-base draws as nominal):
+  - At 1 mm / 0.1°: 18/20 placed (Wilson 70–97%), identical to nominal.
+  - At 2 mm / 0.25°: 14/20 placed (48–86%) with 3 falls, identical to nominal. All three stall trips were falls; the back-off trips too late to unload the contact.
+  - At 2 mm the compliant arm placed 4/15 with 10 falls.
+- Compliance and back-off retry are closed as negative. Next: a contact diagnosis of the miss and fall cases (truth for evaluation only) and an optional commanded insert-yaw offset. Yaw is asymmetric: +0.6° gave 40/40 and −0.6° gave 20/40.
+- **dev/integ-place pushed** (pick → carry → dock → place behind TRIM_TRANSFER_PLACE, default off; 36 tests).
+  - On seed 9201 the integration run did not dock, while dev/carry did. The trajectories differ by 3.8e-12 rad at the posture plan and the dock outcome flips. The loaded dock is therefore chaotic on this seed: the earlier 9201 dock was a marginal success, not a robust one.
+  - The placement stage has not yet executed in a full transfer.
+  - The loaded dock rate is being measured on dev seeds 9206–9215 with navigation unchanged.
