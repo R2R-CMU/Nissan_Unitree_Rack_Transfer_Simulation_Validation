@@ -32,12 +32,14 @@ TRIG_ARM_RAD = .02       # rise over the baseline (rad) on any right-arm motor
 TRIG_TICKS = 20         # sustained for this many 1 ms ticks
 TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the segment
 ARM = slice(29, 36)     # right arm motors in actuator (motor) order
+REF_ROT = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])   # ROT_X_90 (insertion orientation)
+STOP_REPLAN = True       # re-measure at the stop and shift the lower/release reference onto the slot line
 REPLAN_MAX = 2          # re-measure after each raise (the replanned raise slips the part too)
-CORR_STAGES = ('align at mouth', 'insert', 'lower')   # closed-loop wrist correction (encoders + FK only)
+CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract')   # closed-loop wrist correction (encoders + FK only)
 CORR_EVERY = 20          # ticks between corrections (20 ms)
-CORR_MODE = 'p'           # 'p' proportional (default) or 'pi'
-CORR_KP = .5             # proportional gain on the least-squares step (mode 'p')
-CORR_KI = .05            # integral gain on the damped least-squares step
+CORR_MODE = 'pi'          # 'p' proportional (default) or 'pi'
+CORR_KP = 1.0            # proportional gain on the least-squares step (mode 'p')
+CORR_KI = .2             # integral gain on the damped least-squares step
 CORR_STEP_RAD = .05      # clamp per step, per arm joint
 CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
 CORR_LAMBDA = .05        # damping of the least-squares solve
@@ -92,6 +94,7 @@ class Bench:
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
+        self.shift = None           # stop replan: (dy, dyaw, pivot) applied to the wrist reference after the insert
         self.off = np.zeros(43)     # accumulated arm target offset (motor order), from the integral term
         self.order = np.array([self.m.jnt_qposadr[self.m.actuator_trnid[a, 0]] - 7 for a in range(self.m.nu)])
         if not np.array_equal(self.order, planner.arm.order):
@@ -148,6 +151,20 @@ class Bench:
             out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
         return out
 
+    def stop_replan(self, bench_q, T_est):
+        """At the stop: re-measure the in-hand pose (stand-in, T_est) and set the wrist reference shift so the part
+        origin goes to the slot line (y = y_c + COM offset) with yaw 0. Planner-side inputs: T_est, the nominal line."""
+        p_w, R_w = self.wrist_fk(bench_q)
+        Tw = np.eye(4); Tw[:3, :3], Tw[:3, 3] = R_w, p_w
+        Tp = Tw @ T_est
+        o = Tp[:3, 3]
+        line_y = self.P.y_c + float(self.P.com[2])
+        R_part = Tp[:3, :3]
+        yaw = np.arctan2(R_part[1, 0], R_part[0, 0]) - np.arctan2(REF_ROT[1, 0], REF_ROT[0, 0])
+        self.shift = (line_y - o[1], -yaw, o)
+        return dict(origin_meas=np.round(o, 4).tolist(), dy_mm=round(1e3 * (line_y - o[1]), 2),
+                    yaw_deg=round(float(np.degrees(-yaw)), 3))
+
     def in_hand_slip(self):
         """Part slip relative to the wrist (truth, evaluator only): mm vs the first in-hand pose of the run."""
         rel = self.in_hand()
@@ -178,6 +195,11 @@ class Bench:
         pose, integrated into self.off. Encoders and design FK only (no truth)."""
         p_s, R_s = self.wrist_fk(sensed)
         p_t, R_t = self.wrist_fk(target)
+        if self.shift is not None:      # the reference wrist pose moves so the part origin lands on the slot line
+            dy, dyaw, pivot = self.shift
+            Rz = Rotation.from_euler('z', dyaw).as_matrix()
+            p_t = pivot + Rz @ (p_t - pivot) + np.array([0., dy, 0.])
+            R_t = Rz @ R_t
         e_p = p_t - p_s
         e_r = Rotation.from_matrix(R_t @ R_s.T).as_rotvec()
         e = np.concatenate([e_p, e_r])
@@ -224,6 +246,8 @@ class Bench:
                 self.correct(planned, sensed, rec)      # error against the PLANNED posture, not the offset command
             if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
                 rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
+                rec['drift'][-1]['origin_y'] = round(float(self.d.qpos[self.part_adr + 1]), 4)   # evaluator only
+                rec['drift'][-1]['yaw_deg'] = round(float(np.degrees(np.arctan2(self.d.qpos[self.part_adr + 4] * self.d.qpos[self.part_adr + 3] * 2, 1 - 2 * self.d.qpos[self.part_adr + 4] ** 2))), 2)
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
             if trigger:
@@ -305,6 +329,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     replans = 0
     last_a = last_f = None
     rel_start, pre_push, settle_hand_ticks = None, None, None
+    stop_rep = []
     while pending:
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
@@ -321,6 +346,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             shift[ARM] = np.asarray(rec['delta_arm'])
             pending = [(a, b, np.asarray(c, float) + shift, d_) for a, b, c, d_ in pending]
             rec['shift_applied'] = True
+        if name == 'insert' and bench.corr_on and STOP_REPLAN:
+            # stop replan: re-measure in the hand at the stop and shift the rest of the wrist reference onto the line
+            stop_rep.append(bench.stop_replan(bench.d.qpos[7:50][bench.order], bench.in_hand()))
         if name == 'settle':
             P_s = np.asarray(poses[n0:])
             disp = 1e3 * float(np.linalg.norm(P_s[-1, :3] - P_s[0, :3]))
@@ -371,7 +399,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
-               segments=bench.log, replan=getattr(bench, 'replan', None))
+               segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     return res
 
 
