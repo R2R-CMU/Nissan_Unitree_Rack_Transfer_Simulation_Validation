@@ -829,3 +829,15 @@ Not done: place_eval for the aims, seeds 3 and 4. A complete aimed path needs a 
 0-807-1 hinge grip cannot set part roll: development, specific to this grip; not a limitation of part1/D01. The aimed end (-6 and -10 deg roll offsets through tail_slide_path --pivot-roll-end-deg) barely changes the roll reached (about +5 deg whatever is commanded; path-end roll 5.1 to 5.5 deg). The shelf and lip contacts, not the hinge grip, set the part roll. The map needs about -6 deg (y -1 to +2) for margin, so this grip delivers a 9 to 13 deg gap that no path tweak closes. Path work on 0-807-1 is stopped.
 
 Three-pad family (thumb opposing both index and middle): not implemented in this round. The existing generator trimstack/grasp_pinch.py (tail_bank, _inverse, search) closes one opposing digit (digit in (0, 1)). A three-pad family needs a new inverse solve with all three pads loaded, a kinematic screen, grip_capacity with link contacts, and the lip-axis roll check, none of which exist yet.
+
+## Three-pad tail family (thumb opposing index and middle): generator and kinematic screen (development; cause not isolated)
+
+Code (commit 2fd4d2a8): trimstack/grasp_pinch.py gained three_pad_targets, three_pad_cost, solve_three_pad (generic least-squares inverse over box limits), _inverse3 (bench wrapper) and tail3_bank (three-pad bank, ids '<pid>-tail3-...'). The existing tail_bank, _inverse and search are unchanged (diff: no existing line removed). Unit tests trimstack/test_grasp_pinch_tri.py (4 tests: targets, cost and assignment, recovery of reachable synthetic targets within 1 mm, residual reported for unreachable targets): all pass. tools/insert_study/tail_pinch_check.py --family tri (default pair family unchanged; the family key is recorded only for tri).
+
+Counts (part1 tail, D01, -90 rest, kinematic only):
+- Run 1 (--seeds 8 --sections 2, spreads 6 and 10 mm): 32 inverse solves -> 3 candidates past the open-hand approach screen (13 open-contact and 16 blocked-approach rejects) -> 0 past the planner wrist IK.
+- Run 2 (--seeds 8 --sections 6, spreads 6 and 10 mm): 96 inverse solves -> 4 candidates past the approach screen (25 open-contact and 67 blocked-approach rejects) -> 0 past the planner wrist IK.
+- Target of 30 to 60 candidates not met: the approach screen passes about 4% of solves. The limiting stage is the approach (blocked), then the planner wrist IK (none reachable).
+- Not done: the rack clearance along pivot_resolve3 (no candidate reached it), the grip capacity and the roll check.
+
+Notes from review (not yet acted on): the index is fixed at +x and the middle at -x (either assignment could be tried); the middle target can fall past the tail end at deeper sections; the solver residual is not recorded per candidate.
