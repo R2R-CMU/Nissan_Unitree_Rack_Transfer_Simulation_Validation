@@ -126,8 +126,9 @@ class InsertPlanner:
             raise ValueError('slot %s is not a part1 insertion opening' % dest_slot)
         self.slot = dest_slot
         self.floor_z = float(op['floor_m'])
-        self.slot_xy = [(float(op['pos'][i]) - float(op['size'][i]) / 2, float(op['pos'][i]) + float(op['size'][i]) / 2)
-                        for i in (0, 1)]
+        # pos[0] is the mouth plane (the floor runs from it to pos0 + size0), pos[1] the centre
+        self.slot_xy = [(float(op['pos'][0]), float(op['pos'][0]) + float(op['size'][0])),
+                        (float(op['pos'][1]) - float(op['size'][1]) / 2, float(op['pos'][1]) + float(op['size'][1]) / 2)]
         self.y_c = float(op['pos'][1] if y_c is None else y_c)
         self.z_c = float(op['pos'][2] if z_c is None else z_c)
         self.mouth_x = float(mouth_x)
@@ -523,7 +524,9 @@ class InsertPlanner:
         for q in qw:
             q[-7:] = opened
         stages.append(('walk posture', WALK_S, qw, 'free'))
-        pose_of['walk posture'] = [o_final] * len(qw)
+        # the part's pose at the walk: where the last push left it, else where the release left it (the stop)
+        walk_part = pose_of['retract after push'][-1] if push is not None else o_stop
+        pose_of['walk posture'] = [walk_part] * len(qw)
 
         # per-segment plan-time clearances (part pose as the planner sees it at each step)
         out, rows = [], []

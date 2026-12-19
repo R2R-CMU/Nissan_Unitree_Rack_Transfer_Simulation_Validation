@@ -180,7 +180,7 @@ class Bench:
                         rec['trigger_tick'] = i_tick
                         rec['trigger_u'] = round(u, 4)
                         rec['trigger_part_z'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
-                        rec['delta_arm'] = (sensed - target)[ARM].tolist()
+                        rec['delta_arm'] = (sensed - angles[-1])[ARM].tolist()   # measured minus the planned end of this segment
                         break
                 else:
                     streak = 0
@@ -373,6 +373,8 @@ def main(argv=None):
     ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    if a.place and a.dy is None:
+        ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
     root = ROOT
