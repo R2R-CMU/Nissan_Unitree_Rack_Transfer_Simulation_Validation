@@ -1,0 +1,490 @@
+"""DEVELOPMENT BENCH, warm-started from a recorded hold. Not a pipeline trial. Simulation only.
+
+The bench loads the engine's stocked scene (g1_free.xml, stick solver, impratio 50), puts the robot at the D01
+insertion dock with the arm, hand and waist encoders of the recorded S15 hold, and places the part at the recorded
+truth wrist-to-part transform (bench initialisation only). The planner never sees truth: it receives the nominal
+dock, the nominal design and the in-hand pose with a configurable error (a stand-in for the wrist estimate).
+Segments run under the Pick PD law with gravity feedforward from the planner. Contacts, part pose and grip effort
+are recorded per segment. After the final walk the part free-settles for 1.0 s and is scored with place_eval.score.
+Run:  python -m trimstack.insert_bench --err-mm 0 0 0 --dy -0.02 --dz 0 --out DIR
+"""
+import argparse, json
+from pathlib import Path
+import numpy as np, mujoco as mj
+from scipy.spatial.transform import Rotation
+from .engine import scene_for, model
+from .job import ROOT
+from .motion import _layout
+from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat
+from .place_eval import score
+
+HOLD_RUN = Path('/home/r2r/nissan-dec-runs/holdD-S15-0-native-standard')
+CANDIDATE_LIB = Path('/home/r2r/nissan-dev-MZ5plE5L/libraries/part1.json')
+DT = .001
+DOCK_BASE = np.array([-0.51, 0.0725, 0.78420218, 1., 0., 0., 0.])   # D01 insertion dock (nominal)
+BENCH_PART = 'part_S15'
+RACK_BODIES = ('target_cart', 'source_cart')
+GRIP_MIN_N_M = .06       # check grip threshold (Pick: 'no opposed finger load')
+FREE_SETTLE_S = 1.0
+SETTLE_S = .5
+# lower-to-contact trigger (policy signal only): right-arm PD tracking error rises above its early baseline
+TRIG_ARM_RAD = .02       # rise over the baseline (rad) on any right-arm motor
+TRIG_TICKS = 20         # sustained for this many 1 ms ticks
+TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the segment
+ARM = slice(29, 36)     # right arm motors in actuator (motor) order
+CORR_STAGES = ('align at mouth', 'insert', 'lower')   # closed-loop wrist correction (encoders + FK only)
+CORR_EVERY = 20          # ticks between corrections (20 ms)
+CORR_MODE = 'p'           # 'p' proportional (default) or 'pi'
+CORR_KP = .5             # proportional gain on the least-squares step (mode 'p')
+CORR_KI = .05            # integral gain on the damped least-squares step
+CORR_STEP_RAD = .05      # clamp per step, per arm joint
+CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
+CORR_LAMBDA = .05        # damping of the least-squares solve
+PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
+PRE_PUSH_DEG = 3.       # and tilt over the settle
+GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
+
+
+def hold_truth(m):
+    """Recorded hold end: truth wrist-to-part transform and the encoder posture. Used only to initialise the bench."""
+    z = np.load(HOLD_RUN / 'trajectory.npz', allow_pickle=True)
+    qf = np.asarray(z['final_qpos'], float)
+    d = mj.MjData(m)
+    d.qpos[:] = qf
+    mj.mj_kinematics(m, d)
+    Tw = np.eye(4); Tw[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
+    Tw[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
+    Tp = np.eye(4); Tp[:3, :3] = d.xmat[m.body(BENCH_PART).id].reshape(3, 3)
+    Tp[:3, 3] = d.xpos[m.body(BENCH_PART).id]
+    return qf[:50].copy(), np.linalg.inv(Tw) @ Tp
+
+
+def part_vertices(m):
+    """Visual vertices of the part in its body frame (the free-joint frame), from the part_S15_skin mesh."""
+    g = m.geom(BENCH_PART + '_skin').id
+    mid = m.geom_dataid[g]
+    adr, n = m.mesh_vertadr[mid], m.mesh_vertnum[mid]
+    v = m.mesh_vert[adr:adr + n].astype(float)
+    return v @ mj_quat_to_mat(m.geom_quat[g]).T + m.geom_pos[g]
+
+
+def classify(m, g):
+    name = m.body(m.geom_bodyid[g]).name
+    if name == 'world':
+        return 'floor'
+    if name == BENCH_PART:
+        return 'part'
+    if name in RACK_BODIES:
+        return 'rack'
+    if name.startswith('right_hand_'):
+        return 'hand'
+    if name.startswith('part_S'):
+        return 'other_part'
+    return 'robot'
+
+
+class Bench:
+    def __init__(self, planner, q_hold, T_truth):
+        self.P = planner
+        self.m = model(scene_for('S15', 'standard', True, ROOT))
+        self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
+        self.d = mj.MjData(self.m)
+        self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
+        self.corr_on = False
+        self.off = np.zeros(43)     # accumulated arm target offset (motor order), from the integral term
+        self.order = np.array([self.m.jnt_qposadr[self.m.actuator_trnid[a, 0]] - 7 for a in range(self.m.nu)])
+        if not np.array_equal(self.order, planner.arm.order):
+            raise RuntimeError('actuator order differs from the planner model')
+        self.q_hold, self.T_truth = q_hold, T_truth
+        self.verts = part_vertices(self.m)
+        self.part_adr = self.m.jnt_qposadr[self.m.joint(BENCH_PART + '_free').id]
+        self.log = []
+        self.warn0 = 0
+        self.ref = None
+
+    def reset(self):
+        d, m = self.d, self.m
+        mj.mj_resetData(m, d)
+        d.qpos[:7] = DOCK_BASE
+        d.qpos[7:50] = self.q_hold[7:50]
+        mj.mj_kinematics(m, d)
+        wrist = np.eye(4)
+        wrist[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
+        wrist[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
+        T = wrist @ self.T_truth
+        a = self.part_adr
+        d.qpos[a:a + 3] = T[:3, 3]
+        d.qpos[a + 3:a + 7] = _quat_wxyz(T[:3, :3])
+        mj.mj_forward(m, d)
+        self.warn0 = int(sum(d.warning[i].number for i in range(len(d.warning))))
+
+    def grip_effort(self, target):
+        sensed = self.d.qpos[7:50][self.order]
+        err = np.abs(sensed - target)
+        eff = np.minimum(err[-7:] * self.kp[-7:], self.limit[-7:])
+        return float(min(eff[:3].max(), eff[3:].max()))
+
+    def contacts(self):
+        """Contact pairs that involve the part, the hand or the robot with the rack (dist <= 0)."""
+        out = dict(part_rack=0, hand_rack=0, part_robot=0, part_other=0, robot_rack=0, pairs=set())
+        for c in self.d.contact:
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(self.m, c.geom1), classify(self.m, c.geom2)
+            kinds = {k1, k2}
+            if kinds == {'part', 'rack'}:
+                out['part_rack'] += 1
+            elif kinds == {'hand', 'rack'}:
+                out['hand_rack'] += 1
+            elif kinds == {'part', 'hand'} or ('part' in kinds and 'robot' in kinds):
+                out['part_robot'] += 1      # hand and robot contact with the part both count as touching
+            elif 'part' in kinds and 'other_part' in kinds:
+                out['part_other'] += 1
+            elif 'robot' in kinds and 'rack' in kinds:
+                out['robot_rack'] += 1
+            else:
+                continue
+            out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
+        return out
+
+    def in_hand_slip(self):
+        """Part slip relative to the wrist (truth, evaluator only): mm vs the first in-hand pose of the run."""
+        rel = self.in_hand()
+        if self.ref is None:
+            self.ref = rel
+        return 1e3 * np.linalg.norm(rel[:3, 3] - self.ref[:3, 3])
+
+    def in_hand(self):
+        """Part pose in the wrist frame from the bench state (evaluator-side diagnostic only)."""
+        m, d = self.m, self.d
+        w = m.body('right_wrist_yaw_link').id
+        b = m.body(BENCH_PART).id
+        Tw = np.eye(4); Tw[:3, :3] = d.xmat[w].reshape(3, 3); Tw[:3, 3] = d.xpos[w]
+        Tp = np.eye(4); Tp[:3, :3] = d.xmat[b].reshape(3, 3); Tp[:3, 3] = d.xpos[b]
+        return np.linalg.inv(Tw) @ Tp
+
+    def name(self, g):
+        return self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name
+
+    def wrist_fk(self, motor_angles):
+        """Planner FK of the hand body (same as the planned wrist) for a motor-order arm posture."""
+        q = self.d.qpos[:50].copy()
+        q[7:50][self.order] = motor_angles
+        return self.P._fk(q)
+
+    def correct(self, target, sensed, rec):
+        """Closed-loop wrist correction on the arm target: damped least squares on the planned-vs-measured wrist
+        pose, integrated into self.off. Encoders and design FK only (no truth)."""
+        p_s, R_s = self.wrist_fk(sensed)
+        p_t, R_t = self.wrist_fk(target)
+        e_p = p_t - p_s
+        e_r = Rotation.from_matrix(R_t @ R_s.T).as_rotvec()
+        e = np.concatenate([e_p, e_r])
+        J = np.zeros((6, 7))
+        for j, k in enumerate(range(29, 36)):
+            dq = np.zeros(43); dq[k] = 1e-4
+            p2, R2 = self.wrist_fk(sensed + dq)
+            J[:3, j] = (p2 - p_s) / 1e-4
+            J[3:, j] = Rotation.from_matrix(R2 @ R_s.T).as_rotvec() / 1e-4
+        step = J.T @ np.linalg.solve(J @ J.T + CORR_LAMBDA ** 2 * np.eye(6), e)
+        if CORR_MODE == 'pi':      # integral: accumulates the error (windup under motion lag; kept as an option)
+            new = self.off[29:36] + CORR_KI * step
+        else:                      # 'p': the offset follows the current error, rate-limited per update
+            new = CORR_KP * step
+        change = np.clip(new - self.off[29:36], -CORR_STEP_RAD, CORR_STEP_RAD)
+        self.off[29:36] = np.clip(self.off[29:36] + change, -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
+        rec.setdefault('drift', []).append(dict(wrist_mm=round(1e3 * float(np.linalg.norm(e_p)), 2),
+                                             wrist_deg=round(float(np.degrees(np.linalg.norm(e_r))), 3),
+                                             off_max_rad=round(float(np.abs(self.off).max()), 4)))
+
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False):
+        """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
+        n = len(angles)
+        angles, ff = np.asarray(angles, float), np.asarray(ff, float)
+        t = 0.
+        rec = dict(stage=name, seconds=seconds, part_rack_ticks=0, hand_rack_ticks=0, part_robot_ticks=0,
+                   part_other_ticks=0, robot_rack_ticks=0, pairs=set(), grip_min=None, grip_max=None)
+        grips = []
+        steps = int(round(seconds / DT))
+        base, streak, i_arm = None, 0, 0
+        arm_err = []
+        for i_tick in range(steps):
+            t += DT
+            u = min(1., t / seconds)
+            frac = (3. - 2. * u) * u * u * (n - 1)
+            k = min(int(frac), n - 2) if n > 1 else 0
+            s = frac - k
+            target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
+            f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
+            d = self.d
+            sensed = d.qpos[7:50][self.order]
+            planned = target
+            if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
+                self.correct(planned, sensed, rec)      # error against the PLANNED posture, not the offset command
+            if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
+                rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
+            target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
+            raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
+            if trigger:
+                e = np.abs(planned[ARM] - sensed[ARM]).max()
+                arm_err.append(e)
+                if i_tick == TRIG_BASE_TICKS - 1:
+                    base = float(np.mean(arm_err))
+                if base is not None and e - base > TRIG_ARM_RAD:
+                    streak += 1
+                    if streak >= TRIG_TICKS:
+                        rec['trigger_tick'] = i_tick
+                        rec['trigger_u'] = round(u, 4)
+                        rec['trigger_part_z'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
+                        rec['delta_arm'] = (sensed - angles[-1])[ARM].tolist()   # measured minus the planned end of this segment
+                        break
+                else:
+                    streak = 0
+            if trigger and base is not None:
+                rec['arm_err_excess_max'] = round(max(rec.get('arm_err_excess_max', 0.),
+                                                      float(e - base)), 4)
+            d.ctrl[:] = np.clip(raw, -self.limit, self.limit)
+            # finger PD torque before clipping, against the joint actuator force limit (hardware bound)
+            fr = np.abs(raw[-7:])
+            rec['finger_tau_peak'] = round(max(rec.get('finger_tau_peak', 0.), float(fr.max())), 4)
+            rec['finger_sat_ticks'] = rec.get('finger_sat_ticks', 0) + int(np.any(fr > self.limit[-7:]))
+            mj.mj_step(self.m, d)
+            grips.append(self.grip_effort(target))
+            c = self.contacts()
+            for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
+                             ('part_robot', 'part_robot_ticks'), ('part_other', 'part_other_ticks'),
+                             ('robot_rack', 'robot_rack_ticks')):
+                rec[dst] += int(c[key] > 0)
+            rec['pairs'] |= c['pairs']
+            times.append(float(self.d.time))
+            poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
+            rel = self.in_hand()
+            if self.ref is None:
+                self.ref = rel
+            dt_mm = 1e3 * np.linalg.norm(rel[:3, 3] - self.ref[:3, 3])
+            ang = np.degrees(np.arccos(np.clip((np.trace(self.ref[:3, :3].T @ rel[:3, :3]) - 1) / 2, -1, 1)))
+            rec['slip_mm_max'] = max(rec.get('slip_mm_max', 0.), round(float(dt_mm), 2))
+            rec['slip_deg_max'] = max(rec.get('slip_deg_max', 0.), round(float(ang), 2))
+            if trace and i_tick % 20 == 0:   # diagnostics: part slip, grip and finger posture over the segment
+                rec.setdefault('trace', []).append([round(t, 3), round(float(dt_mm), 2), round(float(ang), 2),
+                                                    round(float(min(grips[-1:] or [0.])), 3),
+                                                    np.round(sensed[-7:], 3).tolist()])
+        rec['seconds_run'] = round(float(t), 4)
+        rec['grip_min'] = round(min(grips), 4) if grips else None
+        rec['grip_max'] = round(max(grips), 4) if grips else None
+        rec['part_z_end'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
+        rec['pairs'] = sorted('|'.join(p) for p in rec['pairs'])
+        self.log.append(rec)
+        return rec
+
+
+def dest_slots(root):
+    """Destination openings (scene.json dicts, as the evaluator scores them)."""
+    _, slots, _ = _layout(Path(root))
+    return {k: v for k, v in slots.items() if k.startswith('D')}
+
+
+def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False):
+    """Warm start, settle and grip check, planned segments, free settle, placement score."""
+    bench = Bench(planner, q_hold, T_truth)
+    bench.corr_on = bool(corr)
+    bench.reset()
+    d, m = bench.d, bench.m
+    body = m.body(BENCH_PART).id
+    com_w = d.xpos[body] + d.xmat[body].reshape(3, 3) @ planner.com
+    arm_q = d.qpos[:50].copy()
+    arm_q[-7:] = planner.closed_posture(candidate)   # commanded closure, as the planner's hold posture
+    hold_a, hold_f = planner.arm.bank(np.asarray([arm_q]), [planner.mass], [com_w])
+    times, poses = [], []
+    settle = bench.run('settle', SETTLE_S, np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0), times, poses)
+    if settle['grip_min'] is None or settle['grip_min'] < GRIP_MIN_N_M:
+        return dict(label=label, placed=False, failed=['grip check before motion'], grip_before=settle['grip_min'],
+                    log=bench.log)
+    pending = list(segments)
+    replanned = False
+    last_a = last_f = None
+    rel_start, pre_push, settle_hand_ticks = None, None, None
+    while pending:
+        name, seconds, angles, ff = pending.pop(0)
+        n0 = len(poses)
+        if name == 'release':
+            rel_start = n0
+        rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower'),
+                        trace=(name in ('lower', 'release')))
+        if name == 'settle':
+            settle_hand_ticks = rec['hand_rack_ticks']
+        last_a, last_f = angles[-1], ff[-1]
+        if rec.get('delta_arm') is not None:
+            # the arm met the floor early: the rest of the plan is shifted so the arm holds the measured posture
+            shift = np.zeros(len(angles[0]))
+            shift[ARM] = np.asarray(rec['delta_arm'])
+            pending = [(a, b, np.asarray(c, float) + shift, d_) for a, b, c, d_ in pending]
+            rec['shift_applied'] = True
+        if name == 'settle':
+            P_s = np.asarray(poses[n0:])
+            disp = 1e3 * float(np.linalg.norm(P_s[-1, :3] - P_s[0, :3]))
+            tilt = float(np.degrees(2 * np.arccos(min(1., abs(float(np.dot(P_s[0, 3:7], P_s[-1, 3:7])))))))
+            T_w, P_w = np.asarray(times[rel_start:]), np.asarray(poses[rel_start:])
+            pre = score(bench.verts, T_w, P_w, dest, list(slots.values()), robot_touching=False, warnings=0)
+            pre_push = dict(disp_mm=round(disp, 2), tilt_deg=round(tilt, 2), place_eval={
+                k: v for k, v in pre.items() if isinstance(v, (bool, int, float, str, type(None)))})
+            # pre-push gate (redefined): correct opening (place_eval), resting on the floor (lowest vertex within
+            # GATE_FLOOR_MM of the slot floor), still during the settle, and the hand clear of the rack during it.
+            # 'inside' is not gated: the push is what moves the part to the setback. The tilt is recorded, not gated
+            # (see the report: the settle study has lateral lean data, not roll).
+            Rp = mj_quat_to_mat(P_s[-1, 3:7])
+            wv = bench.verts @ Rp.T + P_s[-1, :3]
+            zmin = float(wv[:, 2].min())
+            # resting: the lowest vertex over the slot floor (x beyond the mouth) sits on the floor. A protruding
+            # end that droops outside the mouth is not support; it is recorded below.
+            over = wv[wv[:, 0] >= float(dest['pos'][0]), 2]     # the true mouth plane (scene), not the estimate
+            zmin_floor = float(over.min()) if over.size else None
+            ok = {'correct_opening': bool(pre.get('correct_opening')),
+                  'resting': zmin_floor is not None and abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
+                  'still': disp <= PRE_PUSH_MM,
+                  'hand_clear': settle_hand_ticks == 0}
+            pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2),
+                            lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
+                            lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
+                            settle_hand_rack_ticks=settle_hand_ticks)
+            pre_push['stable'] = all(ok.values())
+            if not pre_push['stable']:
+                pending = []     # gate failed: no push, the plan stops here
+        if name == 'raise trim' and rest_fn is not None and not replanned:
+            # closed loop: after the raise, plan the rest from the measured posture and the in-hand pose
+            pending = rest_fn(bench)
+            replanned = True
+    bench.run('free settle', FREE_SETTLE_S, np.repeat([last_a], 2, 0), np.repeat([last_f], 2, 0), times, poses)
+    T, P = np.asarray(times), np.asarray(poses)
+    robot_touching = bool(bench.contacts()['part_robot'] > 0)
+    warnings = int(sum(d.warning[i].number for i in range(len(d.warning)))) - bench.warn0
+    res = score(bench.verts, T, P, dest, list(slots.values()), robot_touching=robot_touching, warnings=warnings)
+    if pre_push is not None and not pre_push.get('stable', True):
+        res['failed'] = list(res.get('failed', [])) + ['pre-push stability']
+        res['placed'] = False
+    res.update(label=label, grip_before=settle['grip_min'], robot_touching=robot_touching, pre_push=pre_push,
+               part_rack_ticks=sum(r['part_rack_ticks'] for r in bench.log),
+               hand_rack_ticks=sum(r['hand_rack_ticks'] for r in bench.log),
+               part_other_ticks=sum(r['part_other_ticks'] for r in bench.log),
+               part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
+               finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
+               finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
+               segments=bench.log, replan=getattr(bench, 'replan', None))
+    return res
+
+
+def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
+                 z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False):
+    """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
+    planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
+    if cand is None:
+        raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
+    T_est = T_truth.copy()
+    T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
+    if dy is None:
+        if mode == 'insert':
+            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+                                stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall)
+            rep, grid = dict(planner.report), []
+        else:
+            segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
+                                                       raise_order=raise_order)
+    else:
+        if mode == 'insert':   # no push: insert to the stop, release, retract, walk
+            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+                                stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall)
+        else:
+            segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
+                                raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall)
+        rep, grid = dict(planner.report), []
+    return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
+
+
+def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False,
+              open_order='thumb_last', lean_wall=False):
+    """Closed-loop replan after the raise: the planner receives the encoders and the in-hand pose measured
+    at that moment. The in-hand pose is the bench truth plus err_mm (stand-in for the wrist estimator)."""
+    def rest(bench):
+        q_now = bench.d.qpos[:50].copy()
+        T_est = bench.in_hand()
+        T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
+        # the finger COMMAND (planned closure), not the encoders: sensed fingers sit on the part and would
+        # give zero PD error, so the grip would be released
+        fingers = np.asarray(cmd_fingers, float).copy()
+        P2 = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+        kw = dict(squeeze=0., raise_order=raise_order, hold_fingers=fingers)
+        if mode == 'insert':
+            segs = P2.plan(q_now, T_est, cand, push=None, stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall, **kw)
+        elif dy is None:
+            segs, _, _ = P2.plan_push_search(q_now, T_est, cand, squeeze=0., raise_order=raise_order,
+                                             hold_fingers=fingers)
+        else:
+            segs = P2.plan(q_now, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), place=place,
+                           open_order=open_order, lean_wall=lean_wall, **kw)
+        bench.replan = dict(T_est=np.round(T_est, 4).tolist(), fingers=np.round(fingers, 4).tolist(),
+                            stop_origin_x=P2.report.get('stop_origin_x'), push=P2.report.get('push'),
+                            push_reach_mm=P2.report.get('push_reach_mm'), stop_support=P2.report.get('stop_support'))
+        return segs
+    return rest
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='DEVELOPMENT BENCH, not a pipeline trial (simulation only).')
+    ap.add_argument('--candidate', default='part1-83-66784-c80')
+    ap.add_argument('--dest', default='D01')
+    ap.add_argument('--err-mm', nargs=3, type=float, default=[0., 0., 0.],
+                    help='in-hand estimate error (wrist frame, mm), given to the planner only')
+    ap.add_argument('--dy', type=float, default=None, help='push offset dy (m); default: grid search')
+    ap.add_argument('--dz', type=float, default=0.)
+    ap.add_argument('--label', default='variant')
+    ap.add_argument('--squeeze', type=float, default=0., help='extra closure before the raise (fraction of close-open)')
+    ap.add_argument('--raise-order', default='pitch', choices=['pitch', 'slerp'])
+    ap.add_argument('--mode', default='push', choices=['push', 'insert'], help='insert: no push, stop then release')
+    ap.add_argument('--zc', type=float, default=1.1232, help='insert height of the opening centre (m)')
+    ap.add_argument('--replan', action='store_true', help='closed loop: replan the rest after the raise')
+    ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
+    ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous'])
+    ap.add_argument('--correct', action='store_true', help='closed-loop wrist correction on align, insert, lower')
+    ap.add_argument('--lean', action='store_true', help='place mode: part rests on the lean (-y) slot wall')
+    ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
+    a = ap.parse_args(argv)
+    if a.place and a.dy is None:
+        ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
+    if a.dy is None and a.dz:
+        ap.error('--dz needs --dy (the grid search chooses dz itself)')
+    root = ROOT
+    planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
+                                                                    a.squeeze, a.raise_order, a.mode, a.zc, a.place,
+                                                                    a.open_order, a.lean)
+    cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
+    cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
+    rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
+                                                  a.open_order, a.lean)
+            if a.replan else None)
+    res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
+                      corr=a.correct)
+    res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
+    res['z_c'] = a.zc
+    res['place'] = a.place
+    res['open_order'] = a.open_order
+    res['lean_wall'] = a.lean
+    res['stop_support'] = rep.get('stop_support')
+    res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
+                       hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
+                       err_mm=a.err_mm, squeeze=a.squeeze, raise_order=a.raise_order, grid=grid,
+                       stages=[{k: v for k, v in st.items()} for st in rep.get('stages', [])])
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
+    print(json.dumps({k: res.get(k) for k in ('label', 'placed', 'failed', 'lean_side', 'partner_free_width_mm',
+                                              'mouth_setback_mm', 'final_half_second_span_mm',
+                                              'final_half_second_angle_deg', 'part_rack_ticks', 'hand_rack_ticks',
+                                              'part_robot_ticks', 'grip_before')}, default=float))
+
+
+if __name__ == '__main__':
+    main()
