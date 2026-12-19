@@ -67,12 +67,15 @@ for dest in dests:
         ro = 1e3 * P._hand_rack(qo)
         rc = 1e3 * P._hand_rack(qc)
         if ro < 5.0 and 'open_limit_mm' not in rec:
-            rec['open_limit_mm'] = round(1e3 * (dx - 0.01))
+            if dx == 0.0:
+                rec['open_limit_mm'] = 'blocked at stop'     # open clearance already below 5 mm at the stop
+            else:
+                rec['open_limit_mm'] = round(1e3 * (dx - 0.01))
             dist, (g, r) = closest_pair(P, qo)
             rec['binding_pair_open'] = pair_name(P.m, g, r)
             rec['binding_clearance_mm'] = round(1e3 * dist, 2)
         if rc < 5.0 and 'closed_limit_mm' not in rec:
-            rec['closed_limit_mm'] = round(1e3 * (dx - 0.01))
+            rec['closed_limit_mm'] = 'blocked at stop' if dx == 0.0 else round(1e3 * (dx - 0.01))
             dist, (g, r) = closest_pair(P, qc)
             rec['binding_pair_closed'] = pair_name(P.m, g, r)
         if 'open_limit_mm' in rec and 'closed_limit_mm' in rec:

@@ -1,40 +1,76 @@
-# Insertion tail study, part1 / 66784 / D01 (numbers only)
+# Insertion tail study: part1 / 66784 / D01 (numbers only)
 
-Scope: planner geometry and kinematics; one physics result (release map, from the earlier round) cited for context.
-Tools: tools/insert_study/ (source_tail_exposure.py, palm_under_tail.py, tail_regrasp.py, depth_binding.py, release_map.py,
-candidate_depth_sweep.py, fingertip_push_reach.py, slide_then_push.py).
+Units: mm and deg. Slot frame: floor z = 0, mouth x = 0, trailing end = min x of the part (CAD x -226 end).
+Tools: tools/insert_study/ (see each file docstring). Data: this folder (JSON/JSONL, copied from scratch runs).
 
-## Release map (physics, free part1, settle-study harness, earlier round)
-- Trailing end -90 mm: stable, one repeatable tail-down rest (pad -79, lowest -132, elevation 16.6 deg).
-- Trailing end -20 mm and above: both pads over the floor (pad >= +5 mm from about -25 mm), resting lean 15-17 deg to -Y, partner 30-33 mm.
+## A. Release reachability (kinematic, planner geometry; partial opening)
+- tools/insert_study/partial_open.py, wrist along +x from the planner stop (trailing end -113), fingers interpolated from
+  closed (alpha 0) to the candidate open posture (alpha 1):
+  - depth 0 (-113): alpha 1.0 clears 15.3 mm
+  - depth 10 (-103): alpha 1.0 clears 5.5 mm (largest alpha with >= 5 mm: 1.0)
+  - depth 23 (-90): largest alpha with >= 5 mm = 0.6 (clearance 6.1 at 0.6, 4.2 at 0.7, -1.7 at 1.0)
+  - depth 33 (-80): largest alpha = 0.5 (5.1 at 0.5, 3.3 at 0.6, -3.8 at 1.0)
+- So a partial opening (<= 60 % of the open posture) reaches -90 with 5 mm clearance; the full opening does not.
 
-## F2 source check (geometry only)
-- Source S15 and S13 (part1, roll 90, scene.json placements). Trailing tab tail points: 240 (within 15 mm of the end, CAD x <= -211).
-- Free first-hit distances from the tail tab (min over tail points): -x open (no hit); +z 112 mm; -y 32 mm; +y 63 mm; -z 34 mm; +x 803 mm.
-- Conclusion: the trailing tab is exposed from -x and from above at the source. The region CAD x <= -211 is graspable from -x or above
-  with >= 30 mm free to the sides and below. Not checked: a hand IK for a grasp in that region at the source.
+## A. Physics, robot-free release (settle-study harness, roll 90, nominal seed)
+- Trailing end -103 (4 runs, 2.5 s settle): not stable in all runs (pad -88.7 to -89.3, elevation 17.8 to 18.3 deg, span over the last
+  0.5 s exceeds the stable threshold). Does not converge to the -90 rest within the window.
+- Trailing end -90 (4 runs): stable, pad -78.4 to -79.8, lowest -132, elevation 16.5 to 16.6 deg. One pose across 4 runs.
+- The -90 rest's measured trailing end after settle is -102.5 to -104.5 (min x of the part); the "pad" (bottom-face
+  point) is 22-26 mm inward of the trailing end. The release-map "X" is the release pose, not the settled tail end.
+- Full map: release_map_full.json (roll 90 and roll 90 + 4 deg pitch, all X); rest poses (nominal seed, -90 and -20 and
+  others): release_map_rest_poses.json.
 
-## F2 rule (insertion-aware carry grasp)
-- Open fingers must stay at x < 0 (the rack cheeks and shelf start at x = 0). Contact CAD x must satisfy s <= -231 - t_release (mm),
-  t_release = trailing end at release. For -20 mm: s <= -211. For -90 mm: s <= -141.
-- Library and generator 37-8290 family: most leading contact -131 to -176 mm. None within -211. Approximate, about 15 mm.
+## B. End-face probe trial (physics, robot-free, one run)
+- tools/insert_study/probe_push_physics.py (probe r 12 mm, mocap body, commanded positions along the measured inclined axis,
+  2 mm behind the trailing-end face nearest the COM height; 15 mm/s; travel 88.8 mm along the axis to reach -20).
+- Result (probe_trial_B2.json): probe contacts from t ≈ 1.2 s; tail climbs from -104.5 to -84.0 (pad -76 to -53) by t ≈ 4.7 s
+  with 2 to 3 contacts; then the contacts drop to 0 and the part falls back: final tail -92.3, pad -67.2, lowest -123.7,
+  elevation 15.2 deg, stable, not inside (lean left +Y, partner clearance 7.4 mm, below the 83.2 mm need).
+- Trailing pad not over the floor edge (pad -67 vs needed +5). The probe lost the face at about t = 4.7 s.
+- Not run: the earlier first attempt (B1) had the probe axis from the flat release pose, so it never touched; superseded.
 
-## F3 palm under the tail (kinematic; stand-in pose from the release map)
-- Palm/wrist under the hanging tail at the tail-down rest: feasible at wrist x -120 mm, z floor -80 to -100 mm, pitch 45 deg (wrist touches the tail 1-5 mm; rack clearance 10-13 mm).
-- Wrist x -100 to -20 mm at low z is blocked: the wrist link vs target_cheek1_1 (front face at x = 0), -4 to -30 mm.
-- Push path with the palm under the tail at the flat pose: IK holds for wrist x -110 to -40 (rack 6-13 mm); IK fails for wrist x >= -30 mm.
-  The palm cannot follow the tail to -20 mm. F3 fails kinematically at the last step.
+## F1 tail re-grasp (kinematic)
+- Grasp family: library ids part1-37-8290-c42, -c80, -c120 (3 ids in the library file, validated False). The generator
+  grasps.generate(root, 'part1', seed=37, count=12000, validate=False) returns 4 candidates: the same family plus the bare
+  part1-37-8290 id, which is not in the library file. Contacts: thumb -202.8 and index -176.2 mm CAD.
+- Wrist-part transform inferred with H from 66784 (not validated for these grasps).
+- Part path: linear interpolation between the two physics rest poses (-90 tail-down rest, -20 rest), nominal seed.
+- Results (all three ids, the same pattern): tail-down IK ok, hand-rack 29-31 mm.
+  Along the path the PART penetrates target_row1_shelf (part-rack -0.01 at t 0, -2.6 at t 0.5, -7.4 at t 0.6, -14.3 at t 0.8,
+  -0.01 at t 1.0). The interpolated path is therefore not a valid part path. The hand (index_1 link vs target_row1_shelf) binds
+  at t 0.6 to 0.9 (min -18.0 mm), -1.0 mm at t 1.0.
+- Interpretation: the linear path is invalid, so the hand numbers along it are not evidence for or against a re-grasp.
+  A valid path needs a pivot about the floor lip; not computed here.
 
-## F1 tail re-grasp (generator family part1-37-8290: contacts thumb -203, index -176 mm CAD)
-- Generator: grasps.generate(root, 'part1', seed=37, count=12000, validate=False) reproduces the family (4 candidates).
-- Wrist transform inferred with H from 66784 (as in candidate_depth_sweep).
-- Tail-down pose: IK ok; rack clearance 33-40 mm (c42/c80/c120).
-- Slide path to the flat pose with the tail at -20 mm: IK ok all the way; hand-rack clearance goes negative in the middle:
-  -16.5 mm (c80), -16.1 (c42), -17.6 (c120); binding index_1 link vs target_row1_shelf at tail x -30 mm.
-  With the lift completed at -60 mm: -10.6 mm (index_1 vs target_row1_shelf at tail x -65 mm).
-- F1 fails kinematically for these grasps. Binding: the index finger under the row-1 shelf.
+## F2 source exposure (geometry)
+- tools/insert_study/source_tail_exposure.py, S15 and S13 (roll 90 from scene.json). Tail tab points: 240 (within 15 mm of
+  the trailing end, CAD x <= -211 mm). First-hit distance from the tab, min over tab points (axis rays; robot and hand geoms
+  not included in the rays): -x none; +z 112.4 mm; -y 31.9 mm; +y 63.4 mm; -z 33.6 mm; +x 803.1 mm.
+- The tab is exposed to axis rays from -x and +z. IK for a hand in that region at the source is unchecked.
 
-## Open items
-- F2 at the source: no hand IK checked for the -211 region.
-- F1: other generator programs (wide 83, tucked 123) and grasps with contacts further -x not run.
-- Per-slot torso/base (D02-D06): IK fails at the first step of the shifted stop; not fixed.
+## F2 rule (insertion-aware carry grasp; approximate, about 15 mm)
+- Open fingers must stay at x < 0 (rack cheeks and the shelf start at x = 0). Contact CAD x s must satisfy s <= -231 - t,
+  t = trailing end at release. -20 mm: s <= -211. -90 mm: s <= -141.
+- Library 66784 family: most leading contact -143 mm. Library 35696: -131.3. 28098: -148.7. 137929: -145.8. 37-8290: -176.2.
+- Planner open-limit pairs (66784, D01): open 5 mm limit at trailing end -103 (middle_1 link vs target_cheek0_1); closed at -73.
+
+## F3 palm under the tail (kinematic, physics rest pose at -90, nominal seed)
+- tools/insert_study/palm_under_tail.py (grid; palm_grid_rest_m90.jsonl has the rows). IK ok 205 of 315 targets.
+- Targets with wrist touching the tail (0 to 5 mm), hand-rack >= 3 mm, part-rack >= -0.5 mm: 2, both at wrist x -140 mm
+  (pitch 45 deg at z floor -100 mm: hand-rack 19.8 mm; pitch 60 deg at z floor -80 mm: hand-rack 50 mm). No feasible
+  target at x -120 to -20 mm in this grid.
+- Push study at the -20 rest (--push), palm at floor -50 mm, pitch 45 deg, wrist x stepped 10 mm:
+  wrist x -120 to -30 mm: IK ok; hand-rack 12.8 mm (x -120), 0.7 (-100), -1.4 (-90), -3.7 (-30) (below 5 mm from x -100;
+  negative from x -90); part-rack -0.01 mm (part touching); hand-part 42-50 mm (palm 42-50 mm below the tail, no contact).
+  Wrist x -20 mm: IK fails. The first failure is at x -20 only; the rack-clearance failure starts earlier, at x -90.
+
+## Open
+- A: a physics run of a partial-opening release (fingers 60 %) at -90 has not been done (kinematic only).
+- B: one probe trial only; the probe contact was lost at about 4.7 s; a second run with the probe kept in contact (no
+  commanded stop) is not done.
+- C: a purpose-built tail pinch is not designed; no grasp is generated for it.
+- D: the joint or reach limit at wrist x -20 (the only IK failure in the push study) is not identified; the palm is 42-50 mm
+  below the tail in that study, so the palm-under contact is not made.
+- E: other part families and slots are not run.
+- Per-slot torso/base requirement (D02-D06, the shifted stop fails IK at its first step): unchanged.

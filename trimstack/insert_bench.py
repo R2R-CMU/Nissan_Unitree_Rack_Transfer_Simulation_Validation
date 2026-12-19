@@ -49,7 +49,9 @@ CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
 CORR_LAMBDA = .05        # damping of the least-squares solve
 PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
 PRE_PUSH_DEG = 3.       # and tilt over the settle
-PAD_OVER_M = .005        # pre-push gate: trailing support pad (bottom-face min x) at or beyond +5 mm, i.e. over the floor
+PAD_OVER_M = .005        # pre-push gate: trailing support pad at or beyond the mouth by +5 mm, i.e. over the floor
+PRE_PUSH_TILT_DEG = 25.  # pre-push gate: loose bound on the long-axis elevation and the roll (tail drops exceed it)
+TAIL_BAND_M = .060       # trailing band (from the trailing end) used to find the trailing support pad
 GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
 
 
@@ -447,16 +449,22 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             over = wv[wv[:, 0] >= float(dest['pos'][0]), 2]     # the true mouth plane (scene), not the estimate
             zmin_floor = float(over.min()) if over.size else None
             # both support pads over the floor: the trailing pad (bottom-face point with the smallest x) at x >= +5 mm
-            bottom_w = wv[wv[:, 2] < float(wv[:, 2].min()) + 0.002]
-            pad_x = float(bottom_w[:, 0].min())
+            # trailing support pad: the lowest vertices within TAIL_BAND_M of the trailing end (not the whole part, so a
+            # nose-down pitch does not make the leading end the bottom). Stand-in: P_s is the measured stream (truth plus
+            # the constant err_mm bias), so this is truth-free only once the pose comes from a real estimator.
+            tail_w = wv[wv[:, 0] <= float(wv[:, 0].min()) + TAIL_BAND_M]
+            pad_low = tail_w[:, 2] < float(tail_w[:, 2].min()) + 0.002
+            pad_x = float(tail_w[pad_low, 0].min())
+            elev_deg = float(np.degrees(np.arcsin(np.clip(Rp[2, 0], -1, 1))))
             ok = {'correct_opening': bool(pre.get('correct_opening')),
                   'resting': zmin_floor is not None and abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
                   'still': disp <= PRE_PUSH_MM,
-                  'both_pads_over_floor': pad_x >= PAD_OVER_M,
+                  'both_pads_over_floor': pad_x >= float(dest['pos'][0]) + PAD_OVER_M,
+                  'tilt_bounded': abs(lean_roll_deg) <= PRE_PUSH_TILT_DEG and abs(elev_deg) <= PRE_PUSH_TILT_DEG,
                   # planner view: hand-to-rack clearance of the sensed (encoder) posture at the end of the settle
                   'hand_clear': settle_hand_clear_mm >= 0.}
             pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2), lean_roll_deg=round(lean_roll_deg, 2),
-                            trailing_pad_x_mm=round(1e3 * pad_x, 2),
+                            trailing_pad_x_mm=round(1e3 * pad_x, 2), long_axis_elev_deg=round(elev_deg, 2),
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_clear_mm=round(settle_hand_clear_mm, 2),

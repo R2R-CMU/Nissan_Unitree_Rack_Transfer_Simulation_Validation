@@ -41,8 +41,6 @@ for slot in sys.argv[1:] or ['S15']:
             dist = mj.mj_ray(m, d, p, np.array(dv, float), None, 1, pid, geomid)
             if dist >= 0:
                 best = min(best, dist)
-            else:
-                best = 1e9 if best == 1e9 else best
         free[name] = None if best == 1e9 else round(1e3 * best, 1)
     rec['first_hit_mm_min_over_tail'] = free
     rec['directions_with_20mm_free'] = [k for k, v in free.items() if v is None or v >= 20.0]

@@ -13,11 +13,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
 ap.add_argument('--out', required=True)
 ap.add_argument('--slot', default='D01')
+ap.add_argument('--xs', default='', help='comma list of trailing-end x (mm); default: the standard map')
+ap.add_argument('--tilts', default='', help='comma list of tilt names (roll90, roll90_pitch4)')
 args = ap.parse_args()
 sys.path.insert(0, args.harness)
 import settle_study as S
 
-XS = [-113, -90, -70, -50, -35, -29, -20, -10, 0, 6]
+XS = [float(v) for v in args.xs.split(',')] if args.xs else [-113, -90, -70, -50, -35, -29, -20, -10, 0, 6]
 TILTS = {'roll90': [90, 0, 0], 'roll90_pitch4': [90, 4, 0]}
 SEEDS = [0, 1, 2]
 PAD_OVER_MM = 5.0
@@ -49,7 +51,7 @@ base = S.origin(s)
 S.set_profile(model, 'stick')
 out = dict(slot=args.slot, profile='stick', scope='physics, free part1 only, no hand; settle-study harness',
            cases=[])
-for tname, ang in TILTS.items():
+for tname, ang in ((k, TILTS[k]) for k in args.tilts.split(',')) if args.tilts else TILTS.items():
     for X in XS:
         rows = []
         for seed in [None] + SEEDS:
@@ -75,7 +77,7 @@ for tname, ang in TILTS.items():
             elev = float(np.degrees(np.arcsin(np.clip(Rf[2, 0], -1, 1))))      # long axis (CAD x) elevation
             R0 = S.mat(pose[3:7])
             rot = float(np.degrees(np.arccos(np.clip((np.trace(R0.T @ Rf) - 1) / 2, -1, 1))))
-            rows.append(dict(seed=seed, jitter=None if jit is None else dict(dx_mm=round(jit[0] * 1e3, 3), dy_mm=round(jit[1] * 1e3, 3), dyaw_deg=round(jit[2], 3)),
+            rows.append(dict(seed=seed, final_pose_m_wxyz=[round(float(x), 6) for x in fin], jitter=None if jit is None else dict(dx_mm=round(jit[0] * 1e3, 3), dy_mm=round(jit[1] * 1e3, 3), dyaw_deg=round(jit[2], 3)),
                              trailing_pad_x_mm=round(1e3 * pad_x, 2), lowest_over_floor_mm=round(1e3 * zmin, 2),
                              long_axis_elev_deg=round(elev, 2), rotation_from_release_deg=round(rot, 2),
                              stable=res['stable'], inside=res['inside'], span_mm=round(res['final_half_second_span_mm'], 3),
