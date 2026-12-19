@@ -105,7 +105,7 @@ _PIECES = {}
 def _collision_pieces(root, part_id):
     """Convex collision pieces of any scene part (body frame, same origin as its CAD): the manifest collision files
     compiled as convex meshes, read back the same way as the part1 bench pieces (mesh vertices in the mesh frame,
-    mapped by the geom pose). Used for part2 and part3; part1 keeps the bench-model route."""
+    mapped by the geom pose). Used for part2 and part3; part1 reads the design-tree collision manifest (the bench-model route was replaced)."""
     scene = json.loads((Path(root) / 'scene.json').read_text())
     part = [p for p in scene['parts'] if p['id'] == part_id][0]
     spec = mj.MjSpec()
@@ -123,25 +123,12 @@ def _collision_pieces(root, part_id):
 
 
 def _part_pieces(root, part_id='part1'):
-    """The part's convex collision pieces (body frame, same origin as the CAD). part1: read from the bench model
-    (the same 146 collision meshes the bench collides through). Other parts: _collision_pieces. Cached per (root, part)."""
-    if part_id != 'part1':
-        key = (str(root), part_id)
-        if key not in _PIECES:
-            _PIECES[key] = _collision_pieces(root, part_id)
-        return _PIECES[key]
-    key = str(root)
+    """The part's convex collision pieces (body frame, same origin as the CAD), from the design tree's collision
+    manifest (scene.json parts[].collision). Cached per (root, part). The policy side never reads the assembled scene:
+    the former bench-model route was replaced by this; test_design_contract checks the piece sets match."""
+    key = (str(root), part_id)
     if key not in _PIECES:
-        from .engine import scene_for, model       # local: the bench model is compiled once per process
-        ms = model(scene_for('S15', 'standard', True, root))
-        out = []
-        for g in range(ms.ngeom):
-            name = ms.geom(g).name or ''
-            if ms.body(ms.geom_bodyid[g]).name == 'part_S15' and name.startswith('part_S15_h'):
-                mid = ms.geom_dataid[g]
-                adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
-                out.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
-        _PIECES[key] = out
+        _PIECES[key] = _collision_pieces(root, part_id)
     return _PIECES[key]
 
 

@@ -12,7 +12,7 @@ import numpy as np
 import mujoco as mj
 from scipy.optimize import minimize
 
-from .insert_plan import InsertPlanner, _insert_model, RACK_BODIES, HAND_PREFIX, WRIST_PARENT, PART_BODY, PART_GEOM
+from .insert_plan import InsertPlanner, _insert_model, _part_pieces, RACK_BODIES, HAND_PREFIX, WRIST_PARENT, PART_BODY, PART_GEOM
 from pathlib import Path
 from .unloaded import sonic
 
@@ -50,12 +50,13 @@ def _planning_copy(root):
     obj.mass = float(obj.part['mass_kg'])
     obj.com = np.asarray(obj.part['com_m'], float)
     obj.part_body = obj.m.body(PART_BODY).id
-    obj.part_geom = obj.m.geom(PART_GEOM).id
+    # the part is one geom per convex piece (insert_plan); distances are the minimum over the pieces
+    obj.part_geoms = [obj.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(obj.root, 'part1')))]
     obj.arm = InsertPlanner._bind_arm(obj)
     obj.rack_geoms, obj.robot_geoms, obj.hand_geoms = [], [], []
     for g in range(obj.m.ngeom):
         name = obj.m.body(obj.m.geom_bodyid[g]).name
-        if g in (obj.part_geom, obj.arm.floor) or name == 'world':
+        if g in set(obj.part_geoms) or g == obj.arm.floor or name == 'world':
             continue
         if name in RACK_BODIES:
             obj.rack_geoms.append(g)
@@ -101,8 +102,8 @@ class CarryPlanner:
         robot set: the part is welded at the wrist, so the wrist links are the grip, not a clearance partner."""
         self._set(qfull, x)
         z = np.zeros(6)
-        dr = min(mj.mj_geomDistance(self.m, self.d, self.ip.part_geom, g, 0.05, z) for g in self.ip.rack_geoms)
-        dl = min(mj.mj_geomDistance(self.m, self.d, self.ip.part_geom, g, 0.05, z) for g in self.robot_geoms)
+        dr = min(mj.mj_geomDistance(self.m, self.d, pg, g, 0.05, z) for g in self.ip.rack_geoms for pg in self.ip.part_geoms)
+        dl = min(mj.mj_geomDistance(self.m, self.d, pg, g, 0.05, z) for g in self.robot_geoms for pg in self.ip.part_geoms)
         return float(dr), float(dl)
 
     def grasp_normal(self, q_hold, candidate, digit):
@@ -125,9 +126,10 @@ class CarryPlanner:
         best, best_pts = np.inf, None
         for g in (pads or geoms):
             fromto = np.zeros(6)
-            dist = mj.mj_geomDistance(m, d, self.ip.part_geom, g, 0.05, fromto)
-            if dist < best:
-                best, best_pts = dist, fromto.copy()
+            for pg in self.ip.part_geoms:
+                dist = mj.mj_geomDistance(m, d, pg, g, 0.05, fromto)
+                if dist < best:
+                    best, best_pts = dist, fromto.copy()
         if best_pts is None or best >= 0.05:
             raise ValueError('no %s pad geometry within 0.05 m at the commanded closure' % digit)
         if abs(best) < 1e-4:
