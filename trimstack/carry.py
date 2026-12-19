@@ -11,6 +11,7 @@ Starts when the Pick reaches 'visual lift confirmation required' and keeps the p
 Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (540x960, decimated 2x to the
 navigation resolution), and the design data. Never simulator truth.
 """
+import json
 import os
 
 import mujoco as mj
@@ -28,13 +29,52 @@ ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
 
 
+# Outer velocity loop on the visual step back (experiment, default off: TRIM_CARRY_PI=1).
+# Sensor-only estimate: rate of change of the head-depth rack-front range (never sim base velocity).
+# PI on (target - estimate) adds to a feed-forward speed; the integral is frozen when the command saturates.
+PI_ON = os.environ.get('TRIM_CARRY_PI', '0') == '1'
+PI_TGT = float(os.environ.get('TRIM_PI_TGT', '0.30'))
+PI_KP = float(os.environ.get('TRIM_PI_KP', '1.0'))
+PI_KI = float(os.environ.get('TRIM_PI_KI', '0.5'))
+PI_MAX = float(os.environ.get('TRIM_PI_MAX', '0.40'))
+PI_WINDOW = 0.5
+
+
 class CarryStepSkill(MissionSkill):
-    """Skill for the carry: the visual step back uses CARRY_STEP_SPEED. All other primitives are unchanged."""
+    """Skill for the carry: the visual step back uses CARRY_STEP_SPEED, or the PI velocity loop when enabled."""
+
+    def _pi_command(self, p):
+        st = self.__dict__.setdefault('_pi', dict(hist=[], I=0., last_t=None, log=[]))
+        t = float(self.t)
+        r = p.get('r')
+        if r is not None and (not st['hist'] or st['hist'][-1][1] != r):
+            st['hist'].append((t, float(r)))
+            st['hist'] = st['hist'][-20:]
+        est = None
+        if len(st['hist']) >= 2:
+            t_now, r_now = st['hist'][-1]
+            old = [h for h in st['hist'] if t_now - h[0] >= PI_WINDOW]
+            ref = old[-1] if old else st['hist'][0]
+            if t_now - ref[0] > 1e-6:
+                est = (r_now - ref[1]) / (t_now - ref[0])   # + when walking backward
+        if est is None:
+            est = CARRY_STEP_SPEED
+        dt = 0. if st['last_t'] is None else max(0., t - st['last_t'])
+        st['last_t'] = t
+        e = PI_TGT - est
+        raw = PI_TGT + PI_KP * e + PI_KI * st['I']
+        cmd = float(np.clip(raw, 0., PI_MAX))
+        if cmd == raw:                       # anti-windup: integrate only when not saturated
+            st['I'] = float(np.clip(st['I'] + e * dt, -2., 2.))
+        st['log'].append([round(t, 3), round(cmd, 4), round(est, 4), round(st['I'], 4), round(float(r) if r is not None else -1, 4)])
+        return cmd
 
     def _twist(self):
         p = self.prim
         if p is not None and p['kind'] == 'vis_back' and 'target_range' not in p and p.get('r0') is not None \
                 and p['travel'] < p['distance'] - VIS_LEAD:
+            if PI_ON:
+                return np.array([-self._pi_command(p), 0., 0.])
             return np.array([-CARRY_STEP_SPEED, 0., 0.])
         return super()._twist()
 
@@ -280,6 +320,9 @@ class Carry:
         if reason:
             self.done = True
             self.reason = reason
+            if PI_ON and os.environ.get('TRIM_PI_LOG'):
+                with open(os.environ['TRIM_PI_LOG'], 'w') as f:
+                    json.dump(dict(rows=self.nav.skill.__dict__.get('_pi', {}).get('log', []), reason=reason), f)
             self.dock_est = dict(odometry_xy=[round(float(v), 4) for v in self.nav.skill.p],
                                  heading_rad=round(float(self.nav.skill.heading), 4),
                                  stage=self.nav.stage, events=self.events)
