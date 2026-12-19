@@ -1053,3 +1053,20 @@ Robustness (development, default off; tests in test_transfer_place):
 - Open: the reachability guard TODO below; the arm-lag stall rule still runs on the insert segment, not on the bench's lower segment (contact trigger with a shift).
 
 TODO (leak guard reachability): TestLoaderGuard checks the literal names (g1_free, engine.scene_for, place_eval, run imports) in the policy modules and in navigation.py, unloaded_dock.py and unloaded.py via text and import rules. It does not prove reachability: a name-based call-graph check from run_policy was tried and is too coarse (common names such as run and tick reach the engine and place_eval). A real call-graph or import-trace guard is still open.
+
+## Dock-rate characterisation, integ, TRANSFER_PLACE=1 (development; gate pending)
+
+Seeds 9206-9215, dock_lane flags with the wire recipe (TRIM_TRANSFER_PLACE=1, 4l), run IDs rate-integ-on-s<seed>-r2 (r1 attempts for 9206 and 9207 were stopped by me after about one minute and are kept). Columns: controller stop reason, controller dock claim (stage), truth corridor (audit corridor_dev_ok: base within 2 cm and 2 deg), truth base error x, y, yaw at the stop.
+- 9206: Dock window not reached | corridor False | x -21 mm, y 54 mm, yaw 4.6 deg
+- 9207: Dock window not reached | corridor False | x 143 mm, y 154 mm, yaw -0.6 deg
+- 9208: controller reached the dock; placement stage entered and rejected: in-hand estimate ambiguous | corridor False | x -1.5 mm, y 6 mm, yaw 0.6 deg (truth good; the in-hand estimate, not the base, stopped it)
+- 9209: Dock window not reached | corridor False | x -60 mm, y 154 mm, yaw -4.7 deg
+- 9210: Dock window not reached | corridor False | x -30 mm, y 96 mm, yaw 1.5 deg
+- 9211: Dock window not reached | corridor False | x -55 mm, y 195 mm, yaw -3.4 deg
+- 9212: Approach timeout | corridor False | x -76 mm, y 121 mm, yaw -1.6 deg
+- 9213: Approach timeout | corridor False | x -84 mm, y 18 mm, yaw -1.5 deg
+- 9214: Dock window not reached | corridor False | x -44 mm, y 95 mm, yaw -0.8 deg
+- 9215: Dock window not reached | corridor False | x 119 mm, y 120 mm, yaw -2.8 deg
+Result: 0 of 10 corridor passes. Placement started once (9208) and was rejected at the in-hand estimate. Drift at stop 31-38 mm for every run.
+
+False-dock finding (the coordinator's correction): the carry-tree 9201 run reported "docked with part" with truth base x 43 mm, y -12 mm, yaw 2.4 deg, outside the 2 cm / 2 deg corridor. The controller's acceptance is the navigation visual window (navigation.py _window_ok): lateral within TRIM_DEST_WINDOW_Y 0.03 m, yaw within TRIM_DEST_WINDOW_YAW 0.0524 rad (3 deg), and range error within 0.05 m. Those bounds are looser than the truth corridor (2 cm, 2 deg). The 4.3 cm x error sits inside the 5 cm range bound, so the acceptance is the window tolerance, and the navigation's fit error (odometry plus the visual estimate) is the input. The placement base estimate uses the same navigation range and lateral and the rack-front heading, so its error follows the navigation error; the planner has no corridor gate. Placement therefore can start on a false dock: with the flag on, the only gate before the plan is the in-hand estimate. No run in this set reached that case (the 9201 carry-tree false dock had in-hand 'low explanation', which would have stopped placement). This is a finding about the acceptance tolerance, not a fix.
