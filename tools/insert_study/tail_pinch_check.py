@@ -18,7 +18,7 @@ from trimstack.engine import scene_for, model
 from trimstack.job import ROOT
 from trimstack.insert_plan import InsertPlanner
 from trimstack.motion import Unreachable
-from trimstack.grasp_pinch import SEEDS, tail_bank, tail_bench, tail_sections, pad_surface_mm
+from trimstack.grasp_pinch import SEEDS, tail_bank, tail3_bank, tail_bench, tail_sections, pad_surface_mm
 from trimstack.grasp_bench import NAMES
 
 RM_REST = Path(__file__).resolve().parents[2] / 'validation' / 'insert_tail_study' / 'release_map_rest_poses.json'
@@ -73,6 +73,7 @@ def main():
     ap.add_argument('out', type=Path)
     ap.add_argument('--seeds', type=int, default=4)
     ap.add_argument('--sections', type=int, default=4)
+    ap.add_argument('--family', choices=['pair', 'tri'], default='pair', help='pair: two-pad search (default, unchanged); tri: thumb + index + middle family')
     a = ap.parse_args()
     if a.out.exists():
         sys.exit('choose a new output file')
@@ -87,8 +88,13 @@ def main():
                rest_lowest_world_m=round(z_low, 5), tail_sections_found=len(secs),
                section_x_cad_mm=sorted({round(m['x_cad_mm'], 1) for _, m in secs}, reverse=True),
                seeds=list(SEEDS[:a.seeds]), sections_searched=a.sections)
+    if a.family == 'tri':
+        rec['family'] = 'tri'          # recorded only for the new family, so the default output is unchanged
     print(json.dumps({k: rec[k] for k in ('rest_lowest_world_m', 'tail_sections_found', 'section_x_cad_mm')}), flush=True)
-    bank, rejects, evals = tail_bank(b, seeds=SEEDS[:a.seeds], max_sections=a.sections, sections=secs)
+    if a.family == 'tri':
+        bank, rejects, evals = tail3_bank(b, seeds=SEEDS[:a.seeds], max_sections=a.sections, sections=secs)
+    else:
+        bank, rejects, evals = tail_bank(b, seeds=SEEDS[:a.seeds], max_sections=a.sections, sections=secs)
     rec.update(evals=evals, rejects=dict(rejects), bank_size=len(bank))
     print('bank', len(bank), dict(rejects), flush=True)
 

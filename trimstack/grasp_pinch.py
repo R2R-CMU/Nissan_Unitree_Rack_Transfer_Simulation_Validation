@@ -354,3 +354,120 @@ if __name__ == "__main__":
         lib["screened"],
         [x["id"] for x in lib["candidates"]],
     )
+
+
+# ---- three-pad family (thumb opposing both index and middle, all three loaded) ----
+# Added without changing the two-pad search: tail_bank, search and _inverse are untouched.
+
+def three_pad_targets(first, other, spread_mm=8.0):
+    """Thumb, index and middle pad targets (bench frame, m). The index and middle pads are placed on the opposing
+    point, spread +/- spread_mm/2 along the tail (bench x), so the two opposing digits are loaded across the tail."""
+    s = 0.5e-3 * float(spread_mm)
+    other = np.asarray(other, float)
+    return [np.asarray(first, float), other + np.array([s, 0.0, 0.0]), other - np.array([s, 0.0, 0.0])]
+
+
+def three_pad_cost(pads, targets):
+    """Sum of squared pad-to-target distances, thumb/index/middle in the order given (pads[0..2] = thumb, index, middle)."""
+    pads = np.asarray(pads, float)
+    return float(sum(np.sum((pads[i] - np.asarray(targets[i], float)) ** 2) for i in range(3)))
+
+
+def solve_three_pad(pads_of, targets, limits, seed, penalty=None, maxiter=175, popsize=7):
+    """Least-squares inverse for three pads over box limits (differential evolution, as _inverse).
+    pads_of(x) -> (3, 3) pad positions for the 13-vector x (it may update the model as a side effect).
+    penalty(x, pads) -> extra cost (joint-limit-safe penalties, clearance terms); optional.
+    Returns (x, cost, nfev)."""
+    def cost(x):
+        pads = pads_of(x)
+        val = three_pad_cost(pads, targets)
+        if penalty is not None:
+            val += penalty(x, pads)
+        return val * 1e6
+    result = differential_evolution(cost, limits, maxiter=maxiter, popsize=popsize, seed=seed, polish=True)
+    return result.x, float(result.fun) / 1e6, result.nfev
+
+
+def _inverse3(b, targets, seed, limits=None):
+    """Three-pad inverse on the bench (no z-pocket term; the tail search runs with z_pocket off)."""
+    ymax = np.floor((b.half[1] - 0.016) * 1000) / 1000
+
+    def gen(x):
+        h = np.r_[x[:3], np.roll(Rot.from_euler("xyz", x[3:6]).as_quat(), 1)]
+        b.update(h, x[6:])
+        return h, x[6:]
+
+    def pads_of(x):
+        gen(x)
+        return b.d.geom_xpos[b.curr].copy()
+
+    def penalty(x, pads):
+        val = 0.0
+        for p in pads:
+            val += max(0, min(p[0] + 0.015, abs(p[1]) - ymax)) ** 2 * 20
+        a, z = b.hits()
+        hit = b.d.contact.dist[(a != 0) | (z != 5)]
+        val += max(0, 0.001 - hit.min()) ** 2 * 14 if len(hit) else 0.0
+        return val
+
+    x, fun, nfev = solve_three_pad(pads_of, targets, DEFAULT_LIMITS if limits is None else limits, seed, penalty=penalty)
+    h, q = gen(x)
+    return h, q, nfev
+
+
+def tail3_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=TAIL_APPROACHES,
+               offsets=(0.03, 0.06, 0.09, 0.12), spreads_mm=(6.0, 10.0)):
+    """Three-pad tail search: for each tail section, seed and spread, solve the thumb + index + middle inverse and keep the
+    candidate when the open hand backs off along one approach. Returns (bank, rejects, evals); ids are '<pid>-tail3-...'."""
+    if sections is None:
+        sections = tail_sections(b)
+    sections = sections[:max_sections]
+    meta_by_target = {i: m for i, (_, m) in enumerate(sections)}
+    bank, rejects, evals = [], Counter(), 0
+    inv = np.linalg.inv(b.T)
+    for j, (target, _) in enumerate(sections):
+        first, other = target[0], target[1]
+        for spread in spreads_mm:
+            tg = three_pad_targets(first, other, spread)
+            for seed in seeds:
+                h, q, n = _inverse3(b, tg, seed, limits=tail_limits(target))
+                evals += n
+                shut = q.copy()
+                shut[1:3] -= 0.22                  # thumb opposes
+                shut[3:7] += 0.25                  # index and middle both close
+                shut = np.clip(shut, b.limits[:, 0], b.limits[:, 1])
+                checked, used = "no approach", None
+                for u in approaches:
+                    checked = _screen(b, h, q, shut, approach=u, offsets=offsets)
+                    if not isinstance(checked, str):
+                        used = list(u)
+                        break
+                if isinstance(checked, str):
+                    rejects[checked] += 1
+                    continue
+                grade, hits = checked
+                contacts = [
+                    {
+                        "digit": ["thumb", "index", "middle"][i - 2],
+                        "closure_fraction": a,
+                        "point_part_m": (inv[:3, :3] @ pt + inv[:3, 3]).tolist(),
+                        "normal_part": (inv[:3, :3] @ d_).tolist(),
+                    }
+                    for i, (a, pt, d_) in hits.items()
+                ]
+                bank.append({
+                    "id": f"{b.pid}-tail3-{j}-{int(spread)}-{seed}",
+                    "family": "tri",
+                    "spread_mm": spread,
+                    "section": meta_by_target[j],
+                    "approach_clear": used,
+                    "h_bench": h.tolist(),
+                    "T_wrist_part": (np.linalg.inv(Tq(h)) @ b.T).tolist(),
+                    "open": dict(zip(NAMES, q.tolist(), strict=True)),
+                    "close": dict(zip(NAMES, shut.tolist(), strict=True)),
+                    "quality": float(grade),
+                    "approach_m": 0.08,
+                    "contacts": contacts,
+                    "validated": False,
+                })
+    return bank, rejects, evals
