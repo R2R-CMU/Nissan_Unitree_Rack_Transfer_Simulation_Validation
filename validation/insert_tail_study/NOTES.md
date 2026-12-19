@@ -308,3 +308,37 @@ poses; part free; friction .65 as the probe template; no weld, no friction chang
 - Trial edits after the reviewer pass (test penetration bound; probe retracted before the final settle; place_eval only
   when the path completes; truth-pose use labelled as an estimate stand-in) do not change the two results above, because
   neither run got past the path.
+
+## Force-limited pinch trial (20 Dec): supersedes the penetration-driven numbers above
+
+The penetration-driven trial (pinch_physics_trial.py, 1.5 and 3 mm press, normal force about 1.7 N) did not measure grip
+capacity. Those numbers stand as written but are superseded by the runs below.
+
+Joint-limited squeeze bound (pinch_force_trial.py, hand model at the screened pinch posture, normal force on the contact):
+F_max per digit = min over the digit's joints of tau_j / |a_j . ((c - p_j) x n)|, tau_j = jnt_actfrcrange (1.4 N m for
+thumb_1, thumb_2, middle_0, middle_1; 2.45 N m for thumb_0). Friction read from the hand fingertip geom: [1.7, 0.015, 0.001].
+- part1-tail-5-44-1: thumb (closure 0.15) F_max 40.4 N (limit thumb_1: 34.7 mm arm); middle (closure 0.78) 39.4 N
+  (middle_0: 35.6 mm arm). Pinch normals nearly antiparallel: cos(n_t, n_m) = -0.977.
+- part1-tail-4-357-1: thumb (closure 0.15) 23.9 N (thumb_1: 58.6 mm arm); middle 62.1 N, but at closure 0.15 and on a
+  link contact (right_hand_middle_1_link), not a pad: not a pad bound. cos(n_t, n_m) = -0.915.
+
+Force-only pads (motor, gear 1, pad on slide joint under mocap carrier that follows the pivot path; cmd = frac x F_max):
+| candidate | frac | normal N (thumb / middle) after squeeze | part origin drift | path result |
+|---|---|---|---|---|
+| tail-5-44-1 | 0.5 | 6.3 / 18.6 | 47.6 mm | failed at step 0 (origin error 47.7 mm) |
+| tail-5-44-1 | 0.8 | 14.2 / 34.8 | 51.6 mm | failed at step 0 (51.6 mm) |
+| tail-4-357-1 | 0.5 | 0.0 / 0.8 | 25.7 mm | failed at step 0 (25.7 mm) |
+| tail-4-357-1 | 0.8 | 1.4 / 0.2 | 23.7 mm | failed at step 0 (23.7 mm) |
+
+- The table is from the final script (pads gravity-compensated, so the weight no longer adds to the squeeze).
+- None of the four runs held the part through the squeeze. The part moved during the 0.5 s squeeze, before the pivot path.
+- Diagnosis: force-only pads have no position stiffness. With cos(n_t, n_m) = -0.977 the net grip force at 0.5 F_max is
+  about 4 N for tail-5-44-1 and about 21 N for tail-4-357-1. Nothing holds the part position, so it drifts until the
+  rack stops it. The Dex3 joints are position servos, so this model is missing the robot's stiffness.
+- Pad slide travel reached 27 to 34 mm against a 20 mm joint limit: the joint range is soft in this model. Not fixed.
+- Not run: finish push, release scoring and place_eval (path never completed). Full robot bench trial not run (gate 3 fails).
+- Next (not done): a position servo for each pad (PD, kp from the hand model actuator gains), saturated at the same
+  F_max, so the grip has stiffness while the force bound still holds. Reported as a proposal; not run.
+
+Pivot results after the part-rack gate fix (tail_slide_path.py now adds `part-rack: penetration` to the step failures):
+unchanged. The stopped steps and the two complete candidates are the same as in the correction above.

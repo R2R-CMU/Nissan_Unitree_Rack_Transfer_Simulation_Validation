@@ -154,6 +154,8 @@ def main():
             # step 0 is the first solve from the insertion-end seed (not a path step): its jump is reported, not gated
             if k > 0 and jump > JUMP_MAX:
                 fails.append('joint jump')
+            if part < PART_TOL_MM:
+                fails.append('part-rack: penetration %.2f mm' % part)
             if hc < HAND_MIN_MM:
                 fails.append('hand-rack closed')
             if ho < HAND_MIN_MM:
