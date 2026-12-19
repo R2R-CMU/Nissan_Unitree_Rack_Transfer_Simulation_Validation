@@ -41,3 +41,12 @@ at its start). Reason: at roughly 5-10 min per run, 40 pairs take about 7-8 hour
 the held-out batch. The fix targets destination "Rack lost", about 1-2% of loops, which 40 pairs cannot resolve. The
 flag stays off by default and is not adopted. Partial outputs are kept at the worktree-external path
 `/home/r2r/nissan-dev-2rsm0cZs/panel2` (B/s7100 complete; F/s7100 incomplete).
+
+## Status (18 December 2026, evening): flagged candidates, single-seed checks only, no panel
+
+No 40-pair panel has been run for these flags. Results are single-seed observations from the traced reruns (dirs under
+`/home/r2r/nissan-dev-2rsm0cZs/{fo2,bh,bs,sc,turn7009,fo3,trace3300}`):
+- Flag off (NAV3_* unset) on the final code: trace_sha256 equals baseline on seed 7000.
+- NAV3_BRAKE_HOLD=1: 7000 still fails (S13 corridor; the hold starts only at ~5.2 s and the robot keeps drifting back); 3389 full loop (baseline destination corridor stop); 3322 still fails (S13 corridor). A first version (backward allowed, 2 cm deadband) was reviewed as unsafe and replaced by the forward-only version (commit 0a868874).
+- NAV3_BACK_SEED=1: 7008 moves from "rack front lost" to "move timeout" at 0.305 m in the second back-walk; 3399 full loop (baseline vis_back lost).
+- NAV3_START_CORR=1: overshoots. 7016: a 0.087 m error gave a 0.187 m forward walk; 3303: a ~0.10 m request walked 0.166 m. Walk distance is nonlinear in the request (0.05 m requests walk about 0.02 m; 0.10 m requests walk 0.17 m). The flag does not fix the start check and should not be adopted. Closed-loop small steps are the open question.
