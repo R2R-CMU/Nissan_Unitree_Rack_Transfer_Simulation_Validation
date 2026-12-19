@@ -53,14 +53,14 @@ class TransferViewTest(unittest.TestCase):
                                     'TRIM_CARRY_LOG': '1', 'TRIM_TRANSFER_PLACE': '1'})
 
     def test_child_env_drops_navigation_and_dev_knobs(self):
-        parent = {'PATH': '/bin', 'HOME': '/h', 'NAV3_TRACE': '1', 'NAV3_BRAKE_HOLD': '1', 'NAV_DEBUG_LOG': '/x', 'NAV_STARTCHECK_LOG': '1',
+        parent = {'PATH': '/bin', 'HOME': '/h', 'PYTHONPATH': '/evil', 'LD_PRELOAD': '/x.so', 'R2R_SECRET_DIR': '/s', 'NAV3_TRACE': '1', 'NAV3_BRAKE_HOLD': '1', 'NAV_DEBUG_LOG': '/x', 'NAV_STARTCHECK_LOG': '1',
                   'TRIM_CARRY_STAND_TEST': '1', 'TRIM_DEST_BRAKE_LEAD': '0.3', 'TRIM_PI_KP': '2', 'TRIM_CHAR': '1', 'TRIM_INSERT_X': '0',
                   'TRIM_TRUTH_PHASES': '1', 'TRIM_INDEX_CLEAR_DEV': '1', 'TRIM_ROOT': '/w', 'TRIM_RUNS': '/r', 'TRIM_MODELS': '/m',
                   'TRIM_REVISION': 'abc', 'TRIM_TRANSFER_CALIBRATION': '/cal.json', 'TRIM_EXTRA_RUNS': '/d'}
         env = tv.transfer_env(parent, '/dl.json')
-        self.assertFalse([k for k in env if k.startswith('NAV')])
-        trim = {k for k in env if k.startswith('TRIM_')}
-        self.assertEqual(trim, set(tv.KEEP) | set(tv.KNOBS) | {'TRIM_DEST_LOG'})
+        self.assertEqual(set(env), set(tv.ENV_BASE) & {'PATH', 'HOME'} | set(tv.KEEP) | set(tv.KNOBS) | {'TRIM_DEST_LOG', 'MUJOCO_GL', 'OMP_NUM_THREADS'})
+        self.assertNotIn('PYTHONPATH', env)
+        self.assertNotIn('LD_PRELOAD', env)
         self.assertEqual(env['TRIM_DEST_LOG'], '/dl.json')
         self.assertEqual((env['MUJOCO_GL'], env['OMP_NUM_THREADS'], env['PATH']), ('egl', '1', '/bin'))
         self.assertEqual(env['TRIM_ROOT'], '/w')
@@ -87,6 +87,7 @@ class TransferViewTest(unittest.TestCase):
         self.assertFalse(p['dock_truth'])
         self.assertEqual(rows['place']['status'], 'not reached')
         self.assertEqual(rows['place']['detail'], 'No placement record in this run.')
+        self.assertIn('No engine truth for placement', rows['place']['evaluation'])
         self.assertEqual(rows['release']['status'], 'not reached')
         self.assertEqual(p['reason'], 'docked with part')
         self.assertEqual(p['last_reached'], 'Dock (controller claim)')
@@ -99,7 +100,7 @@ class TransferViewTest(unittest.TestCase):
             p = tv.phases(f)
         rows = {r['key']: r for r in p['phases']}
         self.assertEqual(rows['dock']['status'], 'not reached')
-        self.assertEqual(rows['dock']['detail'], 'Controller did not report a dock.')
+        self.assertEqual(rows['dock']['detail'], 'Controller did not claim a dock.')
         self.assertEqual(rows['hold']['status'], 'not reached')
         self.assertEqual(p['reason'], 'carry failed: vis_back: move timeout')
         self.assertEqual(p['kind'], 'run ended')
@@ -113,7 +114,7 @@ class TransferViewTest(unittest.TestCase):
             p = tv.phases(f)
         place = {r['key']: r for r in p['phases']}['place']
         self.assertEqual(place['status'], 'not reached')
-        self.assertEqual(place['detail'], 'Not placed: in-hand estimate rejected (None)')
+        self.assertEqual(place['detail'], 'Controller: not placed: in-hand estimate rejected (None)')
         self.assertFalse(p['placed'])
 
     def test_placement_segments_and_release(self):
@@ -124,7 +125,7 @@ class TransferViewTest(unittest.TestCase):
             p = tv.phases(f)
         rows = {r['key']: r for r in p['phases']}
         self.assertEqual(rows['place']['status'], 'reached')
-        self.assertEqual(rows['place']['detail'], 'Segments run: insert, lower, release, settle')
+        self.assertEqual(rows['place']['detail'], 'Controller placement segments ran: insert, lower, release, settle')
         self.assertEqual(rows['release']['status'], 'reached')
         self.assertTrue(p['placed'] and p['released'])
 
@@ -155,9 +156,33 @@ class TransferViewTest(unittest.TestCase):
         text = tv.summary_text(s)
         self.assertIn('3 runs (2 ended', text)
         self.assertIn('All D01 dev transfer runs, mixed code/configs', text)
-        self.assertIn("reported 'docked with part' on 1 runs", text)
-        self.assertIn('audit.carry.corridor_dev_ok (base within 2 cm and 2 deg of the dock) holds on 1 runs', text)
-        self.assertIn('Subset matching the station mode', text)
+        self.assertIn("Controller dock claim (stop reason 'docked with part' or 'Destination dock ready' event): 1 runs", text)
+        self.assertIn('audit.carry.corridor_dev_ok holds on 1 runs', text)
+        self.assertIn('not confirmed by evaluation truth unless the base is within 2 cm and 2 deg', text)
+        self.assertIn('station-mode subset is not identifiable', text)
+
+    def test_truth_at_stop_counts_even_when_stop_reason_is_not_dock(self):
+        with tempfile.TemporaryDirectory() as root:
+            carry = dict(docked_carry(ok=True), carry_end=dict(events=[], place=dict(status=None, segments=['insert', 'release'])))
+            carry['corridor_dev_ok'] = False
+            carry['policy_events'] = []
+            f = make_run(root, 'placing', state='review', reason='place done', events=['lift', 'Carry walk'], carry=carry)
+            p = tv.phases(f)
+        self.assertTrue(p['dock_truth'])
+        self.assertFalse(p['corridor_ok'])
+        rows = {r['key']: r for r in p['phases']}
+        self.assertIn('within 2 cm and 2 deg: yes', rows['dock']['evaluation'])
+        self.assertIn('checked only when stop reason is docked with part', rows['dock']['evaluation'])
+        self.assertEqual(rows['release']['label'], 'Release (controller)')
+
+    def test_characterisation_runs_are_excluded_and_malformed_folders_counted(self):
+        with tempfile.TemporaryDirectory() as root:
+            ch = make_run(root, 'ch', state='review', reason='char segment complete', events=['Carry walk'], carry=docked_carry(ok=True))
+            cfg = json.loads((ch / 'config.json').read_text()); cfg['char'] = 'x'; (ch / 'config.json').write_text(json.dumps(cfg))
+            bad = Path(root) / 'bad'; bad.mkdir(); (bad / 'config.json').write_text('{"transfer": "D01"}')
+            (bad / 'state.json').write_text('[1, 2]'); (bad / 'audit.json').write_text('[]')
+            s = tv.summary([ch, bad])
+        self.assertEqual((s['runs'], s['characterisation'], s['unreadable']), (0, 1, 1))
 
     def test_banner_states_gate_status(self):
         self.assertIn('development; gates pending', tv.BANNER.lower())
@@ -285,7 +310,7 @@ class StationTransferTest(unittest.TestCase):
         self.assertIn('value="transfer"', html)
         self.assertIn('id="phases"', html)
         self.assertIn("cfg.mode==='transfer'", js)
-        self.assertIn('Engine truth (evaluation, not a controller claim)', js)
+        self.assertIn('Evaluation (engine truth)', js)
         self.assertNotIn('Loaded transfer not enabled', html)
 
 

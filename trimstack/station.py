@@ -41,6 +41,7 @@ def optional(path):
 
 def row(f,store):
     s=read(f/'state.json');cfg=optional(f/'config.json')
+    if not isinstance(s,dict) or not isinstance(cfg,dict):raise ValueError('unreadable run')
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
         status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
@@ -55,8 +56,8 @@ def development_runs():
                 try:
                     if not tv.is_transfer(read(p)) or not ID.fullmatch(p.parent.name) or not (p.parent/'state.json').is_file():continue
                     items.append(row(p.parent,'development'))
-                except (OSError,ValueError,KeyError,TypeError):continue
-        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:r['start'],reverse=True)[:DEV_LIMIT])
+                except Exception:continue
+        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)[:DEV_LIMIT])
     return DEV_CACHE['items']
 
 def development_summary():
@@ -71,10 +72,10 @@ def index():
     for p in STORE.glob('*/state.json'):
         if not ID.fullmatch(p.parent.name):continue
         try:items.append(row(p.parent,'station'))
-        except (OSError,ValueError,KeyError,TypeError):continue
+        except Exception:continue
     listed={r['id'] for r in items}
     # Primary runs first so the landing run is always a station run; development runs follow, tagged.
-    CATALOG=sorted(items,key=lambda r:r['start'],reverse=True)+[r for r in development_runs() if r['id'] not in listed]
+    CATALOG=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)+[r for r in development_runs() if r['id'] not in listed]
 
 def write_control(f,value,filename='command'):
     temp=f/(filename+'.new')
@@ -162,7 +163,7 @@ def transfer_calibration():
 def transfer_info():
     try:
         transfer_calibration();ok,message=True,'Ready'
-    except (ValueError,OSError) as exc:ok,message=False,str(exc)
+    except Exception as exc:ok,message=False,str(exc) or 'Calibration cannot be read'
     summary=development_summary()
     return dict(label=tv.LABEL,available=ok,message=message,banner=tv.BANNER,slots=TRANSFER_SLOTS,
         summary=summary,summary_text=tv.summary_text(summary))
@@ -323,7 +324,8 @@ class Handler(BaseHTTPRequestHandler):
                 orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review,
                 transfer=transfer_info()))
         if path in ('/state','/api/whole-body'):
-            name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or (CATALOG[0]['id'] if CATALOG else '')
+            primary=next((r['id'] for r in CATALOG if r.get('store')=='station'),'')
+            name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or primary
             if not name:return self.json({'active':ACTIVE})
             if not ID.fullmatch(name):return self.send_error(404)
             f,store=locate(name)
@@ -331,7 +333,9 @@ class Handler(BaseHTTPRequestHandler):
             cfg=optional(f/'config.json')
             payload=dict(active=ACTIVE,trial=read(f/'state.json'),cfg=cfg,store=store,
                         movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists())
-            if tv.is_transfer(cfg):payload['transfer']=tv.phases(f)
+            if tv.is_transfer(cfg):
+                try:payload['transfer']=tv.phases(f)
+                except Exception as exc:payload['transfer']=dict(phases=[],error=str(exc))
             return self.json(payload)
         m=re.fullmatch(r'/media/([a-zA-Z0-9_-]{1,65})/([a-z_0-9]+)\.(mp4|jpg|png)',path)
         if m:
@@ -355,6 +359,8 @@ def main():
     if a.bind!='127.0.0.1' and ipaddress.ip_address(a.bind) not in ipaddress.ip_network('100.64.0.0/10'):
         raise ValueError('Simulation is private to the team')
     PORT=a.port
+    if any(p==STORE.resolve() or p.is_relative_to(STORE.resolve()) or STORE.resolve().is_relative_to(p) for p in EXTRA):
+        raise SystemExit('TRIM_EXTRA_RUNS must not overlap TRIM_RUNS')
     STORE.mkdir(exist_ok=True)
     manifest=verify()
     # Only one instance at a given port may recover runs from that port.

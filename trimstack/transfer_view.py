@@ -1,10 +1,10 @@
 """Loaded transfer to D01 for the station (development; gates pending). Files only, no simulator calls.
 
-Three things live here so they can be tested without MuJoCo:
-  * the run configuration, which mirrors the CLI call used for the dev reference runs (engine main, --transfer D01 --inhand-dock);
-  * the child environment, an allowlist so no navigation or dev knob from the station process leaks into a transfer run;
-  * the per-phase view, read from a run's own state.json and audit.json. Controller claims (engine log, stop reason,
-    policy events) and engine truth (audit.carry, evaluation only) are reported in separate fields and never merged.
+  * transfer_config: the run configuration, mirroring the CLI call used for the dev reference runs.
+  * transfer_env: the child environment, an explicit allowlist. Navigation and dev knobs never pass through.
+  * phases: per-phase status read from a run's own state.json and audit.json. Controller records (engine stage log,
+    stop reason, policy events) and engine truth (audit.carry fields, evaluation only) are reported apart.
+  * summary: counts over a store, for the banner.
 """
 import json
 from pathlib import Path
@@ -12,24 +12,31 @@ from pathlib import Path
 DEST = 'D01'
 LABEL = 'Loaded transfer to D01 (development)'
 BANNER = 'Development; gates pending. MuJoCo simulation only; nothing goes to hardware. Not a scored transfer.'
-# Environment set for a transfer child, as in the dev reference script (dock_lane.sh) plus the placement stage.
+# Environment set for a transfer child: the dev reference script (dock_lane.sh) plus the placement stage.
 KNOBS = {'TRIM_CARRY_QPLAN': '1', 'TRIM_LEFT_HOME': '0', 'TRIM_CARRY_REF': 'hold', 'TRIM_CARRY_LOG': '1', 'TRIM_TRANSFER_PLACE': '1'}
-# Station variables the child keeps. Every other TRIM_* and NAV* variable is dropped, so no navigation experiment flag can reach it.
+# Station variables the child keeps. Nothing else from the station environment reaches the child.
+ENV_BASE = ('PATH', 'HOME', 'USER', 'LANG', 'LC_ALL', 'TMPDIR')
 KEEP = ('TRIM_ROOT', 'TRIM_RUNS', 'TRIM_MODELS', 'TRIM_REVISION')
 PICK = ('guarded approach', 'close', 'check grip', 'lift', 'withdraw')
 HOLD = ('hold for visual check', 'Carry hold', 'hold')
-WALK = ('Carry posture', 'Carry walk')
 DOCK_STOP = 'docked with part'
 DOCK_CLAIM = 'Destination dock ready'
 ACTIVE_STATES = ('starting', 'running', 'paused')
 ENDED_STATES = ('review', 'stopped')
+DEFAULT_XY_M, DEFAULT_YAW_DEG = 0.02, 2.0
+PLACE_EVAL = 'No engine truth for placement in this build (placement is controller-side only).'
+
+
+def _dict(x):
+    return x if isinstance(x, dict) else {}
 
 
 def _read(path, default):
     try:
-        return json.loads(Path(path).read_text())
+        value = json.loads(Path(path).read_text())
     except (OSError, ValueError):
         return default
+    return value if isinstance(value, dict) else default
 
 
 def transfer_slots(inventory):
@@ -42,18 +49,18 @@ def transfer_slots(inventory):
             continue
         if part == 'part1' and order['destination'] == DEST:
             slots.append(slot)
-    return sorted(slots, key=lambda s: int(s[1:]))
+    return sorted(slots, key=lambda s: (int(s[1:]) if s[1:].isdigit() else 0, s))
 
 
 def transfer_config(slot, seed):
-    """Engine config for one loaded transfer. Same keys as the CLI call used for the dev reference runs; no walk, no wrist option."""
+    """Engine config with the keys of the CLI call used for the dev reference runs. No walk, no wrist option."""
     return dict(slot=slot, backend='native', seed=int(seed), depth=True, profile='standard', stock=True, walk=False,
                 solver='stick', inhand_dock=True, transfer=DEST)
 
 
 def transfer_env(parent, dest_log):
-    """Child environment: non-TRIM, non-NAV variables from the parent, the KEEP set, then the explicit transfer knobs."""
-    env = {k: v for k, v in parent.items() if not (k.startswith('TRIM_') or k.startswith('NAV'))}
+    """Child environment: an explicit allowlist from the parent, then the explicit transfer knobs."""
+    env = {k: parent[k] for k in ENV_BASE if k in parent}
     env.update({k: parent[k] for k in KEEP if k in parent})
     env.update(KNOBS)
     env.update(TRIM_DEST_LOG=str(dest_log), MUJOCO_GL='egl', OMP_NUM_THREADS='1')
@@ -64,14 +71,22 @@ def is_transfer(cfg):
     return isinstance(cfg, dict) and cfg.get('transfer') == DEST
 
 
+def _within(base, thresholds):
+    xy = float(thresholds.get('dock_xy_m', DEFAULT_XY_M))
+    yaw = float(thresholds.get('dock_yaw_deg', DEFAULT_YAW_DEG))
+    return abs(float(base['x_m'])) <= xy and abs(float(base['y_m'])) <= xy and abs(float(base['yaw_deg'])) <= yaw
+
+
 def _place_record(carry):
-    end = carry.get('carry_end')
-    if not isinstance(end, dict):
-        ends = [i.get('carry_end') for i in carry.get('policy_events') or [] if isinstance(i, dict) and isinstance(i.get('carry_end'), dict)]
-        end = ends[-1] if ends else {}
-    place = end.get('place') if isinstance(end.get('place'), dict) else None
+    end = _dict(carry.get('carry_end'))
+    if not end:
+        for item in carry.get('policy_events') or []:
+            if isinstance(item, dict) and isinstance(item.get('carry_end'), dict):
+                end = item['carry_end']
+    place = _dict(end.get('place')) or None
     lines = [e for e in end.get('events') or [] if isinstance(e, list) and len(e) == 2 and str(e[1]).startswith('place')]
-    return place, lines
+    walk_started = any(isinstance(e, list) and len(e) == 2 and str(e[1]) == 'carry walk start' for e in end.get('events') or [])
+    return place, lines, walk_started
 
 
 def phases(folder):
@@ -79,71 +94,90 @@ def phases(folder):
     f = Path(folder)
     s = _read(f / 'state.json', {})
     a = _read(f / 'audit.json', {})
+    audit_written = (f / 'audit.json').is_file()
     seen = {}
     for e in s.get('events') or []:
         if isinstance(e, dict) and e.get('phase') is not None:
             seen.setdefault(e['phase'], e.get('t'))
-    carry = a.get('carry') if isinstance(a.get('carry'), dict) else {}
+    carry = _dict(a.get('carry'))
     ctrl = {}
     for item in carry.get('policy_events') or []:
-        c = item.get('carry') if isinstance(item, dict) else None
+        c = _dict(item).get('carry')
         if isinstance(c, dict) and c.get('event') is not None:
             ctrl.setdefault(c['event'], c.get('t'))
-    place, place_lines = _place_record(carry)
+    place, place_lines, walk_started = _place_record(carry)
     segments = list(place.get('segments') or []) if place else []
     reason = s.get('reason') or a.get('stop') or ''
+    state = s.get('state', 'unknown') if s else 'unreadable'
+    pending = state in ACTIVE_STATES and not audit_written
     rows = []
 
     hit = [p for p in PICK if p in seen]
     pick_done = 'lift' in seen or 'withdraw' in seen
-    truth_clear = None if 'clear_and_held' not in a else ('rack cleared and held 500 ms: ' + ('yes' if a['clear_and_held'] else 'no'))
+    truth_clear = ('audit.clear_and_held: rack cleared and held 500 ms: ' + ('yes' if a['clear_and_held'] else 'no')
+                   if 'clear_and_held' in a else ('pending: audit not written yet' if pending else None))
     rows.append(dict(key='pick', label='Pick and extract', status='reached' if pick_done else 'not reached',
-                     detail=('Engine phases: ' + ', '.join(hit)) if hit else 'No pick phase in the engine log.', evaluation=truth_clear))
+                     detail=('Logged stages: ' + ', '.join(hit)) if hit else 'No pick stage in the logged stages.', evaluation=truth_clear))
 
     hold_hit = [p for p in HOLD if p in seen]
     hold_eval = None
     if a.get('extended_hold') is not None:
-        hold_eval = ('retention screen ' + ('passed' if a.get('retention_screen') else 'failed') +
-                     '; grip drift %s mm, angle %s deg' % (a.get('grip_drift_mm'), a.get('grip_angle_deg')))
+        hold_eval = ('audit.retention_screen (engine truth): ' + ('passed' if a.get('retention_screen') else 'failed') +
+                     '; audit.grip_drift_mm %s, audit.grip_angle_deg %s' % (a.get('grip_drift_mm'), a.get('grip_angle_deg')))
     rows.append(dict(key='hold', label='Hold', status='reached' if hold_hit else 'not reached',
-                     detail=('Engine phases: ' + ', '.join(hold_hit)) if hold_hit else 'No hold phase in the engine log.', evaluation=hold_eval))
+                     detail=('Logged stages: ' + ', '.join(hold_hit)) if hold_hit else 'No hold stage in the logged stages.', evaluation=hold_eval))
 
-    walk_hit = [p for p in WALK if p in seen] + [e for e in ('carry posture start', 'carry walk start') if e in ctrl]
+    walk_reached = 'Carry walk' in seen or walk_started
     walk_eval = None
     if carry:
-        walk_eval = ('fall %s; part lost %s; clean carry %s; drift within 5 mm / 3 deg %s (max %s mm)' % (
+        walk_eval = ('audit.carry, carry window through the stop (engine truth): fall %s; part lost %s; clean carry %s; '
+                     'drift within 5 mm / 3 deg %s (max %s mm)') % (
             'yes' if carry.get('fall') else 'no', 'yes' if carry.get('lost_part') else 'no',
-            'yes' if carry.get('clean_carry') else 'no', 'yes' if carry.get('drift_within_dev_gate') else 'no', carry.get('drift_max_mm')))
-    rows.append(dict(key='carry', label='Carry walk', status='reached' if walk_hit else 'not reached',
-                     detail=('Engine phases: ' + ', '.join(walk_hit)) if walk_hit else 'No carry phase in the engine log.', evaluation=walk_eval))
+            'yes' if carry.get('clean_carry') else 'no', 'yes' if carry.get('drift_within_dev_gate') else 'no', carry.get('drift_max_mm'))
+    rows.append(dict(key='carry', label='Carry walk', status='reached' if walk_reached else 'not reached',
+                     detail=('Logged stage: Carry walk' if 'Carry walk' in seen else 'carry walk start logged' if walk_started else 'No carry walk in the logged stages.'),
+                     evaluation=walk_eval))
 
     claim = reason == DOCK_STOP or DOCK_CLAIM in ctrl
-    dock_detail = ("Controller stop reason '%s'" % DOCK_STOP if reason == DOCK_STOP else
-                   "Controller event '%s'" % DOCK_CLAIM if DOCK_CLAIM in ctrl else 'Controller did not report a dock.')
+    if claim:
+        dock_detail = ("Controller claim: stop reason '%s'" % DOCK_STOP if reason == DOCK_STOP else "Controller claim: event '%s'" % DOCK_CLAIM)
+    elif pending:
+        dock_detail = 'pending: run has not stopped'
+    else:
+        dock_detail = 'Controller did not claim a dock.'
+    base = _dict(carry.get('base_error'))
+    dock_truth = None
     dock_eval = None
-    if 'corridor_dev_ok' in carry:
-        b = carry.get('base_error') or {}
-        dock_eval = ('audit.carry.corridor_dev_ok (engine truth): base within 2 cm and 2 deg of the dock: ' + ('yes' if carry.get('corridor_dev_ok') else 'no') +
-                     ' (x %s m, y %s m, yaw %s deg)' % (b.get('x_m'), b.get('y_m'), b.get('yaw_deg')))
+    if pending and not carry:
+        dock_eval = 'pending: audit not written yet'
+    elif base and all(k in base for k in ('x_m', 'y_m', 'yaw_deg')):
+        thr = _dict(carry.get('dev_thresholds'))
+        dock_truth = _within(base, thr)
+        dock_eval = ('audit.carry.base_error at stop (engine truth): x %s m, y %s m, yaw %s deg; within 2 cm and 2 deg: %s' % (
+            base['x_m'], base['y_m'], base['yaw_deg'], 'yes' if dock_truth else 'no'))
+        if 'corridor_dev_ok' in carry:
+            dock_eval += '; audit.carry.corridor_dev_ok (checked only when stop reason is docked with part): ' + ('yes' if carry['corridor_dev_ok'] else 'no')
     rows.append(dict(key='dock', label='Dock (controller claim)', status='reached' if claim else 'not reached',
                      detail=dock_detail, evaluation=dock_eval))
 
-    st = place.get('status') if place and isinstance(place.get('status'), dict) else None
+    st = _dict(place.get('status')) if place else {}
+    log = '; '.join(' '.join(str(x) for x in e) for e in place_lines[:3])
     if segments:
-        place_detail, place_status = 'Segments run: ' + ', '.join(segments), 'reached'
+        place_detail = 'Controller placement segments ran: ' + ', '.join(segments)
     elif st:
-        place_detail, place_status = 'Not placed: ' + str(st.get('reason') or 'no reason logged'), 'not reached'
+        place_detail = 'Controller: not placed: ' + str(st.get('reason') or 'no reason logged')
     else:
-        place_detail, place_status = 'No placement record in this run.', 'not reached'
-    rows.append(dict(key='place', label='Place', status=place_status, detail=place_detail,
-                     evaluation=('; '.join(' '.join(map(str, e)) for e in place_lines[:4]) or None)))
+        place_detail = 'No placement record in this run.'
+    if log:
+        place_detail += '. Controller log: ' + log
+    rows.append(dict(key='place', label='Place (controller)', status='reached' if segments else 'not reached',
+                     detail=place_detail, evaluation=PLACE_EVAL))
 
     released = 'release' in segments
-    rows.append(dict(key='release', label='Release', status='reached' if released else 'not reached',
-                     detail='Release segment ran.' if released else 'No release segment in the placement record.', evaluation=None))
+    rows.append(dict(key='release', label='Release (controller)', status='reached' if released else 'not reached',
+                     detail='Controller release segment ran.' if released else 'No controller release segment in this run.', evaluation=PLACE_EVAL))
 
     last = [r['label'] for r in rows if r['status'] == 'reached']
-    state = s.get('state', 'unknown') if s else 'unreadable'
     if state == 'unreadable':
         kind = 'unreadable run folder (state.json missing or invalid)'
     elif state in ACTIVE_STATES:
@@ -153,19 +187,25 @@ def phases(folder):
     else:
         kind = 'run ended'
     return dict(phases=rows, state=state, kind=kind, reason=reason, last_reached=last[-1] if last else None,
-                dock_claim=claim, dock_truth=bool(carry.get('corridor_dev_ok')) if 'corridor_dev_ok' in carry else None,
-                placed=bool(segments), released=released, slot=(s.get('order') or {}).get('source') if isinstance(s.get('order'), dict) else None)
+                dock_claim=claim, dock_truth=dock_truth, corridor_ok=bool(carry.get('corridor_dev_ok')) if 'corridor_dev_ok' in carry else False,
+                placed=bool(segments), released=released, slot=_dict(s.get('order')).get('source'))
 
 
 def summary(folders):
-    """Counts over transfer runs in the given folders, for the banner. Each count is read from the run files."""
-    out = dict(runs=0, ended=0, no_result=0, run_error=0, unreadable=0, dock_claim=0, dock_truth=0, placed=0, released=0, slots={})
+    """Counts over transfer runs in the given folders, for the banner. Characterisation runs (config 'char') are excluded."""
+    out = dict(runs=0, ended=0, no_result=0, run_error=0, unreadable=0, characterisation=0, dock_claim=0, dock_truth=0,
+               corridor_ok=0, placed=0, released=0, flagged=0, slots={})
     for folder in folders:
         try:
-            if not is_transfer(_read(Path(folder) / 'config.json', {})):
+            cfg = _read(Path(folder) / 'config.json', {})
+            if not is_transfer(cfg):
+                continue
+            if 'char' in cfg:
+                out['characterisation'] += 1
                 continue
             p = phases(folder)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        except Exception:
+            out['unreadable'] += 1
             continue
         if p['state'] == 'unreadable':
             out['unreadable'] += 1
@@ -176,22 +216,28 @@ def summary(folders):
         out['run_error'] += p['state'] == 'error'
         out['dock_claim'] += p['dock_claim']
         out['dock_truth'] += bool(p['dock_truth'])
+        out['corridor_ok'] += p['corridor_ok']
         out['placed'] += p['placed']
         out['released'] += p['released']
+        out['flagged'] += cfg.get('inhand_dock') is True and cfg.get('solver') == 'stick'
         if p['slot']:
-            out['slots'][p['slot']] = out['slots'].get(p['slot'], 0) + 1
+            out['slots'][str(p['slot'])] = out['slots'].get(str(p['slot']), 0) + 1
     return out
 
 
 def summary_text(s):
     if not s['runs']:
         return 'No loaded transfer runs in the development store.'
-    slots = ', '.join('%s (%d runs)' % (k, v) for k, v in sorted(s['slots'].items(), key=lambda kv: int(kv[0][1:])))
-    unreadable = (' %d run folders could not be read.' % s['unreadable']) if s.get('unreadable') else ''
-    return ('All D01 dev transfer runs, mixed code/configs (development store, read only): %d runs (%d ended with a result, '
-            '%d with no final result, %d run errors).%s '
-            "The controller reported 'docked with part' on %d runs. That claim is not confirmed by evaluation truth: "
-            'audit.carry.corridor_dev_ok (base within 2 cm and 2 deg of the dock) holds on %d runs. '
-            'Placement record on %d runs; release on %d. Slots: %s. '
-            'Subset matching the station mode (dock_lane env flags): not available, because run configs do not record env.') % (
-        s['runs'], s['ended'], s['no_result'], s['run_error'], unreadable, s['dock_claim'], s['dock_truth'], s['placed'], s['released'], slots)
+    slots = ', '.join('%s (%d runs)' % (k, v) for k, v in sorted(s['slots'].items(), key=lambda kv: (int(kv[0][1:]) if kv[0][1:].isdigit() else 0, kv[0])))
+    return ("All D01 dev transfer runs, mixed code/configs (development store, read only): %d runs (%d ended with a result, "
+            "%d with no final result, %d run errors; %d unreadable; %d characterisation runs excluded). "
+            "Controller dock claim (stop reason 'docked with part' or 'Destination dock ready' event): %d runs. "
+            "Engine truth: base within 2 cm and 2 deg at stop (audit.carry.base_error): %d runs; "
+            "audit.carry.corridor_dev_ok holds on %d runs. "
+            "A dock claim is not confirmed by evaluation truth unless the base is within 2 cm and 2 deg of the dock. "
+            "Controller placement segments ran on %d runs; release segment on %d. "
+            "Runs with recorded flags inhand_dock and solver stick: %d. "
+            "The dock_lane env flags (TRIM_CARRY_QPLAN and related) are not recorded in run configs, so the station-mode subset is not identifiable. "
+            "Slots: %s.") % (
+        s['runs'], s['ended'], s['no_result'], s['run_error'], s['unreadable'], s['characterisation'],
+        s['dock_claim'], s['dock_truth'], s['corridor_ok'], s['placed'], s['released'], s['flagged'], slots)

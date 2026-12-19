@@ -127,6 +127,7 @@ function updateLoop(s,cfg){
  controls()
 }
 function update(){
+ $('phases').hidden=true;$('storenote').hidden=true
  const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
  if(cfg.mode==='unloaded')return updateLoop(s,cfg)
  if(cfg.mode==='transfer'||cfg.transfer==='D01')return updateTransfer(trial)
@@ -159,12 +160,13 @@ function renderPhases(tf){
  const list=$('phases');list.replaceChildren();list.hidden=!(tf.phases||[]).length
  for(const p of tf.phases||[]){
   const item=el('li','',p.status==='reached'?'reached':'not');item.append(el('b',p.label),el('span',p.status),el('span',p.detail||'','note'))
-  if(p.evaluation)item.append(el('span','Engine truth (evaluation, not a controller claim): '+p.evaluation,'note'))
+  if(p.evaluation)item.append(el('span','Evaluation (engine truth): '+p.evaluation,'note'))
   list.append(item)
  }
 }
 function updateTransfer(data){
- const s=data.trial, a=s.audit||{}, order=s.order||{}, tf=data.transfer||{}, running=['starting','running','paused'].includes(s.state)
+ const s=data.trial, a=s.audit||{}, order=s.order||{}, tf=data.transfer||{}, running=['starting','running','paused'].includes(s.state)&&s.id===active
+ $('diag').replaceChildren()
  put('title',['Loaded transfer to D01',order.source,stamp(s.start)].filter(Boolean).join(' / '))
  put('mode',(running?'Simulation in progress':'Ended')+'   /   development; gates pending')
  put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
