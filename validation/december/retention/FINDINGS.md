@@ -2208,3 +2208,39 @@ No contact data or truth is used.
 - **Engine change:** in-hand hold frames are now opt-in (`--in-hand-cam` or `--inhand-wrist`). A plain engine run no longer captures head hold frames. `inhand_study.py` always passes `--in-hand-cam`.
 - **Tests:** all 48 unit tests pass, including the sensor-contract and leakage tests.
 - **Review:** an independent review found no privileged data reaching the policy. Its 3 MEDIUM findings are fixed in 8b071d42.
+
+## Development after Amendment 13: loaded carry, destination placement, navigation (18 December 2026, development; gates pending)
+
+All results in this section are **development** on dev branches, unmerged. No gate claim follows from them. Truth is used only by evaluators; the placement bench still uses a labelled truth stand-in for the in-hand pose. Raw runs stay on the workstation.
+
+### Loaded carry with SONIC (dev/carry, head 0b859a60)
+
+- **Cause of the failed step-back.** SONIC observes all 29 joints (position minus HOME, velocity, last action) and takes an arm/waist reference that navigation set to HOME. With the held right arm far from HOME (shoulder roll −1.89, yaw −1.23, wrist roll −1.75 rad), the robot walked forward under a backward command (run p11).
+- **Dead ends** (all kept): blinding the arm/waist observation (backward but falls, p17–p18); blending α (forward at α ≥ 0.625, falls at α ≤ 0.5, p20–p23); a visual vx PI (p24–p26); a leg-kinematic vy PI (too noisy, p29–p30); waist yaw 0 alone (p37).
+- **What worked.** A collision-aware carry-posture planner (`carry_plan.py`, `TRIM_CARRY_QPLAN=1`, default off) brings shoulder roll/yaw and wrist roll near HOME, waist yaw 0, the reference set to the planned posture, α = 1. The in-hand pose comes from the grasp library (`inv(T_part_hand)`); a sim-measured value is kept for cross-check only (library vs measured: 16.4 mm, 5.0°).
+- **Step-back with the part:** completed on S15 seeds 7, 8, 9 and S13 seed 7 (p41–p45).
+- **Leg-2 lateral shortfall:** navigation's `EARLY_STOP_M = 0.30` margin; set to 0 in transfer mode only.
+- **Dock at the insertion base** (x −0.51, y +0.0725, window x −0.45…−0.56, |Δy| ≤ 40 mm, |yaw| ≤ 3°), with the visual estimate, a brake hold and a window gate. Evaluator-checked by the coordinator from `audit.json`:
+
+| Run | Result | Base x, y (truth) | Yaw | In-hand drift over the carry |
+|---|---|---|---|---|
+| S15 s8 p54 | docked inside the window | −0.530, +0.070 | −0.9° | 31.1 mm / 10.8° |
+| S13 s7 p57 | docked inside the window | −0.526, +0.097 | +2.2° | 31.5 mm / 10.0° |
+| S15 s7 p56 | tick-cap timeout | −0.463, +0.120 (out) | +3.6° | — |
+| S15 s9 p59, p60 | legs never settled | −0.63, +0.16…0.18 (out) | −3.1° | 39 mm |
+
+- No part-rack, part-floor, robot-rack or left-arm contacts in the docked runs; `passed_transfer` false (no placement yet).
+- The in-hand drift (31–39 mm, ~10°) **exceeds** the 5 mm / 3° pre-walk development threshold. A validated in-hand re-estimate at the dock is still needed.
+
+### Destination placement, part1 grasp 66784 into D01 (dev/insert-plan, physics development bench)
+
+- **Built:** an insertion planner with per-piece part geometry, a squeeze stage before the raise (squeeze 0.3; 0.7 saturates the 1.4 N·m finger limit), replans after each raise and at the stop, Cartesian wrist correction, lower-to-floor, a post-release push replan, and a tool for depth/fingertip-reach studies.
+- **Result:** 0 placements across all bench variants.
+- **Root cause (kinematic, confirmed by a sweep):** part1 rests on two end pads. The D01 floor begins at the mouth. At the insertion stop the trailing end is at −113 mm and the trailing pad at −77 mm, so on release the tail drops (the 26–37° "lean", sinking, wedging seen in every release). The open hand can go only about 10 mm deeper (lateral cheek/wall clearance), the closed grip about 40–50 mm, against +82 mm needed. A grip slide along the floor tilts and slips the part (V1). No library candidate fixes it (13 checked kinematically; the transforms are inferred from one reference).
+- A fingertip end-push can reach the trailing end +6 mm with ≥ 29 mm rack clearance (kinematic only). Support of the tail during the push is unsolved.
+- **Not a limitation claim yet:** it is scoped to one grasp and one release strategy. Next: a robot-free release map (trailing-end position vs resting pose), the depth binder across D01–D06, then insertion-aware grasp generation or a tail re-grasp strategy.
+
+### Unloaded navigation (dev/nav3)
+
+- Baseline at 9dd7ebfa with the full flag stack (seeds 7000–7019): 15/20 full loops, 0 falls, 0 contacts, median loop 78.2 s, p95 84.3 s.
+- Diagnosed: S13 corridor stop (pelvis drift during the brake-settle; `NAV3_BRAKE_HOLD`, default off), return vis_back loss (a range clamp and zero bias seed). Not validated; no panel yet.
