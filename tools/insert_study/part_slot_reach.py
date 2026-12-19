@@ -1,0 +1,142 @@
+"""Kinematic reach study (no physics) for a (part family, slot) pair: wrist IK at the final insert pose, a base (pelvis
+x, z) grid, and a depth sweep of the gripped end from outside the mouth to the required trailing end X.
+
+Per candidate: set_in_hand(inv(T_part_hand)) (convention checked by wrist_convention_check.py). The part is placed in the
+slot at the given rotation (euler XYZ, deg) with its trailing end at --x-req mm and the bottom 2 mm above the floor.
+For each base in the grid the final wrist pose is solved from the D01 dock seed (arm and torso). If it solves, the
+trailing end is swept from --x-start to --x-req in --step mm with IK tracked; open and closed hand-to-rack clearance
+is recorded, and the binding pair is named at the first step below --clear mm.
+Origin: slot centre (y_c, z_c) as the planner's targets(); x from the trailing end.
+Usage: python -B tools/insert_study/part_slot_reach.py --root R --worktree W --part part3 --slot D13 --euler 0 0 0 --lib LIB --out DIR
+"""
+import argparse, json, sys
+from pathlib import Path
+import numpy as np, mujoco as mj
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--root', required=True)
+ap.add_argument('--worktree', required=True)
+ap.add_argument('--part', required=True)
+ap.add_argument('--slot', required=True)
+ap.add_argument('--euler', nargs=3, type=float, default=[0., 0., 0.])
+ap.add_argument('--lib', required=True)
+ap.add_argument('--ids', default='')
+ap.add_argument('--x-req', type=float, default=6.0, help='required trailing (gripped) end x, mm')
+ap.add_argument('--x-start', type=float, default=-300.0)
+ap.add_argument('--step', type=float, default=10.0)
+ap.add_argument('--clear', type=float, default=5.0)
+ap.add_argument('--bx', default='-0.60,-0.55,-0.50,-0.45,-0.40')
+ap.add_argument('--bz', default='0.60,0.66,0.72,0.78')
+ap.add_argument('--out', required=True)
+a = ap.parse_args()
+sys.path.insert(0, a.worktree)
+from trimstack.insert_plan import InsertPlanner
+from trimstack.insert_bench import DOCK_BASE
+from trimstack.motion import dock_qpos, Unreachable
+
+ROOT = a.root
+qe = np.empty(4)
+mj.mju_euler2Quat(qe, np.radians(a.euler), 'XYZ')
+R = np.empty(9); mj.mju_quat2Mat(R, qe); R = R.reshape(3, 3)
+cands = json.loads(Path(a.lib).read_text())['candidates']
+if a.ids:
+    want = a.ids.split(',')
+    cands = [c for c in cands if c['id'] in want]
+
+
+def pair_name(m, g, r):
+    return '%s/%s vs %s/%s' % (m.geom(g).name or g, m.body(m.geom_bodyid[g]).name,
+                               m.geom(r).name or r, m.body(m.geom_bodyid[r]).name)
+
+
+def closest_pair(P, q):
+    d = P.arm.d
+    d.qpos[:] = q
+    mj.mj_kinematics(P.m, d)
+    best = (1e9, None)
+    z = np.zeros(6)
+    for g in P.hand_geoms:
+        for r in P.rack_geoms:
+            dist = mj.mj_geomDistance(P.m, d, g, r, 0.05, z)
+            if dist < best[0]:
+                best = (dist, (g, r))
+    return best
+
+
+def origin_for(P, X_trail_mm):
+    u = P.hull_V @ R.T
+    # planner convention: part origin on the slot centre line (y_c, z_c); trailing end at X_trail_mm
+    return np.array([X_trail_mm * 1e-3 - u[:, 0].min(), P.y_c, P.z_c])
+
+
+def seed_for(base):
+    # the D01 dock posture (arm, torso, fingers, and its own base y and quaternion); base x and z are the grid values
+    q = dock_qpos(ROOT, 'D01')
+    q[0], q[2] = base[0], base[2]
+    return q
+
+
+def sweep_one(P, base, q_fin, finger_spec, xs):
+    q_fin = q_fin.copy()
+    try:
+        fq = P.arm.fingers_q(finger_spec)
+    except Unreachable:
+        return dict(finger_limit=True)
+    qi = seed_for(base)
+    qi[-7:] = fq
+    steps, limit, binding = [], None, None
+    for X in xs:
+        pw2, Rw2 = P._wrist_for_part(R, origin_for(P, X))
+        try:
+            qi = P._solve_near(qi, pw2, Rw2)
+            qi[-7:] = fq
+        except Unreachable:
+            steps.append((round(float(X), 1), None))
+            if limit is None:
+                limit, binding = float(X), 'IK fail'
+            break
+        d_min = float(P._hand_rack(qi))
+        steps.append((round(float(X), 1), round(d_min * 1e3, 2)))
+        if d_min * 1e3 < a.clear and limit is None:
+            limit = float(X)
+            binding = pair_name(P.m, *closest_pair(P, qi)[1])
+    reached = limit is None and bool(steps) and steps[-1][0] == round(float(a.x_req), 1) and steps[-1][1] is not None
+    return dict(steps=steps, first_fail_X_mm=limit, binding=binding, reaches_x_req=reached)
+
+
+def run_candidate(c):
+    res = dict(id=c['id'], part=a.part, slot=a.slot, euler_deg=a.euler, x_req_mm=a.x_req, grid=[], chosen_base=None)
+    xs = np.append(np.arange(a.x_start, a.x_req - 1e-6, a.step), a.x_req)
+    for bx in [float(v) for v in a.bx.split(',')]:
+        for bz in [float(v) for v in a.bz.split(',')]:
+            base = dock_qpos(ROOT, 'D01')[:7].copy(); base[0] = bx; base[2] = bz
+            P = InsertPlanner(ROOT, a.slot, base, part_id=a.part, torso_align=np.array([-0.2, 0., 0.]))
+            P.set_in_hand(np.linalg.inv(np.asarray(c['T_part_hand'], float)))
+            pw, Rw = P._wrist_for_part(R, origin_for(P, a.x_req))
+            row = dict(bx=bx, bz=bz)
+            try:
+                q_fin = P._solve_near(seed_for(base), pw, Rw)
+                row['final_ik'] = True
+            except Unreachable as exc:
+                row['final_ik'] = False
+                row['final_err'] = str(exc)[:80]
+                res['grid'].append(row)
+                continue
+            row['open'] = sweep_one(P, base, q_fin, c['open'], xs)
+            row['close'] = sweep_one(P, base, q_fin, c['close'], xs)
+            res['grid'].append(row)
+            if row['open'].get('reaches_x_req') and row['close'].get('reaches_x_req'):
+                res['chosen_base'] = [bx, bz]
+                return res
+    return res
+
+
+out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+allres = []
+for c in cands:
+    r = run_candidate(c)
+    allres.append(r)
+    n_ik = sum(1 for g in r['grid'] if g.get('final_ik'))
+    print(c['id'], 'final-IK bases %d/%d' % (n_ik, len(r['grid'])), 'chosen', r['chosen_base'], flush=True)
+(out / ('reach_%s_%s.json' % (a.part, a.slot))).write_text(json.dumps(allres, indent=1, default=float))
+print('done', flush=True)
