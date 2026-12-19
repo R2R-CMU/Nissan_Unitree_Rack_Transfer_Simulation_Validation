@@ -42,6 +42,9 @@ def main():
     ap.add_argument('out', type=Path)
     ap.add_argument('--candidate', default=None)
     ap.add_argument('--steps', type=int, default=81)
+    ap.add_argument('--pivot', action='store_true',
+                    help='lip-supported pivot: orientation slerped and y lerped from the -90 rest to the -20 rest, trailing end '
+                         'prescribed, origin z the lowest value with part-rack >= tolerance (part on the lip)')
     a = ap.parse_args()
     if a.out.exists():
         sys.exit('choose a new output file')
@@ -63,6 +66,34 @@ def main():
     dx = (X_END_MM - X0) * 1e-3
     print(json.dumps(dict(trailing_end_rest_mm=round(X0, 2), dx_mm=round(1e3 * dx, 2))), flush=True)
 
+    R_end, p_end = None, None
+    if a.pivot:
+        from scipy.spatial.transform import Rotation as Rot, Slerp
+        rest_end = TP.rest_pose(-20.0)
+        p_end = rest_end[:3].copy()
+        R_end = np.empty(9); mj.mju_quat2Mat(R_end, rest_end[3:7]); R_end = R_end.reshape(3, 3)
+        slerp = Slerp([0.0, 1.0], Rot.from_matrix(np.stack([R0, R_end])))
+
+    def pose_at(t):
+        if not a.pivot:
+            return p0 + np.array([t * dx, 0.0, 0.0]), R0, None
+        R = slerp(float(t)).as_matrix()
+        x_target = X0 * 1e-3 + t * dx          # trailing end (min x) prescribed
+        x_o = x_target - float((verts @ R.T)[:, 0].min())
+        y_o = (1 - t) * p0[1] + t * p_end[1]
+        pc = lambda z: part_rack_mm(P, np.array([x_o, y_o, z]), R)
+        z_ok = p0[2] + 0.2
+        while pc(z_ok - 0.001) >= PART_TOL_MM and z_ok - 0.001 > p0[2] - 0.2:
+            z_ok -= 0.001
+        z_bad = z_ok - 0.001
+        for _ in range(12):
+            mid = 0.5 * (z_ok + z_bad)
+            if pc(mid) >= PART_TOL_MM:
+                z_ok = mid
+            else:
+                z_bad = mid
+        return np.array([x_o, y_o, z_ok]), R, z_ok
+
     out = []
     for row in rows:
         P.set_in_hand(np.asarray(row['T_wrist_part'], float))
@@ -72,20 +103,26 @@ def main():
         rec = dict(id=row['id'], steps=[], stopped_at=None)
         for k, t in enumerate(np.linspace(0.0, 1.0, a.steps)):
             # smallest lift with part-rack >= tolerance (the rest contact at t = 0 needs none)
-            lift = 0.0
-            while part_rack_mm(P, p0 + np.array([t * dx, 0.0, lift]), R0) < PART_TOL_MM:
-                lift += LIFT_STEP_M
-                if lift > LIFT_MAX_M:
-                    break
-            p = p0 + np.array([t * dx, 0.0, lift])
-            step = dict(t=round(float(t), 3), trailing_end_mm=round(1e3 * float((verts @ R0.T + p)[:, 0].min()), 2),
-                        lift_mm=round(1e3 * lift, 2))
-            if lift > LIFT_MAX_M:
-                step.update(ok=False, fails=['part-rack: no lift up to %.0f mm' % (1e3 * LIFT_MAX_M)])
+            if a.pivot:
+                p, Rk, _ = pose_at(t)
+                lift = float(p[2] - p0[2])
+            else:
+                lift = 0.0
+                while part_rack_mm(P, p0 + np.array([t * dx, 0.0, lift]), R0) < PART_TOL_MM:
+                    lift += LIFT_STEP_M
+                    if lift > LIFT_MAX_M:
+                        break
+                p = p0 + np.array([t * dx, 0.0, lift])
+                Rk = R0
+            step = dict(t=round(float(t), 3), trailing_end_mm=round(1e3 * float((verts @ Rk.T + p)[:, 0].min()), 2),
+                        lift_mm=round(1e3 * lift, 2), origin_mm=[round(1e3 * float(c), 2) for c in p])
+            if abs(lift) > LIFT_MAX_M:
+                why = 'no lift up to %.0f mm' % (1e3 * LIFT_MAX_M) if lift > 0 else 'no support within %.0f mm below' % (1e3 * LIFT_MAX_M)
+                step.update(ok=False, fails=['part-rack: ' + why])
                 rec['steps'].append(step); rec['stopped_at'] = k; break
             try:
                 qs = q.copy(); qs[-7:] = close
-                q_new = P._solve_near(qs, *P._wrist_for_part(R0, p))
+                q_new = P._solve_near(qs, *P._wrist_for_part(Rk, p))
             except Unreachable as exc:
                 step.update(ok=False, fails=['wrist IK: %s' % str(exc)[:80]])
                 rec['steps'].append(step); rec['stopped_at'] = k; break
@@ -93,7 +130,9 @@ def main():
             q = q_new
             qc = q.copy(); qc[-7:] = close
             qo = q.copy(); qo[-7:] = opened
-            part = part_rack_mm(P, p, R0)
+            det = P.part_rack_detail(qc, (p, Rk))
+            part = float(det['dist_mm'])
+            step['part_rack_geom'] = det['geom']
             hc = 1e3 * float(P._hand_rack(qc))
             ho = 1e3 * float(P._hand_rack(qo))
             step.update(part_rack_mm=round(part, 2), hand_rack_closed_mm=round(hc, 2), hand_rack_open_mm=round(ho, 2),
@@ -122,15 +161,23 @@ def main():
             rec['min_part_rack_mm'] = min(s['part_rack_mm'] for s in ok)
             rec['min_hand_rack_closed_mm'] = min(s['hand_rack_closed_mm'] for s in ok)
             rec['min_hand_rack_open_mm'] = min(s['hand_rack_open_mm'] for s in ok)
-            rec['max_lift_mm'] = max(s['lift_mm'] for s in rec['steps'])
+            passed = [s_['lift_mm'] for s_ in rec['steps'] if s_.get('ok')]
+            rec['lift_mm_passing_min_max'] = [min(passed), max(passed)] if passed else None
         rec['reached_trailing_end_mm'] = rec['steps'][-1]['trailing_end_mm'] if rec['steps'] else None
         out.append(rec)
         print(row['id'], 'complete' if rec['path_complete'] else 'stopped at step %s' % rec['stopped_at'], flush=True)
 
-    doc = dict(scope='tail slide path, part1 at D01, fixed rest orientation (roll 90), lift only where needed; '
-                     'kinematic envelope, planner IK and clearance, no physics',
+    val = None
+    if a.pivot:
+        pz = pose_at(1.0)[0]
+        val = dict(solved_origin_t1_mm=[round(1e3 * float(c), 2) for c in pz],
+                   sim_rest_m20_origin_mm=[round(1e3 * float(c), 2) for c in p_end],
+                   origin_difference_mm=[round(1e3 * float(c), 2) for c in (pz - p_end)])
+        print(json.dumps(dict(pivot_validation=val)), flush=True)
+    mode = 'lip-supported pivot (slerp orientation, prescribed trailing end, z on the lip)' if a.pivot else 'fixed rest orientation, lift only where needed'
+    doc = dict(pivot_validation=val, scope='tail slide path, part1 at D01, ' + mode + '; kinematic, sampled, planner IK and clearance, no physics',
                gates=dict(part_rack_mm_min=PART_TOL_MM, hand_rack_mm_min=HAND_MIN_MM, joint_jump_rad_max=JUMP_MAX,
-                          lift_step_mm=LIFT_STEP_M * 1e3, lift_max_mm=LIFT_MAX_M * 1e3),
+                          samples=a.steps, lift_max_mm=LIFT_MAX_M * 1e3),
                trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, 'x') as fh:

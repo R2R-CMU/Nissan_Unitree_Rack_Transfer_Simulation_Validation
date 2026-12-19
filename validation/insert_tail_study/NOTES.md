@@ -244,3 +244,17 @@ rest: trailing end -19.2 mm, lowest point on the floor at x 0 to 40 mm.
 
 Not run: task 4 (physics trial). The insert bench has no re-grasp, slide or finish-push stages, and task 3 has no
 pivot path (the slide path needs a 132.5 mm lift).
+
+Pivot mode (--pivot, 19 Dec): orientation slerped and y lerped from the -90 rest to the -20 rest, trailing end prescribed
+per step, origin z the lowest value with part-rack >= -0.05 mm (part held on the lip). Output:
+validation/insert_tail_study/tail_pinch/pivot_81_samples.json (copied from the run).
+- Validation at t = 1: solved origin (206.5, -270.2, 1230.2) mm vs the sim -20 rest origin (207.2, -270.2, 1111.1) mm:
+  x and y match within 0.8 mm, z is 119 mm too high. The planner part-rack model therefore does not reproduce the simulator
+  -20 rest (the -20 rest is infeasible under the planner rack geometry, or the rack differs). The pivot numbers are not
+  trustworthy at the mm level, and this is recorded as a failed validation.
+- All 6 candidates stop: tail-2-44-0 at t 0.288 (joint jump); tail-2-82-0 at t 0.55 (hand-rack 2.78 mm, middle_1 vs
+  row1_shelf); tail-3-783-0 at t 0.925 (hand-rack 4.81 mm, middle_0 vs divider_D01); tail-4-44-0 at t 0.788 (hand-rack
+  4.49 mm, middle_1 vs row1_shelf); tail-4-357-1 and tail-5-44-1 at t 0.938 (no lift up to 150 mm gives part-rack >= -0.05).
+- Fingertip check (tail-4-357-1): at the closure contact, the thumb pad touches (thumb_2 link, -0.78 mm). The middle digit
+  touches with right_hand_middle_1_link (-0.59 mm), not with pad_middle. So the middle contact is a link, not a fingertip,
+  and the candidate is not a clean fingertip pinch. Its 7.25 mm pad distance is the pad, not the contact.
