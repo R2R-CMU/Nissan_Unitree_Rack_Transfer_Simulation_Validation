@@ -24,7 +24,7 @@ import mujoco as mj
 import numpy as np
 
 from .approach import Approach, start_qpos
-from .locomotion import LocoSkill, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
+from .locomotion import LocoSkill, nav3_trace, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
 from .policy import Sample
 from .unloaded import _model, _joint_set, _score, sonic
@@ -55,6 +55,7 @@ GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
+START_CORR_MIN_M = .10                      # dev/nav3 NAV3_START_CORR: minimum requested correction walk (m)
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
@@ -62,6 +63,10 @@ EDGE_BAND_M = .08
 POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral here                            # empty band beyond a single-group edge (fallback only)
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
+REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
+BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
+REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
@@ -190,11 +195,46 @@ def dest_dock_qualifies(root, slot):
     return bool(observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1])
 
 
+def _trace_corridor(app, src):
+    """dev/nav3 (env NAV3_TRACE): per-frame corridor controller record. Diagnostic only; reads state, sets none."""
+    if not os.environ.get('NAV3_TRACE'):
+        return
+    q = app._estimated_pose()
+    nav3_trace(dict(src=src, t=round(float(app.t), 3), err_xy=q[:2] - app.goal[:2], yaw_err=float(np.arctan2(
+        sonic.rotation(q[3:7])[1, 0], sonic.rotation(q[3:7])[0, 0])), range=float(app.range), y=float(app.y),
+        bias=float(app.bias), last_seen=float(app.last_seen), halt=app.halt, stage=app.stage, reason=app.reason,
+        twist=app.last_twist))
+
+
+def _brake_hold_twist(app, yaw):
+    """dev/nav3 (env NAV3_BRAKE_HOLD=1): corridor-referenced hold during brake and settle. Uses the estimate the corridor
+    check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
+    if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
+        return np.zeros(3)
+    if app.t - app.last_seen > .1:               # stale visual estimate: do not act on it
+        return np.zeros(3)
+    vx = 0.
+    ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack)
+    if ex > BRAKE_HOLD_X_M:                      # forward only: a backward hold at 0.15 m/s steps in place and stalls the stop
+        vx = BRAKE_HOLD_VX
+    ey = float(app.goal[1] - app.y)
+    vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
+    wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
+    return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
+
+
 class S13Approach(Approach):
     """Leg 1 with the closed-loop re-approach (round 13): up to two re-walks before the observation transition."""
     max_retries = 2
     retry_brake_lead = .03        # brake 3 cm before the goal: the retry walk coasts about 5 cm at 0.15 m/s
     retry_min_speed = .15
+
+    def _walk(self, obs):
+        super()._walk(obs)
+        _trace_corridor(self, 's13_walk')
+
+    def _settle_twist(self, yaw):
+        return _brake_hold_twist(self, yaw)
 
 
 class DestApproach(Approach):
@@ -215,9 +255,14 @@ class DestApproach(Approach):
         self.y = float(y0)
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
         self.debug = None
+        # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
+        self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
+    def _settle_twist(self, yaw):
+        return _brake_hold_twist(self, yaw)
+
     brake_lead = .06     # round 11: was .03. Stops overshot the goal by +0.013..+0.051 m (round 11f, 5 seeds); a
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
     CREEP_ZONE_M = .25
@@ -245,6 +290,8 @@ class DestApproach(Approach):
                 vy = np.clip(1.35 * (self.goal[1] - self.y), -.135, .135)
                 twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
                                   np.clip(-1.2 * yaw, -.32, .32)])
+        elif self.halt is not None:
+            twist = self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
         self.last_twist = twist
         self.network.command(twist)
         self.info.update(twist=twist.tolist(), sonic_calls=self.network.tracker.calls,
@@ -256,6 +303,7 @@ class DestApproach(Approach):
                 self._begin_transition()
             elif self.t - self.halt > 2.5:
                 self.reason = 'Leg motion still above settle tolerance'
+        _trace_corridor(self, 'dest_walk')
 
     def _begin_transition(self):
         """Unloaded destination dock: legs-only settle. The arms hold the walking posture.
@@ -282,7 +330,17 @@ class DestApproach(Approach):
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
         hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
-        if hit is None and not self.acquired:
+        if self.reacquire:
+            # dev/nav3: sweep when the seed gives no fit before acquisition, or when the rack has been lost after it.
+            lost = self.acquired and (obs.frame_s - self.last_seen) > REACQ_LOST_S and self.halt is None
+            if (not self.acquired and hit is None) or (lost and (hit is None or not passes(hit))):
+                # Lost (not settling): only ranges near the last accepted range, so a passing structure far away
+                # (the robot's own hand, a farther rack) cannot take over the estimate.
+                near = None if not self.acquired else (self.range - REACQ_RANGE_M, self.range + REACQ_RANGE_M)
+                best = self._sweep_best(obs, passes, near)
+                if best is not None:
+                    hit = best
+        elif hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
@@ -315,6 +373,22 @@ class DestApproach(Approach):
         self.range, self.bias, self.y = distance, bias, self.edge_y - edge
         self.last_seen = obs.frame_s
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
+
+    def _sweep_best(self, obs, passes, near=None):
+        """dev/nav3 (NAV3_DEST_REACQUIRE): over all candidate ranges, the passing fit with the most front points.
+
+        The first-fit sweep takes the first candidate that yields any fit. On held-out 3220-3299 that was a false
+        fit on the robot's own right hand (351-495 points at 0.27 m), while the rack (about 2,600 points at
+        1.13 m) sat later in the sweep. Sensor-only: the same depth frame and gates as before.
+        """
+        best = None
+        for cand in ACQUIRE_RANGES:
+            if near is not None and not (near[0] <= cand <= near[1]):
+                continue
+            h = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
+            if h is not None and passes(h) and (best is None or h[3] > best[3]):
+                best = h
+        return best
 
 
 class MissionSkill(LocoSkill):
@@ -924,7 +998,14 @@ class Mission:
         elif kind == 'vis_to':
             # Round 11: back-walk on the head-depth rack-front range until the target range (no 180 degree turn).
             seed = float(max(.5, -skill.p[0]))           # range seed from odometry (the dock range is stale here)
-            skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
+            if os.environ.get('NAV3_BACK_SEED') == '1':
+                # dev/nav3: seed the back-walk from the physical bound (0.3 m, not 0.5 m) and from the aisle heading
+                # measured by the start check, instead of 0. Trace seed 7008: range 0.50 vs 0.62 true; heading 0 vs -0.08.
+                seed = float(max(.3, -skill.p[0]))
+                skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
+                skill.last_bias = float(getattr(self, 'aisle_bias', 0.))
+            else:
+                skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
             skill.prim['target_range'] = float(item[1])
             skill.prim['yaw_hold'] = float(skill.yaw_u)
             skill.prim['src_edge'] = self.src_edge
@@ -992,6 +1073,7 @@ class Mission:
                 status['event'] = self._event('failed aisle fit')
                 return
             bias = float(np.median([f[1] for f in fits]))
+            self.aisle_bias = bias                              # dev/nav3: used by NAV3_BACK_SEED only
             yaw_abs = float(wrap(self.skill.heading + bias))     # absolute yaw of the robot (rack front is at yaw 0)
             edges = [f[2] for f in fits if f[2] is not None]
             rec = dict(kind='aisle_fit', ok=True, odo_y_before=float(self.skill.p[1]), yaw_visual=yaw_abs, n=len(fits),
@@ -1089,7 +1171,17 @@ class Mission:
             # A start-check-v2 stop compensation (goal extended by the 0.04 m walk_to stop) was tried on dev seed 3122 and
             # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
             # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
-            self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
+            if os.environ.get('NAV3_START_CORR') == '1':
+                # dev/nav3: walk_to stops when less than 0.07 m remains (locomotion.FORWARD_LEAD + 0.05), so the 0.6-gain
+                # request of a 0.08-0.11 m error (0.05-0.07 m) never moved the robot (7016, 3303: 0.001-0.023 m delivered).
+                # Full visual error, and at least START_CORR_MIN_M requested so the walk leaves the stop threshold.
+                vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)
+                n = float(np.hypot(vx, vy))
+                if 0. < n < START_CORR_MIN_M:
+                    vx, vy = vx * START_CORR_MIN_M / n, vy * START_CORR_MIN_M / n
+                self.skill.walk_to(vx, vy)
+            else:
+                self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
             self.act = ('walk_to',)
         else:
             self.act = None
@@ -1498,6 +1590,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['point_pool'] = summary.get('point_pool')
     if turn_timeout_accept:
         result['turn_timeout_accept'] = True
+    if os.environ.get('NAV3_DEST_REACQUIRE') == '1':
+        result['dest_reacquire'] = True
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')

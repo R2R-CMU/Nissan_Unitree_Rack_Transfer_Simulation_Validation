@@ -8,6 +8,12 @@ Read `/home/r2r/nissan_workcell_2026-12-13/CHANGES.md` first, then `AGENT_PROMPT
 
 The owner updated the station, development, sensor and manipulation rules. This continuation takes precedence on those points. Execute the complete assignment, including its validation stages. The current working branch is `main`. Commit and push verified changes to the existing team GitHub repository as BillyChern at meaningful checkpoints and about every 30 minutes during active development. The owner also authorized the simulation at the team's original port 8770 to advance to tested builds. Stage and verify before a switch. Do not start scheduled jobs, rewrite history or discard a colleague's work. Keep all scans, supplier documents, videos, customer geometry, trajectory data, raw logs, private weights and authentication material off public GitHub. Preserve the complete evidence tree on the workstation and push the sanitized per-run outcome and checksums for each run, including failures. Do not run a blind recursive git add.
 
+**Owner directive, 18 December 2026 (study plan Amendment 13).** "focus on retention unlock all the phases!!! we need to get things done and then keep perfecting it", then widened minutes later to "focus not only on retention but everything and unlock all the phases!!!".
+- Develop every phase now, in one continuous simulation: pick, hold, loaded walk, destination dock, insertion, release, verification and return.
+- Where this file says loaded walking or placement stays locked until gate 1 passes, that now applies to qualification claims, not to development.
+- Label every development result with the gate that is still pending.
+- All other rules stand.
+
 ## Operating rules for every policy revision
 
 - **No privileged information.** Apply this rule to perception, navigation, SONIC, docking, grasp selection, tracking, recovery, action timing and every success or stop decision. Allow a requested work order, approved CAD, an empty static rack map, robot kinematics, calibrated sensors and causal estimates from their measurements. Treat a requested slot as a request. Check occupancy, pose and clearance from observations.

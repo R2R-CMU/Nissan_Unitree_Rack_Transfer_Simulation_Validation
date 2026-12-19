@@ -148,6 +148,9 @@ class Approach:
         self.info.update(range_m=distance,lateral_m=float(self.y),heading_bias_rad=bias,
                          support_pixels=n,frame_s=obs.frame_s)
 
+    def _settle_twist(self,yaw):
+        return np.zeros(3)
+
     def _walk(self,obs):
         d,job=self.d,self.job
         R=sonic.rotation(d.qpos[3:7])
@@ -174,6 +177,8 @@ class Approach:
                 vy=np.clip(1.35*(self.goal[1]-self.y),-.135,.135)
                 twist=np.array([vx*np.cos(yaw)+vy*np.sin(yaw),vy*np.cos(yaw)-vx*np.sin(yaw),
                                 np.clip(-1.2*yaw,-.32,.32)])
+        elif self.halt is not None:
+            twist=self._settle_twist(yaw)      # dev/nav3 hook: zero in base (brake and settle); opt-in hold in navigation
         self.last_twist=twist
         self.network.command(twist)
         self.info.update(twist=twist.tolist(),sonic_calls=self.network.tracker.calls,
