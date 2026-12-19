@@ -49,7 +49,7 @@ CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
 CORR_LAMBDA = .05        # damping of the least-squares solve
 PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
 PRE_PUSH_DEG = 3.       # and tilt over the settle
-LEAN_MAX_DEG = 35.     # pre-push gate: roll toward -Y accepted up to this (settle study: ~15.6 deg is the wall lean)
+PAD_OVER_M = .005        # pre-push gate: trailing support pad (bottom-face min x) at or beyond +5 mm, i.e. over the floor
 GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
 
 
@@ -436,8 +436,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                 k: v for k, v in pre.items() if isinstance(v, (bool, int, float, str, type(None)))})
             # pre-push gate (redefined): correct opening (place_eval), resting on the floor (lowest vertex within
             # GATE_FLOOR_MM of the slot floor), still during the settle, and the hand clear of the rack during it.
-            # 'inside' is not gated: the push is what moves the part to the setback. The tilt is recorded, not gated
-            # (see the report: the settle study has lateral lean data, not roll).
+            # 'inside' is not gated: the push is what moves the part to the setback. The 26-37 deg states seen before
+            # were tail drops (trailing pad off the floor edge), not the 15.6 deg wall lean; the gate is the pad condition.
             Rp = mj_quat_to_mat(P_s[-1, 3:7])
             lean_roll_deg = float(Rotation.from_matrix(Rp @ REF_ROT.T).as_euler('xyz', degrees=True)[0])
             wv = bench.verts @ Rp.T + P_s[-1, :3]
@@ -446,14 +446,17 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # end that droops outside the mouth is not support; it is recorded below.
             over = wv[wv[:, 0] >= float(dest['pos'][0]), 2]     # the true mouth plane (scene), not the estimate
             zmin_floor = float(over.min()) if over.size else None
+            # both support pads over the floor: the trailing pad (bottom-face point with the smallest x) at x >= +5 mm
+            bottom_w = wv[wv[:, 2] < float(wv[:, 2].min()) + 0.002]
+            pad_x = float(bottom_w[:, 0].min())
             ok = {'correct_opening': bool(pre.get('correct_opening')),
                   'resting': zmin_floor is not None and abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
                   'still': disp <= PRE_PUSH_MM,
-                  # the settle-study reference placements lean ~15.6 deg toward -Y (wall-supported); accept up to 35
-                  'lean_ok': lean_roll_deg <= LEAN_MAX_DEG,
+                  'both_pads_over_floor': pad_x >= PAD_OVER_M,
                   # planner view: hand-to-rack clearance of the sensed (encoder) posture at the end of the settle
                   'hand_clear': settle_hand_clear_mm >= 0.}
             pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2), lean_roll_deg=round(lean_roll_deg, 2),
+                            trailing_pad_x_mm=round(1e3 * pad_x, 2),
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_clear_mm=round(settle_hand_clear_mm, 2),
