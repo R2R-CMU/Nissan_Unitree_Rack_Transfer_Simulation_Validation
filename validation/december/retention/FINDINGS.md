@@ -2474,3 +2474,25 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Residual creep mechanism from the existing contact logs: Coulomb slip versus soft-contact creep inside the cone. The solver profile is unchanged; any profile question goes to the owner.
   - A planner gravity reference that loads contact normals, offline first.
   - Placement Monte Carlo with 0.3 and 0.5 mm/s creep between the dock-time in-hand estimate and release.
+
+### 19 Dec, 12:15 EST: development update (gates pending)
+
+- **Placement dock window, part1/D01 (dev/insert-plan c0e7c751): 0 of 84 placed.**
+  - Grid: holds 0 and 2; executed base ey −0.03…+0.03 m × yaw −3/0/+3°. The planner was told the base with a ±3 mm / ±0.5° error, per this README's assumption; no measured dock-estimate error exists yet.
+  - Counts: missed 33, lost 32, plan rejected 19.
+  - At the nominal executed base (ey 0, yaw 0), a planner error of +3 mm / +0.5° makes the robot fall (pelvis drop about 715 mm, part lost). An error of −3 mm / −0.5° leaves the part short (partner gap 26–28 mm, missed).
+  - Earlier runs with the base 0.03 m off and the planner told the offset exactly did place. So the planner-versus-actual base error, not the base offset, is what breaks placement. An open-loop insert planned from the dock estimate is not viable at this tolerance.
+  - Next: per-axis tolerance (ey, yaw and depth separately), the fall mechanism, and a design for closing the loop at insert time: re-estimating the slot relative to the hand from rack tags and camera, a compliant insert, or a bounded retry.
+- **Carry, loaded CCW turn.**
+  - A control without the gravity constraint on the same seeds (9169–9171) also gives 1 complete and 2 stalls. The gravity constraint does not cause the stall.
+  - The 1.0 rad turn is marginal against its 15 s budget: realised yaw rate is about 0.07 rad/s against 0.2 commanded.
+- **Carry drift reference.** All segment drift is measured from segment start.
+  - Drift at 10 s with GRAV10 averages 4.1 mm (stand), 4.1 mm (back-out + hold) and 3.4 mm (40 s set). The earlier 4.5–5.7 mm figures were segment maxima.
+  - A 2 s walk creeps at about 0.68 mm/s, about 1.7× the stand rate.
+- **Carry creep mechanism (existing logs).**
+  - Contacts deep inside the friction cone also slip: thumb 0.03–0.07 mm/s, middle 0.06–0.11 mm/s, at cone ratios 0.07–0.23. The slip rate rises with tangential load, and creep tracks the summed tangential load across 15 runs (r = 0.96).
+  - This is consistent with soft-contact tangential compliance under the fixed solver profile. No other profile was run.
+- **Gravity reference toward the thumb normal (DIAGNOSTIC ONLY, not adoptable).**
+  - Stand drift at 10 s: 2.4–3.0 mm; creep 0.22–0.28 mm/s.
+  - The finger normals used were taken from simulator contact logs. That is privileged information, so the result is not claimable, and the commit is held on the workstation, unpushed.
+  - It is being redone with normals derived from design data (hand model and grasp-library candidate), with a leak test.
