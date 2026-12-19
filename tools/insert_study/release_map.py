@@ -1,4 +1,4 @@
-"""Robot-free release map (physics, no hand): free part1 released in destination slot D01 at a set trailing-end x, roll
+"""Robot-free release map (physics, no hand): free trim (--part, default part1) released in destination slot (--slot, default D01) at a set trailing-end x, roll
 90 (nominal) or roll 90 plus 4 deg pitch, laterally centred, bottom 2 mm above the floor; free settle 2.5 s. Uses the
 settle-study harness (imported, not modified): compile_slot, body_cloud, placed, origin, simulate, set_profile.
 Per case: final pose (long-axis elevation, rotation from release, lowest point over floor, trailing pad x), stable/inside,
@@ -15,13 +15,14 @@ ap.add_argument('--out', required=True)
 ap.add_argument('--slot', default='D01')
 ap.add_argument('--part', default='part1', help='free trim family: part1, part2 or part3')
 ap.add_argument('--xs', default='', help='comma list of trailing-end x (mm); default: the standard map')
-ap.add_argument('--tilts', default='', help='comma list of tilt names (roll90, roll90_pitch4)')
+ap.add_argument('--tilts', default='', help='comma list of tilt names (roll90, roll90_pitch4, flat); default roll90,roll90_pitch4')
 args = ap.parse_args()
 sys.path.insert(0, args.harness)
 import settle_study as S
 
 XS = [float(v) for v in args.xs.split(',')] if args.xs else [-113, -90, -70, -50, -35, -29, -20, -10, 0, 6]
 TILTS = {'roll90': [90, 0, 0], 'roll90_pitch4': [90, 4, 0], 'flat': [0, 0, 0]}
+DEFAULT_TILTS = ['roll90', 'roll90_pitch4']
 SEEDS = [0, 1, 2]
 PAD_OVER_MM = 5.0
 
@@ -67,17 +68,15 @@ def compile_slot_part(scene, slot_index, part_id=args.part):
     return model, dest["slots"][slot_index], p
 
 
-if args.part != 'part1':
-    S.compile_slot = compile_slot_part
 slot_ids = [s['id'] for s in scene['racks'][1]['slots']]
 idx = slot_ids.index(args.slot)
-model, s, part = S.compile_slot(scene, idx)
+model, s, part = (compile_slot_part if args.part != 'part1' else S.compile_slot)(scene, idx)
 v = S.body_cloud(model, model.body('scanned').id)
 base = S.origin(s)
 S.set_profile(model, 'stick')
-out = dict(slot=args.slot, profile='stick', scope='physics, free part1 only, no hand; settle-study harness',
+out = dict(slot=args.slot, profile='stick', part=args.part, scope='physics, free %s only, no hand; settle-study harness' % args.part,
            cases=[])
-for tname, ang in ((k, TILTS[k]) for k in args.tilts.split(',')) if args.tilts else TILTS.items():
+for tname, ang in ((k, TILTS[k]) for k in args.tilts.split(',')) if args.tilts else ((k, TILTS[k]) for k in DEFAULT_TILTS):
     for X in XS:
         rows = []
         for seed in [None] + SEEDS:
