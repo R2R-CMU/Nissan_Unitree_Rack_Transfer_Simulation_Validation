@@ -11,6 +11,7 @@ Run:  python -m trimstack.insert_bench --err-mm 0 0 0 --dy -0.02 --dz 0 --out DI
 import argparse, json
 from pathlib import Path
 import numpy as np, mujoco as mj
+from scipy.spatial.transform import Rotation
 from .engine import scene_for, model
 from .job import ROOT
 from .motion import _layout
@@ -31,6 +32,14 @@ TRIG_ARM_RAD = .02       # rise over the baseline (rad) on any right-arm motor
 TRIG_TICKS = 20         # sustained for this many 1 ms ticks
 TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the segment
 ARM = slice(29, 36)     # right arm motors in actuator (motor) order
+CORR_STAGES = ('align at mouth', 'insert', 'lower')   # closed-loop wrist correction (encoders + FK only)
+CORR_EVERY = 20          # ticks between corrections (20 ms)
+CORR_MODE = 'p'           # 'p' proportional (default) or 'pi'
+CORR_KP = .5             # proportional gain on the least-squares step (mode 'p')
+CORR_KI = .05            # integral gain on the damped least-squares step
+CORR_STEP_RAD = .05      # clamp per step, per arm joint
+CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
+CORR_LAMBDA = .05        # damping of the least-squares solve
 PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
 PRE_PUSH_DEG = 3.       # and tilt over the settle
 GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
@@ -77,10 +86,13 @@ def classify(m, g):
 class Bench:
     def __init__(self, planner, q_hold, T_truth):
         self.P = planner
+        self.planner = planner
         self.m = model(scene_for('S15', 'standard', True, ROOT))
         self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
+        self.corr_on = False
+        self.off = np.zeros(43)     # accumulated arm target offset (motor order), from the integral term
         self.order = np.array([self.m.jnt_qposadr[self.m.actuator_trnid[a, 0]] - 7 for a in range(self.m.nu)])
         if not np.array_equal(self.order, planner.arm.order):
             raise RuntimeError('actuator order differs from the planner model')
@@ -136,6 +148,13 @@ class Bench:
             out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
         return out
 
+    def in_hand_slip(self):
+        """Part slip relative to the wrist (truth, evaluator only): mm vs the first in-hand pose of the run."""
+        rel = self.in_hand()
+        if self.ref is None:
+            self.ref = rel
+        return 1e3 * np.linalg.norm(rel[:3, 3] - self.ref[:3, 3])
+
     def in_hand(self):
         """Part pose in the wrist frame from the bench state (evaluator-side diagnostic only)."""
         m, d = self.m, self.d
@@ -147,6 +166,36 @@ class Bench:
 
     def name(self, g):
         return self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name
+
+    def wrist_fk(self, motor_angles):
+        """Planner FK of the hand body (same as the planned wrist) for a motor-order arm posture."""
+        q = self.d.qpos[:50].copy()
+        q[7:50][self.order] = motor_angles
+        return self.planner._fk(q)
+
+    def correct(self, target, sensed, rec):
+        """Closed-loop wrist correction on the arm target: damped least squares on the planned-vs-measured wrist
+        pose, integrated into self.off. Encoders and design FK only (no truth)."""
+        p_s, R_s = self.wrist_fk(sensed)
+        p_t, R_t = self.wrist_fk(target)
+        e_p = p_t - p_s
+        e_r = Rotation.from_matrix(R_t @ R_s.T).as_rotvec()
+        e = np.concatenate([e_p, e_r])
+        J = np.zeros((6, 7))
+        for j, k in enumerate(range(29, 36)):
+            dq = np.zeros(43); dq[k] = 1e-4
+            p2, R2 = self.wrist_fk(sensed + dq)
+            J[:3, j] = (p2 - p_s) / 1e-4
+            J[3:, j] = Rotation.from_matrix(R2 @ R_s.T).as_rotvec() / 1e-4
+        step = J.T @ np.linalg.solve(J @ J.T + CORR_LAMBDA ** 2 * np.eye(6), e)
+        if CORR_MODE == 'pi':      # proportional on the measured-vs-planned wrist error, plus a slow integral
+            self.off[29:36] = np.clip(self.off[29:36] + np.clip(CORR_KI * step, -CORR_STEP_RAD, CORR_STEP_RAD),
+                                      -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
+        else:                      # 'p': the offset follows the current error (no windup under motion lag)
+            self.off[29:36] = np.clip(CORR_KP * step, -CORR_LIMIT_RAD, CORR_LIMIT_RAD)
+        rec.setdefault('drift', []).append(dict(wrist_mm=round(1e3 * float(np.linalg.norm(e_p)), 2),
+                                             wrist_deg=round(float(np.degrees(np.linalg.norm(e_r))), 3),
+                                             off_max_rad=round(float(np.abs(self.off).max()), 4)))
 
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
@@ -169,6 +218,12 @@ class Bench:
             f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
             d = self.d
             sensed = d.qpos[7:50][self.order]
+            if self.corr_on and name in CORR_STAGES:
+                if i_tick % CORR_EVERY == 0:
+                    self.correct(target + self.off, sensed, rec)
+                target = target + self.off
+            if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
+                rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
             raw = f + self.kp * (target - sensed) - self.kd * d.qvel[6:49][self.order]
             if trigger:
                 e = np.abs(target[ARM] - sensed[ARM]).max()
@@ -229,9 +284,10 @@ def dest_slots(root):
     return {k: v for k, v in slots.items() if k.startswith('D')}
 
 
-def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None):
+def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score."""
     bench = Bench(planner, q_hold, T_truth)
+    bench.corr_on = bool(corr)
     bench.reset()
     d, m = bench.d, bench.m
     body = m.body(BENCH_PART).id
@@ -392,6 +448,7 @@ def main(argv=None):
     ap.add_argument('--replan', action='store_true', help='closed loop: replan the rest after the raise')
     ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
     ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous'])
+    ap.add_argument('--correct', action='store_true', help='closed-loop wrist correction on align, insert, lower')
     ap.add_argument('--lean', action='store_true', help='place mode: part rests on the lean (-y) slot wall')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
@@ -408,7 +465,8 @@ def main(argv=None):
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
                                                   a.open_order, a.lean)
             if a.replan else None)
-    res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest)
+    res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
+                      corr=a.correct)
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
     res['z_c'] = a.zc
     res['place'] = a.place
