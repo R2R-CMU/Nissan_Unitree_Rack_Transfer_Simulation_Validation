@@ -2600,3 +2600,19 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Reading.** The open-loop insert is not tolerant of realistic sensing error. Perception today: 4l in-hand about 1.6–2.3 mm; rack yaw not yet measured.
   - Next: default-off compliant insert (reduced lateral/yaw arm stiffness or an effort cap during insert, proprioception only) and a stall-triggered back-off and single retry.
   - These will be evaluated at 1 mm / 0.1° and 2 mm / 0.25°.
+
+### 19 Dec, 15:30 EST: development update (gates pending)
+
+- **Effort-maintaining grip (dev/carry efb1b643, TRIM_CARRY_GRIP_EFFORT, default off; proprioception only): negative result.**
+  - "Literal" mode (target = sensed + τ_hold/kp) is worse. Stand 9206: 38.1 mm at nav_start and 68.9 mm after 10 s, against 10.6 / 21.7 at baseline. Seed 9205 still loses the part.
+  - "Floor" mode holds closure effort through the walk (thumb_1 −0.92, middle_0 +0.58, index_0 +0.21 N·m, against about 0 at baseline), but drift is unchanged or slightly worse. Stand: 13.1–13.3 mm at nav_start, 19.9–21.2 mm after 10 s. Transfers 9200–9202: 11.5–16.2 mm at nav_start, 31.4–35.5 mm at the end.
+  - Closure effort is therefore not what limits drift. None of these 3 transfers docked (navigation). The floor-mode 9202 run did not lose its hold.
+- **Carry strategy.** Transit drift plateaus at about 30 mm / 10°, inside the dock re-estimate envelope (60 mm / 20°), and 4l re-estimates at dock to about 1.6 mm (n = 1). So in-hand drift is handled by re-estimation at the destination. The remaining carry risk is dropped parts (s9202 during the approach, s9205 during the posture ramp).
+- **Rack yaw at dock: absolute yaw is measurable.**
+  - The logged heading was 0 because the fit runs in an odometry-bias-corrected frame. Re-fitting the rack front with base yaw set to zero gives absolute heading.
+  - Residual against truth yaw: mean 0.01°, std 0.13–0.19° (9200–9202). The worst sample is 2.0° at 0.97 m range. Accelerometer tilt correction gives slope 1.02, r = 0.996.
+  - This meets the about 0.25° insert need. Caveat: sim depth is noise-free.
+- **Next: dock → insert wiring** on an integration branch (dev/carry merged with dev/insert-plan, no history rewrite), default off.
+  - Policy inputs: the rack-front fit at dock and the accepted 4l in-hand pose. No truth.
+  - On rejection, hold the part and report not placed.
+  - The first run is a wiring check on seed 9201, not a result.
