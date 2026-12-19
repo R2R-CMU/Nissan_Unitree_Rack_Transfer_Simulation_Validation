@@ -412,11 +412,38 @@ def _inverse3(b, targets, seed, limits=None):
 
     x, fun, nfev = solve_three_pad(pads_of, targets, DEFAULT_LIMITS if limits is None else limits, seed, penalty=penalty)
     h, q = gen(x)
-    return h, q, nfev
+    return h, q, nfev, float(np.sqrt(max(three_pad_cost(pads_of(x), targets), 0.0) / 3.0) * 1e3)   # residual: RMS pad error, mm
 
 
-def tail3_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=TAIL_APPROACHES,
-               offsets=(0.03, 0.06, 0.09, 0.12), spreads_mm=(6.0, 10.0)):
+def tail3_approaches(angles_deg=(0, -10, 10, -20, 20)):
+    """Hand motion directions (the convention of grasps._screen: the wrist starts behind pose0 along -approach): from above
+    through the mouth (-z, the hand moves down), and from the two open sides (+/-y), each rotated about the tail axis
+    (bench x) by the given angles."""
+    out = []
+    for base in ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0)):
+        for ang in angles_deg:
+            r = Rot.from_euler('x', ang, degrees=True).as_matrix() @ np.asarray(base, float)
+            out.append(tuple(float(v) for v in r))
+    return tuple(out)
+
+
+TAIL3_ASSIGNMENTS = ('index_plus_x', 'index_minus_x')
+
+
+def clip_tail_targets(targets, target_pair):
+    """Clip the index/middle targets to the tail extent: the x range spanned by the section's two points, padded by 12 mm."""
+    xs = [float(target_pair[0][0]), float(target_pair[1][0])]
+    lo, hi = min(xs) - 0.012, max(xs) + 0.012
+    out = []
+    for t in targets:
+        t = np.asarray(t, float).copy()
+        t[0] = min(max(t[0], lo), hi)
+        out.append(t)
+    return out
+
+
+def tail3_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=None,
+               offsets=(0.03, 0.06, 0.09, 0.12), spreads_mm=(6.0, 10.0, 14.0), assignments=TAIL3_ASSIGNMENTS):
     """Three-pad tail search: for each tail section, seed and spread, solve the thumb + index + middle inverse and keep the
     candidate when the open hand backs off along one approach. Returns (bank, rejects, evals); ids are '<pid>-tail3-...'."""
     if sections is None:
@@ -427,20 +454,25 @@ def tail3_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=TAIL_AP
     inv = np.linalg.inv(b.T)
     for j, (target, _) in enumerate(sections):
         first, other = target[0], target[1]
+        approaches_j = tail3_approaches() if approaches is None else approaches
         for spread in spreads_mm:
+          for asg in assignments:
             tg = three_pad_targets(first, other, spread)
+            if asg == 'index_minus_x':                  # swapped: index at -x, middle at +x
+                tg = [tg[0], tg[2], tg[1]]
+            tg = clip_tail_targets(tg, target)
             for seed in seeds:
-                h, q, n = _inverse3(b, tg, seed, limits=tail_limits(target))
+                h, q, n, resid = _inverse3(b, tg, seed, limits=tail_limits(target))
                 evals += n
                 shut = q.copy()
                 shut[1:3] -= 0.22                  # thumb opposes
                 shut[3:7] += 0.25                  # index and middle both close
                 shut = np.clip(shut, b.limits[:, 0], b.limits[:, 1])
                 checked, used = "no approach", None
-                for u in approaches:
+                for u in approaches_j:
                     checked = _screen(b, h, q, shut, approach=u, offsets=offsets)
                     if not isinstance(checked, str):
-                        used = list(u)
+                        used = [float(v) for v in u]
                         break
                 if isinstance(checked, str):
                     rejects[checked] += 1
@@ -456,7 +488,9 @@ def tail3_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=TAIL_AP
                     for i, (a, pt, d_) in hits.items()
                 ]
                 bank.append({
-                    "id": f"{b.pid}-tail3-{j}-{int(spread)}-{seed}",
+                    "id": f"{b.pid}-tail3-{j}-{int(spread)}-{asg}-{seed}",
+                    "ik_residual_mm": round(resid, 3),
+                    "assignment": asg,
                     "family": "tri",
                     "spread_mm": spread,
                     "section": meta_by_target[j],

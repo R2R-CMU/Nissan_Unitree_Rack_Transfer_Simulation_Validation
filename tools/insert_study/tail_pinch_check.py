@@ -68,6 +68,50 @@ def binding(P, q):
                                    P.m.geom(r).name or r, P.m.body(P.m.geom_bodyid[r]).name)
 
 
+def ik_diag(arm, seed, xyz, R, iters=55):
+    """Read-only replay of _Arm.solve (same iteration, same limits) that reports where a failed solve stops: the end
+    position and rotation error, and which arm joints sit at a bound. Classification: 'joint limit' when at least one
+    joint is pinned and the position error is above 0.2 mm; 'reach or singular' when nothing is pinned and the error is
+    above 5 mm. Only the planner's nominal-seed attempt is replayed (its fallback postures are not)."""
+    d, m = arm.d, arm.m
+    d.qpos[:] = seed
+    low, high = arm.ranges[0] + .012, arm.ranges[1] - .012
+    q = d.qpos[36:43]
+    err_n = rot_n = None
+    for _ in range(iters):
+        mj.mj_kinematics(m, d); mj.mj_comPos(m, d)
+        err = xyz - d.xpos[arm.hand]
+        omega = _rvec_diag(R @ d.xmat[arm.hand].reshape(3, 3).T)
+        err_n, rot_n = float(np.linalg.norm(err)), float(np.linalg.norm(omega))
+        if err_n < .00018 and rot_n < .002:
+            return dict(converged=True, pos_err_mm=round(1e3 * err_n, 3), rot_err_deg=round(float(np.degrees(rot_n)), 3), pinned=[], classification='replay mismatch (nominal-seed replay converged; planner failed)')
+        mj.mj_jacBody(m, d, arm.J[:3], arm.J[3:], arm.hand)
+        A = arm.J[:, 35:42].copy(); A[3:] *= .14
+        e = np.r_[err, .14 * omega]
+        dq = np.zeros(7)
+        for _k in range(7):
+            dq = A.T @ np.linalg.solve(A @ A.T + .00018 * np.eye(6), e)
+            stuck = ((q < low + 1e-6) & (dq < 0)) | ((q > high - 1e-6) & (dq > 0))
+            if not np.any(stuck):
+                break
+            A[:, stuck] = 0
+        if np.linalg.norm(dq) < 1e-6:
+            break
+        q[:] = np.clip(q + dq * (.18 / max(.18, np.max(abs(dq)))), low, high)
+    mj.mj_kinematics(m, d)
+    rot_n = float(np.linalg.norm(_rvec_diag(R @ d.xmat[arm.hand].reshape(3, 3).T)))   # rotation error at the final q
+    pinned = [dict(joint=int(k), margin_rad=round(float(min(q[k] - low[k], high[k] - q[k])), 4)) for k in range(7)
+              if min(q[k] - low[k], high[k] - q[k]) < 1e-3]
+    pos_mm = round(1e3 * float(np.linalg.norm(xyz - d.xpos[arm.hand])), 2)
+    cls = 'joint limit' if pinned and pos_mm > 0.2 else ('reach or singular' if pos_mm > 5.0 else 'not converged (small residual)')
+    return dict(converged=False, pos_err_mm=pos_mm, rot_err_deg=round(float(np.degrees(rot_n)), 2), pinned=pinned, classification=cls)
+
+
+def _rvec_diag(Rm):
+    from scipy.spatial.transform import Rotation as _R
+    return _R.from_matrix(Rm).as_rotvec()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out', type=Path)
@@ -122,6 +166,10 @@ def main():
             qo = P._solve_near(qo, *P._wrist_for_part(R_w, o_w))
         except Unreachable as exc:
             row.update(ik_ok=False, why=str(exc)[:100])
+            try:
+                row['ik_diag'] = ik_diag(P.arm, qo, *P._wrist_for_part(R_w, o_w))
+            except Exception as exc2:
+                row['ik_diag'] = 'error: %s' % str(exc2)[:80]
             rows.append(row)
             continue
         qc = qo.copy()

@@ -841,3 +841,21 @@ Counts (part1 tail, D01, -90 rest, kinematic only):
 - Not done: the rack clearance along pivot_resolve3 (no candidate reached it), the grip capacity and the roll check.
 
 Notes from review (not yet acted on): the index is fixed at +x and the middle at -x (either assignment could be tried); the middle target can fall past the tail end at deeper sections; the solver residual is not recorded per candidate.
+
+## Three-pad tail family, widened search (development; cause not isolated)
+
+Byte-for-byte check: the pair-family bank re-run (3 seeds x 2 sections) from commit 10e6a9a9 and the current code gives identical output files (bank 1 each, 102592 evals each). PASS (small bank).
+
+Widened search, corrected run (tri_wide_screen_v3: 288 inverse solves = 6 sections x 8 seeds x 3 spreads 6/10/14 mm x 2 digit assignments; 15 hand-motion directions: -z (from above through the mouth) and +/-y (from the open sides), each rotated about the tail axis by 0, +-10, +-20 deg; convention as grasps._screen):
+- Approach screen: 1 candidate in the bank; rejects 287 (open-contact 77, blocked-approach 168, one-sided 42).
+- Planner wrist IK at the -90 rest: 0 IK-ok. The one bank candidate (part1-tail3-0-10-index_plus_x-357) fails the IK: pos error 63.6 mm, rot error 27.7 deg, joints 0, 3, 4 and 5 pinned at their bounds.
+- Rack clearance and grip capacity: no survivors, so not run.
+- Result: 0 survivors.
+
+Superseded first run (wrong top-approach sign, found in review and corrected above): 288 solves -> 11 bank (open-contact 77, blocked 158, one-sided 42) -> 6 IK-ok -> 5 IK rejects (joint limit, joints 0 and 4 pinned, 43-45 mm). The six IK-ok candidates were from the upward (wrong-sign) approach, so they are not evidence for the three-pad family. Their grip capacity (pure couple 0 N m for all six) is recorded only as superseded.
+
+Not done: the blocked-approach breakdown by rack body and depth (the screen returns reason strings only); the reach-versus-collision split of the IK rejects (only the joint-limit classification exists).
+
+Three-pad tail regrasp at the -90 rest: kinematically unreachable in the searched space (development).
+
+Code notes: ik_diag rotation error is now taken at the final q. clip_tail_targets does not clip to the true tail extent at the current spreads (accepted limitation).
