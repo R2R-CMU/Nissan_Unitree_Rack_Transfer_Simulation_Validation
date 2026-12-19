@@ -284,6 +284,8 @@ class DestApproach(Approach):
     TWF_DIR = 1.0               # heading sign experiment (TRIM_DEST_TWF_DIR); +1 = turn toward sign(ey)
     TWF_TURN_S = 6.0            # a 90 deg turn at the 0.42 rad/s cap takes about 4 s
     TWF_TOL_RAD = .05
+    TWF_FORCE_LAT = 0.0         # test knob (TRIM_DEST_TWF_FORCE_LAT, default 0 = off): force one TWF correction at the dock settle
+    twf_forced = False
     twf = None
     twf_retry = None
     window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
@@ -316,9 +318,14 @@ class DestApproach(Approach):
         if not self.TWF:
             return False
         ey = float(self.goal[1] - self.y)
-        if (self.twf is None or self.twf['done']) and abs(ey) > self.TWF_MIN_M and self.twf_retry != self.retries:
-            self.twf = dict(stage='turn', h=float(self.TWF_DIR * np.sign(ey) * np.pi / 2), lat=abs(ey),
+        forced = self.TWF_FORCE_LAT > 0 and not self.twf_forced
+        if (self.twf is None or self.twf['done']) and (abs(ey) > self.TWF_MIN_M or forced) and self.twf_retry != self.retries:
+            lat = self.TWF_FORCE_LAT if forced else abs(ey)
+            self.twf_forced = self.twf_forced or forced
+            self.twf = dict(stage='turn', h=float(self.TWF_DIR * (np.sign(ey) or 1.0) * np.pi / 2), lat=lat,
                             t0=float(self.t), t1=float(self.t), done=False)
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='twf start', h=round(self.twf['h'], 4),
+                                       ey=round(float(ey), 4), lat=round(float(lat), 4), forced=bool(forced), retry=self.retries))
         return self.twf is not None and not self.twf['done']
 
     def _twf_twist(self, yaw):
@@ -405,7 +412,9 @@ class DestApproach(Approach):
             if self.t - self.last_seen > .16:
                 self.reason = 'Lost rack while settling'
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
-                if self.window is not None and not self._window_ok(yaw):
+                # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
+                forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
+                if (self.window is not None and not self._window_ok(yaw)) or forced_now:
                     if self.retries < self.MAX_RETRIES:
                         self.retries += 1
                         self.retry_t0 = float(self.t)
