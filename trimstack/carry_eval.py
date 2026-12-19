@@ -3,6 +3,8 @@
 Scope: the window from the first carry tick to the stop (docked, failed, or the tick cap). The pick-phase audit
 fields are not touched. Gates are development thresholds, labelled as such in the report.
 """
+import os
+
 import numpy as np
 import mujoco as mj
 from scipy.spatial.transform import Rotation
@@ -19,6 +21,12 @@ DOCK_XY_M = .02          # dev corridor threshold on base position at the destin
 DOCK_YAW_DEG = 2.
 HAND_BODY_PREFIX = ('right_hand_',)
 HAND_BODY_EXTRA = ('right_wrist_yaw_link',)
+# Amendment 14 (evaluation only, default off): periodic carry trace. TRIM_CARRY_TRACE=1 records one row every
+# TRIM_CARRY_TRACE_EVERY ticks (default 50 = 20 Hz at the 1 kHz engine tick). Never sent to the policy.
+TRACE = os.environ.get('TRIM_CARRY_TRACE', '0') == '1'
+TRACE_EVERY = int(os.environ.get('TRIM_CARRY_TRACE_EVERY') or '50')
+if TRACE and TRACE_EVERY < 1:
+    raise ValueError('TRIM_CARRY_TRACE_EVERY must be >= 1')
 
 
 def _yaw(q):
@@ -59,6 +67,7 @@ class CarryEval:
         self.fall = False
         self.lost = False
         self.first_fault = None
+        self.trace = [] if TRACE else None
 
     def start(self, d, k):
         w = d.xmat[self.hand].reshape(3, 3)
@@ -105,8 +114,37 @@ class CarryEval:
             self.fall = True
         if (np.linalg.norm(d.xpos[self.part] - d.xpos[self.hand]) > LOST_DIST_M or d.xpos[self.part, 2] < .05):
             self.lost = True
+        self.last = (k, p, drift, ang)
+        if self.trace is not None and (k - self.start_tick) % TRACE_EVERY == 0:
+            self.trace.append(self._row(d, k, p, drift, ang))
+
+    def _row(self, d, k, p, drift, ang):
+        """One trace row: part-hand distance, part height, pose drift and every contact touching the part or the
+        fixtures, grouped by body name. Evaluator-only."""
+        g = d.contact.geom
+        part_robot, part_fixture, part_floor, left = set(), set(), 0, set()
+        for x in g:
+            a, b = int(x[0]), int(x[1])
+            ba, bb = int(self.m.geom_bodyid[a]), int(self.m.geom_bodyid[b])
+            for u, v, bu, bv in ((a, b, ba, bb), (b, a, bb, ba)):
+                if self.obj[u]:
+                    if self.robot[v]:
+                        part_robot.add(self.m.body(int(self.m.geom_bodyid[v])).name)
+                    elif self.fixture[v]:
+                        part_fixture.add(self.m.body(bv).name)
+                    elif v == self.floor:
+                        part_floor += 1
+                if self.left_body[bu] and (self.obj[v] or self.fixture[v]):
+                    left.add(self.m.body(bu).name)
+        return dict(tick=int(k), t_rel=round((k - self.start_tick) * 0.001, 3), dist_mm=round(float(np.linalg.norm(p)) * 1000, 2),
+                    part_z=round(float(d.xpos[self.part, 2]), 4), drift_mm=round(drift, 2), angle_deg=round(ang, 2),
+                    part_robot=sorted(part_robot), part_fixture=sorted(part_fixture), part_floor=part_floor,
+                    left_contacts=sorted(left))
 
     def report(self, d, reason, policy_log, carry_end):
+        if self.trace is not None and getattr(self, 'last', None) is not None and (not self.trace or self.trace[-1]['tick'] != self.last[0]):
+            # Final row at the stop tick, so the loss or fault that ends the run is always in the trace.
+            self.trace.append(self._row(d, *self.last))
         base = d.qpos[:2]
         dx, dy = float(base[0] - self.goal[0]), float(base[1] - self.goal[1])
         dyaw = float(np.degrees(np.arctan2(np.sin(_yaw(d.qpos[3:7]) - _yaw(self.goal[3:7])),
@@ -140,4 +178,4 @@ class CarryEval:
             clean_carry=bool(clean),
             policy_events=policy_log,
             carry_end=carry_end,
-        )
+        ) | (dict(trace=self.trace) if self.trace is not None else {})
