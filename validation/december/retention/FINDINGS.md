@@ -2667,3 +2667,29 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Under investigation: whether the dock tolerance or the base-estimate error causes the false accepts, and whether the placement stage would start on a false dock.
 - **Station:** 8770 still serves the 16 Dec build (pick and unloaded loop only). A development build with a loaded-transfer mode and dev-run history is being staged. It shows the controller claim and the truth result separately.
 - **Navigation:** the owner approved the NAV3 development runs (0.20 m/s approach cap, with and without tighter braking, seeds 7000–7019, plus trace checks on 7000 and 7008). They are running.
+
+## 2026-12-19 17:40 — station transfer mode live; dock error source; insert yaw sweep; evaluator bug (development; gates pending)
+
+- **Station.** 8770 now serves build ab1a26f7 (branch dev/station-transfer). It is staged first: pick parity on S13 seed 0 matched the previous build, and one loaded transfer trial rendered end to end.
+  - New mode "Loaded transfer to D01 (development)", with a phase view from the run's own records. The controller's dock claim and the evaluation-truth corridor are shown separately.
+  - Dev transfer runs are shown read-only in history (text and phases, no video).
+  - The banner shows measured totals across mixed configurations: 257 runs, 30 controller dock claims, 6 with the base within 2 cm / 2° at the stop, 5 passing corridor_dev_ok, 0 with a placement segment.
+  - The previous build is kept for rollback, and /whole-body-old remains.
+- **Loaded dock error source**, seeds 9206–9215 (truth for evaluation only):
+  - The controller's lateral and range estimates match truth to about 1 mm.
+  - Lateral error grows during the walk (up to 195 mm) and is not corrected at close range. Classified as actuation.
+  - The yaw analysis is withdrawn: the logged heading was stale, and the gate yaw was never logged. Gate-yaw logging is being added.
+  - Base inside the corridor at the stop: 1/10 (9208, which was rejected at the in-hand estimate as "ambiguous").
+  - The controller's dock window (3 cm / 3° / 5 cm) is looser than the 2 cm / 2° corridor. A flagged tight acceptance with a placement gate is in progress.
+- **Insert yaw-offset sweep** (bench, hold 0, 20 draws each; Wilson 95%):
+
+  | Error level | Offset 0 | Offset +0.2° | Offset +0.4° |
+  |---|---|---|---|
+  | 1 mm / 0.1° | 18/20 (70–97%) | 20/20 (84–100%) | 18/20 (70–97%) |
+  | 2 mm / 0.25° | 14/20, 3 falls | 16/20, 1 fall | 16/20, 1 fall |
+
+  All intervals overlap, so no default change. A lateral-offset sweep is running.
+- **Evaluator bug found.** Four placement study tools pass a hard-coded solver warning count of 0 to the placement scorer: hand_pinch_trial, pinch_force_trial, pinch_physics_trial and free_settle.
+  - A run that hit NaN/Inf controls (actuator 7) was recorded as stable. It was still not placed, for other reasons.
+  - The fix and an audit of past records are in progress.
+  - The insert bench used for the Monte Carlo numbers counts warnings correctly.
