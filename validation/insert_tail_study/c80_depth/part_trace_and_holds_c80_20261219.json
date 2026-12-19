@@ -1,0 +1,261 @@
+{
+ "scope": "c80 development; release at +6.0 mm; squeeze 0.3 slerp; open 0.5; reversed retract; +z 1 mm; override 0.5 mm (logged). Development, not a pass claim.",
+ "determinism_seed0": {
+  "placed": {
+   "runA": true,
+   "runB": true,
+   "runC_fixed_code": true,
+   "same": true
+  },
+  "inside": {
+   "runA": true,
+   "runB": true,
+   "runC_fixed_code": true,
+   "same": true
+  },
+  "no_overhang": {
+   "runA": true,
+   "runB": true,
+   "runC_fixed_code": true,
+   "same": true
+  },
+  "stable": {
+   "runA": true,
+   "runB": true,
+   "runC_fixed_code": true,
+   "same": true
+  },
+  "partner_free_width_mm": {
+   "runA": 42.28,
+   "runB": 42.28,
+   "runC_fixed_code": 42.28,
+   "same": true
+  },
+  "mouth_setback_mm": {
+   "runA": 10.1,
+   "runB": 10.1,
+   "runC_fixed_code": 10.1,
+   "same": true
+  },
+  "orientation_error_deg": {
+   "runA": 8.65,
+   "runB": 8.65,
+   "runC_fixed_code": 8.65,
+   "same": true
+  },
+  "part_rack_ticks": {
+   "runA": 6827,
+   "runB": 6827,
+   "runC_fixed_code": 6827,
+   "same": true
+  },
+  "part_robot_ticks": {
+   "runA": 7423,
+   "runB": 7423,
+   "runC_fixed_code": 7423,
+   "same": true
+  },
+  "hand_rack_ticks": {
+   "runA": 0,
+   "runB": 0,
+   "runC_fixed_code": 0,
+   "same": true
+  },
+  "plan_overrides": {
+   "runA": [
+    {
+     "stage": "nudge",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    },
+    {
+     "stage": "retract",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    }
+   ],
+   "runB": [
+    {
+     "stage": "nudge",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    },
+    {
+     "stage": "retract",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    }
+   ],
+   "runC_fixed_code": [
+    {
+     "stage": "nudge",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    },
+    {
+     "stage": "retract",
+     "hand_part_min_mm": -0.21,
+     "override_mm": 0.5
+    }
+   ],
+   "same": true
+  },
+  "settled_in": {
+   "runA": "D01",
+   "runB": "D01",
+   "runC_fixed_code": "D01",
+   "same": true
+  }
+ },
+ "part_trace_seed0": {
+  "summary": {
+   "retract_start_s": 7.301,
+   "retract_end_s": 10.0,
+   "part_at_release_mm": [
+    237.332,
+    -257.827,
+    1119.653
+   ],
+   "part_at_retract_start_mm": [
+    237.001,
+    -263.62,
+    1113.958
+   ],
+   "part_at_retract_end_mm": [
+    235.893,
+    -263.778,
+    1113.47
+   ],
+   "part_at_final_mm": [
+    235.893,
+    -263.783,
+    1113.468
+   ],
+   "disp_release_to_retract_end_mm": 8.702,
+   "disp_retract_end_to_final_mm": 0.005
+  },
+  "contact_intervals_s": [
+   [
+    5.951,
+    6.388
+   ],
+   [
+    6.391,
+    6.4
+   ],
+   [
+    6.404,
+    6.421
+   ],
+   [
+    6.428,
+    6.446
+   ],
+   [
+    6.448,
+    6.448
+   ],
+   [
+    6.451,
+    7.402
+   ],
+   [
+    7.405,
+    7.425
+   ],
+   [
+    7.431,
+    7.433
+   ],
+   [
+    7.441,
+    7.441
+   ],
+   [
+    7.455,
+    7.455
+   ],
+   [
+    7.652,
+    7.654
+   ],
+   [
+    7.667,
+    7.668
+   ],
+   [
+    7.68,
+    7.681
+   ],
+   [
+    7.692,
+    7.693
+   ]
+  ],
+  "stages": [
+   [
+    "squeeze",
+    0.501
+   ],
+   [
+    "raise trim",
+    1.001
+   ],
+   [
+    "align at mouth",
+    2.651
+   ],
+   [
+    "insert",
+    3.251
+   ],
+   [
+    "release",
+    5.951
+   ],
+   [
+    "nudge",
+    6.551
+   ],
+   [
+    "retract",
+    7.301
+   ],
+   [
+    "walk posture",
+    10.001
+   ],
+   [
+    "free settle",
+    11.501
+   ]
+  ],
+  "sample_dt_s": 0.01
+ },
+ "replicate_holds": [
+  {
+   "seed": 1,
+   "hold": "hold_c80_s1",
+   "bench": "rejected by plan check (nudge stage hand-part)",
+   "hand_part_mm": -0.79
+  },
+  {
+   "seed": 2,
+   "hold": "hold_c80_s2",
+   "bench": "rejected by plan check (nudge stage hand-part)",
+   "hand_part_mm": -1.95
+  },
+  {
+   "seed": 3,
+   "hold": "hold_c80_s3",
+   "bench": "rejected by plan check (nudge stage hand-part)",
+   "hand_part_mm": -1.96
+  },
+  {
+   "seed": 4,
+   "hold": "hold_c80_s4",
+   "bench": "rejected by plan check (nudge stage hand-part)",
+   "hand_part_mm": -2.07
+  }
+ ]
+}

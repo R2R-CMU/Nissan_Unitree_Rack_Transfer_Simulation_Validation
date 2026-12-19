@@ -120,6 +120,7 @@ class Bench:
         self.log = []
         self.warn0 = 0
         self.ref = None
+        self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
 
     def reset(self):
         d, m = self.d, self.m
@@ -145,12 +146,14 @@ class Bench:
 
     def contacts(self):
         """Contact pairs that involve the part, the hand or the robot with the rack (dist <= 0)."""
-        out = dict(part_rack=0, hand_rack=0, part_robot=0, part_other=0, robot_rack=0, pairs=set())
+        out = dict(part_rack=0, hand_rack=0, part_robot=0, part_other=0, robot_rack=0, part_hand=0, pairs=set())
         for c in self.d.contact:
             if c.dist > 0:
                 continue
             k1, k2 = classify(self.m, c.geom1), classify(self.m, c.geom2)
             kinds = {k1, k2}
+            if kinds == {'part', 'hand'}:
+                out['part_hand'] += 1
             if kinds == {'part', 'rack'}:
                 out['part_rack'] += 1
             elif kinds == {'hand', 'rack'}:
@@ -328,6 +331,7 @@ class Bench:
             rec['pairs'] |= c['pairs']
             times.append(float(self.d.time))
             poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
+            self.hp_flag.append(int(c['part_hand'] > 0))
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
                 rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
@@ -364,8 +368,51 @@ def trailing_end_x(verts, pose):
     return float((verts @ mj_quat_to_mat(pose[3:7]).T + pose[:3])[:, 0].min())
 
 
+def part_trace(bench, times, poses, rel_start):
+    """Truth part pose every 10 ms from the release start (evaluator only), part-hand contact intervals, and the
+    displacement over the retract. Development diagnostic; never used by the policy."""
+    n = min(len(times), len(poses), len(bench.hp_flag))
+    marks = bench.stage_marks
+    def stage_at(i):
+        name = None
+        for nm, st in marks:
+            if st <= i:
+                name = nm
+        return name
+    samples = []
+    for i in range(rel_start or 0, n, 10):
+        samples.append([round(float(times[i]), 4), stage_at(i), np.round(poses[i], 6).tolist(), bench.hp_flag[i]])
+    intervals, start = [], None
+    for i in range(rel_start or 0, n):
+        if bench.hp_flag[i] and start is None:
+            start = i
+        if not bench.hp_flag[i] and start is not None:
+            intervals.append([round(float(times[start]), 4), round(float(times[i - 1]), 4)])
+            start = None
+    if start is not None:
+        intervals.append([round(float(times[start]), 4), round(float(times[n - 1]), 4)])
+    st_idx = [st for nm, st in marks if nm == 'retract']
+    r0 = st_idx[0] if st_idx else None
+    r1 = next((st for nm, st in marks if st_idx and st > r0), None) if r0 is not None else None
+    summ = {}
+    if rel_start is not None and r0 is not None and r0 < n:
+        p = lambda i: np.asarray(poses[min(i, n - 1)][:3], float)
+        end = min(r1 - 1, n - 1) if r1 is not None else n - 1
+        summ = dict(retract_start_s=round(float(times[r0]), 4), retract_end_s=round(float(times[end]), 4),
+                    part_at_release_mm=np.round(1e3 * p(rel_start), 3).tolist(),
+                    part_at_retract_start_mm=np.round(1e3 * p(r0), 3).tolist(),
+                    part_at_retract_end_mm=np.round(1e3 * p(end), 3).tolist(),
+                    part_at_final_mm=np.round(1e3 * p(n - 1), 3).tolist(),
+                    disp_release_to_retract_end_mm=round(1e3 * float(np.linalg.norm(p(end) - p(rel_start))), 3),
+                    disp_retract_end_to_final_mm=round(1e3 * float(np.linalg.norm(p(n - 1) - p(end))), 3))
+    return dict(sample_dt_s=0.01, stages=[[nm, round(float(times[st]), 4)] for nm, st in marks if st < n],
+                contact_intervals_s=intervals, samples=samples, summary=summ, ticks=n,
+                flag_aligned=len(bench.hp_flag) == len(poses))
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
-                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.)):
+                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
+                trace_part=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -373,6 +420,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth)
+    bench.stage_marks = []
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
     bench.reset()
@@ -396,6 +444,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     while pending:
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
+        bench.stage_marks.append((name, n0))
         if name == 'release':
             rel_start = n0
         if name == 'push':
@@ -514,6 +563,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # pose. The second re-measure matters: the in-hand pose moves (slips ~8 mm) during the replanned raise.
             pending = rest_fn(bench)
             replans += 1
+    bench.stage_marks.append(('free settle', len(poses)))
     bench.run('free settle', FREE_SETTLE_S, np.repeat([last_a], 2, 0), np.repeat([last_f], 2, 0), times, poses)
     T, P = np.asarray(times), np.asarray(poses)
     robot_touching = bool(bench.contacts()['part_robot'] > 0)
@@ -530,6 +580,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if trace_part:
+        res['part_trace'] = part_trace(bench, times, poses, rel_start)
     if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
         push_rep['fail'] = bench.push_fail
     if sep_fn is not None:
@@ -701,6 +753,8 @@ def main(argv=None):
                     help='insert mode: the release retract retraces the insert track (fingers held at the release posture)')
     ap.add_argument('--insert-stop-m', type=float, default=None,
                     help='insert mode: hand-to-rack clearance (m) that stops the insert (default PUSH_STOP_M; -1 = no stop)')
+    ap.add_argument('--trace-part', action='store_true',
+                    help='DEVELOPMENT: write <label>_part_trace.json (truth part pose every 10 ms from the release, part-hand contact intervals)')
     ap.add_argument('--seed', type=int, default=None,
                     help='engine seed of the grasp (pick) to use; must equal the seed of --hold-run (default: the recorded seed-0 hold)')
     ap.add_argument('--hold-run', default=None,
@@ -764,7 +818,8 @@ def main(argv=None):
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part)
+    trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
@@ -791,6 +846,8 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
+    if trace is not None:
+        (out / (a.label + '_part_trace.json')).write_text(json.dumps(trace, default=float))
     print(json.dumps({k: res.get(k) for k in ('label', 'placed', 'failed', 'lean_side', 'partner_free_width_mm',
                                               'mouth_setback_mm', 'final_half_second_span_mm',
                                               'final_half_second_angle_deg', 'part_rack_ticks', 'hand_rack_ticks',
