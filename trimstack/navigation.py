@@ -70,6 +70,7 @@ BRAKE_HOLD_T0_S, BRAKE_HOLD_T1_S = .5, 1.4       # hold only after the coast (ab
 # Visual age gate: depth frames arrive every 0.1 s (trace last_seen steps 0.10 s) and --sensor-latency adds one frame,
 # so a fresh frame can be up to 0.2 s old.
 BRAKE_HOLD_STALE_S = .2
+BRAKE_TIGHT_X_M, BRAKE_TIGHT_Y_M, BRAKE_TIGHT_YAW_RAD = .02, .02, .05   # NAV3_BRAKE_TIGHT deadbands
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -219,13 +220,17 @@ def _brake_hold_twist(app, yaw):
         return np.zeros(3)
     if not (BRAKE_HOLD_T0_S <= app.t - app.halt <= BRAKE_HOLD_T1_S):   # after the coast, before the settle window ends
         return np.zeros(3)
+    # dev/nav3 NAV3_BRAKE_TIGHT=1 (panel 7200-7239 diagnosis): deadbands inside the corridor, so the hold acts before the
+    # settle drift reaches the tolerance edge (the 0.075 m / 0.16 rad deadbands only engaged once the corridor had failed).
+    x_db, y_db, yaw_db = (BRAKE_TIGHT_X_M, BRAKE_TIGHT_Y_M, BRAKE_TIGHT_YAW_RAD) if os.environ.get('NAV3_BRAKE_TIGHT') == '1' \
+        else (BRAKE_HOLD_X_M, BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD)
     vx = 0.
     ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack)
-    if ex > BRAKE_HOLD_X_M:                      # forward only: a backward hold at 0.15 m/s steps in place and stalls the stop
+    if ex > x_db:                                # forward only: a backward hold at 0.15 m/s steps in place and stalls the stop
         vx = BRAKE_HOLD_VX
     ey = float(app.goal[1] - app.y)
-    vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
-    wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
+    vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > y_db else 0.
+    wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > yaw_db else 0.
     return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
 
 
