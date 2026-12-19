@@ -1,0 +1,157 @@
+{
+ "label": "DEVELOPMENT; gate pending; not a pass claim. PARTIAL at time of writing (see n per row). Creep rows use world-frame wrist-measured direction per hold, belief = sample minus creep; rotation is a yaw-only bound (0.6 deg). Planner-base MC: isotropic sigma levels, holds 0 and 2, 20 draws per level per hold. Summaries only.",
+ "rows": {
+  "translation": {
+   "r0p3_T5p95": {
+    "n": 40,
+    "counts": {
+     "placed": 31,
+     "missed": 9
+    },
+    "placed_wilson95": [
+     62.5,
+     87.7
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     29.93,
+     40.41
+    ]
+   },
+   "r0p5_T5p95": {
+    "n": 40,
+    "counts": {
+     "placed": 29,
+     "missed": 9,
+     "plan_failed": 2
+    },
+    "placed_wilson95": [
+     57.2,
+     83.9
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     29.91,
+     36.17
+    ]
+   },
+   "r0p3_T2p0": {
+    "n": 40,
+    "counts": {
+     "placed": 35,
+     "missed": 5
+    },
+    "placed_wilson95": [
+     73.9,
+     94.5
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     30.06,
+     42.23
+    ]
+   },
+   "r0p5_T2p0": {
+    "n": 40,
+    "counts": {
+     "placed": 31,
+     "missed": 9
+    },
+    "placed_wilson95": [
+     62.5,
+     87.7
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     29.99,
+     41.99
+    ]
+   }
+  },
+  "rotation_bound": {
+   "rotz_plus0p6": {
+    "n": 40,
+    "counts": {
+     "placed": 40
+    },
+    "placed_wilson95": [
+     91.2,
+     100.0
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     36.85,
+     40.94
+    ]
+   },
+   "rotz_minus0p6": {
+    "n": 40,
+    "counts": {
+     "placed": 20,
+     "missed": 20
+    },
+    "placed_wilson95": [
+     35.2,
+     64.8
+    ],
+    "pelvis_drop_gt50": null,
+    "partner_min_max": [
+     30.73,
+     30.73
+    ]
+   }
+  },
+  "planner_base_mc": {
+   "L1_1mm_0p1deg": {
+    "n": 40,
+    "counts": {
+     "placed": 32,
+     "missed": 8
+    },
+    "placed_wilson95": [
+     65.2,
+     89.5
+    ],
+    "pelvis_drop_gt50": 0,
+    "partner_min_max": [
+     29.91,
+     41.4
+    ]
+   },
+   "L2_2mm_0p25deg": {
+    "n": 40,
+    "counts": {
+     "placed": 27,
+     "missed": 13
+    },
+    "placed_wilson95": [
+     52.0,
+     79.9
+    ],
+    "pelvis_drop_gt50": 4,
+    "partner_min_max": [
+     29.91,
+     43.78
+    ]
+   },
+   "L3_3mm_0p5deg": {
+    "n": 3,
+    "counts": {
+     "placed": 2,
+     "missed": 1,
+     "not_run": 37
+    },
+    "placed_wilson95": [
+     20.8,
+     93.9
+    ],
+    "pelvis_drop_gt50": 1,
+    "partner_min_max": [
+     30.15,
+     32.09
+    ]
+   }
+  }
+ },
+ "note_fall": "pelvis_drop_gt50 counted only for planner-base MC rows (rack log on)."
+}
