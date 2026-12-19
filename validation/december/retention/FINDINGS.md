@@ -2379,3 +2379,26 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - Counter-clockwise loaded turns of 0.6 and 1.0 rad complete within about 2°. The pelvis translates 0.01–0.10 m. In-hand drift is about 2–3 mm in most runs.
   - Clockwise turns (the direction away from the held part's side) stalled in every valid run so far, short of the commanded angle. Stalled runs show larger drift, 6–10 mm.
   - Two part drops at small turns happened near the segment start, with the phase under analysis. Two runs are INVALID because the back-out lost the rack fit.
+
+### 19 Dec, 08:44 EST: loaded locomotion characterisation (development; gate pending)
+
+The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev config, then a back-out on the policy's own head-depth range to 1.8 m. Truth is evaluation only. Runs: S15, seeds 9001–9056.
+
+| condition | VALID | stalled | truth dyaw (seg end) | translation m (sd) | drift max mm / deg (mean) |
+|---|---|---|---|---|---|
+| turn +0.3 rad @0.42 | 5 | 1 | 15.9° of 17.2 | 0.016 (0.007) | 4.7 / 1.7 |
+| turn −0.3 rad @0.42 | 5 | 5 | −10.8° | 0.011 (0.005) | 7.4 / 2.4 |
+| turn +0.6 rad @0.42 | 5 | 1 | 33.0° of 34.4 | 0.044 (0.021) | 4.8 / 1.7 |
+| turn −0.6 rad @0.42 | 4 | 4 | −28.1° | 0.037 (0.035) | 7.7 / 2.6 |
+| turn +1.0 rad @0.42 | 5 | 0 | 57.3° of 57.3 | 0.089 (0.021) | 4.1 / 1.4 |
+| turn −1.0 rad @0.42 | 3 | 3 | −50.5° | 0.048 (0.012) | 6.2 / 2.2 |
+| turn +1.0 rad @0.20 | 3 | 2 | 54.7° | 0.080 (0.032) | 5.0 / 1.7 |
+| turn −1.0 rad @0.20 | 3 | 3 | −8.3° | 0.010 (0.002) | 9.0 / 3.1 |
+| hold 3 s (control) | 3 | – | – | 0.010 (0.003) | 4.6 / 1.8 |
+
+- **Asymmetry.** Counter-clockwise loaded turns complete. Clockwise turns stall in every valid run: the robot overshoots to about −12°, then holds while the policy keeps commanding yaw. The policy's own heading agrees with truth, so this is a locomotion response, not an estimation error. The cause in SONIC is not isolated.
+- **Drift is not turn-induced.** A stationary loaded stand drifts as much (4.6 mm mean max in 3 s, n = 3). The part creeps in the c80 carry posture. That is a retention issue for gate 1 under the carry posture, and it is being characterised next (10 s holds).
+- **Walks.** vx 0.2 m/s realises about 0.10 m/s with the part held. Seven 3 s walks came within 1.39–1.48 m of a rack, so they are INVALID under the 1.5 m clearance rule and are recorded only. 2 s walks follow.
+- **Failures and drops.** Two part drops happened at or before the segment start. Failures before the segment: 5 of 51 in the main batch (back-out lost the rack fit), and 2 of 5 hold controls (one back-out, one pick "opposed finger load lost"). These tripped the 20% stop rule for that set.
+- **Default posture.** The TRIM_LEFT_HOME=1 posture collides (left thumb with left hip) on S15 seeds 9001 and 7 and S13 seed 7. Not yet fixed.
+- **Next.** 2 s walks, 10 s hold control, and a counter-clockwise-only 270° turn as a substitute for clockwise 90°.
