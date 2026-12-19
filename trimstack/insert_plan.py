@@ -130,6 +130,7 @@ class InsertPlanner:
         self.slot_xy = [(float(op['pos'][0]), float(op['pos'][0]) + float(op['size'][0])),
                         (float(op['pos'][1]) - float(op['size'][1]) / 2, float(op['pos'][1]) + float(op['size'][1]) / 2)]
         self.y_c = float(op['pos'][1] if y_c is None else y_c)
+        self.centre_com = False
         self.z_c = float(op['pos'][2] if z_c is None else z_c)
         self.mouth_x = float(mouth_x)
         self.base = np.asarray(base, float).copy()
@@ -306,6 +307,7 @@ class InsertPlanner:
         torso0 = q0[19:22].copy()
         self.report = dict(slot=self.slot, candidate=candidate.get('id'), failure=None)
 
+        self.centre_com = bool(place)
         o_align, o_final = self.targets()
         hold = self._part_pose(q0)
         self.report.update(hold_origin=hold[:3, 3].round(4).tolist(), align_origin=o_align.round(4).tolist(),
@@ -408,12 +410,12 @@ class InsertPlanner:
             z_floor_c = self.floor_z + float(self.hi[1])
             lp = []
             for z in np.linspace(o_stop[2], z_floor_c, N_LOWER):
-                lp.append(self._wrist_for_part(ROT_X_90, np.array([o_stop[0], self.y_c, z])))
+                lp.append(self._wrist_for_part(ROT_X_90, np.array([o_stop[0], o_stop[1], z])))
             qlow = run('lower', lambda: self._ik_track(qi[-1], lp))
             stages.append(('lower', LOWER_S, qlow, 'full'))
             base_q = qlow[-1]
-            o_stop = np.array([o_stop[0], self.y_c, z_floor_c])
-            o_final = np.array([o_final[0], self.y_c, z_floor_c])   # the setback is reached on the floor
+            o_stop = np.array([o_stop[0], o_stop[1], z_floor_c])
+            o_final = np.array([o_final[0], o_final[1], z_floor_c])   # the setback is reached on the floor
             self.report['stop_contact'] = self._support(o_stop)
 
         # 4 release: fingers open at the stop posture; the arm is still.
@@ -636,8 +638,11 @@ class InsertPlanner:
         """Part-origin targets (origin = CAD bounding-box centre) for align and for the end of the insert.
         The gripped (-x) end finishes SETBACK_M inside the mouth, as the source placement does
         (S13 origin x = 0.2318 = SETBACK_M - lo_x)."""
-        o_align = np.array([self.mouth_x - FRONT_OFF_M - self.hi[0], self.y_c, self.z_c])
-        o_final = np.array([self.mouth_x + SETBACK_M - self.lo[0], self.y_c, self.z_c])
+        # centre_com: the origin is offset so the COM (world y = -CAD z) sits on the slot centre line; the
+        # part then stands on its base with no lateral offset (the settle study parts are laterally centred)
+        y = self.y_c + (float(self.com[2]) if self.centre_com else 0.)
+        o_align = np.array([self.mouth_x - FRONT_OFF_M - self.hi[0], y, self.z_c])
+        o_final = np.array([self.mouth_x + SETBACK_M - self.lo[0], y, self.z_c])
         return o_align, o_final
 
     def _hand_rack(self, q):
