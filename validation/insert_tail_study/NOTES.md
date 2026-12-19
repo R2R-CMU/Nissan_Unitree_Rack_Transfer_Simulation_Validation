@@ -99,3 +99,33 @@ Reading: pushing along the inclined tail axis (which carries a +z component) lif
 occurs at -57 to -75 mm in every variant. No variant reaches -20 mm.
 
 Not done: fingertip (non-sphere) IK check along the B3 path with rack clearance >=5 mm.
+
+## Other families: free release map (robot-free, physics, stick profile, 4 runs per case)
+
+Tool: tools/insert_study/release_map.py --part (part2/part3 selectable; the harness hardcodes part1). Part2 at D01 and
+part3 at D13 (part3 is compatible only with D13-D18; part2 and part1 are compatible with D01-D12).
+Part1 reference: out36 release map (D01, roll90).
+
+Part2 (807 mm long, 98 x 75 mm section), D01, roll 90, trailing-end X (mm) -> trailing pad x (mm), elev (deg), lowest over floor (mm), inside, partner clearance (mm), distinct finals:
+- -113: pad -111.0..-112.2, elev 0.33, lowest -5.9, inside F, partner 31-33, distinct 1
+- -90: pad -88.1..-89.1, lowest -3.2, inside F, partner 32-33
+- -50: pad -48.1..-49.3, lowest -1.8
+- -20: pad -18.1..-19.8, lowest -0.7
+- -10: pad -8.0..-9.8, lowest -0.3
+- 0: pad +0.2..+1.9, elev -0.11, lowest -0.01, inside T, partner 29.7, distinct 1
+- +6: pad +6.2..+7.9, elev -0.11, lowest -0.01, inside T, partner 29.7, distinct 1
+- Pad over floor (>= +5 mm) first reached at X >= about +4 mm (roll 90). Flat-lying rest, stable in all 4 runs per case.
+
+Part2, roll 90 + 4 deg pitch, D01:
+- -20: pad -24.0..-26.4; -10: -14.0..-16.4; 0: -4.0..-6.4; +4: -1.1..+0.1; +6: -0.2..+2.1; +10: +3.8..+6.1 (partner 16-18 mm, inside T at +6, +10)
+- Pad over floor (>= +5 mm) reached at X >= about +10 mm (pitch 4); 3 of 4 runs at +10 reach +5.0 (margin ~0 mm).
+
+Part3 (494 mm long, 244 x 71 mm section), D13, flat (roll 0), trailing-end X -> pad:
+- -113: pad +41.0..+41.6; -50: +103.97..+104.6; -10: +144.0..+144.6; 0: +154.0..+154.6; +6: +160.0..+160.6
+- elev -0.74, lowest -0.01, stable 4/4 each case, distinct 1, partner 76 mm.
+- The rest sits about 154 mm further inward than the release X (pad = X + ~154 mm) at every X tested: the final pad is set by the settle, not by X. Pad over floor holds at every X tested (min margin +36 mm at X -113).
+- 'inside' is F at X < 0 (the flags are reported as the tool computes them; not interpreted here).
+- Roll 90 is not a valid orientation for part3 (244 mm width in z exceeds the 90 mm D13 opening); the flat rest is the only one tested.
+
+Not computed: hand depth limit (open and closed) for part2 and part3 (the insert planner, grasp library and hull are part1-only in this tree); wrist IK per slot for part1 beyond D01 (notes: D02-D06 fail at the current docking at the first step; D07-D12 not tested).
+Part1 hand depth (from earlier tail study): open fingers at X=-90 clear 5 mm only at 0.6 opening; full open fails at -90.

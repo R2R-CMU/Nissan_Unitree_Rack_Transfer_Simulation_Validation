@@ -1,0 +1,1387 @@
+{
+ "slot": "D13",
+ "profile": "stick",
+ "scope": "physics, free part1 only, no hand; settle-study harness",
+ "cases": [
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -113,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.134586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 41.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.135123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 41.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.134625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 41.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.133639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 40.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -90,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.157586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 64.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.158123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 64.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.157625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 64.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.156639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 63.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -70,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.177586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 84.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.178123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 84.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.177625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 84.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.176639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 83.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -50,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.197586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 104.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.198123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 104.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.197625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 104.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.196639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 103.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -35,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.212586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 119.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.213123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 119.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.212625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 119.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.211639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 118.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -29,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.218586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 125.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.219123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 125.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.218625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 125.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.217639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 124.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -20,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.227586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 134.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.228123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 134.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.227625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 134.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.226639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 133.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": -10,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.237586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 144.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.238123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 144.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.237625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 144.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.236639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 143.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": 0,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.247586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 154.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.248123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 154.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.247625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 154.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.246639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 153.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  },
+  {
+   "tilt": "flat",
+   "trailing_end_x_mm": 6,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.253586,
+      -0.400764,
+      0.681026,
+      0.999835,
+      0.016984,
+      0.00644,
+      -0.000792
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 160.57,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.521,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.254123,
+      -0.401689,
+      0.681026,
+      0.999824,
+      0.01701,
+      0.006371,
+      -0.004797
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 160.61,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 75.937,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.253625,
+      -0.398965,
+      0.681026,
+      0.999827,
+      0.017004,
+      0.006387,
+      -0.003897
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 160.22,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 78.224,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.252639,
+      -0.401567,
+      0.681026,
+      0.999833,
+      0.016966,
+      0.006486,
+      0.001949
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 159.97,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.74,
+     "rotation_from_release_deg": 2.08,
+     "stable": true,
+     "inside": true,
+     "span_mm": 0.0,
+     "angle_deg": 0.0,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 76.674,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row3_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  }
+ ]
+}

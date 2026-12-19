@@ -13,6 +13,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
 ap.add_argument('--out', required=True)
 ap.add_argument('--slot', default='D01')
+ap.add_argument('--part', default='part1', help='free trim family: part1, part2 or part3')
 ap.add_argument('--xs', default='', help='comma list of trailing-end x (mm); default: the standard map')
 ap.add_argument('--tilts', default='', help='comma list of tilt names (roll90, roll90_pitch4)')
 args = ap.parse_args()
@@ -20,7 +21,7 @@ sys.path.insert(0, args.harness)
 import settle_study as S
 
 XS = [float(v) for v in args.xs.split(',')] if args.xs else [-113, -90, -70, -50, -35, -29, -20, -10, 0, 6]
-TILTS = {'roll90': [90, 0, 0], 'roll90_pitch4': [90, 4, 0]}
+TILTS = {'roll90': [90, 0, 0], 'roll90_pitch4': [90, 4, 0], 'flat': [0, 0, 0]}
 SEEDS = [0, 1, 2]
 PAD_OVER_MM = 5.0
 
@@ -43,6 +44,31 @@ def cluster_count(rows, tol_x=2.0, tol_tilt=1.0, tol_z=2.0):
 
 
 scene = S.manifest()
+
+
+def compile_slot_part(scene, slot_index, part_id=args.part):
+    """settle_study.compile_slot with the free part selectable (the harness hardcodes part1; harness file not modified)."""
+    import xml.etree.ElementTree as ET
+    import mujoco as _mj
+    dest = scene["racks"][1]
+    part = next(p for p in scene["parts"] if p["id"] == part_id)
+    p = dict(part, id="scanned")
+    root = ET.Element("mujoco", model="90902 single settle")
+    ET.SubElement(root, "option", timestep=".001", integrator="implicitfast", solver="Newton",
+                  iterations="50", cone="elliptic", impratio="5", gravity="0 0 -9.81")
+    a = ET.SubElement(root, "asset")
+    w = ET.SubElement(root, "worldbody")
+    S.add_rack(w, dest)
+    from build import ROOT
+    for suffix, path in [("_skin", p["visual"])] + [("_h%d" % j, h) for j, h in enumerate(p["collision"])]:
+        ET.SubElement(a, "mesh", name="scanned" + suffix, file=str(ROOT / path), inertia="shell")
+    S.add_trim(w, {"pos": [0, 0, 0], "quat": [1, 0, 0, 0]}, p, "scanned")
+    model = _mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    return model, dest["slots"][slot_index], p
+
+
+if args.part != 'part1':
+    S.compile_slot = compile_slot_part
 slot_ids = [s['id'] for s in scene['racks'][1]['slots']]
 idx = slot_ids.index(args.slot)
 model, s, part = S.compile_slot(scene, idx)
