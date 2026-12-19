@@ -354,7 +354,7 @@ def trailing_end_x(verts, pose):
 
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
-                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None):
+                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.)):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -413,12 +413,19 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # stop replan: re-measure in the hand at the stop and shift the rest of the wrist reference onto the line
             stop_rep.append(bench.stop_replan(bench.d.qpos[7:50][bench.order], bench.in_hand()))
         if name == 'settle':
-            P_s = np.asarray(poses[n0:])
+            # the gate reads the MEASURED stream only: truth plus the labelled stand-in error, constant over the window.
+            # Truth (poses) is used below only for the evaluator's place_eval record, never for the stop/go decision.
+            P_s = np.asarray(poses[n0:]).copy()
+            P_s[:, :3] += np.asarray(err_mm, float) * 1e-3
             disp = 1e3 * float(np.linalg.norm(P_s[-1, :3] - P_s[0, :3]))
             tilt = float(np.degrees(2 * np.arccos(min(1., abs(float(np.dot(P_s[0, 3:7], P_s[-1, 3:7])))))))
-            T_w, P_w = np.asarray(times[rel_start:]), np.asarray(poses[rel_start:])
+            T_w = np.asarray(times[rel_start:])
+            P_w = np.asarray(poses[rel_start:]).copy()
+            P_w[:, :3] += np.asarray(err_mm, float) * 1e-3
             pre = score(bench.verts, T_w, P_w, dest, list(slots.values()), robot_touching=False, warnings=0)
-            pre_push = dict(disp_mm=round(disp, 2), tilt_deg=round(tilt, 2), place_eval={
+            truth_pre = score(bench.verts, np.asarray(times[rel_start:]), np.asarray(poses[rel_start:]), dest,
+                              list(slots.values()), robot_touching=False, warnings=0)
+            pre_push = dict(disp_mm=round(disp, 2), tilt_deg=round(tilt, 2), truth_place_eval_report_only={k: truth_pre[k] for k in ('mouth_setback_mm', 'lean_side') if k in truth_pre}, place_eval={
                 k: v for k, v in pre.items() if isinstance(v, (bool, int, float, str, type(None)))})
             # pre-push gate (redefined): correct opening (place_eval), resting on the floor (lowest vertex within
             # GATE_FLOOR_MM of the slot floor), still during the settle, and the hand clear of the rack during it.
@@ -676,7 +683,7 @@ def main(argv=None):
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()

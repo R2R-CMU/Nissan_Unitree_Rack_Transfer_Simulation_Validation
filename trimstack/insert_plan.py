@@ -99,17 +99,40 @@ def _cad_triangles(root, part_id):
     return raw['xyz'].astype(float)
 
 
-def _insert_model(root, part_id):
-    """approach.xml plus one massless convex part body welded to the right wrist.
+_PIECES = {}
 
-    The part geom has no contacts (contype = conaffinity = 0). Clearance to racks and robot is
-    measured with explicit distance queries, so the hand grip never needs a contact mask."""
+
+def _part_pieces(root):
+    """The bench part's convex collision pieces (body frame, same origin as the CAD), read from the bench model
+    (the same 146 collision meshes the bench collides through). Cached per root."""
+    key = str(root)
+    if key not in _PIECES:
+        from .engine import scene_for, model       # local: the bench model is compiled once per process
+        ms = model(scene_for('S15', 'standard', True, root))
+        out = []
+        for g in range(ms.ngeom):
+            name = ms.geom(g).name or ''
+            if ms.body(ms.geom_bodyid[g]).name == 'part_S15' and name.startswith('part_S15_h'):
+                mid = ms.geom_dataid[g]
+                adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
+                out.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
+        _PIECES[key] = out
+    return _PIECES[key]
+
+
+def _insert_model(root, part_id):
+    """approach.xml plus one massless part body welded to the right wrist, made of the bench's convex collision
+    pieces (the same set the bench collides through, not one hull: a hull fills the concave interior).
+
+    The part geoms have no contacts (contype = conaffinity = 0). Clearance to racks and robot is measured with
+    explicit distance queries (_pieces_dist), so the hand grip never needs a contact mask."""
     spec = mj.MjSpec.from_file(str(Path(root) / 'approach.xml'))
     hull, lo, hi, part = _cad(root, part_id)
-    spec.add_mesh(name=PART_GEOM + '_mesh', uservert=hull.flatten().tolist())
     body = spec.body(WRIST_PARENT).add_body(name=PART_BODY, pos=[0., 0., 0.], quat=[1., 0., 0., 0.])
-    body.add_geom(name=PART_GEOM, type=mj.mjtGeom.mjGEOM_MESH, meshname=PART_GEOM + '_mesh',
-                  density=1e-9, contype=0, conaffinity=0)
+    for i, V in enumerate(_part_pieces(root)):
+        spec.add_mesh(name='%s_%d_mesh' % (PART_GEOM, i), uservert=V.flatten().tolist())
+        body.add_geom(name='%s_%d' % (PART_GEOM, i), type=mj.mjtGeom.mjGEOM_MESH, meshname='%s_%d_mesh' % (PART_GEOM, i),
+                      density=1e-9, contype=0, conaffinity=0)
     return spec.compile(), lo, hi, part
 
 
@@ -241,13 +264,15 @@ class InsertPlanner:
         self.mass = float(self.part['mass_kg'])
         self.com = np.asarray(self.part['com_m'], float)
         self.part_body = self.m.body(PART_BODY).id
-        self.part_geom = self.m.geom(PART_GEOM).id
+        self.piece_geoms = np.array([self.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(self.root)))], dtype=int)
+        self.piece_set = set(int(g) for g in self.piece_geoms)
+        self.piece_R = np.array([mj_quat_to_mat(self.m.geom_quat[g]) for g in self.piece_geoms])
         self.arm = self._bind_arm()
         self.rack_geoms, self.robot_geoms, self.hand_geoms = [], [], []
         self.palm_geoms = []
         for g in range(self.m.ngeom):
             name = self.m.body(self.m.geom_bodyid[g]).name
-            if g in (self.part_geom, self.arm.floor) or name == 'world':
+            if g in self.piece_set or g == self.arm.floor or name == 'world':
                 continue
             if name in RACK_BODIES:
                 self.rack_geoms.append(g)
@@ -344,28 +369,52 @@ class InsertPlanner:
             raise Unreachable('discontinuous insert track')
         return out
 
+    def _place_pieces(self, d, pose):
+        """Place every part piece at world pose (p, R): body origin p, body rotation R (the model's piece offsets kept)."""
+        p, Rb = pose
+        g = self.piece_geoms
+        d.geom_xpos[g] = p + (Rb @ self.m.geom_pos[g].T).T
+        d.geom_xmat[g] = np.einsum('ij,njk->nik', Rb, self.piece_R).reshape(-1, 9)
+
+    def _aabb(self, d, geoms):
+        """World axis-aligned bounding boxes (centre, half-size) of geoms at their current pose."""
+        c = d.geom_xpos[geoms]
+        R = d.geom_xmat[geoms].reshape(-1, 3, 3)
+        loc = self.m.geom_aabb[geoms]
+        return c + np.einsum('nij,nj->ni', R, loc[:, :3]), np.einsum('nij,nj->ni', np.abs(R), loc[:, 3:])
+
+    def _pieces_dist(self, d, others, distmax, pose=None):
+        """Minimum distance (m) between the part pieces and the geoms `others`, capped at distmax. With pose the pieces
+        are placed there first; otherwise their current kinematic pose is used. Pairs whose bounding boxes are further
+        apart than distmax are skipped (the boxes enclose the geoms, so no pair is missed).
+        Returns (distance, point on the piece, point on the other geom, other geom id)."""
+        if pose is not None:
+            self._place_pieces(d, pose)
+        g, o = self.piece_geoms, np.asarray(others, dtype=int)
+        cp, hp = self._aabb(d, g)
+        co, ho = self._aabb(d, o)
+        gap = np.abs(cp[:, None, :] - co[None, :, :]) - (hp[:, None, :] + ho[None, :, :])
+        best = (float(distmax), np.zeros(3), np.zeros(3), -1)
+        for i, j in np.argwhere(np.all(gap <= distmax, axis=2)):
+            ft = np.zeros(6)
+            dist = mj.mj_geomDistance(self.m, d, int(g[i]), int(o[j]), distmax, ft)
+            if dist < best[0]:
+                best = (float(dist), ft[:3].copy(), ft[3:].copy(), int(o[j]))
+        return best
+
     def _clearance(self, q, released=None):
         """(part-to-rack, part-to-robot) minimum distance at posture q, metres (hand excluded).
 
         released: (p, R) world pose of the part once it has left the hand. The part then stays in
-        the opening, so its geom is placed there and the robot distance is not defined (None)."""
+        the opening, so its pieces are placed there and the robot distance is not defined (None)."""
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        if released is not None:
-            # MuJoCo centres mesh geoms on their centroid: the geom frame is the body frame composed
-            # with the stored geom offset. Place the body at the released pose, then compose.
-            Rb = released[1]
-            Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-            d.geom_xpos[self.part_geom] = released[0] + Rb @ self.m.geom_pos[self.part_geom]
-            d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        dr = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.rack_geoms)
+        dr = self._pieces_dist(d, self.rack_geoms, PART_QUERY_M, released)[0]
         if released is not None:
             return float(dr), None
-        dl = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.robot_geoms)
+        dl = self._pieces_dist(d, self.robot_geoms, PART_QUERY_M)[0]
         return float(dr), float(dl)
-
     def _margin(self, q):
         r = self.arm.ranges
         vals = [np.min(np.minimum(q[36:43] - r[0], r[1] - q[36:43]))]
@@ -758,28 +807,14 @@ class InsertPlanner:
         return best[1], best[2], grid
 
     # ---- post-release push replan (plan_push_from / plan_after_push) ------------------------
-    def _place_part(self, pose):
-        """Put the part geom at world pose (p, R) in the planning copy (the origin is p, as in the model)."""
-        d = self.arm.d
-        p, Rb = pose
-        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-        d.geom_xpos[self.part_geom] = p + Rb @ self.m.geom_pos[self.part_geom]
-        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
 
     def _hand_closest(self, q, pose):
         """Closest hand geom to the part at world pose: (distance m, hand point, part point), world frame."""
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        self._place_part(pose)
-        best = None
-        for g in self.hand_geoms:
-            ft = np.zeros(6)
-            dist = mj.mj_geomDistance(self.m, d, g, self.part_geom, PUSH_QUERY_M, ft)
-            if best is None or dist < best[0]:
-                best = (float(dist), ft[:3].copy(), ft[3:].copy())
-        return best
-
+        dist, pt, h, _ = self._pieces_dist(d, self.hand_geoms, PUSH_QUERY_M, pose)
+        return dist, h, pt
     def _hand_points(self, q):
         """World points of the hand collision geoms at posture q: mesh vertices, or a bounding cube for primitives."""
         d = self.arm.d
@@ -815,14 +850,8 @@ class InsertPlanner:
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        self._place_part(pose)
-        best = None
-        for g in self.rack_geoms:
-            dist = mj.mj_geomDistance(self.m, d, self.part_geom, g, PUSH_QUERY_M, np.zeros(6))
-            if best is None or dist < best[0]:
-                best = (float(dist), self.m.geom(g).name)
-        return dict(geom=best[1], dist_mm=round(1e3 * best[0], 2))
-
+        dist, _, _, g = self._pieces_dist(d, self.rack_geoms, PUSH_QUERY_M, pose)
+        return dict(geom=self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name, dist_mm=round(1e3 * dist, 2))
     def _push_shift(self, q, pose, dx_prev):
         """Part shift along +x: the smallest dx >= dx_prev at which no hand geom penetrates the part (the leading hand
         geom pushes it). The part never moves backward."""
@@ -1064,7 +1093,14 @@ class InsertPlanner:
         q[:7] = self.base
         q[-7:] = opened
         p0, R0 = self._fk(q)
-        poses = [(p0 + np.array([0., 0., lift_m * u]), R0) for u in np.linspace(0., 1., N_MOVE)]
+        # direction of increasing hand-to-part clearance: central differences of the closest hand-part distance over
+        # the wrist position (each sample re-solved by IK). Falls back to +z when there is no gradient (no contact).
+        def clearance_at(p):
+            return self._hand_part(self._solve_near(q, p, R0), pose)
+        delta = 2e-3
+        grad = np.array([(clearance_at(p0 + delta * e) - clearance_at(p0 - delta * e)) / (2 * delta) for e in np.eye(3)])
+        n_dir = grad / np.linalg.norm(grad) if np.linalg.norm(grad) > 1e-6 else np.array([0., 0., 1.])
+        poses = [(p0 + lift_m * u * n_dir, R0) for u in np.linspace(0., 1., N_MOVE)]
         qs = self._ik_track(q, poses)
         for qq in qs:
             qq[-7:] = opened
@@ -1072,7 +1108,9 @@ class InsertPlanner:
         if rack < PUSH_CLEAR_MM or part < 0.:      # fail closed: the lift must clear the rack and not press the part
             raise Unreachable('separation lift: rack %.1f mm, part %.1f mm' % (rack, part))
         out, rows = self._bank_rows([('separate', max(RELEASE_S, 1.5 * lift_m / PUSH_SPEED_M_S), qs, [pose] * len(qs))])
-        return out, dict(lift_mm=round(1e3 * lift_m, 1), rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
+        return out, dict(lift_mm=round(1e3 * lift_m, 1), direction=np.round(n_dir, 3).tolist(),
+                         clearance_gradient_mm_per_m=np.round(grad, 3).tolist(),
+                         rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
                          stages=[{k: v for k, v in r.items()} for r in rows])
 
     def plan_after_push(self, q_now, T_part, candidate, fingers):
@@ -1138,17 +1176,11 @@ class InsertPlanner:
                    for g in self.hand_geoms for r in self.rack_geoms)
 
     def _part_dist(self, q, pose, geoms):
-        """Minimum distance (m) from the part geom (at world pose (p, R)) to geoms at posture q."""
+        """Minimum distance (m) from the part pieces (at world pose (p, R)) to geoms at posture q."""
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        p, Rb = pose[0], pose[1]
-        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-        d.geom_xpos[self.part_geom] = p + Rb @ self.m.geom_pos[self.part_geom]
-        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        return min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in geoms)
-
+        return self._pieces_dist(d, geoms, PART_QUERY_M, pose)[0]
     def _palm_origin(self, q, o_stop):
         """Part origin during the push at posture q: o_stop until the leading hand geom (palm or finger)
         touches the part, then the smallest x that no hand geom penetrates (bisection)."""
@@ -1172,13 +1204,7 @@ class InsertPlanner:
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        Rb = released[1]
-        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-        d.geom_xpos[self.part_geom] = released[0] + Rb @ self.m.geom_pos[self.part_geom]
-        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        return min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.hand_geoms)
-
+        return self._pieces_dist(d, self.hand_geoms, PART_QUERY_M, released)[0]
     def _stage_row(self, name, qs, ff, profile, released=None):
         """released: None while the part is in the hand, else a list of (p, R) part poses, one per posture."""
         cr, cl, ch, hp = [], [], [], []
