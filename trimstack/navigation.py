@@ -55,6 +55,7 @@ GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
+START_CORR_STEP_M, START_CORR_SPEED, START_CORR_MAX = .05, .20, 4   # dev/nav3 NAV3_START_CORR closed-loop: step cap (m), speed, max corrections
 START_CORR_MIN_M = .10                      # dev/nav3 NAV3_START_CORR: minimum requested correction walk (m)
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
@@ -1159,7 +1160,7 @@ class Mission:
                                      n=n_fit))
             self.act = None
             return
-        if self.check_corrections >= 2:
+        if self.check_corrections >= (START_CORR_MAX if os.environ.get('NAV3_START_CORR') == '1' else 2):
             self.stage = 'failed'
             status.update(fail=True, reason='start check: correction limit reached')
             status['event'] = self._event('failed start check (limit)')
@@ -1172,17 +1173,21 @@ class Mission:
             # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
             # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
             if os.environ.get('NAV3_START_CORR') == '1':
-                # dev/nav3: walk_to stops when less than 0.07 m remains (locomotion.FORWARD_LEAD + 0.05), so the 0.6-gain
-                # request of a 0.08-0.11 m error (0.05-0.07 m) never moved the robot (7016, 3303: 0.001-0.023 m delivered).
-                # Full visual error, and at least START_CORR_MIN_M requested so the walk leaves the stop threshold.
-                vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)
+                # dev/nav3 (closed loop): walk_to with a request under 0.07 m does not move the robot and longer
+                # requests overshoot (7016, 3303), so use walk_hold for a capped step toward the rack-estimated start,
+                # then re-check visually (the 'check' plan item) before the next step. Policy inputs only.
+                vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)     # body-frame offset to the start pose
                 n = float(np.hypot(vx, vy))
-                if 0. < n < START_CORR_MIN_M:
-                    vx, vy = vx * START_CORR_MIN_M / n, vy * START_CORR_MIN_M / n
-                self.skill.walk_to(vx, vy)
+                if n > 0.:
+                    step = min(START_CORR_STEP_M, n)
+                    heading = float(psi + np.arctan2(vy, vx))         # odometry-frame heading of the step
+                    self.skill.walk_hold(step, heading, speed=START_CORR_SPEED)
+                    self.act = ('walk_hold',)
+                else:
+                    self.act = None
             else:
                 self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
-            self.act = ('walk_to',)
+                self.act = ('walk_to',)
         else:
             self.act = None
         if abs(yaw_abs) > CHECK_YAW_M:
