@@ -188,6 +188,11 @@ class TransferMission(NavMission):
         ev = super()._start_dest()
         self.dest.goal = np.asarray(self.dest.goal, float).copy()
         self.dest.goal[0], self.dest.goal[1] = INSERT_X, INSERT_Y
+        # Experiment knobs (default = navigation's values): brake lead and creep speed of the visual approach.
+        if os.environ.get('TRIM_DEST_BRAKE_LEAD'):
+            self.dest.brake_lead = float(os.environ['TRIM_DEST_BRAKE_LEAD'])
+        if os.environ.get('TRIM_DEST_CREEP_VX'):
+            self.dest.CREEP_VX = float(os.environ['TRIM_DEST_CREEP_VX'])
         return ev
 
     def _dest_done(self, joints):
@@ -257,6 +262,7 @@ class Carry:
         self.done = False
         self.reason = ''
         self.events = []
+        self.dest_log = []
         self.posture = dict(status=None)
         self.dock_est = None
         self.ramp_idx = np.array([], int)
@@ -431,6 +437,13 @@ class Carry:
                     self.nav.skill.job.targetq[jid] = self.target[j]
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
+        dest = getattr(self.nav, 'dest', None)
+        if dest is not None and os.environ.get('TRIM_DEST_LOG') and int(round(obs.t * 1000)) % 100 == 0:
+            # Per-100-ms record of the destination approach's visual state (experiment log, default off).
+            self.dest_log.append([round(float(obs.t), 3), self.nav.stage, round(float(dest.range), 4),
+                                  round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
+                                  round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
+                                  getattr(dest, 'reason', None)])
         tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
         packet = None
         if status.get('event'):
@@ -444,6 +457,9 @@ class Carry:
         if reason:
             self.done = True
             self.reason = reason
+            if os.environ.get('TRIM_DEST_LOG'):
+                with open(os.environ['TRIM_DEST_LOG'], 'w') as f:
+                    json.dump(dict(rows=self.dest_log, reason=reason), f, default=str)
             if PI_ON and os.environ.get('TRIM_PI_LOG'):
                 with open(os.environ['TRIM_PI_LOG'], 'w') as f:
                     pi = self.nav.skill.__dict__.get('_pi', {})
