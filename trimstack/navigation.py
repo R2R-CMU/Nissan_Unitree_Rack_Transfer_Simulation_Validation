@@ -301,6 +301,23 @@ class DestApproach(Approach):
     # Turn compensation (TRIM_DEST_TWF_COMP, default off). Loaded gait model calibrated on development runs p117-p138:
     # mean pelvis translation (robot frame, metres) of an in-place turn, from turn_translation.py on loaded runs.
     TWF_COMP = False
+    # Closed-loop walk (TRIM_DEST_TWF_CL, default off): walk until the leg-odometry displacement (skill.p, set per tick in
+    # self.odo) along the walk direction reaches the target. No truth. Without odometry the time-based walk adds CL_DELAY_S.
+    TWF_CL = False
+    CL_TIMEOUT_S = 4.0
+    CL_DELAY_S = 1.0            # step-table start latency of SONIC (measured about 1 s)
+    odo = None
+    # Standoff guard (TRIM_DEST_STANDOFF, default off): before an out-turn, back off (straight back) until the predicted pelvis
+    # after the out-turn keeps the hand's swept radius clear of the source cart by STANDOFF_MARGIN. HAND_R is measured from the
+    # left arm in the carry posture (scene kinematics, trajectory of p150 at t=50 s): max left-body reach 0.236 m.
+    STANDOFF = False
+    HAND_R = .24                # swept radius (standoff guard, conservative)
+    HAND_LAT = .23              # left hand lateral offset from the pelvis (kinematics; hand body reached 0.21 m in the walk)
+    WALK_HAND_CLEAR = .05       # walk hard stop: left hand point within this of the cart footprint
+    STANDOFF_MARGIN = .10
+    BACKOFF_S = 4.0
+    TURN_FWD_M = .2             # out-turn forward translation toward the cart (start frame), from the audit
+    CART_RECT = (0.0, 0.83, 0.150, 1.05)    # source_cart frame footprint, world xy (scene geoms, y 0.15 to 1.05)
     TWF_COMP_RIGHT_FWD = .169   # right back-turn (yaw -1.5, the h=+90 deg case): forward component
     TWF_COMP_LEFT_FWD = -.151   # left back-turn (yaw +1.5, the h=-90 deg case): forward component
     PP = False                  # TRIM_DEST_PP (experiment, default off): pure-pursuit re-approach in the retry phase (implies PULSE budget)
@@ -422,6 +439,17 @@ class DestApproach(Approach):
         wz = float(np.clip(self.PP_KP * (desired - yaw), -self.PP_WMAX, self.PP_WMAX))
         return np.array([self.PP_V, 0., wz]), False  # body-frame forward with yaw steering: sideways motion comes from the heading
 
+    def _rect_dist(self, x, y):
+        x0, x1, y0, y1 = self.CART_RECT
+        return float(np.hypot(max(x0 - x, 0., x - x1), max(y0 - y, 0., y - y1)))
+
+    def _standoff_ok(self, yaw):
+        if not self.STANDOFF:
+            return True
+        x, y = -float(self.range), float(self.y)              # policy estimate of the pelvis (as _estimated_pose)
+        px, py = x + self.TURN_FWD_M * np.cos(yaw), y + self.TURN_FWD_M * np.sin(yaw)
+        return self._rect_dist(px, py) - self.HAND_R >= self.STANDOFF_MARGIN
+
     def _twf_active(self, yaw):
         if not self.TWF or self.PP:
             return False
@@ -441,8 +469,8 @@ class DestApproach(Approach):
             # The back-turn (heading h -> 0) moves the pelvis along the walk direction by fwd_bt; walk less/more by that amount.
             fwd_bt = self.TWF_COMP_RIGHT_FWD if h > 0 else self.TWF_COMP_LEFT_FWD
             comp = -fwd_bt if (self.TWF_COMP and h < 0) else 0.   # h>0 (right back-turn) has no measured translation: left unshifted
-            self.twf = dict(stage='turn', h=h, lat=lat, comp=float(comp), walk=float(max(lat + comp, 0.)),
-                            t0=float(self.t), t1=float(self.t), done=False)
+            self.twf = dict(stage='turn' if self._standoff_ok(yaw) else 'backoff', h=h, lat=lat, comp=float(comp),
+                            walk=float(max(lat + comp, 0.)), t0=float(self.t), t1=float(self.t), done=False)
             self.retry_log.append(dict(t=round(float(self.t), 3), event='twf start', h=round(self.twf['h'], 4),
                                        ey=round(float(ey), 4), lat=round(float(lat), 4), forced=bool(forced), retry=self.retries,
                                        comp=round(float(comp), 4), walk=round(self.twf['walk'], 4)))
@@ -451,9 +479,24 @@ class DestApproach(Approach):
     def _twf_twist(self, yaw):
         """One tick of the turn-walk-turn correction. Returns (body twist, finished). Each stage has its own timeout."""
         tw = self.twf
-        if self.t - tw['t0'] > 2 * self.TWF_TURN_S + self.TWF_STAGE_S:
+        limit = 2 * self.TWF_TURN_S + self.TWF_STAGE_S
+        if self.TWF_CL:
+            limit = 2 * self.TWF_TURN_S + max(self.TWF_STAGE_S, self.CL_TIMEOUT_S)
+        if self.STANDOFF:
+            limit += self.BACKOFF_S
+        if self.t - tw['t0'] > limit:
             tw['done'] = True
             return np.zeros(3), True
+        if tw['stage'] == 'backoff':
+            # Standoff guard: straight back (tracks well) until the predicted out-turn position clears the cart; abort on timeout.
+            if self._standoff_ok(yaw):
+                tw['stage'], tw['t1'] = 'turn', float(self.t)
+                return np.zeros(3), False
+            if self.t - tw['t1'] > self.BACKOFF_S:
+                tw['done'] = True
+                self.retry_log.append(dict(t=round(float(self.t), 3), event='standoff abort'))
+                return np.zeros(3), True
+            return np.array([-self.PP_V, 0., 0.]), False
         if tw['stage'] == 'turn':
             err = wrap(tw['h'] - yaw)
             if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
@@ -461,6 +504,30 @@ class DestApproach(Approach):
                 tw['stage'], tw['t1'] = ('walk' if abs(err) < .15 else 'back'), float(self.t)
                 return np.zeros(3), False
             return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
+        if tw['stage'] == 'walk' and self.TWF_CL:
+            # Pelvis during the walk: the visual estimate is frozen (bias > 0.18 rad is rejected), so dead-reckon it from the
+            # walk start along the walk direction at the commanded speed.
+            dr = np.array([np.cos(tw['h']), np.sin(tw['h'])])
+            if 'xy0' not in tw:
+                tw['xy0'] = np.array([-float(self.range), float(self.y)])
+            xy = tw['xy0'] + dr * self.TWF_V * (self.t - tw['t1'])
+            prog = None
+            if 'odo0' not in tw and self.odo is not None:
+                tw['odo0'] = np.array(self.odo, float)
+            hx, hy = xy[0] - self.HAND_LAT * np.sin(tw['h']), xy[1] + self.HAND_LAT * np.cos(tw['h'])   # left hand point
+            if self._rect_dist(hx, hy) < self.WALK_HAND_CLEAR:
+                done_walk, why = True, 'hand guard'
+            elif 'odo0' in tw and self.odo is not None:
+                prog = float((np.array(self.odo, float) - tw['odo0']) @ dr)
+                done_walk, why = prog >= tw['walk'], 'odometry'
+            else:
+                done_walk, why = self.t - tw['t1'] >= (tw['walk'] + .01) / self.TWF_V + self.CL_DELAY_S, 'time+delay'
+            if done_walk or self.t - tw['t1'] > self.CL_TIMEOUT_S:
+                self.retry_log.append(dict(t=round(float(self.t), 3), event='walk end', why=why if done_walk else 'timeout',
+                                           walk=round(float(tw['walk']), 4), prog=None if prog is None else round(prog, 4)))
+                tw['stage'], tw['t1'] = ('fix' if self.PULSE else 'back'), float(self.t)
+                return np.zeros(3), False
+            return np.array([self.TWF_V, 0., 0.]), False
         if tw['stage'] == 'walk':
             # Time-based: DestApproach has no odometry. Distance = |ey| at the commanded speed; the retry servo corrects the rest.
             if self.t - tw['t1'] >= (tw['walk'] + .01) / self.TWF_V or self.t - tw['t1'] > self.TWF_STAGE_S:
