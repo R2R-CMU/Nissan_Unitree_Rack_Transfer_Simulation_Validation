@@ -2347,3 +2347,17 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - In a forced-pick development check (S15, seed 0, n = 1 each), no other clear grasp reached a hold: early contact, opposed load lost, or no feasible grasp at the dock. This is not a limitation claim.
   - c80 with its measured hold: release collides from −45.9 mm inward, as before.
   - Open: the default raise (squeeze 0) plans to full depth but loses the part, while squeeze 0.3 with slerp fails planning at −61.9 mm. The confounded cells and the cheek-clearance check are being separated next.
+
+### 19 Dec, 07:12 EST: development update (gates pending)
+
+- **Placement, part1/D01, carry grasp c80 with its measured hold (dev/insert-plan 1280f7ce → 02118a4f).**
+  - Only one settings cell keeps the part during insertion: squeeze 0.3 with slerp raise. The other three cells lose it.
+  - Release at +6.0 mm, opening to 0.5, then retracing the insert track: the planner's retract check rejects it, with the hand 0.43 mm into the released part. No retreat of 1–5 mm in any direction tested clears it; the best is −0.21 mm.
+  - **One development run with a logged plan-check override of 0.5 mm** (seed-0 hold, release at full depth, +z 1 mm retreat). place_eval: inside, no_overhang, stable; partner free width 42.28 mm (≥ 29.9 required), setback 10.1 mm, orientation error 8.65° (report-only). This is n = 1 under a plan-check override, **not a pass claim**.
+  - Next: instrument the part's motion during retract, and replicate on 4 more holds without raising the override.
+  - Kinematic base-offset window at full depth: ey −0.05 to +0.05 m, yaw ±5°. This is now the docking requirement for this grasp.
+- **Carry: loaded locomotion characterisation harness (dev/carry 4972909e, TRIM_CHAR, default off, bit-identical when off).**
+  - Corrected hypothesis: there is no command sign inversion under the carry configuration. The back-out realises about 0.10 of 0.20 m/s commanded.
+  - The head-depth rack fit is lost beyond about 1.87 m visual range, so segments start at 1.8 m.
+  - The default TRIM_LEFT_HOME=1 carry posture collides (left_hand_thumb_1_link with left_hip_roll_link) on S15 seeds 9001 and 7 and S13 seed 7. Not yet fixed.
+  - Batch of about 50 loaded turns and walks is running.
