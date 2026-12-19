@@ -56,6 +56,9 @@ ap.add_argument('--abort-mm', type=float, default=20.0, help='evaluator abort th
 ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
 ap.add_argument('--tipup-mm', type=float, default=0.0, help='development tip-up primitive after release: index pad on the upper edge of the leaning (-Y) side, pushed toward +Y in steps up to this total travel (0 = off)')
 ap.add_argument('--tipup-step-mm', type=float, default=2.0, help='tip-up step (mm)')
+ap.add_argument('--tipup-mode', choices=['side', 'top'], default='side', help='side: -Y side upper edge, push +Y (blocked by the cheek); top: index pad on the top edge near the -Y wall from above, press lightly, drag +Y')
+ap.add_argument('--tipup-press-cap-N', type=float, default=5.0, help='top mode: press/drag normal cap (N)')
+ap.add_argument('--lag-ff-json', type=Path, default=None, help='feedforward: command the hand orientation R_plan * Exp(-rel_k) using the per-step lag table (rel = part relative to plan, measured on a calibration seed)')
 ap.add_argument('--tipup-cap-N', type=float, default=10.0, help='abort the tip-up push when the index pad normal force exceeds this')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
@@ -267,6 +270,10 @@ if grip_abort:
     path = []                                   # abort: the path is not run without the opposed grip
 _shift = np.asarray(a.plan_shift_mm, float) * 1e-3
 path = [(p_ + _shift, R_) for p_, R_ in path]   # shift stored in path so every later reader (closed loop, logged errors) sees the commanded pose
+if a.lag_ff_json is not None and path:
+    _tbl = json.loads(a.lag_ff_json.read_text())['steps']
+    assert len(_tbl) == len(path), 'lag table length %d != path %d' % (len(_tbl), len(path))
+    path = [(p_, R_ * Rot.from_rotvec(-np.asarray(_tbl[i]['rel_rotvec_rad'], float))) for i, (p_, R_) in enumerate(path)]
 prev = h_grasp
 fail = None
 for i, (p_k, R_k) in enumerate(path):
@@ -453,7 +460,48 @@ if fail is None:
 
     # ---- optional tip-up primitive (development). PLANNING INPUT: the nominal upright release-map pose (rest_end, R_ref)
     # and the part mesh only; sim truth is read after the fact for logging/scoring.
-    if a.tipup_mm > 0:
+    if a.tipup_mm > 0 and a.tipup_mode == 'top':
+        assert a.tipup_step_mm > 0 and a.nudge_mm == 0, 'top tip-up needs a positive step and is not combined with --nudge-mm'
+        # top drag (development). PLANNING INPUT: nominal upright pose + mesh only.
+        pts_n = b.verts @ R_ref.as_matrix().T + (rest_end[:3] - centre)
+        zmax_n = pts_n[:, 2].max()
+        top = pts_n[pts_n[:, 2] >= zmax_n - 0.008]
+        top_neg = top[top[:, 1] <= np.quantile(top[:, 1], 0.25)]         # top face near the -Y wall
+        j_tip = 1; pad_key = 'index'
+        r_pad = float(m.geom_size[b.curr[j_tip]][0])
+        tgt = np.array([top_neg[:, 0].mean(), top_neg[:, 1].mean(), zmax_n + r_pad + 0.0015])
+        h_t = h_out.copy(); h_t[:3] += tgt - pad_positions(h_out, op)[j_tip]
+        h_app = h_t.copy(); h_app[2] += 0.02
+        drive(1.0, lerp(h_out, h_app), lambda f: op)
+        drive(0.5, lerp(h_app, h_t), lambda f: op)
+        h_cur = h_t.copy(); press = dict(cap_N=a.tipup_press_cap_N, contact_mm=None, cap_hit=None)
+        for _ in range(12):                                                 # descend in 0.5 mm steps until light contact
+            h_n = h_cur.copy(); h_n[2] -= 0.0005
+            drive(0.2, lerp(h_cur, h_n), lambda f: op); h_cur = h_n
+            fz = contact_normals()
+            if fz[pad_key] > a.tipup_press_cap_N:
+                press['cap_hit'] = fz[pad_key]; break
+            if fz[pad_key] >= 2.0:
+                press['contact_mm'] = round(1e3 * (h_t[2] - h_cur[2]), 2); break
+        drag = []; cap_hit = None
+        if press['contact_mm'] is not None and press['cap_hit'] is None:
+            for k_t in range(int(np.ceil(a.tipup_mm / a.tipup_step_mm - 1e-9))):
+                h_n = h_cur.copy(); h_n[1] += min(a.tipup_step_mm, a.tipup_mm - a.tipup_step_mm * k_t) * 1e-3
+                drive(0.5, lerp(h_cur, h_n), lambda f: op); h_cur = h_n
+                fz = contact_normals()
+                drag.append(dict(k=k_t, dragged_mm=round(min(a.tipup_step_mm * (k_t + 1), a.tipup_mm), 2), index_N=fz[pad_key],
+                                 rack=rack_contacts(), part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist(), ori=ori(part_now())))
+                if fz[pad_key] > a.tipup_press_cap_N:
+                    cap_hit = dict(step=k_t, normal_N=fz[pad_key]); break
+        drive(0.5, lambda f: h_cur, lambda f: op)
+        h_r = h_cur.copy(); h_r[2] += 0.03
+        drive(1.0, lerp(h_cur, h_r), lambda f: op)
+        h_out = h_r.copy()
+        log['tipup'] = dict(mode='top', target_bench_mm=np.round(1e3 * tgt, 2).tolist(), top_vertices=int(len(top_neg)),
+                            planned_from='nominal upright release-map pose and mesh', press=press, drag=drag, cap_hit=cap_hit,
+                            cap_N=a.tipup_press_cap_N, step_mm=a.tipup_step_mm, max_dragged_mm=a.tipup_mm,
+                            final_ori=ori(part_now()), final_part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist())
+    if a.tipup_mm > 0 and a.tipup_mode == 'side':
         assert a.tipup_step_mm > 0 and a.nudge_mm == 0, 'tip-up needs a positive step and is not combined with --nudge-mm (the nudge leaves the pad on the +Y face)'
         pts_n = b.verts @ R_ref.as_matrix().T + (rest_end[:3] - centre)
         ymin_n = pts_n[:, 1].min()

@@ -736,3 +736,16 @@ Tip-up primitive (development), on the raised release:
 - The index-pad target is planned from the nominal upright release-map pose and mesh only: the upper quarter (in z) of the -Y face (2115 vertices), target y = ymin - pad radius - 1.5 mm = -81.0 mm bench.
 - The slot's -Y bound is -67.5 mm (rack cheek). The target is outside the cheek wall, so the approach drives the hand into the rack (hand-rack force 119 N, 3 contacts). The part sits about 0.4-0.6 mm from its partner on that side, leaving no room for a fingertip. No index pad was ever in contact (index 0 N at every step). The planned tip-up therefore cannot be carried out from the -Y side as specified; it needs a different approach direction (for example from above through the mouth) or a different side. Not run.
 - Code: --tipup-mm (0 = off, default), --tipup-step-mm (2), --tipup-cap-N (10). Approach diagnostics are logged under tipup.approach.
+
+## Lag feedforward and top-drag tip-up (development; cause not isolated)
+
+Track A, lag feedforward: the table validation/insert_tail_study/lag_ff_seed_none_20261219.json holds the per-step part-vs-plan rotation from the seed-none raised run (peak 17.5 deg). The commanded orientation was R_plan * Exp(-rel_k). Outputs in /home/r2r/nissan-dev-IJSMMgIh/lagff_20261219/. Baseline (no feedforward) on the same plan, from repeat_raised_20261219:
+- seed 3, baseline: inside true, setback 75.9 mm, orientation 22.6 deg, partner 4.83 mm, peak shelf 55.4 N.
+- seed 3, feedforward: inside false, setback -19.0 mm, orientation 16.7 deg, partner 0.11 mm, peak shelf 62.7 N.
+- seed 4, baseline: inside true, setback 2.2 mm, orientation 15.0 deg, partner 0.14 mm, peak shelf 25.0 N.
+- seed 4, feedforward: inside true, setback 90.5 mm, orientation 23.4 deg, partner 6.5 mm, peak shelf 51.2 N.
+- Seed none (calibration) was not re-run with the feedforward. The feedforward as implemented does not reduce the shelf peak on seeds 3 and 4. Its sign was not checked.
+
+Track B, top-drag tip-up (seed none, raised release): the index pad target from the nominal top face near the -Y wall was (141.2, -53.0, 38.2) mm bench, 319 top vertices. Descent in 0.5 mm steps (6 mm total) gave no index contact of 2 N or more, so no press or drag ran. The release then gave inside true, stable, setback 43.9 mm, orientation 17.4 deg, partner 0.37 mm. Not diagnosed further (the lean may move the top face; no approach contact log in top mode).
+
+Code: --lag-ff-json, --tipup-mode {side,top}, --tipup-press-cap-N. Defaults unchanged.
