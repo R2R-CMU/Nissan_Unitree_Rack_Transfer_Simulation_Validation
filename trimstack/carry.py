@@ -138,6 +138,12 @@ class CarryStepSkill(MissionSkill):
         return super()._twist()
 
 
+# Insertion base for D01 (design, from the insertion planner): the robot stands to the left of the slot so the right
+# arm reaches in. The unloaded navigation dock (x -0.347, y -0.058) is too close with a part held forward.
+INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
+INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
+
+
 class TransferMission(NavMission):
     """Navigation mission that starts at leg 2 from a supplied dock state and stops at the destination dock."""
 
@@ -172,9 +178,17 @@ class TransferMission(NavMission):
         # Leg 2 without the S13 arm ramp: the arm and hand are held by the carry controller, not by ('arms',).
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
-                     ('walk_to_y', self.goal_dest[1], -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the target y (navigation's default stops EARLY_STOP_M short)
+                     ('walk_to_y', INSERT_Y, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short)
         self.stage = 'leg2_skill'
         return self._event('Carry leg 2 start')
+
+    def _start_dest(self):
+        """Destination approach aimed at the insertion base: stop at the rack-front range for x = INSERT_X
+        (visual range, as navigation's approach), lateral target INSERT_Y."""
+        ev = super()._start_dest()
+        self.dest.goal = np.asarray(self.dest.goal, float).copy()
+        self.dest.goal[0], self.dest.goal[1] = INSERT_X, INSERT_Y
+        return ev
 
     def _dest_done(self, joints):
         # The destination dock ends the transfer. Leg 3 (return) is not part of this phase.
@@ -436,7 +450,13 @@ class Carry:
                     json.dump(dict(rows=pi.get('log', []), lat=pi.get('lat', []), reason=reason), f)
             self.dock_est = dict(odometry_xy=[round(float(v), 4) for v in self.nav.skill.p],
                                  heading_rad=round(float(self.nav.skill.heading), 4),
-                                 stage=self.nav.stage, events=self.events)
+                                 stage=self.nav.stage, events=self.events,
+                                 # Handoff for the insertion side: encoders (motor order), the visual/odometry dock estimate
+                                 # above, the in-hand prior (grasp library, design info) and the carry posture used.
+                                 encoders=[round(float(v), 5) for v in np.asarray(obs.joints, float)],
+                                 in_hand_prior=self.inhand_source if self.__dict__.get('inhand_source') else None,
+                                 carry_posture=self.qplan if self.__dict__.get('qplan') else None,
+                                 insert_target=dict(x=INSERT_X, y=INSERT_Y, yaw=0.0))
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
         return tau, phase, float(self.pick.grip_effort), reason, packet
