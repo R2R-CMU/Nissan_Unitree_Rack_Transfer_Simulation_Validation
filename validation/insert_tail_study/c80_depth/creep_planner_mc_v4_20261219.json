@@ -1,5 +1,5 @@
 {
- "label": "DEVELOPMENT; gate pending; not a pass claim. PARTIAL at time of writing (see n per row). Creep rows use world-frame wrist-measured direction per hold, belief = sample minus creep; rotation is a yaw-only bound (0.6 deg). Planner-base MC: isotropic sigma levels, holds 0 and 2, 20 draws per level per hold. Summaries only.",
+ "label": "DEVELOPMENT; gate pending; not a pass claim. COMPLETE (360 jobs, all rc=0). Creep rows use world-frame wrist-measured direction per hold, belief = sample minus creep; rotation is a yaw-only bound (0.6 deg). Planner-base MC: isotropic sigma levels, holds 0 and 2, 20 draws per level per hold. Summaries only.",
  "rows": {
   "translation": {
    "r0p3_T5p95": {
@@ -135,20 +135,19 @@
     ]
    },
    "L3_3mm_0p5deg": {
-    "n": 3,
+    "n": 40,
     "counts": {
-     "placed": 2,
-     "missed": 1,
-     "not_run": 37
+     "placed": 16,
+     "missed": 24
     },
     "placed_wilson95": [
-     20.8,
-     93.9
+     26.3,
+     55.4
     ],
-    "pelvis_drop_gt50": 1,
+    "pelvis_drop_gt50": 8,
     "partner_min_max": [
      30.15,
-     32.09
+     44.62
     ]
    }
   }

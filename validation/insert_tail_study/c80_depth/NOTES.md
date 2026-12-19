@@ -212,3 +212,5 @@ Data: `creep_window_20261219d.json` (summaries only). Scratch run folders are ke
 - Translation, 2 s: 0.3 mm/s 35/40 (73.9 to 94.5); 0.5 mm/s 31/40 (62.5 to 87.7).
 - Rotation bound, 5.95 s: +0.6 deg 40/40 (91.2 to 100); -0.6 deg 20/40 (35.2 to 64.8). The sign matters: the negative yaw is the binding direction, consistent with the single-axis yaw result.
 - Planner-base MC, 1 mm / 0.1 deg: 32/40 (65.2 to 89.5). 2 mm / 0.25 deg: 27/40 (52.0 to 79.9), 4 pelvis drops over 50 mm. 3 mm / 0.5 deg: running.
+
+**Creep v4 and planner-base MC, COMPLETE (360 runs, all rc=0).** Planner-base MC 3 mm / 0.5 deg: 16/40 placed (26.3 to 55.4), 8 pelvis drops over 50 mm. Full table in `creep_planner_mc_v4_20261219.json`. Planner-base MC summary: 1 mm/0.1 deg 32/40 (65.2 to 89.5), 4 falls not reported at this level (0 drops over 50 mm); 2 mm/0.25 deg 27/40 (52.0 to 79.9), 4 drops over 50 mm; 3 mm/0.5 deg 16/40 (26.3 to 55.4), 8 drops over 50 mm.
