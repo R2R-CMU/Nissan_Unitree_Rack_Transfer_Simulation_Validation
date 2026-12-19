@@ -94,4 +94,10 @@ Data: `mouth_stall_20261220.json` (evaluation-only logs; timeline arrays replace
 - Abort outcome: both ejection cases end with the part held near the mouth at z about 1103 to 1110 mm (not on the floor) and not placed. Earlier attempt that dropped the finger closure during the hold (fixed: the hold keeps the closure command).
 - Status: default OFF. A reviewer pass found one defect (the correction offset was not removed from the abort postures under --correct); fixed; the default path is unchanged. Default plan hash checked: identical (planner file untouched).
 
-**Item 3, dock window:** see the separate dock-window section once the grid completes.
+**Item 3, dock window (DEVELOPMENT; gate pending; not a pass claim).** Data: `dock_window_20261220.json` (84 cells, per-cell status, partner, setback, pelvis drop, leg error).
+- Design: holds 0 and 2; executed base ey -0.03..+0.03 m (step 0.01) x yaw -3/0/+3 deg; informed planner base = executed base +/- (0.003 m, 0.5 deg). No measured dock-estimate error exists, so the README +/-3 mm and +/-0.5 deg are used.
+- Result: missed 33, lost 32, plan_rejected 19, placed 0.
+- Pelvis drop over 50 mm (evaluation truth): 32 of 84 cells, all of them lost. Plan-rejected cells were not run (pelvis drop null).
+- Sign: planner error sign (not the executed offset) decides the outcome. Cells with the + planner sign fall (pelvis drop about 715 mm, setback -2.6 to -3.1 m). Cells with the - sign stay upright and miss the partner gate at 25.9 to 28.3 mm.
+- Split tests (single-axis): planner error 3 mm in ey alone placed (partner 34.46 mm); 0.5 deg yaw alone placed (30.48 mm). Combined planner error with nominal executed base collapsed on two reproductions.
+- Interpretation: this grid is a window in the planner-error sign and in the combined error, not an executed-offset window. A dock-time re-estimate is therefore the relevant lever; no window is established by this grid.
