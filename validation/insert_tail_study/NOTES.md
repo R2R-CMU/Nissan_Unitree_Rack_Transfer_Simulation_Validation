@@ -721,3 +721,18 @@ Runs (0-807-1, --close-order opp_first, --open-extra 0.5, --variant release_no_p
 - Abort: the origin-error abort (20 mm, err against the commanded pose) was widened to 60 mm here. It was not reached in either run (max 26 mm against the shifted commanded pose).
 - Sign note: the first step error against the shifted commanded pose was 6.9 mm, above the unshifted 3.65 mm, because the part does not follow the hand shift while on the shelf. This suggests the post-close offset is not a rigid part-in-hand offset that a plan shift can cancel.
 - Code: hand_pinch_trial gained --plan-shift-mm, --abort-mm (default 20, unchanged), part_rack_by_geom (additive keys). The shift is stored in `path`.
+
+## Repeatability, shelf-load diagnosis, and tip-up primitive (development; cause not isolated)
+
+Repeat of the raised plan (shift +2.93, +1.76, +2.39 mm; release_no_push; opp_first; open-extra 0.5), outputs in /home/r2r/nissan-dev-IJSMMgIh/repeat_raised_20261219/:
+- seed none (earlier run): inside true, no overhang true, stable true, setback 29.7 mm, orientation 19.1 deg, partner width 0.61 mm (needs 29.9); D_shelf1 above 5 N from step 27, peak 55 N.
+- seed 3: inside true, no overhang true, stable true, setback 75.9 mm, orientation 22.6 deg, partner width 4.83 mm; D_shelf1 above 5 N from step 28, peak 55 N.
+- seed 4: inside true, no overhang true, stable true, setback 2.2 mm, orientation 15.0 deg, partner width 0.14 mm; D_shelf1 above 5 N from step 29, peak 25 N.
+- All three fail partner clearance; setback and orientation spread widely across seeds.
+
+Shelf-load diagnosis (from the logs, no run): the part rotation relative to the plan grows from 1.3 deg at step 28 to 17.5 deg at step 52 (mostly about the part x axis: -16.8 deg at step 52), then unwinds to 6.7 deg at the end. D_shelf1 load rises from 9 N (step 28) to 55 N as the rotation lag increases. This matches the hypothesis that the commanded hand motion pushes the part through the shelf contact where the grip cannot give the part rotation. Hinge torque is not logged, so this is a rotation-lag reading, not a torque measurement.
+
+Tip-up primitive (development), on the raised release:
+- The index-pad target is planned from the nominal upright release-map pose and mesh only: the upper quarter (in z) of the -Y face (2115 vertices), target y = ymin - pad radius - 1.5 mm = -81.0 mm bench.
+- The slot's -Y bound is -67.5 mm (rack cheek). The target is outside the cheek wall, so the approach drives the hand into the rack (hand-rack force 119 N, 3 contacts). The part sits about 0.4-0.6 mm from its partner on that side, leaving no room for a fingertip. No index pad was ever in contact (index 0 N at every step). The planned tip-up therefore cannot be carried out from the -Y side as specified; it needs a different approach direction (for example from above through the mouth) or a different side. Not run.
+- Code: --tipup-mm (0 = off, default), --tipup-step-mm (2), --tipup-cap-N (10). Approach diagnostics are logged under tipup.approach.

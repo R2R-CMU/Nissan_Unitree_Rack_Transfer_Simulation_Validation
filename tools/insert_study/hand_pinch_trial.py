@@ -54,6 +54,9 @@ ap.add_argument('--grip-min-N', type=float, default=3.0, help='post-close grip a
 ap.add_argument('--plan-shift-mm', type=float, nargs=3, default=[0.0, 0.0, 0.0], metavar=('X', 'Y', 'Z'), help='add this bench-frame offset (mm) to every wrist path target; compensates the measured post-close part-in-hand offset (0 = unchanged)')
 ap.add_argument('--abort-mm', type=float, default=20.0, help='evaluator abort threshold on part origin error from the commanded pose (default 20 mm, unchanged)')
 ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
+ap.add_argument('--tipup-mm', type=float, default=0.0, help='development tip-up primitive after release: index pad on the upper edge of the leaning (-Y) side, pushed toward +Y in steps up to this total travel (0 = off)')
+ap.add_argument('--tipup-step-mm', type=float, default=2.0, help='tip-up step (mm)')
+ap.add_argument('--tipup-cap-N', type=float, default=10.0, help='abort the tip-up push when the index pad normal force exceeds this')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
 if a.out.exists():
@@ -448,6 +451,45 @@ if fail is None:
                             ori=ori(part_now()))
         h_out = h_cur.copy()
 
+    # ---- optional tip-up primitive (development). PLANNING INPUT: the nominal upright release-map pose (rest_end, R_ref)
+    # and the part mesh only; sim truth is read after the fact for logging/scoring.
+    if a.tipup_mm > 0:
+        assert a.tipup_step_mm > 0 and a.nudge_mm == 0, 'tip-up needs a positive step and is not combined with --nudge-mm (the nudge leaves the pad on the +Y face)'
+        pts_n = b.verts @ R_ref.as_matrix().T + (rest_end[:3] - centre)
+        ymin_n = pts_n[:, 1].min()
+        face = pts_n[pts_n[:, 1] <= ymin_n + 0.008]                       # the leaning (-Y) face of the nominal pose
+        edge = face[face[:, 2] >= np.quantile(face[:, 2], 0.75)]          # its upper quarter in z = the upper edge
+        n_edge = int(len(edge))
+        j_tip = 1                                        # index digit in ['thumb', 'index', 'middle']
+        pad_key = 'index'
+        r_pad = float(m.geom_size[b.curr[j_tip]][0])
+        tgt = np.array([edge[:, 0].mean(), ymin_n - r_pad - 0.0015, edge[:, 2].mean()])
+        h_t = h_out.copy(); h_t[:3] += tgt - pad_positions(h_out, op)[j_tip]
+        h_app = h_t.copy(); h_app[1] -= 0.005
+        drive(1.0, lerp(h_out, h_app), lambda f: op)
+        drive(0.5, lerp(h_app, h_t), lambda f: op)
+        tip_approach = dict(pad_cmd_mm=np.round(1e3 * pad_positions(h_t, op)[j_tip], 2).tolist(), target_mm=np.round(1e3 * tgt, 2).tolist(),
+                            part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist(), contacts=rack_contacts(), normal_N=contact_normals(),
+                            hand_cmd_mm=np.round(1e3 * h_t[:3], 2).tolist())
+        h_cur = h_t.copy(); tip_steps = []; cap_hit = None
+        n_tip = int(np.ceil(a.tipup_mm / a.tipup_step_mm - 1e-9))
+        for k_t in range(n_tip):
+            h_n = h_cur.copy(); h_n[1] += min(a.tipup_step_mm, a.tipup_mm - a.tipup_step_mm * k_t) * 1e-3
+            drive(0.5, lerp(h_cur, h_n), lambda f: op)
+            h_cur = h_n
+            fz = contact_normals()
+            tip_steps.append(dict(k=k_t, pushed_mm=round(min(a.tipup_step_mm * (k_t + 1), a.tipup_mm), 2), index_N=fz[pad_key],
+                                  part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist(), ori=ori(part_now())))
+            if fz[pad_key] > a.tipup_cap_N:
+                cap_hit = dict(step=k_t, normal_N=fz[pad_key]); break
+        drive(0.5, lambda f: h_cur, lambda f: op)
+        h_r = h_cur.copy(); h_r[1] -= 0.03
+        drive(1.0, lerp(h_cur, h_r), lambda f: op)
+        h_out = h_r.copy()
+        log['tipup'] = dict(approach=tip_approach, target_bench_mm=np.round(1e3 * tgt, 2).tolist(), edge_vertices=n_edge, planned_from='nominal upright release-map pose and mesh',
+                            steps=tip_steps, cap_hit=cap_hit, cap_N=a.tipup_cap_N, step_mm=a.tipup_step_mm,
+                            max_pushed_mm=a.tipup_mm, commanded_steps=n_tip, retract_mm=30.0, final_ori=ori(part_now()),
+                            final_part_origin_mm=np.round(1e3 * part_now()[:3], 2).tolist())
     log_ori('final')
     log['ori'] = ori_log
     log['final_tail_x_mm'] = round(tail_x_mm(part_now()), 2)
