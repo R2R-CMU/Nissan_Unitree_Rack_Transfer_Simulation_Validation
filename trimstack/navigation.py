@@ -988,7 +988,7 @@ class Mission:
         if self.act is not None:
             kind = self.act[0]
             if kind == 'stand':
-                if self.ms * .001 - self.act[1] >= STAND_S:
+                if self.ms * .001 - self.act[1] >= self.act[2]:
                     self.act = None
             elif kind == 'arms':
                 q0, t0 = self.act[1], self.act[2]
@@ -1044,7 +1044,7 @@ class Mission:
         item = self.plan.pop(0)
         kind = item[0]
         if kind == 'stand':
-            self.act = ('stand', self.ms * .001)
+            self.act = ('stand', self.ms * .001, float(item[1]) if len(item) > 1 else STAND_S)   # duration from the plan (default STAND_S)
         elif kind == 'arms':
             self.act = ('arms', np.asarray(joints, float).copy(), self.ms * .001)
         elif kind == 'vis_back':

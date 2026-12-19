@@ -63,7 +63,7 @@ def design_tree(root, target, all_racks=False):
 #   hold depth     : depth-only frames from the configured in-hand camera every 100 ticks
 #                    while the policy is in 'hold for visual check'. Information only; the
 #                    command never depends on them. Recorded as hold/*.npz and replayed.
-IMAGE_STREAMS = ('head rgb+depth', 'hold depth (head or wrist_cam, depth only)')
+IMAGE_STREAMS = ('head rgb+depth', 'hold depth (head or wrist_cam, depth only)', 'dock wrist depth (inhand_dock, one frame)')
 
 
 def validate(sample, previous=None):
@@ -84,6 +84,18 @@ def validate(sample, previous=None):
         if (type(a) is not np.ndarray or a.shape != (2,) or a.dtype != np.float64
                 or not np.isfinite(a).all() or (a < 0).any() or (a > 500).any()):
             raise ValueError('Invalid tactile pads')
+    # Dock wrist channel (inhand_dock, opt-in): None on every other run; one 540x960 float32 frame at most 0.150 s old.
+    if sample.wrist_depth is None:
+        if sample.wrist_frame_s is not None:
+            raise ValueError('Wrist frame time without an image')
+    else:
+        a = sample.wrist_depth
+        if (type(a) is not np.ndarray or a.shape != (540,960) or a.dtype != np.float32
+                or not np.isfinite(a).all() or (a < 0).any()):
+            raise ValueError('Invalid wrist depth')
+        if (type(sample.wrist_frame_s) is not float or not math.isfinite(sample.wrist_frame_s)
+                or sample.wrist_frame_s < 0 or not 0 <= sample.t - sample.wrist_frame_s <= .150):
+            raise ValueError('Missing, stale or future wrist frame')
     if sample.rgb is None and sample.depth is None:
         if sample.frame_s is not None:
             raise ValueError('Frame time without an image')

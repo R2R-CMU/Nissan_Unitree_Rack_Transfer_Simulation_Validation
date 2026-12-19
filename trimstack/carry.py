@@ -27,6 +27,7 @@ HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
+STAND_TEST_S = float(os.environ.get('TRIM_CARRY_STAND_TEST', '0'))   # drift isolation experiment (default off)
 CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
 
 
@@ -167,6 +168,8 @@ class TransferMission(NavMission):
         skill.last_joints = np.asarray(joints, float).copy()
         skill.hold_arms()
         self.gyro_buf, self.accel_buf = [], []
+        if TURN_WMAX_CARRY is not None:
+            skill.turn_wmax = TURN_WMAX_CARRY          # this run's locomotion only (set once the skill exists)
         self.skill = skill
         return skill
 
@@ -180,7 +183,11 @@ class TransferMission(NavMission):
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
                      ('walk_to_y', INSERT_Y, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short)
-        self.stage = 'leg2_skill'
+        if STAND_TEST_S > 0:
+            # Drift isolation (TRIM_CARRY_STAND_TEST=s, experiment, default off): SONIC stands in the carry posture for s
+            # seconds with a zero velocity command, then the mission ends and the carry reports 'stand test complete'.
+            self.plan = [('stand', STAND_TEST_S)]
+        self.stage = 'stand_test' if STAND_TEST_S > 0 else 'leg2_skill'   # 'stand_test' ends at the plan's end (no dest approach)
         return self._event('Carry leg 2 start')
 
     def _start_dest(self):
@@ -266,8 +273,9 @@ class Carry:
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
         self.dock_pending = None            # one estimate record, read and cleared by the policy
         self.dock_done = False
-        if TURN_WMAX_CARRY is not None:
-            nav.skill.turn_wmax = TURN_WMAX_CARRY      # this run's locomotion only
+        self.dock_wait = 0                  # docked ticks spent waiting for the frame (capped)
+        self._legs = None                   # last walking leg command, held while the dock frame is pending
+        self._leg_ids = np.array([int(pick.arm.m.actuator(n).id) for n in sonic.NAMES[:12]])
         self.pick = pick
         self.imu = np.asarray(imu, float).copy()
         self.root = root
@@ -507,13 +515,22 @@ class Carry:
                                   round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
                                   round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
                                   getattr(dest, 'reason', None)])
+        if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
+            # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
+            self.dock_wait += 1
+            if self._legs is not None:
+                tau[self._leg_ids] = self._legs
+        elif self.nav.stage != 'docked':
+            self._legs = tau[self._leg_ids].copy()
         tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
             packet = {'carry': dict(t=round(obs.t, 4), event=status['event'])}
         reason = ''
-        if self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done):
+        if STAND_TEST_S > 0 and self.nav.stage == 'done':
+            reason = 'stand test complete'
+        if self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
             # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).
             reason = 'docked with part'
         elif status.get('fail'):
