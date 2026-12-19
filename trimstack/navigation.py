@@ -298,6 +298,11 @@ class DestApproach(Approach):
     pulses = 0
     twf_starts = 0
     TWF_BACK_W = .42            # back-turn rate cap (rad/s); TRIM_DEST_TWF_BACK_W, default .42 = unchanged
+    # Turn compensation (TRIM_DEST_TWF_COMP, default off). Loaded gait model calibrated on development runs p117-p138:
+    # mean pelvis translation (robot frame, metres) of an in-place turn, from turn_translation.py on loaded runs.
+    TWF_COMP = False
+    TWF_COMP_RIGHT_FWD = .169   # right back-turn (yaw -1.5, the h=+90 deg case): forward component
+    TWF_COMP_LEFT_FWD = -.151   # left back-turn (yaw +1.5, the h=-90 deg case): forward component
     PP = False                  # TRIM_DEST_PP (experiment, default off): pure-pursuit re-approach in the retry phase (implies PULSE budget)
     PP_BACK_M = .35             # back off this far first (no in-place turn)
     PP_V = .20
@@ -432,10 +437,15 @@ class DestApproach(Approach):
                 self.pulses += 1
                 self.twf_starts += 1
                 self.pulse = None
-            self.twf = dict(stage='turn', h=float(self.TWF_DIR * (np.sign(ey) or 1.0) * np.pi / 2), lat=lat,
+            h = float(self.TWF_DIR * (np.sign(ey) or 1.0) * np.pi / 2)
+            # The back-turn (heading h -> 0) moves the pelvis along the walk direction by fwd_bt; walk less/more by that amount.
+            fwd_bt = self.TWF_COMP_RIGHT_FWD if h > 0 else self.TWF_COMP_LEFT_FWD
+            comp = -fwd_bt if (self.TWF_COMP and h < 0) else 0.   # h>0 (right back-turn) has no measured translation: left unshifted
+            self.twf = dict(stage='turn', h=h, lat=lat, comp=float(comp), walk=float(max(lat + comp, 0.)),
                             t0=float(self.t), t1=float(self.t), done=False)
             self.retry_log.append(dict(t=round(float(self.t), 3), event='twf start', h=round(self.twf['h'], 4),
-                                       ey=round(float(ey), 4), lat=round(float(lat), 4), forced=bool(forced), retry=self.retries))
+                                       ey=round(float(ey), 4), lat=round(float(lat), 4), forced=bool(forced), retry=self.retries,
+                                       comp=round(float(comp), 4), walk=round(self.twf['walk'], 4)))
         return self.twf is not None and not self.twf['done']
 
     def _twf_twist(self, yaw):
@@ -453,7 +463,7 @@ class DestApproach(Approach):
             return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
         if tw['stage'] == 'walk':
             # Time-based: DestApproach has no odometry. Distance = |ey| at the commanded speed; the retry servo corrects the rest.
-            if self.t - tw['t1'] >= (tw['lat'] + .01) / self.TWF_V or self.t - tw['t1'] > self.TWF_STAGE_S:
+            if self.t - tw['t1'] >= (tw['walk'] + .01) / self.TWF_V or self.t - tw['t1'] > self.TWF_STAGE_S:
                 tw['stage'], tw['t1'] = ('fix' if self.PULSE else 'back'), float(self.t)
                 return np.zeros(3), False
             return np.array([self.TWF_V, 0., 0.]), False
