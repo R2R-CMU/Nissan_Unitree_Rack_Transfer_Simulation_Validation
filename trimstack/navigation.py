@@ -258,10 +258,6 @@ class DestApproach(Approach):
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
-    def _walk(self, obs):
-        super()._walk(obs)
-        _trace_corridor(self, 'dest_walk')
-
     def _settle_twist(self, yaw):
         return _brake_hold_twist(self, yaw)
 
@@ -292,6 +288,8 @@ class DestApproach(Approach):
                 vy = np.clip(1.35 * (self.goal[1] - self.y), -.135, .135)
                 twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
                                   np.clip(-1.2 * yaw, -.32, .32)])
+        elif self.halt is not None:
+            twist = self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
         self.last_twist = twist
         self.network.command(twist)
         self.info.update(twist=twist.tolist(), sonic_calls=self.network.tracker.calls,
@@ -303,6 +301,7 @@ class DestApproach(Approach):
                 self._begin_transition()
             elif self.t - self.halt > 2.5:
                 self.reason = 'Leg motion still above settle tolerance'
+        _trace_corridor(self, 'dest_walk')
 
     def _begin_transition(self):
         """Unloaded destination dock: legs-only settle. The arms hold the walking posture.
