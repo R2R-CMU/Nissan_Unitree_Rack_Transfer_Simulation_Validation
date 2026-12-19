@@ -31,6 +31,8 @@ SETTLE_S = .5
 TRIG_ARM_RAD = .02       # rise over the baseline (rad) on any right-arm motor
 TRIG_TICKS = 20         # sustained for this many 1 ms ticks
 TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the segment
+STALL_LEG_RAD = .008    # DEVELOPMENT stall detector (proprioception only): leg tracking error threshold (rad)
+STALL_TICKS = 20        # sustained for this many 1 ms ticks
 ARM = slice(29, 36)     # right arm motors in actuator (motor) order
 REF_ROT = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])   # ROT_X_90 (insertion orientation)
 STOP_REPLAN = True       # re-measure at the stop and shift the lower/release reference onto the slot line
@@ -138,6 +140,7 @@ class Bench:
         self.ref = None
         self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
         self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
+        self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
 
     def reset(self):
         d, m = self.d, self.m
@@ -206,6 +209,40 @@ class Bench:
                 continue
             out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
         return out
+
+    def rack_tick(self, name, err_arm, effort_arm, err_torso=0., err_legs=0.):
+        """Evaluation-only record of this tick: part-rack contact pairs (names, world and part-frame position, normal force),
+        the right wrist pose, the arm tracking error (planned command minus sensed, max over the 7 arm joints) and the
+        arm actuator force. Never read by the policy."""
+        d, m = self.d, self.m
+        pa = self.part_adr
+        quat = d.qpos[pa + 3:pa + 7].copy()
+        Rp = np.zeros(9); mj.mju_quat2Mat(Rp, quat); Rp = Rp.reshape(3, 3)
+        origin = d.qpos[pa:pa + 3].copy()
+        cons = []
+        f6 = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(m, c.geom1), classify(m, c.geom2)
+            if {k1, k2} != {'part', 'rack'}:
+                continue
+            mj.mj_contactForce(m, d, i, f6)
+            cons.append(dict(geoms=[self.name(c.geom1), self.name(c.geom2)],
+                             body_part_side=BENCH_PART,
+                             pos_mm=np.round(1e3 * np.asarray(c.pos, float), 2).tolist(),
+                             pos_part_frame_mm=np.round(1e3 * (Rp.T @ (np.asarray(c.pos, float) - origin)), 2).tolist(),
+                             dist_mm=round(1e3 * float(c.dist), 3),
+                             normal_force_N=round(float(f6[0]), 3)))
+        hand = self.P.arm.hand
+        return dict(t=round(float(d.time), 4), stage=name, hand_pos_mm=np.round(1e3 * d.xpos[hand], 2).tolist(),
+                    hand_quat=np.round(d.xquat[hand], 5).tolist(), part_pos_mm=np.round(1e3 * origin, 2).tolist(),
+                    err_arm_max_rad=round(float(err_arm), 5), arm_force_max_N=round(float(effort_arm), 3),
+                    err_torso_max_rad=round(float(err_torso), 5), err_legs_max_rad=round(float(err_legs), 5),
+                    pelvis_pos_mm=np.round(1e3 * d.xpos[self.m.body('pelvis').id], 2).tolist(),
+                    torso_qpos=np.round(d.qpos[19:22], 4).tolist(),
+                    part_rack=cons)
 
     def stop_replan(self, bench_q, T_est):
         """At the stop: re-measure the in-hand pose (stand-in, T_est) and set the wrist reference shift so the part
@@ -299,7 +336,7 @@ class Bench:
         T[:3, 3] = self.d.qpos[a:a + 3] + np.asarray(err_mm, float) * 1e-3
         return T
 
-    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD):
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
         angles, ff = np.asarray(angles, float), np.asarray(ff, float)
@@ -309,6 +346,7 @@ class Bench:
         grips = []
         steps = int(round(seconds / DT))
         base, streak, i_arm = None, 0, 0
+        stall_streak = 0
         if name == 'limp':
             self.limp_seen = True
         arm_err = []
@@ -334,6 +372,15 @@ class Bench:
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.
                 raw[-7:] = f[-7:] + g * (raw[-7:] - f[-7:])
+            if stall is not None and name == 'insert':
+                # stall detector: PROPRIOCEPTION ONLY (commanded minus sensed leg joints, the policy's own encoders and command)
+                leg_err = float(np.abs(target_cmd[0:12] - sensed[0:12]).max())
+                stall_streak = stall_streak + 1 if leg_err > stall['thresh'] else 0
+                rec['stall_leg_err_max'] = max(rec.get('stall_leg_err_max', 0.), round(leg_err, 5))
+                if stall_streak >= stall['ticks'] and stall.get('armed', True):
+                    rec['stall_trip'] = dict(t=round(float(self.d.time), 4), u=round(u, 4), leg_err_rad=round(leg_err, 5),
+                                             part_z_mm=round(1e3 * float(self.d.qpos[self.part_adr + 2]), 2))
+                    break
             if trigger:
                 # lag against the COMMANDED target (planned plus the correction offset): the offset itself must not
                 # look like a floor contact (it cut the lower short in every corrected run)
@@ -370,6 +417,11 @@ class Bench:
             times.append(float(self.d.time))
             poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
             self.hp_flag.append(int(c['part_hand'] > 0))
+            if self.rack_log is not None:
+                self.rack_log.append(self.rack_tick(name, np.abs(target_cmd[ARM] - sensed[ARM]).max(),
+                                                    np.abs(d.actuator_force[ARM]).max(),
+                                                    np.abs(target_cmd[12:15] - sensed[12:15]).max(),
+                                                    np.abs(target_cmd[0:12] - sensed[0:12]).max()))
             if self.hp_force is not None:
                 self.hp_force.append(self.hand_part_force())
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
@@ -480,7 +532,7 @@ def part_trace(bench, times, poses, rel_start, trace_from=None):
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False, exec_base=None, trace_from=None):
+                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -490,6 +542,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
+    bench.rack_log = [] if log_rack else None
+    stall_cfg = None
+    if stall_detect:
+        stall_cfg = dict(thresh=stall_thresh, ticks=stall_ticks)
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
     bench.reset()
@@ -522,7 +578,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         appr_log = name == 'push approach' and push_fn is not None   # free motion: arm error logged, never stops
         rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig or appr_log),
                         trace=(name in ('lower', 'release')),
-                        thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)))
+                        thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),
+                        stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None))
         if name == 'push approach':
             push_rep['approach_arm_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'push':
@@ -533,13 +590,23 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # truth contact count, report only (the stop/go gate below uses the planner's view of the measured posture)
             settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
+        if rec.get('stall_trip') is not None:
+            # ABORT: stop the insert, hold the part at the sensed posture, back out to the insert start posture.
+            # The release and retract that followed are dropped (the part is not placed in this run).
+            # the bench adds the correction offset to every command; the abort postures are planned postures, so remove it
+            off = np.asarray(bench.off, float) if bench.corr_on else np.zeros(len(angles[0]))
+            now = np.asarray(bench.d.qpos[7:50][bench.order], float) - off
+            now[-7:] = np.asarray(angles[-1], float)[-7:]     # keep the finger closure command (grip), not the sensed fingers
+            pending = [('stall hold', 0.3, np.stack([now, now]), np.stack([ff[-1], ff[-1]])),
+                       ('stall backout', 2.0, np.stack([now, np.asarray(angles[0], float) - off]), np.stack([ff[-1], ff[0]]))]
+            rec['stall_abort'] = True
         if rec.get('delta_arm') is not None:
             # the arm met the floor early: the rest of the plan is shifted so the arm holds the measured posture
             shift = np.zeros(len(angles[0]))
             shift[ARM] = np.asarray(rec['delta_arm'])
             pending = [(a, b, np.asarray(c, float) + shift, d_) for a, b, c, d_ in pending]
             rec['shift_applied'] = True
-        if name == 'insert' and bench.corr_on and STOP_REPLAN:
+        if name == 'insert' and bench.corr_on and STOP_REPLAN and not rec.get('stall_trip'):
             # stop replan: re-measure in the hand at the stop and shift the rest of the wrist reference onto the line
             stop_rep.append(bench.stop_replan(bench.d.qpos[7:50][bench.order], bench.in_hand()))
         if name == 'settle':
@@ -649,6 +716,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if log_rack:
+        res['rack_log'] = bench.rack_log
     if trace_part:
         res['part_trace'] = part_trace(bench, times, poses, rel_start, trace_from=trace_from)
     if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
@@ -850,6 +919,12 @@ def main(argv=None):
                     help='DEVELOPMENT: dock base y the planner is given (m; default nominal). Informed-planner runs.')
     ap.add_argument('--plan-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: dock base yaw the planner is given (deg)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
+    ap.add_argument('--stall-detector', action='store_true',
+                    help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
+    ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
+    ap.add_argument('--stall-ticks', type=int, default=STALL_TICKS)
+    ap.add_argument('--log-rack', action='store_true',
+                    help='DEVELOPMENT evaluation-only: per-tick part-rack contacts, hand pose, arm error and force')
     ap.add_argument('--trace-from', default=None,
                     help='DEVELOPMENT: first stage name for the part trace samples (default: release)')
     ap.add_argument('--trace-part', action='store_true',
@@ -944,7 +1019,8 @@ def main(argv=None):
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
+                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks)
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad
