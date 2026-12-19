@@ -605,3 +605,22 @@ What the logged data does show:
 - Part-rack force: 11 N at k36, 16.8 N at k42, 14.1 N at k48. The contact location is not logged, so the hinge angle and contact point at step 48 are unknown.
 
 Next (proposal, not run): log per step the part quaternion, hand wrist pose, the three pad centroids, and the rack contact points with normal forces. Then rerun the opp_first path once and decompose.
+
+## Per-step pose logging and error decomposition, 0-807-1 opp_first, seed none (19 Dec; development; cause not isolated)
+
+Logging (hand_pinch_trial.py pose_log, read-only): per step, part and hand poses, planned pose, pad centroids, rack and hand-rack contact points with normal forces. Default run reproduces the earlier release_no_push trial on every shared field. Run: /home/r2r/nissan-dev-IJSMMgIh/pose_log_20261219/opp_first_s_none/. Same failure as before: step 51, 21.0 mm. Grip check passed (19.6 / 17.2 N).
+
+Decomposition (part pose relative to hand, against planned Twp; pinch axis from the pad line at close; pinch point as rotation centre):
+- The planned lever (pinch point to part origin) is 230 mm, so rotation pieces are large (20 to 30 mm each) but cancel in the origin error. Signed projection shares are unstable (-1.7 to +0.02), so they are not reported as a share.
+- Hinge (rotation about the pinch axis): 2.9 deg at step 0, 6.0 deg at step 42, 8.6 deg at step 48, 8.2 deg at step 51.
+- Other rotation: 1.3 deg at step 0, 6.2 deg at step 42, 9.1 deg at step 48, 10.4 deg at step 51.
+- Translation relative to the rotation centre: about 7 mm along and 7 to 8 mm across the axis from step 0 onwards.
+- Hand tracking term: 2.6 to 9 mm, largest at step 42 to 45.
+- Conclusion: hinge rotation does not dominate. Other rotation is comparable, and translation is not negligible. Per step 4, stopped; no quasi-static hinge check and no hinge-aware path run.
+
+Rack-force spike (contact location and hinge angle):
+- Step 42 (16.8 N part-rack): contacts at x 0 mm, y +5.8 and +13.0 mm, z -140 mm (slot floor, mouth edge), 8.4 and 7.3 N. Hinge 6.0 deg.
+- Step 48 (14.1 N): contacts at x 0 mm, y +13.4 mm, z -140 mm, 5.5 N; one more at x 377 mm (1.4 N, not the mouth). Hinge 8.6 deg.
+- So the spike is at the mouth edge of the floor, not the lip edge used by the lip sweep. Hand-rack contacts: 0 throughout.
+
+Limits: contacts lag the pose by one physics step (1 ms, under 0.1 mm at these speeds). Quaternion signs are not aligned in the log; the decomposition uses rotations, so this does not affect it.

@@ -176,6 +176,33 @@ def rack_contacts():
             mj.mj_contactForce(m, d, i, f6); hand_rack += abs(float(f6[0])); n_hand += 1
     return dict(part_rack_N=round(part_rack, 3), hand_rack_N=round(hand_rack, 3), hand_rack_contacts=n_hand)
 
+def pose_log(plan_p=None, plan_R=None):
+    """Evaluation logging only (read-only): part and hand poses (bench frame), pad centroids, rack and hand-rack contact points with normal forces.
+    Note: qpos is one physics step ahead of geom_xpos and contact positions (1 ms); the wrist body is the hand pose, not a palm/TCP pose."""
+    qp = part_now()
+    rack_g = set(np.where(b.groups == 0)[0].tolist())
+    part_g = set(np.where(b.groups == 5)[0].tolist())
+    hand_g = set(np.where((b.groups >= 1) & (b.groups <= 4))[0].tolist())
+    f6 = np.zeros(6); rc = []
+    for i in range(d.ncon):
+        c = d.contact[i]; g1, g2 = int(c.geom1), int(c.geom2)
+        kind = None
+        if (g1 in rack_g and g2 in part_g) or (g2 in rack_g and g1 in part_g):
+            kind = 'part_rack'
+        elif (g1 in rack_g and g2 in hand_g) or (g2 in rack_g and g1 in hand_g):
+            kind = 'hand_rack'
+        if kind is not None:
+            mj.mj_contactForce(m, d, i, f6)
+            rc.append(dict(kind=kind, pos_mm=[round(1e3 * float(v), 2) for v in c.pos], N=round(abs(float(f6[0])), 3), geoms=[g1, g2]))
+    pads = {nm: [round(1e3 * float(v), 2) for v in d.geom_xpos[int(g)]] for nm, g in zip(['thumb', 'index', 'middle'], b.curr)}
+    out = dict(part_pos_mm=[round(1e3 * float(v), 3) for v in qp[:3]], part_quat_wxyz=[round(float(v), 6) for v in qp[3:7]],
+               hand_pos_mm=[round(1e3 * float(v), 3) for v in d.qpos[:3]], hand_quat_wxyz=[round(float(v), 6) for v in d.qpos[3:7]],
+               pads_mm=pads, contacts=rc)
+    if plan_p is not None:
+        out['plan_pos_mm'] = [round(1e3 * float(v), 3) for v in plan_p]
+        out['plan_quat_wxyz'] = [round(float(v), 6) for v in plan_R.as_quat()[[3, 0, 1, 2]]]
+    return out
+
 def hand_touch_part():
     part_g = set(np.where(b.groups == 5)[0].tolist())
     hand_g = set(np.where((b.groups >= 1) & (b.groups <= 4))[0].tolist())
@@ -211,7 +238,7 @@ drive(1.0, lerp(h_pre, h_grasp), lambda f: op)
 drive(1.0, lambda f: h_grasp, lambda f: close_pose(f, a.close_order, op, cl))
 drive(1.0, lambda f: h_grasp, lambda f: cl)
 p_grasp_part = part_now().copy()
-log['after_close'] = dict(normal_N=contact_normals(), part_origin_mm=np.round(1e3 * (p_grasp_part[:3] - part_rest[:3]), 2).tolist(),
+log['after_close'] = dict(pose=pose_log(), normal_N=contact_normals(), part_origin_mm=np.round(1e3 * (p_grasp_part[:3] - part_rest[:3]), 2).tolist(),
                           tail_x_mm=round(tail_x_mm(p_grasp_part), 2), contacts=rack_contacts())
 # grip assertion (before any path motion): thumb and the opposing digit each >= grip_min_N
 _digits = cand.get('digits') or cand.get('contact_digits')
@@ -238,7 +265,7 @@ for i, (p_k, R_k) in enumerate(path):
     qp = part_now()
     # EVALUATOR ABORT: stop when the sim part leaves the commanded pose by more than 20 mm (sim truth, not a policy input)
     err = 1e3 * float(np.linalg.norm(qp[:3] - p_k))
-    log['steps'].append(dict(k=i, t=round(float(pc['steps'][i]['t']), 3), origin_err_mm=round(err, 2),
+    log['steps'].append(dict(k=i, t=round(float(pc['steps'][i]['t']), 3), origin_err_mm=round(err, 2), pose=pose_log(p_k, R_k),
                              tail_x_mm=round(tail_x_mm(qp), 2), normal_N=contact_normals(), **rack_contacts()))
     if err > 20.0:
         fail = dict(step=i, reason='part did not follow the fixture, origin error %.1f mm' % err)
