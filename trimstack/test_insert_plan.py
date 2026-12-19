@@ -126,28 +126,30 @@ class PieceGeometry(unittest.TestCase):
     false hull overlap (-83.8 mm) is not verified as removed by a test."""
 
     @unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
-    def test_piece_query_is_finite_and_piece_count_matches(self):
+    def test_piece_query_matches_brute_force_minimum(self):
+        """The bounding-box prefilter must not change the answer: _pieces_dist equals the brute-force minimum of
+        mj_geomDistance over every piece x rack geom pair, at poses with and without penetration. The piece union
+        also spans the CAD box (the hull is the same frame)."""
         import mujoco as mj
         from trimstack.insert_bench import DOCK_BASE
         from trimstack.insert_plan import _part_pieces
         P = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17)
         self.assertEqual(len(P.piece_geoms), len(_part_pieces(ROOT)))
+        V = np.asarray(P.hull_V)
+        self.assertAlmostEqual(float(np.abs(V).max(axis=0)[0]), 0.2258, places=3)
         q = np.zeros(50)
         q[:7] = DOCK_BASE
         d = P.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(P.m, d)
-        ok = 0
+        z = np.zeros(6)
         for pose in [(np.array([0.12, P.y_c, 1.17]), ROT_X_90), (np.array([0.05, P.y_c, 1.10]), ROT_X_90)]:
-            piece = P._pieces_dist(d, P.rack_geoms, 0.05, pose)[0]
-            # hull distance: the convex hull of all pieces as one geom is what the old planner used
-            hull = np.asarray(P.hull_V)
-            W = hull @ pose[1].T + pose[0]
-            self.assertTrue(np.all(np.isfinite(W)))
-            self.assertGreaterEqual(piece, -1.0)     # sanity: a finite distance
-            ok += 1
-        self.assertEqual(ok, 2)
+            got = P._pieces_dist(d, P.rack_geoms, 0.05, pose)[0]
+            P._place_pieces(d, pose)
+            brute = min(mj.mj_geomDistance(P.m, d, g, r, 0.05, z)
+                        for g in P.piece_geoms for r in P.rack_geoms)
+            self.assertAlmostEqual(got, min(brute, 0.05), places=6)
 
 
 class Guards(unittest.TestCase):

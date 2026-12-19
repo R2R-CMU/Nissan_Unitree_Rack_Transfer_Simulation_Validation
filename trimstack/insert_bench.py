@@ -401,6 +401,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             push_rep['stopped_early_by_cap'] = rec.get('trigger_tick') is not None
             push_rep['arm_err_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'settle':
+            # truth contact count, report only (the stop/go gate below uses the planner's view of the measured posture)
             settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
         if rec.get('delta_arm') is not None:
@@ -413,10 +414,13 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # stop replan: re-measure in the hand at the stop and shift the rest of the wrist reference onto the line
             stop_rep.append(bench.stop_replan(bench.d.qpos[7:50][bench.order], bench.in_hand()))
         if name == 'settle':
-            # the gate reads the MEASURED stream only: truth plus the labelled stand-in error, constant over the window.
+            # the gate reads the measured stream: truth pose plus a constant labelled stand-in bias (err_mm), so still,
+            # tilt and lean are truth-equivalent; the hand clearance is read from the sensed posture (planner geometry).
             # Truth (poses) is used below only for the evaluator's place_eval record, never for the stop/go decision.
             P_s = np.asarray(poses[n0:]).copy()
             P_s[:, :3] += np.asarray(err_mm, float) * 1e-3
+            # measured stream (stand-in): the planner's hand-to-rack clearance at the sensed posture, not contact data
+            settle_hand_clear_mm = 1e3 * float(planner._hand_rack(bench.d.qpos[:50].copy()))
             disp = 1e3 * float(np.linalg.norm(P_s[-1, :3] - P_s[0, :3]))
             tilt = float(np.degrees(2 * np.arccos(min(1., abs(float(np.dot(P_s[0, 3:7], P_s[-1, 3:7])))))))
             T_w = np.asarray(times[rel_start:])
@@ -444,11 +448,13 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                   'still': disp <= PRE_PUSH_MM,
                   # the settle-study reference placements lean ~15.6 deg toward -Y (wall-supported); accept up to 35
                   'lean_ok': lean_roll_deg <= LEAN_MAX_DEG,
-                  'hand_clear': settle_hand_ticks == 0}
+                  # planner view: hand-to-rack clearance of the sensed (encoder) posture at the end of the settle
+                  'hand_clear': settle_hand_clear_mm >= 0.}
             pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2), lean_roll_deg=round(lean_roll_deg, 2),
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
-                            settle_hand_rack_ticks=settle_hand_ticks)
+                            settle_hand_clear_mm=round(settle_hand_clear_mm, 2),
+                            settle_hand_rack_ticks_truth_report_only=settle_hand_ticks)
             pre_push['whole_part_lowest_mm'] = round(1e3 * (float(wv[:, 2].min()) - planner.floor_z), 2)   # report only
             below = wv[wv[:, 2] < planner.floor_z - 1e-3]      # evaluator diagnostic: vertices under the floor top
             pre_push['below_floor'] = dict(n=int(below.shape[0]),

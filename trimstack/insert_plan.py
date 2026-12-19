@@ -75,7 +75,7 @@ PUSH_LEAD_M = .005
 PUSH_PATCH_DEPTH_M = .060       # push patch: CAD surface within this of the trailing end
 PUSH_PATCH_BAND_M = .015       # push patch: within this of the COM height (CAD y)
 PUSH_REST_M = .003             # whole-part gate: no vertex below the floor top by more than this
-SEPARATE_LIFT_M = .020         # release: the hand lifts this far (world +z) with the fingers open, before any -x motion              # hand points within this of the frontmost hand x form the leading surface
+SEPARATE_LIFT_M = .020         # release: the hand lifts this far along the clearance gradient (+z fallback), fingers open, before any -x motion
 PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 
 
@@ -851,6 +851,8 @@ class InsertPlanner:
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
         dist, _, _, g = self._pieces_dist(d, self.rack_geoms, PUSH_QUERY_M, pose)
+        if g < 0:                                    # no rack geom within PUSH_QUERY_M
+            return dict(geom=None, dist_mm=round(1e3 * dist, 2))
         return dict(geom=self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name, dist_mm=round(1e3 * dist, 2))
     def _push_shift(self, q, pose, dx_prev):
         """Part shift along +x: the smallest dx >= dx_prev at which no hand geom penetrates the part (the leading hand
@@ -1083,8 +1085,9 @@ class InsertPlanner:
         return out, rep
 
     def plan_separate(self, q_now, T_part, candidate, lift_m=SEPARATE_LIFT_M):
-        """Release separation: after the fingers open, the wrist lifts lift_m (world +z) with the fingers open and the
-        part held where it was released. Clears the pads that stay on the part before any -x motion. Returns
+        """Release separation: after the fingers open, the wrist lifts lift_m along the direction of increasing
+        hand-to-part clearance (central-difference gradient; world +z when there is no gradient or it fails), with the
+        fingers open and the part held where it was released. Clears the pads that stay on the part before any -x motion. Returns
         (segments, report). Raises Unreachable."""
         T = np.asarray(T_part, float)
         pose = (T[:3, 3].copy(), T[:3, :3].copy())
@@ -1099,16 +1102,31 @@ class InsertPlanner:
             return self._hand_part(self._solve_near(q, p, R0), pose)
         delta = 2e-3
         grad = np.array([(clearance_at(p0 + delta * e) - clearance_at(p0 - delta * e)) / (2 * delta) for e in np.eye(3)])
-        n_dir = grad / np.linalg.norm(grad) if np.linalg.norm(grad) > 1e-6 else np.array([0., 0., 1.])
-        poses = [(p0 + lift_m * u * n_dir, R0) for u in np.linspace(0., 1., N_MOVE)]
-        qs = self._ik_track(q, poses)
-        for qq in qs:
-            qq[-7:] = opened
-        rack, part = self._hand_clearance(qs, pose)
-        if rack < PUSH_CLEAR_MM or part < 0.:      # fail closed: the lift must clear the rack and not press the part
-            raise Unreachable('separation lift: rack %.1f mm, part %.1f mm' % (rack, part))
+        g_norm = float(np.linalg.norm(grad))
+        start_part = 1e3 * float(self._hand_part(q, pose))
+        # try the gradient direction first, then straight up (+z); the gradient may be sideways or down when the
+        # pads are pinched on opposite faces of a rib, so the +z fallback is always tried before failing.
+        dirs = ([grad / g_norm] if g_norm > 1e-6 else []) + [np.array([0., 0., 1.])]
+        if g_norm > 1e-6 and dirs[0][2] < 0.:
+            dirs = dirs[::-1]                        # never a downward lift first
+        fails = []
+        for n_dir in dirs:
+            poses = [(p0 + lift_m * u * n_dir, R0) for u in np.linspace(0., 1., N_MOVE)]
+            qs = self._ik_track(q, poses)
+            for qq in qs:
+                qq[-7:] = opened
+            rack, part = self._hand_clearance(qs, pose)
+            # fail closed: the lift must clear the rack, and must not press the part deeper than at the start
+            # (the pads may already touch the part when the fingers open; the end must not be inside it)
+            end_part = 1e3 * float(self._hand_part(qs[-1], pose))
+            if rack >= PUSH_CLEAR_MM and part >= min(0., start_part) and end_part >= 0.:
+                break
+            fails.append('dir %s: rack %.1f mm, part %.1f mm, end part %.1f mm' % (np.round(n_dir, 3).tolist(), rack, part, end_part))
+        else:
+            raise Unreachable('separation lift refused: ' + '; '.join(fails))
         out, rows = self._bank_rows([('separate', max(RELEASE_S, 1.5 * lift_m / PUSH_SPEED_M_S), qs, [pose] * len(qs))])
         return out, dict(lift_mm=round(1e3 * lift_m, 1), direction=np.round(n_dir, 3).tolist(),
+                         gradient_norm_mm_per_m=round(1e3 * g_norm, 3),
                          clearance_gradient_mm_per_m=np.round(grad, 3).tolist(),
                          rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
                          stages=[{k: v for k, v in r.items()} for r in rows])
