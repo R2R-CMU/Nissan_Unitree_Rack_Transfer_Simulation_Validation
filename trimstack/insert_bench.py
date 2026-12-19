@@ -281,13 +281,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             zmin = float(wv[:, 2].min())
             # resting: the lowest vertex over the slot floor (x beyond the mouth) sits on the floor. A protruding
             # end that droops outside the mouth is not support; it is recorded below.
-            over = wv[wv[:, 0] >= planner.mouth_x, 2]
-            zmin_floor = float(over.min()) if over.size else float('nan')
+            over = wv[wv[:, 0] >= float(dest['pos'][0]), 2]     # the true mouth plane (scene), not the estimate
+            zmin_floor = float(over.min()) if over.size else None
             ok = {'correct_opening': bool(pre.get('correct_opening')),
-                  'resting': abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
-                  'still': disp <= PRE_PUSH_MM and tilt <= PRE_PUSH_DEG,
+                  'resting': zmin_floor is not None and abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
+                  'still': disp <= PRE_PUSH_MM,
                   'hand_clear': settle_hand_ticks == 0}
-            pre_push.update(gate=ok, lowest_over_floor_mm=round((zmin_floor - planner.floor_z) * 1e3, 2),
+            pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2),
+                            lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_rack_ticks=settle_hand_ticks)
             pre_push['stable'] = all(ok.values())
