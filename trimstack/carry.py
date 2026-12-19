@@ -252,6 +252,9 @@ NO_RAMP_ARM = os.environ.get('TRIM_CARRY_NO_RAMP', '0') == '1'   # experiment (d
 WRIST_AXIS = os.environ.get('TRIM_CARRY_WRIST_AXIS', '')
 assert WRIST_AXIS in ('', 'x', 'y', 'z'), 'TRIM_CARRY_WRIST_AXIS must be x, y or z'          # experiment (default off): wrist-frame axis x|y|z for the carry IK orientation
 WRIST_DEG = float(os.environ.get('TRIM_CARRY_WRIST_DEG') or '0')    # experiment: rotation (deg) about WRIST_AXIS applied to the hand orientation goal
+WRIST_ROTVEC = [float(v) for v in os.environ['TRIM_CARRY_WRIST_ROTVEC'].split(',')] if os.environ.get('TRIM_CARRY_WRIST_ROTVEC') else None   # experiment: hand-frame rotation vector (rad) applied to the carry orientation goal
+assert WRIST_ROTVEC is None or len(WRIST_ROTVEC) == 3, 'TRIM_CARRY_WRIST_ROTVEC needs three values'
+assert WRIST_ROTVEC is None or not (WRIST_AXIS and WRIST_DEG), 'set either TRIM_CARRY_WRIST_ROTVEC or TRIM_CARRY_WRIST_AXIS/DEG, not both'
 TURN_WMAX_CARRY = float(os.environ['TRIM_CARRY_TURN_WMAX']) if os.environ.get('TRIM_CARRY_TURN_WMAX') else None   # per-skill, not process-wide
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
@@ -339,6 +342,9 @@ class Carry:
                 ang = np.radians(WRIST_DEG)
                 Kx = np.array([[0., -ax[2], ax[1]], [ax[2], 0., -ax[0]], [-ax[1], ax[0], 0.]])
                 hand_R = hand_R @ (np.eye(3) + np.sin(ang) * Kx + (1. - np.cos(ang)) * (Kx @ Kx))   # rotate about the hand's own axis
+            if WRIST_ROTVEC is not None:
+                from scipy.spatial.transform import Rotation
+                hand_R = hand_R @ Rotation.from_rotvec(WRIST_ROTVEC).as_matrix()
             goal_q = a.solve(q.copy(), hand_p + np.array([0., 0., -POSTURE_DROP_M]), hand_R)
         except Exception as exc:
             self.posture = dict(status='failed', stage='ik', reason=str(exc))

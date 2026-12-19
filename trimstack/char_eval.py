@@ -7,6 +7,7 @@ if the left arm touches the part or a rack. Both flags are reported; the run fol
 """
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -64,6 +65,10 @@ class CharEval:
         self.part = part_body
         self.hand = hand_body
         self.fixture = set(fixture_bodies)
+        self.stand = os.environ.get('TRIM_CHAR_STAND', '0') == '1'   # stand-still mode: no locomotion, so the clearance rule is N/A
+        self.robot_bodies = set(b for b in range(m.nbody) if int(m.body_rootid[b]) == self.pelvis)
+        self.rack_hits = []
+        self.rack_seen = set()
         self.racks = footprints(root)
         left_bodies = [b for b in range(m.nbody) if m.body(b).name.startswith('left_') and m.body_rootid[b] == self.pelvis
                        and any(w in m.body(b).name for w in ('shoulder', 'elbow', 'wrist', 'hand'))]   # arm only, as carry_eval
@@ -146,6 +151,11 @@ class CharEval:
         for a, b in g:
             a, b = int(a), int(b)
             pa, pb = int(self.m.geom_bodyid[a]), int(self.m.geom_bodyid[b])
+            if self.stand and self.watch and ((pa in self.robot_bodies and pb in self.fixture) or (pb in self.robot_bodies and pa in self.fixture)):
+                key = (min(a, b), max(a, b))
+                if key not in self.rack_seen:
+                    self.rack_seen.add(key)
+                    self.rack_hits.append(dict(k=int(k), t=round(float(d.time), 4), geom_a=self.m.geom(a).name, geom_b=self.m.geom(b).name))
             for ga, gb, bb in ((a, b, pb), (b, a, pa)):
                 if ga in self.left_geoms and (bb == self.part or bb in self.fixture):
                     key = (ga, bb)
@@ -228,7 +238,10 @@ class CharEval:
             rel = vp - vh
             R = np.asarray(c.frame, float).reshape(3, 3)
             slip = float(np.hypot(rel @ R[1], rel @ R[2])) * 1000.
+            wrist = d.xmat[self.hand].reshape(3, 3)
             self.contacts.append(dict(t=round(float(d.time), 3), link=m.body(hb).name, fn=round(fn, 4), ft=round(ft, 4),
+                                      pos_hand_mm=[round(float(v), 2) for v in wrist.T @ (c.pos - d.xpos[self.hand]) * 1000.],
+                                      normal_hand=[round(float(v), 4) for v in (-1. if b1 == self.part else 1.) * (wrist.T @ R[0])],
                                       mu=round(mu, 3), ratio=round(ft / (mu * fn), 4) if fn > 1e-9 else None,
                                       slip_mm_s=round(slip, 4), solref=[round(float(x), 5) for x in c.solref],
                                       solimp=[round(float(x), 4) for x in c.solimp]))
@@ -299,7 +312,10 @@ class CharEval:
         reasons = []
         if self.left_hits:
             reasons.append('left-arm contact with part or rack')
-        if self.rows and self.clear_min < CLEAR_M:
+        if self.stand:
+            if self.rack_hits:
+                reasons.append('robot-rack contact during stand')
+        elif self.rows and self.clear_min < CLEAR_M:
             reasons.append('truth pelvis closer than %.2f m to a rack footprint' % CLEAR_M)
         if self.start is None or self.end is None:
             reasons.append('no completed segment (back-out or segment did not finish)')
@@ -319,8 +335,11 @@ class CharEval:
         out['pre_segment_drift_1s'] = _at_1s(self.pre, self.bo_ref['t']) if self.bo_ref is not None else []
         # Policy visual series (estimate against truth at each packet), for diagnosis and the lateral comparison.
         out['visual_series'] = self.visual
-        import os
         out['creep'] = self.creep
+        out['clearance_rule'] = ('N/A: no locomotion; rack-contact check instead' if self.stand else
+                                 'truth pelvis >= %.2f m from rack footprints (segment and hold)' % CLEAR_M)
+        out['rack_contacts'] = self.rack_hits[:20]
+        out['rack_contact_pairs'] = len(self.rack_hits) if self.stand else None
         out['hand_actuators'] = self._hand_summary()
         out['hand_series'] = self.hand_rows
         out['contacts'] = self.contacts
