@@ -110,7 +110,7 @@ def tail_bench(root, pid, rest_world, frame_world, spec=None):
     (bench = world - frame_world). Returns the Bench (its trim body set to the pose and forward-computed)."""
     spec = dict(spec or {})
     spec.setdefault('source_slot', 'S15')
-    spec['no_rack'] = True
+    spec.setdefault('no_rack', True)   # callers may pass no_rack False to screen against the rack (default unchanged)
     b = Bench(root, pid, spec=spec)
     rest = np.asarray(rest_world, float).copy()
     rest[:3] = rest[:3] - np.asarray(frame_world, float)

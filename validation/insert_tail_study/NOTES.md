@@ -358,7 +358,7 @@ error 26.3 deg is the value in that JSON, to 0.1 deg).
 - part1-tail-5-44-1, seed 0: after close, normal force thumb 0.0 N, index 8.3 N, middle 2.6 N (the thumb does not touch in
   this scene); part lifted z +15 mm during close. Path complete (81 steps), max origin error 15.1 mm (gate 20 mm). Finish
   push travel 22.2 mm. place_eval: released, stable, inside; NOT placed (partner_side_clear fails: free width 0.19 mm, need
-  83 mm); lean right (-Y); orientation error 26.3 deg. Hand clear of the part at scoring.
+  29.9 mm); lean right (-Y); orientation error 26.3 deg. Hand clear of the part at scoring.
 - part1-tail-5-44-1, seed 1 (approach jitter up to 1 mm / 1 deg, stand-in): path complete, max origin error 19.6 mm, push
   travel 23.1 mm; NOT placed (partner free width 0.02 mm); orientation error 26.6 deg.
 - part1-tail-5-44-1, seed 2: path complete, max origin error 14.6 mm, push travel 21.7 mm; NOT placed (partner free width
@@ -380,3 +380,57 @@ partner side is blocked and the part leans 26 deg.
 Bench defaults: unchanged (regression check against HEAD grasp_bench.py matched geom count, body count, rest state, tail
 transform and geom positions for default, no_rack and source-slot specs). New optional spec keys: rack_index (default 0),
 quat_wxyz without a scene placement (identity fallback), rack_full (skip the 8 cm rack filter).
+
+## Correction and follow-up (20 Dec): partner clearance, the 26 deg, variants, rack-inclusive screen
+
+- Numbers in this section are from the corrected script after review: the orientation decomposition uses intrinsic XYZ
+  (earlier lowercase xyz was extrinsic), the fingertip push includes the 1.5 mm pad gap, and pad positions are read from a
+  scratch copy of the state (no live teleport). Result JSONs: tail_pinch/hand_c5_*.json.
+
+- Correction: the partner-side need in place_eval is 29.9 mm (PARTNER_NEED_MM, Amendment 10 revision A). The "83 mm" in
+  the section above came from the settle study's PARTNER_NEED_MM (81.2 + 2.0 mm, a second 81.15 mm section) and was wrong for
+  place_eval. The corrected text is 29.9 mm.
+- Orientation reference: place_eval measures the orientation error against NOMINAL_QUAT (roll 90, yaw 0). The release-map
+  -20 rest is itself 15.6 deg from nominal (roll 15.6 deg, pitch 0.15, yaw -0.96). So of the ~26 deg place_eval error,
+  about 15.6 deg is the -20 rest's own lean and about 10 deg is introduced by the grasp (see below).
+- Decomposition vs the -20 rest (roll/pitch/yaw in deg, xyz intrinsic; angle = total), tail-5-44-1, grasp_push variant:
+
+  | point | seed 0 (roll, pitch, yaw; angle) | seed 3 angle | seed 4 angle |
+  |---|---|---|---|
+  | path end (fingers closed, -20 commanded) | 9.94, 2.79, -0.38; 10.32 | 10.28 | 10.34 |
+  | after grasp push (+6 mm) | 11.38, 2.71, 0.69; 11.73 | 11.64 | 11.84 |
+  | after release and settle | 10.54, 1.84, -1.75; 10.81 | 10.64 | 11.08 |
+
+  Stage that introduces the error: the grasp under the pivot path. At the path end the part is already 10.3 deg off the
+  -20 rest and off from the commanded -20 origin by about +12 mm in y, +8 to +10 mm in z and +2 mm in x (seeds 0, 3, 4) (origin error 15 to 16 mm at the worst step).
+  The push adds about 1.3 deg and moves the part 1 to 5 mm in z (seed dependent); the release settle removes about 1 deg and lowers it about 12 mm in z. The lateral
+  offset (about +12 mm in y relative to the -20 rest) is also introduced at the path end.
+- Variants on tail-5-44-1 (one run each, no seed jitter, place_eval):
+  - (a) release_no_push: released, stable, NOT inside (tail -17 mm, outside the mouth: expected without a push), partner
+    0.01 mm (needs 29.9), orientation error 25.3 deg. The -20 rest does not reproduce here: the part settles 10 deg from it
+    and 12 mm off in y.
+  - (b) release_fingertip_push (open middle fingertip, placed 94 mm away at the start and moved in): released, stable,
+    inside (tail +5.8 mm after a 24.7 mm travel that includes the 1.5 mm pad gap; within 0.3 mm of the +6 mm target);
+    middle contact 0.6 N; partner -0.0 mm; orientation 25.7 deg.
+  - (c) hold_rest_release (fixture held at the -20 rest wrist 2.0 s, fingers closed, then released): released, stable, NOT
+    inside (tail -17 mm); partner 0.05 mm; orientation 25.3 deg. Holding at the rest pose does not bring the part back to
+    the rest orientation: after the hold the angle is still 10.4 deg from rest. The commanded path end equals the rest
+    orientation by construction, so (c) changes no commanded pose; the grasp is what holds the 10 deg.
+  - Best variant: grasp_push (grasp push to +6, release, settle). Seed 0 (rerun on the final script, matches the committed
+    run: partner 0.19 mm, orientation 26.29 deg); seed 3: released, stable, inside, partner 1.05 mm, orientation 26.13 deg;
+    seed 4: released, stable, inside, partner 0.10 mm, orientation 26.58 deg. All three fail only partner_side_clear.
+- Partner clearance vs the release-map -20 rest (30 to 33 mm): our final parts are 0 to 1.3 mm. The gap comes from the
+  12 mm lateral offset and the 10 deg rotation introduced by the grasp, not from the push.
+- Rack-inclusive pinch screen (tail_bench now honours a caller's no_rack; default unchanged; pinch_rack_screen.py;
+  JSON validation/insert_tail_study/tail_pinch/pinch_rack_screen.json): 6 sections, 8 seeds, 831,180 evaluations, 41 rack
+  geoms, rejects blocked-approach 88, bank 8 candidates. Candidates (digits, closure, quality, pad surface mm):
+  - part1-tail-0-1205-0: thumb, index (0.15, 0.15), q 1.95, surface thumb -1.92, index 6.01
+  - part1-tail-0-807-1: thumb, middle (0.15, 0.30), q 2.00, surface thumb -1.04, middle 7.62
+  - part1-tail-1-113-1: thumb, middle (0.30, 0.30), q 1.49, surface thumb -0.52, middle -0.04
+  - part1-tail-1-1205-0: index, thumb (0.15, 0.60), q 1.21, surface index -0.41, thumb 0.45
+  - part1-tail-1-82-1: thumb, middle (0.15, 0.15), q 1.53, surface thumb -0.33, middle 0.08
+  - part1-tail-3-807-0: thumb, index (0.15, 0.15), q 1.29, surface thumb 1.57, index -1.32
+  - part1-tail-3-82-1: thumb, middle (0.15, 0.15), q 1.44, surface thumb -0.49, middle 0.40
+  - part1-tail-4-1205-0: thumb, index (0.15, 0.15), q 1.84, surface thumb -0.96, index 6.38
+  Not run through the path or the hand. Tail-5-44-1 is not in the rack-inclusive bank. Thumb contacts are now present in
+  the screen, but the surface values are within about 2 mm of the pads, and this has not been checked on the hand.
