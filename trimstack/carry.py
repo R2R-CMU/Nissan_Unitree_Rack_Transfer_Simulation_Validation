@@ -21,6 +21,9 @@ from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI
 from . import locomotion
 from . import grip as grip_law
+from . import transfer_place as tplace
+from .unloaded_dock import rack_front as _rack_front
+from .motion import _model as _approach_model
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
 
@@ -256,6 +259,7 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
 INDEX_SQUEEZE = float(os.environ.get('TRIM_CARRY_INDEX_SQUEEZE', '0'))   # experiment (default off): extra overdrive on the index finger joints only
 HOLD_HAND = os.environ.get('TRIM_CARRY_HOLD_HAND', '0') == '1'   # experiment (default off): right-hand joints stay at the pick-time closure targets and feedforward through the posture ramp and the carry
+TRANSFER_PLACE = os.environ.get('TRIM_TRANSFER_PLACE', '0') == '1'   # experiment (default off): after the dock, the policy plans and runs the insert (transfer_place.py)
 GRIP_EFFORT = os.environ.get('TRIM_CARRY_GRIP_EFFORT', '0') == '1'   # experiment (default off): right-hand finger targets hold the hold-law effort, proprioception only (grip.py)
 GRIP_MODE = os.environ.get('TRIM_CARRY_GRIP_MODE') or 'literal'      # literal (sensed + tau/kp) or floor (more closed of that and the hold target)
 GRIP_RATE = float(os.environ.get('TRIM_CARRY_GRIP_RATE') or '0.002')  # rad per 1 ms tick, rate limit on the finger targets
@@ -325,6 +329,12 @@ class Carry:
         self.nav = nav
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
         self.dock_pending = None            # one estimate record, read and cleared by the policy
+        self.inhand_est = None              # the same estimate, kept for the placement stage (policy side)
+        self.place = None                   # SegmentTrack of the insert (TRIM_TRANSFER_PLACE)
+        self.place_status = None            # set when the insert is not planned: the hold stays and the run stops
+        self.place_wait = 0                 # ticks waiting for a head-depth frame before the insert is planned (cap 150)
+        self.place_report = None
+        self._rack_model = None
         self.dock_done = False
         self.dock_wait = 0                  # docked ticks spent waiting for the frame (capped)
         self._legs = None                   # last walking leg command, held while the dock frame is pending
@@ -593,7 +603,88 @@ class Carry:
             # Diagnostics for the experiment: cluster size, registrations and envelope offsets (no truth).
             est.update({k: res[k] for k in ('n_registered', 'cluster', 'envelope_off_mm', 'envelope_rot_deg', 'second_cluster') if k in res})
         self.dock_pending = est
+        self.inhand_est = est
         self.events.append([round(obs.t - self.t_hold, 3), 'dock in-hand estimate ' + json.dumps(dict(ok=est['ok'], reason=est['reason']))])
+
+    def _rack_heading(self, obs, b):
+        """Bias-free rack-front heading (rad): the fit on a model with zero base yaw and IMU roll and pitch. None if no fit."""
+        if self._rack_model is None:
+            self._rack_model = _approach_model(self.root)
+        m = self._rack_model
+        d0 = mj.MjData(m)
+        roll, pitch = tplace.imu_roll_pitch(self.imu)
+        d0.qpos[0:3] = [0., 0., tplace.PLACE_BASE_Z]
+        d0.qpos[3:7] = tplace.level_quat(roll, pitch)
+        d0.qpos[7:] = np.asarray(obs.joints, float)
+        depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
+        hit = _rack_front(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
+        return None if hit is None else float(hit[1])
+
+    def _place_begin(self, obs):
+        """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run."""
+        def reject(why):
+            self.place_status = dict(status='not placed', reason=why)
+            self.events.append([round(obs.t - self.t_hold, 3), 'place not placed: ' + why])
+        est = self.inhand_est
+        if est is None or not est.get('ok') or est.get('T_wrist_part') is None:
+            return reject('in-hand estimate rejected (%s)' % (None if est is None else est.get('reason')))
+        dest = getattr(self.nav, 'dest', None)
+        if dest is None:
+            return reject('no destination fit')
+        if getattr(obs, 'depth', None) is None:
+            # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
+            self.place_wait += 1
+            if self.place_wait > 150:
+                return reject('no head depth at dock (waited 150 ticks)')
+            return False
+        heading = self._rack_heading(obs, dest.range)
+        if heading is None:
+            return reject('rack-front fit failed at dock')
+        base = tplace.base_estimate(dest.range, dest.y, heading)
+        try:
+            segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], np.asarray(obs.joints, float), self.pick.candidate,
+                                           self.pick.arm.order, dest_slot=getattr(self.nav, 'dest_slot', 'D01'))
+        except Exception as exc:                       # planner rejection (Unreachable, hand-part check, ...): hold
+            return reject('planner: %s: %s' % (type(exc).__name__, str(exc)[:200]))
+        a = self.pick.arm
+        self.place = tplace.SegmentTrack(segs, a.kp, a.kd, a.limit)
+        # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
+        # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
+        # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
+        self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
+        self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0)]
+        self.nav.stage = 'stand_test'
+        self.place_report = dict(base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
+                                 lateral_m=round(float(dest.y), 4), heading_rad=round(heading, 5),
+                                 segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
+                                 planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
+        self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])
+
+    def _place_reason(self, obs, status):
+        """Stop reason for the placement stage ('' while the insert runs). Navigation failures stop the run first."""
+        if status.get('fail') or self.nav.stage == 'failed':
+            return 'carry failed: ' + str(status.get('reason', 'navigation failed'))
+        if self.place is None and self.place_status is None:
+            if self._place_begin(obs) is False and self.place_status is None:
+                return ''                            # no depth frame yet: legs held, try again next tick
+        if self.place_status is not None:
+            return 'place not placed: ' + self.place_status['reason']
+        if not self.place.done and self.nav.stage == 'done':
+            return 'place aborted: the stand ended before the insert'
+        if not self.place.done:
+            return ''
+        if self.place.stall is not None:
+            self.events.append([round(obs.t - self.t_hold, 3), 'place stall: ' + json.dumps(self.place.stall)])
+            return 'place stall abort'
+        return 'place sequence complete'
+
+    def _place_law(self, obs):
+        """Placement segments on the actuator-order PD law (arm, hand and waist; legs stay with navigation)."""
+        a = self.pick.arm
+        cmd, stalled = self.place.step(obs.joints, obs.rates, a.order)
+        if stalled:
+            self.events.append([round(obs.t - self.t_hold, 3), 'place stall tick'])
+        return cmd
 
     def _squeeze(self, tgt):
         """Overdrive the finger targets past the closed hold by SQUEEZE times the open-to-closed span (experiment)."""
@@ -689,9 +780,15 @@ class Carry:
             self.dock_wait += 1
             if self._legs is not None:
                 tau[self._leg_ids] = self._legs
+        elif TRANSFER_PLACE and self.nav.stage == 'docked' and self.place is None and self.place_status is None and self._legs is not None:
+            # Placement waiting for its depth frame (or the tick the dock completes): hold the last leg command.
+            tau[self._leg_ids] = self._legs
         elif self.nav.stage != 'docked':
             self._legs = tau[self._leg_ids].copy()
-        tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+        if self.place is not None and not self.place.done:
+            tau[self.idx] = self._place_law(obs)[self.idx]
+        else:
+            tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
@@ -702,7 +799,9 @@ class Carry:
         reason = ''
         if STAND_TEST_S > 0 and self.nav.stage == 'done':
             reason = 'stand test complete'
-        if self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
+        if TRANSFER_PLACE and (self.place is not None or self.place_status is not None or (self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50))):
+            reason = self._place_reason(obs, status)      # '' while the insert runs
+        elif self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
             # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).
             reason = 'docked with part'
         elif status.get('fail'):
@@ -731,6 +830,10 @@ class Carry:
                                  dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
             if self.hand_trace is not None:
                 self.dock_est['hand_trace'] = list(self.hand_trace)   # evaluation record only (TRIM_CARRY_TRACE=1)
+            if self.place is not None or self.place_status is not None:
+                self.dock_est['place'] = dict(status=self.place_status, report=self.place_report,
+                                              segments=None if self.place is None else self.place.names,
+                                              stall=None if self.place is None else self.place.stall)
             if self.grip is not None:
                 g = self.grip
                 self.dock_est['grip'] = dict(mode=g['mode'], rate=g['rate'], names=g['names'], ticks=g['ticks'],
