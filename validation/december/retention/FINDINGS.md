@@ -2693,3 +2693,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - A run that hit NaN/Inf controls (actuator 7) was recorded as stable. It was still not placed, for other reasons.
   - The fix and an audit of past records are in progress.
   - The insert bench used for the Monte Carlo numbers counts warnings correctly.
+
+## 2026-12-19 18:05 — CAVEAT on all part1 bench insert results; dock lateral is unrealised sidestep (development; gates pending)
+
+- **Caveat on the bench numbers.** Every part1 insert-bench Monte Carlo reported so far ran at an undocumented default insert height, z_c = 1.1232 m, added 18 Dec with no derivation. That covers the planner-base error levels, creep, compliance, retry, yaw sweep and lateral sweep.
+  - The design slot height is 1.17 m, and the integrated placement stage on the transfer path plans at z_c = 1.17.
+  - None of those bench numbers should be relied on for the transfer until the rerun at z_c = 1.17 (L0, L1, L2, same draws) is reported.
+- **Lateral sweep** (at 1.1232, yaw +0.2°): −0.5 and −1.0 mm offsets did not help; defaults stay 0. Offset tuning is closed.
+- **Generalisation gaps** (recorded in the insert study NOTES):
+  - The S→D pairing per part is not in the design files.
+  - The dock base was chosen empirically for part1/D01.
+  - The partner gate (29.9 mm) is a part1 pair rule.
+  - Part2 and part3 have no recorded holds: their extraction runs end with the part 0.5–1.25 m from the wrist, so part2/3 extraction is a blocker.
+- **Loaded dock**, seeds 9226–9230 with a turn-walk-turn lateral retry and tight acceptance: 0/5 truth-corridor passes (Wilson 0–43%).
+  - The retry reduced |lateral| in 1 of 6 attempts.
+  - Gate-yaw logging shows the policy's dock yaw estimate matches truth (mean bias ≤ 0.02°, sd 0.12–0.15°).
+  - Root cause: the approach's lateral sidestep command (|vy| 0.04–0.12 m/s) is not realised while carrying. The robot drifts +y at 5–17 mm/s, uncorrelated with the command, consistent with the right-hand payload offset, and heading is held at 0 instead of aimed.
+  - Next: a flagged heading pure-pursuit toward the lateral-corrected goal (TRIM_DOCK_STEER).
+- **Evaluator fix pushed:** four insert-study tools passed a hard-coded 0 solver-warning count to the placement scorer. The audit found 1 affected record, which was already marked invalid; no reported placement relied on it.
