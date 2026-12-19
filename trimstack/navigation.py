@@ -62,6 +62,8 @@ EDGE_BAND_M = .08
 POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral here                            # empty band beyond a single-group edge (fallback only)
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
+REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
 MISSION_SETTLE_TIMEOUT_S = 6.0               # round 13: settle limit for mission walks and step backs (turns keep 3.0)
@@ -215,6 +217,8 @@ class DestApproach(Approach):
         self.y = float(y0)
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
         self.debug = None
+        # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
+        self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -282,7 +286,17 @@ class DestApproach(Approach):
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
         hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
-        if hit is None and not self.acquired:
+        if self.reacquire:
+            # dev/nav3: sweep when the seed gives no fit before acquisition, or when the rack has been lost after it.
+            lost = self.acquired and (obs.frame_s - self.last_seen) > REACQ_LOST_S and self.halt is None
+            if (not self.acquired and hit is None) or (lost and (hit is None or not passes(hit))):
+                # Lost (not settling): only ranges near the last accepted range, so a passing structure far away
+                # (the robot's own hand, a farther rack) cannot take over the estimate.
+                near = None if not self.acquired else (self.range - REACQ_RANGE_M, self.range + REACQ_RANGE_M)
+                best = self._sweep_best(obs, passes, near)
+                if best is not None:
+                    hit = best
+        elif hit is None and not self.acquired:
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
@@ -315,6 +329,22 @@ class DestApproach(Approach):
         self.range, self.bias, self.y = distance, bias, self.edge_y - edge
         self.last_seen = obs.frame_s
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
+
+    def _sweep_best(self, obs, passes, near=None):
+        """dev/nav3 (NAV3_DEST_REACQUIRE): over all candidate ranges, the passing fit with the most front points.
+
+        The first-fit sweep takes the first candidate that yields any fit. On held-out 3220-3299 that was a false
+        fit on the robot's own right hand (351-495 points at 0.27 m), while the rack (about 2,600 points at
+        1.13 m) sat later in the sweep. Sensor-only: the same depth frame and gates as before.
+        """
+        best = None
+        for cand in ACQUIRE_RANGES:
+            if near is not None and not (near[0] <= cand <= near[1]):
+                continue
+            h = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
+            if h is not None and passes(h) and (best is None or h[3] > best[3]):
+                best = h
+        return best
 
 
 class MissionSkill(LocoSkill):
@@ -1482,6 +1512,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
         result['point_pool'] = summary.get('point_pool')
     if turn_timeout_accept:
         result['turn_timeout_accept'] = True
+    if os.environ.get('NAV3_DEST_REACQUIRE') == '1':
+        result['dest_reacquire'] = True
     if summary.get('startcheck_log') is not None:   # diagnostic only; separate file, trace and result keys unchanged
         (out / 'startcheck_debug.json').write_text(json.dumps(summary['startcheck_log'], default=str) + '\n')
     (out / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False, default=str) + '\n')
