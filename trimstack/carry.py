@@ -494,6 +494,13 @@ class Carry:
             self.plan = self._plan_posture(np.asarray(obs.joints, float)[self.pick.arm.order])
             self.events.append([round(obs.t - self.t_hold, 3), 'posture plan: ' + str(self.posture)])
         if self.phase == 'posture':
+            if self.plan is None and os.environ.get('TRIM_CHAR'):
+                # Characterisation (TRIM_CHAR only): the segment must start from the carry posture, so a failed plan ends the run.
+                self.done = True
+                self.reason = 'char carry posture not planned: ' + str(self.posture.get('reason', self.posture.get('stage')))
+                tau = np.zeros(43)
+                tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+                return tau, 'Carry posture', 0., self.reason, dict(carry=dict(t=round(obs.t, 4), event=None))
             if self.plan is None:
                 # No feasible posture: hold as before and start the walk immediately.
                 self.phase = 'walk'
@@ -546,6 +553,9 @@ class Carry:
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
             packet = {'carry': dict(t=round(obs.t, 4), event=status['event'])}
+        vis = self.nav.pop_char_visual() if hasattr(self.nav, 'pop_char_visual') else None   # TRIM_CHAR only
+        if vis is not None:
+            packet = dict(packet or {'carry': dict(t=round(obs.t, 4), event=None)}, char_visual=vis)
         reason = ''
         if STAND_TEST_S > 0 and self.nav.stage == 'done':
             reason = 'stand test complete'
@@ -554,6 +564,8 @@ class Carry:
             reason = 'docked with part'
         elif status.get('fail'):
             reason = 'carry failed: ' + str(status.get('reason', ''))
+        if not reason and getattr(self.nav, 'char_done', False):   # TRIM_CHAR only: segment and hold finished
+            reason = 'char segment complete'
         if reason:
             self.done = True
             self.reason = reason

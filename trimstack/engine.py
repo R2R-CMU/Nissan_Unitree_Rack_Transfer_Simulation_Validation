@@ -13,6 +13,8 @@ from .inhand_calibration import load_calibration,check_calibration
 from .inhand_study import build_wrist_root
 from .motion import TURN_PROFILES
 from .carry_eval import CarryEval
+from .char_schedule import parse as parse_char
+from .char_eval import CharEval
 OBS_ONLY=os.environ.get('TRIM_OBS_ONLY','0')=='1'   # dev scans only: stop after the first registered observation
 
 def scene_for(slot,profile,stock,root=ROOT):
@@ -246,6 +248,11 @@ def simulate(folder,config,live=False):
     a,b=ctx.Pipe()
     hands=HandAudit(m)
     carry_eval=CarryEval(m,body,m.body('right_wrist_yaw_link').id,transfer) if transfer else None
+    # Loaded characterisation (TRIM_CHAR, development): evaluation-only truth. Absent unless the env var is set.
+    char_text=os.environ.get('TRIM_CHAR','')
+    if char_text and not transfer:raise ValueError('TRIM_CHAR needs --transfer D01')
+    if char_text:parse_char(char_text)
+    char_eval=CharEval(m,ROOT,char_text,body,m.body('right_wrist_yaw_link').id,[m.body(x+'_cart').id for x in ('source','target')]) if char_text else None
     carry_log=[];carry_rng=np.random.default_rng(90003+seed);carrying=False
     if transfer:(folder/'carry').mkdir()
     public_order,public_library=public_job(order,lib)
@@ -361,6 +368,7 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                if char_eval is not None and packet is not None:char_eval.packet(k,d,packet)
                 carrying=bool(transfer) and phase.startswith('Carry')
                 if OBS_ONLY and not reason and packet is not None and packet.get('vision') and packet['vision'].get('ok'):
                     reason='observation only'
@@ -400,6 +408,7 @@ def simulate(folder,config,live=False):
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 tact_buf.append(pad_normal_forces(m,d,pad_bodies))
+                if char_eval is not None:char_eval.tick(k,d)
                 if not carrying:hands.observe(d.contact.geom,k)
                 if walk and observe_at is None:
                     gw=d.contact.geom
@@ -521,6 +530,9 @@ def simulate(folder,config,live=False):
     if closure is not None:outcome.update(closure_outcome(closure,closure_max,hold_reached))
     if info.get('turn') is not None:outcome['turn']=info['turn']
     if carry_eval is not None:outcome['carry']=carry_eval.report(d,reason,carry_log,carry_log[-1].get('carry_end') if carry_log else None)
+    if char_eval is not None:
+        outcome['char']=char_eval.report(reason)
+        save(folder/'char_result.json',outcome['char'])
     if config.get('force_candidate'):outcome['forced']=config['force_candidate']
     if turned:
         outcome.update(extended_hold=True,hold_ms=held_ticks,opposed_ms=opposed_ticks,
@@ -562,6 +574,7 @@ def run(folder,config,live=False):
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
+    if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','2.0')))   # recorded only in characterisation runs
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:

@@ -254,6 +254,8 @@ class Mission:
         self.source=order['source']
         if transfer:
             from .carry import TransferMission
+            if os.environ.get('TRIM_CHAR'):     # loaded characterisation (development): back out, one scripted segment, hold
+                from .char_mission import CharMission as TransferMission
             self.nav=TransferMission(root,weights,dest_slot=transfer)
         elif weights:
             from .approach_align import AlignedApproach as Approach
