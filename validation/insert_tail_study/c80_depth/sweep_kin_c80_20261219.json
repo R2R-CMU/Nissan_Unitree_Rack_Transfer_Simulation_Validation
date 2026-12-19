@@ -1,0 +1,696 @@
+{
+ "scope": "c80 insert depth sweep, kinematic only (no simulation); setback = trailing-end x (mm, larger = deeper; planned end +6 mm; observed stop -105.9 mm)",
+ "planned_setback_mm": 6.0,
+ "rows": [
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -105.9,
+   "depth_delta_mm": -111.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 25.75,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.95,
+    "rack_body": "target_cart",
+    "row": 15
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -95.9,
+   "depth_delta_mm": -101.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 21.63,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.95,
+    "rack_body": "target_cart",
+    "row": 15
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -85.9,
+   "depth_delta_mm": -91.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 17.94,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.94,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -75.9,
+   "depth_delta_mm": -81.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 15.83,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.94,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -65.9,
+   "depth_delta_mm": -71.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 10.6,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.94,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -55.9,
+   "depth_delta_mm": -61.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 6.32,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.94,
+    "rack_body": "target_cart",
+    "row": 13
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -45.9,
+   "depth_delta_mm": -51.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 5.59,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.94,
+    "rack_body": "target_cart",
+    "row": 13
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -35.9,
+   "depth_delta_mm": -41.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 4.85,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 8.01,
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 119,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -25.9,
+   "depth_delta_mm": -31.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 4.11,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.98,
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 116,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -15.9,
+   "depth_delta_mm": -21.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 4.09,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.98,
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 114,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": -5.9,
+   "depth_delta_mm": -11.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 4.09,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 117
+   },
+   "part_rack": {
+    "min_mm": 7.98,
+    "rack_body": "target_cart",
+    "row": 117
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 112,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": 4.1,
+   "depth_delta_mm": -1.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 3.7,
+    "link_body": "right_wrist_yaw_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.98,
+    "rack_body": "target_cart",
+    "row": 116
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 109,
+   "rows": 120
+  },
+  {
+   "roll_deg": 0.0,
+   "setback_mm": 6.0,
+   "depth_delta_mm": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 3.7,
+    "link_body": "right_wrist_yaw_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.98,
+    "rack_body": "target_cart",
+    "row": 115
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 109,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -105.9,
+   "depth_delta_mm": -111.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 26.25,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.96,
+    "rack_body": "target_cart",
+    "row": 15
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -95.9,
+   "depth_delta_mm": -101.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 22.05,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 15
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -85.9,
+   "depth_delta_mm": -91.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 18.67,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 15
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -75.9,
+   "depth_delta_mm": -81.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 15.72,
+    "link_body": "right_hand_middle_1_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -65.9,
+   "depth_delta_mm": -71.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 10.55,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -55.9,
+   "depth_delta_mm": -61.9,
+   "plan_ok": true,
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 6.23,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 14
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -45.9,
+   "depth_delta_mm": -51.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 5.25,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.95,
+    "rack_body": "target_cart",
+    "row": 13
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": null,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -35.9,
+   "depth_delta_mm": -41.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 4.26,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 13
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 118,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -25.9,
+   "depth_delta_mm": -31.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 3.28,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 13
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 115,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -15.9,
+   "depth_delta_mm": -21.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 3.25,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 12
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 113,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": -5.9,
+   "depth_delta_mm": -11.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 3.24,
+    "link_body": "right_hand_middle_0_link",
+    "rack_body": "target_cart",
+    "row": 118
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 12
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 110,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": 4.1,
+   "depth_delta_mm": -1.9,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 2.89,
+    "link_body": "right_wrist_yaw_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 12
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 108,
+   "rows": 120
+  },
+  {
+   "roll_deg": -6.0,
+   "setback_mm": 6.0,
+   "depth_delta_mm": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "ik_insert_ok": true,
+   "hand_rack": {
+    "min_mm": 2.81,
+    "link_body": "right_wrist_yaw_link",
+    "rack_body": "target_cart",
+    "row": 119
+   },
+   "part_rack": {
+    "min_mm": 7.94,
+    "rack_body": "target_cart",
+    "row": 12
+   },
+   "robot_rack": {
+    "min_mm": 50.0,
+    "link_body": null,
+    "rack_body": null,
+    "row": 0
+   },
+   "first_row_under_5mm": 108,
+   "rows": 120
+  }
+ ]
+}

@@ -859,3 +859,22 @@ Not done: the blocked-approach breakdown by rack body and depth (the screen retu
 Three-pad tail regrasp at the -90 rest: kinematically unreachable in the searched space (development).
 
 Code notes: ik_diag rotation error is now taken at the final q. clip_tail_targets does not clip to the true tail extent at the current spreads (accepted limitation).
+
+## c80 direct insert: depth sweep, release at depth, free-settle (development; cause not isolated)
+
+Code: InsertPlanner.plan gained insert_depth_m (trailing-end target offset from the planned end, +x deeper), stop_m (insert stop clearance; -1 disables) and part_roll_deg (roll about the slot x axis applied to ROT_X_90). Defaults reproduce the planned c80 insert exactly (plan segment hash identical to 4bf1a308 on the default call). insert_bench: --insert-depth-mm (default 0). Reviewer pass: no blocking findings. Known, not changed: _support (COM and bottom gap) and _palm_origin still use ROT_X_90, so their report values ignore roll (affects push-variant diagnostics only).
+
+Kinematic sweep (tools/insert_study/c80_depth_sweep.py, no simulation; setback = trailing-end x in mm, planned end +6.0, observed stop -105.9; grid -105.9 + 10k up to +6.0; data validation/insert_tail_study/c80_depth/sweep_kin_c80_20261219.json):
+- Insert path IK: reached at every depth (120 insert postures) for roll 0 and roll -6.
+- Hand-to-rack minimum (binding: right_hand_middle_0/1_link vs rack body target_cart; wrist link at the planned end): 25.8 mm at -105.9; 10.6 mm at -65.9; 6.3 mm at -55.9; 5.6 mm at -45.9; about 4.1 mm at -35.9 to -5.9; 3.7 mm at +6.0 (roll 0). Roll -6: 26.3, 10.6, 6.2, 5.3, 4.3 ... 2.8 mm at +6.0.
+- Part-to-rack minimum: about 8 mm at every depth (rack body target_cart) for both rolls.
+- Robot-link to rack: nothing within 50 mm at any depth.
+- Release (fingers open) at the posture: fails at setback -45.9 and deeper (rack or self collision: target_cheek0_1 vs right_hand_middle_0_link), both rolls. The only planned-release stop so far was -105.9.
+- Deepest depth with a feasible release: -55.9 mm (roll 0 and -6).
+
+Free-settle from the release pose at -55.9 mm (hand removed, settle 3 s, planner part pose at the last insert posture; data free_settle_c80_m55_20261219.json):
+- roll 0: part settles at trailing-end x -86.9 mm, not inside, partner free width 2.0 mm, orientation error 43.4 deg.
+- roll -6: settles at -93.8 mm, not inside, partner free width 5.6 mm, orientation error 38.8 deg.
+- Predicted partner is far below the 31.9 mm gate, so no release run was made at any depth (step 4 not triggered).
+
+Development result; cause not isolated. No limitation claim. The c80 release at the planned end is blocked by the rack cheek vs the middle finger; whether a different release (opening order, lift) clears it is not tested here.

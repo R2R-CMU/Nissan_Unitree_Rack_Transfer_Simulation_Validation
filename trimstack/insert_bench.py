@@ -538,7 +538,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
-                 open_frac=1.0):
+                 open_frac=1.0, insert_depth_m=0.):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -552,7 +552,8 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         if mode == 'insert':
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
-                                release_mode=release_mode, open_frac=open_frac)
+                                release_mode=release_mode, open_frac=open_frac,
+                                insert_depth_m=insert_depth_m)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -561,7 +562,8 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         if mode == 'insert':   # no push: insert to the stop, release, retract, walk
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
-                                release_mode=release_mode, open_frac=open_frac)
+                                release_mode=release_mode, open_frac=open_frac,
+                                insert_depth_m=insert_depth_m)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
                                 raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall,
@@ -676,6 +678,8 @@ def main(argv=None):
                          '(replaces the old push; needs --place and no --dy)')
     ap.add_argument('--push-cap-rad', type=float, default=PUSH_CAP_RAD,
                     help='push force cap: right-arm tracking-error rise (rad) that stops the push early')
+    ap.add_argument('--insert-depth-mm', type=float, default=0.,
+                    help='insert mode: trailing-end target offset from the planned end (mm, +x deeper; 0 = planned end)')
     ap.add_argument('--open-frac', type=float, default=1.0,
                     help='insert-mode release: fraction of the grip-to-open travel (1.0 = full open)')
     ap.add_argument('--free-settle-s', type=float, default=None,
@@ -701,7 +705,8 @@ def main(argv=None):
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                     a.squeeze, a.raise_order, a.mode, a.zc, a.place,
                                                                     a.open_order, a.lean, a.release,
-                                                                    open_frac=a.open_frac)
+                                                                    open_frac=a.open_frac,
+                                                                    insert_depth_m=a.insert_depth_mm * 1e-3)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,

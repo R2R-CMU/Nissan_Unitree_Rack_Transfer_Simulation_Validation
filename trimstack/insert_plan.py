@@ -460,7 +460,7 @@ class InsertPlanner:
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
-             open_frac=1.0):
+             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0.):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -469,6 +469,9 @@ class InsertPlanner:
         push: None for the direct insert (to the 6 mm setback), or dict(frac, dy, dz) for the push variant:
         insert to the stop, release, retract, push posture, push to the setback with the wrist offset
         (dy, dz) in the world frame, retract, walk.
+        insert_depth_m: offset of the trailing-end target from the planned end (m, +x deeper; 0 = planned end).
+        stop_m: hand-to-rack clearance (m) at which the insert stops (default PUSH_STOP_M; -1 disables the stop).
+        part_roll_deg: roll of the part about the slot (x) axis applied to ROT_X_90 (0 = planned orientation).
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
@@ -496,6 +499,9 @@ class InsertPlanner:
             # lean (-y) wall side; the rule needs >= 29.9 mm
             y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3
         o_align, o_final = self.targets(centre_com=bool(place) and not lean_wall, y_override=y_lean)
+        if insert_depth_m:
+            o_final = o_final + np.array([float(insert_depth_m), 0., 0.])
+        R_ins = ROT_X_90 if not part_roll_deg else Rotation.from_rotvec([np.radians(part_roll_deg), 0., 0.]).as_matrix() @ ROT_X_90
         hold = self._part_pose(q0)
         self.report.update(hold_origin=hold[:3, 3].round(4).tolist(), align_origin=o_align.round(4).tolist(),
                            final_origin=o_final.round(4).tolist(),
@@ -526,7 +532,7 @@ class InsertPlanner:
         # about the wrist (the turn pivot, which keeps the part centre under the pinch). Phase B moves the
         # wrist to the align pose while rolling to ROT_X_90. A joint-space move between the postures
         # rotates the part out of the grasp (measured on the bench).
-        pw_al, Rw_al = self._wrist_for_part(ROT_X_90, o_align)
+        pw_al, Rw_al = self._wrist_for_part(R_ins, o_align)
         t_al = torso0 if self.torso_align is None else self.torso_align
         Pw0, Rw0 = self._fk(q0)
         seed = sq[-1]
@@ -565,7 +571,7 @@ class InsertPlanner:
             poses = []
             for u in np.linspace(0., 1., N_INSERT):
                 p = (1 - u) * o_align + u * o_final
-                poses.append(self._wrist_for_part(ROT_X_90, p))
+                poses.append(self._wrist_for_part(R_ins, p))
             return poses
         t_end = t_al if self.torso_end is None else self.torso_end
         sched = [t_al + (t_end - t_al) * (k / (N_INSERT - 1)) for k in range(N_INSERT)]
@@ -580,7 +586,7 @@ class InsertPlanner:
                 qo = q.copy()
                 qo[-7:] = opened
                 hc.append(self._hand_rack(qo))
-            k = next((i for i, h in enumerate(hc) if h < PUSH_STOP_M), len(hc))
+            k = next((i for i, h in enumerate(hc) if h < stop_m), len(hc))
             if k == 0:
                 raise Unreachable('hand within stop clearance at the align posture')
             qi = qi_full[:k]
@@ -597,7 +603,7 @@ class InsertPlanner:
             z_floor_c = self.floor_z + float(self.hi[1])
             lp = []
             for z in np.linspace(o_stop[2], z_floor_c, N_LOWER):
-                lp.append(self._wrist_for_part(ROT_X_90, np.array([o_stop[0], o_stop[1], z])))
+                lp.append(self._wrist_for_part(R_ins, np.array([o_stop[0], o_stop[1], z])))
             qlow = run('lower', lambda: self._ik_track(qi[-1], lp))
             stages.append(('lower', LOWER_S, qlow, 'full'))
             base_q = qlow[-1]
@@ -653,7 +659,7 @@ class InsertPlanner:
             stages.append(('release', RELEASE_S, rel, 'release'))
 
         # 5 retract: hand back -x, fingers open, no part load.
-        p_end, R_end = self._wrist_for_part(ROT_X_90, o_stop)
+        p_end, R_end = self._wrist_for_part(R_ins, o_stop)
         # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
         back = LIMP_BACK_M if limp else (PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M)
         def retract():
@@ -692,7 +698,7 @@ class InsertPlanner:
             def push_track():
                 poses = []
                 for o in o_path:
-                    w, R = self._wrist_for_part(ROT_X_90, o)
+                    w, R = self._wrist_for_part(R_ins, o)
                     poses.append((w + np.array([0., dy, dz]), R))
                 return poses
             qp = run('push', lambda: self._ik_track(pp[-1], push_track()))
@@ -767,7 +773,7 @@ class InsertPlanner:
             out.append((name, seconds, angles, ff))
             origins = pose_of.get(name)
             rows.append(self._stage_row(name, qs, ff, profile,
-                                        released=None if origins is None else [(o, ROT_X_90) for o in origins]))
+                                        released=None if origins is None else [(o, R_ins) for o in origins]))
             if rows[-1].get('hand_part_min_mm') is not None and rows[-1]['hand_part_min_mm'] < 0 \
                     and name != 'push':
                 self.report['failure'] = '%s: hand-part penetration %.2f mm' % (name, rows[-1]['hand_part_min_mm'])
