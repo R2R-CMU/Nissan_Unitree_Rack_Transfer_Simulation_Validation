@@ -55,7 +55,7 @@ class TransferViewTest(unittest.TestCase):
     def test_child_env_drops_navigation_and_dev_knobs(self):
         parent = {'PATH': '/bin', 'HOME': '/h', 'NAV3_TRACE': '1', 'NAV3_BRAKE_HOLD': '1', 'NAV_DEBUG_LOG': '/x', 'NAV_STARTCHECK_LOG': '1',
                   'TRIM_CARRY_STAND_TEST': '1', 'TRIM_DEST_BRAKE_LEAD': '0.3', 'TRIM_PI_KP': '2', 'TRIM_CHAR': '1', 'TRIM_INSERT_X': '0',
-                  'TRIM_TRUTH_PHASES': '1', 'TRIM_PRESHAPE_DEV': '1', 'TRIM_ROOT': '/w', 'TRIM_RUNS': '/r', 'TRIM_MODELS': '/m',
+                  'TRIM_TRUTH_PHASES': '1', 'TRIM_PAD_MODE': '1', 'TRIM_ROOT': '/w', 'TRIM_RUNS': '/r', 'TRIM_MODELS': '/m',
                   'TRIM_REVISION': 'abc', 'TRIM_TRANSFER_CALIBRATION': '/cal.json', 'TRIM_EXTRA_RUNS': '/d'}
         env = tv.transfer_env(parent, '/dl.json')
         self.assertFalse([k for k in env if k.startswith('NAV')])
